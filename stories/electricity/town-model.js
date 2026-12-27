@@ -22,11 +22,11 @@ function building(THREE,parent,kit,{x,z,w,h,d,wall,roof,lit,kind,name}){
     s.box(0x7b99a0,w*.23,h+.72,-d*.18,.57,.48,.57);
   }
   let firstWindow=true;
-  const window=(px,py,pz,ww,hh,side=false)=>{
+  const window=(px,py,pz,ww,hh,side=0)=>{
     const trim=s.box(0xdce6e0,px,py,pz,ww+.12,hh+.12,.12);
     const glass=kit.mesh(kit.box,lit,px,py,pz+.075,ww,hh,.035,obj);if(firstWindow){glass.name=name+' window';firstWindow=false;}
     const bar=s.box(0x94b0b1,px,py,pz+.106,.047,hh,.04);
-    if(side){trim.rotation.y=Math.PI/2;glass.rotation.y=Math.PI/2;bar.rotation.y=Math.PI/2;glass.position.set(px+.075,py,pz);bar.position.set(px+.106,py,pz);}
+    if(side){trim.rotation.y=Math.PI/2;glass.rotation.y=Math.PI/2;bar.rotation.y=Math.PI/2;glass.position.set(px+.075*side,py,pz);bar.position.set(px+.106*side,py,pz);}
   };
   if(kind==='shop'){
     for(const dx of [-w*.27,w*.27])window(dx,1.23,d/2+.055,w*.36,1.49);
@@ -50,7 +50,7 @@ function building(THREE,parent,kit,{x,z,w,h,d,wall,roof,lit,kind,name}){
     }
     for(const pz of [-d*.26,d*.26])for(let j=0;j<rows;j++){
       const py=1.24+j*1.42;if(py>h-.3)continue;
-      window(w/2+.055,py,pz,.83,.86,true);
+      for(const side of [-1,1])window(side*(w/2+.055),py,pz,.83,.86,side);
     }
   }
   if(kind==='clinic'){
@@ -110,7 +110,7 @@ export function createTownModel(THREE,parent,kit,{hitAreas=true,miniature=false}
   const shop=building(THREE,root,kit,{...L.shop,w:4.9,h:2.75,d:3.5,wall:0xe4c6a7,roof:0xae8374,lit:shopMat,kind:'shop',name:'Town shop'});
   const home=building(THREE,root,kit,{...L.home,w:3.8,h:2.65,d:3.3,wall:0xe9d8b8,roof:0xaa7564,lit:homeMat,kind:'house',name:'Town home'});
   building(THREE,root,kit,{x:12.6,z:8.1,w:3.7,h:2.5,d:3.1,wall:0xc9ddd5,roof:0x8c8f79,lit:homeMat,kind:'house',name:'Neighbouring house'});
-  for(const [x,z,w,h,d,wall] of [[-11.1,-10.7,4.9,5.2,4.0,0x94b8c1],[-5.4,-11.5,4.9,7.2,4.65,0xb4c8cd],[.8,-11.6,5.3,8.4,4.5,0xa0bfcc],[13.1,-10.6,4.7,5.6,4.3,0xb6cec8]]){
+  for(const [x,z,w,h,d,wall] of [[-11.1,-10.7,4.9,5.2,4.0,0x94b8c1],[-5.4,-11.5,4.9,7.2,4.65,0xb4c8cd],[.8,-11.6,5.3,8.4,4.5,0xa0bfcc],[13.1,-11.1,4.7,5.6,4.3,0xb6cec8]]){
     building(THREE,root,kit,{x,z,w,h,d,wall,roof:0x6b8f9c,lit:windowMat,kind:'tower',name:'Town office building'});
   }
   // Lamp poles with warm fixtures, visible halos and two small actual lights.
@@ -127,7 +127,7 @@ export function createTownModel(THREE,parent,kit,{hitAreas=true,miniature=false}
     p.box(0x536f79,0,3.10,.64,.45,.18,.65);
     const bulb=kit.mesh(kit.box,lampMat,0,2.985,.64,.40,.12,.52,pole);bulb.name='Town street lamp bulb';
     const halo=kit.mesh(kit.round,haloMat,0,2.99,.64,.32,.18,.34,pole);halo.name='Town lamp halo';halo.raycast=()=>{};
-    if(!miniature&&i<2){
+    if(!miniature&&i<4){
       const light=new THREE.PointLight(0xffca82,0,7.0,2);light.position.set(0,2.91,.63);pole.add(light);lights.push(light);
     }
   }
@@ -186,7 +186,7 @@ export function createTownModel(THREE,parent,kit,{hitAreas=true,miniature=false}
     shownStreet=ease(shownStreet,street);shownBuilding=ease(shownBuilding,buildings);
     shownTraffic=ease(shownTraffic,trafficPower);shownPump=ease(shownPump,pump);
     lampMat.emissiveIntensity=2.9*shownStreet;haloMat.opacity=.29*shownStreet;
-    for(const light of lights)light.intensity=9.5*shownStreet;
+    for(const light of lights)light.intensity=16*shownStreet;
     setWindows(windowMat,shownBuilding,2.5);setWindows(clinicMat,shownBuilding*clinicOn,2.5);
     setWindows(shopMat,shownBuilding*shopOn,2.8);setWindows(homeMat,shownBuilding*homeOn,2.5);
     if(shownTraffic>.35)signalTime=(signalTime+dt)%15;

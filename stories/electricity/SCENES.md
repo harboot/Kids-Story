@@ -8,7 +8,7 @@
 
 ## Kamera
 
-- Scene rumah boneka: dinding depan, pintu, jendela dan atap pelana berupa wireframe non-interaktif; tiga dinding memiliki bukaan nyata. Kamera berputar di sisi depan pada Scene 9–10; model rumah lama tetap digunakan kembali untuk kedua scene itu.
+- Scene rumah boneka: dinding depan, pintu, jendela dan atap pelana berupa wireframe non-interaktif; tiga dinding memiliki bukaan nyata. Scene 9 memakai denah persegi empat ruang dengan dinding dan atap wireframe agar kamera bebas berputar 360° mengelilingi pusat rumah. Scene 10 tetap di sisi depan ruang keluarga.
 
 ## Tokoh
 
@@ -64,14 +64,14 @@
 
 ### Scene 8: Electricity in Our Town (`townpower`)
 
-- `town-model.js`: alun-alun kota senja, toko, rumah, klinik, gedung kantor, lampu jalan, lampu lalu lintas dengan dua mobil yang melambat dan berhenti saat merah, serta air mancur berpumpa. Warna lampu dan indikator adalah simulasi edukatif. Tap gedung meredupkan jendela, bukan memadamkan peralatan medis; tap lampu lalu lintas meminta fase kuning yang aman; tap air mancur mengurangi aliran.
-- `town-world.js`: kota luas, jalan hingga cakrawala, gedung, permukiman, bukit, bulan dan lampu kejauhan. Niko/Lumi di plaza pejalan kaki.
+- `town-model.js`: alun-alun kota malam, toko, rumah, klinik, gedung kantor, lampu jalan, lampu lalu lintas dengan dua mobil yang melambat dan berhenti saat merah, serta air mancur berpumpa. Warna lampu dan indikator adalah simulasi edukatif. Tap gedung meredupkan jendela, bukan memadamkan peralatan medis; tap lampu lalu lintas meminta fase kuning yang aman; tap air mancur mengurangi aliran.
+- `town-world.js`: kota luas dengan langit malam yang sama seperti Scene 1, cahaya bulan redup, jalan hingga cakrawala, gedung dan permukiman dengan jendela emissive yang mengikuti daya. Rumah dan pohon berada di luar jejak jalan, termasuk margin atap dan tajuk. Niko/Lumi di plaza pejalan kaki.
 - `town-scene.js`: cinematic memperlihatkan lampu jalan → gedung → lalu lintas → air mancur. Tap lampu jalan memutar ulang demonstrasi. Kamera 360°; memakai tema rumah yang sudah ada.
 
 ### Scene 9: Electricity at Home (`homepower`)
 
-- `house-model.js`: rumah boneka empat ruang dengan meteran tertutup, rangka atap/dinding/pintu/jendela wireframe, kamar tidur, ruang keluarga, dapur dan area cuci. Lampu meja, laptop, kipas, TV, lampu ruang, kulkas, microwave dan mesin cuci memiliki reaksi; putaran kipas, turntable dan drum menggambarkan kerja motor listrik. Jendela alat berupa potongan edukatif, bukan alat tanpa pelindung. Pintu kulkas yang terbuka adalah demonstrasi isi kulkas, bukan gerakan yang disebabkan listrik.
-- `house-scene.js`: cinematic 14 detik menyusuri ruangan; Niko memutar ulang demonstrasi. Kamera dibatasi ke sisi terbuka; lampu, kipas dan TV menggunakan ulang model Scene 1. Musik tema rumah yang sudah ada. Model rumah digunakan lagi dalam diorama penutup.
+- `house-model.js`: rumah boneka persegi dengan empat kuadran: kamar tidur, ruang keluarga, dapur dan area cuci, masing-masing menghadap sisi berbeda. Meteran tertutup, atap/dinding/pintu/jendela wireframe, lantai ruang berbeda dan lorong pusat. Lampu interior kulkas menyala hanya saat pintu terbuka dan daya tersedia. Lampu meja, laptop, kipas, TV, lampu ruang, kulkas, microwave dan mesin cuci memiliki reaksi; putaran kipas, turntable dan drum menggambarkan kerja motor listrik. Jendela alat berupa potongan edukatif, bukan alat tanpa pelindung. Pintu kulkas yang terbuka adalah demonstrasi isi kulkas, bukan gerakan yang disebabkan listrik.
+- `house-scene.js`: cinematic 14 detik menyusuri ruangan; Niko memutar ulang demonstrasi. Kamera mengorbit 360° dengan pusat empat ruang sebagai pivot dan Niko/Lumi di lorong tengah; lampu, kipas dan TV menggunakan ulang model lama. Musik tema rumah yang sudah ada. Diorama penutup tetap menggunakan tata letak linier miniatur yang sudah ada dengan lampu interior kulkas.
 - Model peralatan dan meteran adalah simulasi, bukan petunjuk mengoperasikan instalasi listrik. Ukuran alat adalah pengecualian dari aturan ukuran tokoh demi proporsi rumah.
 
 ### Scene 10: Saving Energy (`saving-energy`)

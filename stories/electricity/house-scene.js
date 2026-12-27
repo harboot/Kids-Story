@@ -11,25 +11,24 @@ import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
-export const HOUSE_POSE=Object.freeze({position:[0,6.0,14.7],target:[0,1.65,-.25],turnLimit:.49,framing:{far:FAR},lookUpLimit:55});
+export const HOUSE_POSE=Object.freeze({position:[0,17.4,18.3],target:[0,1.4,0],framing:{far:FAR,verticalFov:64,minVerticalFov:52,portraitFovScale:1.2},lookUpLimit:65});
 export const HOUSE_STEPS=Object.freeze({meter:.8,bedroom:2.6,living:5.0,kitchen:7.4,laundry:10.0,settle:14.0});
 const S=HOUSE_STEPS;
-export function houseGround(x,z){return Math.abs(x)<10.25&&z>-4.65&&z<3.8?3.7:.05;}
-const key=(t,look,angle,distance,height)=>({t,look,angle,distance,height});
+export function houseGround(x,z){return Math.abs(x)<8.85&&Math.abs(z)<8.85?5.8:.05;}
+const key=(t,angle,distance,height)=>({t,look:HOUSE_POSE.target,angle,distance,height});
 export const HOUSE_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  key(0,[0,1.8,-.3],0,21,8.5),
-  key(2.8,[-6.9,1.5,-.4],.08,8.4,3.8),
-  key(5.3,[-2.5,1.6,-.3],0,8.0,3.1),
-  key(7.8,[2.65,1.6,-1],-.05,8.2,3.7),
-  key(10.3,[7.25,1.55,-.5],-.10,8.0,3.4),
-  key(13,[0,1.65,-.25],0,14.95,4.35),
+  key(0,2.65,18.5,14.5),
+  key(2.8,Math.PI,15.2,12.6),
+  key(5.3,-Math.PI/2,15.2,12.6),
+  key(7.8,0,15.2,12.5),
+  key(10.3,Math.PI/2,15.2,12.6),
+  key(13,0,18.3,16),
 ]});
 export const HOUSE_CINEMATIC=Object.freeze({duration:12.0,absolute:true,fromPose:true,keys:[
-  key(2.0,[-6.9,1.5,-.4],.08,8.4,3.8),
-  key(4.5,[-2.5,1.6,-.3],0,8.0,3.1),
-  key(7.0,[2.65,1.6,-1],-.05,8.2,3.7),
-  key(9.5,[7.25,1.55,-.5],-.1,8.0,3.4),
-  key(11,[0,1.65,-.25],0,14.95,4.35),
+  key(2.0,-1.22,15.0,12.5),
+  key(4.5,-Math.PI/2,15.0,12.5),
+  key(7.0,0,15.2,12.5),
+  key(9.5,Math.PI/2,15.2,12.6),
 ]});
 function reaction(){
   let age=4,level=0;
@@ -40,8 +39,9 @@ export function createHouseScene({THREE,scene,audio,reducedMotion=()=>false}){
   const kit=createKit(THREE,scene);
   setupSceneLighting(THREE,scene,{sky:0x6b8eac,fog:[38,110],fogColor:0x9ca9b1,hemisphere:[0xffe5cf,0x9cb2a6,1.6],sun:{color:0xffddaa,intensity:1.2,position:[-6,10,7]}});
   createNeighborhood(THREE,scene,kit);
-  const model=createHouseModel(THREE,scene,kit);
+  const model=createHouseModel(THREE,scene,kit,{square:true});
   const niko=createNiko(THREE,scene,HOUSE_LAYOUT.niko),lumi=createLumi(THREE,scene,kit,HOUSE_LAYOUT.lumi);
+  niko.object.position.y=lumi.object.position.y=.036;
   const sound=createStorySound(audio);
   const react=Object.fromEntries([...model.targets.map(a=>a.id),'niko','lumi'].map(id=>[id,reaction()]));
   const cues={'home-meter':'restore','home-computer':'tv','home-desk-lamp':'lamp','home-fridge':'robot','home-microwave':'tv','home-washer':'water',lamp:'lamp',fan:'fan',tv:'tv',niko:'hello',lumi:'robot'};
