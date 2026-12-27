@@ -2,7 +2,7 @@ export const reading = {
   title: 'How Electricity Reaches Our Homes',
   sections: [
     { heading: 'Where did the light go?', paragraphs: [
-      'One evening, Niko was at home with Lumi, his little battery-powered robot. Suddenly, the lights went out, the fan stopped, and the television became dark. When the electricity returned, the room came alive again.',
+      'One evening, Niko went for a walk in the city with Lumi, his little battery-powered robot. Shops, neon signs, giant advertising screens and streetlights glowed, but suddenly they all went dark. When the electricity returned, the city came alive again.',
       '“Where does electricity come from?” wondered Niko. Together, the two friends set off to find out.',
     ] },
     { heading: 'Water, wind and sunlight', paragraphs: [

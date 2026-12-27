@@ -12,11 +12,11 @@ import { createGridScene } from './grid-scene.js';
 import { createTownScene } from './town-scene.js';
 import { createHouseScene } from './house-scene.js';
 import { createSavingScene } from './saving-scene.js';
-import { createHomeScene } from './home-scene.js';
+import { createCityNightScene } from './city-night-scene.js';
 
 export default {
   ...metadata, translations: { id },
   arModels: { 'full-story': createElectricityJourneyAR },
   arText: { character: 'the electricity journey', place: 'Place Electricity Journey' },
-  load() { return { sceneFactories: [{ id: 'power-outage', build: createHomeScene }, { id: 'hydropower', build: createHydroScene }, { id: 'windpower', build: createWindScene }, { id: 'solarpower', build: createSolarScene }, { id: 'steampower', build: createSteamScene }, { id: 'generator', build: createGeneratorScene }, { id: 'powerlines', build: createGridScene }, { id: 'townpower', build: createTownScene }, { id: 'homepower', build: createHouseScene }, { id: 'saving-energy', build: createSavingScene }, createReadingScene(reading,closing)] }; },
+  load() { return { sceneFactories: [{ id: 'power-outage', build: createCityNightScene }, { id: 'hydropower', build: createHydroScene }, { id: 'windpower', build: createWindScene }, { id: 'solarpower', build: createSolarScene }, { id: 'steampower', build: createSteamScene }, { id: 'generator', build: createGeneratorScene }, { id: 'powerlines', build: createGridScene }, { id: 'townpower', build: createTownScene }, { id: 'homepower', build: createHouseScene }, { id: 'saving-energy', build: createSavingScene }, createReadingScene(reading,closing)] }; },
 };

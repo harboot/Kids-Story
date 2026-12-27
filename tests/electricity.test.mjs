@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/electricity/index.js';
-import { HOME_INTRO, HOME_POSE, HOME_STEPS, POWER_CINEMATIC, homeGround } from '../stories/electricity/home-scene.js';
+import { CITY_INTRO,CITY_POSE,CITY_STEPS,CITY_CINEMATIC } from '../stories/electricity/city-night-scene.js';
+import { nightCityGround } from '../stories/electricity/night-city.js';
 import { HYDRO_INTRO, HYDRO_POSE, HYDRO_STEPS, HYDRO_CINEMATIC, hydroGround } from '../stories/electricity/hydro-scene.js';
 import { WIND_INTRO, WIND_POSE, WIND_STEPS, WIND_CINEMATIC, windGround } from '../stories/electricity/wind-scene.js';
 import { SOLAR_INTRO,SOLAR_POSE,SOLAR_STEPS,SOLAR_CINEMATIC,solarGround } from '../stories/electricity/solar-scene.js';
@@ -27,11 +28,11 @@ import { buildScene, checkCameraClearance, checkMergeSafety, checkScaleAndTempo,
 import { scoreNotes } from '../core/score.js';
 import { MUSIC } from '../stories/electricity/music.js';
 
-checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp|grid-source|grid-stepup|grid-transmission|grid-stepdown|grid-distribution|grid-town|town-lamps|town-clinic|town-shop|town-home|town-traffic|town-fountain|home-meter|home-computer|home-desk-lamp|home-fridge|home-microwave|home-washer|saving-curtains|saving-display)$/,retap:true});
+checkScaleAndTempo(story,{main:'niko',scenery:/^(lamp|fan|tv|gate|turbine|generator|village|wind-turbine|wind-generator|windsock|wind-station|solar-panel|solar-inverter|solar-lamp|steam-heat|steam-turbine|steam-generator|steam-condenser|generator-rotor|generator-stator|generator-drive|generator-meter|generator-lamp|grid-source|grid-stepup|grid-transmission|grid-stepdown|grid-distribution|grid-town|town-lamps|town-clinic|town-shop|town-home|town-traffic|town-fountain|home-meter|home-computer|home-desk-lamp|home-fridge|home-microwave|home-washer|saving-curtains|saving-display|city-shop|city-neon|city-billboard|city-streetlamp)$/,retap:true});
 checkMergeSafety(story);
 checkCameraClearance(story.id,[
-  {name:'opening',plan:HOME_INTRO,ground:homeGround,pose:HOME_POSE},
-  {name:'power demonstration',plan:POWER_CINEMATIC,ground:homeGround,pose:HOME_POSE},
+  {name:'city blackout opening',plan:CITY_INTRO,ground:nightCityGround,pose:CITY_POSE,reach:34},
+  {name:'city blackout demonstration',plan:CITY_CINEMATIC,ground:nightCityGround,pose:CITY_POSE,reach:34},
   {name:'hydro opening',plan:HYDRO_INTRO,ground:hydroGround,pose:HYDRO_POSE},
   {name:'hydro demonstration',plan:HYDRO_CINEMATIC,ground:hydroGround,pose:HYDRO_POSE},
   {name:'wind opening',plan:WIND_INTRO,ground:windGround,pose:WIND_POSE,reach:40},
@@ -52,28 +53,31 @@ checkCameraClearance(story.id,[
   {name:'energy saving demonstration',plan:SAVING_CINEMATIC,ground:savingGround,pose:SAVING_POSE},
 ]);
 
-test('Scene 1 power outage and restoration replay, and Lumi stays powered',()=>{
+test('Scene 1 downtown blackout and restoration replay, and Lumi stays powered',()=>{
   const {loader,scene}=buildScene(story.load().sceneFactories,0);
   const find=name=>scene.scene.getObjectByName(name);
   const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  const bulb=find('City street light bulb'),billboard=find('Billboard screen'),light=find('Blackout street light');
   for(let replay=0;replay<2;replay++){
-    scene.reset();run(1);
-    assert.ok(find('Room lamp light').intensity>10);
-    run(4);assert.ok(find('Room lamp light').intensity<.01);
-    assert.equal(find('Television picture').visible,false);
-    assert.ok(find('Lumi').visible);
-    const angle=find('Fan rotor').rotation.z;
-    run(.2);assert.equal(find('Fan rotor').rotation.z,angle);
-    run(HOME_STEPS.settle-5.2+.2);
-    assert.ok(find('Room lamp light').intensity>10);
-    assert.equal(find('Television picture').visible,true);
+    scene.reset();const start=find('Niko').position.x;run(1);
+    assert.ok(find('Niko').position.x>start);
+    assert.ok(light.intensity>10&&bulb.material.emissiveIntensity>2);
+    assert.ok(billboard.material.color.r>0);
+    run(4);assert.equal(light.intensity,0);assert.equal(bulb.material.emissiveIntensity,0);
+    assert.equal(billboard.material.color.getHex(),0);assert.equal(find('Harboot app advertising logo').visible,false);
+    assert.equal(find('Billboard animated accents').visible,false);
+    assert.ok(find('Lumi').visible&&find('Night moon').visible);
+    const lit=[];find('Downtown night district').traverse(node=>{if(node.material?.emissiveIntensity>0&&node.material.emissive?.getHex())lit.push(node.name);});
+    assert.deepEqual(lit,[],'all artificial city emissive materials are dark');
+    run(CITY_STEPS.settle-5+.2);
+    assert.ok(light.intensity>10&&bulb.material.emissiveIntensity>2);
+    assert.ok(billboard.material.color.r>0&&find('Billboard animated accents').visible);
   }
   const hero=scene.tapTargets.find(t=>t.id==='niko');
-  assert.equal(hero.cinematic(),POWER_CINEMATIC);hero.onTap({});run(2.2);
-  assert.ok(find('Room lamp light').intensity<.01);
-  run(6);assert.ok(find('Room lamp light').intensity>10);
-  assert.equal(hero.cinematic(),null);hero.onTap({});run(2.6);
-  assert.equal(hero.cinematic(),POWER_CINEMATIC);
+  assert.equal(hero.cinematic(),CITY_CINEMATIC);hero.onTap({});run(3.4);
+  assert.equal(light.intensity,0);run(6);assert.ok(light.intensity>10);
+  assert.equal(hero.cinematic(),null);hero.onTap({});run(3);
+  assert.equal(hero.cinematic(),CITY_CINEMATIC);
   loader.unload();
 });
 
@@ -182,7 +186,7 @@ test('Scene 3 AR: a turning 3-blade model with linked rotor, shadow and reduced 
 
 test('Revised home, hydro and wind staging: transparent outline, moving currents and high viewpoint',()=>{
   const factories=story.load().sceneFactories;
-  const home=buildScene(factories,0);
+  const home=buildScene(factories,9);
   const wire=home.scene.scene.getObjectByName('House roof, front wall and door wireframe');
   assert.ok(wire.isLineSegments&&wire.material.transparent);
   assert.ok(new THREE.Box3().setFromObject(wire).max.y>5);
@@ -193,6 +197,19 @@ test('Revised home, hydro and wind staging: transparent outline, moving currents
     const water=hydro.scene.scene.getObjectByName(name);
     assert.ok(water.isInstancedMesh);
     water.getMatrixAt(0,before);hydro.scene.update(.1);water.getMatrixAt(0,m);
+    assert.notDeepEqual(m.elements,before.elements,name);
+  }
+  const find=name=>hydro.scene.scene.getObjectByName(name);
+  const bounds=name=>new THREE.Box3().setFromObject(find(name),true);
+  assert.ok(bounds('Integrated dam and powerhouse foundation').intersectsBox(bounds('Hydropower cutaway')));
+  assert.ok(bounds('Integrated dam and powerhouse foundation').intersectsBox(bounds('Concrete dam')));
+  assert.ok(bounds('Reservoir to turbine intake channel').intersectsBox(bounds('Hydropower cutaway')));
+  assert.ok(bounds('Turbine outlet into river').intersectsBox(bounds('Hydropower cutaway')));
+  assert.ok(bounds('Visitor viewing deck').max.x<bounds('Turbine outlet into river').min.x);
+  hydro.scene.update(4);
+  for(const name of ['Connected intake flowing water','Connected tailrace flowing water']){
+    const current=find(name);assert.ok(current.visible);
+    current.getMatrixAt(0,before);hydro.scene.update(.2);current.getMatrixAt(0,m);
     assert.notDeepEqual(m.elements,before.elements,name);
   }
   assert.ok(new THREE.Vector3(...HYDRO_POSE.position).distanceTo(new THREE.Vector3(...HYDRO_POSE.target))<10.5);
