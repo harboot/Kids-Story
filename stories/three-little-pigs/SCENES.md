@@ -1,6 +1,6 @@
 # The Three Little Pigs: catatan kode
 
-Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_STEPS` tiap scene; klik cerita di `*_CINEMATIC`.
+Urutan scene, judul, dan teks kartu ada di `metadata.js`; scene 1 dan 2 memakai film mode Tonton di `*-watch.js` (`docs/WATCH.md`), scene 3 sampai 10 masih pembukaan (`*_STEPS` tiap scene); klik cerita di `*_CINEMATIC`.
 
 ## Aturan
 

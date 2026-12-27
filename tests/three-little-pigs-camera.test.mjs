@@ -1,5 +1,5 @@
-import { FAREWELL_CINEMATIC, FARM_INTRO, FARM_LAYOUT } from '../stories/three-little-pigs/farm-scene.js';
-import { REBUILD_CINEMATIC, STRAW_INTRO, STRAW_LAYOUT } from '../stories/three-little-pigs/straw-scene.js';
+import { FAREWELL_CINEMATIC, FARM_LAYOUT } from '../stories/three-little-pigs/farm-scene.js';
+import { REBUILD_CINEMATIC, STRAW_LAYOUT } from '../stories/three-little-pigs/straw-scene.js';
 import { DANCE_CINEMATIC as POD_DANCE_CINEMATIC, STICKS_INTRO, STICKS_LAYOUT } from '../stories/three-little-pigs/sticks-scene.js';
 import { BRICKS_INTRO, BRICKS_LAYOUT, ROW_CINEMATIC } from '../stories/three-little-pigs/bricks-scene.js';
 import { BLOW_CINEMATIC, HUFF_INTRO } from '../stories/three-little-pigs/huff-scene.js';
@@ -15,10 +15,10 @@ import { checkCameraClearance } from './helpers/story-checks.mjs';
 // ground, roofs and props it passes, and moving smoothly, in landscape and portrait.
 // `ground(x, z)` is the height the camera must clear there; `reach` the scene's radius.
 const cottage = FARM_LAYOUT.cottage;
-const farm = { plan: FARM_INTRO, ground: (x, z) => (Math.abs(x - cottage.x) < 2.4 && Math.abs(z - cottage.z) < 2 ? 3.4 : 0), reach: 30 }; // the yard and the cottage roof
+const farm = { plan: FAREWELL_CINEMATIC, ground: (x, z) => (Math.abs(x - cottage.x) < 2.4 && Math.abs(z - cottage.z) < 2 ? 3.4 : 0), reach: 30 }; // the yard and the cottage roof
 const farewell = { ...farm, plan: FAREWELL_CINEMATIC }; // scene 1's story tap on Mother Pig
 const hut = STRAW_LAYOUT.house, cart = STRAW_LAYOUT.cart;
-const straw = { plan: STRAW_INTRO, ground: (x, z) => (Math.hypot(x - hut.x, z - hut.z) < 3.2 ? hut.height + hut.roofHeight + .4 : Math.hypot(x - cart.x, z - cart.z) < 2 ? 1.6 : 0), reach: 30 }; // the straw house and the cart
+const straw = { plan: REBUILD_CINEMATIC, ground: (x, z) => (Math.hypot(x - hut.x, z - hut.z) < 3.2 ? hut.height + hut.roofHeight + .4 : Math.hypot(x - cart.x, z - cart.z) < 2 ? 1.6 : 0), reach: 30 }; // the straw house and the cart
 const shack = STICKS_LAYOUT.house;
 const sticks = { plan: STICKS_INTRO, ground: (x, z) => (Math.abs(x - shack.x) < 3 && Math.abs(z - shack.z) < 2.8 ? shack.height + 2 : 0), reach: 30 }; // the stick house and its roof
 const podDance = { ...sticks, plan: POD_DANCE_CINEMATIC }; // scene 3's story tap on Pod
@@ -41,4 +41,4 @@ const dinner = { ...bricks, plan: DINNER_INTRO }; // and again for dinner
 const share = { ...bricks, plan: SHARE_CINEMATIC }; // scene 10's story tap on the soup pot
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('three-little-pigs', [...named({ farm, farewell, straw, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, chase, slamDoor, slip, strong, stand, chimney, climb, dinner, share })]);
+checkCameraClearance('three-little-pigs', [...named({ farewell, rebuild, sticks, podDance, bricks, oneMoreRow, huff, bigBlow, puff, puffBlow, chase, slamDoor, slip, strong, stand, chimney, climb, dinner, share })]);

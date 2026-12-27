@@ -9,9 +9,9 @@ import { createAppleTree, createClouds, createCountryside, createFlowersAndButte
 import { createCow, createDucks, createGrassTufts, createHayBales, createHayCart, createPuddles, createRabbits, createRocks, createSparrows, createStrawBits, createStrawHouse, createStream, createWheatField } from './meadow.js';
 import { seededRandom } from '../../core/random.js';
 import { smooth } from '../../core/math.js';
-import { createPathMover } from '../../core/path-mover.js';
 import { FARM } from './farm-scene.js';
 import { createStorySound } from './audio.js';
+import { createStrawFilm } from './straw-watch.js';
 import { MUSIC } from './music.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'straw');
@@ -43,18 +43,6 @@ const ROAD_CLEAR = Array.from({ length: 21 }, (_, k) => { const x = -30 + k * 3;
 
 const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
 
-// The opening's story actions, in step with the camera (seconds): Pip walks up from
-// the road to the cart of straw and pats it (the straw bounces), walks over to his
-// spot, and the straw flies across from the cart as his house rises, walls first,
-// then the roof; the ducks and rabbits look; he walks to his spot and plays his flute.
-export const STRAW_STEPS = Object.freeze({ toCart: [0, 2.4], pat: 2.6, toHouse: [3.4, 5.4], build: [3.8, 7.9], look: 6.2, toSpot: [8.2, 9.6], flute: 9.8, settle: 12.6 });
-export const STRAW_SPOTS = Object.freeze({ road: { x: 6.8, z: 2.2 }, cart: { x: 4.6, z: -1.7 }, watch: { x: 1.9, z: -.3 } });
-const P = STRAW_SPOTS;
-const TO_CART = createPathMover([[P.road.x, 0, P.road.z], [5.3, 0, .3], [P.cart.x, 0, P.cart.z]]);
-const TO_HOUSE = createPathMover([[P.cart.x, 0, P.cart.z], [3.2, 0, -.8], [P.watch.x, 0, P.watch.z]]);
-const TO_SPOT = createPathMover([[P.watch.x, 0, P.watch.z], [L.pip.x, 0, L.pip.z]]);
-const facing = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
-
 // The story tap on the straw house (every other tap): "build it again!" The straw
 // swirls up off the walls, then the house goes up again, walls then roof, while the
 // camera turns half round it; Pip cheers at the end.
@@ -65,23 +53,6 @@ export const REBUILD_CINEMATIC = Object.freeze({
     { t: 1.3, look: [L.house.x, 1.6, L.house.z], angle: .9, distance: 7.4, height: 2.6 },
     { t: 3.6, look: [L.house.x, 2.4, L.house.z], angle: .05, distance: 7.6, height: 3.2 },
     { t: 5.6, look: [.2, 1.4, -1], angle: -.55, distance: 6.4, height: 2 },
-  ]),
-});
-
-/**
- * The 12-second opening cinematic follows the story text: down the country road
- * to Pip at the cart of straw, across to the straw flying over and the house going
- * up, round the house as its roof lands, then close to Pip dancing and playing his
- * flute in front of it.
- */
-export const STRAW_INTRO = Object.freeze({
-  duration: 12,
-  keys: Object.freeze([
-    { t: 0, look: [6, 1, 5], angle: 1.3, distance: 7, height: 10 },
-    { t: 2.4, look: [5, 1.2, -1.4], angle: 1, distance: 4.4, height: 1.6 },
-    { t: 5, look: [.6, 1.8, -2], angle: .55, distance: 7.5, height: 3 },
-    { t: 7.6, look: [L.house.x, 2.6, L.house.z], angle: -.35, distance: 7, height: 3.6 },
-    { t: 9.9, look: [L.pip.x, 1.2, L.pip.z], angle: .2, distance: 3.8, height: 1 },
   ]),
 });
 
@@ -127,7 +98,7 @@ export function buildMeadowLand(ctx) {
 
 // Scene 2: Pip gets a cart of straw, builds his straw house and plays his flute.
 export function createStrawScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: STRAW_INTRO });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: FARM.sky, fog: [30, 110], fogColor: FARM.fog,
@@ -168,43 +139,8 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
     straw.emit(at, 2, .3, .3, push);
   };
 
-  // The opening: what the story text says happens, played as the camera flies in.
-  const S = STRAW_STEPS;
-  let story = 0, heading = TO_CART.progress(0).yaw; // Pip's heading eases round to where he is going or looking
-  const leg = ([a, b]) => smooth((story - a) / (b - a));
-  const opening = {
-    update(dt) {
-      if (reducedMotion() && story < S.settle) story = S.settle; // straight to the end: the house built, Pip at his spot
-      const before = story;
-      story += dt;
-      const passed = when => before < when && story >= when;
-      let spot, yaw, walk = 0; // where he is, and which way he wants to face
-      if (story < S.toHouse[0]) { // up from the road to the cart, then turned to it
-        const { position, yaw: ahead } = TO_CART.progress(leg(S.toCart));
-        spot = position; yaw = story < S.toCart[1] ? ahead : facing(P.cart, L.cart);
-        walk = hold(story, S.toCart[0], S.toCart[1] - .2, .35);
-      } else if (story < S.toSpot[0]) { // over to watch his house go up
-        const { position, yaw: ahead } = TO_HOUSE.progress(leg(S.toHouse));
-        spot = position; yaw = story < S.toHouse[1] ? ahead : facing(P.watch, L.house);
-        walk = hold(story, S.toHouse[0], S.toHouse[1] - .2, .35);
-      } else { // and to his own spot in front of it
-        const { position, yaw: ahead } = TO_SPOT.progress(leg(S.toSpot));
-        spot = position; yaw = story < S.toSpot[1] - .3 ? ahead : L.pip.yaw;
-        walk = hold(story, S.toSpot[0], S.toSpot[1] - .2, .3);
-      }
-      const turn = Math.atan2(Math.sin(yaw - heading), Math.cos(yaw - heading)) * (1 - Math.exp(-dt * 7));
-      heading += Math.max(-dt * 3.5, Math.min(dt * 3.5, turn)); // eased, and never faster than a calm turn
-      Object.assign(pip.travel, { x: spot[0], z: spot[2], yaw: heading, walk, weight: 1 - smooth((story - S.toSpot[1]) / .5) });
-      house.setBuilt(smooth((story - S.build[0]) / (S.build[1] - S.build[0])));
-      if (story > S.build[0] - .3 && story < S.build[1] - .4) flyStraw(dt);
-      if (passed(S.pat) && !cart.busy) cart.onTap(); // a pat: the cart rolls a little and straw bounces off
-      if (passed(S.build[0])) sound('strawRebuild');
-      if (passed(S.look)) for (const animal of [ducks, rabbits]) if (!animal.busy) animal.onTap();
-      if (passed(S.flute) && !pip.busy) pip.onTap(); // he dances and plays his flute
-      if (passed(S.settle)) for (const thing of [pip, cart, ducks, rabbits]) if (!thing.busy) thing.reset(); // their next taps start from the first reaction again
-    },
-    reset() { story = 0; heading = TO_CART.progress(0).yaw; pip.travel.weight = pip.travel.walk = 0; house.setBuilt(0); },
-  };
+  // Watch mode's film (straw-watch.js).
+  const film = createStrawFilm({ THREE, pip, house, cart, ducks, rabbits, straw, sound, layout: L, reducedMotion });
 
   // The story tap on the house (every other tap): it is built again, with a camera moment.
   let rebuild = -1, buildNext = true;
@@ -225,7 +161,7 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
     },
     reset() { rebuild = -1; buildNext = true; pip.travel.wave = 0; },
   };
-  const ready = () => story > S.settle && rebuild < 0;
+  const ready = () => rebuild < 0;
   const houseTarget = {
     ...house,
     cinematic: () => (buildNext && ready() ? REBUILD_CINEMATIC : null),
@@ -236,11 +172,10 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
     },
   };
 
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [...things.map(thing => (thing === house ? houseTarget : thing))].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.straw,
     update(dt) {
-      opening.update(dt);
       building.update(dt);
       for (const thing of things) thing.update(dt);
       straw.update(dt);
@@ -250,6 +185,6 @@ export function createStrawScene({ THREE, scene, audio, reducedMotion = () => fa
       clouds.update(dt);
       sparkles.update(dt);
     },
-    reset() { straw.clear(); notes.clear(); sparkles.clear(); for (const thing of things) thing.reset(); opening.reset(); building.reset(); },
-  });
+    reset() { straw.clear(); notes.clear(); sparkles.clear(); for (const thing of things) thing.reset(); building.reset(); film.reset(); },
+  }), { watch: film });
 }
