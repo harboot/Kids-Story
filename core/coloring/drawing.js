@@ -9,8 +9,9 @@ const luminance = (r, g, b) => .2126 * r + .7152 * g + .0722 * b;
 
 /**
  * Every mesh of `figure` with its vertices in the figure's own space. Each connected piece
- * of a mesh (a scale, a lock of hair, a pearl) gets one part: `partOf(mesh name, [r, g, b])`
- * takes the piece's mean linear color and returns one of `parts`, or null for a feature.
+ * of a mesh with vertex colors (a scale, a lock of hair, a pearl) gets one part; a mesh of one
+ * color is one piece. `partOf(mesh name, [r, g, b], mesh)` takes the piece's mean linear color
+ * and returns one of `parts`, or null for a feature.
  */
 export function readFigure(THREE, figure, { parts, partOf }) {
   figure.updateWorldMatrix(true, true);
@@ -18,42 +19,45 @@ export function readFigure(THREE, figure, { parts, partOf }) {
   const pieces = [], meshes = [], box = new THREE.Box3();
   figure.traverseVisible(mesh => {
     const { position, color } = mesh.geometry?.attributes ?? {};
-    if (!mesh.isMesh || mesh.isInstancedMesh || !position || !color) return;
+    if (!mesh.isMesh || mesh.isInstancedMesh || !position || !mesh.material.visible) return; // (a tap area is not drawn)
     const count = position.count, index = mesh.geometry.index?.array ?? Uint32Array.from({ length: count }, (_, i) => i);
     const parent = Int32Array.from({ length: count }, (_, i) => i);
     const find = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
-    for (let i = 0; i < index.length; i += 3) {
+    if (!color) parent.fill(0);
+    else for (let i = 0; i < index.length; i += 3) {
       const a = find(index[i]);
       parent[find(index[i + 1])] = a;
       parent[find(index[i + 2])] = a;
     }
-    const sums = new Map(), points = new Float32Array(count * 3);
+    const sums = new Map(), points = new Float32Array(count * 3), colors = new Float32Array(count * 3), own = mesh.material.color.toArray();
     matrix.multiplyMatrices(toFigure, mesh.matrixWorld);
     for (let i = 0; i < count; i++) {
       point.fromBufferAttribute(position, i).applyMatrix4(matrix).toArray(points, i * 3);
       box.expandByPoint(point);
       const root = find(i), sum = sums.get(root) ?? sums.set(root, [0, 0, 0, 0]).get(root);
-      sum[0] += color.getX(i); sum[1] += color.getY(i); sum[2] += color.getZ(i); sum[3]++;
+      for (let k = 0; k < 3; k++) sum[k] += colors[i * 3 + k] = own[k] * (color?.getComponent(i, k) ?? 1);
+      sum[3]++;
     }
-    const own = new Map();
+    const pieceAt = new Map();
     for (const [root, [r, g, b, n]] of sums) {
-      const id = partOf(mesh.name, [r / n, g / n, b / n]), part = id === null ? FEATURE : parts.indexOf(id);
+      const id = partOf(mesh.name, [r / n, g / n, b / n], mesh), part = id === null ? FEATURE : parts.indexOf(id);
       if (part < 0) throw new RangeError(`Unknown coloring part ${id}`);
-      own.set(root, pieces.length);
+      pieceAt.set(root, pieces.length);
       pieces.push({ part, light: luminance(r / n, g / n, b / n) });
     }
-    meshes.push({ mesh, points, index, pieceOf: Int32Array.from({ length: count }, (_, i) => own.get(find(i))) });
+    meshes.push({ mesh, points, index, colors, toned: Boolean(color), pieceOf: Int32Array.from({ length: count }, (_, i) => pieceAt.get(find(i))) });
   });
   // How light each part is on average: its own light and dark accents stay visible as soft shading.
   const mean = new Map();
   for (const { part, light } of pieces) { const m = mean.get(part) ?? mean.set(part, [0, 0]).get(part); m[0] += light; m[1]++; }
   for (const item of meshes) {
-    const { color } = item.mesh.geometry.attributes;
-    item.shade = Float32Array.from({ length: color.count }, (_, i) => {
+    const { colors, toned } = item;
+    item.shade = Float32Array.from({ length: colors.length / 3 }, (_, i) => {
       const { part } = pieces[item.pieceOf[i]];
       if (part === FEATURE) return 1;
+      if (!toned) return .97;
       const [sum, n] = mean.get(part);
-      return Math.min(1, Math.max(.72, .94 * luminance(color.getX(i), color.getY(i), color.getZ(i)) / (sum / n)));
+      return Math.min(1, Math.max(.72, .94 * luminance(...colors.subarray(i * 3, i * 3 + 3)) / (sum / n)));
     });
   }
   return { meshes, pieces, box };
@@ -74,8 +78,7 @@ export function drawPage(figure, height = PAGE_HEIGHT) {
   const view = pageView(figure.box, height), { width } = view, size = width * height;
   const depth = new Float32Array(size).fill(-Infinity), piece = new Int32Array(size).fill(EMPTY), light = new Float32Array(size);
   const tint = new Map(); // features keep their own color
-  for (const { mesh, points, index, pieceOf, shade } of figure.meshes) {
-    const { color } = mesh.geometry.attributes;
+  for (const { points, index, colors, pieceOf, shade } of figure.meshes) {
     for (let i = 0; i < index.length; i += 3) {
       const a = index[i], b = index[i + 1], c = index[i + 2];
       const ax = view.x(points[a * 3]), ay = view.y(points[a * 3 + 1]), bx = view.x(points[b * 3]), by = view.y(points[b * 3 + 1]);
@@ -93,7 +96,7 @@ export function drawPage(figure, height = PAGE_HEIGHT) {
         depth[at] = z;
         piece[at] = id;
         light[at] = u * shade[a] + v * shade[b] + w * shade[c];
-        if (feature) tint.set(at, [color.getX(a), color.getY(a), color.getZ(a)]);
+        if (feature) tint.set(at, colors.subarray(a * 3, a * 3 + 3));
       }
     }
   }
@@ -104,7 +107,7 @@ export function drawPage(figure, height = PAGE_HEIGHT) {
 
 const INK = [58, 45, 72];
 function drawArt({ width, height, scale, part, piece, depth, light, tint }) {
-  const fine = height / 1280; // line widths, on a page of any size
+  const fine = width / 527; // line widths, on a page of any size
   const size = width * height, ink = new Float32Array(size), art = new Uint8ClampedArray(size * 4);
   const bright = at => { const c = tint.get(at); return Boolean(c) && luminance(...c) > .7; };
   /** How strong the line between two neighboring pixels is: 0 none, 1 thin (inside a part), 2 bold. */

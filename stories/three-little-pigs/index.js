@@ -12,6 +12,7 @@ import { createStrongScene } from './strong-scene.js';
 import { createChimneyScene } from './chimney-scene.js';
 import { createDinnerScene } from './dinner-scene.js';
 import { createThreePigsAR } from './ar-adapter.js';
+import { createThreePigsColoring } from './coloring.js';
 import id from './lang/id.js';
 
 const builders = {
@@ -32,6 +33,7 @@ export default {
   translations: { id },
   arModels: { 'full-story': createThreePigsAR },
   arText: { character: 'the three little pigs', place: 'Place Pigs' },
+  coloring: { 'full-story': createThreePigsColoring },
   load() {
     return { sceneFactories: metadata.scenes.map(({ id, kind }) => kind === 'reading' ? createReadingScene(reading) : { id, build: builders[id] }) };
   },

@@ -1,6 +1,7 @@
 // The Little Mermaid's coloring page, opened from The Complete Story (user, 2026-12-27): only
 // she is painted, not the sea or the fish. Play shows the same model (built fine, as in AR)
 // in the child's colors in the sea of scene 1, with her idle swim and her spin and cheer.
+import { tapNearest } from '../../core/coloring/stage-taps.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { rgb } from './sculpt.js';
@@ -54,17 +55,11 @@ export function createLittleMermaidColoring({ THREE, reducedMotion = () => false
       sea = createSceneSea({ THREE, scene, kit, reducedMotion });
       creatures = createSeaCreatures({ THREE, scene, kit, sea, bubbles: sea.bubbles, sound() {}, reducedMotion });
       object.position.set(HERO.x, HERO.y, HERO.z);
-      return { target: [HERO.x, HERO.y - .28, HERO.z], rise: 1.5 };
+      return { target: [HERO.x, HERO.y - .28, HERO.z], rise: 1.5, fov: 32, width: 2.3, height: 4.3 };
     },
     /** What the finger touches acts; anywhere else, she does. Returns its id. */
     tap(raycaster) {
-      let best = null;
-      for (const target of [{ id: hero.id, hitArea: hero.hit, onTap: act }, ...creatures.tapTargets, ...sea.tapTargets]) {
-        const [hit] = raycaster.intersectObject(target.hitArea, true);
-        if (hit && (!best || hit.distance < best.hit.distance)) best = { target, hit };
-      }
-      if (best) best.target.onTap(best.hit); else act();
-      return best?.target.id ?? null;
+      return tapNearest(raycaster, [{ id: hero.id, hitArea: hero.hit, onTap: act }, ...creatures.tapTargets, ...sea.tapTargets], act);
     },
     update(dt) {
       time += dt;

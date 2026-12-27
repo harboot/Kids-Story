@@ -12,8 +12,7 @@ const ERASER_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none"
 const UNDO_ICON = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M8 4 3.5 8.5 8 13M4 8.5h9.5a6 6 0 0 1 0 12H8"/></svg>';
 const CONFIRM_MS = 3000; // "clear all" asks for a second tap within this time
 const TAP = 10; // pixels a finger may move in Play and still be a tap
-const STAGE = { fov: 32, height: 4.3, width: 2.3 }; // world units that fit in view while the character moves
-const TALL = 2.2; // the picture fills the width, but is at most this many screens high
+const TALL = 2.2; // the picture fills the width, but is at most this many screens high (a story may allow more)
 const THUMB = 64; // the scroll bar's handle, in pixels: never smaller
 
 /** Where a pointer is on the page, for a canvas shown with `object-fit: contain`. */
@@ -23,8 +22,8 @@ export function pagePoint({ left, top, width, height }, page, clientX, clientY) 
 }
 
 /** How large the picture is in its frame, and how far it can scroll. */
-export function fitPage({ width, height }, page) {
-  const high = Math.min(width * page.height / page.width, height * TALL);
+export function fitPage({ width, height }, page, tall = TALL) {
+  const high = Math.min(width * page.height / page.width, height * tall);
   return { width: high * page.width / page.height, height: high, hidden: Math.max(0, high - height) };
 }
 
@@ -98,7 +97,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     let content = null;
     try {
       content = create({ THREE, reducedMotion });
-      const figure = readFigure(THREE, content.figure, content), page = drawPage(figure);
+      const figure = readFigure(THREE, content.figure, content), page = drawPage(figure, content.page?.height);
       const paint = createPaint(page, { paint: saved.get(id) });
       saved.set(id, paint.paint);
       for (const canvas of [paper, lines]) { canvas.width = page.width; canvas.height = page.height; }
@@ -137,7 +136,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     if (mode !== 'draw') return;
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height) return;
-    const size = fitPage({ width, height }, current.page), handle = Math.max(THUMB, bar.clientHeight * height / size.height);
+    const size = fitPage({ width, height }, current.page, current.content.page?.tall), handle = Math.max(THUMB, bar.clientHeight * height / size.height);
     for (const canvas of [paper, lines]) Object.assign(canvas.style, { width: `${size.width}px`, height: `${size.height}px`,
       left: `${(width - size.width) / 2}px`, top: `${size.hidden ? -size.hidden * scrolled : (height - size.height) / 2}px` });
     bar.style.visibility = size.hidden ? '' : 'hidden';
@@ -204,18 +203,19 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
 
   function buildShow() {
     const painted = createPaintedFigure(THREE, current.figure, current.page, current.content.parts.length);
-    const scene = new THREE.Scene(), show = { scene, painted, angle: 0, camera: new THREE.PerspectiveCamera(STAGE.fov, 1, .1, 115) };
+    const scene = new THREE.Scene(), show = { scene, painted, angle: 0, camera: new THREE.PerspectiveCamera(40, 1, .1, 115) };
     current.show = show; // released with the rest, also when the set cannot be built
     scene.add(current.content.object);
     show.view = current.content.stage(scene); // the story's own place around the character
     show.ready = true;
   }
-  function frameCamera({ camera, view: { target, rise }, angle }) {
+  // `fov`, and the `width` and `height` in world units that must stay in view around `target`.
+  function frameCamera({ camera, view: { target, rise, fov, width: wide, height: high }, angle }) {
     const { clientWidth: width, clientHeight: height } = view.renderer.domElement;
     if (!width || !height) return;
     camera.aspect = width / height;
-    const half = Math.max(STAGE.height, STAGE.width / camera.aspect) / 2;
-    const distance = half / Math.tan(STAGE.fov * Math.PI / 360);
+    camera.fov = fov;
+    const distance = Math.max(high, wide / camera.aspect) / 2 / Math.tan(fov * Math.PI / 360);
     camera.position.set(target[0] + Math.sin(angle) * distance, target[1] + rise, target[2] + Math.cos(angle) * distance);
     camera.lookAt(...target);
     camera.updateProjectionMatrix();
@@ -263,7 +263,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   }
   playButton.addEventListener('click', play);
 
-  // In Play a tap goes to the story (the character or a creature acts), and a drag goes round her.
+  // In Play a tap goes to the story (a character or an animal acts), and a drag goes round them.
   let turning = null;
   panel.addEventListener('pointerdown', event => {
     if (mode === 'play' && !turning && event.target === panel) turning = { id: event.pointerId, x: event.clientX, from: event.clientX, moved: false };
@@ -271,7 +271,10 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   panel.addEventListener('pointermove', event => {
     if (mode !== 'play' || turning?.id !== event.pointerId) return;
     turning.moved ||= Math.abs(event.clientX - turning.from) > TAP;
-    if (turning.moved) current.show.angle -= (event.clientX - turning.x) / Math.max(1, panel.clientWidth) * Math.PI * 2;
+    if (turning.moved) {
+      const { show } = current, limit = show.view.turnLimit ?? Infinity; // a place with a house behind them has a front
+      show.angle = Math.max(-limit, Math.min(limit, show.angle - (event.clientX - turning.x) / Math.max(1, panel.clientWidth) * Math.PI * 2));
+    }
     turning.x = event.clientX;
   });
   for (const name of ['pointerup', 'pointercancel']) panel.addEventListener(name, event => {
