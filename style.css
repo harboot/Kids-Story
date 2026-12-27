@@ -301,6 +301,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story-category { min-width: 132px; padding: 7px 12px; border-radius: 999px; text-align: center;
   color: #24556a; background: #e5f1f1; font-size: clamp(14px, 2vw, 17px); font-weight: 800; line-height: 1.2; }
 #story-picker .story-cover { position: relative; width: 100%; aspect-ratio: 16 / 9; }
+#story-picker .story-count-label { position: absolute; left: 7px; top: 7px; padding: 4px 9px; border-radius: 999px; background: #17324ae6; color: #fff;
+  font-size: clamp(11px, 1.2vw, 14px); font-weight: 800; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 5px #0004; pointer-events: none; }
 #story-picker .story-category-label { position: absolute; right: 7px; bottom: 7px; padding: 4px 8px;
   border-radius: 7px; color: #fff; font-size: clamp(10px, 1.15vw, 13px); font-weight: 800;
   line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 5px #0004; pointer-events: none; }

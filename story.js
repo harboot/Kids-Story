@@ -1,7 +1,7 @@
 import { checkARSupport } from './core/ar/ar-engine.js';
 import { createStoryShell } from './core/story-shell.js';
 import { storyMetadata } from './stories/catalog.js';
-import { storyActivities } from './stories/activities.js';
+import { storyActivities, storyCounts } from './stories/activities.js';
 import { storyTitles } from './stories/titles.js';
 import { registerServiceWorker } from './core/pwa.js';
 import { canWarmModules, createStoryPreloader, recentStory } from './core/story-preloader.js';
@@ -183,7 +183,7 @@ export const stories = {
 for (const [id, story] of Object.entries(stories)) story.titles = storyTitles[id];
 
 export function startStory(root, preloader, options) {
-  return createStoryShell({ root, loadThree: preloader?.loadThree ?? loadThree, stories, preloader, activities: storyActivities, ...options });
+  return createStoryShell({ root, loadThree: preloader?.loadThree ?? loadThree, stories, preloader, activities: storyActivities, counts: storyCounts, ...options });
 }
 
 const root = globalThis.document?.querySelector('#story');

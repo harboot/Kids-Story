@@ -17,3 +17,9 @@ export const storyActivities = Object.freeze({
     'when-i-grow-up': 'firefighter',
   }),
 });
+// How many AR models and drawings a story has, where it is more than one: the label on its card
+// in those two lists. The same test keeps these equal to the story's own lists.
+export const storyCounts = Object.freeze({
+  ar: Object.freeze({ 'dinosaur-world': 10, 'when-i-grow-up': 10, robots: 10, nusantara: 10, electricity: 6 }),
+  coloring: Object.freeze({ 'when-i-grow-up': 10 }),
+});

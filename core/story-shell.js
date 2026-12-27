@@ -34,7 +34,7 @@ const KEY_TURN = Math.PI / 8;
  * one story, one scene at a time, with finger-drag rotation and tap reactions.
  * Works in landscape and portrait.
  */
-export async function createStoryShell({ root, loadThree, stories, preloader, activities = {}, start = 'read', onHome = null }) {
+export async function createStoryShell({ root, loadThree, stories, preloader, activities = {}, counts = {}, start = 'read', onHome = null }) {
   const $ = selector => root.querySelector(selector);
   initLanguage();
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
@@ -652,6 +652,12 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const gallery = createStoryGallery({
     list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),
     stories, current: () => storyId, select: choose, offers: () => (activities[purpose] ? Object.keys(activities[purpose]) : null),
+    // On the AR and coloring lists each card says how many there are.
+    note: id => {
+      if (!activities[purpose]) return null;
+      const count = counts[purpose]?.[id] ?? 1;
+      return t(`picker.${purpose === 'ar' ? 'model' : 'picture'}${count === 1 ? '' : 's'}`, { count });
+    },
     onRender: () => warmGallery(),
   });
   // Words written by the shell follow a new language; the page's own words are data-i18n.
