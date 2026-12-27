@@ -8,6 +8,10 @@ const MARGIN = .02, SIDE = .008, EMPTY = -1;
 /** Line widths on the screen, in CSS pixels, the same on every drawing (user, 2026-12-27). */
 export const LINE = Object.freeze({ outline: 2, inner: 1 });
 const SCREEN = 360; // CSS pixels: how wide the picture is taken to be until the screen says
+const TALL_SCREEN = 480; // and how high a wide picture is, which takes the height instead
+// In CSS pixels on such a screen: a detail smaller than a dot 20 wide (near the brush's 24) is not for
+// the child to paint; one that is also thinner than SPECK is a scrap of what lies round it.
+const TIP = 20, SPECK = 4;
 const luminance = (r, g, b) => .2126 * r + .7152 * g + .0722 * b;
 
 /**
@@ -46,7 +50,7 @@ export function readFigure(THREE, figure, { parts, partOf }) {
       const id = partOf(mesh.name, [r / n, g / n, b / n], mesh), part = id === null ? FEATURE : parts.indexOf(id);
       if (part < 0) throw new RangeError(`Unknown coloring part ${id}`);
       pieceAt.set(root, pieces.length);
-      pieces.push({ part, light: luminance(r / n, g / n, b / n) });
+      pieces.push({ part, light: luminance(r / n, g / n, b / n), color: [r / n, g / n, b / n] });
     }
     meshes.push({ mesh, points, index, colors, toned: Boolean(color), pieceOf: Int32Array.from({ length: count }, (_, i) => pieceAt.get(find(i))) });
   });
@@ -107,8 +111,63 @@ export function drawPage(figure, height = PAGE_HEIGHT, unit) {
   }
   const part = new Uint8Array(size);
   for (let i = 0; i < size; i++) if (piece[i] !== EMPTY) { const p = figure.pieces[piece[i]].part; part[i] = p === FEATURE ? FEATURE : p + 1; }
+  const screen = width > height ? height / TALL_SCREEN : width / SCREEN; // page pixels to a CSS pixel
+  settleDetails(figure, { width, part, piece, depth, light, tint }, screen);
   const draw = unit => drawArt({ width, height, scale: view.scale, part, piece, depth, light, tint }, unit);
   return { ...view, part, draw, art: unit === null ? null : draw(unit ?? width / SCREEN) };
+}
+
+/**
+ * Takes the stray details too small to paint off the child's hands (user, 2026-12-27). A thin scrap
+ * beside a larger part joins it, and gets that part's paint and no line of its own; any other
+ * tiny detail, a jewel or a button, keeps the model's own color like an eye. The pieces of the
+ * model that are seen only there follow, so Play shows the same.
+ */
+function settleDetails(figure, { width, part, piece, depth, light, tint }, screen) {
+  const size = part.length, tiny = Math.PI * (TIP / 2 * screen) ** 2, thick = Math.max(2, Math.round(SPECK * screen));
+  const label = new Int32Array(size).fill(-1), areas = [], queue = new Int32Array(size), large = new Set();
+  const beside = at => [at % width ? at - 1 : -1, at % width < width - 1 ? at + 1 : -1, at - width, at + width < size ? at + width : -1];
+  for (let start = 0; start < size; start++) {
+    if (label[start] >= 0 || !part[start] || part[start] === FEATURE) continue;
+    let head = 0, tail = 1;
+    queue[0] = start;
+    label[start] = areas.length;
+    while (head < tail) for (const next of beside(queue[head++])) {
+      if (next >= 0 && label[next] < 0 && part[next] === part[start]) { label[next] = areas.length; queue[tail++] = next; }
+    }
+    areas.push(tail < tiny ? queue.slice(0, tail) : null); // only the small ones are kept
+    if (tail >= tiny) large.add(part[start]);
+  }
+  const seen = new Map(), moved = new Map(); // visible pixels of each piece, and where those that changed went
+  for (let i = 0; i < size; i++) if (piece[i] !== EMPTY) seen.set(piece[i], (seen.get(piece[i]) ?? 0) + 1);
+  areas.forEach((pixels, own) => {
+    // A part that is small wherever it is (a gem, a beak) stays the child's: it is never lost.
+    if (!pixels || !large.has(part[pixels[0]])) return;
+    const touching = new Map(); // the larger parts round it: how long the border, and one pixel there
+    let broad = false;
+    for (const at of pixels) {
+      for (const next of beside(at)) {
+        if (next < 0 || label[next] < 0 || label[next] === own || areas[label[next]]) continue;
+        const found = touching.get(part[next]) ?? touching.set(part[next], { long: 0, at: next }).get(part[next]);
+        found.long++;
+      }
+      // A square of `thick` pixels fits inside it.
+      broad ||= at % width + thick <= width && Array.from({ length: thick * thick }, (_, i) => at + i % thick + Math.floor(i / thick) * width).every(to => label[to] === own);
+    }
+    const around = broad ? null : [...touching.values()].sort((a, b) => b.long - a.long)[0];
+    const to = around ? { part: part[around.at], piece: piece[around.at], depth: depth[around.at], light: light[around.at] } : null;
+    for (const at of pixels) {
+      const id = piece[at], target = to ? to.part : FEATURE;
+      const gone = moved.get(id) ?? moved.set(id, new Map()).get(id);
+      gone.set(target, (gone.get(target) ?? 0) + 1);
+      part[at] = target;
+      if (to) { piece[at] = to.piece; depth[at] = to.depth; light[at] = to.light; }
+      else tint.set(at, figure.pieces[id].color);
+    }
+  });
+  for (const [id, gone] of moved) for (const [target, count] of gone) {
+    if (count === seen.get(id)) figure.pieces[id].part = target === FEATURE ? FEATURE : target - 1;
+  }
 }
 
 /**

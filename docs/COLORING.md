@@ -12,6 +12,8 @@ Do not copy the screen or renderer.
 - Paint the story's original main character(s), never the background, NPCs or scenery.
   The large front-view drawing uses the story's existing 3D model, not an unrelated image.
   Outlines are 2 CSS px and inner lines 1 CSS px on the screen, on every drawing.
+  Stray details too small to paint are not left white: a thin scrap takes the paint round it,
+  another tiny one keeps the model's color; a part that is small everywhere stays paintable.
   Keep the face features readable and the limbs separated. Multiple characters are stacked
   vertically on the page, not squeezed across the phone.
 - Top row: Back, the ‹ name (i/n) › switch when there is more than one drawing, then Play (▶ icon only).
