@@ -52,6 +52,37 @@ for (const id of FILMS) test(`${id}: no opening cinematic; the film is calm, cle
   loader.unload();
 });
 
+// A jerk is a sudden change of speed in one frame: a pose or place snapping.
+for (const id of FILMS) test(`${id}: the characters move smoothly, with no jerks outside the cuts`, () => {
+  const { loader, scene } = build(id);
+  scene.watch.start();
+  const { shots, duration } = scene.watch;
+  const parts = [];
+  for (const name of ['Little Mermaid', 'Big sister Coral', 'Big sister Pearl', 'Sea witch', 'Prince in the waves', 'Prince on the sand', 'Kind girl'])
+    scene.scene.getObjectByName(name)?.traverse(part => { if (part.name === name || /Shoulder|Elbow|head|spine|tail/i.test(part.name)) parts.push({ name, part }); });
+  const jerks = [];
+  for (let frame = 1; frame < duration * 60; frame++) {
+    const time = frame / 60;
+    scene.watch.update(1 / 60);
+    scene.update(1 / 60);
+    for (const entry of parts) {
+      const at = entry.part.position.clone(), turn = entry.part.quaternion.clone();
+      if (entry.at) {
+        const speed = [at.distanceTo(entry.at), turn.angleTo(entry.turn)];
+        // The first half second settles in the dark of the first shot.
+        const splash = entry.name === 'Prince in the waves' && Math.abs(time - 21) < .1; // he hits the water
+        // (an arm raised briskly in a tap reaction starts at under .12 rad a frame)
+        if (entry.speed && time > .5 && !splash && cutShade(shots, time) < .8 && (Math.abs(speed[0] - entry.speed[0]) > .02 || Math.abs(speed[1] - entry.speed[1]) > .12))
+          jerks.push(`${entry.name} ${entry.part.name} at ${time.toFixed(2)} s`);
+        entry.speed = speed;
+      }
+      entry.at = at; entry.turn = turn;
+    }
+  }
+  assert.deepEqual(jerks.slice(0, 6), []);
+  loader.unload();
+});
+
 test('the film of scene 2 lifts the spoon and puts it back', () => {
   const { loader, scene } = build('treasures');
   const spoon = scene.scene.getObjectByName('Silver spoon'), home = spoon.position.clone();

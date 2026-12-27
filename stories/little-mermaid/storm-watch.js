@@ -41,7 +41,7 @@ export function createStormFilm({ hero, prince, ship, sea, sound, rescue, rail: 
       ship.deckPoint(...RAIL, onDeck);
       const u = Math.max(0, Math.min(1, (t - S.fall[0]) / (S.fall[1] - S.fall[0]))), e = smooth(u);
       const water = sea.height(SPLASH.x, SPLASH.z) * .9;
-      p.weight = 1; p.float = u >= 1; p.lie = e; p.flail = Math.sin(Math.PI * u);
+      p.weight = 1; p.float = u >= 1; p.lie = e; p.flail = Math.sin(Math.PI * e);
       p.position.set(onDeck.x + (SPLASH.x - onDeck.x) * e, onDeck.y + (water - onDeck.y) * u + 1.6 * u * (1 - u), onDeck.z + (SPLASH.z - onDeck.z) * e);
       p.yaw = turnTo(L.ship.yaw, rescue.carryStart.yaw, e);
     }

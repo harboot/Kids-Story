@@ -61,7 +61,7 @@ export function createUnderTheSeaFilm({ hero, sisters, sea, creatures, sound }) 
       sisters.forEach((sister, i) => {
         const look = MERMAIDS[i + 1], side = i ? 1 : -1, to = CLOSER[i];
         sister.travel.weight = 1;
-        glide(sister.travel, t, F.sisters + .4, F.sisters + 6, [to[0] + side * 1.6, to[1] + .7, to[2] - .6], to, t < F.sisters + 6 ? -side * 1.1 : -side * .35);
+        glide(sister.travel, t, F.sisters + .4, F.sisters + 6, [to[0] + side * 1.6, to[1] + .7, to[2] - .6], to, -side * (1.1 - .75 * between(t, F.sisters + 5, F.end + 9, 1.6))); // turning to us as she arrives
         sister.travel.greet = between(t, F.sisters + 6, F.sisters + 11);
       });
     }

@@ -46,7 +46,7 @@ export function createBirthdayFilm({ hero, sisters, dolphins, ship, sea, sound, 
       const side = i ? 1 : -1, to = [H.x + side * 1.1, H.y, H.z - 1.2];
       sister.travel.weight = t >= F.fireworks ? 1 : 0;
       glide(sister.travel, t, F.fireworks, F.fireworks + 6, [to[0] + side * 2.5, H.y, to[2]], to, 0);
-      if (t >= F.fireworks + 6) sister.travel.yaw = Math.PI - side * .4;
+      sister.travel.yaw = (Math.PI - side * .4) * smooth((t - F.fireworks - 4.5) / 2.5);
     });
     if (passed(8.4)) hero.onTap(); // the surface: a splash from her tail
     if (passed(F.ship + 1)) sound('ship');
