@@ -12,6 +12,8 @@ export const PALETTE = Object.freeze([
 ].map(Object.freeze));
 export const ERASER = 0;
 export const UNDO_STEPS = 30;
+/** The brush's width on the screen in CSS pixels, the same on every drawing (user, 2026-12-27). */
+export const BRUSH = 24;
 /** RGB bytes of a palette number; bare paper is white. */
 export const paintColor = number => number === ERASER ? [255, 255, 255] : [1, 3, 5].map(i => parseInt(PALETTE[number - 1].color.slice(i, i + 2), 16));
 
@@ -79,7 +81,10 @@ export function createPaint({ width, height, part }, { radius = width * .0485, p
     return { x: left, y: top, width: right - left, height: bottom - top };
   }
   return {
-    paint, radius,
+    paint,
+    /** In page pixels: the screen sets it from the size the picture is shown at. */
+    get radius() { return radius; },
+    set radius(value) { radius = value; },
     begin(x, y, color) { end(); before.set(paint); stroke = { x, y, color, part: 0 }; return draw(x, y); },
     move: draw,
     end,

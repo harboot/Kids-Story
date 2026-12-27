@@ -5,7 +5,7 @@ import { onLanguageChange, t } from '../i18n.js';
 import { afterPaint } from '../scene-preparation.js';
 import { disposeObjectTree } from '../scene-loader.js';
 import { drawPage, readFigure } from './drawing.js';
-import { createPaint, ERASER, PALETTE, writePixels } from './paint.js';
+import { BRUSH, createPaint, ERASER, PALETTE, writePixels } from './paint.js';
 import { createPaintedFigure } from './paint-texture.js';
 import { createTapFocus, TAP_FOCUS } from '../tap-focus.js';
 import { DOUBLE_TAP } from '../tap-interactions.js';
@@ -173,6 +173,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   /** The lines keep their width on the screen, so they are drawn for the size of the picture. */
   function drawLines(shown) {
     const { page } = current, unit = page.width / shown;
+    current.paint.radius = BRUSH / 2 * unit; // as wide on the screen on every drawing
     if (current.unit && Math.abs(unit / current.unit - 1) < .1) return;
     current.unit = unit;
     const art = lines.getContext('2d'), over = art.createImageData(page.width, page.height);

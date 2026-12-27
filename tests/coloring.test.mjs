@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/little-mermaid/index.js';
 import { COLORING_PARTS, createLittleMermaidColoring } from '../stories/little-mermaid/coloring.js';
 import { drawPage, LINE, FEATURE, readFigure } from '../core/coloring/drawing.js';
-import { createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
+import { BRUSH, createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
 import { createPaintedFigure, spreadPart } from '../core/coloring/paint-texture.js';
 import { createColoringScreen, fitPage, pagePoint, sideways } from '../core/coloring/coloring-screen.js';
 
@@ -223,6 +223,8 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   assert.deepEqual($('#coloring-palette').children.slice(15, 18).map(button => button === $('#coloring-clear')), [false, false, true]);
   assert.equal(await screen.open('mermaid', create), true);
   assert.equal(root.dataset.coloring, 'draw');
+  const shown = parseFloat($('#coloring-paint').style.width);
+  assert.ok(Math.abs(screen.paint.radius * 2 * shown / page.width - BRUSH) < .01, 'the brush is as wide on the screen whatever the drawing');
   const [clientX, clientY] = spot('tail', .6), stage = $('#coloring-stage'), dot = () => screen.paint.paint[Math.floor(clientY) * page.width + Math.floor(clientX)];
   const stroke = () => { stage.fire('pointerdown', { clientX, clientY }); stage.fire('pointerup'); };
   $('#coloring-palette').children[5].fire('click');
