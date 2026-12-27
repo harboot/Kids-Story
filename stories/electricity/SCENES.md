@@ -21,6 +21,8 @@
 
 ## Scene
 
+- Scene 1: cahaya bulan dan warna langit sedikit lebih terang saat padam; kunang-kunang bergerak independen dari kelistrikan kota. Scene 8 mempertahankan warna langit yang sama.
+
 ### Scene 1: A World Without Electricity (`power-outage`)
 
 - `city-night-scene.js`: Niko dan Lumi berjalan di plaza pedestrian tengah kota malam. Gedung tinggi, neon kotak pertokoan, layar iklan logo asli Harboot dan lampu jalan serentak padam, termasuk jendela gedung jauh. Kota tetap padam setelah cinematic; cahaya bulan, Lumi berbaterai dan tiga senter genggam milik NPC menjaga plaza terlihat. Lima NPC berjalan saat kota terang, lalu berhenti dan bereaksi. Niko dan Lumi ingin mencari tahu asal listrik, menuju Scene 2. Tap Niko mengulang cinematic; tap lampu, neon, layar, NPC dan Lumi memberi reaksi. Model rumah dan perangkat lama tetap tersedia di `home-scene.js` untuk Scene 9–10.
@@ -48,19 +50,19 @@
 
 - `steam-model.js`: model simulasi siklus uap tertutup berskala 2× di scene (AR tetap skala lama), bukan rancangan ketel tekanan. Pemanas berpendar, air mendidih, aliran uap putih (visualisasi), tiga tingkat runner pada satu poros, rotor generator, indikator listrik, kondensor dan aliran air kembali berwarna biru. Detail tambahan pada pengikat, kumparan dan penukar panas.
 - `steam-plant.js`: halaman pengunjung di pembangkit, balai turbin, menara pendingin dengan kabut air putih, jalan dan desa. Niko/Lumi di area demonstrasi, tidak mengoperasikan peralatan asli.
-- `steam-scene.js`: cinematic dan tap berulang menunjukkan panas → uap → turbin → listrik → kondensasi. Tiga reaksi tambahan pada turbin, generator, kondensor; kamera 360°. Musik memakai tema air yang sudah ada.
+- `steam-scene.js`: cinematic dan tap berulang menunjukkan panas → uap → turbin → listrik → kondensasi. Tiga reaksi tambahan pada turbin, generator, kondensor; kamera normal 30% lebih dekat dan tetap 360°. Musik memakai tema air yang sudah ada.
 
 ### Scene 6: The Generator (`generator`)
 
 - `generator-model.js`: generator AC potongan terbuka berskala 2× pada scene, dengan detail baut bingkai, kutub magnet, kumparan dan penggerak (AR tetap skala lama); magnet dua kutub merah-biru, delapan kumparan tembaga tetap, poros dan roda penggerak satu fase rotasi. Garis medan magnet ikut berputar dan tetap terlihat saat diam; indikator kumparan dan gelombang tegangan AC merupakan visualisasi edukatif. Amplitudo dan terang lampu mengikuti kecepatan rotor.
 - `generator-park.js`: taman sains dengan pusat edukasi, plaza, patung energi, pepohonan dan pemukiman. Niko/Lumi berada di depan model, bukan mengoperasikan mesin asli.
-- `generator-scene.js`: cinematic dari penggerak ke rotor dan meter; tap rotor mengulang siklus lambat → cepat; kumparan menyoroti medan magnet, penggerak/meter mempercepat demonstrasi, lampu dapat diredupkan sementara. Kamera 360°. Musik memakai tema angin yang sudah ada.
+- `generator-scene.js`: cinematic dari penggerak ke rotor dan meter; tap rotor mengulang siklus lambat → cepat; kumparan menyoroti medan magnet, penggerak/meter mempercepat demonstrasi, lampu dapat diredupkan sementara. Kamera normal 30% lebih dekat dan tetap 360°. Musik memakai tema angin yang sudah ada.
 
 ### Scene 7: The Power Lines (`powerlines`)
 
 - `grid-model.js`: jaringan listrik edukatif berurutan dari pembangkit, transformator step-up, tiga menara transmisi rangka baja dengan konduktor melengkung, transformator step-down, tiang distribusi lebih pendek, dan lampu bangunan. Penanda emas adalah visualisasi perpindahan energi, bukan arah pergerakan elektron.
 - `grid-landscape.js`: dek observasi berpagar di tengah plaza persegi, jalan, sungai berarus, ladang, desa dan jaringan di kejauhan. Tokoh tidak menyentuh saluran asli; semua tap adalah pada simulasi edukatif.
-- `grid-scene.js`: tata letak mengelilingi dek persegi, dari sumber di kiri depan hingga kota di depan; kabel dan penanda mengikuti sambungan yang diputar. Cinematic mengorbit dengan Niko/Lumi sebagai pusat tetap; tap menara utama memutar ulang urutannya. Kamera 360° dan semua tahap punya reaksi. Menggunakan musik tema air yang sudah ada.
+- `grid-scene.js`: tata letak mengelilingi dek persegi, dari sumber di kiri depan hingga kota di depan; kabel dan penanda mengikuti sambungan yang diputar. Kamera normal lebih dekat dengan Niko/Lumi sebagai pusat orbit; cinematic mendekat mengikuti sumber, step-up, kabel transmisi, step-down, distribusi dan kota sesuai animasi listrik; tap menara utama memutar ulang urutannya. Kamera 360° dan semua tahap punya reaksi. Menggunakan musik tema air yang sudah ada.
 
 ### Scene 8: Electricity in Our Town (`townpower`)
 
@@ -85,8 +87,8 @@
 - `reading.js`: halaman bacaan bersama dari CORE; enam bagian merangkum semua sepuluh scene, lima fakta dan sumber EIA/DOE; terjemahan Indonesia di `lang/id.js`.
 - `ar-journey.js`: satu diorama otomatis, lebar awal 106 cm, empat pembangkit di kiri (air, angin, surya dan uap), gardu step-up, dua menara dan gardu step-down di tengah, kota dan rumah boneka di kanan. Keempat sumber memasok jaringan secara paralel. Penanda emas menunjukkan perpindahan energi, bukan partikel elektron atau ukuran teknik nyata.
 - Siklus 28 detik: pembangkit mulai bekerja, penanda transmisi dan distribusi bergerak, lampu kota dan peralatan rumah menyala, lalu beberapa peralatan rumah yang tidak diperlukan dimatikan. Mode reduced motion memperlihatkan keadaan akhir tanpa gerak. Bayangan lembut dan kontrol ukuran/rotasi memakai CORE.
-- Keputusan pengguna: AR **hanya** tampil di halaman penutup; adapter Scene 2–10 tidak lagi didaftarkan. Model dasar tetap dipakai ulang dan adapter lama tetap tersedia untuk pengujian modul.
+- Keputusan pengguna: AR tampil pada Scene 2–6 dan halaman penutup, dengan model dan label sesuai scene. Adapter lain tetap tersedia untuk pengujian modul.
 
 ## Penutup dan AR
 
-- Semua 10 scene interaktif dan halaman penutup selesai. Hanya `full-story` memiliki tombol AR.
+- Semua 10 scene interaktif dan halaman penutup selesai. Tombol AR tersedia pada Scene 2–6 dan `full-story` pada perangkat yang mendukung.

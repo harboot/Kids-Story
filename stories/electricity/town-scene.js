@@ -47,7 +47,7 @@ function reaction(){
 export function createTownScene({THREE,scene,audio,reducedMotion=()=>false}){
   const template=createStoryScene({...metadata.scenes.find(s=>s.id==='townpower'),...TOWN_POSE,orbitGround:townGround,renderScene:scene,intro:TOWN_INTRO});
   const kit=createKit(THREE,scene);
-  const {hemisphere,sun}=setupSceneLighting(THREE,scene,{sky:0x14203a,fog:[40,110],fogColor:0x1e2d45,hemisphere:[0xb5caff,0x59677d,.65],sun:{color:0xa6bbeb,intensity:.37,position:[-10,13,5]}});
+  const {hemisphere,sun}=setupSceneLighting(THREE,scene,{sky:0x1c2944,fog:[40,110],fogColor:0x27364e,hemisphere:[0xb5caff,0x59677d,.65],sun:{color:0xa6bbeb,intensity:.37,position:[-10,13,5]}});
   const world=createTownWorld(THREE,scene,kit),model=createTownModel(THREE,scene,kit);
   const niko=createNiko(THREE,scene,L.niko),lumi=createLumi(THREE,scene,kit,L.lumi);
   niko.object.position.y=.15;lumi.object.position.y=.15;niko.object.rotation.y=-.3;lumi.object.rotation.y=-.25;

@@ -11,7 +11,7 @@ import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 
-export const GRID_POSE=Object.freeze({position:[0,21.35,23],target:[0,1.35,0],framing:{far:FAR,verticalFov:64,minVerticalFov:52,portraitFovScale:1.25},lookUpLimit:75});
+export const GRID_POSE=Object.freeze({position:[0,15.8,16.3],target:[0,1.35,0],framing:{far:FAR,verticalFov:72,minVerticalFov:52,portraitFovScale:1.30,maxDistanceScale:1.28},lookUpLimit:75});
 export const GRID_STEPS=Object.freeze({source:1.1,transmit:3.2,reduce:6.5,deliver:8.0,settle:13.7});
 const S=GRID_STEPS,L=SQUARE_GRID_LAYOUT;
 function segmentDistance(x,z,a,b){
@@ -29,21 +29,30 @@ export function gridGround(x,z){
   if(Math.abs(x)<3.3&&Math.abs(z)<2.8)return 1.3;
   return .17;
 }
-const key=(t,angle,distance,height)=>({t,look:GRID_POSE.target,angle,distance,height});
-// The camera moves around the perimeter but the two companions remain its pivot.
+const key=(t,look,distance,height,angle=0)=>({t,look,angle,distance,height});
+// Track the successive energy markers: source/step-up, high-voltage span,
+// step-down, local distribution and the lit town. Return to the central orbit.
+const SOURCE=[-10,1.8,6],UP=[-10,2.7,0],HIGH_START=[-7,4.9,-7.5],HIGH_END=[4.5,4.9,-7.5],
+  DOWN=[10,2.8,-.5],LOCAL=[8,2.6,8],TOWN=[0,1.8,9];
 export const GRID_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  key(0,-.65,24,20),
-  key(2.1,-.95,20,16),
-  key(4.8,-2.65,20,17),
-  key(7.0,2.0,20,17),
-  key(9.35,.75,20,16),
-  key(12.1,0,23,20),
+  key(0,SOURCE,11,7.2,.6),
+  key(1.55,SOURCE,8.5,6.4,.6),
+  key(3.0,UP,8.5,6.4),
+  key(4.3,HIGH_START,9.5,6.7),
+  key(5.85,HIGH_END,9.5,6.7),
+  key(7.15,DOWN,8.5,6.4),
+  key(8.65,LOCAL,8.5,6.4),
+  key(10.35,TOWN,8.5,6.0),
+  key(12.45,GRID_POSE.target,16.3,14.45),
 ]});
 export const GRID_CINEMATIC=Object.freeze({duration:11.2,absolute:true,fromPose:true,keys:[
-  key(2.0,-.95,20,16),
-  key(4.6,-2.65,21,17),
-  key(7.0,2.0,20,17),
-  key(9.1,.55,20,16),
+  key(1.95,SOURCE,9,6.5,.6),
+  key(3.3,UP,8.5,6.4),
+  key(4.4,HIGH_START,9.5,6.7),
+  key(5.65,HIGH_END,9.5,6.7),
+  key(6.9,DOWN,8.5,6.4),
+  key(8.15,LOCAL,8.5,6.4),
+  key(9.6,TOWN,8.5,6.0),
 ]});
 function reaction(){
   let age=3,level=0;

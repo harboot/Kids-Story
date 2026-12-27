@@ -21,7 +21,7 @@ export function nightCityGround(x,z){
 }
 
 export function createNightCity(THREE,scene,kit,{signal}={}){
-  const outside=createOutside(THREE,scene,kit.shapes,{sky:{below:0x101c35,horizon:0x25334c,above:0x0a1630},
+  const outside=createOutside(THREE,scene,kit.shapes,{sky:{below:0x18253e,horizon:0x2e3d56,above:0x12203a},
     tints:[0x526073,0x4c5969,0x56606c],edge:0x45536b,land:-.05});
   const root=addGroup(THREE,scene,'Downtown night district'),s=kit.shapes(root);
   const powered=[],lights=[],targets=[];

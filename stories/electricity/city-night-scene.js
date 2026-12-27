@@ -29,12 +29,29 @@ export const CITY_CINEMATIC=Object.freeze({duration:9.0,absolute:true,fromPose:t
   key(6.4,[0,1.65,1.2],-.12,8.1,2.6),
   key(8.0,[0,2.05,-.3],0,11.1,2.4),
 ]});
+// Tiny independent bioluminescent insects, not part of the mains power circuit.
+function createFireflies(THREE,scene){
+  const count=24,mesh=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.075,0),new THREE.MeshBasicMaterial({color:0xffee88}),count);
+  mesh.name='Flying fireflies';mesh.frustumCulled=false;mesh.raycast=()=>{};scene.add(mesh);
+  const dummy=new THREE.Object3D();
+  return (time,power)=>{
+    for(let i=0;i<count;i++){
+      const side=i%2?1:-1,phase=i*2.39996;
+      dummy.position.set(side*(3.2+(i%5)*.87)+Math.sin(time*.51+phase)*.86,
+        .65+(i%6)*.36+Math.sin(time*.84+phase)*.34,
+        -.8+(i%7)*1.15+Math.cos(time*.43+phase)*.8);
+      const blink=.25+.75*Math.pow(.5+.5*Math.sin(time*2.2+phase),2);
+      dummy.scale.setScalar(blink*(1-.35*power));dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate=true;
+  };
+}
 function reaction(){let age=4,amount=0;return {trigger(){age=0;},update(dt){age+=dt;const goal=hold(age,[0,1.65],.7);amount+=Math.max(-dt*2.8,Math.min(dt*2.8,goal-amount));return amount;},reset(){age=4;amount=0;}};}
 export function createCityNightScene({THREE,scene,audio,signal,reducedMotion=()=>false}){
   const template=createStoryScene({...metadata.scenes[0],...CITY_POSE,orbitGround:nightCityGround,renderScene:scene,intro:CITY_INTRO});
-  const kit=createKit(THREE,scene),{hemisphere,sun}=setupSceneLighting(THREE,scene,{sky:0x14203a,fog:[40,110],fogColor:0x1e2d45,
+  const kit=createKit(THREE,scene),{hemisphere,sun}=setupSceneLighting(THREE,scene,{sky:0x1c2944,fog:[40,110],fogColor:0x27364e,
     hemisphere:[0xb5caff,0x59677d,1.3],sun:{color:0xa6bbeb,intensity:.65,position:[-10,13,5]}});
-  const city=createNightCity(THREE,scene,kit,{signal}),pedestrians=createCityPedestrians(THREE,scene,kit);
+  const city=createNightCity(THREE,scene,kit,{signal}),pedestrians=createCityPedestrians(THREE,scene,kit),fireflies=createFireflies(THREE,scene);
   const niko=createNiko(THREE,scene,{x:-.9,z:1.7}),lumi=createLumi(THREE,scene,kit,{x:1.1,z:1.7});
   const sound=createStorySound(audio),react=Object.fromEntries([...city.targets.map(t=>t.id),'niko','lumi'].map(id=>[id,reaction()]));
   const tap=id=>()=>{react[id].trigger();sound(id==='niko'?'hello':id==='lumi'?'robot':id==='city-billboard'?'tv':'lamp');};
@@ -69,9 +86,10 @@ export function createCityNightScene({THREE,scene,audio,signal,reducedMotion=()=
     niko.object.position.y=lumi.object.position.y=.15;
     const reactions={};for(const a of city.targets)reactions[a.id]=react[a.id].update(dt);
     city.update(power,reducedMotion()?0:time,reactions);
+    fireflies(reducedMotion()?0:time,power);
     pedestrians.update(reducedMotion()?0:dt,{elapsed,walkingUntil:5.5,blackout,immediate:reducedMotion()});
     // Residual moonlight keeps the two friends readable against the unlit street.
-    hemisphere.intensity=.27+1.0*power;sun.intensity=.19+.44*power;
+    hemisphere.intensity=.43+.84*power;sun.intensity=.26+.37*power;
     niko.update(dt,{hello:Math.max(hello,react.niko.update(dt)),look,walk});
     lumi.update(dt,Math.max(look*.75,react.lumi.update(dt)));
   }
