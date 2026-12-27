@@ -173,6 +173,11 @@ export const stories = {
     thumbnail: asset('./stories/cinderella/thumbnail.webp'),
     loadModule: () => import('./stories/cinderella/index.js'),
   },
+  'beauty-and-the-beast': {
+    ...storyMetadata['beauty-and-the-beast'],
+    thumbnail: asset('./stories/beauty-and-the-beast/thumbnail.webp'),
+    loadModule: () => import('./stories/beauty-and-the-beast/index.js'),
+  },
   'snow-white': {
     ...storyMetadata['snow-white'],
     thumbnail: asset('./stories/snow-white/thumbnail.webp'),
