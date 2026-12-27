@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/snow-white/index.js';
 import {GARDEN_POSE,GARDEN_INTRO,GARDEN_CINEMATIC,gardenGround} from '../stories/snow-white/royal-garden-scene.js';
-import {buildScene,checkScaleAndTempo,checkMergeSafety,checkCameraClearance,measureScene,measurePlace} from './helpers/story-checks.mjs';
+import {buildScene,checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,measureScene,measurePlace} from './helpers/story-checks.mjs';
 
 checkScaleAndTempo(story,{main:'snow-white',scenery:/^fountain$/,retap:true});
 checkMergeSafety(story);
+checkColorMerge(story,'royal-garden');
 checkCameraClearance(story.id,[{name:'garden opening',plan:GARDEN_INTRO,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40}]);
 test('the princess walks and greets her friends, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0);
@@ -20,5 +21,30 @@ test('the princess walks and greets her friends, water flows, replay settles',()
   }
   const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
   assert.ok(budget.meshes<=700,JSON.stringify(budget));assert.ok(budget.triangles<=500000,JSON.stringify(budget));assert.ok(place.ground>=8000,JSON.stringify(place));assert.ok(place.around>=10000,JSON.stringify(place));
+  loader.unload();
+});
+
+test('the royal garden has rich batched flower beds and six independently animated staff',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,0);
+  const find=name=>scene.scene.getObjectByName(name);
+  const run=seconds=>{for(let i=0;i<seconds*60;i++)scene.update(1/60);};
+  const beds=[];scene.scene.traverse(n=>{if(n.name.startsWith('Elliptical flower bed '))beds.push(n);});
+  assert.equal(beds.length,8);
+  assert.ok(find('Flower petals').isInstancedMesh&&find('Flower petals').count>1500);
+  assert.ok(find('Garden paving stones').count>300);
+  const staff=scene.tapTargets.filter(t=>/^(servant|gardener|guard)-/.test(t.id));
+  assert.equal(staff.length,6);
+  for(const role of ['servant','gardener','guard'])assert.equal(staff.filter(t=>t.id.startsWith(role)).length,2);
+  const servant=find('servant-1'),guard=find('guard-1'),shoulder=guard.getObjectByName('rightShoulder');
+  const start=servant.position.clone(),guardStart=guard.position.clone(),q=shoulder.quaternion.clone();
+  const drops=find('gardener-1 watering droplets'),m=new THREE.Matrix4(),m2=new THREE.Matrix4();drops.getMatrixAt(0,m);
+  run(1.4);
+  assert.ok(servant.position.distanceTo(start)>.15,'servant walks');
+  drops.getMatrixAt(0,m2);assert.notDeepEqual(m.elements,m2.elements,'watering moves');
+  staff.find(t=>t.id==='guard-1').onTap({});run(1);
+  assert.ok(shoulder.quaternion.angleTo(q)>.5,'guard salutes');
+  assert.deepEqual(guard.position.toArray(),guardStart.toArray(),'guard remains at post');
+  scene.reset();assert.ok(servant.position.distanceTo(start)<1e-6,'servant replay begins at same position');
+  assert.ok(shoulder.quaternion.angleTo(q)<1e-6,'guard resets salute');
   loader.unload();
 });
