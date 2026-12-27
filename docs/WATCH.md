@@ -1,0 +1,57 @@
+# Watch mode
+
+A story's scenes played as short films, in place of the opening cinematics (user,
+2026-12-27/28: liked as it is, and every story that gets Watch mode is made this way).
+Reference: all `*-watch.js` files of the Little Mermaid (`witch-watch.js` for the pace,
+`under-the-sea-watch.js` for friends placed per shot, `treasure-watch.js` for a held prop,
+`storm-watch.js` for a fall and a carry). Add it to another story or scene only when asked;
+a new story gets films instead of openings.
+
+## What the player sees
+
+- The scene opens still, with no opening cinematic and nothing playing by itself. The
+  cinematic button on the story card starts the film; Stop ends it.
+- The characters act the scene's text, which shows as subtitles in front of the logo. No voice.
+- At the end the scene returns to play. It never moves to another scene and adds no
+  next-scene button. Story-tap cinematics in play stay as they are.
+
+## Directing
+
+- About 70 seconds a scene. Something happens all the time: no long waits.
+- Every sentence of the text is acted, in order: arriving, looking, reacting, doing.
+  Reuse the scene's characters, props, taps and sounds; no new scene set.
+- One shot for each moment, about 8 to 12 seconds, joined by soft cuts.
+- The camera moves slowly all the time (`drift`: a glide round with a push closer),
+  never fast, never round the whole scene.
+- Close, for a phone held upright: about 3 to 6 units away (more only for a ship or a
+  palace). Both characters of a moment are in view, turned to the camera, with nothing in
+  the way (clear kelp or send passers-by off the set in `onShot` / `start`).
+- Characters ease into every pose, turn and swim: never switch `weight`, `swim` or a yaw
+  from one value to another in a frame (use `between`, `smooth`, a shortest-way turn).
+
+## Code
+
+- `<scene>-watch.js` exports `create<Scene>Film(…)`, which returns `createFilm({ duration,
+  shots, captionTimes, act, start, reset, onShot, tempo, drift })` (`core/story-watch.js`),
+  and the timings `<SCENE>_FILM` (and `_STEPS`) for the tests.
+- A shot is `{ at, look, angle, distance, height, push, drift }`. `drift: .26` on the film
+  gives every shot a glide; set a smaller one on a shot where it would hide the subject.
+- `act(t, passed)` sets every `travel` channel from `t` alone, so a film plays the same each
+  time; `passed(at)` fires taps and sounds once. A reaction lasts only a few seconds: tap
+  again to keep something on screen.
+- `captionTimes`: one time per sentence, the same count in every language.
+- The scene returns `Object.assign(template.complete({ … }), { watch: film })`, has no
+  `intro`, and calls `film.reset()` in its `reset()`. The shell does the rest (button,
+  subtitles, cuts, camera).
+
+## Checks
+
+- `tests/<id>-watch.test.mjs`: `checkFilms(story, { '<scene>': { ground } }, { hero,
+  characters })` (`tests/helpers/watch-checks.mjs`): no opening, camera slow and above the
+  ground, no jumps or jerks, plays the same twice, captions match.
+- Framing and hidden subjects, by numbers (no screenshots):
+  `node scripts/check-watch.mjs <id> "Little Mermaid,Sea witch"`.
+- A story test per scene for its beats, driving `scene.watch.start()` and
+  `scene.watch.update(dt)` before `scene.update(dt)`; script seconds are `when / watch.tempo`
+  in real time.
+- Then `node scripts/generate-sw.mjs`.

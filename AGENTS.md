@@ -114,16 +114,10 @@ objects to see them react.
 
 ## Watch mode
 
-A trial on The Little Mermaid's first seven scenes (user, 2026-12-28). These scenes have no
-opening cinematic: they open still, and the cinematic button on the story card plays their
-film (`watch: createFilm(…)`, `core/story-watch.js`, directed in `*-watch.js`): the
-characters act the scene's text, which shows as subtitles (no voice). No fixed time limit; put the
-story first; keep the pace lively and the camera calm (soft cuts, a slow `drift` round; about 70 s a scene: `tempo` and `drift` of `createFilm`) and close: shots are
-made for a phone held upright (about 3 to 6 units away), with both characters of a moment in
-view, turned to the camera and nothing in the way (user, 2026-12-28). It never starts by
-itself and never moves to another scene, and it adds no next-scene button. Tap
-cinematics in play stay as they are. Do not add it to other scenes or stories until the user
-says so.
+Scenes play as short films (subtitles, no voice) from the cinematic button, instead of an
+opening cinematic (user, 2026-12-28). Built for The Little Mermaid's scenes 1 to 7. Every
+story that gets it follows [docs/WATCH.md](docs/WATCH.md); add it to other scenes or stories
+only when asked. New stories are made with films, not openings.
 
 ## Wide and rich places
 

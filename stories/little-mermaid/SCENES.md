@@ -1,6 +1,6 @@
 # The Little Mermaid: catatan kode
 
-Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_STEPS` tiap scene; klik cerita di `*_CINEMATIC`.
+Urutan scene, judul, dan teks kartu ada di `metadata.js`; scene 1 sampai 7 memakai film mode Tonton di `*-watch.js` (`docs/WATCH.md`), scene 8 sampai 10 masih pembukaan (`*_STEPS` tiap scene); klik cerita di `*_CINEMATIC`.
 
 ## Aturan
 
@@ -23,7 +23,7 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_
 
 ### Scene 2: Treasures from Above (`treasures`)
 
-- Putri duyung tidak mengangkat benda; benda bereaksi saat ia tiba.
+- Saat bermain putri duyung tidak mengangkat benda (benda bereaksi saat ia tiba); di filmnya ia mengangkat sendok.
 - Memakai dasar laut scene 1 (`createSeaFloor` dengan `seed` dan `clear`).
 
 ### Scene 6: The Palace by the Sea (`palace`)
