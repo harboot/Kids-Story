@@ -77,10 +77,10 @@
     <section id="drone-controls" aria-label="Drone view" hidden>
       <output id="drone-coordinates" aria-live="polite"></output>
       <button id="drone-copy" type="button" title="Copy coordinates" aria-label="Copy coordinates" hidden>
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        <img class="story-control-icon" src="./assets/icons/camera/copy.webp" alt="" width="24" height="24">
       </button>
-      <button id="drone-start" type="button" hidden>Start Camera</button>
-      <button id="drone-map" type="button" hidden>Top View</button>
+      <button id="drone-start" type="button" hidden><img class="labeled-control-icon" src="./assets/icons/camera/start-camera.webp" alt="" width="24" height="24">Start Camera</button>
+      <button id="drone-map" type="button" hidden><img class="labeled-control-icon" src="./assets/icons/camera/top-view.webp" alt="" width="24" height="24">Top View</button>
       <span id="drone-copy-status" role="status" hidden></span>
     </section>
     <p id="notice" role="status" hidden>Opening the story…</p>
@@ -195,7 +195,7 @@
         </svg>
       </div>
       <div id="ar-placement-controls" class="ar-tools" hidden>
-        <button id="ar-place" type="button" disabled><img class="ar-action-icon" src="./assets/icons/actions/ar-place.webp" alt="" width="24" height="24"><span id="ar-place-label" data-i18n="ar.place">Place here</span></button>
+        <button id="ar-place" type="button" disabled><img class="labeled-control-icon" src="./assets/icons/actions/ar-place.webp" alt="" width="24" height="24"><span id="ar-place-label" data-i18n="ar.place">Place here</span></button>
         <button id="ar-cancel-move" type="button" data-i18n="ar.cancelMove" hidden>Cancel move</button>
       </div>
       <p id="ar-debug" hidden></p>
@@ -205,11 +205,11 @@
           <output id="ar-model-name" aria-live="polite"></output>
           <button id="ar-model-next" type="button" aria-label="Next model" data-i18n-label="ar.nextModel"><img class="story-control-icon" src="./assets/icons/navigation/next.webp" alt="" width="28" height="28"></button>
         </div>
-        <button id="ar-move" type="button"><img class="ar-action-icon" src="./assets/icons/actions/ar-move.webp" alt="" width="24" height="24"><span data-i18n="ar.move">Move</span></button>
-        <button id="ar-smaller" type="button" aria-label="Make smaller" data-i18n-label="ar.smaller">−</button>
-        <button id="ar-bigger" type="button" aria-label="Make bigger" data-i18n-label="ar.bigger">+</button>
-        <button id="ar-rotate" type="button"><img class="ar-action-icon" src="./assets/icons/actions/ar-rotate.webp" alt="" width="24" height="24"><span data-i18n="ar.rotate">Rotate</span></button>
-        <button id="ar-clean-view" type="button" aria-label="Hide UI for screenshot; tap the screen to restore" data-i18n-label="ar.hideUiLabel" data-i18n="ar.hideUi">Hide UI</button>
+        <button id="ar-move" type="button"><img class="labeled-control-icon" src="./assets/icons/actions/ar-move.webp" alt="" width="24" height="24"><span data-i18n="ar.move">Move</span></button>
+        <button id="ar-smaller" type="button" aria-label="Make smaller" data-i18n-label="ar.smaller"><img class="story-control-icon" src="./assets/icons/camera/ar-smaller.webp" alt="" width="24" height="24"></button>
+        <button id="ar-bigger" type="button" aria-label="Make bigger" data-i18n-label="ar.bigger"><img class="story-control-icon" src="./assets/icons/camera/ar-bigger.webp" alt="" width="24" height="24"></button>
+        <button id="ar-rotate" type="button"><img class="labeled-control-icon" src="./assets/icons/actions/ar-rotate.webp" alt="" width="24" height="24"><span data-i18n="ar.rotate">Rotate</span></button>
+        <button id="ar-clean-view" type="button" aria-label="Hide UI for screenshot; tap the screen to restore" data-i18n-label="ar.hideUiLabel"><img class="labeled-control-icon" src="./assets/icons/camera/ar-hide-ui.webp" alt="" width="24" height="24"><span data-i18n="ar.hideUi">Hide UI</span></button>
       </div>
       <img id="ar-watermark" src="./assets/harboot-story-logo.webp" alt="Harboot Interactive Story" draggable="false">
       <button id="ar-back" class="hud-button" type="button" aria-label="Exit AR" data-i18n-label="ar.exit"><img class="story-control-icon" src="./assets/icons/navigation/close.webp" alt="" width="28" height="28"></button>
