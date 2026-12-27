@@ -36,7 +36,11 @@
 - Pondok asli dengan varian meja makan lebih lebar; tujuh kursi, tujuh mangkuk sup, roti dan teko. Lima kurcaci duduk dan makan menggunakan pose sendi `sit` dan `eat`; Moss dan Berry menari di sisi depan yang lapang. Setelah cinematic, klik instrumen untuk mengulang tarian.
 - Gunakan `dinner:true` hanya untuk kostum tanpa alat tambang beserta sendok dan pose makan; varian dasar Scene 4–5 tetap tidak berubah.
 - Kamera close-up pada sambutan, hidangan dan tarian; orbit cutaway tetap terbatas.
+### Scene 7: The Queen’s Secret Workshop (`secret-workshop`)
+- `disguised-queen.js`: desain penyamaran nenek pengembara asli dengan rig, gaun, tudung, pose berjalan/menawarkan, serta modul apel dan keranjang yang dapat digunakan di Scene 8. Bukan desain film.
+- `workshop.js`: ruang batu cutaway dengan langit-langit, jendela, siluet kastil, rak, buku, kuali bergelembung, api, partikel instanced dan meja keranjang.
+- Satu target ratu tetap aktif untuk kedua model: transformasi dibungkus partikel magis; apel melayang ke keranjang. Klik kuali untuk cinematic ulang. Sihir fiktif ramah anak, tidak ada resep racun.
 ## Penutup dan AR
 - AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
 ## Belum dikerjakan
-- Scene 7–10 dan penutup/AR.
+- Scene 8–10 dan penutup/AR.
