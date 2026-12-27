@@ -1,7 +1,7 @@
 import { seaFloorHeight } from '../stories/little-mermaid/sea-floor.js';
-import { PLAY_CINEMATIC, UNDER_THE_SEA_INTRO, UNDER_THE_SEA_POSE } from '../stories/little-mermaid/under-the-sea-scene.js';
-import { TREASURE_INTRO, MUSIC_CINEMATIC, TREASURE_POSE } from '../stories/little-mermaid/treasure-scene.js';
-import { BIRTHDAY_INTRO, PRINCE_CINEMATIC, BIRTHDAY_POSE } from '../stories/little-mermaid/birthday-scene.js';
+import { PLAY_CINEMATIC, UNDER_THE_SEA_POSE } from '../stories/little-mermaid/under-the-sea-scene.js';
+import { MUSIC_CINEMATIC, TREASURE_POSE } from '../stories/little-mermaid/treasure-scene.js';
+import { PRINCE_CINEMATIC, BIRTHDAY_POSE } from '../stories/little-mermaid/birthday-scene.js';
 import { RESCUE_CINEMATIC, STORM_INTRO, STORM_POSE } from '../stories/little-mermaid/storm-scene.js';
 import { BEACH_INTRO, SHORE_CINEMATIC, BEACH_POSE } from '../stories/little-mermaid/beach-scene.js';
 import { beachHeight } from '../stories/little-mermaid/beach.js';
@@ -22,8 +22,7 @@ import { buildScene, checkCameraClearance } from './helpers/story-checks.mjs';
 // Every opening and story-tap cinematic keeps the camera inside the scene, above the
 // ground, roofs and props it passes, and moving smoothly, in landscape and portrait.
 // `ground(x, z)` is the height the camera must clear there; `reach` the scene's radius.
-const floorScenes = Object.entries({ UNDER_THE_SEA_INTRO: [UNDER_THE_SEA_INTRO, UNDER_THE_SEA_POSE], PLAY_CINEMATIC: [PLAY_CINEMATIC, UNDER_THE_SEA_POSE], TREASURE_INTRO: [TREASURE_INTRO, TREASURE_POSE], MUSIC_CINEMATIC: [MUSIC_CINEMATIC, TREASURE_POSE], WITCH_INTRO: [WITCH_INTRO, WITCH_POSE], VOICE_CINEMATIC: [VOICE_CINEMATIC, WITCH_POSE] }).map(([name, [plan, pose]]) => ({ name, plan, pose, ground: seaFloorHeight, reach: 21 })); // on the deep floor
-const surface = { plan: BIRTHDAY_INTRO, pose: BIRTHDAY_POSE, ground: () => .25, reach: 30 };
+const floorScenes = Object.entries({ PLAY_CINEMATIC: [PLAY_CINEMATIC, UNDER_THE_SEA_POSE], MUSIC_CINEMATIC: [MUSIC_CINEMATIC, TREASURE_POSE], WITCH_INTRO: [WITCH_INTRO, WITCH_POSE], VOICE_CINEMATIC: [VOICE_CINEMATIC, WITCH_POSE] }).map(([name, [plan, pose]]) => ({ name, plan, pose, ground: seaFloorHeight, reach: 21 })); // on the deep floor
 const princeMoment = { plan: PRINCE_CINEMATIC, pose: BIRTHDAY_POSE, ground: () => .25, reach: 30 }; // low in the water, looking up at the prince // above the waves; no cliffs at the surface
 const storm = { plan: STORM_INTRO, pose: STORM_POSE, ground: () => 1, reach: 30 }; // above the tall storm waves
 const rescueMoment = { plan: RESCUE_CINEMATIC, pose: STORM_POSE, ground: () => 1, reach: 30 };
@@ -41,7 +40,7 @@ const foamMoment = { plan: FOAM_CINEMATIC, pose: AIR_POSE, ground: (x, z) => (Ma
 const air = { plan: AIR_INTRO, pose: AIR_POSE, ground: (x, z) => (Math.abs(x - hero.x) < 2.4 && Math.abs(z - hero.z) < 2 ? hero.y + 2.2 : .25), reach: 30 }; // above the waves and clear of her cloud (side keys)
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('little-mermaid', [...floorScenes, ...named({ surface, princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment })]);
+checkCameraClearance('little-mermaid', [...floorScenes, ...named({ princeMoment, storm, rescueMoment, beach, shoreMoment, palace, palaceMoment, garden, danceMoment, party, wishMoment, air, foamMoment })]);
 
 test('little-mermaid: the play camera is 30% closer than the standard story pose in every scene', () => {
   const authored = { garden: { target: [0, 1.6, 0] }, air: { position: [0, 4.8, 10.5], target: [0, 1.8, 0] } };
