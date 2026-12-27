@@ -8,7 +8,7 @@ import { hold } from '../../core/story-timeline.js';
 
 // Original kindly-looking woodland traveller disguise, not a film witch.
 // Reuse the same rig and costume when she reaches the cottage in Scene 8.
-export function createDisguisedQueen(THREE,scene,kit,{x=0,z=0,yaw=0,sound=()=>{},basket=false}={}){
+export function createDisguisedQueen(THREE,scene,kit,{x=0,z=0,yaw=0,sound=()=>{},basket=false,basketApple=true}={}){
   const object=addGroup(THREE,scene,'Disguised Queen',x,0,z,yaw);
   const rig=createHumanoidCharacter({version:1,id:'disguised-queen',body:{height:2.05,preset:'female',headSize:1.18,legLength:.92},
     skin:{color:'#d7b69c'},face:{preset:'oval',expression:'smile',eyeColor:'#557c70',noseShape:'button',eyeSize:1.04},
@@ -35,12 +35,12 @@ export function createDisguisedQueen(THREE,scene,kit,{x=0,z=0,yaw=0,sound=()=>{}
   // A folded cloak hangs behind her, above the hem so the legs can move.
   mesh(new THREE.CylinderGeometry(.26,.47,.86,20,2,true,Math.PI*.6,Math.PI*.8),
     new THREE.MeshLambertMaterial({color:0x425b56,side:THREE.DoubleSide,flatShading:true}),0,-.35,-.035,1,1,.76,skirt);
-  const carry=basket?createAppleBasket(THREE,kit,rig.sockets.get('leftHand'),{x:0,y:-.18,z:.06,apple:true,scale:.77}):null;
+  const carry=basket?createAppleBasket(THREE,kit,rig.sockets.get('leftHand'),{x:0,y:-.18,z:.06,apple:basketApple,scale:.77}):null;
   const hit=createHitBox(THREE,object,{radius:.80,y:1.06});
   const travel=createTravel({x,z,yaw},['walk','wave','offer']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle({rate:6.4});
   const turn=createRigRotator(rig),face=createNpcFace(rig,{initialPhase:1.8});
   let time=0,tap=4,gesture=0;
-  return{id:'disguised-queen',object,rig,hit,travel,basket:carry,
+  return{id:'disguised-queen',object,rig,hit,travel,basket:carry,rightHand:rig.sockets.get('rightHand'),
     onTap(){tap=0;sound('hello');},
     update(dt,{show=0}={}){
       time+=dt;tap+=dt;const want=hold(tap,[0,1.65],.72);gesture+=Math.max(-dt*1.7,Math.min(dt*1.7,want-gesture));
