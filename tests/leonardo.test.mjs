@@ -15,6 +15,8 @@ import { GREAT_BIRD_INTRO, GREAT_BIRD_POSE, GREAT_BIRD_STEPS as GB, TRICKS as BI
 import { LION_INTRO, LION_POSE, LION_STEPS as LN, TRICKS as LION_TRICKS, TRICK_CINEMATICS as LION_CINEMATICS, lionGround } from '../stories/leonardo/lion-scene.js';
 import { ROOM } from '../stories/leonardo/studio.js';
 import { WORKSHOP } from '../stories/leonardo/workshop.js';
+import { HALL } from '../stories/leonardo/refectory.js';
+import { STUDY } from '../stories/leonardo/study.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { AR_CYCLE, AR_SCALE, createLeonardoAR } from '../stories/leonardo/ar-adapter.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, measurePlace, checkBandMusic, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
@@ -68,14 +70,14 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`shield: the cameras clear the wal
   for (const plan of [SHIELD_INTRO, ...Object.values(SHIELD_CINEMATICS)]) assertCameraClear(plan, shieldGround, 20, scale, SHIELD_POSE);
 });
 
-test('shield and angel: the rooms have a ceiling that the camera never reaches, and no city outside', async () => {
+test('indoor scenes: the rooms have a ceiling that the camera never reaches, and no city outside', async () => {
   const { createSceneOrbit } = await import('../core/scene-orbit.js');
-  for (const [pose, room] of [[SHIELD_POSE, ROOM], [ANGEL_POSE, WORKSHOP]]) {
+  for (const [pose, room] of [[SHIELD_POSE, ROOM], [ANGEL_POSE, WORKSHOP], [SUPPER_POSE, HALL], [NOTEBOOKS_POSE, STUDY]]) {
     const orbit = createSceneOrbit(pose); orbit.setDistanceScale(1.45);
     orbit.drag(0, 100, 1000, 100); orbit.update(1 / 60); // tilted up as far as it goes
     for (const turn of [-2, 1, 1]) { orbit.nudge(turn * pose.turnLimit); const [x, y, z] = orbit.pose().position; assert.ok(y < room.height - .5 && Math.abs(x) < room.half - .5 && z < room.front, `camera at ${x}, ${y}, ${z}`); }
   }
-  for (const index of [1, 2]) { const b = open(index); assert.ok(measurePlace(b.scene.scene).around < 10000, 'only what the windows show'); b.loader.unload(); }
+  for (const index of [1, 2, 5, 6]) { const b = open(index); assert.ok(measurePlace(b.scene.scene).around < 10000, 'only what the windows show'); b.loader.unload(); }
 });
 
 test('shield: Father comes in, jumps, and the room settles; twice', () => {
