@@ -30,7 +30,9 @@
 - Gerak tari memakai sudut bersama untuk menjaga jarak kedua tokoh. Lampu gantung berada di atas lintasan kamera.
 ### Scene 9: The Last Petal (`the-last-petal`)
 - Kelopak terpisah dari tangkai. Saat reset, kembalikan kelopak dan sembunyikan cahaya sihir.
+### Scene 10: The Broken Spell (`the-broken-spell`)
+- `spell.js` menyelaraskan dua rig di bawah selubung cahaya. Kembalikan visibilitas saat reset. Aktor Beast tetap mengendalikan posisi dan bayangan.
 ## Penutup dan AR
 - AR direncanakan hanya pada Complete Story: Belle bersama Beast yang dapat berubah menjadi pangeran, tanpa diorama.
 ## Belum dikerjakan
-- Scene 10–10 dan penutup.
+- Penutup.
