@@ -15,8 +15,25 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 export const MODES = ['quick', 'full', 'auto', 'stories'];
 // Fast checks of the site as a whole; every quick test includes them.
 const ALWAYS = ['tests/core-copy.test.mjs', 'tests/bundle-site.test.mjs', 'tests/pwa.test.mjs', 'tests/status.test.mjs', 'tests/story-picker.test.mjs', 'tests/test-plan.test.mjs'];
-// One test machine takes this many stories, in the order of Choose Story (user, 2026-12-27).
+// One test machine takes at most this many stories (user, 2026-12-27).
 export const STORIES_PER_PART = 5;
+
+// Balance the measured Full Test workloads without changing the gallery order.
+// These exchanges were agreed after run 52046360447 (2026-12-27).
+const TEST_STORY_SWAPS = [
+  ['little-mermaid', 'nusantara'],
+  ['nezha', 'armstrong'],
+];
+
+function testStoryOrder(stories) {
+  const catalog = Object.keys(storyMetadata);
+  for (const [a, b] of TEST_STORY_SWAPS) {
+    const i = catalog.indexOf(a), j = catalog.indexOf(b);
+    if (i >= 0 && j >= 0) [catalog[i], catalog[j]] = [catalog[j], catalog[i]];
+  }
+  return [...catalog.filter(id => stories.includes(id)), ...stories.filter(id => !(id in storyMetadata))];
+}
+
 
 // Pictures, styles, notes and the generated sw.js cannot change how a scene behaves.
 export const isLooksOnly = file => file === 'sw.js' || /\.(css|webp|png|jpe?g|svg|md)$/.test(file);
@@ -35,12 +52,12 @@ export const readStories = () => readdirSync(join(root, 'stories'), { withFileTy
 const isCatalogTest = source => /stories\/(\$\{|['"`])/.test(source);
 
 /**
- * Splits test files over machines: test-1 has the first five stories, test-2 the next five and
- * so on (a new story opens a new part by itself), and test-app all that belongs to no single
+ * Splits test files over machines in the balanced test order: five stories per part
+ * (a new story opens a new part by itself when needed), and test-app all that belongs to no single
  * story: CORE, the shell and the tests that go through every story.
  */
 export function splitTests(files, tests, stories) {
-  const order = [...Object.keys(storyMetadata).filter(id => stories.includes(id)), ...stories.filter(id => !(id in storyMetadata))];
+  const order = testStoryOrder(stories);
   const own = new Map(order.map(id => [id, []])), app = [];
   for (const file of files) {
     const story = ALWAYS.includes(file) || isCatalogTest(tests[file]) ? undefined : order.find(id => tests[file].includes(`stories/${id}/`));

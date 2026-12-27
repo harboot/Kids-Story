@@ -50,12 +50,19 @@ test('the deploy runs no tests for only pictures, CSS and notes, and picks quick
   assert.throws(() => planTests({ mode: 'fast', changed: [] }), /Unknown mode/);
 });
 
-test('test-1 has the first five stories of Choose Story, test-2 the next five, and test-app the rest', () => {
-  const order = Object.keys(storyMetadata), { parts } = planTests({ mode: 'full' }), app = parts.at(-1);
+test('test jobs use the agreed balanced groups of five and test-app runs separately', () => {
+  const catalog = Object.keys(storyMetadata), { parts } = planTests({ mode: 'full' }), app = parts.at(-1);
+  // Independent expected order: only the four agreed positions are exchanged.
+  const replacements = { 'little-mermaid': 'nusantara', nusantara: 'little-mermaid', nezha: 'armstrong', armstrong: 'nezha' };
+  const order = catalog.map(id => replacements[id] ?? id);
   assert.equal(STORIES_PER_PART, 5);
   assert.equal(parts.length - 1, Math.ceil(order.length / 5));
   assert.deepEqual(parts.slice(0, -1).flatMap(part => part.stories), order);
   parts.slice(0, -1).forEach((part, i) => { assert.equal(part.name, `test-${i + 1}`); assert.deepEqual(part.stories, order.slice(i * 5, i * 5 + 5)); });
+  assert.deepEqual(parts[0].stories, ['nusantara', 'three-little-pigs', 'pinocchio', 'jack-and-the-beanstalk', 'rapunzel']);
+  assert.deepEqual(parts[2].stories, ['danau-toba', 'abc-land', 'dinosaur-world', 'monkey-king', 'armstrong']);
+  assert.deepEqual(parts[5].stories, ['wright-brothers', 'nezha', 'good-habits', 'little-mermaid', 'edison']);
+  assert.deepEqual(parts.slice(0, -1).flatMap(part => part.stories).sort(), catalog.slice().sort(), 'no story added or lost');
   assert.equal(app.name, 'test-app');
   assert.ok(app.files.includes('tests/score.test.mjs') && app.files.includes('tests/stories.test.mjs'));
   assert.deepEqual(parts.flatMap(part => part.files).sort(), Object.keys(readTests()), 'every test file runs once');
@@ -66,6 +73,8 @@ test('test-1 has the first five stories of Choose Story, test-2 the next five, a
   assert.deepEqual(small.parts.flatMap(part => part.files).sort(), small.files);
   assert.deepEqual(testCommands(small, 'test-1'), [['--test', ...small.parts[0].files]]);
   assert.throws(() => testCommands(small, 'test-9'), /no part/);
+  const swapped = planTests({ mode: 'stories', changed: ['little-mermaid', 'armstrong', 'nusantara', 'nezha'].map(id => `stories/${id}/index.js`) });
+  assert.deepEqual(swapped.parts[0].stories, ['nusantara', 'armstrong', 'nezha', 'little-mermaid']);
 
   // A sixth and an eleventh story open new parts automatically.
   const six = planTests({ mode: 'stories', changed: order.slice(0, 6).map(id => `stories/${id}/index.js`) });
