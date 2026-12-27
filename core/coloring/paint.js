@@ -12,7 +12,7 @@ export const UNDO_STEPS = 30;
 /** RGB bytes of a palette number; bare paper is white. */
 export const paintColor = number => number === ERASER ? [255, 255, 255] : [1, 3, 5].map(i => parseInt(PALETTE[number - 1].color.slice(i, i + 2), 16));
 
-export function createPaint({ width, height, part }, { radius = height * .02, paint = new Uint8Array(width * height) } = {}) {
+export function createPaint({ width, height, part }, { radius = width * .0485, paint = new Uint8Array(width * height) } = {}) {
   let stroke = null, area = null; // the area the stroke has touched so far
   const before = new Uint8Array(paint.length), history = []; // what each step changed: its rectangle as it was
   const rows = ({ x, y, width: w, height: h }, copy) => { for (let row = 0; row < h; row++) copy((y + row) * width + x, row * w, w); };

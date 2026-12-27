@@ -45,3 +45,5 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_
 ## Penutup dan AR
 
 - `reading.js` dan `ar-adapter.js`; cara kerja AR ada di `docs/AR.md`.
+- Mewarnai (user, 2026-12-27): `coloring.js`; cara kerjanya di `docs/COLORING.md`. Di gambar ketiga babi berdiri dari atas ke bawah supaya masing-masing selebar layar. Play memakai peternakan scene 1 (`buildFarm`) tanpa Mother Pig; kameranya hanya berputar di depan rumah.
+- `partOf` mengenali bagian tubuh dari nama mesh, dan bagian tanpa nama dari warnanya di `PIGS`.

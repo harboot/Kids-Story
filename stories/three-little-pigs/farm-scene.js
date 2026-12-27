@@ -79,17 +79,17 @@ export const FARM_INTRO = Object.freeze({
   ]),
 });
 
-// Scene 1: Mother Pig sends the three little pigs off to build houses of their own.
-export function createFarmScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: FARM_INTRO });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+/**
+ * The farm without the family: light, land, the cottage, animals and props. Also the
+ * stage of the coloring page (coloring.js). Returns its tap targets.
+ */
+export function buildFarm({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }) {
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {
     sky: FARM.sky, fog: [30, 110], fogColor: FARM.fog,
     hemisphere: [0xf2f8ff, 0x7fae5a, 1.7],
     sun: { color: 0xfff1d6, intensity: 2, position: [8, 14, 8] },
   });
-  const sound = createStorySound(audio);
   const random = seededRandom(3);
 
   // Ground with a winding dirt path, a sky dome and soft hills all round.
@@ -147,11 +147,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     },
   };
 
-  // The family, the farm and the countryside.
   const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
-  const notes = createMusicNotes(THREE, scene);
-  const mother = createPig({ ...ctx, notes }, 'mother', L.mother);
-  const pigs = L.pigs.map(({ kind, ...spot }) => createPig({ ...ctx, notes }, kind, spot));
   const trees = L.trees.map(tree => createAppleTree(ctx, tree));
   const well = createWell(ctx, L.well);
   const clothesline = createClothesline(ctx, L.clothesline);
@@ -163,7 +159,30 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   const birds = createRoofBirds(ctx, cottage.ridge);
   const flowers = createFlowersAndButterflies(ctx, { patches: L.flowers });
   const clouds = createClouds(ctx, { count: 16 });
-  const things = [mother, ...pigs, birds, chickens, ...trees, well, clothesline, windmill];
+  const things = [birds, chickens, ...trees, well, clothesline, windmill];
+  return {
+    ctx, targets: [...things, cottageTarget],
+    update(dt) {
+      cottageReaction.update(dt);
+      cottage.root.scale.set(1 + wiggle * .02, 1 - wiggle * .015, 1 + wiggle * .02);
+      for (const thing of things) thing.update(dt);
+      flowers.update(dt);
+      clouds.update(dt);
+      sparkles.update(dt);
+    },
+    reset() { cottageReaction.reset(); sparkles.clear(); for (const thing of things) thing.reset(); },
+  };
+}
+
+// Scene 1: Mother Pig sends the three little pigs off to build houses of their own.
+export function createFarmScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: FARM_INTRO });
+  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const sound = createStorySound(audio);
+  const farm = buildFarm({ THREE, scene, kit, sound, reducedMotion }), { ctx } = farm;
+  const notes = createMusicNotes(THREE, scene);
+  const mother = createPig({ ...ctx, notes }, 'mother', L.mother);
+  const pigs = L.pigs.map(({ kind, ...spot }) => createPig({ ...ctx, notes }, kind, spot));
 
   // The opening: what the story text says happens, played as the camera flies in.
   const S = FARM_STEPS;
@@ -224,19 +243,15 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   };
 
   return template.complete({
-    tapTargets: [motherTarget, ...things.filter(t => t !== mother), cottageTarget].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
+    tapTargets: [motherTarget, ...pigs, ...farm.targets].map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.farm,
     update(dt) {
       opening.update(dt);
       goodbye.update(dt);
-      cottageReaction.update(dt);
-      cottage.root.scale.set(1 + wiggle * .02, 1 - wiggle * .015, 1 + wiggle * .02);
-      for (const thing of things) thing.update(dt);
+      for (const pig of [mother, ...pigs]) pig.update(dt);
+      farm.update(dt);
       notes.update(dt);
-      flowers.update(dt);
-      clouds.update(dt);
-      sparkles.update(dt);
     },
-    reset() { cottageReaction.reset(); sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); opening.reset(); goodbye.reset(); },
+    reset() { farm.reset(); notes.clear(); for (const pig of [mother, ...pigs]) pig.reset(); opening.reset(); goodbye.reset(); },
   });
 }
