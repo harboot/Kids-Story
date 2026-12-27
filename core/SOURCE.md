@@ -133,7 +133,8 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
   for the houses, trees, hills and clouds outside a room.
 
 - `coloring/` (local, 2026-12-27): the coloring page of a story's closing page; how it works is
-  in `docs/COLORING.md`. The shell loads it on the first tap of its button.
+  in `docs/COLORING.md`. The shell loads it on the first tap of its button. Play reuses the
+  shared tap focus for 30%/50% approach and return (user, 2026-12-27).
 
 ## Copied but not used by the app
 

@@ -7,6 +7,8 @@ import { disposeObjectTree } from '../scene-loader.js';
 import { drawPage, readFigure } from './drawing.js';
 import { createPaint, ERASER, PALETTE, writePixels } from './paint.js';
 import { createPaintedFigure } from './paint-texture.js';
+import { createTapFocus, TAP_FOCUS } from '../tap-focus.js';
+import { DOUBLE_TAP } from '../tap-interactions.js';
 
 const ERASER_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m4 15 9.5-10.5a2 2 0 0 1 2.9-.1l3.9 3.9a2 2 0 0 1 0 2.8L12 19.5H7.6z" fill="#fff"/><path d="m4 15 9.5-10.5a2 2 0 0 1 2.9-.1l3.9 3.9a2 2 0 0 1 0 2.8l-4.2 4.2-7-7z" fill="#ff9db0"/><path d="M12 19.5h8"/></svg>';
 const UNDO_ICON = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M8 4 3.5 8.5 8 13M4 8.5h9.5a6 6 0 0 1 0 12H8"/></svg>';
@@ -203,21 +205,22 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
 
   function buildShow() {
     const painted = createPaintedFigure(THREE, current.figure, current.page, current.content.parts.length);
-    const scene = new THREE.Scene(), show = { scene, painted, angle: 0, camera: new THREE.PerspectiveCamera(40, 1, .1, 115) };
+    const scene = new THREE.Scene(), show = { scene, painted, angle: 0, focus: createTapFocus(), camera: new THREE.PerspectiveCamera(40, 1, .1, 115) };
     current.show = show; // released with the rest, also when the set cannot be built
     scene.add(current.content.object);
     show.view = current.content.stage(scene); // the story's own place around the character
     show.ready = true;
   }
   // `fov`, and the `width` and `height` in world units that must stay in view around `target`.
-  function frameCamera({ camera, view: { target, rise, fov, width: wide, height: high }, angle }) {
+  function frameCamera({ camera, view: { target, rise, fov, width: wide, height: high }, angle, focus }) {
     const { clientWidth: width, clientHeight: height } = view.renderer.domElement;
     if (!width || !height) return;
     camera.aspect = width / height;
     camera.fov = fov;
     const distance = Math.max(high, wide / camera.aspect) / 2 / Math.tan(fov * Math.PI / 360);
-    camera.position.set(target[0] + Math.sin(angle) * distance, target[1] + rise, target[2] + Math.cos(angle) * distance);
-    camera.lookAt(...target);
+    const pose = focus.apply({ position: [target[0] + Math.sin(angle) * distance, target[1] + rise, target[2] + Math.cos(angle) * distance], target });
+    camera.position.set(...pose.position);
+    camera.lookAt(...pose.target);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }
@@ -225,6 +228,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     loop = request(tick);
     const { show, content } = current, dt = last === null ? 0 : Math.min(.1, Math.max(0, (stamp - last) / 1000));
     last = stamp;
+    show.focus.update(dt);
     frameCamera(show);
     content.update(dt);
     view.renderer.render(show.scene, show.camera);
@@ -232,7 +236,8 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   function stopShow() {
     if (loop !== null) cancel(loop);
     loop = last = null;
-    turning = null;
+    turning = lastStageTap = null;
+    current?.show?.focus.stop();
   }
 
   async function play() {
@@ -249,6 +254,8 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
       if (!current.show.ready) throw new Error('The stage could not be built');
       current.show.painted.refresh(current.paint.paint);
       current.show.angle = 0;
+      current.show.focus.stop();
+      lastStageTap = null;
       say(null);
       setMode('play');
       back.focus({ preventScroll: true });
@@ -263,31 +270,50 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   }
   playButton.addEventListener('click', play);
 
-  // In Play a tap goes to the story (a character or an animal acts), and a drag goes round them.
-  let turning = null;
+  // In Play a tap approaches an object before its reaction; dragging releases focus.
+  let turning = null, lastStageTap = null;
   panel.addEventListener('pointerdown', event => {
-    if (mode === 'play' && !turning && event.target === panel) turning = { id: event.pointerId, x: event.clientX, from: event.clientX, moved: false };
+    if (mode !== 'play' || turning || event.target !== panel || event.button > 0 || event.isPrimary === false) return;
+    turning = { id: event.pointerId, x: event.clientX, fromX: event.clientX, fromY: event.clientY, moved: false };
+    panel.setPointerCapture?.(event.pointerId);
   });
   panel.addEventListener('pointermove', event => {
     if (mode !== 'play' || turning?.id !== event.pointerId) return;
-    turning.moved ||= Math.abs(event.clientX - turning.from) > TAP;
+    const moved = Math.hypot(event.clientX - turning.fromX, event.clientY - turning.fromY) > TAP;
+    if (moved && !turning.moved) { current.show.focus.release(); lastStageTap = null; }
+    turning.moved ||= moved;
     if (turning.moved) {
-      const { show } = current, limit = show.view.turnLimit ?? Infinity; // a place with a house behind them has a front
+      const { show } = current, limit = show.view.turnLimit ?? Infinity;
       show.angle = Math.max(-limit, Math.min(limit, show.angle - (event.clientX - turning.x) / Math.max(1, panel.clientWidth) * Math.PI * 2));
     }
     turning.x = event.clientX;
   });
-  for (const name of ['pointerup', 'pointercancel']) panel.addEventListener(name, event => {
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) panel.addEventListener(name, event => {
     if (turning?.id !== event.pointerId) return;
-    if (mode === 'play' && name === 'pointerup' && !turning.moved) tapStage(event);
+    const start = turning;
     turning = null;
+    if (panel.hasPointerCapture?.(event.pointerId)) panel.releasePointerCapture?.(event.pointerId);
+    if (mode === 'play' && name === 'pointerup' && !start.moved &&
+        Math.hypot(event.clientX - start.fromX, event.clientY - start.fromY) <= TAP) tapStage(event);
+    else lastStageTap = null;
   });
 
   const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
   function tapStage(event) {
     const { left, top, width, height } = view.renderer.domElement.getBoundingClientRect();
-    ray.setFromCamera(spot.set((event.clientX - left) / width * 2 - 1, 1 - (event.clientY - top) / height * 2), current.show.camera);
-    current.content.tap(ray);
+    if (!width || !height) return;
+    const { show, content } = current;
+    const now = Number.isFinite(event.timeStamp) ? event.timeStamp : performance.now(), first = lastStageTap;
+    if (!reducedMotion() && first && now - first.time >= 0 && now - first.time <= DOUBLE_TAP.time &&
+        Math.hypot(event.clientX - first.x, event.clientY - first.y) <= DOUBLE_TAP.distance &&
+        show.focus.deepen(TAP_FOCUS.double)) { lastStageTap = null; return; }
+    lastStageTap = { time: now, x: event.clientX, y: event.clientY };
+    frameCamera(show); // also works on a tap before the first rendered frame
+    show.scene.updateMatrixWorld(true);
+    ray.setFromCamera(spot.set((event.clientX - left) / width * 2 - 1, 1 - (event.clientY - top) / height * 2), show.camera);
+    const picked = content.pick(ray);
+    if (reducedMotion()) picked.react();
+    else show.focus.focus(picked.point ?? show.view.target, picked.react, { amount: TAP_FOCUS.amount });
   }
 
   function close() {

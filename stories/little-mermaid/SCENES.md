@@ -37,5 +37,5 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_
 ## Penutup dan AR
 
 - `reading.js` dan `ar-adapter.js`; cara kerja AR ada di `docs/AR.md`.
-- Mewarnai (user, 2026-12-27; percobaan untuk satu cerita): `coloring.js`, tombol di sebelah AR. Hanya putri duyung yang diwarnai; satu kuas; penghapus menggantikan warna putih; tombol Play tanpa AR, di laut scene 1 dengan makhluk airnya (tanpa kedua kakak). Cara kerjanya di `docs/COLORING.md`.
+- Mewarnai (user, 2026-12-27; percobaan untuk satu cerita): `coloring.js`, tombol di sebelah AR. Hanya putri duyung yang diwarnai; satu kuas; penghapus menggantikan warna putih; tombol Play tanpa AR, di laut scene 1 dengan makhluk airnya (tanpa kedua kakak). Cara kerjanya di `docs/COLORING.md`. Di Play tap mendekat 30%, double tap 50% tanpa reaksi kedua.
 - `partOf` mengenali bagian dari nama mesh dan warna aslinya: bila warna di `MERMAIDS`, `figure.js`, `figure-head.js` atau `tail.js` berubah, sesuaikan `PIECES` di `coloring.js` (dijaga `tests/coloring.test.mjs`).

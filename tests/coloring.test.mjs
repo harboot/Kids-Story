@@ -172,11 +172,16 @@ function fakePage() {
 
 test('the screen paints, erases, clears on a second tap, plays, and goes back with the paint kept', async () => {
   const root = fakePage(), $ = id => root.querySelector(id), frames = [];
-  let drawn = 0, closed = 0;
-  const view = { renderer: { domElement: root, render() { drawn++; }, renderLists: { dispose() {} } } };
+  let drawn = 0, closed = 0, camera, playScene, picked, reactionCount = 0;
+  const view = { renderer: { domElement: root, render(scene, cam) { drawn++; camera = cam; playScene = scene; }, renderLists: { dispose() {} } } };
+  const create = options => {
+    const own = createLittleMermaidColoring(options), pick = own.pick.bind(own);
+    own.pick = ray => { const tap = pick(ray); picked = tap; return { ...tap, react: () => { reactionCount++; tap.react(); } }; };
+    return own;
+  };
   const screen = createColoringScreen({ THREE, root, view, onClose: () => closed++, painted: async () => {}, request: run => frames.push(run), cancel: () => { frames.length = 0; } });
   assert.equal($('#coloring-palette').children.length, 12);
-  assert.equal(await screen.open('mermaid', createLittleMermaidColoring), true);
+  assert.equal(await screen.open('mermaid', create), true);
   assert.equal(root.dataset.coloring, 'draw');
   const [clientX, clientY] = spot('tail', .6), stage = $('#coloring-stage'), dot = () => screen.paint.paint[Math.floor(clientY) * page.width + Math.floor(clientX)];
   const stroke = () => { stage.fire('pointerdown', { clientX, clientY }); stage.fire('pointerup'); };
@@ -212,8 +217,32 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   assert.equal(root.dataset.coloring, 'play');
   for (let i = 0; i < 200; i++) frames.shift()(i * 50);
   assert.equal(drawn, 200);
-  $('#coloring').fire('pointerdown', { clientX: 5 }); $('#coloring').fire('pointerup', { clientX: 5, clientY: 5 });
-  $('#coloring').fire('pointerdown', { clientX: 5 }); $('#coloring').fire('pointermove', { clientX: 90 }); $('#coloring').fire('pointerup');
+  let stamp = 9950;
+  const run = seconds => { for (let i = 0; i < seconds * 20; i++) frames.shift()(stamp += 50); };
+  const panel = $('#coloring'), base = camera.position.clone();
+  const target = () => {
+    playScene.updateMatrixWorld(true);
+    const p = playScene.getObjectByName('little-mermaid hit area').getWorldPosition(new THREE.Vector3()).project(camera);
+    const b = root.getBoundingClientRect();
+    return { clientX: b.left + (p.x + 1) * b.width / 2, clientY: b.top + (1 - p.y) * b.height / 2 };
+  };
+  const click = (at, timeStamp) => { panel.fire('pointerdown', { ...at, timeStamp }); panel.fire('pointerup', { ...at, timeStamp }); };
+  const distanceFrom = (from, point) => camera.position.distanceTo(new THREE.Vector3(...point)) / from.distanceTo(new THREE.Vector3(...point));
+  click(target(), stamp);
+  assert.equal(picked.id, 'little-mermaid');
+  assert.equal(reactionCount, 0, 'reaction waits for the camera');
+  run(.6);
+  assert.ok(Math.abs(distanceFrom(base, picked.point) - .7) < .015, 'single tap moves 30%');
+  assert.equal(reactionCount, 1);
+  run(3); assert.ok(camera.position.distanceTo(base) < .001, 'returns to the orbit');
+  const at = target(); click(at, stamp); run(.15); click(at, stamp);
+  run(1);
+  assert.ok(Math.abs(distanceFrom(base, picked.point) - .5) < .015, 'double tap moves 50%');
+  assert.equal(reactionCount, 2, 'double tap is one reaction');
+  panel.fire('pointerdown', { clientX: 5, clientY: 5 });
+  panel.fire('pointermove', { clientX: 90, clientY: 5 }); panel.fire('pointerup', { clientX: 90, clientY: 5 });
+  run(1); assert.ok(camera.position.distanceTo(base) > .1, 'drag changes the orbit');
+  assert.equal(reactionCount, 2, 'drag does not tap');
   $('#coloring-back').fire('click');
   assert.equal(root.dataset.coloring, 'draw');
   assert.equal(frames.length, 0);
