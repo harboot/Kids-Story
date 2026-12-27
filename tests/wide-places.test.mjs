@@ -45,6 +45,8 @@ const CLOSED = Object.freeze({
   'robots/home': 'indoors (user, 2026-12-26): no wide map round a room, only what its windows show',
   'robots/factory': 'indoors (user, 2026-12-26): as the living room',
   'robots/warehouse': 'indoors (user, 2026-12-26): as the living room',
+  'leonardo/shield': 'indoors (user, 2026-12-27): the camera stays in the room, only what its windows show',
+  'leonardo/angel': 'indoors (user, 2026-12-27): as the room of the shield',
 });
 
 for (const meta of Object.values(storyMetadata)) {

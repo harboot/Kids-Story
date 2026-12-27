@@ -17,9 +17,10 @@ const inFront = (x, z) => z > -2 && Math.abs(x) < 15;
 
 /**
  * `keep(x, z)` is false where a scene has something of its own, `land` is the height of the ground.
- * `round` also fills the side in front, for a camera that turns all the way.
+ * `round` also fills the side in front, for a camera that turns all the way. `indoor` is for a camera
+ * that stays inside a room: only what the windows show, no city.
  */
-export function createCountry(THREE, scene, kit, time = 'day', { land, round = false, keep = () => true } = {}) {
+export function createCountry(THREE, scene, kit, time = 'day', { land, round = false, indoor = false, keep = () => true } = {}) {
   const { sky, tints, edge, glass, cloud, tone } = TIMES[time], out = createOutside(THREE, scene, shapesOf(THREE, kit), { sky, tints, edge, tone, land }), { own, raw, local } = out;
   /** A plain town house with a hipped roof and two rows of windows toward the room. */
   const home = (x, z, w, h, i) => {
@@ -27,6 +28,20 @@ export function createCountry(THREE, scene, kit, time = 'day', { land, round = f
     o.box(PLASTER[i % 5], 0, h / 2, 0, w, h, w * .9); for (let k = 0; k < 3; k++) o.box(ROOFS[i % 3], 0, h + .14 + k * .28, 0, (w + .5) * (1 - k * .28), .3, (w * .9 + .5) * (1 - k * .28));
     for (let y = 1.1; y < h - .4; y += 1.3) for (const dx of [-.27, .27]) (chance(i * 3 + y) > .35 ? o.light : o.box)(chance(i * 3 + y) > .35 ? glass : 0x5a4a5a, dx * w, y, w * .45 + .03, w * .16, .62, .05);
   };
+  /** The sun or the moon, low over the hills. */
+  const skyLight = () => {
+    if (time !== 'night' && time !== 'evening') return;
+    const stars = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.34, 0), new THREE.MeshBasicMaterial({ color: 0xfff6d0, fog: false }), 120), at = new THREE.Matrix4();
+    for (let i = 0; i < 120; i++) { const a = chance(i) * TAU, h = .3 + .95 * chance(i + 200); stars.setMatrixAt(i, at.makeTranslation(Math.sin(a) * Math.cos(h) * 88, Math.sin(h) * 88, Math.cos(a) * Math.cos(h) * 88)); }
+    stars.name = 'Far stars'; stars.frustumCulled = false; scene.add(stars);
+    const [tint, x, y, z, size] = time === 'night' ? [0xfff6d0, -17, 21, -72, 3.4] : [0xffe08a, -19, 9.5, -76, 3.4];
+    const light = new THREE.Mesh(new THREE.SphereGeometry(size, 18, 12), new THREE.MeshBasicMaterial({ color: tint, fog: false })); light.name = time === 'night' ? 'Moon' : 'Setting sun'; light.position.set(x, y, z); scene.add(light);
+  };
+  if (indoor) { // a few neighbours, cypresses and hills behind the windows, nothing more
+    for (let i = 0; i < 16; i++) { const a = Math.PI + (i / 15 - .5) * 4.2, r = 16 + 3 * chance(i), x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.abs(x - .2415 * z + .65) >= 2.4) home(x, z, 2 + chance(i + 40), 2.4 + 2.2 * chance(i + 80), i); out.cypress(Math.sin(a + .13) * 21, Math.cos(a + .13) * 21, 1 + .5 * chance(i + 5)); }
+    out.hills([0x8aa468, 0x9ab078, 0x7c9a74], 24, 6); out.clouds(cloud, 8); skyLight();
+    return out;
+  }
   // The town: streets of houses behind the room and at both sides, higher toward the middle.
   let n = 0;
   for (const [near, count, spread] of [[15, 15, 1.05], [19.5, 20, 1.2], [24, 25, 1.35], [29, 28, 1.4]]) for (let i = 0; i < count; i++) { const a = Math.PI + (i / (count - 1) - .5) * 2 * spread * 1.3, r = near + 1.6 * (chance(n) - .5), x = Math.sin(a) * r, z = Math.cos(a) * r; n++; if (Math.abs(x - .2415 * z + .65) < 2.4 || inFront(x, z) || !keep(x, z)) continue; /* a lane toward the sun and the moon */ home(x, z, 2 + 1.1 * chance(n + 40), 2.4 + 2.6 * chance(n + 80), n); }
@@ -51,12 +66,6 @@ export function createCountry(THREE, scene, kit, time = 'day', { land, round = f
   out.hills([0x8aa468, 0x9ab078, 0x7c9a74], 24, 6); for (const [x, z] of [[-38, -52], [40, -48], [60, 12]]) for (let i = 0; i < 8; i++) { const dx = -4 + i * 1.2, high = 1.6 + 2.6 * chance(i + x); own.box(PLASTER[i % 5], x + dx, 6 + high / 2, z, 1.1, high + 5, 1.1); own.cone(ROOFS[i % 3], x + dx, 8.9 + high, z, .95, .8, 4); }
   for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + .1; own.ball([0x8aa8c4, 0x9ab4cc][i % 2], Math.sin(a) * 82, -1, Math.cos(a) * 82, 13, 12 + 5 * chance(i + 19), 6); }
   out.clouds(cloud, 14);
-  if (time === 'night' || time === 'evening') { // stars far away, away from the hills
-    const stars = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.34, 0), new THREE.MeshBasicMaterial({ color: 0xfff6d0, fog: false }), 120), at = new THREE.Matrix4();
-    for (let i = 0; i < 120; i++) { const a = chance(i) * TAU, h = .3 + .95 * chance(i + 200); stars.setMatrixAt(i, at.makeTranslation(Math.sin(a) * Math.cos(h) * 88, Math.sin(h) * 88, Math.cos(a) * Math.cos(h) * 88)); }
-    stars.name = 'Far stars'; stars.frustumCulled = false; scene.add(stars);
-    const [tint, x, y, z, size] = time === 'night' ? [0xfff6d0, -17, 21, -72, 3.4] : [0xffe08a, -19, 9.5, -76, 3.4];
-    const light = new THREE.Mesh(new THREE.SphereGeometry(size, 18, 12), new THREE.MeshBasicMaterial({ color: tint, fog: false })); light.name = time === 'night' ? 'Moon' : 'Setting sun'; light.position.set(x, y, z); scene.add(light);
-  }
+  skyLight();
   return out;
 }
