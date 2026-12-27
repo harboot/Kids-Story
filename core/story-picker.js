@@ -14,7 +14,7 @@ export const STORY_CATEGORIES = Object.freeze([
 const storiesIn = (stories, category) => Object.entries(stories)
   .filter(([, story]) => !story.hidden && (category === 'all' || story.category === category));
 
-export function renderStoryList(list, { stories, current, select, category = 'all' }) {
+export function renderStoryList(list, { stories, current, select, category = 'all', note = () => null }) {
   const document = list.ownerDocument;
   const cards = storiesIn(stories, category).map(([id, story]) => {
     const card = document.createElement('button');
@@ -39,6 +39,13 @@ export function renderStoryList(list, { stories, current, select, category = 'al
         badge.textContent = t(`category.${group.id}`);
         cover.append(badge);
       }
+      const count = note(id);
+      if (count) {
+        const mark = document.createElement('span');
+        mark.className = 'story-count-label';
+        mark.textContent = count;
+        cover.append(mark);
+      }
       card.append(cover);
     }
     const label = document.createElement('span');
@@ -61,7 +68,7 @@ export function renderStoryList(list, { stories, current, select, category = 'al
 
 // One session-local category selection, starting at All Stories and wrapping
 // in both directions. Only a card click opens a story; rendering can suggest module preloads.
-export function createStoryGallery({ list, previous, next, label, stories, current, select, offers = () => null, onRender = () => {} }) {
+export function createStoryGallery({ list, previous, next, label, stories, current, select, offers = () => null, note, onRender = () => {} }) {
   let index = 0;
   // `offers()` may give the ids of a shorter list (the stories with AR); its empty categories are skipped.
   function offered() {
@@ -74,7 +81,7 @@ export function createStoryGallery({ list, previous, next, label, stories, curre
     const category = STORY_CATEGORIES[index];
     label.textContent = `${t(`category.${category.id}`)} (${storiesIn(shown, category.id).length})`;
     label.dataset.category = category.id;
-    const focus = renderStoryList(list, { stories: shown, current: current(), select, category: category.id });
+    const focus = renderStoryList(list, { stories: shown, current: current(), select, category: category.id, note });
     list.scrollTop = 0;
     onRender();
     return focus;

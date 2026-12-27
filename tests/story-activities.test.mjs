@@ -2,18 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stories } from '../story.js';
-import { storyActivities } from '../stories/activities.js';
+import { storyActivities, storyCounts } from '../stories/activities.js';
 import { createStoryGallery } from '../core/story-picker.js';
 
 test('the AR and coloring lists name exactly the stories that offer them, at the first scene that does', async () => {
-  const ar = {}, coloring = {};
+  const ar = {}, coloring = {}, counts = { ar: {}, coloring: {} };
   for (const [id, story] of Object.entries(stories)) {
     if (story.hidden) continue;
     const { arModels = {}, coloring: pages = {} } = (await story.loadModule()).default;
     const first = models => story.scenes.find(scene => typeof models[scene.id] === 'function')?.id;
     if (first(arModels)) ar[id] = first(arModels);
     if (first(pages)) coloring[id] = first(pages);
+    for (const [kind, models] of [['ar', arModels], ['coloring', pages]]) {
+      const count = story.scenes.filter(scene => typeof models[scene.id] === 'function').length;
+      if (count > 1) counts[kind][id] = count;
+    }
   }
+  assert.deepEqual({ ar: { ...storyCounts.ar }, coloring: { ...storyCounts.coloring } }, counts);
   assert.deepEqual({ ...storyActivities.ar }, ar);
   assert.deepEqual({ ...storyActivities.coloring }, coloring);
 });
