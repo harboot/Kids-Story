@@ -26,7 +26,7 @@ test('scene 5 film: pushed ashore, the bell, she hides, the girl runs to him, he
   const hero = scene.scene.getObjectByName('Little Mermaid'), prince = scene.scene.getObjectByName('Prince on the sand'), girl = scene.scene.getObjectByName('Kind girl');
   scene.watch.start();
   let time = 0;
-  const until = when => { for (; time < when - 1e-9; time += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
+  const until = when => { for (; time < when / scene.watch.tempo - 1e-9; time += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   until(.1);
   assert.ok(prince.position.x > 4, 'he starts out in the shallows');
   assert.ok(flat(hero.position, prince.position) < 1.6, 'she is right behind him');

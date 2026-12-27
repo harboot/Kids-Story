@@ -24,8 +24,8 @@ export function createStormFilm({ hero, prince, ship, sea, sound, rescue, rail: 
     { at: F.fall, look: [SPLASH.x, 1.4, SPLASH.z], angle: .7, distance: 6, height: 1.2, push: .08 },
     { at: F.dart, look: [SPLASH.x + .6, .8, SPLASH.z + .6], angle: .15, distance: 5.4, height: 1.8, push: .08 },
     { at: F.hug, look: [SPLASH.x, .8, SPLASH.z], angle: 1.55, distance: 3.6, height: 1.3, push: .1 },
-    { at: F.carry, look: [(SPLASH.x + .2) / 2, .7, (SPLASH.z - 2.3) / 2], angle: 1.4, distance: 6, height: 1.9, push: .06 },
-    { at: F.night, look: [(.2 + L.prince.x) / 2, .7, (-2.3 + L.prince.z) / 2], angle: .9, distance: 5.4, height: 1.8, push: .08 },
+    { at: F.carry, look: [(SPLASH.x + .2) / 2, .7, (SPLASH.z - 2.3) / 2], angle: 1.4, distance: 6, height: 1.9, push: .06, drift: .12 },
+    { at: F.night, look: [(.2 + L.prince.x) / 2, .7, (-2.3 + L.prince.z) / 2], angle: .9, distance: 5.4, height: 1.8, push: .08, drift: -.12 },
     { at: F.rest, look: rest, angle: 1, distance: 3.4, height: 1.5, push: .1 },
   ];
 
@@ -49,6 +49,6 @@ export function createStormFilm({ hero, prince, ship, sea, sound, rescue, rail: 
     if (passed(S.fall[1])) { sea.splash.emit({ x: SPLASH.x, y: .2, z: SPLASH.z }, { amount: 16, speed: 2.4, spread: .6 }); sound('plank'); }
   }
 
-  return createFilm({ duration: F.end, shots, captionTimes: [0, F.rail + 3, F.dart], act,
+  return createFilm({ tempo: 1.15, drift: .26, duration: F.end, shots, captionTimes: [0, F.rail + 3, F.dart], act,
     reset() { prince.travel.weight = 0; prince.travel.flail = 0; hero.travel.weight = hero.travel.swim = hero.travel.hold = 0; } });
 }

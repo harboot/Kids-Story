@@ -83,7 +83,7 @@ export function createUnderTheSeaFilm({ hero, sisters, sea, creatures, sound }) 
     if (shot.at === F.crab) star.root.position.set(crabAt.x + .5, starHome.y, crabAt.z + .6);
   }
 
-  return createFilm({ duration: F.end, shots, captionTimes: [0, F.fish], act, onShot,
+  return createFilm({ tempo: 1.15, drift: .26, duration: F.end, shots, captionTimes: [0, F.fish], act, onShot,
     start() { for (const school of others) school.root.visible = false; }, // nothing drifts across a still camera
     reset() {
       for (const school of others) school.root.visible = true;

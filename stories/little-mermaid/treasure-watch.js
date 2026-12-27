@@ -96,6 +96,8 @@ export function createTreasureFilm({ THREE, hero, spoon, mirror, musicBox, spark
   }
 
   return createFilm({
+    tempo: 1.1,
+    drift: .26,
     duration: F.end,
     shots,
     captionTimes: [0, F.wonder],

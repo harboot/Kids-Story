@@ -70,7 +70,7 @@ for (const id of FILMS) test(`${id}: the characters move smoothly, with no jerks
       if (entry.at) {
         const speed = [at.distanceTo(entry.at), turn.angleTo(entry.turn)];
         // The first half second settles in the dark of the first shot.
-        const splash = entry.name === 'Prince in the waves' && Math.abs(time - 21) < .1; // he hits the water
+        const splash = entry.name === 'Prince in the waves' && Math.abs(time - 21 / scene.watch.tempo) < .1; // he hits the water
         // (an arm raised briskly in a tap reaction starts at under .12 rad a frame)
         if (entry.speed && time > .5 && !splash && cutShade(shots, time) < .8 && (Math.abs(speed[0] - entry.speed[0]) > .02 || Math.abs(speed[1] - entry.speed[1]) > .12))
           jerks.push(`${entry.name} ${entry.part.name} at ${time.toFixed(2)} s`);
