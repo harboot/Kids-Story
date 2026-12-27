@@ -252,16 +252,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 .startup-note[hidden] { display: none; }
 .startup-enter[aria-disabled="true"] { filter: grayscale(.85); opacity: .75; cursor: default; }
 #startup-update[hidden] { display: none; }
-/* The rotating covers are the reading card's picture; the sparkles make room for the cards. */
-#startup-update .startup-enter .startup-preview { width: auto; max-width: 100%; height: min(28dvh, 210px); margin: 0 auto; border: 0; border-radius: 13px; box-shadow: none; }
-#startup-update .startup-enter .startup-preview[hidden] { display: none; }
+.startup-enter[data-start="read"] .startup-art { aspect-ratio: 5 / 2; max-height: 24dvh; }
+/* The sparkles make room for the cards. */
 #startup-update:has(.startup-enter:not([hidden])) .startup-sparkles { display: none; }
 @media (orientation: landscape) and (max-height: 620px) {
   .startup-choices { grid-template-columns: 1.4fr 1fr 1fr; width: min(94vw, 760px); }
   .startup-enter[data-start="read"] { grid-column: auto; font-size: 17px; }
   .startup-enter { font-size: 14px; }
   #startup-update .startup-logo { width: min(40vw, 260px); }
-  #startup-update .startup-enter .startup-preview { height: min(34dvh, 160px); }
+  .startup-enter[data-start="read"] .startup-art { aspect-ratio: 3 / 2; max-height: none; }
 }
 .startup-enter:hover { filter: brightness(1.06); transform: translateY(-2px); }
 .startup-enter:active { transform: translateY(3px); box-shadow: 0 3px 0 #81572877; }
@@ -363,17 +362,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   #story:has(#human-view-back:not([hidden])) #story-card { bottom: calc(66px + env(safe-area-inset-bottom)); }
 }
 #startup-update { overflow-y: auto; align-content: safe center; }
-.startup-preview {
-  position: relative;
-  width: min(76vw, 400px, 54dvh);
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border: 2px solid #ffedb7;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px #041e3977;
-}
-.startup-preview[hidden] { display: none; }
-.startup-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 
 /* Optional dinosaur fact pages; no additional controls in ordinary stories. */
@@ -518,4 +506,31 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 @media (orientation: landscape) and (max-height: 420px) {
   #coloring-palette { gap: 6px; }
   #coloring-play { width: 44px; height: 44px; }
+}
+
+/* Homepage: language and fullscreen at the top right, and butterflies flying across. */
+#startup-update { padding-top: calc(68px + env(safe-area-inset-top)); }
+.startup-actions { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); z-index: 3; display: flex; gap: 8px; color: var(--ink); text-align: left; }
+.startup-flyers { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.flyer { position: absolute; left: 0; top: 0; width: 38px; height: auto; animation: flyer-across 17s linear infinite; }
+.flyer .wings { transform-origin: 20px 16px; animation: flyer-flap .28s ease-in-out infinite alternate; }
+.flyer-1 { --y: 16dvh; --rise: 9dvh; }
+.flyer-2 { --y: 70dvh; --rise: -12dvh; width: 30px; animation-duration: 23s; animation-delay: -9s; animation-name: flyer-back; }
+.flyer-3 { --y: 42dvh; --rise: 14dvh; width: 24px; animation-duration: 29s; animation-delay: -21s; }
+@keyframes flyer-across {
+  0% { transform: translate(-50px, var(--y)) rotate(78deg); }
+  25% { transform: translate(25vw, calc(var(--y) - var(--rise))) rotate(96deg); }
+  50% { transform: translate(50vw, var(--y)) rotate(82deg); }
+  75% { transform: translate(75vw, calc(var(--y) + var(--rise))) rotate(100deg); }
+  100% { transform: translate(calc(100vw + 50px), var(--y)) rotate(84deg); }
+}
+@keyframes flyer-back {
+  0% { transform: translate(calc(100vw + 50px), var(--y)) rotate(-80deg); }
+  33% { transform: translate(66vw, calc(var(--y) - var(--rise))) rotate(-98deg); }
+  66% { transform: translate(33vw, calc(var(--y) + var(--rise))) rotate(-78deg); }
+  100% { transform: translate(-50px, var(--y)) rotate(-92deg); }
+}
+@keyframes flyer-flap { to { transform: scaleX(.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .startup-flyers { display: none; }
 }

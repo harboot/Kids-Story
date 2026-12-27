@@ -38,9 +38,8 @@ test('production bundles keep every lazy story entry, assets, Worker and offline
       assert.ok(assets.has('.' + resolved.pathname), `${path} -> ${specifier}`);
     }
   }
-  const { stories, getOpeningStoryCovers } = await load(site, 'story.js');
+  const { stories } = await load(site, 'story.js');
   assert.deepEqual(Object.keys(stories), Object.keys(sourceStories));
-  assert.ok(getOpeningStoryCovers().length > 0);
   const THREE = await load(site, 'vendor/three.module.min.js');
   const loader = createSceneLoader(THREE);
   t.after(() => loader.unload());

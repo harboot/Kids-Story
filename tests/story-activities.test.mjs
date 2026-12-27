@@ -47,6 +47,8 @@ test('the homepage has its three ways in, and Choose Story the way back', () => 
   const home = html.slice(html.indexOf('id="startup-update"'), html.indexOf('<main'));
   assert.deepEqual([...home.matchAll(/data-start="(\w+)"/g)].map(match => match[1]), ['read', 'ar', 'coloring']);
   assert.match(html.slice(html.indexOf('<dialog id="story-picker"'), html.indexOf('</dialog>')), /id="go-home"/);
-  assert.equal([...home.matchAll(/class="startup-art"/g)].length, 2, "AR and coloring have their picture; reading takes the rotating covers");
+  assert.equal([...home.matchAll(/class="startup-art"/g)].length, 3, 'every card has its picture');
+  assert.match(home, /id="language"[\s\S]*id="fullscreen"/);
+  assert.doesNotMatch(html.slice(html.indexOf('<dialog id="story-picker"')), /id="(language|fullscreen)"/);
   assert.match(home, /data-i18n="home.arUnsupported" hidden/);
 });

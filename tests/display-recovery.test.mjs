@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import { createDisplayRecovery, RELOAD_GAP, RESTORE_WAIT } from '../core/display-recovery.js';
-import { raiseDialog } from '../core/story-picker.js';
+import { createFullscreenButton } from '../core/fullscreen.js';
 import { createView } from '../core/renderer.js';
 
 function setup({ hidden = false, storage } = {}) {
@@ -122,42 +122,17 @@ test('adaptive graphics resizes the drawing buffer without changing CSS framing 
   view.dispose();
 });
 
-test('the fullscreen button enters and leaves fullscreen and reports it', async t => {
+test('the fullscreen button enters and leaves fullscreen', async () => {
   const button = Object.assign(new EventTarget(), { hidden: true, attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } });
-  const canvas = Object.assign(new EventTarget(), { clientWidth: 300, clientHeight: 200 }), seen = [];
-  class FakeRenderer {
-    shadowMap = {}; xr = {}; renderLists = { dispose() {} };
-    setClearAlpha() {} setPixelRatio() {} setSize() {} dispose() {}
-  }
   const page = Object.assign(new EventTarget(), { fullscreenEnabled: true, fullscreenElement: null });
   const change = element => { page.fullscreenElement = element; page.dispatchEvent(new Event('fullscreenchange')); };
   page.exitFullscreen = async () => change(null);
   const game = { dataset: {}, async requestFullscreen() { change(game); } };
-  const globals = { ResizeObserver: class { observe() {} disconnect() {} }, window: new EventTarget(), document: page };
-  for (const [key, value] of Object.entries(globals)) {
-    const old = Object.getOwnPropertyDescriptor(globalThis, key);
-    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
-    t.after(() => { if (old) Object.defineProperty(globalThis, key, old); else delete globalThis[key]; });
-  }
-  const view = createView({ ...THREE, WebGLRenderer: FakeRenderer }, { game, canvas, fullscreen: button, touchDevice: true, onFullscreen: on => seen.push(on) });
+  assert.equal(createFullscreenButton(button, game, page), true);
   assert.equal(button.hidden, false);
   button.dispatchEvent(new Event('click'));
   assert.equal(page.fullscreenElement, game);
   assert.equal(button.attributes['aria-pressed'], 'true');
   button.dispatchEvent(new Event('click'));
   assert.equal(button.attributes['aria-pressed'], 'false');
-  assert.deepEqual(seen, [true, false]);
-  view.dispose();
-});
-
-test('Choose Story comes back on top of the fullscreen story with its place kept', () => {
-  const log = [], list = { scrollTop: 240 }, focused = { focus: () => log.push('focus') };
-  const dialog = { open: true, ownerDocument: { activeElement: focused }, contains: node => node === focused,
-    close() { this.open = false; list.scrollTop = 0; log.push('close'); }, showModal() { this.open = true; log.push('show'); } };
-  raiseDialog(dialog, list);
-  assert.deepEqual(log, ['close', 'show', 'focus']);
-  assert.equal(list.scrollTop, 240);
-  dialog.open = false;
-  raiseDialog(dialog, list);
-  assert.equal(log.length, 3, 'a closed dialog stays closed');
 });
