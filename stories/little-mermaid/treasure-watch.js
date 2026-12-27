@@ -8,7 +8,7 @@ import { between as hold, createFilm, glide as move } from '../../core/story-wat
 export const TREASURE_FILM = Object.freeze({ wreck: 0, spoon: 8, mirror: 23, box: 37, wonder: 54, above: 64, end: 72 });
 const F = TREASURE_FILM;
 
-export function createTreasureFilm({ THREE, hero, spoon, mirror, musicBox, sparkles, sound, spots, passersby = [] }) {
+export function createTreasureFilm({ THREE, hero, spoon, mirror, musicBox, sparkles, sea, sound, spots, passersby = [] }) {
   const travel = hero.travel;
   const { spoon: s, mirror: m, musicBox: b } = spots;
   const out = (p, d) => { const r = Math.hypot(p.x, p.z); return [p.x * (1 + d / r), p.z * (1 + d / r)]; };
@@ -19,12 +19,12 @@ export function createTreasureFilm({ THREE, hero, spoon, mirror, musicBox, spark
   const SPOON = [sx, 1.55, sz], MIRROR = [mx, 1.45, mz], BOX = [bx, 1.65, bz], HOME = [0, 2, .2];
 
   const shots = [
-    { at: F.wreck, look: [.2, 1.7, -2.6], angle: .25, distance: 7.4, height: 1.7, push: .1 },
-    { at: F.spoon, look: [(s.x + sx) / 2, 1.3, (s.z + sz) / 2], angle: .35, distance: 4.2, height: 1.2, push: .12 },
-    { at: F.mirror, look: [(m.x + mx) / 2, 1.5, (m.z + mz) / 2], angle: -.35, distance: 4.4, height: .7, push: .1 },
-    { at: F.box, look: [(b.x + bx) / 2, 1.35, (b.z + bz) / 2], angle: -1.15, distance: 4.2, height: 1.1, push: .14 },
+    { at: F.wreck, look: [.2, 1.8, -2.2], angle: .25, distance: 5.4, height: 1.3, push: .1 },
+    { at: F.spoon, look: [(s.x + sx) / 2, 1.3, (s.z + sz) / 2], angle: .9, distance: 3.8, height: 1.2, push: .12 },
+    { at: F.mirror, look: [(m.x + mx) / 2, 1.5, (m.z + mz) / 2], angle: -.35, distance: 4, height: .7, push: .1 },
+    { at: F.box, look: [(b.x + bx) / 2, 1.35, (b.z + bz) / 2], angle: -1.15, distance: 3.8, height: 1.1, push: .14 },
     { at: F.wonder, look: [HOME[0], 2.55, HOME[2]], angle: .2, distance: 2.7, height: .25, push: .08 },
-    { at: F.above, look: [0, 3.3, 0], angle: 0, distance: 7.6, height: -.4, push: 0 },
+    { at: F.above, look: [0, 2.9, .2], angle: 0, distance: 4.4, height: -.5, push: 0 },
   ];
 
   const glide = (...path) => move(travel, ...path);
@@ -100,9 +100,11 @@ export function createTreasureFilm({ THREE, hero, spoon, mirror, musicBox, spark
     shots,
     captionTimes: [0, F.wonder],
     act,
+    onShot: (shot, eye) => sea.clearView(eye, shot.look),
     start() { for (const one of passersby) one.visible = false; }, // no fish across a still camera
     reset() {
       for (const one of passersby) one.visible = true;
+      sea.clearView();
       musicBox.hold(0);
       spoon.root.position.copy(home);
       spoon.root.rotation.y = homeYaw;

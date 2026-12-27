@@ -41,11 +41,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #watch-shade { position: absolute; inset: 0; background: #06263d; pointer-events: none; z-index: 0; }
 .hud-top, #watch-caption { z-index: 1; }
 #story:not([data-state="playing"]) #watch-shade { display: none; }
-/* After a film: on to the next scene. On the right, clear of the story card. */
-#watch-next { position: absolute; right: calc(14px + env(safe-area-inset-right)); top: 45%; min-height: 56px; padding: 0 22px; border: 0;
-  border-radius: 28px; color: #fff; background: var(--accent); box-shadow: 0 6px 22px #06263d88;
-  font: 700 19px/1 "Trebuchet MS", system-ui, sans-serif; cursor: pointer; pointer-events: auto; }
-#watch-next[hidden], #story:not([data-state="playing"]) #watch-next { display: none; }
 #scene-position { min-width: 64px; padding: 8px 12px; border-radius: 24px; text-align: center; background: var(--surface);
   font-weight: 700; font-size: 18px; box-shadow: 0 3px 12px #06263d55; }
 

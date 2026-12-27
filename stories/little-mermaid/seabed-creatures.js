@@ -9,6 +9,7 @@ const TAU = Math.PI * 2;
 export function createCrab({ THREE, scene, kit, sea, sound = () => {}, reducedMotion = () => false }, { id, x, z, yaw = 0, color = 0xe8453c, scale = 1.45 }) {
   const { matte, mesh } = kit;
   const home = { x, z };
+  let facing = null;
   const root = addGroup(THREE, scene, `Crab ${id}`, x, sea.height(x, z), z, yaw);
   root.scale.setScalar(scale);
   const body = addGroup(THREE, root, 'Crab body', 0, .2, 0);
@@ -47,14 +48,16 @@ export function createCrab({ THREE, scene, kit, sea, sound = () => {}, reducedMo
     rest() { clap = 0; hop = 0; spin = 0; } });
   return {
     id, root, object: root, hit,
+    /** Turns it to `angle` (Watch mode), back with nothing. */
+    face(angle = null) { facing = angle; },
     onTap() { sound(reaction.trigger() ? 'crabDance' : 'crab'); },
     update(dt, time) {
       reaction.update(dt);
-      root.rotation.y = yaw + spin;
+      root.rotation.y = (facing ?? yaw) + spin;
       const busy = reaction.active;
       if (!busy) walk += dt * (reducedMotion() ? .3 : .8);
       stride += ((busy ? 0 : 1) - stride) * Math.min(1, dt * 6); // Legs ease still, never snap.
-      const offset = Math.sin(walk) * .7;
+      const offset = facing === null ? Math.sin(walk) * .7 : 0; // still while filmed
       const sx = Math.cos(yaw), sz = -Math.sin(yaw); // the crab's local +X in the world
       root.position.set(home.x + sx * offset, sea.height(home.x + sx * offset, home.z + sz * offset), home.z + sz * offset);
       body.position.y = .2 + hop + Math.abs(Math.sin(walk * 6)) * .02 * stride;

@@ -35,7 +35,7 @@ export function createFishSchool(ctx, { id, kind, count = 1, radius, height, spe
   });
   const leader = fish[0];
   const hit = createHitBox(THREE, leader.body, { radius: .55, name: `${id} hit area` });
-  let angle = phase, boost = 0, wagBoost = 0, loop = 0, wag = 0;
+  let gathered = null, angle = phase, boost = 0, wagBoost = 0, loop = 0, wag = 0;
   const reaction = createTapReaction({ duration: 2, variations: 2,
     apply(t, variation) {
       boost = pulse(t) * (reducedMotion() ? .5 : variation ? .8 : 2.6);
@@ -47,14 +47,19 @@ export function createFishSchool(ctx, { id, kind, count = 1, radius, height, spe
   function place(time) {
     const direction = Math.sign(speed);
     for (const member of fish) {
-      const a = angle - member.lag * direction, r = radius + member.offset;
-      member.root.position.set(Math.sin(a) * r, height + member.lift + Math.sin(time * .8 + a) * .18, Math.cos(a) * r);
+      // Gathered, the school circles someone closely (the same speed through the water).
+      const r = gathered ? gathered.radius + member.offset * .4 : radius + member.offset;
+      const a = gathered ? (angle - phase) * radius / gathered.radius + phase - member.lag * direction * 2.2 : angle - member.lag * direction;
+      const c = gathered?.center;
+      member.root.position.set((c?.[0] ?? 0) + Math.sin(a) * r, (c?.[1] ?? height) + member.lift + Math.sin(time * .8 + a) * .18, (c?.[2] ?? 0) + Math.cos(a) * r);
       member.root.rotation.y = Math.atan2(Math.cos(a) * direction, -Math.sin(a) * direction);
     }
   }
   place(0);
   return {
     id, root, object: leader.root, hit,
+    /** Circles `center` at `radius` (Watch mode) until called with nothing. */
+    gather(center = null, radius = 1.3) { gathered = center && { center, radius }; },
     onTap() {
       const variation = reaction.trigger();
       for (const member of fish) bubbles.emit(member.mouth.getWorldPosition(mouthPoint), { amount: 5, speed: 1.2, spread: .05, size: .05 });
@@ -72,7 +77,7 @@ export function createFishSchool(ctx, { id, kind, count = 1, radius, height, spe
         member.body.rotation.x = loop;
       }
     },
-    reset() { reaction.reset(); angle = phase; place(0); },
+    reset() { reaction.reset(); gathered = null; angle = phase; place(0); },
   };
 }
 

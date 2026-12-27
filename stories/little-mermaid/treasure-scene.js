@@ -130,7 +130,7 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
   };
   const targets = [hero, ...things.map(t => (t === treasure.musicBox ? boxTarget : t))];
   const film = createTreasureFilm({ THREE, hero, spoon: treasure.spoon, mirror: treasure.mirror, musicBox: treasure.musicBox,
-    sparkles, sound, passersby: [thing('clownfish').root, thing('blue-tang').root], spots: { spoon: at('spoon'), mirror: at('mirror'), musicBox: at('musicBox') } });
+    sparkles, sea, sound, passersby: [thing('clownfish').root, thing('blue-tang').root], spots: { spoon: at('spoon'), mirror: at('mirror'), musicBox: at('musicBox') } });
 
   return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) }))

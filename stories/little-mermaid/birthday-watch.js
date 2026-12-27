@@ -16,12 +16,12 @@ export function createBirthdayFilm({ hero, sisters, dolphins, ship, sea, sound, 
   const over = (dx, dy) => shipRoot.localToWorld(hero.travel.position.clone().set(dx, dy, 0));
 
   const shots = [
-    { at: F.rise, look: [H.x, .9, H.z], angle: H.yaw + .9, distance: 4.6, height: 1.7, push: .08 },
-    { at: F.sky, look: [H.x, 1.2, H.z], angle: H.yaw + .25, distance: 2.5, height: .55, push: .08 },
-    { at: F.ship, look: [L.ship.x - 2.4, 2.8, L.ship.z], angle: .1, distance: 12.4, height: 1.8, push: .1 },
-    { at: F.prince, look: [...prince], angle: .2, distance: 4.4, height: .5, push: .12 },
-    { at: F.face, look: [H.x, 1.2, H.z], angle: toShip + .35, distance: 2.6, height: .5, push: .08 },
-    { at: F.fireworks, look: [0, 3.6, -4], angle: .35, distance: 13, height: -1.4, push: .06 },
+    { at: F.rise, look: [H.x, .7, H.z], angle: H.yaw + .9, distance: 3.6, height: 1.5, push: .08 },
+    { at: F.sky, look: [H.x, .9, H.z], angle: H.yaw + .25, distance: 2.5, height: .7, push: .08 },
+    { at: F.ship, look: [1.8, .8, -2], angle: .2, distance: 5.5, height: 1, push: .1 },
+    { at: F.prince, look: [...prince], angle: .2, distance: 3.4, height: .3, push: .12 },
+    { at: F.face, look: [H.x, .9, H.z], angle: toShip + .35, distance: 2.6, height: .7, push: .08 },
+    { at: F.fireworks, look: [1.5, 1.9, .3], angle: .15, distance: 5.6, height: .1, push: .06 },
   ];
 
   function act(t, passed) {
@@ -42,6 +42,12 @@ export function createBirthdayFilm({ hero, sisters, dolphins, ship, sea, sound, 
       travel.tilt = .7 * between(t, F.face + 2, F.fireworks, 1.4);
       travel.greet = between(t, F.fireworks + 8, F.end - 1.5);
     }
+    sisters.forEach((sister, i) => { // her sisters come close to watch the fireworks with her
+      const side = i ? 1 : -1, to = [H.x + side * 1.1, H.y, H.z - 1.2];
+      sister.travel.weight = t >= F.fireworks ? 1 : 0;
+      glide(sister.travel, t, F.fireworks, F.fireworks + 6, [to[0] + side * 2.5, H.y, to[2]], to, 0);
+      if (t >= F.fireworks + 6) sister.travel.yaw = Math.PI - side * .4;
+    });
     if (passed(8.4)) hero.onTap(); // the surface: a splash from her tail
     if (passed(F.ship + 1)) sound('ship');
     if (passed(F.prince + 2) || passed(F.prince + 7)) ship.prince.onTap();

@@ -99,7 +99,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   // Watch mode (core/story-watch.js): { clock, captions } while the scene's film plays.
   const watchButton = $('#watch-story'), watchCaption = $('#watch-caption');
   let watching = null;
-  const watchShade = $('#watch-shade'), watchNext = $('#watch-next');
+  const watchShade = $('#watch-shade');
   let fadeBack = 0; // seconds left of coming back from dark after a film
   function watchCaptions(watch) {
     const lines = captionSchedule(sceneText(story, active).text, watch.duration);
@@ -135,7 +135,6 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     watching = { clock: 0, captions: [] };
     root.setAttribute('data-watch', '');
     watchCaption.hidden = false;
-    watchNext.hidden = true;
     fadeBack = 0;
     labelWatch();
     taps.cancel();
@@ -145,7 +144,6 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     audio.unlock();
     if (!fade.active && root.dataset.state === 'playing') stopWatching(true);
   });
-  watchNext.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(1); });
   function updateWatch(dt) {
     if (!watching) {
       if (fadeBack > 0) { fadeBack = Math.max(0, fadeBack - dt); shadeWatch(fadeBack / CUT); }
@@ -164,8 +162,6 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     stopWatching(true);
     fadeBack = CUT;
     shadeWatch(1);
-    // No jump to another scene: a button offers it.
-    watchNext.hidden = manager.index >= manager.count - 1;
   }
 
   let arSupported = false, arStatusTimer, arModels = {}, arText = {}, arId = null; // `arId`: the scene whose model AR shows
@@ -471,7 +467,6 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       root.toggleAttribute('data-reading', Boolean(scene?.reading));
       readingPanel.hidden = !scene?.reading;
       stopWatching(false);
-      watchNext.hidden = true;
       fadeBack = 0;
       shadeWatch(0);
       labelWatch();
