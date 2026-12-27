@@ -5,4 +5,4 @@ export const GARDEN_MUSIC = Object.freeze({beat:.49, beatsPerBar:3, room:.18, se
   {chords,tunes:{garden:tune},parts:[{instrument:'flute',tune:'garden',level:.34},{instrument:'harp',pattern:[[0,0,.95],[1,1,.85],[2,2,.85]],level:.32},{instrument:'guitar',pattern:[[0,0,1.5]],level:.21}]},
   {chords,tunes:{garden:tune},parts:[{instrument:'glockenspiel',tune:'garden',level:.24},{instrument:'harp',pattern:[[0,0,.95],[.5,2,.6],[1.5,1,.65],[2.25,2,.6]],level:.28},{instrument:'guitar',pattern:[[0,0,1.5]],level:.18}]},
 ]});
-export const MUSIC = Object.freeze({ 'royal-garden': GARDEN_MUSIC });
+export const MUSIC = Object.freeze({ 'royal-garden': GARDEN_MUSIC, 'magic-mirror': GARDEN_MUSIC });

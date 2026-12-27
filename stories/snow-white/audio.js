@@ -7,6 +7,10 @@ export const SOUNDS = Object.freeze({
   servant: bell([72,76,79], .016, { step: .18, duration: .42 }),
   watering: [noise(76,65,1.5,.018,0,1.1,.14)],
   salute: [tone(60,67,.18,.022),tone(67,72,.32,.022,.24)],
+  queen: bell([60, 64, 67], .018, { step: .18, duration: .55 }),
+  mirror: bell([72, 79, 83, 88], .022, { step: .14, duration: .8 }),
+  reveal: bell([76, 81, 84, 88], .024, { step: .19, duration: .7 }),
+  fire: [noise(48, 64, .8, .023, 0, .5, .12)],
   water: [noise(76, 65, 1.7, .022, 0, .8, .15)],
 });
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
