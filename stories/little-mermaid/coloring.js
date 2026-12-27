@@ -1,15 +1,16 @@
 // The Little Mermaid's coloring page, opened from The Complete Story (user, 2026-12-27): only
 // she is painted, not the sea or the fish. Play shows the same model (built fine, as in AR)
-// in the child's colors, with her idle swim and her spin and cheer.
-import { createBubbles } from '../../core/effects/bubbles.js';
+// in the child's colors in the sea of scene 1, with her idle swim and her spin and cheer.
+import { createSceneKit } from '../../core/scene-kit.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { rgb } from './sculpt.js';
+import { createSeaCreatures } from './sea-creatures.js';
+import { createSceneSea, lightSea } from './under-the-sea-scene.js';
 
 export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'top', 'tail', 'fins', 'jewels']);
 export const COLORING_FIRST_ACTION = 1.5;
 export const COLORING_ACTION_INTERVAL = 6;
 const HERO = MERMAIDS.find(m => m.id === 'little-mermaid');
-const BUBBLES = Object.freeze({ every: .22, bottom: -1.9, top: 1.9, near: .7, spread: 1 });
 
 // Which part a piece of each mesh is, by its own color (null: the face's features).
 const known = list => list.map(([part, ...colors]) => [part, colors.map(rgb)]);
@@ -35,33 +36,43 @@ export function partOf(name, color) {
 export function createLittleMermaidColoring({ THREE, reducedMotion = () => false }) {
   const object = new THREE.Group();
   object.name = 'Coloring Little Mermaid';
-  const pool = createBubbles(THREE, object, { count: 60, ceiling: BUBBLES.top });
-  const hero = createMermaid({ THREE, scene: object, bubbles: pool, reducedMotion }, { ...HERO, x: 0, y: 0, z: 0 }, { fine: true });
-  hero.hit.removeFromParent();
-  hero.hit.geometry.dispose();
-  hero.hit.material.dispose();
+  let sea = null, creatures = null;
+  const bubbles = { emit: (...args) => sea?.bubbles.emit(...args) };
+  const hero = createMermaid({ THREE, scene: object, bubbles, reducedMotion }, { ...HERO, x: 0, y: 0, z: 0 }, { fine: true });
   hero.update(0, 0); // facing front, arms a little away from her body
   const eyes = hero.root.getObjectByName('eyes');
   eyes.scale.y = eyes.userData.height; // never drawn in the middle of a blink
 
-  let time = 0, untilAction = COLORING_FIRST_ACTION, untilBubble = 0;
-  const origin = { x: 0, y: 0, z: 0 };
+  let time = 0, untilAction = COLORING_FIRST_ACTION;
   function act() { hero.onTap(); untilAction = COLORING_ACTION_INTERVAL; }
   return {
-    object, figure: hero.root, parts: COLORING_PARTS, partOf, act,
+    object, figure: hero.root, parts: COLORING_PARTS, partOf,
+    /** Scene 1's sea and its creatures round her, at her own spot there, without her sisters (user, 2026-12-27). */
+    stage(scene) {
+      const kit = createSceneKit(THREE, scene, { flatShading: true });
+      lightSea(THREE, scene);
+      sea = createSceneSea({ THREE, scene, kit, reducedMotion });
+      creatures = createSeaCreatures({ THREE, scene, kit, sea, bubbles: sea.bubbles, sound() {}, reducedMotion });
+      object.position.set(HERO.x, HERO.y, HERO.z);
+      return { target: [HERO.x, HERO.y - .28, HERO.z], rise: 1.5 };
+    },
+    /** What the finger touches acts; anywhere else, she does. Returns its id. */
+    tap(raycaster) {
+      let best = null;
+      for (const target of [{ id: hero.id, hitArea: hero.hit, onTap: act }, ...creatures.tapTargets, ...sea.tapTargets]) {
+        const [hit] = raycaster.intersectObject(target.hitArea, true);
+        if (hit && (!best || hit.distance < best.hit.distance)) best = { target, hit };
+      }
+      if (best) best.target.onTap(best.hit); else act();
+      return best?.target.id ?? null;
+    },
     update(dt) {
       time += dt;
       untilAction -= dt;
       if (untilAction <= 0) act();
+      sea.update(dt);
+      creatures.update(dt);
       hero.update(dt, time);
-      untilBubble -= dt;
-      while (untilBubble <= 0) {
-        const a = Math.random() * Math.PI * 2, r = BUBBLES.near + Math.random() * BUBBLES.spread;
-        origin.x = Math.sin(a) * r; origin.y = BUBBLES.bottom + Math.random() * .8; origin.z = Math.cos(a) * r;
-        pool.emit(origin, { amount: 1, speed: .55, spread: 0, size: .05 });
-        untilBubble += BUBBLES.every;
-      }
-      pool.update(dt);
     },
   };
 }

@@ -8,11 +8,32 @@ export const PALETTE = Object.freeze([
   { id: 'peach', color: '#f6c49c' }, { id: 'brown', color: '#8a5636' },
 ].map(Object.freeze));
 export const ERASER = 0;
+export const UNDO_STEPS = 30;
 /** RGB bytes of a palette number; bare paper is white. */
 export const paintColor = number => number === ERASER ? [255, 255, 255] : [1, 3, 5].map(i => parseInt(PALETTE[number - 1].color.slice(i, i + 2), 16));
 
 export function createPaint({ width, height, part }, { radius = height * .02, paint = new Uint8Array(width * height) } = {}) {
-  let stroke = null;
+  let stroke = null, area = null; // the area the stroke has touched so far
+  const before = new Uint8Array(paint.length), history = []; // what each step changed: its rectangle as it was
+  const rows = ({ x, y, width: w, height: h }, copy) => { for (let row = 0; row < h; row++) copy((y + row) * width + x, row * w, w); };
+  function remember(rect) {
+    if (!rect) return;
+    let changed = false;
+    const was = new Uint8Array(rect.width * rect.height);
+    rows(rect, (at, to, long) => {
+      was.set(before.subarray(at, at + long), to);
+      for (let i = 0; !changed && i < long; i++) changed = before[at + i] !== paint[at + i];
+    });
+    if (!changed) return;
+    history.push({ ...rect, was });
+    if (history.length > UNDO_STEPS) history.shift();
+  }
+  function end() {
+    if (!stroke) return;
+    stroke = null;
+    remember(area);
+    area = null;
+  }
   const partAt = (x, y) => {
     const px = Math.floor(x), py = Math.floor(y);
     const value = px < 0 || py < 0 || px >= width || py >= height ? 0 : part[py * width + px];
@@ -50,14 +71,25 @@ export function createPaint({ width, height, part }, { radius = height * .02, pa
       const qx = px + .5 - fromX, qy = py + .5 - fromY, k = long ? Math.max(0, Math.min(1, (qx * dx + qy * dy) / long)) : 0;
       if ((qx - dx * k) ** 2 + (qy - dy * k) ** 2 <= reach) paint[at] = stroke.color;
     }
+    const x0 = Math.min(left, area?.x ?? left), y0 = Math.min(top, area?.y ?? top);
+    area = { x: x0, y: y0, width: Math.max(right, area ? area.x + area.width : 0) - x0, height: Math.max(bottom, area ? area.y + area.height : 0) - y0 };
     return { x: left, y: top, width: right - left, height: bottom - top };
   }
   return {
     paint, radius,
-    begin(x, y, color) { stroke = { x, y, color, part: 0 }; return draw(x, y); },
+    begin(x, y, color) { end(); before.set(paint); stroke = { x, y, color, part: 0 }; return draw(x, y); },
     move: draw,
-    end() { stroke = null; },
-    clear() { stroke = null; paint.fill(ERASER); },
+    end,
+    clear() { end(); before.set(paint); paint.fill(ERASER); remember({ x: 0, y: 0, width, height }); },
+    /** Takes back the last stroke or "clear all"; returns the changed rectangle or null. */
+    undo() {
+      end();
+      const step = history.pop();
+      if (!step) return null;
+      rows(step, (at, from, long) => paint.set(step.was.subarray(from, from + long), at));
+      return { x: step.x, y: step.y, width: step.width, height: step.height };
+    },
+    get canUndo() { return history.length > 0; },
     get empty() { return paint.every(number => number === ERASER); },
   };
 }

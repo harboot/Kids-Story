@@ -81,6 +81,8 @@ export default Object.freeze({
   'coloring.title': 'Mewarnai',
   'coloring.palette': 'Warna',
   'coloring.eraser': 'Penghapus',
+  'coloring.undo': 'Urungkan',
+  'coloring.scroll': 'Geser gambar ke atas atau ke bawah',
   'coloring.clear': 'Hapus semua',
   'coloring.clearAgain': 'Ketuk lagi untuk menghapus',
   'coloring.play': 'Mainkan',

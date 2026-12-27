@@ -2,14 +2,15 @@
 
 A trial on The Little Mermaid's closing page (user, 2026-12-27), made so that another story can
 add its own. The button stands next to AR. User decisions: only the character is painted, one
-brush, an eraser in the place of white, Play without AR.
+brush, an eraser in the place of white, then undo; the picture is large and moves with a scroll bar
+on its right, without zoom; Play without AR, in the place and with the animals of the story.
 
 ## How it works
 
 - `core/coloring/drawing.js` rasterizes a front view of the story's 3D model on the CPU: the part
   at every pixel, and the layer of outlines, face features and soft shading. No WebGL, so tests run it.
 - `core/coloring/paint.js` keeps one palette number per pixel. A stroke stays inside the part where
-  it began (or the first part it reaches).
+  it began (or the first part it reaches). Undo goes back 30 steps, also over "clear all".
 - `core/coloring/paint-texture.js` projects the page back on the model. Each part has its own copy
   of the page with its colors spread outward, so hidden surfaces take the nearest color of their
   own part and the face never shows on the back of the head.
@@ -19,7 +20,8 @@ brush, an eraser in the place of white, Play without AR.
 ## Adding a story
 
 Give `coloring: { 'full-story': factory }` in the story's `index.js`. The factory returns
-`{ object, figure, parts, partOf, update(dt), act() }`: `figure` is what is painted (facing +z, in
-its drawing pose, arms clear of the body), `object` may hold more (bubbles). Every mesh needs vertex
+`{ object, figure, parts, partOf, stage(scene), tap(raycaster), update(dt) }`: `figure` is what is painted (facing +z, in
+its drawing pose, arms clear of the body), `object` is what goes on the stage. `stage(scene)` builds the place around it when
+Play first opens (light, set, animals) and returns the camera's `target` and its `rise` above that. Every mesh needs vertex
 colors, and separate shapes must not share vertices: `partOf(mesh name, mean linear color)` names the
 part of each shape, or null for a face feature that is always drawn.
