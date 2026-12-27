@@ -5,7 +5,7 @@ export const closing=Object.freeze({...completeStoryMetadata,text:'Read the whol
 export const scenes = Object.freeze([Object.freeze({
   id: 'power-outage',
   title: 'A World Without Electricity',
-  text: 'Niko and Lumi walk through the city at night, past glowing shops and giant screens. Suddenly the electricity goes out, and the whole street goes dark! When the lights return, they wonder where electricity comes from.',
+  text: 'Niko and Lumi walk through the brightly lit city at night. Suddenly the electricity goes out, and people use flashlights to see in the dark! Niko and Lumi decide to find out where electricity comes from.',
 }), Object.freeze({
   id: 'hydropower',
   title: 'Power from Water',

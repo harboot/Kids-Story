@@ -53,29 +53,36 @@ checkCameraClearance(story.id,[
   {name:'energy saving demonstration',plan:SAVING_CINEMATIC,ground:savingGround,pose:SAVING_POSE},
 ]);
 
-test('Scene 1 downtown blackout and restoration replay, and Lumi stays powered',()=>{
+test('Scene 1 opens in a bright city and ends in blackout with battery flashlights, replayable',()=>{
   const {loader,scene}=buildScene(story.load().sceneFactories,0);
   const find=name=>scene.scene.getObjectByName(name);
   const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   const bulb=find('City street light bulb'),billboard=find('Billboard screen'),light=find('Blackout street light');
+  const torches=[1,2,3].map(i=>({object:find('Battery flashlight '+i),light:find('Battery flashlight light '+i),beam:find('Flashlight beam '+i)}));
+  assert.equal(scene.tapTargets.filter(t=>t.id.startsWith('city-person-')).length,5);
   for(let replay=0;replay<2;replay++){
-    scene.reset();const start=find('Niko').position.x;run(1);
-    assert.ok(find('Niko').position.x>start);
+    scene.reset();const start=find('Niko').position.x,pedStart=find('City pedestrian 1').position.x;run(1);
+    assert.ok(find('Niko').position.x>start&&find('City pedestrian 1').position.x>pedStart);
     assert.ok(light.intensity>10&&bulb.material.emissiveIntensity>2);
     assert.ok(billboard.material.color.r>0);
-    run(4);assert.equal(light.intensity,0);assert.equal(bulb.material.emissiveIntensity,0);
+    assert.ok(torches.every(t=>!t.object.visible&&t.light.intensity===0));
+    run(4);assert.ok(light.intensity>10);
+    run(2);assert.equal(light.intensity,0);assert.equal(bulb.material.emissiveIntensity,0);
     assert.equal(billboard.material.color.getHex(),0);assert.equal(find('Harboot app advertising logo').visible,false);
     assert.equal(find('Billboard animated accents').visible,false);
     assert.ok(find('Lumi').visible&&find('Night moon').visible);
     const lit=[];find('Downtown night district').traverse(node=>{if(node.material?.emissiveIntensity>0&&node.material.emissive?.getHex())lit.push(node.name);});
-    assert.deepEqual(lit,[],'all artificial city emissive materials are dark');
-    run(CITY_STEPS.settle-5+.2);
-    assert.ok(light.intensity>10&&bulb.material.emissiveIntensity>2);
-    assert.ok(billboard.material.color.r>0&&find('Billboard animated accents').visible);
+    assert.deepEqual(lit,[],'all mains-powered city emissive materials are dark');
+    run(2);assert.ok(torches.every(t=>t.object.visible&&t.light.intensity>10&&t.beam.visible));
+    run(CITY_STEPS.settle-9+.2);run(3);
+    assert.equal(light.intensity,0);assert.equal(bulb.material.emissiveIntensity,0);
+    assert.ok(torches.every(t=>t.light.intensity>10),'battery lights remain on after the cinematic');
   }
   const hero=scene.tapTargets.find(t=>t.id==='niko');
-  assert.equal(hero.cinematic(),CITY_CINEMATIC);hero.onTap({});run(3.4);
-  assert.equal(light.intensity,0);run(6);assert.ok(light.intensity>10);
+  assert.equal(hero.cinematic(),CITY_CINEMATIC);hero.onTap({});run(2);
+  assert.ok(light.intensity>10&&torches.every(t=>!t.object.visible));
+  run(4.5);assert.equal(light.intensity,0);run(3.5);
+  assert.ok(torches.every(t=>t.light.intensity>10));assert.equal(light.intensity,0);
   assert.equal(hero.cinematic(),null);hero.onTap({});run(3);
   assert.equal(hero.cinematic(),CITY_CINEMATIC);
   loader.unload();
@@ -590,6 +597,7 @@ test('Scene 11: the complete reading page is the only scene with AR',()=>{
   assert.equal(story.scenes.length,11);
   assert.equal(story.scenes.filter(s=>s.kind==='reading').length,1);
   assert.deepEqual(Object.keys(story.arModels),['full-story']);
+  for(const s of story.scenes.slice(0,10))assert.equal(story.arModels[s.id],undefined,s.id);
   assert.equal(story.arModels['full-story'],createElectricityJourneyAR);
   const {loader,scene}=buildScene(story.load().sceneFactories,10);
   assert.equal(scene.id,'full-story');
