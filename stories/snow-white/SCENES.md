@@ -28,7 +28,11 @@
 - `cottage.js` adalah pondok bersama untuk scene makan dan kebun selanjutnya: tujuh tempat tidur, tujuh kursi, perapian, pintu nyata dan outline dinding depan. Atap dan langit-langit selalu ada. Orbit terbatas ke sisi cutaway agar ruangan tampak.
 - `forest.js` menerima `dusk` dan `clear` untuk membangun hutan senja tanpa tumbuhan/ batu di dalam pondok. Scene meliputi pendekatan luar, sehingga tetap memakai peta luas.
 - Sapu mengikuti socket tangan Snow White; dasar sapu tetap di atas lantai. Kanal `sweep` dan `rest` di rig hanya mengubah scene yang menggunakannya.
+### Scene 5: The Seven Dwarfs (`seven-dwarfs`)
+- `dwarfs.js`: tujuh desain asli (Oak, Pip, Flint, Moss, Berry, Pebble, Spark), proporsi dan kostum berbeda, rig humanoid bersama. Gunakan kembali karakter yang sama tanpa `mining` di pondok/perayaan/AR; kanal travel bisa berjalan, melambai, bekerja atau menari.
+- `crystal-mine.js`: lembah pegunungan, portal tambang tiga dimensi, kristal instanced, rel dan gerobak bergerak. Bukaan tambang di belakang orbit, area kerja rendah dan tersusun mengelilingi pusat kamera. Tujuh kurcaci sama-sama tokoh utama (pengecualian aturan ukuran karakter utama).
+- Akhir cinematic adalah para kurcaci bersiap pulang, pertemuan dengan Snow White dilanjutkan di scene 6.
 ## Penutup dan AR
 - AR direncanakan hanya pada The Complete Story, berupa Snow White dan tujuh kurcaci, tanpa diorama lingkungan.
 ## Belum dikerjakan
-- Scene 5–10 dan penutup/AR.
+- Scene 6–10 dan penutup/AR.

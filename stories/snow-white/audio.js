@@ -18,6 +18,10 @@ export const SOUNDS = Object.freeze({
   bed: bell([69, 73, 76], .014, { step: .15, duration: .45 }),
   dishes: bell([79, 83, 86], .018, { step: .16, duration: .35 }),
   sweep: [noise(52, 73, .75, .021, 0, .4, .11),noise(53, 74, .70, .019, .5, .4, .10)],
+  'mine-tink': [tone(78, 83, .13, .022),tone(74, 80, .18, .018, .22)],
+  'miner-call': bell([64, 69, 72], .023, { step: .16, duration: .52 }),
+  gem: bell([79, 84, 88], .018, { step: .17, duration: .48 }),
+  cart: [noise(46, 64, 1.25, .025, 0, .8, .12),tone(43,49,.3,.014,.5)],
   water: [noise(76, 65, 1.7, .022, 0, .8, .15)],
 });
 export const createStorySound = audio => createCueSound(audio, SOUNDS);
