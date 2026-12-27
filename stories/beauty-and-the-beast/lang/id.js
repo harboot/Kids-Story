@@ -96,5 +96,17 @@ export default {
     "“Aku rindu Ayah. Bagaimana kabarnya, ya?”",
     "“Pulanglah untuk menjenguknya,” kata si Buruk Rupa. “Aku akan menunggu.”"
   ]
+  },'the-last-petal':{
+  "title": "Kelopak Terakhir",
+  "text": "Setelah menjenguk Ayah, Belle bergegas kembali. Ia menemukan si Buruk Rupa yang semakin lemah di dekat mawar. Saat kelopak terakhir jatuh, Belle mengungkapkan cintanya.",
+  "narration": [
+    "Ayah baik-baik saja. Belle bergegas kembali menemui sahabatnya.",
+    "Taman begitu sunyi. “Kau di mana?”",
+    "Si Buruk Rupa berjalan terhuyung menuju mawar.",
+    "“Aku di sini,” bisiknya. Tinggal satu kelopak.",
+    "Belle berlari mendekat. “Aku sudah kembali!”",
+    "Kelopak merah terakhir pun jatuh.",
+    "“Aku mencintaimu,” kata Belle. Cahaya keemasan muncul."
+  ]
 }},
 };

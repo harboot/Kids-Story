@@ -94,5 +94,17 @@ export const scenes=Object.freeze([Object.freeze({
     "“I miss Father. I wonder how he is.”",
     "“Go and see him,” said the Beast. “I’ll be here.”"
   ]
+}),Object.freeze({id:'the-last-petal',
+  "title": "The Last Petal",
+  "text": "After visiting Father, Belle hurried back. She found the Beast growing weak beside the rose. As the last petal fell, she told him she loved him.",
+  "narration": [
+    "Father was well. Belle hurried back to her friend.",
+    "The garden was so quiet. “Where are you?”",
+    "The Beast stumbled toward the rose.",
+    "“I’m here,” he whispered. Only one petal remained.",
+    "Belle ran to his side. “I came back!”",
+    "The last red petal slipped away.",
+    "“I love you,” Belle said. A golden light appeared."
+  ]
 })]);
 export const metadata=Object.freeze({id:'beauty-and-the-beast',title:'Beauty and the Beast',canvasLabel:'Beauty and the Beast interactive 3D fairy tale',scenes});

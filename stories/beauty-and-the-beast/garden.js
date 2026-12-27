@@ -4,17 +4,17 @@ import {between} from '../../core/story-watch.js';
 import {woodland} from './forest.js';
 import {castle} from './castle.js';
 
-export function rose(THREE,parent,{mesh,round,matte},name,x,y,z){
+export function rose(THREE,parent,{mesh,round,matte},name,x,y,z,petals=8){
   const flower=addGroup(THREE,parent,name,x,y,z),green=matte(0x336347);
   mesh(new THREE.CylinderGeometry(.018,.021,.56,6),green,0,.1,0,1,1,1,flower);
   for(const s of [-1,1])mesh(round,green,s*.074,.11+s*.05,0,.055,.12,.034,flower).rotation.z=-s*.84;
-  for(let i=0;i<8;i++){
+  for(let i=0;i<petals;i++){
     const a=i*2.4,r=.11-i*.012;
     mesh(round,matte([0xa51c4a,0xd33759,0xff7180][i%3]),r*Math.sin(a),.37+i*.012,r*Math.cos(a),.087,.119,.07,flower).rotation.z=-.4*Math.sin(a);
   }
   return flower;
 }
-export function garden(THREE,scene,kit,sound){
+export function garden(THREE,scene,kit,sound,{fading=false}={}){
   woodland(THREE,scene,kit);
   const keep=castle(THREE,scene,kit,-14),{mesh,round,box,matte}=kit;
   const stone=matte(0xc4b9ac),leaf=matte(0x336453);
@@ -37,8 +37,8 @@ export function garden(THREE,scene,kit,sound){
   for(const [y,r,b,h] of [[.09,.36,.42,.18],[.31,.24,.32,.3],[.58,.54,.19,.4],[.79,.58,.58,.085]])
     mesh(new THREE.CylinderGeometry(r,b,h,16),stone,0,y,0,1,1,1,urn);
   mesh(round,leaf,0,.83,0,.54,.24,.54,urn);
-  for(let i=0;i<5;i++)rose(THREE,urn,kit,'Pink bud '+i,.35*Math.sin(i*1.26),.84,.35*Math.cos(i*1.26)).scale.setScalar(.7);
-  const bloom=rose(THREE,scene,kit,'Gift rose',-1.65,1.06,.25),base=bloom.position.clone(),hand=new THREE.Vector3();
+  if(!fading)for(let i=0;i<5;i++)rose(THREE,urn,kit,'Pink bud '+i,.35*Math.sin(i*1.26),.84,.35*Math.cos(i*1.26)).scale.setScalar(.7);
+  const bloom=rose(THREE,scene,kit,'Gift rose',-1.65,1.06,.25,fading?0:8),base=bloom.position.clone(),hand=new THREE.Vector3();
   let age=4,light=4;
   function react(){age=0;sound('hello');}
   return {react,targets:[
