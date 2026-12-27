@@ -294,6 +294,20 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`smile: the cameras clear the logg
   for (const plan of [SMILE_INTRO, ...Object.values(SMILE_CINEMATICS)]) assertCameraClear(plan, smileGround, 25, scale, SMILE_POSE);
 });
 
+test('left-handed: the brush, the quill and the bird are in his left hand', () => {
+  for (const [index, name] of [[1, 'Paint brush'], [2, 'Paint brush'], [5, 'Paint brush'], [6, 'Quill'], [7, 'Paint brush']]) {
+    const b = open(index); let at = b.find(name); while (at && at.name !== 'leftWrist') at = at.parent;
+    assert.ok(at, `scene ${index + 1}`); b.loader.unload();
+  }
+  const b = open(8), bird = b.find('Hand bird'), wrist = b.find('leftWrist'), there = new THREE.Vector3();
+  b.run(.5); assert.ok(!bird.visible);
+  b.run(GB.free[0] - .4); b.scene.scene.updateMatrixWorld(true);
+  assert.ok(bird.visible && bird.position.distanceTo(wrist.getWorldPosition(there)) < .2, 'it sits on his left hand');
+  b.run(1.6); assert.ok(bird.position.distanceTo(wrist.getWorldPosition(there)) > .4, 'it flies away');
+  b.run(GB.settle); assert.ok(!bird.visible);
+  b.loader.unload();
+});
+
 test('smile: she is painted and Leonardo steps to the front; twice', () => {
   const b = open(7), man = b.find('Leonardo'), face = b.find('Painted face');
   for (let play = 0; play < 2; play++) {

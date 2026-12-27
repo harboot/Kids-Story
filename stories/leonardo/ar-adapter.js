@@ -6,14 +6,14 @@ import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
-import { createPerson } from './people.js';
+import { createBrush, createPerson } from './people.js';
 import { createPortrait } from './portrait.js';
 import { shapesOf } from './props.js';
 
 export const AR_SCALE = .4; // metres for one unit of the model
 export const AR_CYCLE = 18;
 export const AR_STEPS = Object.freeze({ paint: [.5, 6], look: [6, 8], more: [8, 10.5], wave: [11, 14.5], smile: [11.5, 16], fresh: 16.8 });
-export const AR_PLACES = Object.freeze({ leonardo: Object.freeze({ x: -.6, z: 0, yaw: 1.7 }), easel: Object.freeze({ x: .75, z: .25, yaw: -.6 }) });
+export const AR_PLACES = Object.freeze({ leonardo: Object.freeze({ x: -.6, z: 0, yaw: 1.7 }), easel: Object.freeze({ x: .69, z: -.48, yaw: -.6 }) });
 const S = AR_STEPS, P = AR_PLACES;
 const smooth = k => { const u = Math.max(0, Math.min(1, k)); return u * u * (3 - 2 * u); };
 /** 1 inside [a, b], easing in and out over `edge` seconds, all inside the window. */
@@ -32,9 +32,8 @@ export function createLeonardoAR({ THREE, reducedMotion = () => false }) {
   chair.box(0x6a4428, -.37, .95, -.44, .08, .9, .08); chair.box(0x6a4428, .37, .95, -.44, .08, .9, .08); chair.box(0x8a3a4a, 0, 1.18, -.44, .74, .38, .07);
   const easel = unlink(createPortrait(THREE, world, kit, { ...P.easel }));
   easel.object.scale.setScalar(.8);
-  // The brush stays in his right hand.
-  const brush = shapesOf(THREE, kit)(addGroup(THREE, man.joint('rightWrist'), 'AR brush'));
-  brush.pipe(0xb98250, 0, -.02, .16, .022, .022, .42, 6).rotation.x = Math.PI / 2; brush.ball(0xc8606a, 0, -.02, .4, .04, .04, .07);
+  // The brush stays in his left hand.
+  createBrush(THREE, kit, man, { tip: 0xc8606a, name: 'AR brush' }).visible = true;
   const head = man.joint('head'), chest = man.joint('chest');
 
   let time = 0;

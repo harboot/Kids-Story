@@ -12,7 +12,7 @@ import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
-import { createPerson } from './people.js';
+import { createBrush, createPerson } from './people.js';
 import { TAU, shapesOf } from './props.js';
 import { createRico } from './rico.js';
 import { createWorkshopFriends, workshopFriendsGround } from './workshop-friends.js';
@@ -29,7 +29,7 @@ export const ANGEL_LAYOUT = Object.freeze({
 });
 const L = ANGEL_LAYOUT;
 /** Where he stands to paint: beside the panel, facing it. */
-const PAINT = Object.freeze({ x: .85, z: -.1, yaw: 2.3 });
+const PAINT = Object.freeze({ x: .83, z: .06, yaw: 2.3 });
 export const ANGEL_STEPS = Object.freeze({ paint: [1.6, 6.2], glow: [6.2, 11], come: [5.6, 8.2], step: [6.4, 7.8], wonder: [8.4, 11.2], cheer: [11.4, 12.6], settle: 13.8 });
 const S = ANGEL_STEPS;
 export const angelGround = (x, z) => Math.max(workshopFriendsGround(x, z),
@@ -62,9 +62,8 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const lerp = (a, b, k) => a + (b - a) * k;
 
 /** His brush, and the white feathers that fly round him. */
-function createBits(THREE, scene, kit) {
-  const own = shapesOf(THREE, kit), brush = addGroup(THREE, scene, 'Paint brush'), b = own(brush);
-  b.pipe(0xb98250, 0, 0, 0, .025, .025, .5, 6).rotation.x = Math.PI / 2; b.ball(0xf0b84a, 0, 0, .3, .05, .05, .09);
+function createBits(THREE, scene, kit, painter) {
+  const own = shapesOf(THREE, kit), brush = createBrush(THREE, kit, painter, { tip: 0xf0b84a });
   const feathers = Array.from({ length: 12 }, (_, i) => { const one = addGroup(THREE, scene, 'Feather'), f = own(one); f.ball(i % 3 ? 0xffffff : 0xf4d8d0, 0, 0, 0, .08, .22, .02); f.box(0xd8c4a0, 0, -.04, 0, .015, .5, .015); return one; });
   const hide = () => { brush.visible = false; for (const one of feathers) one.visible = false; };
   hide();
@@ -85,7 +84,7 @@ export function createAngelScene({ THREE, scene, audio, reducedMotion = () => fa
   const stool = shapesOf(THREE, kit)(addGroup(THREE, scene, 'Stool', L.rico.x, 0, L.rico.z));
   stool.pipe(0x9a6a40, 0, .4, 0, .5, .5, .1, 14); for (let i = 0; i < 3; i++) stool.pipe(0x7a5030, .3 * Math.sin(i * 2.1), .18, .3 * Math.cos(i * 2.1), .06, .07, .38, 6);
   const rico = createRico(THREE, scene, kit, { ...L.rico, sound });
-  const bits = createBits(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 70 });
+  const bits = createBits(THREE, scene, kit, boy), sparkles = createSparkles(THREE, scene, { count: 70 });
   const stepOut = createPathMover([[PAINT.x, 0, PAINT.z], [.5, 0, .45], [0, 0, 0]]);
   const fromWork = createPathMover([[L.masterFrom.x, 0, L.masterFrom.z], [-4.4, 0, -3.4], [L.master.x, 0, L.master.z]]);
   const fromStone = createPathMover([[L.lorenzoWork.x, 0, L.lorenzoWork.z], [-3, 0, -3.3], [L.lorenzo.x, 0, L.lorenzo.z]]);
@@ -106,12 +105,9 @@ export function createAngelScene({ THREE, scene, audio, reducedMotion = () => fa
     for (const who of [master, lorenzo]) Object.assign(who.travel, { weight: 0, walk: 0, startle: 0, nod: 0, cheer: 0, point: 0 });
     boy.update(0); master.update(0); lorenzo.update(0);
   }
-  /** The brush in front of his painting hand. */
   function holdBrush(amount) {
-    const yaw = boy.travel.weight ? boy.travel.yaw : L.leonardo.yaw;
     bits.brush.visible = amount > .1;
-    bits.brush.position.set(boy.object.position.x + Math.sin(yaw) * .66 - Math.cos(yaw) * .3, 1.48 + .08 * Math.sin(boy.travel.paint * 9), boy.object.position.z + Math.cos(yaw) * .66 + Math.sin(yaw) * .3);
-    bits.brush.rotation.set(0, yaw, 0); bits.brush.scale.setScalar(.001 + .999 * amount);
+    bits.brush.scale.setScalar(.001 + .999 * amount);
   }
 
   function opening(t, dt) {

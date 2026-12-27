@@ -11,7 +11,7 @@ import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
-import { createPerson } from './people.js';
+import { createBrush, createPerson } from './people.js';
 import { TAU, shapesOf } from './props.js';
 import { createRico } from './rico.js';
 import { createShield } from './shield.js';
@@ -28,7 +28,7 @@ export const SHIELD_LAYOUT = Object.freeze({
 });
 const L = SHIELD_LAYOUT;
 /** Where he stands to paint: beside the shield, facing it. */
-const PAINT = Object.freeze({ x: .72, z: -.05, yaw: 2.25 });
+const PAINT = Object.freeze({ x: .62, z: .37, yaw: 2.25 });
 export const SHIELD_STEPS = Object.freeze({ paint: [.4, 3.6], father: [2.4, 5.6], step: [3.8, 5.2], wake: [6, 9], jump: [6.4, 8.4], laugh: [9.2, 11.4], cheer: [11.6, 12.8], settle: 14 });
 const S = SHIELD_STEPS;
 export const shieldGround = (x, z) => Math.max(studioFriendsGround(x, z),
@@ -61,9 +61,8 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const lerp = (a, b, k) => a + (b - a) * k;
 
 /** His brush and palette, and the blobs of colour that fly round him. */
-function createPaints(THREE, scene, kit) {
-  const own = shapesOf(THREE, kit), brush = addGroup(THREE, scene, 'Paint brush'), b = own(brush);
-  b.pipe(0xb98250, 0, 0, 0, .025, .025, .5, 6).rotation.x = Math.PI / 2; b.ball(0xd8452e, 0, 0, .3, .05, .05, .09);
+function createPaints(THREE, scene, kit, painter) {
+  const own = shapesOf(THREE, kit), brush = createBrush(THREE, kit, painter, { tip: 0xd8452e });
   const blobs = [0xd8452e, 0xffc23a, 0x3f8fd8, 0x5aba4a, 0xc98ae0, 0xff8a3a, 0x6ad8d0, 0xff6aa8].map(tint => { const one = addGroup(THREE, scene, 'Colour blob'), o = own(one); o.ball(tint, 0, 0, 0, .14, .11, .14); o.ball(tint, .12, -.08, 0, .06); o.ball(tint, -.1, -.1, .04, .045); return one; });
   const hide = () => { brush.visible = false; for (const one of blobs) one.visible = false; };
   hide();
@@ -83,7 +82,7 @@ export function createShieldScene({ THREE, scene, audio, reducedMotion = () => f
   const stool = shapesOf(THREE, kit)(addGroup(THREE, scene, 'Stool', L.rico.x, 0, L.rico.z));
   stool.pipe(0x9a6a40, 0, .4, 0, .5, .5, .1, 14); for (let i = 0; i < 3; i++) stool.pipe(0x7a5030, .3 * Math.sin(i * 2.1), .18, .3 * Math.cos(i * 2.1), .06, .07, .38, 6);
   const rico = createRico(THREE, scene, kit, { ...L.rico, sound });
-  const paints = createPaints(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 70 });
+  const paints = createPaints(THREE, scene, kit, boy), sparkles = createSparkles(THREE, scene, { count: 70 });
   const enter = createPathMover([[L.door.x, 0, L.door.z], [-4.4, 0, -3.6], [L.piero.x, 0, L.piero.z]]);
   const stepOut = createPathMover([[PAINT.x, 0, PAINT.z], [.45, 0, .45], [0, 0, 0]]);
 
@@ -102,12 +101,9 @@ export function createShieldScene({ THREE, scene, audio, reducedMotion = () => f
     Object.assign(father.travel, { weight: 0, walk: 0, startle: 0, nod: 0, cheer: 0 });
     boy.update(0); father.update(0);
   }
-  /** The brush in front of his painting hand. */
   function holdBrush(amount) {
-    const yaw = boy.travel.weight ? boy.travel.yaw : L.leonardo.yaw;
     paints.brush.visible = amount > .1;
-    paints.brush.position.set(boy.object.position.x + Math.sin(yaw) * .62 - Math.cos(yaw) * .28, 1.38 + .08 * Math.sin(boy.travel.paint * 9), boy.object.position.z + Math.cos(yaw) * .62 + Math.sin(yaw) * .28);
-    paints.brush.rotation.set(0, yaw, 0); paints.brush.scale.setScalar(.001 + .999 * amount);
+    paints.brush.scale.setScalar(.001 + .999 * amount);
   }
 
   function opening(t, dt) {

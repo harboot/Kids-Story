@@ -11,7 +11,7 @@ import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
-import { createPerson } from './people.js';
+import { createBrush, createPerson } from './people.js';
 import { shapesOf } from './props.js';
 import { HALL, HALL_PLACES, SCAFFOLD, createHallFriends, createMural, createRefectory } from './refectory.js';
 import { createRico } from './rico.js';
@@ -61,12 +61,6 @@ const HOURS = [
   { at: .8, sky: 0xe8905a, sun: 0xff9a58, power: 1.2 }, { at: 1, sky: 0xf2d6a4, sun: 0xffd49a, power: 1.6 },
 ];
 
-function createBrush(THREE, scene, kit) {
-  const brush = addGroup(THREE, scene, 'Paint brush'), b = shapesOf(THREE, kit)(brush);
-  b.pipe(0xb98250, 0, 0, 0, .025, .025, .5, 6).rotation.x = Math.PI / 2; b.ball(0x3f6ac4, 0, 0, .3, .05, .05, .09);
-  brush.visible = false;
-  return brush;
-}
 
 export function createSupperScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'supper'), ...SUPPER_POSE, framing: { far: FAR }, renderScene: scene, intro: SUPPER_INTRO });
@@ -80,8 +74,8 @@ export function createSupperScene({ THREE, scene, audio, reducedMotion = () => f
   const stool = shapesOf(THREE, kit)(addGroup(THREE, scene, 'Stool', L.rico.x, 0, L.rico.z));
   stool.pipe(0x9a6a40, 0, .4, 0, .48, .48, .1, 14); for (let i = 0; i < 3; i++) stool.pipe(0x7a5030, .3 * Math.sin(i * 2.1), .18, .3 * Math.cos(i * 2.1), .06, .07, .38, 6);
   const rico = createRico(THREE, scene, kit, { ...L.rico, sound });
-  const brush = createBrush(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 70 });
-  const top = { x: SCAFFOLD.x, z: SCAFFOLD.z + .2 };
+  const brush = createBrush(THREE, kit, man, { tip: 0x3f6ac4 }), sparkles = createSparkles(THREE, scene, { count: 70 });
+  const top = { x: SCAFFOLD.x, z: SCAFFOLD.z - .22 }; // near enough for his brush to reach the wall
   const down = createPathMover([[top.x, 0, top.z], [SCAFFOLD.x, 0, -3], [-1.6, 0, -.6], [0, 0, 0]]);
   const enter = createPathMover([[L.priorFrom.x, 0, L.priorFrom.z], [4.6, 0, .4], [L.prior.x, 0, L.prior.z]]);
 
@@ -111,10 +105,8 @@ export function createSupperScene({ THREE, scene, audio, reducedMotion = () => f
     man.object.position.y = 0;
   }
   function holdBrush(amount) {
-    const yaw = man.travel.weight ? man.travel.yaw : L.leonardo.yaw;
     brush.visible = amount > .1;
-    brush.position.set(man.object.position.x + Math.sin(yaw) * .66 - Math.cos(yaw) * .3, height + 1.5 + .08 * Math.sin(man.travel.paint * 9), man.object.position.z + Math.cos(yaw) * .66 + Math.sin(yaw) * .3);
-    brush.rotation.set(0, yaw, 0); brush.scale.setScalar(.001 + .999 * amount);
+    brush.scale.setScalar(.001 + .999 * amount);
   }
   const stand = (who, at, more) => Object.assign(who.travel, { weight: 1, x: at.x, z: at.z, yaw: at.yaw, ...more });
 
