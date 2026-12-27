@@ -40,8 +40,11 @@ export function moatGround(x, z) {
   return 0;
 }
 
-/** The set. `pads` replaces the lily pads on the water ([x, z, size, flower] each) where a scene needs room to swim. */
-export function createMoatBank(THREE, scene, kit, { pads = PADS } = {}) {
+/**
+ * The set. `pads` replaces the lily pads on the water ([x, z, size, flower] each) where a scene
+ * needs room to swim; `keep(x, z)` can leave out trees and shrubs that would hide a nearby figure.
+ */
+export function createMoatBank(THREE, scene, kit, { pads = PADS, keep = () => true } = {}) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Moat bank');
   // One patterned floor: greens, clover, daisies, a worn path to the water and the moat's bed.
@@ -110,7 +113,7 @@ export function createMoatBank(THREE, scene, kit, { pads = PADS } = {}) {
   addShrub(kit, land, -12.4, -7.8, 1.3, 0x5d8a42);
 
   // Meadow sides: alders, a fence with a gate, a hay cart, flowers and butterflies.
-  for (const [x, z, h] of M.alders) addAlder(THREE, kit, land, x, z, h);
+  for (const [x, z, h] of M.alders) if (keep(x, z)) addAlder(THREE, kit, land, x, z, h);
   addFence(kit, land, 3, 7.6, 11, 4.4);
   addFence(kit, land, 11, 4.4, 12.4, -5);
   const cart = addGroup(THREE, scene, 'Hay cart', M.cart.x, 0, M.cart.z, -.5);
@@ -127,7 +130,7 @@ export function createMoatBank(THREE, scene, kit, { pads = PADS } = {}) {
     if (x < moatEdge(z) + 1 || Math.hypot(x, z) < 2.4) continue;
     addFlowers(kit, land, x, z, colors[i % 4], { count: 6 });
   }
-  for (const [x, z, s] of [[4.4, -3.6, .8], [-1.8, 6.4, .9], [7.6, -3.4, .7], [2.2, 5.2, .6]]) addShrub(kit, land, x, z, s, 0x6f9a4a, [0xffffff, 0xf6d24a]);
+  for (const [x, z, s] of [[4.4, -3.6, .8], [-1.8, 6.4, .9], [7.6, -3.4, .7], [2.2, 5.2, .6]]) if (keep(x, z)) addShrub(kit, land, x, z, s, 0x6f9a4a, [0xffffff, 0xf6d24a]);
   addHills(kit, land, [[-30, -24, 18, 6, 12, 0x86a066], [4, -32, 24, 7, 12, 0x7c9862], [30, -14, 14, 6, 12, 0x8aa46a],
     [30, 14, 16, 5, 12, 0x7f9a64], [4, 32, 22, 6, 12, 0x8aa06a], [-30, 20, 16, 6, 12, 0x809a66]]);
   // A few still butterflies on the flowers.

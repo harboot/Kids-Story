@@ -61,19 +61,28 @@ export function renderStoryList(list, { stories, current, select, category = 'al
 
 // One session-local category selection, starting at All Stories and wrapping
 // in both directions. Only a card click opens a story; rendering can suggest module preloads.
-export function createStoryGallery({ list, previous, next, label, stories, current, select, onRender = () => {} }) {
+export function createStoryGallery({ list, previous, next, label, stories, current, select, offers = () => null, onRender = () => {} }) {
   let index = 0;
+  // `offers()` may give the ids of a shorter list (the stories with AR); its empty categories are skipped.
+  function offered() {
+    const ids = offers();
+    return ids ? Object.fromEntries(Object.entries(stories).filter(([id]) => ids.includes(id))) : stories;
+  }
   function render() {
+    const shown = offered();
+    if (offers() && !storiesIn(shown, STORY_CATEGORIES[index].id).length) index = 0;
     const category = STORY_CATEGORIES[index];
-    label.textContent = `${t(`category.${category.id}`)} (${storiesIn(stories, category.id).length})`;
+    label.textContent = `${t(`category.${category.id}`)} (${storiesIn(shown, category.id).length})`;
     label.dataset.category = category.id;
-    const focus = renderStoryList(list, { stories, current: current(), select, category: category.id });
+    const focus = renderStoryList(list, { stories: shown, current: current(), select, category: category.id });
     list.scrollTop = 0;
     onRender();
     return focus;
   }
   function advance(delta) {
-    index = (index + delta + STORY_CATEGORIES.length) % STORY_CATEGORIES.length;
+    const shown = offered();
+    do index = (index + delta + STORY_CATEGORIES.length) % STORY_CATEGORIES.length;
+    while (offers() && index && !storiesIn(shown, STORY_CATEGORIES[index].id).length);
     render();
   }
   previous.addEventListener('click', () => advance(-1));

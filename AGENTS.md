@@ -11,7 +11,11 @@ objects to see them react.
   There is no voice narration (tried with the device's voice on 2026-12-25; the user
   disliked how it sounded and had it removed).
 - The app opens with an intentional branded welcome screen: a returning reader can tap Start Reading immediately while update checks/downloads run in the background; a first installation waits for the verified cache (or offers online reading after failure). There is no automatic dismissal. A deep link still opens the requested story after Start Reading.
-- After the welcome screen, Choose Story appears (no scene picker; a story starts at its
+- The welcome screen is also the homepage (user, 2026-12-27): Start Reading, AR and Coloring. The last two open
+  Choose Story with only the stories in `stories/activities.js` (a card opens the AR or the drawing at once; closing
+  it returns to the list). A story that gains AR or coloring is added there (a test checks it). The house on Choose
+  Story goes back to the homepage.
+- After Start Reading, Choose Story appears (no scene picker; a story starts at its
   first scene). Sound and Choose Story sit at the top right. The Fullscreen button is on
   Choose Story only, never on another page (user, 2026-12-27); fullscreen stays on in the story.
   Portrait widens the field of view and steps the camera back (`core/story-framing.js`).

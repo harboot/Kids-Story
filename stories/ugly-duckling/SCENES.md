@@ -88,4 +88,5 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 ## Penutup dan AR
 
 - `ar-adapter.js`: AR hanya di halaman terakhir (`full-story`), program 45 detik.
-- Anak itik dan angsa bertukar di dalam telur bercahaya yang tidak tembus pandang (`AR_CHANGE_SWAP`).
+- Anak itik dan angsa bertukar di dalam telur bercahaya yang tidak tembus pandang (`CHANGE_SWAP`). Efek dan waktunya di `transformation.js`, dipakai AR dan mewarnai.
+- `coloring.js` (pengguna, 2026-12-27: dua model, anak itik dan angsa, dengan transformasi seperti AR): di kertas keduanya bertumpuk dan menoleh sedikit supaya sayap, leher, dan ekor terlihat. Di Play keduanya satu tokoh di tepi parit scene 1 (`createMoatBank` dengan `keep`, tanpa pohon di depan kamera); berubah sendiri dan saat diketuk. Gambar dibuat setelah `pose(.5)`, karena pada detik 0 matanya berkedip.

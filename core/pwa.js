@@ -21,7 +21,7 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
   const screen = doc.querySelector('#startup-update');
   const status = screen?.querySelector('[role="status"]');
   const progress = screen?.querySelector('progress');
-  const enter = screen?.querySelector('#startup-enter');
+  const choices = [...screen?.querySelectorAll?.('.startup-enter') ?? [screen?.querySelector('#startup-enter')]].filter(Boolean);
   const picker = doc.querySelector('#story-picker');
   const menuProgress = doc.querySelector('#update-progress');
   const menuText = menuProgress?.querySelector('[role="status"]');
@@ -60,7 +60,7 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
   function setPhase(next) { phase = next; render(); }
   function lock(value) {
     locked = value;
-    if (enter) enter.disabled = value;
+    for (const button of choices) button.disabled = value;
     if (picker) picker.inert = value;
   }
   picker?.addEventListener('cancel', event => { if (locked) event.preventDefault(); });

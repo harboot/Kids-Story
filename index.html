@@ -21,7 +21,11 @@
     <div class="startup-sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
     <p role="status" data-i18n="startup.checking">Checking for updates…</p>
     <progress aria-label="Story preparation progress" data-i18n-label="startup.progress" max="100"></progress>
-    <button id="startup-enter" class="startup-enter" type="button" hidden><span data-i18n="startup.start">Start Reading</span> <span aria-hidden="true">→</span></button>
+    <div class="startup-choices">
+      <button id="startup-enter" class="startup-enter" type="button" data-start="read" hidden><span aria-hidden="true">📖</span><span data-i18n="startup.start">Start Reading</span></button>
+      <button class="startup-enter" type="button" data-start="ar" hidden><span aria-hidden="true">✨</span><span data-i18n="home.ar">Meet Them in AR</span></button>
+      <button class="startup-enter" type="button" data-start="coloring" hidden><span aria-hidden="true">🎨</span><span data-i18n="home.coloring">Let's Color</span></button>
+    </div>
   </section>
   <main id="story" data-state="choosing" inert>
     <canvas id="view" aria-label="3D story scene"></canvas>
@@ -71,6 +75,7 @@
     <p id="notice" role="status" hidden>Opening the story…</p>
     <dialog id="story-picker" aria-labelledby="story-picker-title">
       <header class="dialog-header">
+        <button id="go-home" class="hud-button" type="button" aria-label="Back to the homepage" title="Back to the homepage" data-i18n-label="picker.home" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.8V20h4.5v-5.5h3V20H18V9.8"/></svg></button>
         <div class="picker-brand">
           <h2 id="story-picker-title" data-i18n="picker.title">Choose a Story</h2>
         </div>

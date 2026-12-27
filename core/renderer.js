@@ -46,7 +46,7 @@ export function createObjectPreviewCamera(THREE, model, aspect) {
   return camera;
 }
 
-export function createView(THREE, { game, canvas, fullscreen, touchDevice, contextLost, contextRestored, onFullscreen = () => {}, onInvalidate = () => {} }) {
+export function createView(THREE, { game, canvas, fullscreen, fullscreenTarget = game, touchDevice, contextLost, contextRestored, onFullscreen = () => {}, onInvalidate = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !touchDevice, powerPreference: 'high-performance' });
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
   const distanceStats = {total:0, culled:0};
@@ -115,7 +115,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     invalidate();
   }
 
-  const enterFullscreen = game.requestFullscreen || game.webkitRequestFullscreen;
+  const enterFullscreen = fullscreenTarget.requestFullscreen || fullscreenTarget.webkitRequestFullscreen;
   if (enterFullscreen && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
     fullscreen.hidden = false;
     const full = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
@@ -125,7 +125,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
           await exit.call(document);
         } else {
-          await enterFullscreen.call(game);
+          await enterFullscreen.call(fullscreenTarget);
         }
       } catch (error) {
         console.warn('Fullscreen is unavailable.', error);

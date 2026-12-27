@@ -109,10 +109,10 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   const { readFileSync } = await import('node:fs');
   const { runInNewContext } = await import('node:vm');
   const shell = readFileSync(new URL('../core/story-shell.js', import.meta.url), 'utf8');
-  const fn = shell.slice(shell.indexOf('  function syncPlayback()'), shell.indexOf('  function frame('));
+  const fn = shell.match(/const (menuOpen = .*)/)[1] + '\n' + shell.slice(shell.indexOf('  function syncPlayback()'), shell.indexOf('  function frame('));
   const played=[], calls=[];
   const context = {
-    root:{dataset:{state:'playing'}}, document:{hidden:false}, pageSuspended:false,
+    root:{dataset:{state:'playing'},inert:false}, document:{hidden:false}, pageSuspended:false,
     picker:{open:false}, ar:{busy:false}, display:{lost:false}, audioPlaying:false,
     active:{reading:false,ambient:{update:(dt,enabled)=>calls.push(['ambient',dt,enabled])}},
     audio:{setPlaying: value=>played.push(value)}, taps:{cancel:()=>calls.push('cancel')},
@@ -121,14 +121,14 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   const sync=()=>runInNewContext(fn+'\nsyncPlayback();', context);
   sync(); sync();
   assert.deepEqual(played,[true]);
-  for(const [obj,key] of [[context.picker,'open'],[context.document,'hidden'],[context.ar,'busy'],[context.display,'lost'],[context,'pageSuspended']]){
+  for(const [obj,key] of [[context.picker,'open'],[context.root,'inert'],[context.document,'hidden'],[context.ar,'busy'],[context.display,'lost'],[context,'pageSuspended']]){
     obj[key]=true; sync(); sync(); obj[key]=false; sync();
   }
   context.root.dataset.state='loading'; sync();
   context.active.reading=true; context.root.dataset.state='playing'; sync();
-  assert.deepEqual(played,[true,false,true,false,true,false,true,false,true,false,true,false,true]);
-  assert.equal(calls.filter(c=>c==='cancel').length,6);
-  assert.equal(calls.filter(c=>c==='boost').length,6);
+  assert.deepEqual(played,[true,false,true,false,true,false,true,false,true,false,true,false,true,false,true]);
+  assert.equal(calls.filter(c=>c==='cancel').length,7);
+  assert.equal(calls.filter(c=>c==='boost').length,7);
 });
 
 test('resetClock discards time spent building or uploading a scene without creating another callback', () => {

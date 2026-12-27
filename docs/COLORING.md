@@ -8,7 +8,7 @@ Do not copy the screen or renderer.
 
 ## User experience (same for every story)
 
-- The Complete Story only: Coloring button beside AR. No coloring button per scene.
+- From The Complete Story (the Coloring button beside AR) or from Coloring on the homepage. No coloring button per scene.
 - Paint the story's original main character(s), never the background, NPCs or scenery.
   The large front-view drawing uses the story's existing 3D model, not an unrelated image.
   Keep the face features readable and the limbs separated. Multiple characters are stacked
@@ -45,7 +45,8 @@ Do not copy the screen or renderer.
 ## Adding a story
 
 1. Add `stories/<id>/coloring.js` and register `coloring: { 'full-story': factory }`
-   in the story's `index.js`. Reuse its characters and scene builder; do not change the
+   in the story's `index.js`, and list the story in `stories/activities.js` (the homepage's
+   Coloring list). Reuse its characters and scene builder; do not change the
    regular story or AR for coloring. Record model and stage choices in `SCENES.md`.
 2. Factory accepts `{ THREE, reducedMotion = () => false }` and returns
    `{ object, figure, parts, partOf, stage(scene), pick(raycaster), tap(raycaster), update(dt) }`.

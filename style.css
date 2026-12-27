@@ -239,10 +239,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 /* The opening page is an intentional welcome screen, not an auto-dismissed splash. */
 #startup-update { background: radial-gradient(ellipse at 50% 32%, #257c97 0%, #12506e 46%, #092a48 100%); }
 #startup-update progress[hidden], .startup-enter[hidden] { display: none; }
-.startup-enter { margin-top: 10px; padding: 14px 32px; min-height: 54px; border: 2px solid #ffe4a0; border-radius: 999px;
+.startup-choices { display: grid; gap: 14px; margin-top: 10px; }
+.startup-enter { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 11px 28px; min-height: 52px; border: 2px solid #ffe4a0; border-radius: 999px;
   background: linear-gradient(145deg, #ffedb7, #e9b95d); color: #173e55; font-family: inherit; font-size: clamp(17px, 2.4vw, 22px); font-weight: 800; line-height: 1.2;
   box-shadow: 0 8px 0 #81572877, 0 18px 32px #0004; cursor: pointer; touch-action: manipulation; }
-.startup-enter span { margin-left: 8px; font-size: 1.2em; }
+.startup-enter span[aria-hidden] { font-size: 1.2em; }
+#startup-update[hidden] { display: none; }
+@media (orientation: landscape) and (max-height: 620px) {
+  .startup-choices { grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .startup-enter { padding-inline: 18px; font-size: 17px; }
+}
 .startup-enter:hover { filter: brightness(1.06); transform: translateY(-2px); }
 .startup-enter:active { transform: translateY(3px); box-shadow: 0 3px 0 #81572877; }
 .startup-enter:focus-visible { outline: 3px solid white; outline-offset: 5px; }
