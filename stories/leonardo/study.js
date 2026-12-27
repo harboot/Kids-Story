@@ -4,9 +4,9 @@ import { createCountry } from './country.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { TAU, chance, createInstances, createPropSet, createReaction, lambert, shapesOf } from './props.js';
 
-// Leonardo's study at night, a doll's house whose front is open (+z). The window is a
-// real opening, so the dark sky in it is the background itself, with the moon beyond.
-export const STUDY = Object.freeze({ half: 8.6, back: -6.4, front: 9.5, height: 7.2 });
+// Leonardo's study at night, its front open (+z) behind the camera, under a ceiling.
+// The window is a real opening, so the dark sky in it is the background itself, with the moon beyond.
+export const STUDY = Object.freeze({ half: 8.6, back: -6.4, front: 9.5, height: 8.4 });
 export const STUDY_PLACES = Object.freeze({ woodpecker: Object.freeze([-4.6, -2.4]), basin: Object.freeze([3.8, 1.2]), gears: Object.freeze([4.8, -2.8]) });
 const WOOD = 0xb98250, DARK = 0x6a4428, INK = 0x4a2e22, PAPER = 0xf6e8c4;
 const WINDOW = Object.freeze({ x: -2.2, y: 4.3, w: 3.6, h: 3 });
@@ -25,7 +25,11 @@ export function createStudy(THREE, scene, kit) {
   for (const dy of [-WINDOW.h / 2, .3, WINDOW.h / 2]) own.box(DARK, WINDOW.x, WINDOW.y + dy, B, WINDOW.w, dy === .3 ? .08 : .16, .14);
   for (const s of [-1, 1]) { { const x = s * (H + .2); wallWithHoles(own, 0xc8a478, 'z', { at: x, from: B, to: F, height: T, holes: SIDE_WINDOWS }); for (const hole of SIDE_WINDOWS) sideFrame(own, DARK, x, hole); } for (let z = B + .2; z < F; z += 3.2) own.box(DARK, s * (H - .06), T / 2, z, .2, T, .3); }
   own.box(DARK, 0, T - .1, B + .15, H * 2, .3, .4);
-  createCountry(THREE, scene, kit, 'night');
+  // The ceiling with its beams, and posts that close the back corners. The camera stays below it.
+  own.box(0xd8bc94, 0, T + .2, (B + F) / 2, H * 2 + .8, .2, F - B + .8);
+  for (let z = B + 3.1; z < F; z += 3.1) own.box(DARK, 0, T - .02, z, H * 2, .24, .34);
+  for (const s of [-1, 1]) own.box(DARK, s * (H + .1), T / 2, B - .1, .5, T, .5);
+  createCountry(THREE, scene, kit, 'night', { indoor: true });
   // Shelves of notebooks and jars.
   for (const y of [2.4, 3.8, 5.2]) { own.box(DARK, 4.8, y, B + .35, 4.4, .12, .6); for (let i = 0; i < 13; i++) { const x = 2.85 + i * .32, h = .6 + .4 * chance(i + y * 7); own.box([0x8a3a3a, 0x3f5a7a, 0x6a7a4a, 0xc89a5a][(i + Math.floor(y)) % 4], x, y + .06 + h / 2, B + .35, .24, h, .42); } }
   // Drawings pinned on the wall: a bird's wing, a wheel, a flower.

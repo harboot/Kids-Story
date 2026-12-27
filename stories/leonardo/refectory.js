@@ -3,9 +3,9 @@ import { createCountry } from './country.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createPropSet, createReaction, createInstances, lambert, shapesOf } from './props.js';
 
-// The dining hall of the friars in Milan, a doll's house whose front is open (+z). The
-// side windows are real openings, so the sky in them is the sky of the time of day.
-export const HALL = Object.freeze({ half: 9, back: -6.6, front: 9.5, height: 7.4 });
+// The dining hall of the friars in Milan, its front open (+z) behind the camera, under a
+// ceiling. The side windows are real openings, so the sky in them is the sky of the time of day.
+export const HALL = Object.freeze({ half: 9, back: -6.6, front: 9.5, height: 8.4 });
 export const SCAFFOLD = Object.freeze({ x: -4.2, z: -5.1, height: 1.2 });
 export const HALL_PLACES = Object.freeze({ pots: Object.freeze([3.9, -3.4]), candles: Object.freeze([-3, 1.3]) });
 const WOOD = 0xb98250, DARK = 0x6a4428;
@@ -16,7 +16,7 @@ export function createRefectory(THREE, scene, kit) {
   const tiles = createInstances(THREE, room, 'Floor tiles', kit.box, lambert(THREE, 0xffffff), 15 * 14);
   for (let i = 0; i < 15; i++) for (let j = 0; j < 14; j++) { const n = i * 14 + j; tiles.put(n, [-H + .6 + i * 1.2, -.1, B + .6 + j * 1.2], [1.16, .2, 1.16]); tiles.color(n, (i + j) % 2 ? 0xc4754c : 0xe0b480); }
   own.box(0xf0dcb4, 0, T / 2, B - .25, H * 2 + .8, T, .5);
-  createCountry(THREE, scene, kit, 'painting');
+  createCountry(THREE, scene, kit, 'painting', { indoor: true });
   // Side walls with two tall windows each.
   for (const s of [-1, 1]) {
     const x = s * (H + .2), wall = (y, z, h, d) => own.box(0xe8cc9c, x, y, z, .4, h, d);
@@ -25,6 +25,9 @@ export function createRefectory(THREE, scene, kit) {
     for (const z of [-3.5, 1.1]) { own.box(DARK, x - s * .2, 4, z, .12, 3.2, .1); own.box(DARK, x - s * .2, 4.4, z, .12, .1, 1.8); own.box(0xc89870, x - s * .3, 2.42, z, .45, .14, 2.1); }
     own.box(0x8a5a38, s * (H - .05), 1.1, (B + F) / 2, .15, .16, F - B);
   }
+  // The ceiling; the camera stays below it.
+  own.box(0xf4e4c4, 0, T + .2, (B + F) / 2, H * 2 + .8, .2, F - B + .8);
+  for (let z = B + 3.1; z < F; z += 3.1) own.box(DARK, 0, T - .02, z, H * 2, .24, .34);
   // Ceiling beams along the back, and long tables with benches down the sides.
   own.box(DARK, 0, T - .15, B + .25, H * 2, .35, .5); for (let x = -7.5; x <= 7.5; x += 3) own.box(DARK, x, T - .15, B + .8, .3, .3, 1.6);
   for (const s of [-1, 1]) { own.box(WOOD, s * 7.4, .9, .6, 1.3, .12, 6); own.box(DARK, s * 6.3, .5, .6, .45, .1, 5.6); for (const z of [-2, 3.2]) { own.box(DARK, s * 7.4, .42, z, .9, .84, .14); own.box(DARK, s * 6.3, .23, z, .3, .46, .1); }

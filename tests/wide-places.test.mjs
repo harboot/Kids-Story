@@ -47,6 +47,8 @@ const CLOSED = Object.freeze({
   'robots/warehouse': 'indoors (user, 2026-12-26): as the living room',
   'leonardo/shield': 'indoors (user, 2026-12-27): the camera stays in the room, only what its windows show',
   'leonardo/angel': 'indoors (user, 2026-12-27): as the room of the shield',
+  'leonardo/supper': 'indoors (user, 2026-12-27): as the room of the shield',
+  'leonardo/notebooks': 'indoors (user, 2026-12-27): as the room of the shield',
 });
 
 for (const meta of Object.values(storyMetadata)) {
