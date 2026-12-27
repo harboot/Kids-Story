@@ -29,11 +29,13 @@ import { sceneText, storyText } from './story-text.js';
 const KEY_TURN = Math.PI / 8;
 
 /**
- * Story player. Starts with "Choose Story" (unless ?story= names one), then plays
+ * Story player. `start` is what the reader chose on the homepage: 'read', 'ar' or 'coloring'
+ * (`activities` lists the stories and scenes of the last two). Starts with "Choose Story"
+ * (unless ?story= names one), then plays
  * one story, one scene at a time, with finger-drag rotation and tap reactions.
  * Works in landscape and portrait.
  */
-export async function createStoryShell({ root, loadThree, stories, preloader }) {
+export async function createStoryShell({ root, loadThree, stories, preloader, activities = {}, start = 'read', onHome = null }) {
   const $ = selector => root.querySelector(selector);
   initLanguage();
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
@@ -44,15 +46,20 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   const nav = $('#scene-navigation'), prev = $('#scene-prev'), next = $('#scene-next'), counter = $('#scene-position');
   const replayButton = $('#replay-cinematic'), humanBack = $('#human-view-back');
   const picker = $('#story-picker'), pickerList = $('#story-list'), pickerClose = $('#story-picker-close'), chooseButton = $('#choose-story');
+  const pickerTitle = $('#story-picker-title'), homeButton = $('#go-home');
   const url = new URL(location.href);
   const reducedMotion = () => matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const touchDevice = matchMedia?.('(pointer: coarse)').matches ?? false;
 
   root.dataset.state = 'choosing';
+  // What the lists and cards are for now, and what the open story was opened for.
+  let purpose = start, openedFor = 'read', arRan = false;
+  /** Nothing plays behind Choose Story, nor behind the homepage (the story is inert there). */
+  const menuOpen = () => picker.open || root.inert;
   let loop, pageSuspended = false, audioPlaying = false;
   const threeReady = loadThree();
   const THREE = await threeReady;
-  const view = createView(THREE, { game: root, canvas, fullscreen: $('#fullscreen'), touchDevice,
+  const view = createView(THREE, { game: root, canvas, fullscreen: $('#fullscreen'), fullscreenTarget: root.ownerDocument.documentElement, touchDevice,
     onFullscreen: on => { if (on) raiseDialog(picker, pickerList); },
     contextLost() { display.contextLost(); syncPlayback(); ar.stop(); },
     contextRestored() {
@@ -174,7 +181,13 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
       else if (placementMessages[placement.status]) arMessage.textContent = placementMessages[placement.status];
       syncARControls();
       syncPlayback();
-      if (!busy) { view.resize(); applyFraming(); arButton.focus({ preventScroll: true }); }
+      if (state === 'active') arRan = true;
+      if (!busy) {
+        view.resize(); applyFraming(); arButton.focus({ preventScroll: true });
+        // From the AR list back to it; a story with a model per scene stays open for the next one.
+        if (arRan && purpose === 'ar' && Object.keys(arModels).length === 1 && !pageSuspended) openPicker();
+        arRan = false;
+      }
     },
     onError(error) {
       console.warn('AR is unavailable', error);
@@ -187,19 +200,23 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   // id); the screen and its tools load on the first tap.
   const colorButton = $('#enter-coloring');
   let colorPages = {}, coloring = null, colorLoading = false;
-  colorButton.addEventListener('click', async () => {
+  async function openColoring() {
     const create = colorPages[active?.id], id = `${storyId}/${active?.id}`;
     if (!create || colorLoading || coloring?.mode || ar.busy || picker.open || fade.active || root.dataset.state !== 'playing') return;
     colorLoading = true;
     try {
       const { createColoringScreen } = await import('./coloring/coloring-screen.js');
-      coloring ??= createColoringScreen({ THREE, root, view, reducedMotion, onClose: () => colorButton.focus({ preventScroll: true }) });
+      coloring ??= createColoringScreen({ THREE, root, view, reducedMotion, onClose() {
+        colorButton.focus({ preventScroll: true });
+        if (purpose === 'coloring') openPicker();
+      } });
       if (active && id === `${storyId}/${active.id}` && !ar.busy && !picker.open && !fade.active) coloring.open(id, create);
     } catch (error) {
       console.error(error);
       showARStatus(t('coloring.failed'));
     } finally { colorLoading = false; }
-  });
+  }
+  colorButton.addEventListener('click', openColoring);
   function refreshARButton() {
     colorButton.hidden = !active?.reading || Boolean(drone) || typeof colorPages[active.id] !== 'function';
     arButton.hidden = !active || Boolean(drone)
@@ -207,15 +224,18 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     arStatus.hidden = true;
   }
   checkARSupport().then(supported => { arSupported = supported; });
-  arButton.addEventListener('click', () => {
+  function openAR() {
     if (ar.busy || picker.open || fade.active || root.dataset.state !== 'playing' || arButton.hidden) return;
     if (!arSupported) {
       showARStatus(t('ar.unsupported'));
       return;
     }
     arStatus.hidden = true;
+    // After a slow download the browser asks for a fresh tap before it opens the camera.
+    if (globalThis.navigator?.userActivation?.isActive === false) { showARStatus(t('ar.tapButton')); return; }
     ar.start();
-  });
+  }
+  arButton.addEventListener('click', openAR);
   $('#ar-back').addEventListener('click', () => ar.stop());
   addEventListener('pagehide', () => { pageSuspended = true; syncPlayback(); ar.stop(); });
   addEventListener('pageshow', () => { pageSuspended = false; syncPlayback(); });
@@ -446,7 +466,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
 
   function syncPlayback() {
     const playing = root.dataset.state === 'playing' && !document.hidden && !pageSuspended &&
-      !picker.open && !ar.busy && !display.lost;
+      !menuOpen() && !ar.busy && !display.lost;
     if (audioPlaying !== playing) {
       audioPlaying = playing;
       audio.setPlaying(playing);
@@ -471,7 +491,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     if (turned || flying || moving || focusing || guided) poseCamera();
     active?.update?.(dt);
     if (active?.ambient) {
-      const listening = !document.hidden && !picker.open && root.dataset.state === 'playing';
+      const listening = !document.hidden && !menuOpen() && root.dataset.state === 'playing';
       if (listening) {
         const camera = drone?.mapping ? drone.camera : view.camera;
         const elements = camera.matrixWorld.elements;
@@ -497,7 +517,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   loop = createRenderLoop({
     rate: boosted => storyFrameRate({
       playing: root.dataset.state === 'playing', visible: !document.hidden && !pageSuspended,
-      menu: picker.open, ar: ar.busy, lost: display.lost, scene: Boolean(active),
+      menu: menuOpen(), ar: ar.busy, lost: display.lost, scene: Boolean(active),
       reading: active?.reading, transition: fade.active,
       busy: boosted || intro.active || moment.active || focus.active || orbit?.moving || (orbit?.home && guide.level > 0),
     }),
@@ -508,7 +528,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     if (ar.busy || !Object.hasOwn(stories, id)) return false;
     preloader?.pause();
     picker.close();
-    if (id === storyId && root.dataset.state === 'playing') { syncPlayback(); return true; }
+    if (id === storyId && root.dataset.state === 'playing' && (!sceneId || active?.id === sceneId)) { syncPlayback(); return true; }
     const request = loading = {};
     root.dataset.state = 'loading';
     syncPlayback();
@@ -591,9 +611,20 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
     const visible = visibleStoryIds(pickerList);
     preloader.warm([preferred, storyId === null ? recentStory(stories) : null, ...visible].filter(id => id && id !== storyId));
   }
+  /** A card opens its story; on the AR and coloring lists also what the reader came for. */
+  async function choose(id) {
+    audio.unlock();
+    const scene = activities[purpose]?.[id], wanted = purpose;
+    // Reading a story that was only open for its AR or coloring starts at the beginning.
+    const opened = await openStory(id, scene ?? (openedFor === 'read' ? null : stories[id].scenes[0].id));
+    if (!opened || wanted !== purpose || picker.open || root.inert) return;
+    openedFor = wanted;
+    if (wanted === 'ar') openAR();
+    else if (wanted === 'coloring') openColoring();
+  }
   const gallery = createStoryGallery({
     list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),
-    stories, current: () => storyId, select: id => { audio.unlock(); openStory(id); },
+    stories, current: () => storyId, select: choose, offers: () => (activities[purpose] ? Object.keys(activities[purpose]) : null),
     onRender: () => warmGallery(),
   });
   const languageMenu = createLanguageMenu({ button: $('#language'), list: $('#language-list') });
@@ -615,6 +646,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   function openPicker() {
     if (ar.busy || picker.open) return;
     languageMenu?.close();
+    pickerTitle.dataset.i18n = { ar: 'home.ar', coloring: 'home.coloring' }[purpose] ?? 'picker.title';
+    pickerTitle.textContent = t(pickerTitle.dataset.i18n);
     const focus = gallery.render();
     pickerClose.hidden = storyId === null; // The first choice cannot be skipped.
     taps.cancel();
@@ -668,6 +701,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   picker.addEventListener('cancel', event => { if (storyId === null) event.preventDefault(); });
   pickerClose.addEventListener('click', () => picker.close());
   chooseButton.addEventListener('click', openPicker);
+  homeButton.hidden = !onHome;
+  homeButton.addEventListener('click', () => { picker.close(); onHome(); });
+  /** Back from the homepage, for `next`: 'read', 'ar' or 'coloring'. */
+  function enter(next) { purpose = next; openPicker(); }
 
   // The book button hides or shows the story text; the card keeps its buttons.
   cardToggle.addEventListener('click', () => {
@@ -688,7 +725,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
   prev.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(-1); });
   next.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(1); });
   addEventListener('keydown', event => {
-    if (root.dataset.state !== 'playing' || ar.busy || picker.open || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
+    if (root.dataset.state !== 'playing' || ar.busy || menuOpen() || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       loop.boost();
@@ -707,11 +744,11 @@ export async function createStoryShell({ root, loadThree, stories, preloader }) 
 
   // Deep links (?story=little-mermaid&scene=under-the-sea) skip the picker and resume the linked scene.
   const linked = url.searchParams.get('story');
-  if (Object.hasOwn(stories, linked)) await openStory(linked, url.searchParams.get('scene'));
+  if (purpose === 'read' && Object.hasOwn(stories, linked)) await openStory(linked, url.searchParams.get('scene'));
   else { notice.hidden = true; openPicker(); }
 
   return {
-    manager, view, audio, openStory, openPicker,
+    manager, view, audio, openStory, openPicker, enter,
     get storyId() { return storyId; }, get scene() { return active; }, get orbit() { return orbit; }, intro, focus, playIntro,
   };
 }

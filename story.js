@@ -1,5 +1,6 @@
 import { createStoryShell } from './core/story-shell.js';
 import { storyMetadata } from './stories/catalog.js';
+import { storyActivities } from './stories/activities.js';
 import { storyTitles } from './stories/titles.js';
 import { registerServiceWorker } from './core/pwa.js';
 import { canWarmModules, createStoryPreloader, recentStory } from './core/story-preloader.js';
@@ -178,8 +179,8 @@ export const stories = {
 
 for (const [id, story] of Object.entries(stories)) story.titles = storyTitles[id];
 
-export function startStory(root, preloader) {
-  return createStoryShell({ root, loadThree: preloader?.loadThree ?? loadThree, stories, preloader });
+export function startStory(root, preloader, options) {
+  return createStoryShell({ root, loadThree: preloader?.loadThree ?? loadThree, stories, preloader, activities: storyActivities, ...options });
 }
 
 // Only actual story artwork belongs in the welcome slideshow. The shared
@@ -258,25 +259,42 @@ async function openStory() {
   warmWelcome();
   document.addEventListener('visibilitychange', warmWelcome);
   navigator.serviceWorker?.addEventListener('controllerchange', warmWelcome);
-  if (enter) {
-    enter.hidden = false;
-    enter.focus({ preventScroll: true });
-    await new Promise(resolve => {
-      function start() {
+  /** Resolves to what the reader chooses on the homepage: 'read', 'ar' or 'coloring'. */
+  function chooseStart() {
+    const buttons = [...screen?.querySelectorAll('[data-start]') ?? []];
+    if (!buttons.length) return Promise.resolve('read');
+    for (const button of buttons) button.hidden = false;
+    enter?.focus({ preventScroll: true });
+    return new Promise(resolve => {
+      const chosen = new AbortController();
+      for (const button of buttons) button.addEventListener('click', () => {
         if (!offline.beginReading()) return;
-        enter.removeEventListener('click', start);
-        resolve();
-      }
-      enter.addEventListener('click', start);
+        chosen.abort();
+        resolve(button.dataset.start);
+      }, { signal: chosen.signal });
     });
   }
+  const start = await chooseStart();
   document.removeEventListener('visibilitychange', warmWelcome);
   navigator.serviceWorker?.removeEventListener('controllerchange', warmWelcome);
   preloader.pause();
   stopSlideshow();
-  screen?.remove();
+  if (screen) screen.hidden = true;
   root.inert = false;
-  return startStory(root, preloader);
+  /** The house on Choose Story: the homepage again, over the story, which waits (inert). */
+  async function goHome() {
+    root.inert = true;
+    translatePage(screen);
+    screen.hidden = false;
+    const stop = startOpeningSlideshow(screen);
+    const next = await chooseStart();
+    stop();
+    screen.hidden = true;
+    root.inert = false;
+    shell.enter(next);
+  }
+  const shell = await startStory(root, preloader, { start, onHome: screen ? goHome : null });
+  return shell;
 }
 
 if (root) openStory().then(shell => { globalThis.kidsStory = shell; }).catch(error => {
