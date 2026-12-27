@@ -18,7 +18,9 @@
 ### Scene 3: The Forbidden Rose (`the-forbidden-rose`)
 - `royal.js` menggunakan rig yang sama dengan tokoh desa, dengan tanduk bercabang dan surai perak. Beast paling tinggi. `court.js` mengelola pemeran dan bayangan.
 - `garden.js` memindahkan bunga dari pot ke socket tangan kiri dalam koordinat dunia.
+### Scene 4: Belle Meets the Beast (`belle-meets-the-beast`)
+- Gerbang berpasangan membingkai jalan. Jaga lintasan tengah kosong agar Belle dan Beast dapat lewat bersama.
 ## Penutup dan AR
 - AR direncanakan hanya pada Complete Story: Belle bersama Beast yang dapat berubah menjadi pangeran, tanpa diorama.
 ## Belum dikerjakan
-- Scene 4–10 dan penutup.
+- Scene 5–10 dan penutup.

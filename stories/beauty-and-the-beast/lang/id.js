@@ -36,5 +36,17 @@ export default {
     "“Maafkan aku. Aku hanya ingin membuat Belle tersenyum.”",
     "“Pulanglah untuk berpamitan. Lalu kembalilah dan tinggallah di sini.”"
   ]
+  },'belle-meets-the-beast':{
+  "title": "Belle Bertemu Si Buruk Rupa",
+  "text": "Setelah mendengar cerita Ayah tentang mawar itu, Belle ikut kembali ke kastil. Di gerbang, Belle menawarkan diri untuk tinggal menggantikan Ayah.",
+  "narration": [
+    "Belle dan ayahnya tiba di kastil bersama.",
+    "Si Buruk Rupa datang menyambut mereka.",
+    "“Aku Belle. Ayah sudah menceritakan semuanya.”",
+    "“Bolehkah Ayah pulang jika aku tinggal di sini?”",
+    "“Hanya jika itu keinginanmu,” jawab si Buruk Rupa.",
+    "“Ya.” Belle melambaikan tangan saat Ayah pulang.",
+    "Si Buruk Rupa membungkuk lalu mengantar Belle masuk."
+  ]
 }},
 };
