@@ -75,15 +75,16 @@ export function shotIndex(shots, time) {
 }
 
 /**
- * The camera of a film at `time`. A shot is { at, look, angle, distance, height, push }:
- * it stands still but for moving `push` (a fraction) closer over the whole shot. `scale`
+ * The camera of a film at `time`. A shot is { at, look, angle, distance, height, push, drift }:
+ * over the whole shot it moves `push` (a fraction) closer and turns `drift` radians round. `scale`
  * steps the camera back in portrait; `end` is when the last shot ends.
  */
 export function shotPose(shots, time, end, scale = 1, still = false) {
   const i = shotIndex(shots, time);
-  const { at, look, angle, distance, height, push = .08 } = shots[i];
+  const { at, look, angle: aim, distance, height, push = .08, drift = 0 } = shots[i];
   const u = Math.max(0, Math.min(1, (time - at) / ((shots[i + 1]?.at ?? end) - at)));
   const near = scale * (1 - (still ? 0 : push * u * u * (3 - 2 * u)));
+  const angle = aim + (still ? 0 : drift * (u - .5)); // a slow glide round, centred on `angle`
   return { position: [look[0] + Math.sin(angle) * distance * near, look[1] + height * near, look[2] + Math.cos(angle) * distance * near], target: [...look] };
 }
 
