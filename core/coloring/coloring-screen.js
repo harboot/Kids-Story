@@ -114,16 +114,12 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     let content = null;
     try {
       content = create({ THREE, reducedMotion });
-      const figure = readFigure(THREE, content.figure, content), page = drawPage(figure, content.page?.height);
+      const figure = readFigure(THREE, content.figure, content), page = drawPage(figure, content.page?.height, null); // layout() draws the lines
       const paint = createPaint(page, { paint: saved.get(id) });
       saved.set(id, paint.paint);
       for (const canvas of [paper, lines]) { canvas.width = page.width; canvas.height = page.height; }
       const pen = paper.getContext('2d'), image = pen.createImageData(page.width, page.height);
-      const art = lines.getContext('2d'), over = art.createImageData(page.width, page.height);
-      over.data.set(page.art);
-      art.putImageData(over, 0, 0);
-      page.art = null; // on the canvas now
-      current = { content, figure, page, paint, pen, image, show: null };
+      current = { content, figure, page, paint, pen, image, show: null, unit: 0 };
       refresh();
       say(null);
       scrolled = null;
@@ -162,6 +158,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height) return;
     const size = fitPage({ width, height }, current.page, current.content.page?.tall);
+    drawLines(size.width);
     const spare = across ? size.aside : size.hidden, long = across ? bar.clientWidth : bar.clientHeight;
     const handle = Math.max(THUMB, long * (across ? width / size.width : height / size.height));
     for (const canvas of [paper, lines]) Object.assign(canvas.style, { width: `${size.width}px`, height: `${size.height}px`,
@@ -172,6 +169,15 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     Object.assign(thumb.style, across ? { width: `${handle}px`, left: at, height: '', top: '' } : { height: `${handle}px`, top: at, width: '', left: '' });
     bar.setAttribute('aria-valuenow', String(Math.round(scrolled * 100)));
     return { ...size, spare, travel: Math.max(1, long - handle), handle };
+  }
+  /** The lines keep their width on the screen, so they are drawn for the size of the picture. */
+  function drawLines(shown) {
+    const { page } = current, unit = page.width / shown;
+    if (current.unit && Math.abs(unit / current.unit - 1) < .1) return;
+    current.unit = unit;
+    const art = lines.getContext('2d'), over = art.createImageData(page.width, page.height);
+    over.data.set(page.draw(unit));
+    art.putImageData(over, 0, 0);
   }
   /** Where a finger is along the bar. */
   const along = event => across ? event.clientX - bar.getBoundingClientRect().left : event.clientY - bar.getBoundingClientRect().top;
