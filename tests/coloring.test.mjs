@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/little-mermaid/index.js';
 import { COLORING_PARTS, createLittleMermaidColoring } from '../stories/little-mermaid/coloring.js';
 import { drawPage, LINE, FEATURE, readFigure } from '../core/coloring/drawing.js';
-import { BRUSH, createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
+import { BRUSHES, createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
 import { createPaintedFigure, spreadPart } from '../core/coloring/paint-texture.js';
 import { createColoringScreen, fitPage, pagePoint, sideways } from '../core/coloring/coloring-screen.js';
 
@@ -154,8 +154,8 @@ test('only the painted mermaid has a Play shadow, following the sand and fading 
   assert.ok(highest > lowest && faint < dark && faint > 0);
 });
 
-test('the palette has fifteen colors and no white', () => {
-  assert.equal(PALETTE.length, 15);
+test('the palette has fourteen colors and no white', () => {
+  assert.equal(PALETTE.length, 14);
   assert.deepEqual(paintColor(ERASER), [255, 255, 255]);
   for (let i = 1; i <= PALETTE.length; i++) assert.ok(Math.min(...paintColor(i)) < 200, PALETTE[i - 1].id);
   const pixels = new Uint8ClampedArray(page.part.length * 4);
@@ -220,12 +220,17 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
     return own;
   };
   const screen = createColoringScreen({ THREE, root, view, onClose: () => closed++, painted: async () => {}, request: run => frames.push(run), cancel: () => { frames.length = 0; } });
-  assert.equal($('#coloring-palette').children.length, 18, '15 colors, eraser, undo, clear all');
+  assert.equal($('#coloring-palette').children.length, 18, '14 colors, brush size, eraser, undo, clear all');
   assert.deepEqual($('#coloring-palette').children.slice(15, 18).map(button => button === $('#coloring-clear')), [false, false, true]);
   assert.equal(await screen.open('mermaid', create), true);
   assert.equal(root.dataset.coloring, 'draw');
   const shown = parseFloat($('#coloring-paint').style.width);
-  assert.ok(Math.abs(screen.paint.radius * 2 * shown / page.width - BRUSH) < .01, 'the brush is as wide on the screen whatever the drawing');
+  const wide = () => screen.paint.radius * 2 * shown / page.width, sizeButton = $('#coloring-palette').children[14];
+  for (const brush of [...BRUSHES, BRUSHES[0]]) {
+    assert.ok(Math.abs(wide() - brush) < .01, `the brush is ${brush} px wide on the screen whatever the drawing`);
+    sizeButton.fire('click');
+  }
+  for (let i = 1; i < BRUSHES.length; i++) sizeButton.fire('click'); // round to the smallest again
   const [clientX, clientY] = spot('tail', .6), stage = $('#coloring-stage'), dot = () => screen.paint.paint[Math.floor(clientY) * page.width + Math.floor(clientX)];
   const stroke = () => { stage.fire('pointerdown', { clientX, clientY }); stage.fire('pointerup'); };
   $('#coloring-palette').children[5].fire('click');

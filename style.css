@@ -515,6 +515,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 .coloring-swatch { width: 44px; height: 44px; padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px #06263d44; cursor: pointer; }
 .coloring-swatch[aria-pressed="true"] { outline: 4px solid var(--ink); transform: scale(1.06); }
 .coloring-eraser { display: grid; place-items: center; border-radius: 14px; color: var(--ink); background: #fff; }
+.coloring-brush-dot { border-radius: 50%; background: var(--ink); } /* half the brush's width */
 #coloring-palette button:disabled { opacity: .45; cursor: default; }
 #coloring-clear[data-armed], #coloring-clear[data-armed]:hover { color: #fff; background: #b3323b; }
 @media (orientation: landscape) {

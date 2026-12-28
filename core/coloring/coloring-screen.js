@@ -6,7 +6,7 @@ import { afterPaint } from '../scene-preparation.js';
 import { disposeObjectTree } from '../scene-loader.js';
 import { siteUrl } from '../site-url.js';
 import { drawPage, readFigure } from './drawing.js';
-import { BRUSH, createPaint, ERASER, PALETTE, writePixels } from './paint.js';
+import { BRUSHES, createPaint, ERASER, PALETTE, writePixels } from './paint.js';
 import { createPaintedFigure } from './paint-texture.js';
 import { createTapFocus, TAP_FOCUS } from '../tap-focus.js';
 import { DOUBLE_TAP } from '../tap-interactions.js';
@@ -49,12 +49,25 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   const clearButton = $('#coloring-clear'), playButton = $('#coloring-play');
   const models = $('#coloring-models'), modelName = $('#coloring-model-name');
   const saved = new Map(); // the paint of each page stays while the app is open
-  let mode = null, opening = null, current = null, pages = null, color = 1, pointer = null, clearTimer = null, loop = null, last = null;
+  let mode = null, opening = null, current = null, pages = null, color = 1, size = 0, pointer = null, clearTimer = null, loop = null, last = null;
 
+  // One button for the three brush widths; its dot shows which one is in the hand.
+  const sizeButton = root.ownerDocument.createElement('button'), dot = root.ownerDocument.createElement('span');
+  sizeButton.type = 'button';
+  sizeButton.className = 'coloring-swatch coloring-eraser';
+  dot.className = 'coloring-brush-dot';
+  sizeButton.append(dot);
+  sizeButton.addEventListener('click', () => {
+    if (mode !== 'draw') return;
+    size = (size + 1) % BRUSHES.length;
+    disarm();
+    layout();
+    label();
+  });
   const swatches = [...PALETTE.keys()].map(i => i + 1).concat(ERASER).map(number => {
     const button = root.ownerDocument.createElement('button');
     button.type = 'button';
-    if (number === ERASER) { button.className = 'coloring-swatch coloring-eraser'; button.append(actionIcon('eraser')); }
+    if (number === ERASER) { palette.append(sizeButton); button.className = 'coloring-swatch coloring-eraser'; button.append(actionIcon('eraser')); }
     else { button.className = 'coloring-swatch'; button.style.background = PALETTE[number - 1].color; }
     button.addEventListener('click', () => { color = number; disarm(); label(); });
     palette.append(button);
@@ -80,6 +93,10 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
       button.setAttribute('aria-pressed', String(number === color));
       button.title = words;
     }
+    const sizeWords = t(`coloring.brush${size + 1}`);
+    sizeButton.setAttribute('aria-label', sizeWords);
+    sizeButton.title = sizeWords;
+    dot.style.width = dot.style.height = `${BRUSHES[size] / 2}px`;
     undoButton.setAttribute('aria-label', t('coloring.undo'));
     undoButton.title = t('coloring.undo');
     undoButton.disabled = !current?.paint.canUndo;
@@ -179,7 +196,7 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   /** The lines keep their width on the screen, so they are drawn for the size of the picture. */
   function drawLines(shown) {
     const { page } = current, unit = page.width / shown;
-    current.paint.radius = BRUSH / 2 * unit; // as wide on the screen on every drawing
+    current.paint.radius = BRUSHES[size] / 2 * unit; // as wide on the screen on every drawing
     if (current.unit && Math.abs(unit / current.unit - 1) < .1) return;
     current.unit = unit;
     const art = lines.getContext('2d'), over = art.createImageData(page.width, page.height);
