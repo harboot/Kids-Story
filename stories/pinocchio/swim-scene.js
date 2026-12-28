@@ -13,6 +13,7 @@ import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createSwimFilm } from './swim-watch.js';
 import { createBigBlue, createChirp, createGeppetto, createMusicNotes, createPinocchio } from './characters.js';
 import { createBreakingBoat, createDolphins, createGulls, createHomeShore, createRoughSea } from './swim.js';
 
@@ -52,7 +53,7 @@ export function swimGround(x, z) {
   return .45; // the crest of a swell
 }
 
-// The opening, in step with the cinematic: the boat rocks and breaks in two, Pinocchio
+// The story, told by the film (swim-watch.js): the boat rocks and breaks in two, Pinocchio
 // leaps out and swims round to Geppetto, who climbs on his back; they set off, Chirp
 // points to the shore, the dolphins leap, and the villagers light their lanterns.
 export const SWIM_STEPS = Object.freeze({
@@ -66,28 +67,6 @@ const OVERBOARD = Object.freeze({ x: -4.9, z: -1.15 }); // where Geppetto floats
 const FETCH = createPathMover([[JX, 0, JZ], [-2.3, 0, -1.1], [MEET.x, 0, MEET.z]]);
 const AWAY = createPathMover([[MEET.x, 0, MEET.z], [-1.8, 0, -.8], [HOME.x, 0, HOME.z]]);
 
-/**
- * The 13.5-second cinematic follows the story text: the little boat on the big waves,
- * Geppetto in the water, a close-up as he holds on to his boy, alongside them as they
- * swim off, over Chirp's shoulder toward the shore, across the sea to the villagers
- * and their lanterns, and back.
- */
-export const SWIM_INTRO = Object.freeze({
-  duration: S.settle,
-  keys: Object.freeze([
-    { t: 0, look: [B.x, .9, B.z], angle: .5, distance: 6, height: 2.4 },
-    { t: 1.9, look: [B.x + .4, .8, B.z - .2], angle: .7, distance: 5.2, height: 1.9 },
-    { t: 3.5, look: [-3.6, .6, -.6], angle: 1.1, distance: 4.4, height: 1.7 },
-    { t: 5.1, look: [MEET.x, .6, MEET.z], angle: 1.4, distance: 3.2, height: 1.5 },
-    { t: 6.5, look: [-1.6, .6, -.8], angle: 1.4, distance: 4.2, height: 1.7 },
-    { t: 8.2, look: [L.chirp.x, 1, L.chirp.z], angle: -.4, distance: 3.8, height: 2.5 },
-    { t: 10.2, look: [V.x, 1.4, V.z], angle: -.54, distance: 7, height: 2.6 },
-    { t: 11.3, look: [V.x, 1.5, V.z], angle: -.35, distance: 8, height: 2.8 },
-  ]),
-});
-
-// The story tap on Pinocchio: he paddles with all his might, the villagers cheer them on
-// from the beach, and he is back in his place when the camera returns.
 export const PADDLE = Object.freeze({ paddle: [.1, 3.8], forward: [1.8, 4.4], cheer: 3.6, end: 6.8 });
 export const PADDLE_CINEMATIC = Object.freeze({
   duration: 8.4, fromPose: true, absolute: true,
@@ -105,7 +84,7 @@ const RIDE = Object.freeze({ y: -.12, z: -1.6, pitch: 1.12 }); // Geppetto, lyin
 // Scene 9: the boat breaks on the big waves, and Pinocchio, who floats because he is made
 // of wood, carries Geppetto on his back all the way to the shore.
 export function createSwimScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SWIM_INTRO });
+  const template = createStoryScene({ ...SCENE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {
@@ -196,28 +175,32 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
     ready: () => clock.settled && !dash.active && !swimReaction.active, playing: () => dash.active,
     start: () => { dash.start(); sound('yes'); sound('paddle'); },
     react: () => { const v = swimReaction.trigger(); sound(v ? 'giggle' : 'paddle'); } });
-  const pinocchioTarget = { ...pinocchio, hit: pHit, cinematic: story.cinematic, onTap: story.onTap };
+  const pinocchioTarget = { ...pinocchio, hit: pHit, cinematic: () => (film.playing ? null : story.cinematic()), onTap: story.onTap };
   const geppettoTarget = { ...geppetto, hit: gHit, onTap() { if (rideReaction.trigger()) sound('hello'); else hug(); } };
 
   let heading = B.yaw, stroke = 0, spray = 0, prone = 0, ride = 0, sit = 1, flail = 0;
+  // The story, played by the film (swim-watch.js); at rest it has all happened.
+  let filmAt = 0, was = 0;
+  const rest = () => { heading = HOME.yaw; clock.update(S.settle); };
   const swimmers = {
     update(dt) {
-      const t = clock.update(dt), calm = calmly();
+      const before = was, t = film.playing ? (was = filmAt) : clock.update(dt), calm = calmly();
+      const passed = film.playing ? step => before < step && t >= step : clock.passed;
       const dashing = dash.update(dt);
       swimReaction.update(dt);
       rideReaction.update(dt);
-      if (clock.passed(S.creak)) sound('creak');
-      if (clock.passed(S.crack)) { sound('crack'); splash.emit(at.set(B.x, .1, B.z), { amount: 30, speed: 3.4, spread: 1.2, size: .13 }); }
+      if (passed(S.creak)) sound('creak');
+      if (passed(S.crack)) { sound('crack'); splash.emit(at.set(B.x, .1, B.z), { amount: 30, speed: 3.4, spread: 1.2, size: .13 }); }
       if (!reducedMotion()) {
-        if (clock.passed(S.leap[1])) { sound('splash'); splash.emit(at.set(JX, .1, JZ), { amount: 18, speed: 3, spread: .8, size: .11 }); }
-        if (clock.passed(S.fall[1])) splash.emit(at.set(OVERBOARD.x, .1, OVERBOARD.z), { amount: 18, speed: 2.4, spread: .8, size: .11 });
-        if (clock.passed(S.hold)) sound('yes');
-        if (clock.passed(S.climb[1])) hug();
-        if (clock.passed(S.away[0])) sound('paddle');
-        if (clock.passed(S.chirp)) chirpTarget.onTap();
-        if (clock.passed(S.dolphins)) dolphins.onTap();
-        if (clock.passed(S.lanterns[0])) sound('lanterns');
-        if (clock.passed(S.cheer)) shore.villagers.onTap();
+        if (passed(S.leap[1])) { sound('splash'); splash.emit(at.set(JX, .1, JZ), { amount: 18, speed: 3, spread: .8, size: .11 }); }
+        if (passed(S.fall[1])) splash.emit(at.set(OVERBOARD.x, .1, OVERBOARD.z), { amount: 18, speed: 2.4, spread: .8, size: .11 });
+        if (passed(S.hold)) sound('yes');
+        if (passed(S.climb[1])) hug();
+        if (passed(S.away[0])) sound('paddle');
+        if (passed(S.chirp)) chirpTarget.onTap();
+        if (passed(S.dolphins)) dolphins.onTap();
+        if (passed(S.lanterns[0])) sound('lanterns');
+        if (passed(S.cheer)) shore.villagers.onTap();
       }
       if (dash.passed(PADDLE.cheer)) shore.villagers.onTap();
       boat.apart(smooth((t - S.crack) / 1.6));
@@ -299,19 +282,31 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
       for (const key of Object.keys(w)) w[key] = want[key] = 0;
     },
   };
+  const film = createSwimFilm({
+    boat: B, meet: MEET, chirp: L.chirp, village: V,
+    at: seconds => { filmAt = seconds; },
+    start() {
+      sparkles.clear(); notes.clear(); splash.clear();
+      for (const thing of things) thing.reset();
+      filmAt = was = 0;
+      for (const thing of [boat, swimmers, pinocchio, geppetto]) thing.update(0);
+    },
+  });
 
   const targets = [pinocchioTarget, geppettoTarget, chirpTarget, dolphins, whale, gulls, shore.villagers, shore.lighthouse, boat];
   const things = [sea, swimmers, pinocchio, geppetto, chirpTarget, boat, dolphins, gulls, whale, shore];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
-  return template.complete({
+  swimmers.reset();
+  rest();
+  return Object.assign(template.complete({
     tapTargets: targets.map(toTapTarget), music: MUSIC.swim,
     update(dt) {
       for (const thing of things) thing.update(dt);
       swimmers.pose();
       notes.update(dt); sparkles.update(dt); splash.update(dt);
     },
-    reset() { sparkles.clear(); notes.clear(); splash.clear(); for (const thing of things) thing.reset(); },
-  });
+    reset() { film.reset(); sparkles.clear(); notes.clear(); splash.clear(); for (const thing of things) thing.reset(); rest(); },
+  }), { watch: film });
 }
 
 // The dawn sky: blue above, gold round the rising sun, pink clouds, far blue mountains.
