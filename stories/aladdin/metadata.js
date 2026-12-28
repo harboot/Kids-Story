@@ -32,10 +32,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'jewel-garden',
   title: 'The Jewel Garden',
   text: 'Inside was a secret garden where jewels grew on the trees! Red, blue and green, they sparkled all around him. And there, in a beam of light, stood a dusty old lamp.',
+  narration: [
+    "Aladdin tiptoes into a secret garden deep inside the cave.",
+    "A tree lights up. Red jewels grow where leaves should be!",
+    "Blue and green jewels sparkle on the trees nearby.",
+    "Aladdin spots a beam of light and walks closer.",
+    "In the light sits a dusty old lamp. He reaches for it.",
+    "He lifts the old lamp to see it better.",
+    "He holds the lamp carefully. This is what the magician sent him to find.",
+  ],
 }), Object.freeze({
   id: 'hello-genie',
   title: 'Hello, Genie!',
   text: 'The stone door slammed shut, and the cave went dark. Aladdin rubbed the dusty old lamp. Whoosh, out came a great big genie, smiling from ear to ear!',
+  narration: [
+    "Aladdin hurries with the old lamp in his hands.",
+    "The stone door slams! The cave goes dark.",
+    "Aladdin rubs the dust off the old lamp.",
+    "The lamp hops onto the floor and begins to rattle.",
+    "Whoosh! Smoke and sparks burst from the lamp.",
+    "A great big genie rises from the smoke, smiling from ear to ear.",
+    "The genie waves. Aladdin waves back!",
+  ],
 }), Object.freeze({
   id: 'big-feast',
   title: 'The Big Feast',
