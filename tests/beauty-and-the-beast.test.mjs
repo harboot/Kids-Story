@@ -5,7 +5,7 @@ import story from '../stories/beauty-and-the-beast/index.js';
 import {VILLAGE_POSE,VILLAGE_REPLAY,villageGround,VILLAGE_LAYOUT} from '../stories/beauty-and-the-beast/village-scene.js';
 import {checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,buildScene,measureScene,measurePlace} from './helpers/story-checks.mjs';
 import {checkFilms} from './helpers/watch-checks.mjs';
-checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|rose|skiff|brass-bloom|morning-birds|morning-dew|cricket|monkey|globe|atlas|seeds|robins|wheel|stars)$/,retap:true});
+checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|rose|skiff|brass-bloom|estate-gate|road-lantern|morning-birds|morning-dew|cricket|monkey|globe|atlas|seeds|robins|wheel|stars)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
@@ -107,11 +107,19 @@ test('Forest light fades from sunset to dusk and resets',()=>watchScene(1,(t,fin
 checkColorMerge(story,'belle-meets-the-beast');
 import {gateGround} from '../stories/beauty-and-the-beast/meeting-scene.js';
 checkCameraClearance(story.id,[{name:'Castle gate',plan:COURT_REPLAY,pose:COURT_POSE,ground:gateGround,reach:15}]);
-test('Belle stays while Father goes home through the garden',()=>watchScene(3,(t,find)=>{
+test('Belle meets the Beast at the outer gate and Father goes home',()=>watchScene(3,(t,find)=>{
   const belle=find('Belle'),father=find('Belle’s father'),beast=find('Beast');
-  if(t===0)assert.equal(belle.position.z,.57);
-  if(t===26)assert.ok(belle.position.distanceTo(beast.position)<2.2&&father.position.x<belle.position.x);
-  if(t===69)assert.ok(belle.position.z<-4&&beast.position.z<belle.position.z&&father.position.z>7);
+  const wall=find('Gate of swallows'),keep=find('Moonstone castle'),door=find('Avenue gate leaf 1');
+  assert.ok(wall.position.z-keep.position.z>30);
+  assert.ok(!find('Belle’s book')&&!find('Rose urn'));
+  if(t===2)assert.equal(Math.abs(door.rotation.y),0);
+  if(t===15)assert.ok(Math.abs(door.rotation.y)>1.4);
+  if(t>=22&&t<=49){
+    for(const [actor,x,z] of [[belle,-.45,.56],[father,-1.65,1.45],[beast,1.22,-.05]]){
+      assert.ok(actor.position.distanceTo(new THREE.Vector3(x,0,z))<.002);
+    }
+  }
+  if(t===69)assert.ok(belle.position.z<wall.position.z&&beast.position.z<belle.position.z&&father.position.z>7);
 }));
 
 checkColorMerge(story,'the-enchanted-castle');

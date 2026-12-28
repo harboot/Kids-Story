@@ -19,7 +19,7 @@
 - `royal.js` menggunakan rig yang sama dengan tokoh desa, dengan tanduk bercabang dan surai perak. Beast paling tinggi. `court.js` mengelola pemeran dan bayangan.
 - `garden.js` memindahkan bunga dari pot ke socket tangan kiri dalam koordinat dunia. Gerbang dapat dibuka di halaman mawar. Jalur dialog mempunyai posisi tetap. `morning-wildlife.js` menyimpan objek taman yang bergerak dan sasaran ketuknya.
 ### Scene 4: Belle Meets the Beast (`belle-meets-the-beast`)
-- Gerbang berpasangan membingkai jalan. Jaga lintasan tengah kosong agar Belle dan Beast dapat lewat bersama.
+- `estate-gate.js` menempatkan gerbang luar dan kastil pada dua titik terpisah. Pertahankan koridor jalan agar kastil terlihat dari gerbang. Belle meninggalkan bukunya untuk adegan ini. Posisi tokoh tetap selama dialog.
 ### Scene 5: The Enchanted Castle (`the-enchanted-castle`)
 - `room.js` membangun interior terbuka dari depan. Pisahkan poros kelopak dan kapal dari alas statis agar tidak menyatu saat merge.
 ### Scene 6: A Growing Friendship (`a-growing-friendship`)

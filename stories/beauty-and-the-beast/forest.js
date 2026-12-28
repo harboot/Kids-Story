@@ -8,7 +8,7 @@ export function forestGround(x,z){
   if(Math.abs(x)<9&&z<-11&&z>-20)return 10;
   return Math.hypot(x,z)>13?8:0;
 }
-export function woodland(THREE,scene,{mesh,box,matte,facet,round},snow=false){
+export function woodland(THREE,scene,{mesh,box,matte,facet,round},snow=false,{avenue=false}={}){
   scene.add(createPatternGround(THREE,{size:224,segments:144,tint(x,z,h){
     const road=Math.abs(x-1.45*Math.sin(z*.52))<1.6||Math.abs(z+1)<1.15;
     if(snow)return (road?[0xc8d9e2,0xc0d4e1]:[0xeeeefc,0xfafaff])[+(h>.5)];
@@ -17,7 +17,7 @@ export function woodland(THREE,scene,{mesh,box,matte,facet,round},snow=false){
   const rows=[[],[],[],[]];
   for(let i=0;i<960;i++){
     const a=i*2.4,r=13+81*hash2(i,5)**2,x=r*Math.sin(a),z=r*Math.cos(a);
-    if(z<0&&Math.abs(x)<10&&r<24)continue;
+    if(z<0&&((Math.abs(x)<10&&r<24)||(avenue&&Math.abs(x)<13)))continue;
     const h=4+hash2(i,6)*8;
     rows[0].push([x,h*.29,z,.52,h*.58,.52]);
     for(let j=0;j<3;j++)rows[1].push([x,h*(.45+j*.19),z,h*(.24-j*.04),h*.55,h*(.24-j*.04)]);
