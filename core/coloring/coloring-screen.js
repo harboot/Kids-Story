@@ -6,7 +6,7 @@ import { afterPaint } from '../scene-preparation.js';
 import { disposeObjectTree } from '../scene-loader.js';
 import { siteUrl } from '../site-url.js';
 import { drawPage, readFigure } from './drawing.js';
-import { brushWidth, createPaint, ERASER, PALETTE, writePixels } from './paint.js';
+import { brushWidth, createPaint, ERASER, PALETTE, writePixels, partColors } from './paint.js';
 import { createPaintedFigure } from './paint-texture.js';
 import { createTapFocus, TAP_FOCUS } from '../tap-focus.js';
 import { DOUBLE_TAP } from '../tap-interactions.js';
@@ -354,6 +354,8 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
       if (!current.show) buildShow();
       if (!current.show.ready) throw new Error('The stage could not be built');
       current.show.painted.refresh(current.paint.paint);
+      // A story whose Play model is more than the drawing colors the rest from each part's main color.
+      current.content.colored?.(partColors(current.page, current.paint.paint, current.content.parts.length));
       current.show.angle = 0;
       current.show.focus.stop();
       lastStageTap = null;

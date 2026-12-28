@@ -36,6 +36,11 @@ Do not copy the screen or renderer.
 - Back returns to the painting with colors intact while the app is open; paint is not
   persisted across app sessions. No separate menus, text, score or controls per story.
 
+A very intricate subject (the Snow White castle; user, 2026-12-28) is not drawn whole: the page
+shows a few large parts of it, ten at most, and Play shows the whole thing. Its adapter adds
+`colored(colors)`, called on entering Play with each part's main color (null where bare), and
+colors the rest of the model from those. Small things keep the model's own color.
+
 ## Shared engine
 
 - `core/coloring/drawing.js`: CPU front-view rasterization with a per-pixel part mask,
