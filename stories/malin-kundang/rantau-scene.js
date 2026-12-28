@@ -1,10 +1,11 @@
+import { createRantauFilm, rantauStoryAt } from './rantau-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
@@ -26,16 +27,6 @@ const down = createPathMover([[plankX, DECK, 3.6], plankTop, plankFoot, RANTAU_L
 const meetWalk = createPathMover([RANTAU_LAYOUT.wifeFrom, [-3, 0, -1.55], RANTAU_LAYOUT.wifeAt]);
 
 export const RANTAU_POSE = heroPose({ hero: RANTAU_LAYOUT.meet, angle: 1.55, ground: rantauGround });
-export const RANTAU_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 3, 1], angle: 1.6, distance: 13, height: 7 },
-    { t: 1.5, look: [-.6, 2.4, 1], angle: 1.75, distance: 8.5, height: 3.6 },
-    { t: 2.9, look: [-1.1, 1.7, 1.2], angle: 2.3, distance: 5, height: 1 },
-    { t: 5.4, look: [-1.6, 1.3, -.6], angle: 2.47, distance: 3.6, height: .35 },
-    { t: 8, look: [-1.4, 1.6, .4], angle: 2.3, distance: 4.4, height: .5 },
-  ],
-});
 export const GREET = Object.freeze({ end: 3.6 });
 export const GREET_CINEMATIC = Object.freeze({
   duration: 4.2, fromPose: true, absolute: true,
@@ -118,7 +109,7 @@ function createLanterns(THREE, scene, kit, sound, festive = () => 0) {
 }
 
 export function createRantauScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rantau'), renderScene: scene, ...RANTAU_POSE, intro: RANTAU_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rantau'), renderScene: scene, ...RANTAU_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
   const { stalls } = createRantauSet(THREE, scene, kit);
@@ -145,18 +136,29 @@ export function createRantauScene({ THREE, scene, audio, reducedMotion = () => f
   const toShip = Math.atan2(plankX - RANTAU_LAYOUT.meet[0], SHIP_BERTH[2] - RANTAU_LAYOUT.meet[2]);
   let time = 0;
 
+  let malinYaw = Math.PI, wifeYaw = 1;
+  // The story, played by the film (rantau-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = rantauStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt), again = greet.update(dt);
+    const t = film.playing ? storyAt : clock.update(dt), again = greet.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const walking = smooth(span(t, S.down)), step = down.progress(walking);
     const turned = smooth(span(t, S.turn));
     malin.object.position.set(...step.position);
-    malin.object.rotation.y = walking < 1 ? step.yaw : toWife + (toShip - toWife) * turned;
+    const heading = walking < 1 ? step.yaw : toWife + (toShip - toWife) * turned;
+    malinYaw = dt > 0 ? turnToward(malinYaw, heading, dt, 3.2) : heading;
+    malin.object.rotation.y = malinYaw;
     const bow = Math.max(hold(t, S.greet, .55), again < 0 ? 0 : hold(again, [.3, 3], .55));
     malin.pose(dt, { walk: hold(t, [S.down[0], S.down[1] - .3], .34), farewell: .8 * bow, wave: .8 * hold(t, S.wave, .76) });
     const coming = smooth(span(t, S.meetWalk)), path = meetWalk.progress(coming);
     wife.object.position.set(...path.position);
-    wife.object.rotation.y = coming < 1 ? path.yaw : toWife + Math.PI + (toShip - toWife - Math.PI) * turned;
+    const hers = coming < 1 ? path.yaw : toWife + Math.PI + (toShip - toWife - Math.PI) * turned;
+    wifeYaw = dt > 0 ? turnToward(wifeYaw, hers, dt, 3.2) : hers;
+    wife.object.rotation.y = wifeYaw;
     wife.pose(dt, { walk: hold(t, [S.meetWalk[0], S.meetWalk[1] - .3], .34), farewell: .6 * bow });
     crew.pose(dt, { wave: .7 * hold(t, [S.wave[0] + .3, S.wave[1]], .76) });
     vendor.pose(dt);
@@ -167,10 +169,11 @@ export function createRantauScene({ THREE, scene, audio, reducedMotion = () => f
     glowing = .8 * hold(t, [S.greet[0], S.settle], .8);
     crates.update(dt);
     lanterns.update(dt);
-    if (clock.active && clock.passed(S.greet[0] + .2)) sound('greet');
-    if (clock.active && clock.passed(S.wave[0])) sound('sail');
+    if (!reducedMotion() && passed(S.greet[0] + .2)) sound('greet');
+    if (!reducedMotion() && passed(S.wave[0])) sound('sail');
   }
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     time = 0;
     clock.reset();
     greet.reset();
@@ -180,16 +183,22 @@ export function createRantauScene({ THREE, scene, audio, reducedMotion = () => f
     for (const actor of [malin, wife, crew, vendor]) actor.reset();
     crates.reset();
     lanterns.reset();
+  }
+  const film = createRantauFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.rantau,
     tapTargets: [
       malin, { ...wife, cinematic: story.cinematic, onTap: story.onTap }, crew, vendor, crates, lanterns,
       { id: 'cloth-stall', object: stalls[1].stall, hit: createHitBox(THREE, stalls[1].stall, { radius: 1.2, y: 1.3 }), onTap() { clothTap.start(); sound('shellSong'); } },
       { id: 'trading-ship', object: ship, onTap() { shipTap.start(); sound('sail'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
