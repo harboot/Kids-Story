@@ -182,6 +182,8 @@ export function createMusicNotes(THREE, parent, { count = 10, color = 0x3a2f6a }
   };
 }
 
+const CHEER = 5; // seconds of jumping for joy
+
 /**
  * A pig. `kind` picks the look and the tap reactions:
  * pip: plays his flute (notes float up), then waves; pod: throws his straw hat up
@@ -307,7 +309,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
   }
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: look.height * .6, name: `${look.id} hit area` });
   const duration = 2.6;
-  let catchArms = 0, play = 0, playing = 0, spin = 0, laughing = 0, lay = 0, laughClock = 0, running = 0, runAngle = 0, runClock = 0, fright = 0, panicking = panic, panicW = panic ? 1 : 0, paceClock = x, dash = null, partyClock = x * 2.3 + z, partyW = 1, partyNote = 0, ducking = 0, duckWant = false, peekClock = x * 1.7, workClock = x, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
+  let catchArms = 0, play = 0, playing = 0, spin = 0, laughing = 0, lay = 0, laughClock = 0, running = 0, runAngle = 0, runClock = 0, fright = 0, panicking = panic, panicW = panic ? 1 : 0, paceClock = x, dash = null, partyClock = x * 2.3 + z, partyW = 1, partyNote = 0, ducking = 0, duckWant = false, cheerLeft = 0, cheering = 0, hopClock = 0, peekClock = x * 1.7, workClock = x, wave = 0, toss = 0, raise = 0, salute = 0, hanky = 0, hug = 0, hugClose = 0;
   let breathe = x * 1.3 + z, wiggle = 0, waveClock = 0, tossSpin = 0, noteWait = 0, danceClock = 0, walkClock = 0;
   // Story travel (the cinematic openings): `weight` blends the pig from its own spot
   // (0) to the spot the scene sets each frame (x, z, yaw; 1); `walk` (0..1) swings
@@ -352,6 +354,8 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
     /** Put him straight at a spot (no run). */
     /** Peeking from a window (scene 8): duck down out of sight while `on`. */
     duck(on) { duckWant = on; },
+    /** Jumping for joy for a few seconds (scene 9, when Wolfie lands in the tub). */
+    cheer() { if (!cheering) hopClock = 0; cheerLeft = CHEER; },
     place(tx, tz, toYaw = yaw, panicky = panicking) { dash = null; x = tx; z = tz; yaw = toYaw; panicking = panicky; panicW = panicky ? 1 : 0; },
     onTap() { const variation = reaction.trigger(); sound(panicW > .5 ? 'pigScared' : run && !variation ? 'pigRun' : laugh && (run ? variation : !variation) ? 'giggle' : fiddle && !variation ? 'fiddle' : build && !variation ? 'brickLay' : sounds[variation]); },
     update(dt) {
@@ -518,6 +522,18 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
         turn(`${side}Shoulder`, -1.25 * hug, 0, sign * .9 * (1 - hugClose) * hug);
         turn(`${side}Elbow`, -(.3 + .9 * hugClose) * hug);
       }
+      cheerLeft = Math.max(0, cheerLeft - dt);
+      cheering += Math.max(-dt * 1.2, Math.min(dt * 1.2, (cheerLeft ? 1 : 0) - cheering)); // eased in and out
+      if (cheering > 0) { // little jumps, both arms up
+        const k = smooth(cheering) * calm;
+        hopClock += dt * 6;
+        const hop = Math.sin(hopClock) ** 2; // soft at the floor and at the top
+        character.root.position.y += hop * .3 * k;
+        for (const [side, sign] of [['left', 1], ['right', -1]]) {
+          turn(`${side}Shoulder`, -1.1 * k, 0, sign * .8 * k);
+          turn(`${side}Knee`, .35 * (1 - hop) * k); turn(`${side}Hip`, -.18 * (1 - hop) * k);
+        }
+      }
       if (travel.carry) for (const [side, sign] of [['left', 1], ['right', -1]]) { // both hands out in front, holding something
         turn(`${side}Shoulder`, -1.05 * travel.carry, 0, -sign * .12 * travel.carry);
         turn(`${side}Elbow`, -.75 * travel.carry);
@@ -525,7 +541,7 @@ export function createPig({ THREE, scene, sound = () => {}, reducedMotion = () =
       ears.forEach(({ pivot, s }) => { pivot.rotation.z = -s * (.45 + Math.max(0, Math.sin(breathe * .9 + s)) * .12 * calm); });
       tail.rotation.z = Math.sin(wiggle) * .25 * calm;
     },
-    reset() { reaction.reset(); travel.weight = 0; travel.walk = 0; travel.wave = 0; travel.fiddle = 0; travel.carry = 0; travel.hush = 0; travel.run = 0; },
+    reset() { reaction.reset(); cheerLeft = 0; cheering = 0; travel.weight = 0; travel.walk = 0; travel.wave = 0; travel.fiddle = 0; travel.carry = 0; travel.hush = 0; travel.run = 0; },
   };
 }
 

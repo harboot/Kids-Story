@@ -3,10 +3,10 @@
 import { createFilm } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
-export const CHIMNEY_FILM = Object.freeze({ warm: 0, sneak: 9, peek: 19, tub: 28, whee: 37.5, splash: 43, laugh: 52, foam: 62, end: 73 });
+export const CHIMNEY_FILM = Object.freeze({ warm: 0, sneak: 9, peek: 19, tub: 28, whee: 37.5, splash: 43, laugh: 47.5, foam: 60, end: 73 });
 const F = CHIMNEY_FILM;
 /** What happens when. */
-export const CHIMNEY_STEPS = Object.freeze({ sneak: [10, 18], turn: [17.5, 20], slide: 39, foam: 63 });
+export const CHIMNEY_STEPS = Object.freeze({ sneak: [10, 18], turn: [17.5, 20], slide: 39, foam: 61 });
 
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const span = (s, [a, b]) => Math.max(0, Math.min(1, (s - a) / (b - a)));
@@ -35,8 +35,9 @@ export function createChimneyFilm({ wolfie, wolf, pigs, pot, sound, layout: C, h
     if (passed(S.sneak[0])) sound('huff');
     if (passed(F.tub + 3)) pot.onTap(); // the soup bubbles
     if (passed(S.slide)) { Object.assign(wolfie.travel, { weight: 0, walk: 0 }); wolf.drop(4); } // Wheee!
-    if (passed(F.laugh + 1)) for (const pig of pigs) pig.onTap();
-    if (passed(S.foam) && !wolfie.busy) { wolfie.blow(); for (const pig of pigs) if (!pig.busy) pig.onTap(); } // a foam beard
+    if (passed(F.laugh + .5)) for (const pig of pigs) { pig.onTap(); pig.cheer(); } // jumping for joy
+    if (passed(F.laugh + 6)) for (const pig of pigs) pig.cheer();
+    if (passed(S.foam) && !wolfie.busy) { wolfie.blow(); for (const pig of pigs) { if (!pig.busy) pig.onTap(); pig.cheer(); } } // a foam beard
   }
 
   return createFilm({ drift: .2, duration: F.end, shots, captionTimes: [F.warm, F.sneak, F.peek, F.tub, F.whee, F.splash, F.laugh, F.foam], act,
