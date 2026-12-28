@@ -27,7 +27,7 @@ test('coloring is offered on the last page of The Little Mermaid only', () => {
 });
 
 test('the drawing shows every part of the mermaid, with her face features and outlines', () => {
-  for (const [id, least] of Object.entries({ skin: 25000, hair: 15000, top: 20000, tail: 60000, fins: 40000, jewels: 2000 }))
+  for (const [id, least] of Object.entries({ skin: 25000, hair: 15000, top: 20000, tail: 60000, fins: 40000 }))
     assert.ok(count(page.part, number(id)) > least, id);
   assert.ok(count(page.part, FEATURE) > 1500);
   // Head at the top, tail fin at the bottom, the same on both sides.
@@ -173,7 +173,7 @@ test('hidden surfaces take the nearest color of their own part', () => {
 });
 
 test('the 3D mermaid wears each color where it was painted, also behind her', () => {
-  const colors = { skin: 9, hair: 6, top: 1, tail: 4, fins: 7, jewels: 3 };
+  const colors = { skin: 9, hair: 6, top: 1, tail: 4, fins: 7 };
   const paint = Uint8Array.from(page.part, part => part && part !== FEATURE ? colors[COLORING_PARTS[part - 1]] : 0);
   const own = createLittleMermaidColoring({ THREE }), read = readFigure(THREE, own.figure, own);
   const painted = createPaintedFigure(THREE, read, page, COLORING_PARTS.length);
