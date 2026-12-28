@@ -37,7 +37,8 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
   const ready = new Promise(resolve => { resolveReady = resolve; });
   function release() { if (!released) { released = true; resolveReady(); } }
   function render() {
-    const percent = total > 0 ? Math.min(100, Math.floor(100 * completed / total)) : null;
+    // Only network downloads are counted; before and after them files are being prepared.
+    const percent = completed < total ? Math.floor(100 * completed / total) : null;
     const downloading = phase === 'downloading';
     if (status) {
       status.removeAttribute('data-i18n');
@@ -48,7 +49,7 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
     }
     for (const bar of [progress, menuBar]) if (bar) {
       bar.hidden = !downloading;
-      if (downloading && total > 0) { bar.max = total; bar.value = completed; }
+      if (downloading && percent !== null) { bar.max = total; bar.value = completed; }
       else bar.removeAttribute('value');
     }
     if (menuProgress) menuProgress.hidden = !['downloading','waiting','applying','failed'].includes(phase);
