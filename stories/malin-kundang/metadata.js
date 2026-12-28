@@ -57,10 +57,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'waiting',
   title: 'Mother Waits',
   text: 'Back home, Mother waited by the sea every evening, hoping to see her son again.',
+  narration: Object.freeze([
+    'Back in the village, Ibu missed her son.',
+    'Every evening, she walked to the headland.',
+    'She stood at the edge, above the sea.',
+    'She shaded her eyes and searched the water.',
+    'A sail! She raised her hand.',
+    'But it was only a fisher’s boat.',
+    '“Malin, when will you come home?”',
+  ]),
 }), Object.freeze({
   id: 'return',
   title: 'The Great Ship Returns',
   text: 'One day a great ship sailed into the bay. Malin stepped ashore with his wife. A fisherman recognized him and ran to tell his mother.',
+  narration: Object.freeze([
+    'One day, a great ship sailed into the bay.',
+    'It came slowly to the jetty.',
+    'Down came the plank.',
+    'Malin and his wife stepped ashore.',
+    'A fisherman looked closely. “That is Malin!”',
+    'He could hardly believe his eyes.',
+    'Off he hurried to tell Ibu.',
+  ]),
 }), Object.freeze({
   id: 'gift',
   title: 'Mother’s Gift',

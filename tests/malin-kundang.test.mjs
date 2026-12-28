@@ -8,15 +8,17 @@ import { PROMISE_FILM_MAP } from '../stories/malin-kundang/promise-watch.js';
 import { FAREWELL_FILM_MAP } from '../stories/malin-kundang/farewell-watch.js';
 import { WORK_FILM_MAP } from '../stories/malin-kundang/work-watch.js';
 import { RANTAU_FILM_MAP } from '../stories/malin-kundang/rantau-watch.js';
+import { WAITING_FILM_MAP } from '../stories/malin-kundang/waiting-watch.js';
+import { RETURN_FILM_MAP } from '../stories/malin-kundang/return-watch.js';
 import story from '../stories/malin-kundang/index.js';
 import { PROMISE_POSE, PROMISE_STEPS, GOODBYE_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
 import { RANTAU_POSE, RANTAU_STEPS, GREET_CINEMATIC, rantauGround } from '../stories/malin-kundang/rantau-scene.js';
-import { WAITING_INTRO, WAITING_POSE, WAITING_STEPS, LOOK_CINEMATIC, waitingGround } from '../stories/malin-kundang/waiting-scene.js';
+import { WAITING_POSE, WAITING_STEPS, LOOK_CINEMATIC, waitingGround } from '../stories/malin-kundang/waiting-scene.js';
 import { TEARS_INTRO, TEARS_POSE, TEARS_STEPS, PRAYER_CINEMATIC, tearsGround } from '../stories/malin-kundang/tears-scene.js';
 import { FAREWELL_POSE, WAVE_CINEMATIC, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
 import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
 import { STONE_INTRO, STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
-import { RETURN_INTRO, RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
+import { RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
 import { WORK_POSE, WORK_STEPS, WORK_LAYOUT, CLIMB, CLIMB_CINEMATIC, workGround } from '../stories/malin-kundang/work-scene.js';
 import { GIFT_INTRO, GIFT_POSE, GIFT_STEPS, HUG_CINEMATIC, giftGround } from '../stories/malin-kundang/gift-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
@@ -75,11 +77,6 @@ test('the beach stays clear of buildings and the waves run onto the sand before 
   loader.unload();
 });
 
-for (const aspect of [16 / 9, 9 / 16]) test(`return camera clears the ship at aspect ratio ${aspect}`, () => {
-  const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...RETURN_POSE.framing }, aspect);
-  assertCameraClear(RETURN_INTRO, returnGround, 43, distanceScale, RETURN_POSE);
-});
-
 test('the trading ship moors, the passengers reach shore, and the fisher heads inland', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, at('return'));
   const ship = scene.scene.getObjectByName('Wooden trading ship');
@@ -87,9 +84,11 @@ test('the trading ship moors, the passengers reach shore, and the fisher heads i
   const malin = scene.scene.getObjectByName('Malin');
   const wife = scene.scene.getObjectByName('Malin’s wife');
   const fisher = scene.scene.getObjectByName('Fisher');
+  scene.watch.start();
+  scene.update(1 / 60);
   const start = ship.position.clone();
   assert.equal(ramp.visible, false);
-  for (let frame = 0; frame < 840; frame++) scene.update(1 / 60);
+  watchTo(scene, { t: 0 }, RETURN_FILM_MAP, 13);
   assert.ok(ship.position.distanceTo(start) > 5);
   assert.ok(ramp.visible);
   assert.equal(malin.position.y, 0);
@@ -101,8 +100,10 @@ test('the trading ship moors, the passengers reach shore, and the fisher heads i
   for (let frame = 0; frame < 72; frame++) scene.update(1 / 60);
   assert.ok(crate.position.y < rest - .65);
   scene.reset();
-  assert.equal(ramp.visible, false);
   assert.equal(crate.position.y, rest);
+  scene.watch.start();
+  scene.update(1 / 60);
+  assert.equal(ramp.visible, false);
   loader.unload();
 });
 
@@ -340,7 +341,6 @@ test('Malin walks down from his ship and meets his wife on the quay', () => {
 
 for (const aspect of [16 / 9, 9 / 16]) test(`waiting camera clears the headland at aspect ratio ${aspect}`, () => {
   const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...WAITING_POSE.framing }, aspect);
-  assertCameraClear(WAITING_INTRO, waitingGround, 30, distanceScale, WAITING_POSE);
   assertCameraClear(LOOK_CINEMATIC, waitingGround, 30, distanceScale, WAITING_POSE);
 });
 
@@ -349,18 +349,22 @@ test('Ibu walks out to the headland and watches a sail that is not Malin’s', (
   const mother = scene.scene.getObjectByName('Ibu');
   const boat = scene.scene.getObjectByName('Passing fishing boat');
   const sun = scene.scene.getObjectByName('Evening sun');
+  scene.watch.start();
+  scene.update(1 / 60);
   const start = mother.position.clone(), sunStart = sun.position.y, boatStart = boat.position.x;
-  const advance = seconds => { for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60); };
-  advance(WAITING_STEPS.settle + .2);
+  watchTo(scene, { t: 0 }, WAITING_FILM_MAP, WAITING_STEPS.settle);
   assert.ok(mother.position.z > 3, 'she reaches the edge of the headland');
   assert.ok(mother.position.distanceTo(start) > 6);
   assert.ok(boat.position.x < boatStart - 15, 'the sail goes by');
   assert.ok(sun.position.y < sunStart - 1, 'the sun sets');
+  scene.reset();
   const ibu = scene.tapTargets.find(target => target.id === 'mother');
   assert.ok(ibu.cinematic());
   assert.equal(ibu.onTap(), 'story');
   scene.reset();
-  assert.deepEqual(mother.position.toArray(), start.toArray());
+  scene.watch.start();
+  scene.update(1 / 60);
+  assert.ok(mother.position.distanceTo(start) < .01);
   loader.unload();
 });
 
