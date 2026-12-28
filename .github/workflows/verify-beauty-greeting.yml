@@ -1,0 +1,23 @@
+name: Verify Beauty and the Beast
+on:
+  push:
+    branches: [verify/beauty-greeting-ar]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate offline manifest
+        run: |
+          node scripts/generate-sw.mjs
+          git diff -- sw.js
+      - name: Check story, PWA and AR
+        run: node --test tests/beauty-and-the-beast.test.mjs tests/pwa.test.mjs tests/story-text.test.mjs tests/story-activities.test.mjs tests/ar-shadow.test.mjs
+      - name: Check film framing
+        run: node scripts/check-watch.mjs beauty-and-the-beast "Belle,Belle’s father,Baker"
+
