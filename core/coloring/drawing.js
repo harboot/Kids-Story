@@ -20,7 +20,8 @@ const luminance = (r, g, b) => .2126 * r + .7152 * g + .0722 * b;
  * color is one piece. `partOf(mesh name, [r, g, b], mesh)` takes the piece's mean linear color
  * and returns one of `parts`, or null for a feature.
  */
-export function readFigure(THREE, figure, { parts, partOf }) {
+export function readFigure(THREE, figure, content) {
+  const { parts, partOf } = content;
   figure.updateWorldMatrix(true, true);
   const toFigure = figure.matrixWorld.clone().invert(), matrix = new THREE.Matrix4(), point = new THREE.Vector3();
   const pieces = [], meshes = [], box = new THREE.Box3();
@@ -67,7 +68,9 @@ export function readFigure(THREE, figure, { parts, partOf }) {
       return Math.min(1, Math.max(.72, .94 * luminance(...colors.subarray(i * 3, i * 3 + 3)) / (sum / n)));
     });
   }
-  return { meshes, pieces, box };
+  // Parts drawn as one smooth shape: no lines between their own pieces (scales, locks).
+  const smooth = new Set((content.smooth ?? []).map(id => parts.indexOf(id) + 1));
+  return { meshes, pieces, box, smooth };
 }
 
 /** The front view: maps (x, y) of the figure to page pixels, y down. */
@@ -113,7 +116,7 @@ export function drawPage(figure, height = PAGE_HEIGHT, unit) {
   for (let i = 0; i < size; i++) if (piece[i] !== EMPTY) { const p = figure.pieces[piece[i]].part; part[i] = p === FEATURE ? FEATURE : p + 1; }
   const screen = width > height ? height / TALL_SCREEN : width / SCREEN; // page pixels to a CSS pixel
   settleDetails(figure, { width, part, piece, depth, light, tint }, screen);
-  const draw = unit => drawArt({ width, height, scale: view.scale, part, piece, depth, light, tint }, unit);
+  const draw = unit => drawArt({ width, height, scale: view.scale, part, piece, depth, light, tint, smooth: figure.smooth }, unit);
   return { ...view, part, draw, art: unit === null ? null : draw(unit ?? width / SCREEN) };
 }
 
@@ -199,7 +202,7 @@ function absorbSlivers({ width, height, part, piece, depth }, narrow) {
 }
 
 const INK = [58, 45, 72];
-function drawArt({ width, height, scale, part: painted, piece: drawn, depth: front, light, tint }, unit) {
+function drawArt({ width, height, scale, part: painted, piece: drawn, depth: front, light, tint, smooth }, unit) {
   const fine = width / 527; // how far apart in depth overlapping pieces are, on a page of any size
   const { piece, part, depth } = absorbSlivers({ width, height, part: painted, piece: drawn, depth: front }, Math.round(LINE.outline * unit));
   const size = width * height, ink = new Float32Array(size), art = new Uint8ClampedArray(size * 4);
@@ -211,7 +214,7 @@ function drawArt({ width, height, scale, part: painted, piece: drawn, depth: fro
       if (part[a] === FEATURE || part[b] === FEATURE) return !part[a] || !part[b] ? 2 : bright(part[a] === FEATURE ? a : b) ? 1 : 0;
       return 2;
     }
-    if (part[a] === FEATURE) return 0;
+    if (part[a] === FEATURE || smooth?.has(part[a])) return 0;
     // Joints and other pieces that lie flush are one surface; overlapping ones get a line.
     return Math.abs(depth[a] - depth[b]) * scale > 2.5 * fine ? 1 : 0;
   }
@@ -231,7 +234,7 @@ function drawArt({ width, height, scale, part: painted, piece: drawn, depth: fro
   }
   const srgb = v => 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055);
   for (let i = 0; i < size; i++) {
-    const own = painted[i] === FEATURE ? tint.get(i) : null, under = own ? 1 : painted[i] ? (1 - light[i]) * .45 : 0, over = ink[i];
+    const own = painted[i] === FEATURE ? tint.get(i) : null, under = own ? 1 : painted[i] && !smooth?.has(painted[i]) ? (1 - light[i]) * .45 : 0, over = ink[i];
     const alpha = over + under * (1 - over);
     if (!alpha) continue;
     for (let k = 0; k < 3; k++) art[i * 4 + k] = (INK[k] * over + (own ? srgb(own[k]) : INK[k]) * under * (1 - over)) / alpha;

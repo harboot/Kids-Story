@@ -9,18 +9,19 @@ import { rgb } from './sculpt.js';
 import { createSeaCreatures } from './sea-creatures.js';
 import { createSceneSea, lightSea } from './under-the-sea-scene.js';
 
-export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'top', 'tail', 'fins', 'jewels']);
+export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'top', 'tail', 'fins']);
 export const COLORING_FIRST_ACTION = 1.5;
 export const COLORING_ACTION_INTERVAL = 6;
 const HERO = MERMAIDS.find(m => m.id === 'little-mermaid');
 
-// Which part a piece of each mesh is, by its own color (null: the face's features).
+// Which part a piece of each mesh is, by its own color. null keeps the model's color: the face's
+// features, and the pearls, starfish and bands, too small to color (user, 2026-12-28).
 const known = list => list.map(([part, ...colors]) => [part, colors.map(rgb)]);
-const BODY = known([['skin', '#f1c7a5'], ['top', '#ff8fa3', '#ffaaba', '#ffc2d4'], ['jewels', '#ffd8aa', '#ffc46b', '#ffce70', '#fff6ea']]);
+const BODY = known([['skin', '#f1c7a5'], ['top', '#ff8fa3', '#ffaaba', '#ffc2d4'], [null, '#ffd8aa', '#ffc46b', '#ffce70', '#fff6ea']]);
 const PIECES = {
   face: known([['skin', '#f1c6a5', '#fbd5b3', '#e1b598'], [null, '#cfa441', '#be7071', '#d79f8c']]),
   eyes: known([[null, '#ffffff']]),
-  hair: known([['hair', '#eec36b'], ['jewels', '#ffb8a5', '#ff8a5c', '#fff6ea']]),
+  hair: known([['hair', '#eec36b'], [null, '#ffb8a5', '#ff8a5c', '#fff6ea']]),
   'loose hair': known([['hair', '#eec36b']]),
   'Mermaid tail scales': known([['tail', '#7fe3e0']]),
   'Mermaid fin fan': known([['fins', '#e3b5cd']]),
@@ -49,6 +50,7 @@ export function createLittleMermaidColoring({ THREE, reducedMotion = () => false
   function act() { hero.onTap(); untilAction = COLORING_ACTION_INTERVAL; }
   return {
     object, figure: hero.root, parts: COLORING_PARTS, partOf,
+    smooth: ['tail', 'top'], // hundreds of scales are one shape to color
     /** Scene 1's sea and its creatures round her, at her own spot there, without her sisters (user, 2026-12-27). */
     stage(scene) {
       const kit = createSceneKit(THREE, scene, { flatShading: true });
