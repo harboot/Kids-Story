@@ -12,14 +12,16 @@ import { WAITING_FILM_MAP } from '../stories/malin-kundang/waiting-watch.js';
 import { RETURN_FILM_MAP } from '../stories/malin-kundang/return-watch.js';
 import { GIFT_FILM_MAP } from '../stories/malin-kundang/gift-watch.js';
 import { DENIAL_FILM_MAP } from '../stories/malin-kundang/denial-watch.js';
+import { TEARS_FILM_MAP } from '../stories/malin-kundang/tears-watch.js';
+import { STONE_FILM_MAP } from '../stories/malin-kundang/stone-watch.js';
 import story from '../stories/malin-kundang/index.js';
 import { PROMISE_POSE, PROMISE_STEPS, GOODBYE_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
 import { RANTAU_POSE, RANTAU_STEPS, GREET_CINEMATIC, rantauGround } from '../stories/malin-kundang/rantau-scene.js';
 import { WAITING_POSE, WAITING_STEPS, LOOK_CINEMATIC, waitingGround } from '../stories/malin-kundang/waiting-scene.js';
-import { TEARS_INTRO, TEARS_POSE, TEARS_STEPS, PRAYER_CINEMATIC, tearsGround } from '../stories/malin-kundang/tears-scene.js';
+import { TEARS_POSE, TEARS_STEPS, PRAYER_CINEMATIC, tearsGround } from '../stories/malin-kundang/tears-scene.js';
 import { FAREWELL_POSE, WAVE_CINEMATIC, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
 import { DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
-import { STONE_INTRO, STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
+import { STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
 import { RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
 import { WORK_POSE, WORK_STEPS, WORK_LAYOUT, CLIMB, CLIMB_CINEMATIC, workGround } from '../stories/malin-kundang/work-scene.js';
 import { GIFT_POSE, GIFT_STEPS, HUG_CINEMATIC, giftGround } from '../stories/malin-kundang/gift-scene.js';
@@ -146,9 +148,6 @@ test('Mother reaches Malin, he walks back up to his ship, and the lantern can be
   loader.unload();
 });
 
-for (const scale of [1, PORTRAIT_SCALE]) test(`stone finale camera clears the wreck at scale ${scale}`, () => {
-  assertCameraClear(STONE_INTRO, stoneGround, 44, scale, STONE_POSE);
-});
 
 test('the storm ends with Malin kneeling in stone and the finale can replay', () => {
   const factories = story.load().sceneFactories;
@@ -163,25 +162,31 @@ test('the storm ends with Malin kneeling in stone and the finale can replay', ()
   malin.traverse(part => {
     if (part.isMesh && part.material.visible && part.material.color) materials.add(part.material);
   });
+  scene.watch.start();
+  scene.update(1 / 60);
   const colors = [...materials].map(material => material.color.getHex());
   const advance = frames => { for (let frame = 0; frame < frames; frame++) scene.update(1 / 60); };
+  const clock = { t: 0 };
 
   assert.ok(rain.visible);
-  advance(8 * 60);
+  watchTo(scene, clock, STONE_FILM_MAP, 8);
   assert.ok(knee.rotation.x > 1.2);
   const changing = [...materials].map(material => material.color.getHex());
   assert.ok(changing.some((color, i) => color !== colors[i]));
   assert.ok(changing.some((color, i) => color === colors[i]));
-  advance(6 * 60);
+  watchTo(scene, clock, STONE_FILM_MAP, 13.85);
   assert.equal(rain.visible, false);
   assert.ok([...materials].every(material => material.color.getHSL({}).s < .08));
   assert.equal(foam.visible, false);
+  scene.reset();
   scene.tapTargets.find(target => target.id === 'adult').onTap();
   scene.tapTargets.find(target => target.id === 'tide-pool').onTap();
   advance(40);
   assert.equal(foam.visible, true);
   assert.equal(crab.visible, false);
   scene.reset();
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.equal(foam.visible, false);
   assert.equal(rain.visible, true);
   assert.deepEqual([...materials].map(material => material.color.getHex()), colors);
@@ -374,7 +379,6 @@ test('Ibu walks out to the headland and watches a sail that is not Malin’s', (
 
 for (const aspect of [16 / 9, 9 / 16]) test(`tears camera clears the stormy headland at aspect ratio ${aspect}`, () => {
   const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...TEARS_POSE.framing }, aspect);
-  assertCameraClear(TEARS_INTRO, tearsGround, 30, distanceScale, TEARS_POSE);
   assertCameraClear(PRAYER_CINEMATIC, tearsGround, 30, distanceScale, TEARS_POSE);
 });
 
@@ -384,18 +388,22 @@ test('Ibu kneels and prays while the storm gathers and catches the ship', () => 
   const ship = scene.scene.getObjectByName('Malin’s ship far at sea');
   const rain = scene.scene.getObjectByName('Storm rain');
   const knee = mother.getObjectByName('leftKnee');
+  scene.watch.start();
+  scene.update(1 / 60);
   const shipStart = ship.position.clone(), sky = scene.scene.background.clone();
-  const advance = seconds => { for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60); };
   assert.equal(rain.visible, false);
-  advance(TEARS_STEPS.settle + .2);
+  watchTo(scene, { t: 0 }, TEARS_FILM_MAP, TEARS_STEPS.settle);
   assert.ok(knee.rotation.x > 1.2, 'she kneels');
   assert.ok(rain.visible);
   assert.ok(ship.position.distanceTo(shipStart) > 10, 'the ship sails away');
   assert.ok(scene.scene.background.getHSL({}).l < sky.getHSL({}).l, 'the sky darkens');
+  scene.reset();
   const ibu = scene.tapTargets.find(target => target.id === 'mother');
   assert.ok(ibu.cinematic());
   assert.equal(ibu.onTap(), 'story');
   scene.reset();
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.equal(rain.visible, false);
   loader.unload();
 });
