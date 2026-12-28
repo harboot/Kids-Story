@@ -4,14 +4,15 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
-import { aimKey, heroPose } from './camera-track.js';
+import { heroPose } from './camera-track.js';
 import { createBird } from './birds.js';
 import { cottageGround, createCottageRoom, ROOM } from './cottage.js';
 import { createCat, createChicken } from './farm-animals.js';
 import { metadata } from './metadata.js';
+import { createCottageFilm } from './cottage-watch.js';
 import { createPerson } from './people.js';
 
 // Scene 5: inside the old woman's cottage on a rainy autumn night. The grey duckling,
@@ -46,29 +47,6 @@ const C = ROOM.chair;
 export const COTTAGE_POSE = heroPose([L.door[0], .75, L.door[2]], [0, 1.8, 2], { distance: 3.6, height: 1.2, orbitGround: cottageGround });
 const TO_WINDOW = yawTo(L.window, [ROOM.window.x, 0, ROOM.window.z]);
 const AT_DOOR = turnPart(yawTo(L.door, [-8, 0, 1.45]), yawTo(L.door, COTTAGE_POSE.position), .75);
-export const COTTAGE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // The door creaks open on the rainy night; the wet duckling squeezes in, toward the camera.
-    { t: 0, look: [-5.6, .75, 1.45], angle: 1.5, distance: 2.3, height: .65 },
-    { t: 2.2, look: [-1.6, .85, .45], angle: 1.2, distance: 2.8, height: .55 },
-    // The old woman peers at him from her rocking chair and beckons.
-    { t: 3.8, look: [-2.5, 2.2, -2.6], angle: 1.35, distance: 3.2, height: .05 },
-    // "Can you lay eggs?" asks the hen in her basket (from in front of her).
-    { t: 5.6, look: [3.3, .9, 2.1], angle: -1.66, distance: 2.6, height: .6 },
-    { t: 6.6, look: [1.2, .85, -.6], angle: .1, distance: 2.6, height: .6 },
-    // "Can you purr?" asks the cat on the rug.
-    { t: 7.4, look: [-.3, .8, -2.2], angle: .7, distance: 3, height: .65 },
-    // He shakes his head (facing the cat, seen from in front).
-    { t: 8.7, look: [-.9, .9, .3], angle: 2.3, distance: 2, height: .45 },
-    { t: 9.6, look: [2.6, 1, -1.4], angle: .5, distance: 2.4, height: .6 },
-    // At the window he dreams of the water: his face and the shimmering glass together.
-    { t: 10.6, look: [3.9, 1.3, -4.3], angle: -1.25, distance: 2.2, height: .3 },
-    // He goes back out of the door.
-    // (The camera stands back by the south wall, so he never walks under it.)
-    aimKey(12.2, [.8, 1.55, 2.3], [1.5, .8, -.1], { reach: 1.5 }),
-  ],
-});
 // The grey duckling's story tap: he dreams of the water at the door again.
 export const DREAM_REPLAY = Object.freeze({
   duration: 4.8, fromPose: true, absolute: true,
@@ -79,9 +57,9 @@ export const DREAM_REPLAY = Object.freeze({
 });
 export const cottageSceneGround = cottageGround;
 
-export function createCottageScene({ THREE, scene, audio, reducedMotion = () => false }) {
+export function createCottageScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cottage'),
-    renderScene: scene, ...COTTAGE_POSE, intro: COTTAGE_INTRO });
+    renderScene: scene, ...COTTAGE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   // A warm room at night: dim violet light from outside, the fire's orange glow.
@@ -178,11 +156,12 @@ export function createCottageScene({ THREE, scene, audio, reducedMotion = () => 
   mesh(box, matte(0x6a4a34), 0, ROOM.door.h / 2, ROOM.door.w / 2, .1, ROOM.door.h - .05, ROOM.door.w - .05, door);
   mesh(round, matte(0xc8a050), .1, 1.4, ROOM.door.w - .2, .06, .06, .06, door);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !grey.busy });
+  let time = 0;
+  const film = createCottageFilm({ setTime: value => { time = value; }, resetPose, sound });
   const dreamAgain = createActionClock(DREAM_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: DREAM_REPLAY,
-    ready: () => clock.settled && !dreamAgain.active,
+    ready: () => !film.playing && !dreamAgain.active,
     playing: () => dreamAgain.active,
     start() { dreamAgain.start(); sound('longing'); },
     react() { grey.onTap(); },
@@ -193,18 +172,8 @@ export function createCottageScene({ THREE, scene, audio, reducedMotion = () => 
   function update(dt) {
     idle += dt;
     flicker += dt * 9;
-    const t = clock.update(dt), again = dreamAgain.update(dt), settled = clock.settled;
+    const t = time, again = dreamAgain.update(dt), settled = !film.playing || t >= S.settle;
     const at = step => settled || t >= step;
-    if (!reducedMotion()) {
-      if (clock.passed(S.enter[0])) sound('creak');
-      if (clock.passed(S.shake[0])) sound('splash');
-      if (clock.passed(S.woman[0] + .3)) sound('hello');
-      if (clock.passed(S.hen[0] + .2)) sound('cluck');
-      if (clock.passed(S.egg)) sound('pop');
-      if (clock.passed(S.cat[0] + .3)) sound('purr');
-      if (clock.passed(S.dream[0])) sound('longing');
-      if (clock.passed(S.leave[0])) sound('creak');
-    }
     // The duckling: in at the door, shakes off the rain, listens, to the window, out again.
     let p, facing;
     if (!at(S.enter[1])) { p = inside.progress(smooth(span(t, S.enter))); facing = p.yaw; }
@@ -216,7 +185,7 @@ export function createCottageScene({ THREE, scene, audio, reducedMotion = () => 
     heading = settled ? AT_DOOR : turnToward(heading, facing, dt, 3.2);
     grey.object.rotation.y = heading;
     const replay = again < 0 ? 0 : hold(again, [.8, 4], .6);
-    const dreaming = Math.max(settled ? .3 : hold(t, S.dream, .6), replay);
+    const dreaming = Math.max(settled ? 0 : hold(t, S.dream, .6), replay);
     const shaking = settled ? 0 : hold(t, S.no, .2);
     const walking = settled ? 0 : Math.max(hold(t, [S.enter[0], S.enter[1] - .1], .3), hold(t, [S.toWindow[0], S.toWindow[1] - .1], .25), hold(t, [S.leave[0], S.leave[1] - .1], .3));
     grey.pose(dt, {
@@ -269,18 +238,23 @@ export function createCottageScene({ THREE, scene, audio, reducedMotion = () => 
     dreamDuck.position.y = -.12 + .03 * Math.sin(idle * 2);
   }
 
-  function reset() {
+  function resetPose() {
+    time = 0;
     idle = rocking = flicker = 0;
     heading = Math.PI / 2;
-    for (const action of [clock, dreamAgain, storyTap, rock, roll, crackle]) action.reset();
+    for (const action of [dreamAgain, storyTap, rock, roll, crackle]) action.reset();
     for (const actor of [grey, woman, hen, cat]) actor.reset();
     update(0);
+  }
+  function reset() {
+    film.reset();
+    resetPose();
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.cottage,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -290,5 +264,5 @@ export function createCottageScene({ THREE, scene, audio, reducedMotion = () => 
       prop('fire', flames, .9, .5, crackle, 'crackle'),
       prop('ball-of-wool', yarn, .6, .4, roll, 'boing'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
