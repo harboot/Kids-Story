@@ -181,7 +181,7 @@ export function createWinterScene({ THREE, scene, audio }) {
     else if (!at(S.home[1])) { const q = paths.farmerHome.progress(smooth(span(t, S.home))); [fx, , fz] = q.position; fYaw = q.yaw; walking = hold(t, [S.home[0], S.home[1] - .45], .45); }
     else { [fx, , fz] = E; fYaw = at(S.turn[0]) ? FACE_YAW : paths.farmerHome.progress(1).yaw; }
     farmer.object.position.set(fx, 0, fz);
-    farmerYaw = settled ? FACE_YAW : t === 0 ? fYaw : turnToward(farmerYaw, fYaw, dt, 3.2);
+    farmerYaw = settled ? FACE_YAW : t === 0 ? fYaw : turnToward(farmerYaw, fYaw, dt, 1.5);
     farmer.object.rotation.y = farmerYaw;
     const kneel = settled ? 0 : hold(t, [S.kneel[0], S.lift[0] + .6], .6);
     const carry = settled ? 1 : smooth(span(t, [S.lift[0] - .4, S.lift[0] + .4]));
