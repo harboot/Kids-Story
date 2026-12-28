@@ -1,8 +1,7 @@
 // The film of scene 3 (docs/WATCH.md): Geppetto's coat is on the stall, he gives
 // Pinocchio the ABC book, and Pinocchio skips round the fountain and waves.
 // square-scene.js plays the story's own steps; the film only says how fast.
-import { createFilm } from '../../core/story-watch.js';
-import { timeMap } from './time-map.js';
+import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
 export const SQUARE_FILM = Object.freeze({ morning: 0, coat: 8, book: 16, walk: 24, give: 33, off: 40, skip: 46, folk: 56, wave: 64, end: 75 });

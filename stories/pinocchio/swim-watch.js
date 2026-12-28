@@ -1,8 +1,7 @@
 // The film of scene 9 (docs/WATCH.md): the boat breaks on the big waves, Pinocchio
 // swims to Geppetto, takes him on his back and brings him to the shore.
 // swim-scene.js plays the story's own steps; the film only says how fast.
-import { createFilm } from '../../core/story-watch.js';
-import { timeMap } from './time-map.js';
+import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
 export const SWIM_FILM = Object.freeze({ sea: 0, waves: 8, crack: 16, help: 23, climb: 31, away: 39, chirp: 47, dolphins: 56, shore: 65, end: 75 });

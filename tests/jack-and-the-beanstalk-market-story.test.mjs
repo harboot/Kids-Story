@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
+import { marketStoryAt } from '../stories/jack-and-the-beanstalk/magic-beans-watch.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
 import { BEANS_CINEMATIC, createMagicBeansScene, MARKET_LAYOUT } from '../stories/jack-and-the-beanstalk/magic-beans-scene.js';
 
+// Plays the film up to `to` seconds of the story; call again to go on.
+const film = (market, storyAt) => { let now = 0; market.watch.start(); return to => { for (; storyAt(now) < to && now < 90; now += 1 / 60) { market.watch.update(1 / 60); market.update(1 / 60); } }; };
 const advance = (scene, seconds) => {
   for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60);
 };
@@ -19,29 +22,30 @@ test('market opening trades exactly three beans for the cow, pockets the beans a
   const beans = scene.getObjectByName('Three magic beans');
   const jackGrip = jack.getObjectByName('Lead grip'), traderGrip = trader.getObjectByName('Lead grip');
 
+  const to = film(market, marketStoryAt);
+  to(.02);
   assert.deepEqual(groundPoint(jack.position), groundPoint(MARKET_LAYOUT.jackStart));
   assert.ok(world(lead).distanceTo(world(jackGrip)) < .14);
   assert.equal(beans.visible, false);
-  advance(market, 4.9);
+  to(4.9);
   assert.equal(beans.visible, true);
   assert.equal(beans.children.length, 3);
   assert.ok(world(beans).distanceTo(world(trader.getObjectByName('Open palm'))) < .24);
 
-  advance(market, 2.5);
+  to(7.4);
   assert.ok(world(beans).distanceTo(world(jack.getObjectByName('Open palm'))) < .24);
-  advance(market, .8);
+  to(8.2);
   assert.ok(world(lead).distanceTo(world(traderGrip)) < .18);
-  advance(market, 1);
+  to(9.2);
   assert.equal(beans.visible, false);
-  advance(market, 4.2);
+  to(13.4);
   assert.deepEqual(groundPoint(jack.position), groundPoint(MARKET_LAYOUT.jack));
   assert.deepEqual(groundPoint(cow.position), groundPoint(MARKET_LAYOUT.cow));
   assert.deepEqual(cues, [SOUNDS.beans, SOUNDS.rope, SOUNDS.pocket, SOUNDS.steps]);
 
   market.reset();
   assert.equal(beans.visible, false);
-  assert.deepEqual(groundPoint(cow.position), groundPoint(MARKET_LAYOUT.cowStart));
-  assert.ok(world(lead).distanceTo(world(jackGrip)) < .14);
+  assert.deepEqual(groundPoint(cow.position), groundPoint(MARKET_LAYOUT.cow), 'at rest the trade is done');
 });
 
 test('reduced motion settles the trade, and tapping the pouch can replay the sparkle without changing it', () => {

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
+import { farmStoryAt } from '../stories/jack-and-the-beanstalk/farm-watch.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
 import { createFarmScene, FARM_LAYOUT, FAREWELL_CINEMATIC } from '../stories/jack-and-the-beanstalk/farm-scene.js';
 
+// Plays the film up to `to` seconds of the story; call again to go on.
+const film = (farm, storyAt) => { let now = 0; farm.watch.start(); return to => { for (; storyAt(now) < to && now < 90; now += 1 / 60) { farm.watch.update(1 / 60); farm.update(1 / 60); } }; };
 const advance = (farm, seconds) => {
   for (let frame = 0; frame < Math.round(seconds * 60); frame++) farm.update(1 / 60);
 };
@@ -16,25 +19,30 @@ test('Jack receives the lead, walks out with the cow, waves and can replay', () 
   const [jack, mother, cow] = farm.tapTargets;
   const ropeStart = root.getObjectByName('Cow lead rope').children[0].position;
   const initialRope = ropeStart.clone();
+  const to = film(farm, farmStoryAt);
+  to(.02);
   assert.deepEqual(position(jack), [FARM_LAYOUT.jackStart.x, FARM_LAYOUT.jackStart.z]);
   assert.deepEqual(position(cow), [FARM_LAYOUT.cowStart.x, FARM_LAYOUT.cowStart.z]);
-  advance(farm, 5.2);
+  to(5.2);
   assert.deepEqual(cues, [SOUNDS.pail, SOUNDS.rope, SOUNDS.moo]);
   assert.ok(ropeStart.distanceTo(initialRope) > .3, 'lead transfers to Jack');
   const hand = jack.object.getObjectByName('rightWrist').localToWorld(new THREE.Vector3(0, -.06, 0));
   const muzzle = cow.object.getObjectByName('Cow head').localToWorld(new THREE.Vector3(0, .01, .53));
   assert.ok(hand.distanceTo(muzzle) < .14, 'Jack can reach the cow’s muzzle');
-  advance(farm, 2.2);
+  to(7.4);
   assert.ok(jack.object.position.z > FARM_LAYOUT.jackStart.z);
   assert.ok(cow.object.position.z > FARM_LAYOUT.cowStart.z);
-  advance(farm, 2.85);
+  to(10.25);
   assert.ok(jack.object.getObjectByName('rightShoulder').rotation.x < -1, 'Jack waves');
   assert.ok(mother.object.getObjectByName('leftShoulder').rotation.x < -1, 'Mother waves back');
-  advance(farm, 2);
+  to(12.25);
   assert.deepEqual(position(jack), [FARM_LAYOUT.jack.x, FARM_LAYOUT.jack.z]);
   assert.deepEqual(position(cow), [FARM_LAYOUT.cow.x, FARM_LAYOUT.cow.z]);
   assert.deepEqual(cues, [SOUNDS.pail, SOUNDS.rope, SOUNDS.moo, SOUNDS.steps, SOUNDS.wave]);
 
+  farm.reset();
+  assert.deepEqual(position(jack), [FARM_LAYOUT.jack.x, FARM_LAYOUT.jack.z], 'at rest they are by the gate');
+  assert.deepEqual(position(cow), [FARM_LAYOUT.cow.x, FARM_LAYOUT.cow.z]);
   assert.equal(jack.cinematic(), FAREWELL_CINEMATIC);
   assert.equal(jack.onTap(), 'story');
   advance(farm, 7);
@@ -42,11 +50,6 @@ test('Jack receives the lead, walks out with the cow, waves and can replay', () 
   assert.equal(jack.onTap(), 'reaction');
   advance(farm, 2.5);
   assert.equal(jack.cinematic(), FAREWELL_CINEMATIC);
-
-  farm.reset();
-  assert.deepEqual(position(jack), [FARM_LAYOUT.jackStart.x, FARM_LAYOUT.jackStart.z]);
-  assert.ok(ropeStart.distanceTo(initialRope) < .001);
-  assert.equal(jack.cinematic(), null);
 });
 
 test('reduced motion starts with both travelers by the gate without playing opening cues', () => {

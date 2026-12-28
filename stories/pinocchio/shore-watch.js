@@ -1,8 +1,7 @@
 // The film of scene 7 (docs/WATCH.md): Chirp brings the news, Big Blue rises far out,
 // and Pinocchio dives in and swims to look for Geppetto.
 // shore-scene.js plays the story's own steps; the film only says how fast.
-import { createFilm } from '../../core/story-watch.js';
-import { timeMap } from './time-map.js';
+import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
 export const SHORE_FILM = Object.freeze({ night: 0, chirp: 8, news: 18, whale: 27, spout: 33, point: 40, dive: 46, swim: 55, far: 65, end: 75 });
