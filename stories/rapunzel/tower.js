@@ -54,7 +54,20 @@ export function towerGround(x, z) {
   return .2;
 }
 
-function addPine(kit, shapes, parent, x, z, h, shade) {
+/** The shared cone and cylinders the pines are built from. */
+export function pineShapes(THREE) {
+  const cylinders = new Map();
+  return {
+    cone: new THREE.ConeGeometry(1, 1, 8),
+    cylinder: (top, bottom) => {
+      const key = `${top}/${bottom}`;
+      if (!cylinders.has(key)) cylinders.set(key, new THREE.CylinderGeometry(top, bottom, 1, 9));
+      return cylinders.get(key);
+    },
+  };
+}
+
+export function addPine(kit, shapes, parent, x, z, h, shade) {
   const { mesh, matte } = kit;
   mesh(shapes.cylinder(.14, .26), matte(0x5c4434), x, h * .14, z, 1, h * .28, 1, parent);
   const greens = [matte(0x2f5a45), matte(0x386650), matte(0x2a4f3d)];
@@ -70,15 +83,7 @@ function addPine(kit, shapes, parent, x, z, h, shade) {
  */
 export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss = 0x6d8d58, windowLight = 0xffe0a0, roomGlow = 0xc89a68, stream = null } = {}) {
   const { mesh, matte, box, round, facet } = kit;
-  const cylinders = new Map();
-  const shapes = {
-    cone: new THREE.ConeGeometry(1, 1, 8),
-    cylinder: (top, bottom) => {
-      const key = `${top}/${bottom}`;
-      if (!cylinders.has(key)) cylinders.set(key, new THREE.CylinderGeometry(top, bottom, 1, 9));
-      return cylinders.get(key);
-    },
-  };
+  const shapes = pineShapes(THREE);
   const land = addGroup(THREE, scene, 'Forest clearing');
   addClearingGround(THREE, land, { grass, moss, tower: T, stream });
   // Mossy boulders, ferns and flowers round the clearing.

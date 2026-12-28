@@ -20,6 +20,9 @@ export function createSceneKit(THREE, scene, { flatShading = false, material = '
     // Lazily created so a scene only pays for the primitives it uses.
     get box() { return shape('box', () => new THREE.BoxGeometry(1, 1, 1)); },
     get round() { return shape('round', () => new THREE.IcosahedronGeometry(1, 1)); },
+    // A tree trunk: one unit tall and one wide at the foot, a little narrower at the
+    // top, with flat ends (a stretched `facet` comes to a point like a pencil).
+    get trunk() { return shape('trunk', () => new THREE.CylinderGeometry(.72, 1, 1, 8)); },
     get facet() { return shape('facet', () => new THREE.IcosahedronGeometry(1, 0)); },
   };
 }

@@ -57,10 +57,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'cottage',
   title: 'The Old Cottage',
   text: 'He found a little cottage. The hen asked, “Can you lay eggs?” The cat asked, “Can you purr?” He could not, so he went back to the water.',
+  narration: [
+    "He finds a little cottage and slips inside to get out of the rain.",
+    "An old woman looks up from her knitting and beckons him closer.",
+    "“Can you lay eggs?” asks the hen. Look, she has laid one!",
+    "The cat arches her back. “Can you purr like me?”",
+    "He shakes his head and waddles over to the window.",
+    "He gazes through the rain and dreams of swimming again.",
+    "He goes back to the door. It is time to return to the water.",
+  ],
 }), Object.freeze({
   id: 'swans',
   title: 'The Swans Fly South',
   text: 'One evening he saw beautiful white birds flying south. They were swans! The duckling wished he could be like them.',
+  narration: [
+    "At dusk, the grey duckling swims alone among the falling leaves.",
+    "He hears a call and looks up. What is coming across the lake?",
+    "A flock of white birds comes into view. They are swans!",
+    "Their great wings beat as they fly low over the lake.",
+    "He watches the swans head south into the evening sky.",
+    "He stretches his neck and flaps his little wings after them.",
+    "“I wish I could be like those beautiful swans,” he thinks.",
+  ],
 }), Object.freeze({
   id: 'winter',
   title: 'Winter',

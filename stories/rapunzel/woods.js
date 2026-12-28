@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { addBirch, addOak } from './garden.js';
+import { addPine, pineShapes } from './tower.js';
 import { addBush, addButterfly, addDeer, addFern, addFlowerClump, addFrog, addHedgehog, addRabbit, addRock, addSnail, addSongbird } from './critters.js';
 import { addWoodsGround } from './ground.js';
 
@@ -11,6 +12,8 @@ export const WOODS = Object.freeze({
   bridge: { from: -3.6, to: .6, rise: .72, width: 1.7 },
   rabbit: { x: -3.6, z: 2.2 }, ducks: { x: 3.6, z: -1.3 }, fish: { x: -2.2, z: -1.6 }, flowers: { x: 3.4, z: 2.6 },
   farTower: { x: 30, z: -8 },
+  // Trees this close to the tower are pines, as round it in scenes 2 and 4.
+  towerWood: 22,
   trees: [[-6.5, -6, 5], [-3.2, -8.4, 5.6], [3.6, -7.6, 5.2], [7.2, -4.8, 4.6], [-8.2, 1.2, 4.8], [8.4, 2.2, 5],
     [-7.6, 8, 4.6], [5.6, 7.6, 4.4], [-.2, 11.4, 5], [10.6, -9.4, 5.4], [-11, -4, 5.2], [11.6, 6.4, 4.8], [-10.4, 9.8, 5]],
   // A denser ring further out (a gap to the east lets the far tower show).
@@ -118,8 +121,10 @@ export function createWoods(THREE, scene, kit) {
   // Trees: oaks and birches, a denser ring behind them so no bare grass shows to the
   // horizon.
   const trees = addGroup(THREE, scene, 'Forest trees');
-  W.trees.forEach(([x, z, h], i) => (i % 4 === 3 ? addBirch(kit, trees, x, z, h) : addOak(kit, trees, x, z, h, i)));
-  W.backTrees.forEach(([x, z, h], i) => (i % 5 === 2 ? addBirch(kit, trees, x, z, h) : addOak(kit, trees, x, z, h, i + 1)));
+  const pines = pineShapes(THREE);
+  const byTower = (x, z) => Math.hypot(x - W.farTower.x, z - W.farTower.z) < W.towerWood;
+  W.trees.forEach(([x, z, h], i) => (byTower(x, z) ? addPine(kit, pines, trees, x, z, h, i) : i % 4 === 3 ? addBirch(kit, trees, x, z, h) : addOak(kit, trees, x, z, h, i)));
+  W.backTrees.forEach(([x, z, h], i) => (byTower(x, z) ? addPine(kit, pines, trees, x, z, h, i) : i % 5 === 2 ? addBirch(kit, trees, x, z, h) : addOak(kit, trees, x, z, h, i + 1)));
   // Undergrowth: ferns, bushes, mossy rocks, mushrooms and a fallen log.
   const greens = [matte(0x4f7a42), matte(0x5d8a4a), matte(0x46703c)];
   for (let i = 0; i < 26; i++) {
@@ -147,7 +152,8 @@ export function createWoods(THREE, scene, kit) {
   mesh(new THREE.CylinderGeometry(1.8, 1.5, 2.4, 10), matte(0xbab6ba), 0, 10, 0, 1, 1, 1, far);
   mesh(new THREE.ConeGeometry(2.3, 3, 10), matte(0x9a94b8), 0, 12.7, 0, 1, 1, 1, far);
   mesh(box, new THREE.MeshBasicMaterial({ color: 0xffe6b0 }), 0, 10, 1.75, .8, 1, .1, far);
-  for (const [x, z, h] of [[-5, 3, 7], [-3.5, -3, 8], [4, 2.5, 7.5], [-1, 5, 6.5], [3.5, -4, 8.5], [-6, -1, 7.5]]) addOak(kit, far, x, z, h, 2);
+  [[-5, 3, 7], [-3.5, -3, 8], [4, 2.5, 7.5], [-1, 5, 6.5], [3.5, -4, 8.5], [-6, -1, 7.5], [-8, 5, 6], [-9, -5, 7], [-4, 8.5, 7.5],
+    [1, -7, 6.5], [6, -1, 6], [-10, 1.5, 6.5]].forEach(([x, z, h], i) => addPine(kit, pines, far, x, z, h, i));
   const birds = addGroup(THREE, far, 'Tower birds', 0, 14.5, 0);
   const birdList = [0, 1, 2].map(i => {
     const bird = addGroup(THREE, birds, 'Tower bird');
