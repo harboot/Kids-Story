@@ -48,9 +48,11 @@ export default Object.freeze({
       text: 'Pangeran memanjat, tetapi si penyihir sudah menunggu. “Rapunzel sudah pergi!” Ia jatuh ke semak berduri sehingga tak bisa melihat, lalu berjalan pergi dengan sedih.',
       narration: ['Suatu malam berangin, pangeran memanggil lagi.', 'Turunlah kepang emas yang panjang.', 'Pangeran memanjat tinggi, makin tinggi.', 'Tetapi si penyihir menunggu di jendela.', '“Rapunzel sudah pergi!” katanya.', 'Pangeran meluncur turun lalu terlepas.', 'Bruk! Ia jatuh ke semak berduri.', 'Ia tak bisa melihat dan pergi dengan sedih.'] },
     found: { title: 'Ditemukan Lewat Lagu',
-      text: 'Akhirnya ia mendengar nyanyian itu lagi. Air mata bahagia Rapunzel jatuh ke matanya, dan ia bisa melihat! Lalu mereka berkuda pergi bersama.' },
+      text: 'Akhirnya ia mendengar nyanyian itu lagi. Air mata bahagia Rapunzel jatuh ke matanya, dan ia bisa melihat! Lalu mereka berkuda pergi bersama.',
+      narration: ['Pangeran terus berjalan tanpa bisa melihat.', 'Lalu terdengar nyanyian merdu itu!', 'Rapunzel melihatnya dan berlari sekencang-kencangnya.', 'Ia memeluknya erat-erat.', 'Dua tetes air mata bahagia jatuh ke matanya.', 'Ia bisa melihat lagi!', 'Kudanya pun datang berlari kecil.', 'Lalu mereka berkuda pergi bersama.'] },
     home: { title: 'Pulang',
-      text: 'Rapunzel menemukan ayah dan ibunya kembali. Mereka memeluknya erat, dan malam itu seluruh kebun bersinar oleh lampion.' },
+      text: 'Rapunzel menemukan ayah dan ibunya kembali. Mereka memeluknya erat, dan malam itu seluruh kebun bersinar oleh lampion.',
+      narration: ['Rapunzel dan pangeran berkuda menyusuri jalan.', 'Ibu dan Ayah hampir tak percaya!', 'Mereka memeluk putri mereka erat-erat.', 'Pangeran pun turun dari kudanya.', '“Selamat datang!” kata orang tuanya gembira.', 'Malam tiba, lampion menyala satu per satu.', 'Rapunzel dan pangeran menari bersama.', 'Akhirnya, semua sudah pulang.'] },
   },
   reading: {
     title: 'Rapunzel',

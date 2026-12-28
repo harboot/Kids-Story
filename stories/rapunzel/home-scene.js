@@ -8,6 +8,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createHomeFilm, homeStoryAt } from './home-watch.js';
 import { addShortHair, createPerson } from './characters.js';
 import { createCottageGarden, gardenGround, moveGardenAir } from './garden.js';
 import { createHorse, createRiders } from './horse.js';
@@ -69,27 +70,6 @@ export const HOME_REST = Object.freeze({
 });
 const R = HOME_REST;
 
-export const HOME_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Rapunzel and the prince ride up the lane toward us.
-    { t: 0, look: [-1, 2, 8.4], angle: 2.5, distance: 3.9, height: .15 },
-    { t: 1.7, look: [-.4, 2, 5], angle: 2.3, distance: 3.6, height: .05 },
-    // Mother and Father look up by the cottage and begin to run.
-    { t: 3.2, look: [-3.6, 1.45, .05], angle: 1.25, distance: 3, height: .2 },
-    // Rapunzel runs to them: her face.
-    { t: 4.5, look: [-1.1, 1.45, 1.5], angle: 2, distance: 2.5, height: .15 },
-    // The hug, all three close.
-    { t: 5.7, look: [-1.6, 1.5, .73], angle: 1.6, distance: 2.1, height: .05 },
-    { t: 7.2, look: [-1.6, 1.5, .73], angle: 1.35, distance: 1.95, height: .05 },
-    // The prince bows, and they welcome him.
-    { t: 8.4, look: [-1.4, 1.45, .95], angle: 1.35, distance: 3, height: .15 },
-    // Night falls and the lanterns light over the yard.
-    { t: 10, look: [-1.4, 2.15, .4], angle: 1.4, distance: 3.6, height: -.2 },
-    // They dance.
-    { t: 11.9, look: [-.9, 1.5, 1.1], angle: 1.45, distance: 2.9, height: .2 },
-  ],
-});
 // The prince's story tap: he and Rapunzel dance once round, close by.
 export const DANCE_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -108,7 +88,7 @@ export function homeGround(x, z) {
 
 export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'),
-    renderScene: scene, ...HOME_POSE, intro: HOME_INTRO });
+    renderScene: scene, ...HOME_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   const lights = setupSceneLighting(THREE, scene, {
@@ -186,16 +166,22 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   // Turns a person toward `to` calmly; at once when the scene has settled without a dance.
   const face = (id, to, dt, speed = 3.6) => (yaw[id] = turnToward(yaw[id], to, dt, speed));
 
+  // The story, played by the film (home-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), again = danceAgain.update(dt), settled = clock.settled;
+    was = storyAt;
+    if (film.playing) storyAt = homeStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt), again = danceAgain.update(dt), settled = !film.playing && clock.settled;
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(.2)) sound('hooves');
-      if (clock.passed(S.notice[0] + .4)) sound('gasp');
-      if (clock.passed(S.hug[0])) sound('joy');
-      if (clock.passed(S.welcome[0] + .2)) sound('greet');
-      if (clock.passed(S.lights[0])) sound('lanterns');
-      if (clock.passed(S.dance[0])) sound('cradle');
+      if (passed(.2)) sound('hooves');
+      if (passed(S.notice[0] + .4)) sound('gasp');
+      if (passed(S.hug[0])) sound('joy');
+      if (passed(S.welcome[0] + .2)) sound('greet');
+      if (passed(S.lights[0])) sound('lanterns');
+      if (passed(S.dance[0])) sound('cradle');
     }
     const between = (from, to, k) => from.map((v, i) => v + (to[i] - v) * k);
     const parting = settled ? 1 : smooth(span(t, S.part));
@@ -284,7 +270,8 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     sparks.update(dt);
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     yaw.mother = yawTo(L.mother.door, RIDE_START.position);
     yaw.father = yawTo(L.father.door, RIDE_START.position);
@@ -292,11 +279,17 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     for (const action of [clock, danceAgain, storyTap, rise, draw]) action.reset();
     for (const actor of [mother, father, rapunzel, prince, horse]) actor.reset();
     sparks.clear();
+  }
+  const film = createHomeFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.home,
     tapTargets: [
       { ...prince, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -305,5 +298,5 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
         onTap() { rise.start(); sound('lanterns'); } },
       { id: 'well', object: set.well, hit: createHitBox(THREE, set.well, { radius: .9, y: 1 }), onTap() { draw.start(); sound('well'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
