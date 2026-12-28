@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { aladdinPose } from './camera.js';
@@ -12,6 +12,7 @@ import { createCharacter } from './cast.js';
 import { CAVERN, TREE_ORDER, cavernGround, createCavern, lit } from './cavern.js';
 import { createCrystalRing, createJewelButterfly, createLampRays } from './jewels.js';
 import { createLamp } from './lamp.js';
+import { createJewelGardenFilm } from './jewel-garden-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, arc } from './props.js';
@@ -28,18 +29,6 @@ export const GARDEN_STEPS = Object.freeze({
 const S = GARDEN_STEPS, GLOW = .5, SIZE = .62;
 export const gardenGround = cavernGround;
 export const GARDEN_POSE = aladdinPose([L.aladdin.x, L.aladdin.z], { orbitGround: gardenGround });
-export const GARDEN_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 2.8, -6], angle: .2, distance: 12.6, height: 2.6 }, // the dark garden
-    { t: 2.4, look: [1.4, 1.5, 1.8], angle: .25, distance: 5.6, height: 1.1 },
-    { t: 4.4, look: [.4, 2.9, -4], angle: .1, distance: 9.8, height: .5 }, // the trees light up
-    { t: 6.8, look: [-.6, 1.3, 0], angle: .3, distance: 5.2, height: 1 },
-    { t: 8.2, look: [-.6, 1.3, -.2], angle: .15, distance: 4.3, height: .8 }, // the old lamp
-    { t: 10, look: [0, 2, 0], angle: -.12, distance: 5.4, height: -.2 },
-    { t: 12.2, look: [0, 1.4, 0], angle: .05, distance: 4.9, height: 1.2 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['butterfly', 'crystals', 'rays']),
   butterfly: Object.freeze({ end: 8.6, gather: [.2, 2.8], scatter: [6.2, 8.4], gaze: [1.2, 6.8] }),
   crystals: Object.freeze({ end: 8.4, rise: [.1, 1.5], play: [1.5, 6.3], turn: [1.6, 6.2], sink: [6.5, 7.9], cheer: [6.7, 7.4] }),
@@ -52,8 +41,8 @@ export const TRICK_CINEMATICS = Object.freeze({
 });
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
-export function createJewelGardenScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'jewel-garden'), ...GARDEN_POSE, renderScene: scene, intro: GARDEN_INTRO });
+export function createJewelGardenScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'jewel-garden'), ...GARDEN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x3c2f80, fog: [20, 70], fogColor: 0x6a50b0, hemisphere: [0xfff0fa, 0x9070c8, 2.2], sun: { color: 0xffe4b8, intensity: 1.9, position: [3, 10, 7] } });
   const sound = createStorySound(audio), cavern = createCavern(THREE, scene, kit, { sound }), hero = createCharacter(THREE, scene, kit, 'aladdin', { ...L.aladdin, sound });
@@ -63,28 +52,29 @@ export function createJewelGardenScene({ THREE, scene, audio, reducedMotion = ()
   const right = new THREE.Vector3(), left = new THREE.Vector3(), stand = new THREE.Vector3(CAVERN.stand[0], CAVERN.standTop, CAVERN.stand[1]), held = new THREE.Vector3();
   let heading = 0, next = 0, now = TRICKS.order[0], taken = 0, over = 0, shine = 0;
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy, onSettle() { resetTravel(hero.travel); rest(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createJewelGardenFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(name => TRICKS[name].end)), { onEnd() { resetTravel(hero.travel); rest(); } });
-  const ready = () => clock.settled && !trick.active && !hero.busy;
+  const ready = () => !film.playing && !trick.active && !hero.busy;
   const hide = () => { butterfly.show(0); ring.show(0); rays.show(0); over = shine = 0; };
-  /** After the opening: the trees glow and the lamp lies on his hand. */
+  /** In Play: the trees glow and the lamp lies on his hand. */
   function rest() { hide(); taken = 1; cavern.beam = .55; cavern.lights.fill(GLOW); hero.travel.palm = 1; }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const T = hero.travel, first = way.progress(smooth(span(t, S.walk))), close = smooth(span(t, S.close)), [x, , z] = first.position;
     heading = t < .05 ? first.yaw : turnToward(heading, t < S.walk[1] - .4 ? first.yaw : t < S.close[0] - .2 ? Math.PI + .5 : t < S.close[1] - .3 ? Math.atan2(-near[0], -near[1]) : t < S.lift[0] - .3 ? toLamp : L.aladdin.yaw, dt, 3.2);
-    Object.assign(T, { weight: 1, x: x + (L.aladdin.x - near[0]) * close, z: z + (L.aladdin.z - near[1]) * close, yaw: heading, walk: Math.max(hold(t, [S.walk[0], S.walk[1] - .4], .35), .8 * hold(t, [S.close[0], S.close[1] - .3], .3)),
+    Object.assign(T, { weight: 1, x: x + (L.aladdin.x - near[0]) * close, z: z + (L.aladdin.z - near[1]) * close, yaw: heading, walk: Math.max(.68 * hold(t, [S.walk[0], S.walk[1] - .4], .35), .65 * hold(t, [S.close[0], S.close[1] - .3], .3)),
       lookUp: .8 * hold(t, S.wonder, .6), cheer: .7 * hold(t, [S.wonder[0] + .5, S.wonder[1] - .7], .69), nod: hold(t, S.nod, .4) });
     over = smooth(hold(t, S.lift, .7)); T.palm = smooth(span(t, S.reach) * 1.6) * (1 - over); T.toss = over; T.lookUp = Math.max(T.lookUp, .5 * over);
     taken = part(t, S.take); shine = hold(t, [S.lift[0] + .5, S.lift[1]], .7); rays.show(.8 * shine, t, held.toArray());
     cavern.beam = 1 - .45 * smooth(span(t, S.lift)); TREE_ORDER.forEach((_, n) => { cavern.lights[n] = Math.max(GLOW * lit(t, S.lights, n), hold(t, [S.lights + n * .42, S.lights + n * .42 + 1.6], .6)); });
-    if (clock.passed(.1)) sound('cave');
-    if (clock.passed(.2)) sound('steps');
-    TREE_ORDER.forEach((id, n) => { if (clock.passed(S.lights + n * .42 + .05)) sound(`light${n}`); });
-    if (clock.passed(S.wonder[0] + .7)) sound('gasp');
-    if (clock.passed(S.take[0])) { sound('lampbell'); sparkle(CAVERN.stand[0], 1.4, CAVERN.stand[1], 0xffe07a); }
-    if (clock.passed(S.lift[0] + .6)) { sound('glow'); sparkle(0, 2.8, 0, 0xffe07a, 24); }
-    if (clock.passed(S.nod[0])) sound('hello');
+    if (passed(.1)) sound('cave');
+    if (passed(.2)) sound('steps');
+    TREE_ORDER.forEach((id, n) => { if (passed(S.lights + n * .42 + .05)) sound(`light${n}`); });
+    if (passed(S.wonder[0] + .7)) sound('gasp');
+    if (passed(S.take[0])) { sound('lampbell'); sparkle(CAVERN.stand[0], 1.4, CAVERN.stand[1], 0xffe07a); }
+    if (passed(S.lift[0] + .6)) { sound('glow'); sparkle(0, 2.8, 0, 0xffe07a, 24); }
+    if (passed(S.nod[0])) sound('hello');
   }
 
   function perform(n, dt) {
@@ -114,20 +104,22 @@ export function createJewelGardenScene({ THREE, scene, audio, reducedMotion = ()
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step); else { const n = trick.update(step); if (trick.active) perform(n, step); }
+    const step = dt > 0 ? dt : 0;
+    if (film.playing) { act(storyTime, step); passed = () => false; } else { const n = trick.update(step); if (trick.active) perform(n, step); }
     hero.update(step); carry(); cavern.update(step); sparkles.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, cavern]) thing.reset();
-    sparkles.clear(); heading = next = taken = 0; now = TRICKS.order[0]; hide(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [trick, hero, cavern]) thing.reset();
+    sparkles.clear(); heading = next = taken = 0; now = TRICKS.order[0]; rest(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC['jewel-garden'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['jewel-garden'], tapTargets: [
     { ...targetOf(hero), cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
       onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.aladdin.yaw; trick.start(); } },
     ...cavern.targets.map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

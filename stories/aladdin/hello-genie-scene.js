@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { aladdinPose } from './camera.js';
@@ -13,6 +13,7 @@ import { createCavern, groundOf, turnCavern } from './cavern.js';
 import { createEruption } from './eruption.js';
 import { createGenie } from './genie.js';
 import { createLamp } from './lamp.js';
+import { createHelloGenieFilm } from './hello-genie-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, arc } from './props.js';
@@ -34,18 +35,6 @@ const S = GENIE_STEPS, cave = groundOf(L.cave, WITHOUT);
 export const genieGround = (x, z) => (Math.hypot(x - L.genie.hips[0], z - L.genie.hips[2]) < 1.4 ? 5 : cave(x, z));
 // Further back and higher than in the other scenes, so that the genie's head is always in view.
 export const GENIE_POSE = aladdinPose([L.aladdin.x, L.aladdin.z], { position: Object.freeze([.6, 2.4, 5.8]), target: Object.freeze([0, 1.95, 0]), orbitGround: genieGround });
-export const GENIE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 2.8, -8], angle: .05, distance: 12, height: 1.4 }, // daylight at the top of the stairs
-    { t: 2.2, look: [0, 2.6, -6], angle: .08, distance: 9.4, height: .7 }, // the door falls
-    { t: 4.5, look: [.1, 1.4, 0], angle: -.1, distance: 4.2, height: .7 }, // he rubs the lamp
-    { t: 6.4, look: [.9, .9, -.4], angle: -.12, distance: 4.4, height: .7 }, // it rattles
-    { t: 8.4, look: [1, 2.4, -.9], angle: -.1, distance: 8.6, height: -.2 }, // smoke and light everywhere
-    { t: 10.2, look: [1, 2.4, -.8], angle: -.12, distance: 7, height: -.4 }, // hello, genie!
-    { t: 11.8, look: [.8, 2.2, -.6], angle: .1, distance: 6.6, height: .1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['ride', 'pictures', 'tiny']),
   ride: Object.freeze({ end: 8.8, cloud: [.1, 8.3], fly: [.9, 7.5], swing: [1.6, 7], cheer: [1.8, 6.4], genie: [.2, 6.8] }),
   pictures: Object.freeze({ end: 8.8, blow: [.1, 2], out: [.6, 2.2], first: [3.3, 4.2], second: [5.3, 6.2], gone: [7.4, 8.4], look: [1.2, 7.2], clap: [3.6, 7.2] }),
@@ -60,8 +49,8 @@ export const TRICK_CINEMATICS = Object.freeze({
 const ROCKETS = Object.freeze([[.6, .2, 3.4, -2.6, 0xff9ae0], [1.1, 3.8, 3.6, -2.2, 0x8ae8ff], [1.6, -1.6, 4.2, -3, 0xffe07a], [2.1, 2.2, 5, -2.8, 0xc8a0ff], [2.6, 4.6, 4.4, -3, 0xffb45a], [3.1, .4, 4.8, -3, 0x9affb0]]);
 const PICTURE_AT = [-1.45, 3.15, -.9], part = (t, window) => Math.max(0, Math.min(1, span(t, window))), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
-export function createHelloGenieScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hello-genie'), ...GENIE_POSE, renderScene: scene, intro: GENIE_INTRO });
+export function createHelloGenieScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hello-genie'), ...GENIE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x2c2468, fog: [18, 62], fogColor: 0x5a48a8, hemisphere: [0xf4ecff, 0x8064c0, 2.1], sun: { color: 0xffdcb0, intensity: 1.8, position: [-3, 9, 8] } });
   const lamps = []; scene.traverse(node => { if (node.isLight) lamps.push([node, node.intensity]); }); const brightness = k => { for (const [one, full] of lamps) one.intensity = full * k; };
@@ -71,35 +60,36 @@ export function createHelloGenieScene({ THREE, scene, audio, reducedMotion = () 
   const way = createPathMover(L.way.map(([x, z]) => [x, 0, z])), right = new THREE.Vector3(), left = new THREE.Vector3(), floor = new THREE.Vector3(...L.lamp), held = new THREE.Vector3();
   let heading = 0, next = 0, now = TRICKS.order[0], down = 0, both = 0, shake = 0, rattle = 0, jets = 0, burst = -1, size = 1, flash = 0, tiny = 0, height = 0;
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy, onSettle() { resetTravel(hero.travel); rest(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createHelloGenieFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(name => TRICKS[name].end)), { onEnd() { resetTravel(hero.travel); rest(); } });
-  const ready = () => clock.settled && !trick.active && !hero.busy;
+  const ready = () => !film.playing && !trick.active && !hero.busy;
   const hide = () => { cloud.show(0); pictures.show(0); tiny = height = shake = rattle = jets = flash = 0; burst = -1; for (const name of Object.keys(genie.pose)) genie.pose[name] = 0; };
-  /** After the opening: the door is shut, the lamp stands on the floor and the genie floats over it. */
+  /** In Play: the door is shut, the lamp stands on the floor and the genie floats over it. */
   function rest() { hide(); down = 1; both = 0; cavern.door = 1; cavern.lights.fill(.35); genie.grow = 1; brightness(1); }
 
   /** The trees of the cave light up one after the other, in waves, while the genie comes out. */
   const party = (n, from, power) => { for (let i = 0; i < cavern.lights.length; i++) cavern.lights[i] = from + power * (.5 + .5 * Math.sin(n * 7 - i * 1.3)); };
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const T = hero.travel, first = way.progress(smooth(span(t, S.run))), [x, , z] = first.position, dark = smooth(span(t, S.shut)) * (1 - smooth(span(t, S.grow)));
     heading = t < .05 ? first.yaw : turnToward(heading, t < S.gasp[1] - .2 ? Math.PI : t < S.hop[0] ? L.aladdin.yaw : t < S.hello[0] - .2 ? 1.35 : t < S.hello[1] - .5 ? .7 : L.aladdin.yaw, dt, 3.6);
-    Object.assign(T, { weight: 1, x, z, yaw: heading, walk: hold(t, [S.run[0], S.run[1] - .4], .35), call: .9 * Math.max(hold(t, S.gasp, .5), hold(t, [S.burst - .2, S.wow[0] - .3], .5)), rub: hold(t, S.rub, .6), lookUp: .7 * hold(t, [S.grow[0], S.bow[1]], .7), cheer: hold(t, S.wow, .7), wave: hold(t, S.hello, .69) });
-    down = part(t, S.hop); both = 1; shake = hold(t, [S.rub[0] + .8, S.hop[0] + .2], .7); rattle = hold(t, S.rattle, .5); jets = hold(t, [S.rattle[0] + .1, S.burst + .5], .5); burst = t - S.burst; flash = hold(t, [S.burst, S.grow[1]], .4); genie.grow = part(t, S.grow); genie.pose.cheer = hold(t, [S.grow[1] - .7, S.wow[1]], .6); genie.pose.bow = hold(t, S.bow, .5); genie.pose.wave = hold(t, S.wave, .6);
+    Object.assign(T, { weight: 1, x, z, yaw: heading, walk: .72 * hold(t, [S.run[0], S.run[1] - .4], .35), call: .9 * Math.max(hold(t, S.gasp, .5), hold(t, [S.burst - .2, S.wow[0] - .3], .5)), carry: 1 - smooth(span(t, [S.rub[0] - .4, S.rub[0] + .5])), rub: hold(t, S.rub, .6), lookUp: .7 * hold(t, [S.grow[0], S.bow[1]], .7), cheer: hold(t, S.wow, .7), wave: hold(t, S.hello, .69) });
+    down = part(t, S.hop); both = smooth(span(t, [0, .18])); shake = hold(t, [S.rub[0] + .8, S.hop[0] + .2], .7); rattle = hold(t, S.rattle, .5); jets = hold(t, [S.rattle[0] + .1, S.burst + .5], .5); burst = t - S.burst; flash = hold(t, [S.burst, S.grow[1]], .4); genie.grow = part(t, S.grow); genie.pose.cheer = hold(t, [S.grow[1] - .7, S.wow[1]], .6); genie.pose.bow = hold(t, S.bow, .5); genie.pose.wave = hold(t, S.wave, .6);
     cavern.door = part(t, S.shut) ** 2; party(t, .35 * (1 - .6 * dark), 1.1 * flash); brightness(1 - .42 * dark + .3 * flash * (.5 + .5 * Math.sin(t * 6)));
-    if (clock.passed(.1)) sound('steps');
-    if (clock.passed(S.shut[0])) sound('rumble');
-    if (clock.passed(S.shut[1] - .1)) sound('slam');
-    if (clock.passed(S.gasp[0] + .3)) sound('gasp');
-    if (clock.passed(S.rub[0] + .4)) sound('rub');
-    if (clock.passed(S.hop[0])) { sound('lampbell'); sparkle(held.x, held.y + .3, held.z, 0xffe07a); }
-    if (clock.passed(S.rattle[0] + .1)) sound('rattle');
-    if (clock.passed(S.burst)) { sound('boom'); rocket(...SPOUT, 0xffe07a); }
-    if (clock.passed(S.grow[0])) sound('genie');
-    ROCKETS.forEach(([at, x, y, z, tint], i) => { if (clock.passed(S.burst + at)) { rocket(x, y, z, tint); if (i % 2 === 0) sound('puff'); } });
-    if (clock.passed(S.grow[1])) { sound('hoho'); sparkle(2, 3.4, -1.6, 0xffe07a, 26); }
-    if (clock.passed(S.wave[0])) sound('fanfare');
-    if (clock.passed(S.hello[0])) sound('hello');
+    if (passed(.1)) sound('steps');
+    if (passed(S.shut[0])) sound('rumble');
+    if (passed(S.shut[1] - .1)) sound('slam');
+    if (passed(S.gasp[0] + .3)) sound('gasp');
+    if (passed(S.rub[0] + .4)) sound('rub');
+    if (passed(S.hop[0])) { sound('lampbell'); sparkle(held.x, held.y + .3, held.z, 0xffe07a); }
+    if (passed(S.rattle[0] + .1)) sound('rattle');
+    if (passed(S.burst)) { sound('boom'); rocket(...SPOUT, 0xffe07a); }
+    if (passed(S.grow[0])) sound('genie');
+    ROCKETS.forEach(([at, x, y, z, tint], i) => { if (passed(S.burst + at)) { rocket(x, y, z, tint); if (i % 2 === 0) sound('puff'); } });
+    if (passed(S.grow[1])) { sound('hoho'); sparkle(2, 3.4, -1.6, 0xffe07a, 26); }
+    if (passed(S.wave[0])) sound('fanfare');
+    if (passed(S.hello[0])) sound('hello');
   }
 
   function perform(n, dt) {
@@ -140,21 +130,23 @@ export function createHelloGenieScene({ THREE, scene, audio, reducedMotion = () 
 
   let time = 0;
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step;
-    if (!clock.settled) opening(t, step); else { const n = trick.update(step); if (trick.active) perform(n, step); }
+    const step = dt > 0 ? dt : 0; time += step;
+    if (film.playing) { act(storyTime, step); passed = () => false; } else { const n = trick.update(step); if (trick.active) perform(n, step); }
     hero.update(step); place(time); genie.update(step); cavern.update(step); sparkles.update(step);
   }
-  function reset() {
+  function resetPose() {
+    storyTime = 0; passed = () => false;
     size = 1;
-    for (const thing of [clock, trick, hero, genie, cavern]) thing.reset();
-    sparkles.clear(); time = heading = next = down = 0; now = TRICKS.order[0]; hide(); update(0);
+    for (const thing of [trick, hero, genie, cavern]) thing.reset();
+    sparkles.clear(); time = heading = next = down = 0; now = TRICKS.order[0]; rest(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC['hello-genie'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['hello-genie'], tapTargets: [
     { ...targetOf(hero), cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
       onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.aladdin.yaw; trick.start(); } },
     ...[genie, ...cavern.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
