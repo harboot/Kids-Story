@@ -4,10 +4,10 @@
 import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
-export const KITCHEN_FILM = Object.freeze({ hide: 0, giant: 8, table: 17, sit: 25, hen: 33, egg: 42, harp: 49, doze: 58, snore: 67, end: 76 });
+export const KITCHEN_FILM = Object.freeze({ hide: 0, giant: 8, table: 17, sit: 25, hen: 33, egg: 38, harp: 49, doze: 58, snore: 67, end: 76 });
 const F = KITCHEN_FILM;
 /** [film seconds, story seconds]. */
-export const KITCHEN_FILM_MAP = Object.freeze([[0, 0], [8, 1], [17, 3.1], [25, 4.45], [33, 5.5], [42, 6.6], [49, 7.04], [58, 8.49], [67, 11], [76, 13.45]]);
+export const KITCHEN_FILM_MAP = Object.freeze([[0, 0], [8, 1], [17, 3.1], [25, 4.45], [33, 5.5], [38, 6.02], [39, 6.55], [42, 6.7], [49, 7.04], [58, 8.49], [67, 11], [76, 13.45]]);
 export const kitchenStoryAt = timeMap(KITCHEN_FILM_MAP);
 
 export function createKitchenFilm({ at, start }) {

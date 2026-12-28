@@ -4,10 +4,10 @@
 import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
-export const FALL_FILM = Object.freeze({ down: 0, mother: 8, chop: 18, creak: 26, fall: 35, thud: 43, leaves: 51, safe: 59, cheer: 68, end: 76 });
+export const FALL_FILM = Object.freeze({ down: 0, mother: 8, chop: 18, creak: 26, fall: 35, thud: 39.5, leaves: 51, safe: 59, cheer: 68, end: 76 });
 const F = FALL_FILM;
 /** [film seconds, story seconds]. */
-export const FALL_FILM_MAP = Object.freeze([[0, 0], [8, .8], [18, 3.7], [26, 4.8], [35, 7.2], [43, 8.8], [50, 10.24], [59, 11.6], [68, 12.6], [76, 13.6]]);
+export const FALL_FILM_MAP = Object.freeze([[0, 0], [8, .8], [17, 3.7], [21, 4.23], [21.5, 4.6], [27, 5.46], [27.5, 5.83], [33, 6.69], [33.5, 7.06], [35, 7.44], [39, 10.24], [50, 10.9], [59, 11.6], [68, 12.6], [76, 13.6]]);
 export const fallStoryAt = timeMap(FALL_FILM_MAP);
 
 export function createFallFilm({ at, start }) {

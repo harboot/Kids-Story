@@ -10,14 +10,14 @@ import { homeGround } from '../stories/jack-and-the-beanstalk/happy-home-scene.j
 import { farmGround } from '../stories/jack-and-the-beanstalk/farm-scene.js';
 import { marketGround } from '../stories/jack-and-the-beanstalk/magic-beans-scene.js';
 import { RUN_FILM, runStoryAt } from '../stories/jack-and-the-beanstalk/cloud-run-watch.js';
-import { RUN_STEPS } from '../stories/jack-and-the-beanstalk/cloud-run-scene.js';
+import { FILM_HOP, RUN_STEPS } from '../stories/jack-and-the-beanstalk/cloud-run-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 
 // Scene 7 hops from cloud to cloud: taking off and landing are sudden on purpose.
 const filmAtStory = story => { let t = 0; while (runStoryAt(t) < story && t < RUN_FILM.end) t += 1 / 120; return t; };
 const { jack, jackLeg, giant, giantLeg } = RUN_STEPS;
 const hops = [
-  ...[0, 1, 2, 3, 4].flatMap(k => [.24, .78].map(f => ({ name: 'Jack', at: filmAtStory(jack + jackLeg * (k + f)) }))),
+  ...[0, 1, 2, 3, 4].flatMap(k => FILM_HOP.map(f => ({ name: 'Jack', at: filmAtStory(jack + jackLeg * (k + f)) }))),
   ...[0, 1, 2].flatMap(k => [.2, 1.67, 1.75].map(f => ({ name: 'Giant', at: filmAtStory(giant + giantLeg * k + f) }))),
   ...[.5, 4].flatMap(start => [.05, .85, 1.5, 1.95].map(f => ({ name: 'Jack', at: RUN_FILM.bounce + start + f }))),
   // the sneeze throws the clouds about

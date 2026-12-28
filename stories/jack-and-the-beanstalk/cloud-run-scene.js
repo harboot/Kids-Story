@@ -43,6 +43,7 @@ export const RUN_STEPS = Object.freeze({
 });
 const S = RUN_STEPS;
 const HOP = [.24, .78]; // the part of a leg spent in the air
+export const FILM_HOP = [.2, .42]; // shorter in the film, so that a hop is quick there too
 const jackLands = k => S.jack + S.jackLeg * (k - 1 + HOP[1]);
 const giantLands = k => S.giant + S.giantLeg * (k - 1) + 1.75;
 
@@ -170,10 +171,10 @@ export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () =>
   const heading = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 
   /** Jack `f` of the way from one cloud to the next, in the air over the gap. */
-  function hopTo(from, to, i, j, f) {
-    const height = arc(span(f, HOP)) * .85;
-    jack.object.position.y = between(from.top + puffs.offset(i), to.top + puffs.offset(j), smooth(span(f, HOP))) + height;
-    return { x: between(from.x, to.x, f), z: between(from.z, to.z, f) };
+  function hopTo(from, to, i, j, f, air = HOP, across = f) {
+    const height = arc(span(f, air)) * .85;
+    jack.object.position.y = between(from.top + puffs.offset(i), to.top + puffs.offset(j), smooth(span(f, air))) + height;
+    return { x: between(from.x, to.x, across), z: between(from.z, to.z, across) };
   }
 
   function moveJack(dt, t) {
@@ -182,8 +183,12 @@ export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () =>
     if (clock.active) {
       const legs = Math.max(0, Math.min(LAST, (t - S.jack) / S.jackLeg));
       const i = Math.min(LAST - 1, Math.floor(legs));
-      spot = hopTo(stops[i], stops[i + 1], i, i + 1, legs - i);
-      walk = 1.35 * hold(t, [S.jack - .2, S.jack + S.jackLeg * LAST - .25], .3);
+      const f = legs - i;
+      // In the film he stands on his cloud, then hops: he only moves while in the air.
+      spot = film.playing ? hopTo(stops[i], stops[i + 1], i, i + 1, f, FILM_HOP, smooth(span(f, FILM_HOP)))
+        : hopTo(stops[i], stops[i + 1], i, i + 1, f);
+      walk = film.playing ? 1.35 * hold(f, [FILM_HOP[0] - .1, FILM_HOP[1] - .05], .1)
+        : 1.35 * hold(t, [S.jack - .2, S.jack + S.jackLeg * LAST - .25], .3);
       if (t < S.look) yaw = heading(stops[i], stops[i + 1]);
       if (jump >= 0) { // the film's happy bounces
         jack.object.position.y += bounceHeight(jump);
@@ -256,7 +261,7 @@ export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () =>
     if (film.playing) storyAt = runStoryAt(filmAt);
     const t = film.playing ? storyAt : clock.update(dt);
     cue(S.call[0], () => sound('giantCall'));
-    for (let k = 1; k <= LAST; k++) cue(jackLands(k), () => { landOn(k, 2.4, 6); sound(k % 2 ? 'cloudBounce' : 'cloudBounceHigh'); });
+    for (let k = 1; k <= LAST; k++) cue(jackLands(k) - (film.playing ? S.jackLeg * (HOP[1] - FILM_HOP[1]) : 0), () => { landOn(k, 2.4, 6); sound(k % 2 ? 'cloudBounce' : 'cloudBounceHigh'); });
     for (let k = 1; k <= STUCK; k++) cue(giantLands(k), () => { landOn(k, 4.6, 14); sound('cloudThump'); });
     cue(S.plea[0], () => sound('giantCall'));
     puffs.update(dt);
