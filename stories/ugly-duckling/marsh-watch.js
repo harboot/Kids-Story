@@ -13,7 +13,7 @@ export function createMarshFilm({ layout, resetPose, setTime, sound }) {
   const [x,,z] = layout.seat;
   const shots = [
     { at: F.gap, look: [-6.9, .62, 4.16], angle: 1.99, distance: 4.45, height: 1.50 },
-    { at: F.run, look: [-2.32, .70, 1.67], angle: 1.05, distance: 4.65, height: 1.46 },
+    { at: F.run, look: [-.95, .70, 1.25], angle: .75, distance: 5.65, height: 1.46 },
     { at: F.wild, look: [3.27, .62, -3.43], angle: .20, distance: 5.9, height: 1.62, push: .10, drift: .08 },
     { at: F.hope, look: [1.06, .73, -1.29], angle: .65, distance: 4.83, height: 1.52 },
     { at: F.fly, look: [-3.53, 1.95, -2.48], angle: .06, distance: 8.0, height: 1.72, push: .085, drift: .13 },
