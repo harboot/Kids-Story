@@ -113,6 +113,7 @@ export function createWick({ THREE, scene, sound = () => {}, reducedMotion = () 
   for (const side of ['left', 'right']) part(THREE, character.joints.get(`${side}Wrist`), new THREE.IcosahedronGeometry(H * .032, 1), fur, [0, -H * .03, 0]);
   // The cotton candy on a stick, in his right hand.
   const candy = addGroup(THREE, character.joints.get('rightWrist'), 'Cotton candy', 0, -.05, .04);
+  candy.rotation.x = 2.1; // upright in his raised hand (along the forearm it sat at his elbow)
   part(THREE, candy, new THREE.CylinderGeometry(.012, .012, .4, 4), white, [0, .15, 0]);
   part(THREE, candy, new THREE.IcosahedronGeometry(.16, 1), lambert(THREE, 0xffb0d0), [0, .42, 0], [1, 1.1, 1]);
   const donkey = createDonkeyBits(THREE, head, hips, { r, y: r * .6, x: r * .5, tailY: -H * .02, tailZ: -H * .1 });

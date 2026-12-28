@@ -45,3 +45,13 @@ test('alive: Geppetto sleeps sitting on the barrel, then stands; the puppet\'s e
   assert.ok(Math.abs(hips() - standing) < .08, 'up again');
   assert.ok(!shut(), 'eyes open');
 });
+
+test('the sea of scenes 6, 7 and 9 is there to be seen, and the same blue', () => {
+  const factories = story.load().sceneFactories;
+  const colors = ['playtime', 'shore', 'swim'].map(id => {
+    const sea = buildScene(factories, factories.findIndex(entry => entry.id === id)).scene.scene.getObjectByName('Sea');
+    assert.ok(sea.scale.toArray().every(Number.isFinite), `${id}: a sea with no size hides nothing (brown water, walking on it)`);
+    return sea.material.color.getHex();
+  });
+  assert.equal(new Set(colors).size, 1);
+});
