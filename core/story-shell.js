@@ -114,8 +114,9 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   // on the story card starts it.
   function labelWatch() {
     watchButton.hidden = !watching;
-    watchButton.textContent = `■ ${t('watch.stop')}`;
-    watchButton.setAttribute('aria-label', t('watch.stop'));
+    const stopLabel = t('watch.stop');
+    watchButton.setAttribute('aria-label', stopLabel);
+    watchButton.title = stopLabel;
     const replay = t(active?.watch ? 'watch.start' : 'story.replay');
     replayButton.setAttribute('aria-label', replay);
     replayButton.title = replay;
