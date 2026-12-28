@@ -105,7 +105,10 @@ export function createSleepyScene({ THREE, scene, audio }) {
   /** The lamp: on the sleeper's lap, or in Aladdin's right hand; the smoke starts at its spout. */
   function holdLamp() {
     hero.object.position.y = height; hero.object.updateWorldMatrix(true, true); hero.joint('rightWrist').getWorldPosition(hand); const yaw = hero.object.rotation.y, k = smooth(taken), free = 1 - Math.min(1, hero.pose('cheer') + hero.pose('toss')); hand.x += Math.sin(yaw) * .1; hand.z += Math.cos(yaw) * .1; hand.y += .06 * free;
-    lamp.position.set(...LAP).lerp(hand, k); lamp.position.y += arc(k, .3); lamp.rotation.y = M0.yaw + Math.PI + (yaw - M0.yaw) * k; genie.spout = [lamp.position.x + Math.cos(lamp.rotation.y) * .4, lamp.position.y + .28, lamp.position.z - Math.sin(lamp.rotation.y) * .4];
+    lamp.position.set(...LAP).lerp(hand, k); lamp.position.y += arc(k, .3); lamp.rotation.y = M0.yaw + Math.PI + (yaw - M0.yaw) * k; const spout = [lamp.position.x + Math.cos(lamp.rotation.y) * .4, lamp.position.y + .28, lamp.position.z - Math.sin(lamp.rotation.y) * .4];
+    // Move the hidden genie to the lamp only once Aladdin has stepped back to rub it.
+    const source = film.playing ? smooth(span(storyTime, [S.back[1], S.grow[0]])) : 1;
+    genie.spout = LAP.map((v, i) => v + (spout[i] - v) * source);
   }
 
   function update(dt) {
