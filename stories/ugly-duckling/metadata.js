@@ -83,10 +83,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'winter',
   title: 'Winter',
   text: 'Winter came and the pond froze. The duckling was cold and tired. A kind farmer wrapped him up and carried him home to the warm fire.',
+  narration: [
+    "Winter has come. The pond is frozen, and the duckling shivers.",
+    "A farmer and his child walk along the snowy shore.",
+    "The child points. The farmer kneels beside the tired duckling.",
+    "The farmer gently wraps him in a warm red scarf.",
+    "He lifts the duckling and holds him close.",
+    "They carry him home through the snow.",
+    "The farmer’s cottage is just ahead, with a warm fire waiting.",
+  ],
 }), Object.freeze({
   id: 'spring',
   title: 'Spring Wings',
   text: 'At last spring came. The duckling spread his wings, and they were big and strong. He flew over the apple trees to a lovely lake.',
+  narration: [
+    "Spring sunshine reaches the barn. The duckling steps outside.",
+    "He opens his wings. They have grown big and strong.",
+    "He runs, beats his wings, and lifts off the ground.",
+    "Higher and higher he climbs above the blossoming apple trees.",
+    "His strong wings carry him over the orchard.",
+    "A lovely lake comes into view. Swans are swimming below.",
+    "He glides down and lands on a grassy hill beside the lake.",
+  ],
 }), Object.freeze({
   id: 'reflection',
   title: 'A Beautiful Swan',

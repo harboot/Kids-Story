@@ -4,13 +4,14 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
-import { aimKey, createSplinePath, heroPose } from './camera-track.js';
+import { createSplinePath, heroPose } from './camera-track.js';
 import { addAppleTree, addFlowers } from './flora.js';
 import { metadata } from './metadata.js';
+import { createSpringFilm } from './spring-watch.js';
 import { createOrchard, knollHeight, ORCHARD, orchardGround } from './orchard.js';
 import { addSkyDome } from './sky.js';
 
@@ -45,13 +46,6 @@ function placeAt(t) {
   if (t < S.fly[0]) { const k = smooth(span(t, S.run)); return { position: W.map((v, i) => v + (L.takeoff[i] - v) * k), yaw: RUN_YAW }; }
   return flightPath.progress(smooth(span(t, S.fly)));
 }
-// The camera flies beside him on his sunny (east) side, a little ahead, so his face shows.
-function besideKey(t, { side = 3.2, ahead = 2.4, up = .8 } = {}) {
-  const { position: [x, y, z], yaw } = placeAt(t + .1);
-  const fx = Math.sin(yaw), fz = Math.cos(yaw);
-  const eye = [x + fx * ahead - fz * side, y + up + .6, z + fz * ahead + fx * side];
-  return aimKey(t, eye, [x, y + .9, z]);
-}
 // At the end he looks at the swans on the lake, his head turned a little back to us.
 const POSE_EYE = [LAND[0] + Math.sin(LAKE_YAW + Math.PI - 1.25) * 3.3, 2.75, LAND[2] + Math.cos(LAKE_YAW + Math.PI - 1.25) * 3.3];
 const GROWTH = .55;
@@ -59,24 +53,6 @@ const LOOK_BACK = .6; // his head turn toward the end pose's camera
 
 // The camera orbits freely through 360° around the main character.
 export const SPRING_POSE = heroPose([LAND[0], LAND[1] + 1, LAND[2]], POSE_EYE, { distance: 4.5, height: 1, orbitGround: orchardGround });
-export const SPRING_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // He walks out of the barn into the morning sun, toward us (straight at the doors).
-    { t: 0, look: [-5.6, 1, 3.6], angle: Math.PI / 2, distance: 4.8, height: .7 },
-    // He spreads his wings: big and strong.
-    { t: 2.8, look: [W[0], .95, W[2]], angle: 1.25, distance: 3.3, height: .45 },
-    // He runs, flapping hard, takes off and flies up over the blossoming apple trees:
-    // the camera flies beside him.
-    besideKey(4.3, { side: 3.2, ahead: 2.2, up: .9 }),
-    besideKey(5.2, { up: 1.3 }),
-    besideKey(6.1, { up: 2.2, ahead: 2.8 }),
-    ...[7, 7.9, 8.8].map(t => besideKey(t)),
-    besideKey(9.7, { side: 3.8, ahead: 1.8, up: .7 }),
-    // He glides down to the knoll and lands, seeing the lake and the swans (his face).
-    { t: 11.4, look: [LAND[0], LAND[1] + .85, LAND[2]], angle: LAKE_YAW - .55, distance: 3, height: .55 },
-  ],
-});
 // The story tap: he flies a loop over the orchard and lands back on the knoll.
 export const LOOP_REPLAY = Object.freeze({
   duration: 6.6, fromPose: true, absolute: true,
@@ -89,9 +65,9 @@ export const LOOP_REPLAY = Object.freeze({
 });
 export const springGround = orchardGround;
 
-export function createSpringScene({ THREE, scene, audio, reducedMotion = () => false }) {
+export function createSpringScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'spring'),
-    renderScene: scene, ...SPRING_POSE, intro: SPRING_INTRO });
+    renderScene: scene, ...SPRING_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
@@ -176,11 +152,12 @@ export function createSpringScene({ THREE, scene, audio, reducedMotion = () => f
     return chick;
   });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !grey.busy });
+  let time = 0;
+  const film = createSpringFilm({ setTime: value => { time = value; }, resetPose, sound });
   const loopAgain = createActionClock(LOOP_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: LOOP_REPLAY,
-    ready: () => clock.settled && !loopAgain.active,
+    ready: () => !film.playing && !loopAgain.active,
     playing: () => loopAgain.active,
     start() { loopAgain.start(); sound('flutter'); },
     react() { grey.onTap(); },
@@ -190,16 +167,8 @@ export function createSpringScene({ THREE, scene, audio, reducedMotion = () => f
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), again = loopAgain.update(dt), settled = clock.settled;
+    const t = time, again = loopAgain.update(dt), settled = !film.playing || t >= S.settle;
     const at = step => settled || t >= step;
-    if (!reducedMotion()) {
-      if (clock.passed(S.out[0] + .2)) sound('cheep');
-      if (clock.passed(S.spread[0] + .3)) sound('wonder');
-      if (clock.passed(S.run[0] + .4)) sound('flutter');
-      if (clock.passed(S.fly[0] + 2)) sound('bloom');
-      if (clock.passed(S.see[0] + .4)) sound('trumpet');
-      if (clock.passed(S.land[1])) sound('welcome');
-    }
     // He walks out, spreads his wings, runs, takes off, flies over the trees and lands.
     let x, y = 0, z, facing, pitch = 0, airborne = 0, gliding = 0;
     const curve = again >= 0 ? loopPath : flightPath;
@@ -218,7 +187,7 @@ export function createSpringScene({ THREE, scene, audio, reducedMotion = () => f
       gliding = smooth((u - .62) / .2);
     } else { [x, y, z] = LAND; facing = LAKE_YAW; }
     grey.object.position.set(x, y, z);
-    heading = settled && again < 0 ? LAKE_YAW : t === 0 ? facing : turnToward(heading, facing, dt, 3.4);
+    heading = dt === 0 ? facing : turnToward(heading, facing, dt, 3.4);
     grey.object.rotation.y = heading;
     grey.object.rotation.x = pitch * airborne;
     const spreading = settled ? 0 : hold(t, S.spread, .45);
@@ -265,17 +234,22 @@ export function createSpringScene({ THREE, scene, audio, reducedMotion = () => f
     chicks.forEach((chick, i) => { chick.position.y = 1.3 + .08 * nK * Math.abs(Math.sin((n < 0 ? 0 : n) * 5 + i)); chick.rotation.x = -.3 * nK; });
   }
 
-  function reset() {
+  function resetPose() {
+    time = 0;
     idle = 0;
     heading = Math.PI / 2;
-    for (const action of [clock, loopAgain, storyTap, shake, call, skip, bound, flit, feed]) action.reset();
+    for (const action of [loopAgain, storyTap, shake, call, skip, bound, flit, feed]) action.reset();
     for (const actor of [grey, ...swans]) actor.reset();
     update(0);
+  }
+  function reset() {
+    film.reset();
+    resetPose();
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, hit, action, cue) => ({ id, object, hit, onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.spring,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -286,5 +260,5 @@ export function createSpringScene({ THREE, scene, audio, reducedMotion = () => f
       prop('butterfly', butterfly, createHitBox(THREE, butterfly, { radius: .4 }), flit, 'bloom'),
       prop('bird-nest', nest, createHitBox(THREE, nest, { radius: .5, y: 1.2 }), feed, 'peeps'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
