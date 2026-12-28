@@ -24,9 +24,9 @@
 ### Scene 5: The Enchanted Castle (`the-enchanted-castle`)
 - `room.js` membangun interior terbuka dari depan. Aula memakai plafon 10,4 unit, balkon belakang, dan dekorasi di sisi jalur. Pisahkan rotasi radial dan engsel kelopak. Pisahkan poros kelopak dan kapal dari alas statis agar tidak menyatu saat merge.
 ### Scene 6: A Growing Friendship (`a-growing-friendship`)
-- Buku di tangan Belle memakai engsel asli. Atlas dan globe memiliki poros sendiri, rak tetap statis.
+- Buku di tangan Belle memakai engsel asli. Atlas dan globe memiliki poros sendiri. Rak tinggi di tiga dinding dan tangga rel tetap di tepi jalur berjalan.
 ### Scene 7: A Day Together (`a-day-together`)
-- `woodland` memakai palet salju opsional. Kawanan bergerak dari cabang ke tempat makan sebagai satu sasaran, sayap tetap terpisah.
+- `woodland` memakai palet salju opsional. Kawanan bergerak dari cabang ke tempat makan sebagai satu sasaran, sayap tetap terpisah. Buah rowan menempel pada ranting di atas tenggeran; hanya burung dan salju yang bergerak.
 ### Scene 8: The Royal Dance (`the-royal-dance`)
 - Gerak tari memakai sudut bersama untuk menjaga jarak kedua tokoh. Lampu gantung berada di atas lintasan kamera.
 ### Scene 9: The Last Petal (`the-last-petal`)

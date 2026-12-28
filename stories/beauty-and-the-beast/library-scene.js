@@ -4,22 +4,62 @@ import {court,follow} from './court.js';
 import {room,roomGround,ornaments} from './room.js';
 
 function library(THREE,scene,kit,sound){
-  const shelves=room(THREE,scene,kit,{wall:0x566952,floor:0xe5bc90});
+  room(THREE,scene,kit,{wall:0x566952,floor:0xe5bc90,height:11.6});
   const {mesh,box,round,matte}=kit,oak=matte(0x67403a),gold=matte(0xd9ae68);
   const colors=[0x924553,0x396672,0x849258,0xb87938,0x725983].map(c=>matte(c));
-  for(const x of [-6,-3.66,3.66,6]){
-    mesh(box,oak,x,2.55,-5.27,2.32,5.1,.36,shelves);
-    for(const s of [-1,1])mesh(box,oak,x+s*1.1,2.55,-4.99,.14,5.1,.59,shelves);
-    for(let j=0;j<7;j++){
-      const y=.28+j*.76;
-      mesh(box,oak,x,y,-5,2.3,.1,.71,shelves);
+  const paper=matte(0xf1d9ac),dark=matte(0x492d35);
+  function shelves(name,x,z,yaw, ladder=false){
+    const rack=addGroup(THREE,scene,name,x,0,z,yaw);
+    mesh(box,dark,0,4.78,-.244,2.34,9.56,.25,rack);
+    for(const side of [-1,1]){
+      mesh(box,oak,side*1.12,4.81,.055,.167,9.62,.66,rack);
+      mesh(box,gold,side*1.12,4.81,.401,.048,9.5,.041,rack);
+    }
+    for(let row=0;row<12;row++){
+      const y=.27+row*.78;
+      mesh(box,oak,0,y,.006,2.27,.092,.74,rack);
+      mesh(box,gold,0,y+.011,.382,2.22,.037,.022,rack);
       for(let i=0;i<12;i++){
-        const h=.43+.06*((i*3+j)%4),left=x-.94+i*.17;
-        mesh(box,colors[(j+i*2)%5],left,y+.05+h/2,-4.88,.156,h,.36,shelves);
-        mesh(box,gold,left,y+.08+h*.7,-4.69,.14,.035,.022,shelves);
+        if((i+row*3)%13===11)continue;
+        const x=-.94+i*.171,h=.43+.065*((i*3+row)%4);
+        mesh(box,colors[(row+i*2)%colors.length],x,y+.05+h/2,.052,.144,h,.43,rack);
+        const accent=i%4===0?paper:gold;
+        const trimY=y+.095+h*.67;
+        mesh(box,accent,x,trimY,.276,.118,.025,.019,rack);
+        if(i%3===1)mesh(box,gold,x,trimY-.072,.275,.072,.018,.018,rack);
       }
     }
-    mesh(box,gold,x,5.2,-5,2.35,.18,.81,shelves);
+    mesh(box,oak,0,9.59,-.025,2.51,.27,.86,rack);
+    mesh(box,gold,0,9.75,.007,2.42,.077,.80,rack);
+    mesh(box,oak,0,.137,.016,2.43,.23,.84,rack);
+    if(ladder){
+      const steps=addGroup(THREE,rack,'Brass book ladder',.58,0,.93);
+      const height=8.64,run=.57;
+      for(const side of [-1,1]){
+        const rail=mesh(box,oak,side*.255,height/2,-run/2,.086,height,.095,steps);
+        rail.rotation.x=-Math.atan2(run,height);
+        mesh(box,gold,side*.255,.115,.006,.112,.18,.122,steps);
+        mesh(round,gold,side*.255,height,-run,.099,.084,.087,steps);
+      }
+      for(let i=0;i<23;i++){
+        const y=.31+i*.365;
+        mesh(box,oak,0,y,-run*y/height,.494,.051,.109,steps);
+        mesh(box,gold,0,y+.021,-run*y/height+.052,.44,.022,.031,steps);
+      }
+    }
+  }
+  for(const x of [-6,-3.66,3.66,6])shelves('Rear bookcase',x,-5.31,0,x===-6);
+  for(const side of [-1,1])for(let i=0;i<5;i++){
+    shelves(side<0?'Left bookcase':'Right bookcase',side*7.27,-4.09+i*2.67,-side*Math.PI/2,i===1);
+  }
+  const chandelier=addGroup(THREE,scene,'Reading hall chandelier',0,8.45,-1.4);
+  mesh(new THREE.CylinderGeometry(.044,.044,3.1,8),gold,0,1.58,0,1,1,1,chandelier);
+  mesh(new THREE.TorusGeometry(1.34,.068,8,28),oak,0,0,0,1,1,1,chandelier).rotation.x=Math.PI/2;
+  const glow=new THREE.MeshLambertMaterial({color:0xffe4ad,emissive:0xd48447,emissiveIntensity:.62});
+  for(let i=0;i<10;i++){
+    const a=i*2*Math.PI/10,x=1.34*Math.sin(a),z=1.34*Math.cos(a);
+    mesh(round,gold,x,.02,z,.132,.10,.132,chandelier);
+    mesh(kit.facet,glow,x,.18,z,.09,.20,.09,chandelier);
   }
   const globe=addGroup(THREE,scene,'Navigator globe',-3,0,0);
   mesh(new THREE.CylinderGeometry(.12,.33,1.05,10),oak,0,.525,0,1,1,1,globe);
@@ -47,7 +87,7 @@ const reader=[[0,-.5,3,3],[9,-.9,-1,3.4],[17,-2,-2,3.8],[23,-2,0,4.7],[27,-2,0,4
   [39,.55,.46,7.87],[46,.55,.46,6.68],[55,.55,.46,7.8],[63,-.3,.85,8],[70,-.3,.85,7.3]];
 const host=[[0,1,1,-.64],[10,1.6,-2.66,-1.48],[19,.8,-2.1,-.9],[29,.25,-1.6,-1.2],
   [31,1.99,-1.37,.67],[38,1.99,-1.37,.67],[45,1.59,.18,-1.2],[69,1.59,.18,-1.1],[70,1.59,.18,-1.15]];
-export const LIBRARY_FRAMES=[[0,1.25,.3,-.34,7],[-.5,2,-2.4,.15,8],[-2.36,1.45,0,.47,4.9],
+export const LIBRARY_FRAMES=[[0,3.20,-.32,-.22,9.1,.76],[-1.18,3.79,-2.38,.13,9.2,.78],[-2.36,1.45,0,.47,4.9],
   [1.55,1.56,-.65,.24,5.9,2.4],[.8,1.51,.16,.37,4.6],[1.12,1.75,.3,-.15,4.9],[.4,1.52,.6,.32,5.4]];
 export const createLibraryScene=context=>court(context,{index:5,homes:{belle:{x:-.72,z:.31,yaw:.31},beast:{x:1.01,z:0,yaw:-.51}},
   actorOptions:{belle:{carryBook:true}},build:library,ground:roomGround,turnLimit:.6,frames:LIBRARY_FRAMES,direct(t,passed,{belle,beast},set,sound){
