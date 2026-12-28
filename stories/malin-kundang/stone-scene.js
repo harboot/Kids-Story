@@ -1,3 +1,4 @@
+import { createStoneFilm, stoneStoryAt } from './stone-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -26,17 +27,6 @@ const escape = createPathMover([[1.9, 1.38, 3.2], [.58, .08, 1.7], [-.06, 0, 1.1
 export const STONE_POSE = {
   position: [-2.89, 1.76, 1.18],
   target: [finalSpot[0], .76, finalSpot[2]],
-};
-export const STONE_INTRO = {
-  duration: settle, absolute: true,
-  keys: [
-    { t: 0, look: [5.28, 4.4, 6.72], angle: -.52, distance: 16.4, height: 4.55 },
-    { t: 3.11, look: [2.43, 2.63, 3.58], angle: -.72, distance: 9.45, height: 4.2 },
-    { t: 5.52, look: [.16, 1.19, 1.05], angle: -.71, distance: 6.54, height: 1.81 },
-    { t: 8.54, look: [-.57, .8, .69], angle: -.66, distance: 3.9, height: 1.36 },
-    { t: 10.67, look: [-.64, .69, .74], angle: -.36, distance: 3.93, height: 1.13 },
-    { t: 12.18, look: [-.25, .94, 1.04], angle: -.45, distance: 7.9, height: 2.23 },
-  ],
 };
 
 export function stoneGround(x, z) {
@@ -126,9 +116,15 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   const ripple = createActionClock(2.3), hide = createActionClock(2.1);
   let time = 0;
 
+  // The story, played by the film (stone-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = stoneStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt);
+    const t = film.playing ? storyAt : clock.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const storm = 1 - smooth(span(t, STONE_STEPS.clear));
     rainbow.visible = storm < .99;
     for (const band of rainbow.children) band.material.opacity = .32 * (1 - storm);
@@ -175,12 +171,13 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
     crab.position.x = -.23 + .8 * peek;
     crab.position.y = .075 - .089 * peek;
     crab.visible = peek < .94;
-    if (clock.active && clock.passed(1.4)) sound('thunder');
-    if (clock.active && clock.passed(grounding)) sound('surf');
-    if (clock.active && clock.passed(7.67)) sound('stone');
+    if (!reducedMotion() && passed(1.4)) sound('thunder');
+    if (!reducedMotion() && passed(grounding)) sound('surf');
+    if (!reducedMotion() && passed(7.67)) sound('stone');
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     time = 0;
     clock.reset();
     gags.reset();
@@ -188,16 +185,23 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
     hide.reset();
     malin.reset();
     mother.reset();
+  }
+  const film = createStoneFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'stone'), renderScene: scene, ...STONE_POSE, intro: STONE_INTRO }).complete({
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'stone'), renderScene: scene, ...STONE_POSE });
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.stone,
     tapTargets: [
       { ...malin, onTap() { if (clock.settled) { ripple.start(); sound('surf'); } } },
       mother, ...gags.targets,
       { id: 'tide-pool', object: pool, hit: createHitBox(THREE, pool, { y: .12, radius: .56 }), onTap() { hide.start(); sound('fish'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

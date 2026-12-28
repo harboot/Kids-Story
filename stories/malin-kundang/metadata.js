@@ -109,10 +109,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'tears',
   title: 'Mother’s Tears',
   text: 'Mother cried and prayed by the sea. Dark clouds rolled in, and a storm caught Malin’s ship.',
+  narration: Object.freeze([
+    'Ibu’s heart was broken.',
+    'She sank down on her knees by the sea.',
+    'Crying, she prayed for her son.',
+    'Dark clouds rolled in over the water.',
+    'Then came wind, rain and lightning.',
+    'Far away, Malin’s ship was tossed about.',
+    'Still Ibu prayed, with tears in her eyes.',
+  ]),
 }), Object.freeze({
   id: 'stone',
   title: 'Stone by the Sea',
   text: 'The storm threw the ship onto a rocky beach. Malin knelt and begged his mother to forgive him. As the storm calmed, he slowly turned to stone.',
+  narration: Object.freeze([
+    'The storm drove the great ship toward land.',
+    'Crash! It ran aground on the rocky shore.',
+    'Malin stumbled onto the beach.',
+    '“Forgive me, Ibu!” He knelt down.',
+    'Slowly, Malin began to turn to stone.',
+    'The clouds parted, and a rainbow shone.',
+    'There he stays, to remind us to love our mothers.',
+  ]),
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
