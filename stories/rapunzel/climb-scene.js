@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createClimbFilm, climbStoryAt } from './climb-watch.js';
 import { createPerson } from './characters.js';
 import { addDuck, addFox, addFrog, addHeron } from './critters.js';
 import { createHorse } from './horse.js';
@@ -56,29 +57,6 @@ export const CLIMB_POSE = {
   position: [5, 5, 7], target: [-1.6, 6.4, .6],
   framing: { verticalFov: 54, maxDistanceScale: 1.2 },
 };
-export const CLIMB_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Over the prince's shoulder: Dame Gothel walks off; the braid goes back up.
-    { t: 0, look: [-1.8, 1.6, 2.4], angle: -.95, distance: 4, height: .35 },
-    { t: 2.4, look: [-1.5, 1.7, 2.3], angle: -.85, distance: 4.3, height: .4 },
-    // He peeks over the flowering bush and grins: his face.
-    { t: 3.7, look: [-3.85, 1.3, 2.85], angle: 1.6, distance: 2.2, height: .35 },
-    // He steps out and calls up.
-    { t: 5.3, look: [-1.1, 1.8, 2.05], angle: 1.5, distance: 2.5, height: .05 },
-    // Up the tower to the window...
-    { t: 6.1, look: [0, 6.2, .9], angle: -.3, distance: 6.6, height: .2 },
-    // ...where Rapunzel leans out, puzzled: her face.
-    { t: 6.8, look: [0, 9.3, .45], angle: -.35, distance: 2.4, height: .05 },
-    { t: 7.5, look: [0, 9.25, .45], angle: -.5, distance: 2.6, height: .05 },
-    // The braid tumbles down; the camera follows its tip.
-    { t: 8.1, look: [0, 7.6, 1], angle: -.7, distance: 3.4, height: .5 },
-    { t: 9, look: [0, 3.8, 1.2], angle: -.7, distance: 5.6, height: .3 },
-    // He climbs, looking up: his face from the side, then rising with him.
-    { t: 10.2, look: [.06, 2.6, 1.5], angle: 1.7, distance: 2.8, height: .6 },
-    { t: 11.2, look: [.06, 3.6, 1.5], angle: 1.25, distance: 4.2, height: .8 },
-  ],
-});
 // The prince's story tap: close beside him on the braid while he climbs a little more.
 export const CLIMB_REPLAY = Object.freeze({
   duration: 4.8, fromPose: true, absolute: true,
@@ -105,7 +83,7 @@ export function climbGround(x, z) {
 
 export function createClimbScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'climb'),
-    renderScene: scene, ...CLIMB_POSE, intro: CLIMB_INTRO });
+    renderScene: scene, ...CLIMB_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
@@ -292,15 +270,21 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
   const bloom = createActionClock(2.2), hoot = createActionClock(2.3), shine = createActionClock(2.4), swarm = createActionClock(2.4);
   let heading = HIDE_YAW, gHeading = start.yaw, idle = 0, swing = 0;
 
+  // The story, played by the film (climb-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
     idle += dt;
     swing += dt * 1.2;
-    const t = clock.update(dt), again = climbAgain.update(dt), settled = clock.settled;
+    was = storyAt;
+    if (film.playing) storyAt = climbStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt), again = climbAgain.update(dt), settled = !film.playing && clock.settled;
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(S.peek[0])) sound('owl');
-      if (clock.passed(S.call[0])) sound('call');
-      if (clock.passed(S.fall[0])) sound('braid');
-      if (clock.passed(S.climb[0])) sound('climb');
+      if (passed(S.peek[0])) sound('owl');
+      if (passed(S.call[0])) sound('call');
+      if (passed(S.fall[0])) sound('braid');
+      if (passed(S.climb[0])) sound('climb');
     }
     // The braid goes up after the witch, and comes down again for the prince.
     const length = settled ? 1 : t < S.fall[0] ? 1 - smooth(span(t, S.pullUp)) : smooth(span(t, S.fall));
@@ -311,7 +295,7 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
     // She hears a voice that is not the witch's: she leans out, puzzled, then lets it down.
     const hearing = settled ? 0 : hold(t, S.hear, .5);
     rapunzel.pose(dt, {
-      hold: coil.visible ? .9 - .4 * hearing : 0,
+      hold: (.9 - .4 * hearing) * (1 - smooth(length / .25)),
       bow: Math.max(.3 * hearing, .4 * (settled ? 0 : hold(t, [S.fall[0] - .3, S.fall[1] - .4], .5))),
       look: .3 * hearing * Math.sin(idle * 1.4), lookUp: -.35 - .15 * hearing,
       expression: settled || hearing > .3 || t > S.fall[1] ? 'surprised' : 'smile',
@@ -368,20 +352,27 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
     });
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     swing = 0;
     heading = HIDE_YAW;
     gHeading = start.yaw;
     for (const action of [clock, climbAgain, storyTap, bloom, hoot, shine, swarm]) action.reset();
     for (const actor of [rapunzel, prince, gothel, horse]) actor.reset();
+  }
+  const film = createClimbFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.climb,
     tapTargets: [
       { ...prince, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -391,5 +382,5 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
       prop('moon', moon, 3.5, 0, shine, 'bell'),
       prop('fireflies', fireflies, 1.2, 1, swarm, 'chirp'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

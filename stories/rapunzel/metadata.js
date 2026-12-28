@@ -33,10 +33,12 @@ const scenes = Object.freeze([Object.freeze({
   id: 'song',
   title: 'A Song in the Woods',
   text: 'One day a prince rode through the forest. He heard a beautiful song and followed it.',
+  narration: Object.freeze(['A prince rode through the green forest.', 'Clip, clop, over the old stone bridge.', 'Then he stopped. What was that sound?', 'Sweet notes floated through the trees.', 'The song came from a tall tower far away.', 'The prince smiled. He loved the song.', 'He turned his horse toward the music.', 'Off he went to find the singer.']),
 }), Object.freeze({
   id: 'climb',
   title: 'The Prince Climbs',
   text: 'When the witch had gone, the prince called, “Rapunzel, Rapunzel, let down your hair!” And up he climbed.',
+  narration: Object.freeze(['The witch walked home with her empty basket.', 'Up in the tower, the braid went back inside.', 'The prince peeked out from behind a bush.', 'When the witch was gone, he stepped out.', '“Rapunzel, let down your hair!” he called.', 'Rapunzel leaned out. Who could that be?', 'Down, down came the long golden braid.', 'The prince held on tight and climbed up.']),
 }), Object.freeze({
   id: 'friend',
   title: 'A Friend in the Tower',
