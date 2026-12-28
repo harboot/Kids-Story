@@ -45,7 +45,8 @@ const releaseKeys = async () => (await caches.keys()).filter(key => key.startsWi
 const readJSON = async (cache, key) => {
   try { return await (await cache?.match(key))?.json() ?? null; } catch { return null; }
 };
-let downloadState = { completed: 0, total: Object.keys(ASSETS).length, status: 'downloading' };
+// Counts network downloads only. total stays 0 until they are known, or when all files are reused.
+let downloadState = { completed: 0, total: 0, status: 'downloading' };
 async function previousRelease() {
   const keys = await releaseKeys();
   // A complete but superseded waiting release is not the active version.
@@ -127,27 +128,31 @@ async function installRelease() {
       return 3;
     };
     const paths = Object.keys(ASSETS).sort((a, b) => priority(a) - priority(b));
-    let completed = 0, reported = -1;
+    // Known changed files never need a lookup in the previous cache.
+    const mayReuse = path => Boolean(previous) && (!fingerprints || fingerprints[path] === ASSETS[path]);
+    const downloads = new Set(paths.filter(path => !mayReuse(path)));
+    let completed = 0, reported = '';
     const report = async () => {
-      // Count both reused and freshly downloaded files; progress is monotonic even if
-      // async client lookups return out of order. A closed client cannot fail an update.
+      // Files copied from the previous release are not counted. State is read after the
+      // async client lookup, so progress never goes back. A closed client cannot fail an update.
       try {
         const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        if (completed <= reported) return;
-        reported = completed;
-        downloadState = { completed, total: paths.length, status: 'downloading' };
+        const state = completed + '/' + downloads.size;
+        if (state === reported) return;
+        reported = state;
+        downloadState = { completed, total: downloads.size, status: 'downloading' };
         for (const client of clients) reportState(client);
       } catch { /* progress is best effort */ }
     };
     if (paths.length) await report();
     await runPool(paths, async path => {
-      // Known changed files never need a lookup in the previous cache.
-      const old = previous && (!fingerprints || fingerprints[path] === ASSETS[path])
-        ? await previous.match(path) : null;
+      const old = mayReuse(path) ? await previous.match(path) : null;
       const reusable = old && (fingerprints || await matchesFingerprint(old, ASSETS[path]));
-      await cache.put(path, reusable ? old : await download(path));
+      if (reusable) { await cache.put(path, old); return; }
+      downloads.add(path); // a file missing from the previous cache is only found here
+      await cache.put(path, await download(path));
       completed++;
-      if (completed % 12 === 0 || completed === paths.length) await report();
+      if (completed % Math.ceil(downloads.size / 100) === 0 || completed === downloads.size) await report();
     });
     await cache.put(MANIFEST, new Response(JSON.stringify(ASSETS)));
     await cache.put(PARENT, new Response(JSON.stringify(hadActive ? previousKey : null)));
@@ -216,7 +221,7 @@ self.addEventListener('message', event => {
     // A restarted waiting worker has a complete on-disk manifest.
     event.waitUntil((async () => {
       const cache = await caches.open(CACHE);
-      if (await cache.match(MANIFEST)) downloadState = { completed: Object.keys(ASSETS).length, total: Object.keys(ASSETS).length, status: 'ready' };
+      if (await cache.match(MANIFEST)) downloadState.status = 'ready';
       reportState(event.source);
     })());
   }
