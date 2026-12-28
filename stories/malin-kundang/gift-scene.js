@@ -105,7 +105,7 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
     moveMother(dt, t, hop);
     const bowlHeld = hold(t, [S.bowl[0], S.serve[0]], .35), holding = smooth(span(t, S.pick));
     const wrapping = hold(t, [S.serve[1], S.pick[0]], .3);
-    mother.pose(dt, {
+    const waving = mother.pose(dt, {
       walk: Math.max(.6 * hold(t, S.toStove, .15), .7 * hold(t, [S.toTable[0], S.toTable[1] - .15], .15), 1.15 * hold(t, [S.hurry[0], S.hurry[1] - .3], .3)),
       pray: .75 * joy, lowered: -.7 * joy + .5 * wrapping + .35 * hugging,
       stir: stirring, carry: Math.max(.75 * bowlHeld, .62 * wrapping, holding * (.85 + .15 * hugging)), stroke,
@@ -124,7 +124,7 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
     hands.read();
     spoon(hands.right, stirring, stroke);
     // The bowl of curry goes from the stump to her hands and on to the table.
-    held.copy(hands.middle);
+    held.copy(hands.middle).lerp(hands.left, waving); // the right hand waves
     held.x += .14 * Math.sin(yaw);
     held.z += .14 * Math.cos(yaw);
     bowl.position.copy(stumpSpot).lerp(held, smooth(span(t, S.bowl))).lerp(tableSpot, smooth(span(t, S.serve)));

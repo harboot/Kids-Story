@@ -23,6 +23,8 @@ const stairsFoot = porchFront + PORCH.steps * .3;
 export const PROMISE_STEPS = Object.freeze({
   door: [.3, 1.1], stairs: [1, 3.6], kiss: [4, 6], parcel: [6.3, 7.9], leave: [8.2, 10.4], wave: [10.5, 12.3], settle: 12.6,
 });
+/** While Malin holds the parcel in both hands. */
+const HOLD = [7.6, 8.6];
 export const PROMISE_LAYOUT = Object.freeze({
   malin: [-.35, 0, 1.05], mother: [-1, 0, 1.75], leave: [.55, 0, 3.45], hen: [2.3, 0, 1.6], rack: [-3.15, 0, 1.35],
 });
@@ -68,8 +70,8 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   const hen = createChickens(THREE, scene, kit, sound, PROMISE_LAYOUT.hen);
   const rack = createFishRack(THREE, scene, kit, sound);
   const parcel = createParcel(THREE, scene, kit);
-  const motherHand = mother.object.getObjectByName('rightWrist'), malinHand = malin.object.getObjectByName('rightWrist');
-  const from = new THREE.Vector3(), to = new THREE.Vector3();
+  const motherHand = mother.object.getObjectByName('rightWrist'), malinHands = ['rightWrist', 'leftWrist'].map(name => malin.object.getObjectByName(name));
+  const from = new THREE.Vector3(), to = new THREE.Vector3(), left = new THREE.Vector3();
   const S = PROMISE_STEPS;
 
   // Malin and Ibu face each other at the foot of the stairs; at the end he looks back at her.
@@ -103,17 +105,20 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
     const bow = hold(t, S.kiss, .6), taking = hold(t, S.parcel, .5);
     const waving = Math.max(hold(t, S.wave, .7), again < 0 ? 0 : hold(again, [.2, 3.4], .7));
     malin.pose(dt, { walk: Math.max(hold(t, [S.stairs[0], S.stairs[1] - .3], .3), hold(t, [S.leave[0], S.leave[1] - .3], .34)),
-      farewell: Math.max(bow, .7 * taking), wave: .85 * waving });
+      farewell: Math.max(bow, .7 * taking), wave: .85 * waving,
+      carry: hold(t, HOLD, .4) });
     // Ibu watches Malin all the time: as he comes down, and as he goes.
     const toMalin = Math.atan2(malin.object.position.x - PROMISE_LAYOUT.mother[0], malin.object.position.z - PROMISE_LAYOUT.mother[2]);
     motherYaw = dt > 0 ? turnToward(motherYaw, toMalin, dt, 2.2) : toMalin;
     mother.object.rotation.y = motherYaw;
     mother.pose(dt, { farewell: .3 * bow, reach: Math.max(.45 * bow, .8 * taking), wave: waving, lowered: .4 * hold(t, [S.leave[0] + .6, S.wave[0]], .6) });
-    // The parcel waits in Ibu's hand until she gives it; Malin keeps it.
+    // The parcel waits in Ibu's hand until she gives it; Malin takes it with
+    // the right hand, holds it in both and keeps it in the left, so the right one can wave.
     const handOver = smooth(span(t, [S.parcel[0] + .4, S.parcel[1] - .4]));
     scene.updateMatrixWorld();
     motherHand.getWorldPosition(from);
-    malinHand.getWorldPosition(to);
+    malinHands[0].getWorldPosition(to);
+    to.lerp(malinHands[1].getWorldPosition(left), smooth(span(t, [HOLD[0] + .15, HOLD[1] - .15])));
     parcel.position.copy(from).lerp(to, handOver);
     parcel.position.y -= .06;
     parcel.rotation.y = malin.object.rotation.y;
