@@ -6,6 +6,10 @@ import { HATCH_LAYOUT, hatchGround } from '../stories/ugly-duckling/hatch-scene.
 import { SWIM_LAYOUT, swimGround } from '../stories/ugly-duckling/swim-scene.js';
 import { HATCH_STEPS } from '../stories/ugly-duckling/hatch-watch.js';
 import { SWIM_STEPS } from '../stories/ugly-duckling/swim-watch.js';
+import { YARD_LAYOUT, yardSceneGround } from '../stories/ugly-duckling/yard-scene.js';
+import { MARSH_LAYOUT, marshSceneGround } from '../stories/ugly-duckling/marsh-scene.js';
+import { YARD_STEPS } from '../stories/ugly-duckling/yard-watch.js';
+import { MARSH_STEPS } from '../stories/ugly-duckling/marsh-watch.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 import { buildScene } from './helpers/story-checks.mjs';
 
@@ -114,5 +118,78 @@ test('Mother Duck leads them into the water, the yellow ones plop in, and the gr
   chicks.forEach((chick, i) => assert.ok(near(chick, SWIM_LAYOUT.chicks[i]), 'and back to their places'));
   scene.reset();
   assert.ok(!scene.watch.playing && near(grey,[spot[0],spot[2]]) && near(mother,[SWIM_LAYOUT.mother[0],SWIM_LAYOUT.mother[2]]));
+  loader.unload();
+});
+
+checkFilms(story,{
+  yard:{ground:yardSceneGround,hero:'Grey duckling'},
+  marsh:{ground:marshSceneGround,hero:'Grey duckling'},
+},{
+  characters:['Mother Duck','Grey duckling','Yellow ducklings','Farm ducks','Rooster','Turkey','Wild ducks'],
+});
+
+test('The ducklings parade in, the farmyard laughs, the yellow ones swim off, and Mother Duck comes back to him', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('yard'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('yard'), 2);
+  const mother = scene.scene.getObjectByName('Mother Duck');
+  const grey = scene.scene.getObjectByName('Grey duckling');
+  const chicks = scene.scene.getObjectsByProperty('name', 'Yellow duckling');
+  assert.ok(scene.scene.getObjectByName('Red barn') && scene.scene.getObjectByName('Duck pond'));
+  assert.equal(scene.config.intro,undefined);
+  scene.watch.start(); scene.update(0);
+  const clock = { t: 0 };
+  runFilmTo(scene, clock, YARD_STEPS.parade[1] + .1);
+  assert.ok(near(grey, [YARD_LAYOUT.grey[0], YARD_LAYOUT.grey[2]]), 'he waddles last and stops');
+  assert.ok(near(mother, [YARD_LAYOUT.mother.end[0], YARD_LAYOUT.mother.end[2]]), 'she leads them to the pond');
+  assert.ok(cues.includes(SOUNDS.stumble));
+  runFilmTo(scene, clock, YARD_STEPS.leave[1] + .4);
+  assert.ok(cues.includes(SOUNDS.laugh) && cues.includes(SOUNDS.giggle), 'they laugh at him');
+  chicks.forEach((chick, i) => assert.ok(near(chick, YARD_LAYOUT.swim[i]), 'the yellow ducklings swim off'));
+  runFilmTo(scene, clock, YARD_STEPS.settle);
+  const comfort = YARD_LAYOUT.mother.comfort;
+  assert.ok(near(mother, [comfort[0], comfort[2]]), 'Mother Duck has come back to him');
+  assert.ok(cues.includes(SOUNDS.sad) && cues.includes(SOUNDS.comfort));
+  scene.reset();
+  const target = scene.tapTargets.find(entry => entry.id === 'grey-duckling');
+  assert.ok(target.cinematic());
+  target.onTap();
+  assert.equal(target.cinematic(), null);
+  scene.reset();
+  assert.ok(!scene.watch.playing&&near(mother,[comfort[0],comfort[2]]), 'Stop restores the comfort pose');
+  scene.watch.start(); scene.update(0);
+  assert.ok(near(mother,[-7.6,5.6])&&grey.position.x<-9,'Replay starts at the gate');
+  loader.unload();
+});
+
+test('He runs through the reeds, the wild ducks fly off without him, and he sits alone on the log', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('marsh'), { playCue: cue => cues.push(cue) });
+  assert.equal(at('marsh'), 3);
+  const grey = scene.scene.getObjectByName('Grey duckling');
+  const ducks = scene.scene.getObjectsByProperty('name', 'Wild duck');
+  assert.equal(ducks.length, 3);
+  assert.ok(scene.scene.getObjectByName('Fallen log'));
+  assert.equal(scene.config.intro,undefined);
+  scene.watch.start(); scene.update(0);
+  const clock = { t: 0 };
+  runFilmTo(scene, clock, MARSH_STEPS.run[1]);
+  const stop = MARSH_LAYOUT.run.at(-1);
+  assert.ok(near(grey, [stop[0], stop[2]]), 'he has run to the water');
+  runFilmTo(scene, clock, MARSH_STEPS.takeoff[0] + 2.1);
+  assert.ok(ducks.every(duck => duck.position.y > 1), 'the wild ducks are in the air');
+  assert.ok(cues.includes(SOUNDS.flutter));
+  runFilmTo(scene, clock, MARSH_STEPS.settle);
+  assert.ok(ducks.every(duck => duck.position.x < -7), 'they have flown to the far pool');
+  assert.ok(near(grey, [MARSH_LAYOUT.seat[0], MARSH_LAYOUT.seat[2]]) && grey.position.y > .4, 'he sits on the log');
+  assert.ok(cues.includes(SOUNDS.sad) && cues.includes(SOUNDS.longing));
+  scene.reset();
+  const target = scene.tapTargets.find(entry => entry.id === 'grey-duckling');
+  assert.ok(target.cinematic());
+  target.onTap();
+  scene.reset();
+  assert.ok(!scene.watch.playing&&near(grey,[MARSH_LAYOUT.seat[0],MARSH_LAYOUT.seat[2]])&&grey.position.y>.4,'Stop restores the log pose');
+  scene.watch.start(); scene.update(0);
+  assert.ok(near(grey,[MARSH_LAYOUT.run[0][0],MARSH_LAYOUT.run[0][2]])&&grey.position.y===0,'Replay starts at the fence');
   loader.unload();
 });
