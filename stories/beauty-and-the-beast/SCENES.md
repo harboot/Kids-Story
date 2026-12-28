@@ -14,12 +14,12 @@
 - `village-watch.js` menggerakkan pose pemeran secara deterministik; reset mengembalikan semua karakter ke posisi play. Kios dengan kanopi rendah mempunyai kelompok barang yang terpisah untuk interaksi.
 - Bayangan lembut mengikuti setiap karakter, di atas permukaan paving. Jaga furnitur kios di luar jalur berjalan.
 ### Scene 2: Lost in the Forest (`lost-in-the-forest`)
-- `forest.js` membuat hutan instanced dan koridor terbuka menuju `castle.js`. Jaga jalur kamera bebas dari pinus. Matahari turun dan kabut berubah warna saat film diputar.
+- `forest.js` membuat hutan instanced dan koridor terbuka menuju `castle.js`. Jaga jalur kamera bebas dari pinus. Matahari turun dan kabut berubah warna saat film diputar. Kunang-kunang tambahan memakai instancing. Bunga di depan kastil berbagi material berpendar.
 ### Scene 3: The Forbidden Rose (`the-forbidden-rose`)
 - `royal.js` menggunakan rig yang sama dengan tokoh desa, dengan tanduk bercabang dan surai perak. Beast paling tinggi. `court.js` mengelola pemeran dan bayangan.
-- `garden.js` memindahkan bunga dari pot ke socket tangan kiri dalam koordinat dunia. Gerbang dapat dibuka di halaman mawar. Jalur dialog mempunyai posisi tetap. `morning-wildlife.js` menyimpan objek taman yang bergerak dan sasaran ketuknya.
+- `garden.js` memindahkan bunga dari pot ke socket tangan kiri dalam koordinat dunia. Gapura taman menggunakan `swallow-gate.js`, sama dengan gerbang depan di Scene 4. Kastil terlihat dari sudut yang berbeda dari Scene 2. Jalur dialog mempunyai posisi tetap. `morning-wildlife.js` menyimpan objek taman yang bergerak dan sasaran ketuknya.
 ### Scene 4: Belle Meets the Beast (`belle-meets-the-beast`)
-- `estate-gate.js` menempatkan gerbang luar dan kastil pada dua titik terpisah. Pertahankan koridor jalan agar kastil terlihat dari gerbang. Belle meninggalkan bukunya untuk adegan ini. Posisi tokoh tetap selama dialog.
+- `estate-gate.js` menempatkan gerbang luar dan kastil pada dua titik terpisah. Pertahankan koridor jalan agar sisi kastil terlihat dari gerbang. Ornamen dan daun pintu berasal dari `swallow-gate.js`. Belle meninggalkan bukunya untuk adegan ini. Posisi tokoh tetap selama dialog.
 ### Scene 5: The Enchanted Castle (`the-enchanted-castle`)
 - `room.js` membangun interior terbuka dari depan. Pisahkan poros kelopak dan kapal dari alas statis agar tidak menyatu saat merge.
 ### Scene 6: A Growing Friendship (`a-growing-friendship`)

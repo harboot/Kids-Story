@@ -1,6 +1,8 @@
 import {court,follow} from './court.js';
 import {garden} from './garden.js';
 import {forestGround} from './forest.js';
+import {createSwallowGate} from './swallow-gate.js';
+import {createHitBox} from '../../core/story-scene.js';
 import {between} from '../../core/story-watch.js';
 import {smooth} from '../../core/story-timeline.js';
 import {morningWildlife} from './morning-wildlife.js';
@@ -11,12 +13,12 @@ const fatherPath=[
   [67.5,-.69,.57,.14],[70,-.40,2.22,.14],
 ];
 const beastPath=[
-  [0,0,-14.94,0],[27,0,-14.94,0],[32,0,-8.8,0],
+  [0,0,-13.5,0],[27,0,-13.5,0],[32,0,-6.6,0],
   [39,1.14,-.05,-1.25],[70,1.14,-.05,-1.25],
 ];
 export const ROSE_FRAMES=[
   [-.5,1.15,-1.7,.37,6],[-1.27,1.25,.22,-.38,3.6],[-1,1.25,.2,.26,3.65],
-  [.14,1.52,-5,.13,7.8],[.36,1.65,.25,-.19,5.35],
+  [-.69,2.63,-5,.15,9.3,1.32],[.36,1.65,.25,-.19,5.35],
   [.06,1.43,.22,.29,5.4],[.24,1.55,.73,.26,6.2],
 ];
 
@@ -29,18 +31,28 @@ function walkTo(actor,t,path,pose){
   follow(actor,t,path,{...pose,walk:Math.min(1,speed/.94)});
 }
 function morningGarden(THREE,scene,kit,sound,{beast}){
-  const set=garden(THREE,scene,kit,sound,{opening:true});
+  const set=garden(THREE,scene,kit,sound,{sideView:true});
+  const gate=createSwallowGate(THREE,scene,kit,-10.2);
+  gate.object.scale.setScalar(.86);
+  set.openGate=gate.open;
   const wildlife=morningWildlife(THREE,scene,kit,sound);
   const {reset,update}=set;
-  set.targets.push(...wildlife.targets);
+  let gateAge=4;
+  set.targets.push(...wildlife.targets,{
+    id:'estate-gate',object:gate.object,hit:createHitBox(THREE,gate.object,{radius:1.65,y:1.4}),
+    onTap(){if(gateAge>=2.5){gateAge=0;sound('greet');}},
+  });
   set.reset=()=>{
     reset.call(set);
+    gateAge=4;
+    gate.open(0);
     wildlife.reset();
     beast.object.visible=true;
   };
   set.update=(dt,t,playing)=>{
     update.call(set,dt);
     wildlife.update(dt,t,playing);
+    if(!playing)gate.open(between(gateAge+=dt,0,2.5,.8));
   };
   return set;
 }

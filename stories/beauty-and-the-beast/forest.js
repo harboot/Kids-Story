@@ -4,6 +4,8 @@ import {createHitBox} from '../../core/story-scene.js';
 import {hold} from '../../core/story-timeline.js';
 import {castle} from './castle.js';
 
+const TAU=2*Math.PI;
+
 export function forestGround(x,z){
   if(Math.abs(x)<9&&z<-11&&z>-20)return 10;
   return Math.hypot(x,z)>13?8:0;
@@ -60,15 +62,64 @@ export function forest(THREE,scene,kit,sound){
     const b=addGroup(THREE,swarm,'Glow '+i);
     mesh(round,lights,0,0,0,.045,.055,.045,b);return b;
   });
-  const clocks=[5,5,5];
+  // The guiding swarm stays readable against a wider field of drifting lights.
+  const fieldCount=184;
+  const field=new THREE.InstancedMesh(kit.facet,lights,fieldCount);
+  field.name='Fireflies among the pines';
+  field.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  field.frustumCulled=false;
+  scene.add(field);
+  const mote=new THREE.Object3D(),lightColor=new THREE.Color();
+  const points=Array.from({length:fieldCount},(_,i)=>{
+    const near=i<54,spread=near?8.9:35;
+    return [(hash2(i,34)*2-1)*spread,
+      .33+hash2(i,42)*(near?3.3:7.1),
+      near?hash2(i,21)*15-9:hash2(i,29)*45-37,
+      hash2(i,19)*TAU];
+  });
+
+  const garden=addGroup(THREE,scene,'Luminous castle flowers',0,0,-8.65);
+  const petals=[0xd688ae,0xceabfa,0xffc084].map(color=>
+    new THREE.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.32}));
+  const core=new THREE.MeshLambertMaterial({color:0xffdfa4,emissive:0xffbd63,emissiveIntensity:.75});
+  const green=matte(0x416953);
+  const stem=new THREE.CylinderGeometry(.021,.031,1,6);
+  for(let i=0;i<24;i++){
+    const side=i%2?1:-1;
+    const x=side*(2.6+hash2(i,116)*3.6),z=hash2(i,117)*4-2;
+    const h=.31+hash2(i,118)*.59,r=.085+hash2(i,119)*.069;
+    mesh(stem,green,x,h/2,z,1,h,1,garden);
+    mesh(round,green,x+side*.09,h*.51,z,.126,.044,.071,garden).rotation.z=side*.38;
+    for(let j=0;j<5;j++){
+      const a=j*TAU/5;
+      mesh(round,petals[i%petals.length],x+r*Math.sin(a),h,z+r*Math.cos(a),r*.85,r*.52,r*.85,garden);
+    }
+    mesh(kit.facet,core,x,h+.037,z,r*.69,r*.74,r*.69,garden);
+  }
+  const clocks=[5,5,5,5];
   const targets=[keep.object,post,swarm].map((object,i)=>({
     id:['castle','sign','fireflies'][i],object,hit:createHitBox(THREE,object,{radius:i===0?3:1,y:[3,1.4,0][i]}),
     onTap(){clocks[i]=0;sound(['hello','book','greet'][i]);}
   }));
+  targets.push({id:'luminous-flowers',object:garden,hit:createHitBox(THREE,garden,{radius:3.15,y:.6}),
+    onTap(){clocks[3]=0;sound('hello');}});
   function update(dt,t,guide,shine){
-    const [light,turn,lift]=clocks.map((v,i)=>hold(clocks[i]=v+dt,[0,1.6],.65));
+    const [light,turn,lift,bloom]=clocks.map((v,i)=>hold(clocks[i]=v+dt,[0,1.6],.65));
     keep.light(Math.max(light,shine));signs.rotation.y=turn*1.35;
     swarm.position.set(2-guide*2,1+lift+guide,-2-guide*8);
+    const ready=Math.max(bloom,shine*.62);
+    petals.forEach((material,i)=>{material.emissiveIntensity=.25+.10*Math.sin(t*.9+i*1.8)+.87*ready;});
+    core.emissiveIntensity=.6+.12*Math.sin(t*1.2)+1.1*ready;
+    points.forEach(([x,y,z,phase],i)=>{
+      const pulse=.42+.58*Math.pow(.5+.5*Math.sin(t*1.66+phase),3);
+      mote.position.set(x+.56*Math.sin(t*.46+phase),y+.41*Math.cos(t*.68+phase),z+.48*Math.cos(t*.39+phase));
+      mote.scale.setScalar((i<54?.054:.087)*(.55+.74*pulse));
+      mote.updateMatrix();
+      field.setMatrixAt(i,mote.matrix);
+      field.setColorAt(i,lightColor.setHex(i%4===0?0xccefb0:0xffdf7d).multiplyScalar(.29+.87*pulse));
+    });
+    field.instanceMatrix.needsUpdate=true;
+    field.instanceColor.needsUpdate=true;
     bugs.forEach((b,i)=>b.position.set(Math.sin(i*4+t*.8),.57*Math.cos(i+t),1.2*Math.cos(i*3+t*.55)));
   }
   return {targets,update,reset(){clocks.fill(5);}};

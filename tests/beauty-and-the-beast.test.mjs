@@ -5,7 +5,7 @@ import story from '../stories/beauty-and-the-beast/index.js';
 import {VILLAGE_POSE,VILLAGE_REPLAY,villageGround,VILLAGE_LAYOUT} from '../stories/beauty-and-the-beast/village-scene.js';
 import {checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,buildScene,measureScene,measurePlace} from './helpers/story-checks.mjs';
 import {checkFilms} from './helpers/watch-checks.mjs';
-checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|rose|skiff|brass-bloom|estate-gate|road-lantern|morning-birds|morning-dew|cricket|monkey|globe|atlas|seeds|robins|wheel|stars)$/,retap:true});
+checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|luminous-flowers|rose|skiff|brass-bloom|estate-gate|road-lantern|morning-birds|morning-dew|cricket|monkey|globe|atlas|seeds|robins|wheel|stars)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
@@ -84,13 +84,16 @@ function watchScene(index,inspect){
 }
 test('Father picks the rose before the Beast leaves the castle and speaks',()=>watchScene(2,(t,find)=>{
   const flower=find('Gift rose'),beast=find('Beast'),father=find('Belle’s father');
-  const gate=find('Castle gate 1'),shadow=find('beast court shadow');
+  const gate=find('Avenue gate leaf 1'),shadow=find('beast court shadow');
   assert.ok(find('Morning songbirds')&&find('Dew on garden leaves')&&find('Garden cricket')&&find('Peeking monkey'));
-  if(t===0)assert.ok(beast.visible&&shadow.visible&&gate.rotation.y===0);
+  if(t===0){
+    assert.ok(beast.visible&&shadow.visible&&Math.abs(gate.rotation.y)===0);
+    assert.ok(find('Gate of swallows')&&find('Swallow crest')&&find('Moonstone castle').rotation.y<-.8);
+  }
   if(t===15)assert.equal(flower.position.x,-1.65);
   if(t>=1&&t<=26)assert.ok(!beast.visible&&!shadow.visible);
   if(t===24)assert.ok(flower.position.x>-1.5);
-  if(t===30)assert.ok(beast.visible&&gate.rotation.y>1&&beast.position.z>-14);
+  if(t===30)assert.ok(beast.visible&&Math.abs(gate.rotation.y)>1&&beast.position.z>-10.2);
   if(t>=42&&t<=65){
     assert.ok(father.position.distanceTo(new THREE.Vector3(-.69,0,.57))<.002);
     assert.ok(beast.position.distanceTo(new THREE.Vector3(1.14,0,-.05))<.002);
@@ -100,6 +103,7 @@ test('Father picks the rose before the Beast leaves the castle and speaks',()=>w
 test('Forest light fades from sunset to dusk and resets',()=>watchScene(1,(t,find)=>{
   const sun=find('Setting sun');
   assert.ok(find('Dusk sky'));
+  assert.ok(find('Fireflies among the pines').count>=180&&find('Luminous castle flowers'));
   if(t===0)assert.equal(sun.position.y,12);
   if(t===69)assert.ok(sun.position.y<7);
 }));
@@ -110,7 +114,8 @@ checkCameraClearance(story.id,[{name:'Castle gate',plan:COURT_REPLAY,pose:COURT_
 test('Belle meets the Beast at the outer gate and Father goes home',()=>watchScene(3,(t,find)=>{
   const belle=find('Belle'),father=find('Belle’s father'),beast=find('Beast');
   const wall=find('Gate of swallows'),keep=find('Moonstone castle'),door=find('Avenue gate leaf 1');
-  assert.ok(wall.position.z-keep.position.z>30);
+  assert.ok(wall.position.z-keep.position.z>30&&keep.rotation.y>.5);
+  assert.ok(find('Swallow crest')&&find('Gate lantern'));
   assert.ok(!find('Belle’s book')&&!find('Rose urn'));
   if(t===2)assert.equal(Math.abs(door.rotation.y),0);
   if(t===15)assert.ok(Math.abs(door.rotation.y)>1.4);
