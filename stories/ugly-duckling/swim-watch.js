@@ -11,9 +11,9 @@ export function createSwimFilm({ setTime, resetPose, sound, frog }) {
   const S = SWIM_STEPS;
   const shots = [
     { at: F.bank, look: [-.81, .58, 1.23], angle: .025, distance: 5.95, height: 1.48 },
-    { at: F.water, look: [-5.30, .55, .42], angle: .035, distance: 5.3, height: 1.52 },
+    { at: F.water, look: [-5.69, .55, .42], angle: .045, distance: 5.65, height: 1.52 },
     { at: F.wait, look: [-2.35, .60, .72], angle: .49, distance: 3.91, height: 1.49 },
-    { at: F.splash, look: [-4.16, .58, .27], angle: .02, distance: 4.35, height: 1.66 },
+    { at: F.splash, look: [-4.16, .66, .27], angle: .02, distance: 4.52, height: 2.47 },
     { at: F.swim, look: [-7.27, .58, .16], angle: -.12, distance: 5.85, height: 1.48 },
     { at: F.round, look: [-6.92, .64, 1.46], angle: .10, distance: 5.12, height: 1.53 },
     { at: F.proud, look: [-6.72, .72, 1.17], angle: .17, distance: 4.28, height: 1.38 },
