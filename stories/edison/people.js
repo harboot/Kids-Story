@@ -133,7 +133,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
       }
       turn('head', .2 * book + .2 * mix);
       turn('head', -.42 * p('gaze')); turn('chest', -.06 * p('gaze'));
-      wavePose(turn, wave, swing);
+      wavePose(turn, wave, swing, { side: 'left' });
       turn('rightShoulder', -.55 * think - 1.35 * point, -.25 * think, .12 * think - .25 * point); turn('rightElbow', -2.15 * think - .1 * point); turn('head', .12 * think, 0, -.16 * think);
       turn('leftShoulder', -.2 * heart, -.6 * heart, -.15 * heart); turn('leftElbow', -1.8 * heart);
       const beat = .12 * clap * sin(swing * 1.2); turn('leftShoulder', 0, 0, -beat); turn('rightShoulder', 0, 0, beat);

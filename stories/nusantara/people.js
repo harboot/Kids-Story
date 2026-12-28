@@ -198,7 +198,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, y = 0, z = 0, yaw
       turn('spine', .42 * bend); turn('chest', .3 * bend - .1 * pinch); turn('head', .1 * bend - .12 * pinch, .22 * pinch * sin(swing * .5));
       turn('rightShoulder', -PINCH[0] * pinch, PINCH[1] * pinch, PINCH[2] * pinch); turn('rightElbow', -PINCH[3] * pinch);
       turn('leftShoulder', -.95 * pinch, 0, (.25 + .22 * sin(swing * 1.4)) * pinch); turn('leftElbow', -1.15 * pinch);
-      wavePose(turn, wave, swing);
+      wavePose(turn, wave, swing, { side: 'left' });
       turn('rightShoulder', -1.35 * point, 0, -.25 * point); turn('rightElbow', -.1 * point);
       if (instrument) { instrument.swing.rotation.z = .16 * side1; instrument.swing.position.x = .05 * k * side1; swingTubes(instrument.tubes, shake, swing * 1.7 + 1); }
       face.update(step, { expression: 'smile', talking: false });

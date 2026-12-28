@@ -156,7 +156,7 @@ export function createMeadowScene({ THREE, scene, audio, reducedMotion = () => f
 
 A character a scene moves gives `travel` from `core/story-travel.js`
 (`createTravel`, `createTravelMover`, `createWalkCycle`, `walkPose`, `carryPose`,
-`wavePose`) and a `busy` flag that is true while a reaction plays.
+`wavePose`, right hand by default) and a `busy` flag that is true while a reaction plays.
 
 ### Optional coloring mode
 

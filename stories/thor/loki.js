@@ -96,7 +96,7 @@ export function createLoki(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound = (
         turn(`${side}Elbow`, -.12 - 1.1 * shrug * (1 - spread) - .4 * peek);
       }
       turn('rightShoulder', -2.1 * point * (1 - spread), 0, -.35 * point * (1 - spread));
-      wavePose(turn, wave, swing);
+      wavePose(turn, wave, swing, { side: 'left' });
       for (const { wing, s } of wings) { wing.rotation.z = s * (-1.3 * (1 - spread) + .12 * spread); wing.rotation.y = s * (.5 * beat - .08 * (1 - spread)); wing.rotation.x = .05 * Math.sin(time * 1.3 + s) * (1 - spread) + .12 * walk; }
       tail.rotation.x = -.05 + .06 * Math.sin(time * 1.7) - .5 * walk * .5 - .7 * fly; curl.rotation.z = .12 * Math.sin(time * 2.2) + .1 * beat;
       face.update(step, { expression: loki.expression });
