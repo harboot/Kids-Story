@@ -75,13 +75,13 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 ### Scene 8: Spring Wings (`spring`)
 
 - File: `spring-scene.js`, `spring-watch.js`, `orchard.js`.
-- `orchard.js`: bukit kecil (`knoll`) di utara; danau taman dengan angsa ada di bawahnya. Pintu lumbung terbuka ke timur.
+- `orchard.js`: bukit kecil (`knoll`) di utara; danau taman dengan angsa ada di bawahnya. Tepian batu, pepohonan, dan jembatan memakai set yang sama dengan scene 9–10. Pintu lumbung terbuka ke timur.
 - Anak itik memakai `growth: .55`: lebih besar, leher tiga ruas, bulu abu-abu keputihan.
 
 ### Scene 9: A Beautiful Swan (`reflection`)
 
 - File: `reflection-scene.js`, `reflection-watch.js`, `park.js`.
-- `park.js`: rumput berlubang oval dengan cekungan di bawah danau; airnya agak tembus pandang supaya bayangan terlihat.
+- `park.js`: rumput berlubang oval dengan cekungan di bawah danau; lapisan air bening mempertahankan bayangan. Tepian batu, pohon berbunga dan jembatan lengkung dibagi dengan scene 8 dan 10.
 - Tokoh utama sekarang angsa: `createBird(..., 'ugly', ..., { growth: 1, name: 'New swan' })`. Bayangannya burung yang sama dengan `scale.y = -1` di garis air (`Reflection`), meniru pose dan bergoyang pelan.
 
 ### Scene 10: Home with the Swans (`home`)

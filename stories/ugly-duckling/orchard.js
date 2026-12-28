@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createSetGround, orchardTint } from './ground.js';
-import { addAppleTree, addFence, addFlowers, addHills, addReeds, addShrub, addStone, addWillow } from './flora.js';
+import { addAppleTree, addFence, addFlowers, addHills, addShrub, addStone } from './flora.js';
+import { createParkLake, PARK, PARK_BROOK, parkLakeGround } from './park.js';
 
 // Scene 8's set: a fresh spring morning on the farm. The farmer's little barn stands on
 // the meadow with its doors open to the east; blossoming apple trees grow between it and
@@ -9,7 +10,7 @@ import { addAppleTree, addFence, addFlowers, addHills, addReeds, addShrub, addSt
 export const ORCHARD = Object.freeze({
   barn: { x: -7, z: 3.6, yaw: Math.PI / 2 },
   knoll: { x: 3, z: -8.4, r: 3.2, top: 1.25 },
-  lake: { x: 3.4, z: -21, rx: 10, rz: 5.6 },
+  lake: { x: 3.4, z: -21, rx: PARK.radius[0], rz: PARK.radius[1] },
   // Apple trees round the flight's path, clear of the cameras (the shaking tree is the scene's own).
   trees: [[-3.6, -1.6, 4.2], [-5.2, 7.6, 4], [-1.6, 11.6, 4.4], [8.4, 5.8, 4.2], [-6.8, -3.6, 4.4], [7.6, -2.4, 4], [-9.6, -1, 4.2], [-6.6, -9, 4]],
   shaker: { x: -.5, z: -.5, h: 4.2 },
@@ -24,7 +25,9 @@ export const ORCHARD = Object.freeze({
   hay: [[-4.8, -.6], [-3.6, 7.4]],
 });
 const O = ORCHARD;
-const BROOK = [[10, 2], [10.6, -2.6], [10.2, -7.4], [9.2, -12], [7.8, -15.6]];
+const lakeOffset = [O.lake.x - PARK.center[0], O.lake.z - PARK.center[1]];
+const BROOK = [[10, 2], [10.6, -2.6], [11.2, -7.4], [15.9, -12], [19.1, -15.6],
+  [lakeOffset[0] + PARK_BROOK.x + PARK_BROOK.w / 2 - .22, lakeOffset[1] + PARK_BROOK.z]];
 export const knollHeight = (x, z) => {
   const r = Math.hypot(x - O.knoll.x, z - O.knoll.z) / O.knoll.r;
   return r < 1 ? O.knoll.top * (1 - r * r) : 0;
@@ -40,11 +43,11 @@ export function orchardGround(x, z) {
   for (const [bx, bz, s] of O.bushes) if (Math.hypot(x - bx, z - bz) < s + .6) return 1.4 * s + .2;
   if (Math.hypot(x - O.hive.x, z - O.hive.z) < .8) return 1.3;
   for (const [hx, hz] of O.hay) if (Math.hypot(x - hx, z - hz) < 1.4) return 1.6;
-  return 0;
+  return parkLakeGround(x - lakeOffset[0], z - lakeOffset[1]);
 }
 
 export function createOrchard(THREE, scene, kit) {
-  const { mesh, matte, box, round, facet } = kit;
+  const { mesh, matte, box, round } = kit;
   const land = addGroup(THREE, scene, 'Spring meadow');
   // One patterned floor, raised into the grassy knoll overlooking the lake: fresh greens,
   // daisies and buttercups, blossom fallen under the apple trees, trodden straw before the
@@ -52,17 +55,10 @@ export function createOrchard(THREE, scene, kit) {
   createSetGround(THREE, land, { size: 120, tint: orchardTint(O, BROOK), height: knollHeight });
   const K = O.knoll;
   addStone(kit, land, K.x + 1.6, K.z + .9, .45, { y: .6, moss: 0x7ab452 });
-  // The park lake below, with willows on its banks and a few reeds.
-  const P = O.lake, disc = new THREE.CylinderGeometry(1, 1, .02, 28);
-  const lake = mesh(disc, new THREE.MeshLambertMaterial({ color: 0x8ac4e0, emissive: 0x10304a }), P.x, .014, P.z, P.rx, 1, P.rz, land);
-  lake.name = 'Park lake';
-  const glint = new THREE.MeshBasicMaterial({ color: 0xeaf8ff });
-  for (let i = 0; i < 10; i++) mesh(box, glint, P.x - 6 + i * 1.3, .03, P.z + (i % 3) * 1.2 - 1, .7, .01, .05, land);
-  for (const [x, z, h, lean] of [[-8.6, -20, 6, .2], [14, -19, 6.4, -.2], [-2, -28, 6, .1], [9, -28.4, 6.2, -.1]])
-    addWillow(THREE, kit, land, x, z, h, { season: 'spring', lean });
-  for (const [x, z] of [[-6, -17.6], [12.6, -22], [8.4, -16.4]]) addReeds(THREE, kit, land, x, z, 1.5, { count: 7, cattails: 2 });
-  // A brook from the orchard down to the lake.
-  const brook = new THREE.MeshLambertMaterial({ color: 0x8ac4e0, emissive: 0x10304a });
+  // The lake beyond the knoll is the same shore the duckling visits next.
+  const { lake } = createParkLake(THREE, kit, land, { offsetX: lakeOffset[0], offsetZ: lakeOffset[1], reflective: false });
+  // The farm brook meets the east channel on the far side of the landmark bridge.
+  const brook = new THREE.MeshLambertMaterial({ color: 0x8fc3bf, emissive: 0x0b2435 });
   BROOK.forEach(([x, z], i, all) => {
     if (!i) return;
     const [px, pz] = all[i - 1];
