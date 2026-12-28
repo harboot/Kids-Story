@@ -18,6 +18,10 @@ import { WINTER_LAYOUT, WINTER_STEPS, winterSceneGround } from '../stories/ugly-
 import { WINTER_FILM, WINTER_STEPS as WINTER_TIME } from '../stories/ugly-duckling/winter-watch.js';
 import { SPRING_LAYOUT, SPRING_STEPS, springGround } from '../stories/ugly-duckling/spring-scene.js';
 import { SPRING_FILM, SPRING_STEPS as SPRING_TIME } from '../stories/ugly-duckling/spring-watch.js';
+import { REFLECTION_LAYOUT, REFLECTION_STEPS, reflectionGround } from '../stories/ugly-duckling/reflection-scene.js';
+import { REFLECTION_FILM, REFLECTION_STEPS as REFLECTION_TIME } from '../stories/ugly-duckling/reflection-watch.js';
+import { HOME_LAYOUT, HOME_STEPS, homeGround } from '../stories/ugly-duckling/home-scene.js';
+import { HOME_FILM, HOME_STEPS as HOME_TIME } from '../stories/ugly-duckling/home-watch.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 import { buildScene } from './helpers/story-checks.mjs';
 
@@ -333,5 +337,76 @@ test('He walks out of the barn, flies over the apple trees and lands on the knol
   assert.ok(grey.position.y > 2.5, 'he flies a loop');
   scene.reset();
   assert.ok(near(grey, [land[0], land[2]]));
+  loader.unload();
+});
+
+checkFilms(story, {
+  reflection: { ground: reflectionGround, hero: 'New swan' },
+  home: { ground: homeGround, hero: 'New swan' },
+}, { characters: ["New swan","Swan","Girl","Boy"] });
+
+test('He lands on the park lake, sees he is a swan, and the swans and children welcome him', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('reflection'), { playCue: cue => cues.push(cue) });
+  const hero = scene.scene.getObjectByName('New swan');
+  const mirror = scene.scene.getObjectByName('Reflection');
+  const swans = scene.scene.getObjectsByProperty('name', 'Swan');
+  assert.equal(swans.length, 3);
+  assert.ok(scene.scene.getObjectByName('Girl') && scene.scene.getObjectByName('Boy') && scene.scene.getObjectByName('Wooden bridge'));
+  scene.watch.start();
+  scene.update(0);
+  assert.ok(hero.position.y > 3, 'he starts in the air');
+  const clock = { t: 0 };
+  runFilmTo(scene, clock, REFLECTION_TIME(REFLECTION_STEPS.land[1]));
+  assert.ok(hero.position.y < .05, 'he has landed on the water');
+  assert.ok(cues.includes(SOUNDS.splash));
+  runFilmTo(scene, clock, REFLECTION_TIME(REFLECTION_STEPS.wow[0] + .5));
+  const spot = REFLECTION_LAYOUT.swim.at(-1);
+  assert.ok(near(hero, [spot[0], spot[2]]) && near(mirror, [spot[0], spot[2]]), 'his reflection is under him');
+  assert.ok(mirror.scale.y < 0 && mirror.position.y <= hero.position.y, 'the reflection is mirrored at the water line');
+  runFilmTo(scene, clock, REFLECTION_FILM.end);
+  scene.reset();
+  swans.forEach((swan, i) => assert.ok(near(swan, REFLECTION_LAYOUT.swans.to[i]), 'the swans have come to welcome him'));
+  assert.ok(cues.includes(SOUNDS.clap) && cues.includes(SOUNDS.welcome));
+  const target = scene.tapTargets.find(entry => entry.id === 'new-swan');
+  assert.ok(target.cinematic());
+  target.onTap();
+  scene.reset();
+  assert.ok(near(hero, [spot[0], spot[2]]) && hero.position.y < .05);
+  loader.unload();
+});
+
+test('The swans swim round him, they fly one loop together and land side by side', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('home'), { playCue: cue => cues.push(cue) });
+  assert.equal(story.scenes.length, 11, 'ten scenes and the reading page');
+  const hero = scene.scene.getObjectByName('New swan'), swans = scene.scene.getObjectsByProperty('name', 'Swan');
+  const [hx, , hz] = HOME_LAYOUT.home, distance = swan => Math.hypot(swan.position.x - hx, swan.position.z - hz);
+  assert.equal(swans.length, 3);
+  assert.ok(scene.scene.getObjectByName('Girl') && scene.scene.getObjectByName('Boy') && scene.scene.getObjectByName('Paper boat'));
+  scene.watch.start();
+  scene.update(0);
+  const places = swans.map(swan => [swan.position.x, swan.position.z]);
+  const clock = { t: 0 };
+  runFilmTo(scene, clock, HOME_TIME((HOME_STEPS.circle[0] + HOME_STEPS.circle[1]) / 2));
+  swans.forEach((swan, i) => {
+    assert.ok(Math.abs(distance(swan) - HOME_LAYOUT.radius) < .05, 'they swim in a circle round him');
+    assert.ok(!near(swan, places[i], 3), 'half way round');
+  });
+  runFilmTo(scene, clock, HOME_TIME((HOME_STEPS.fly[0] + HOME_STEPS.fly[1]) / 2));
+  for (const bird of [hero, ...swans]) assert.ok(bird.position.y > 3, 'they fly together');
+  for (const swan of swans) assert.ok(swan.position.distanceTo(hero.position) < 4, 'close beside him');
+  runFilmTo(scene, clock, HOME_FILM.end);
+  scene.reset();
+  assert.ok(near(hero, [hx, hz]) && hero.position.y < .05, 'he is back on the lake');
+  swans.forEach((swan, i) => assert.ok(near(swan, places[i]) && swan.position.y < .05, 'the swans round him'));
+  for (const cue of ['trumpet', 'takeoff', 'clap', 'splash', 'welcome']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  const target = scene.tapTargets.find(entry => entry.id === 'new-swan');
+  assert.ok(target.cinematic());
+  target.onTap();
+  run(scene, 2);
+  assert.ok(swans.every(swan => distance(swan) > HOME_LAYOUT.radius + 1), 'they make room for his wings');
+  scene.reset();
+  assert.ok(near(hero, [hx, hz]));
   loader.unload();
 });
