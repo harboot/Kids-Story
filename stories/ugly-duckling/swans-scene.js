@@ -4,13 +4,14 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
 import { aimKey, heroPose, mix3 } from './camera-track.js';
 import { createLake, LAKE, lakeGround } from './lake.js';
 import { metadata } from './metadata.js';
+import { createSwansFilm } from './swans-watch.js';
 import { addSkyDome } from './sky.js';
 
 // Scene 6: a quiet lake at the forest's edge, one late-autumn evening under a pink and
@@ -58,24 +59,6 @@ const flockKeys = (times, start) => times.map(([t, weight]) => {
   const dir = toward(mix3(toward(HEAD).map((v, i) => v + L.watch[i]), toward(leadAt((t - start) / 6.6)).map((v, i) => v + L.watch[i]), weight));
   return aimKey(t, L.watch, dir.map((v, i) => L.watch[i] + 2 * v));
 });
-const swimLook = t => { const [x, , z] = swimPath.progress(smooth(span(t, S.swim))).position; return [x, .5, z]; };
-const SWIM_YAW = yawTo(L.swim[0], SPOT);
-export const SWANS_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // He swims alone toward the camera; leaves fall round him.
-    { t: 0, look: swimLook(0), angle: SWIM_YAW + .55, distance: 3.2, height: .95 },
-    { t: 1.8, look: swimLook(1.8), angle: SWIM_YAW + .55, distance: 3, height: .95 },
-    // He stops and hears a call from the sky: he turns toward it (his face).
-    { t: 3.5, look: HEAD, angle: yawTo(SPOT, L.sky.from) + .6, distance: 2.4, height: .6 },
-    // The swans fly in from the east, low right over him, and on into the sunset:
-    // the camera turns after them with his upturned head low in the frame.
-    ...flockKeys([[4.6, .75], [5.3, .65], [6, .58], [6.7, .52], [7.4, .5], [8.1, .5], [8.8, .5], [9.5, .48]], S.flight[0]),
-    // His face as he stretches after them and flaps, wishing.
-    { t: 10.6, look: [SPOT[0], .78, SPOT[2]], angle: SETTLE_YAW + .25, distance: 2.1, height: .55 },
-    { t: 11.8, look: [SPOT[0], .82, SPOT[2]], angle: SETTLE_YAW + .5, distance: 2.4, height: .6 },
-  ],
-});
 // The grey duckling's story tap: the swans fly over once more and the camera turns after them.
 export const WISH_REPLAY = Object.freeze({
   duration: 7.4, fromPose: true, absolute: true,
@@ -86,9 +69,9 @@ export const WISH_REPLAY = Object.freeze({
 });
 export const swansGround = lakeGround;
 
-export function createSwansScene({ THREE, scene, audio, reducedMotion = () => false }) {
+export function createSwansScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'swans'),
-    renderScene: scene, ...SWANS_POSE, intro: SWANS_INTRO });
+    renderScene: scene, ...SWANS_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box, facet } = kit;
   setupSceneLighting(THREE, scene, {
@@ -177,12 +160,13 @@ export function createSwansScene({ THREE, scene, audio, reducedMotion = () => fa
     return { ear, side };
   });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !grey.busy });
+  let time = 0;
+  const film = createSwansFilm({ setTime: value => { time = value; }, resetPose, sound });
   const wishAgain = createActionClock(WISH_REPLAY.duration);
   const pass = createActionClock(WISH_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: WISH_REPLAY,
-    ready: () => clock.settled && !wishAgain.active,
+    ready: () => !film.playing && !wishAgain.active,
     playing: () => wishAgain.active,
     start() { wishAgain.start(); pass.start(); sound('trumpet'); },
     react() { grey.onTap(); },
@@ -193,15 +177,8 @@ export function createSwansScene({ THREE, scene, audio, reducedMotion = () => fa
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), again = wishAgain.update(dt), p = pass.update(dt), settled = clock.settled;
+    const t = time, again = wishAgain.update(dt), p = pass.update(dt), settled = !film.playing || t >= S.settle;
     const at = step => settled || t >= step;
-    if (!reducedMotion()) {
-      if (clock.passed(S.swim[0] + .2)) sound('rustle');
-      if (clock.passed(S.call)) sound('trumpet');
-      if (clock.passed(S.flight[0] + 1.4)) sound('flutter');
-      if (clock.passed(S.reach[0] + .2)) sound('cheep');
-      if (clock.passed(S.wish[0])) sound('longing');
-    }
     // The flock in a V: low over him and on into the sunset (once more on a tap).
     // A steady speed: they fly in from out of sight and on out of sight.
     const flying = Math.min(1, Math.max(0, p >= 0 ? span(p, [0, 6.6]) : settled ? 1 : span(t, S.flight)));
@@ -224,7 +201,7 @@ export function createSwansScene({ THREE, scene, audio, reducedMotion = () => fa
       quack: .6 * reach, expression: at(S.hear[0]) && !at(S.watch[0] + .4) ? 'surprised' : at(S.watch[0]) ? 'happy' : 'sad',
     });
 
-    flock.visible = settled || (flying > .001 && flying < .999);
+    flock.visible = settled || flying > .001;
     const across = [Math.cos(SKY_YAW), 0, -Math.sin(SKY_YAW)], along = [Math.sin(SKY_YAW), 0, Math.cos(SKY_YAW)];
     swans.forEach((swan, i) => {
       const [side, back] = L.vee[i];
@@ -261,18 +238,23 @@ export function createSwansScene({ THREE, scene, audio, reducedMotion = () => fa
     for (const { ear, side } of ears) ear.rotation.z = side * (.15 + .35 * dK * Math.abs(Math.sin((d < 0 ? 0 : d) * 3)));
   }
 
-  function reset() {
+  function resetPose() {
+    time = 0;
     idle = 0;
     heading = swimPath.progress(0).yaw;
     swanHeadings.fill(SKY_YAW);
-    for (const action of [clock, wishAgain, pass, storyTap, gust, leap, roll, graze]) action.reset();
+    for (const action of [wishAgain, pass, storyTap, gust, leap, roll, graze]) action.reset();
     for (const actor of [grey, ...swans]) actor.reset();
     update(0);
+  }
+  function reset() {
+    film.reset();
+    resetPose();
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, hit, action, cue) => ({ id, object, hit, onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.swans,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -282,5 +264,5 @@ export function createSwansScene({ THREE, scene, audio, reducedMotion = () => fa
       prop('otter', drift, createHitBox(THREE, drift, { radius: .9, y: .4 }), roll, 'giggle'),
       prop('deer', deer, createHitBox(THREE, deer, { radius: 1, y: 1.1 }), graze, 'hello'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

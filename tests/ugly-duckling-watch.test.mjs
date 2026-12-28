@@ -10,6 +10,10 @@ import { YARD_LAYOUT, yardSceneGround } from '../stories/ugly-duckling/yard-scen
 import { MARSH_LAYOUT, marshSceneGround } from '../stories/ugly-duckling/marsh-scene.js';
 import { YARD_STEPS } from '../stories/ugly-duckling/yard-watch.js';
 import { MARSH_STEPS } from '../stories/ugly-duckling/marsh-watch.js';
+import { COTTAGE_LAYOUT, COTTAGE_STEPS, cottageSceneGround } from '../stories/ugly-duckling/cottage-scene.js';
+import { COTTAGE_FILM, COTTAGE_STEPS as COTTAGE_TIME } from '../stories/ugly-duckling/cottage-watch.js';
+import { SWANS_LAYOUT, SWANS_STEPS, swansGround } from '../stories/ugly-duckling/swans-scene.js';
+import { SWANS_FILM, SWANS_STEPS as SWANS_TIME } from '../stories/ugly-duckling/swans-watch.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 import { buildScene } from './helpers/story-checks.mjs';
 
@@ -191,5 +195,73 @@ test('He runs through the reeds, the wild ducks fly off without him, and he sits
   assert.ok(!scene.watch.playing&&near(grey,[MARSH_LAYOUT.seat[0],MARSH_LAYOUT.seat[2]])&&grey.position.y>.4,'Stop restores the log pose');
   scene.watch.start(); scene.update(0);
   assert.ok(near(grey,[MARSH_LAYOUT.run[0][0],MARSH_LAYOUT.run[0][2]])&&grey.position.y===0,'Replay starts at the fence');
+  loader.unload();
+});
+
+checkFilms(story, {
+  cottage: { ground: cottageSceneGround, hero: 'Grey duckling' },
+  swans: { ground: swansGround, hero: 'Grey duckling' },
+}, { characters: ["Grey duckling","Old woman","Hen","Cat","Swan"] });
+
+test('He comes in from the rain, the hen and the cat ask what he can do, he dreams of the water and goes back out', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('cottage'), { playCue: cue => cues.push(cue) });
+  const grey = scene.scene.getObjectByName('Grey duckling');
+  const egg = scene.scene.getObjectByName('New egg');
+  const dream = scene.scene.getObjectByName('Dream pond');
+  assert.ok(scene.scene.getObjectByName('Old woman') && scene.scene.getObjectByName('Hen') && scene.scene.getObjectByName('Cat'));
+  scene.watch.start();
+  scene.update(0);
+  assert.equal(egg.visible, false);
+  assert.equal(dream.visible, false);
+  const clock = { t: 0 };
+  runFilmTo(scene, clock, COTTAGE_TIME(COTTAGE_STEPS.enter[1]));
+  const stop = COTTAGE_LAYOUT.enter.at(-1);
+  assert.ok(near(grey, [stop[0], stop[2]]), 'he has come in');
+  runFilmTo(scene, clock, COTTAGE_TIME(COTTAGE_STEPS.cat[0]));
+  assert.ok(egg.visible, 'the hen has laid an egg');
+  assert.ok(cues.includes(SOUNDS.cluck) && cues.includes(SOUNDS.hello));
+  runFilmTo(scene, clock, COTTAGE_TIME((COTTAGE_STEPS.dream[0] + COTTAGE_STEPS.dream[1]) / 2));
+  assert.ok(near(grey, [COTTAGE_LAYOUT.window[0], COTTAGE_LAYOUT.window[2]]), 'he is at the window');
+  assert.ok(dream.visible, 'he dreams of the pond');
+  assert.ok(cues.includes(SOUNDS.purr) && cues.includes(SOUNDS.longing));
+  runFilmTo(scene, clock, COTTAGE_FILM.end);
+  scene.reset();
+  assert.ok(near(grey, [COTTAGE_LAYOUT.door[0], COTTAGE_LAYOUT.door[2]]), 'he goes back to the door');
+  const target = scene.tapTargets.find(entry => entry.id === 'grey-duckling');
+  assert.ok(target.cinematic());
+  target.onTap();
+  scene.reset();
+  assert.equal(egg.visible, true);
+  assert.ok(near(grey, [COTTAGE_LAYOUT.door[0], COTTAGE_LAYOUT.door[2]]));
+  loader.unload();
+});
+
+test('He swims alone, the swans fly over him into the sunset, and he stretches after them', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('swans'), { playCue: cue => cues.push(cue) });
+  const grey = scene.scene.getObjectByName('Grey duckling');
+  const swans = scene.scene.getObjectsByProperty('name', 'Swan');
+  assert.equal(swans.length, 5);
+  assert.ok(scene.scene.getObjectByName('Lake') && scene.scene.getObjectByName('Deer'));
+  scene.watch.start();
+  scene.update(0);
+  const clock = { t: 0 };
+  runFilmTo(scene, clock, SWANS_TIME(SWANS_STEPS.swim[1]));
+  const spot = SWANS_LAYOUT.swim.at(-1);
+  assert.ok(near(grey, [spot[0], spot[2]]), 'he has swum out on the lake');
+  runFilmTo(scene, clock, SWANS_TIME(SWANS_STEPS.flight[0] + 2.4));
+  const leader = swans[0];
+  assert.ok(Math.abs(leader.position.x - spot[0]) < 4 && leader.position.y > 3, 'the swans fly low over him');
+  assert.ok(cues.includes(SOUNDS.trumpet) && cues.includes(SOUNDS.flutter));
+  runFilmTo(scene, clock, SWANS_FILM.end);
+  scene.reset();
+  assert.ok(swans.every(swan => swan.position.x < -20), 'they have flown on into the sunset');
+  assert.ok(cues.includes(SOUNDS.longing));
+  const target = scene.tapTargets.find(entry => entry.id === 'grey-duckling');
+  assert.ok(target.cinematic());
+  target.onTap();
+  scene.reset();
+  assert.ok(near(grey, [spot[0], spot[2]]));
   loader.unload();
 });

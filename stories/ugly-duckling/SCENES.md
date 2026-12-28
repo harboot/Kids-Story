@@ -1,6 +1,6 @@
 # The Ugly Duckling: catatan kode
 
-Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, dingin, semi. Judul dan teks kartu ada di `metadata.js`. Scene 1–4 memakai Watch sesuai `docs/WATCH.md`; scene lain tetap memakai pembukaan masing-masing.
+Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, dingin, semi. Judul dan teks kartu ada di `metadata.js`. Scene 1–6 memakai Watch sesuai `docs/WATCH.md`; scene lain tetap memakai pembukaan masing-masing.
 
 ## Aturan
 
@@ -60,8 +60,12 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 ### Scene 5: The Old Cottage (`cottage`)
 
-- File: `cottage-scene.js`, `cottage.js`.
+- File: `cottage-scene.js`, `cottage-watch.js`, `cottage.js`.
 - Satu ruangan (x ±6, z ±5), sedikit lebih besar dari tampak luar, supaya kamera bisa berdiri di dalam. Perapian: `Fire` (PointLight).
+
+### Scene 6: The Swans Fly South (`swans`)
+
+- File: `swans-scene.js`, `swans-watch.js`, `lake.js`. Film mengikuti kawanan angsa di atas danau; Play mempertahankan ketukan untuk mengulang lintasannya.
 
 ### Scene 7: Winter (`winter`)
 
