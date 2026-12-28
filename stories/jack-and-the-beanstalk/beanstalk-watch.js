@@ -7,7 +7,7 @@ import { createFilm, timeMap } from '../../core/story-watch.js';
 export const GROWTH_FILM = Object.freeze({ home: 0, beans: 8, toss: 16, soil: 24, night: 33, crack: 41, grow: 49, tall: 58, morning: 67, end: 76 });
 const F = GROWTH_FILM;
 /** [film seconds, story seconds]. */
-export const GROWTH_FILM_MAP = Object.freeze([[0, 0], [8, .8], [16, 1.8], [24, 3], [33, 3.8], [41, 6.3], [49, 7.5], [58, 9.6], [67, 11.75], [76, 13.5]]);
+export const GROWTH_FILM_MAP = Object.freeze([[0, 0], [8, .8], [16, 1.8], [21.5, 2.5], [23.5, 3.75], [33, 3.9], [41, 6.3], [49, 7.5], [58, 9.6], [67, 11.75], [76, 13.5]]);
 export const growthStoryAt = timeMap(GROWTH_FILM_MAP);
 
 export function createGrowthFilm({ at, start }) {

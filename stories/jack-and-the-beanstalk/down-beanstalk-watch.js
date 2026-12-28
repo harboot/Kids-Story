@@ -7,7 +7,7 @@ import { createFilm, timeMap } from '../../core/story-watch.js';
 export const DESCENT_FILM = Object.freeze({ bag: 0, climb: 8, grab: 17, hold: 26, lower: 34, jump: 43, mother: 50, walk: 59, look: 68, end: 76 });
 const F = DESCENT_FILM;
 /** [film seconds, story seconds]. */
-export const DESCENT_FILM_MAP = Object.freeze([[0, 0], [8, 1.1], [17, 2.4], [26, 4.2], [34, 5.45], [43, 8.4], [50, 9.62], [59, 11], [68, 12.4], [76, 13.6]]);
+export const DESCENT_FILM_MAP = Object.freeze([[0, 0], [8, 1.1], [17, 2.4], [26, 4.2], [34, 5.45], [43, 8.2], [46.5, 8.89], [47.6, 9.62], [50, 9.9], [59, 11], [68, 12.4], [76, 13.6]]);
 export const descentStoryAt = timeMap(DESCENT_FILM_MAP);
 
 export function createDescentFilm({ at, start }) {
