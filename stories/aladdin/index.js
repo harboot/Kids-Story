@@ -1,5 +1,6 @@
 import { createReadingScene } from '../../core/story-reading.js';
 import { createGenieAR } from './ar-adapter.js';
+import { createAladdinColoring } from './coloring.js';
 import { createBazaarScene } from './bazaar-scene.js';
 import { createBigFeastScene } from './big-feast-scene.js';
 import { createHelloGenieScene } from './hello-genie-scene.js';
@@ -18,6 +19,7 @@ export default {
   ...metadata,
   translations: { id },
   arModels: { 'full-story': createGenieAR },
+  coloring: { 'full-story': createAladdinColoring },
   arText: { character: 'the Genie', place: 'Place the lamp' },
   load() {
     return { sceneFactories: [
