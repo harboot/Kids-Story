@@ -1,8 +1,7 @@
 // The film of scene 5 (docs/WATCH.md): Pinocchio skips through the woods, Stella asks
 // about school, he fibs and his nose grows, then he says sorry and it pops back.
 // treehouse-scene.js plays the story's own steps; the film only says how fast.
-import { createFilm } from '../../core/story-watch.js';
-import { timeMap } from './time-map.js';
+import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
 export const TREEHOUSE_FILM = Object.freeze({ woods: 0, skip: 8, stella: 22, ask: 30, lie: 37, grow: 43, birds: 49, sorry: 55, home: 65, end: 75 });

@@ -1,8 +1,7 @@
 // The film of scene 4 (docs/WATCH.md): Pinocchio walks up to Bruno's theatre, dances
 // with the puppets, and Bruno sneezes, cries with joy and gives him five gold coins.
 // show-scene.js plays the story's own steps; the film only says how fast.
-import { createFilm } from '../../core/story-watch.js';
-import { timeMap } from './time-map.js';
+import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
 export const SHOW_FILM = Object.freeze({ show: 0, walk: 6, curtain: 13, book: 19, dance: 27, sneeze: 37, sob: 46, gift: 53, coins: 59, home: 67, end: 75 });

@@ -1,8 +1,7 @@
 // The film of scene 10 (docs/WATCH.md): Pinocchio brings Geppetto a new coat, they hug,
 // Stella comes and the friends clap. He stays a puppet: turning into a real boy is the
 // child's own tap. home-scene.js plays the story's own steps; the film only says how fast.
-import { createFilm } from '../../core/story-watch.js';
-import { timeMap } from './time-map.js';
+import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
 export const HOME_FILM = Object.freeze({ morning: 0, walk: 9, give: 18, coat: 27, hug: 35, stella: 44, brave: 52, friends: 59, wish: 67, end: 76 });

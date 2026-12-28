@@ -1,8 +1,7 @@
 // The film of scene 8 (docs/WATCH.md): inside Big Blue, Pinocchio finds Geppetto,
 // they hug, and a tickle makes the whale sneeze them out.
 // belly-scene.js plays the story's own steps; the film only says how fast.
-import { createFilm } from '../../core/story-watch.js';
-import { timeMap } from './time-map.js';
+import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
 export const BELLY_FILM = Object.freeze({ inside: 0, walk: 8, myBoy: 20, hug: 26, safe: 35, feather: 42, tickle: 50, sneeze: 57, out: 66, end: 75 });

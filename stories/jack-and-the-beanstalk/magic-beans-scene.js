@@ -10,6 +10,7 @@ import { createCow, createPerson } from './characters.js';
 import { createMarketBeans } from './magic-beans.js';
 import { createMarketFair, marketFairGround } from './market-fair.js';
 import { createMarketRoad } from './market-road.js';
+import { createMarketFilm } from './magic-beans-watch.js';
 import { metadata } from './metadata.js';
 import { createCastShadows, createLead } from './outdoor-cast.js';
 
@@ -46,19 +47,6 @@ export const MARKET_STEPS = Object.freeze({
 });
 const S = MARKET_STEPS;
 
-export const MARKET_INTRO = Object.freeze({
-  duration: S.settle,
-  absolute: true,
-  keys: [
-    { t: 0, look: [-.26, 1.03, 3.12], angle: .42, distance: 7.15, height: 3.12 },
-    { t: 2.65, look: [.19, 1.04, 1.24], angle: .71, distance: 5.18, height: 1.63 },
-    { t: 4.8, look: [.31, 1.21, .48], angle: .95, distance: 3.36, height: .94 },
-    { t: 6.7, look: [.31, 1.14, .52], angle: 1.08, distance: 3.55, height: 1.17 },
-    { t: 9.02, look: [.01, 1.12, 1.01], angle: .94, distance: 4.8, height: 1.44 },
-    { t: 11.5, look: [-.43, .98, 2.61], angle: .57, distance: 6.65, height: 2.27 },
-  ],
-});
-
 export const BEANS_CINEMATIC = Object.freeze({
   duration: 6.5,
   fromPose: true,
@@ -77,7 +65,7 @@ const cowLeaves = createPathMover([point(L.cowMeet), [1.4, 0, 1.54], [2.29, 0, -
 const motionBlend = (t, [start, end]) => hold(t, [start, end - .38], .38);
 
 export function createMagicBeansScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes[1], renderScene: scene, intro: MARKET_INTRO });
+  const template = createStoryScene({ ...metadata.scenes[1], renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xc6e5ec, fog: [23, 58], fogColor: 0xeaf0d6,
@@ -139,7 +127,7 @@ export function createMagicBeansScene({ THREE, scene, audio, reducedMotion = () 
     return rope;
   }
 
-  function showExchange(t) {
+  function showExchange(t, passed) {
     const passage = smooth(span(t, S.beans));
     const pocket = smooth(span(t, S.pocket));
     trader.palm.getWorldPosition(seedPosition);
@@ -148,23 +136,27 @@ export function createMagicBeansScene({ THREE, scene, audio, reducedMotion = () 
     seedPosition.lerp(jack.pocket.getWorldPosition(destination), pocket);
     const size = smooth(span(t, S.reveal)) * (1 - pocket);
     beans.pose(seedPosition, t, size, t * .94);
-    if (clock.passed(3.75)) { beans.glint(seedPosition); sound('beans'); }
-    if (clock.passed(6.92)) beans.glint(seedPosition);
-    if (clock.passed(7.8)) sound('rope');
-    if (clock.passed(8.92)) sound('pocket');
-    if (clock.passed(9.62)) sound('steps');
+    if (passed(3.75)) { beans.glint(seedPosition); sound('beans'); }
+    if (passed(6.92)) beans.glint(seedPosition);
+    if (passed(7.8)) sound('rope');
+    if (passed(8.92)) sound('pocket');
+    if (passed(9.62)) sound('steps');
   }
 
+  // The story, played by the film (magic-beans-watch.js); at rest it has all happened.
+  let filmAt = 0, was = 0;
   function update(dt) {
-    const t = clock.update(dt);
-    const rope = clock.active ? poseOpening(t, dt) : 1;
-    if (clock.settled) {
+    const before = was, t = film.playing ? (was = filmAt) : clock.update(dt);
+    const passed = film.playing ? step => before < step && t >= step : clock.passed;
+    const telling = film.playing || clock.active;
+    const rope = telling ? poseOpening(t, dt) : 1;
+    if (!film.playing && clock.settled) {
       Object.assign(jack.travel, { weight: 1, ...L.jack, walk: 0, lead: 0, show: 0, stow: 0, gaze: 0, offer: 0 });
       Object.assign(cow.travel, { weight: 1, ...L.cow, walk: 0 });
       Object.assign(trader.travel, { weight: 1, lead: .81, show: 0, gaze: 0, offer: 0 });
     }
     for (const actor of actors) actor.update(dt);
-    if (clock.active) showExchange(t);
+    if (telling) showExchange(t, passed);
     else {
       beans.packet.visible = false;
       preview.update(dt);
@@ -177,8 +169,21 @@ export function createMagicBeansScene({ THREE, scene, audio, reducedMotion = () 
     beans.update(dt);
   }
 
+  const film = createMarketFilm({
+    at: seconds => { filmAt = seconds; },
+    start() {
+      clock.reset(); preview.reset(); beanTap.reset();
+      jackYaw = L.jackStart.yaw; cowYaw = L.cowStart.yaw; filmAt = was = 0;
+      for (const actor of actors) actor.reset();
+      fair.reset(); cart.reset(); beans.reset();
+      update(0);
+    },
+  });
+
   function reset() {
+    film.reset();
     clock.reset();
+    clock.update(S.settle);
     preview.reset();
     beanTap.reset();
     jackYaw = L.jackStart.yaw;
@@ -192,6 +197,6 @@ export function createMagicBeansScene({ THREE, scene, audio, reducedMotion = () 
 
   reset();
   mergeRigidParts(THREE, scene);
-  const targets = [jack, trader, cow, { ...beans, onTap: beanTap.onTap, cinematic: beanTap.cinematic }, cart, ...fair.people];
-  return template.complete({ tapTargets: targets.map(toTapTarget), update, reset, music: MUSIC.magicBeans });
+  const targets = [jack, trader, cow, { ...beans, onTap: beanTap.onTap, cinematic: () => (film.playing ? null : beanTap.cinematic()) }, cart, ...fair.people];
+  return Object.assign(template.complete({ tapTargets: targets.map(toTapTarget), update, reset, music: MUSIC.magicBeans }), { watch: film });
 }

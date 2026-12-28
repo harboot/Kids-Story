@@ -1,8 +1,7 @@
 // The film of scene 6 (docs/WATCH.md): the party boat brings Pinocchio and Wick to
 // Playtime Island, they play until donkey ears pop out, and Pinocchio thinks of home.
 // playtime-scene.js plays the story's own steps; the film only says how fast.
-import { createFilm } from '../../core/story-watch.js';
-import { timeMap } from './time-map.js';
+import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
 export const PLAYTIME_FILM = Object.freeze({ sea: 0, boat: 9, hop: 17, run: 26, climb: 36, play: 43, ears: 50, heehaw: 57, home: 64, end: 75 });
