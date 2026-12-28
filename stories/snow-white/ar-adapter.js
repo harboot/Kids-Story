@@ -2,34 +2,29 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { hold } from '../../core/story-timeline.js';
-import { createSnowWhite } from './characters.js';
 import { DWARFS, createDwarf } from './dwarfs.js';
 import { createStorySound } from './audio.js';
 
 export const AR_SCALE = .23;
 export const AR_CYCLE = 18;
-// Staggered rows facing the viewer; the taller princess can be seen above
-// the front row. The group is about 1.2 m across, not a miniature landscape.
+// Two staggered rows facing the viewer (user, 2026-12-28: the seven dwarfs only).
+// The group is about 1.1 m across, not a miniature landscape.
 export const AR_SPOTS = Object.freeze([
-  { x: 0, z: -.84, yaw: 0 },
-  { x: -2.18, z: -.52, yaw: .15 },
-  { x: -1.50, z: .78, yaw: .10 },
-  { x: -.96, z: -.65, yaw: .08 },
-  { x: 0, z: .88, yaw: 0 },
-  { x: .96, z: -.65, yaw: -.08 },
-  { x: 1.50, z: .78, yaw: -.10 },
-  { x: 2.18, z: -.52, yaw: -.15 },
+  { x: -1.90, z: -.55, yaw: .15 },
+  { x: -1.30, z: .72, yaw: .10 },
+  { x: -.64, z: -.60, yaw: .05 },
+  { x: 0, z: .80, yaw: 0 },
+  { x: .64, z: -.60, yaw: -.05 },
+  { x: 1.30, z: .72, yaw: -.10 },
+  { x: 1.90, z: -.55, yaw: -.15 },
 ].map(Object.freeze));
 
 export function createSnowWhiteAR({ THREE, reducedMotion = () => false, audio }) {
   const object = new THREE.Group();
-  object.name = 'AR Snow White and the Seven Dwarfs';
+  object.name = 'AR Seven Dwarfs';
   const kit = createSceneKit(THREE, object, { flatShading: true });
   const sound = createStorySound(audio);
-  const cast = [
-    createSnowWhite(THREE, object, kit, { ...AR_SPOTS[0], sound }),
-    ...DWARFS.map((spec, i) => createDwarf(THREE, object, kit, spec, { ...AR_SPOTS[i + 1], celebrating: true, sound })),
-  ];
+  const cast = DWARFS.map((spec, i) => createDwarf(THREE, object, kit, spec, { ...AR_SPOTS[i], celebrating: true, sound }));
   // Keep individual invisible hit spheres so taps reach the nearest character.
   // They are not rendered or used to compute the floor contact.
   mergeColoredParts(THREE, object);
@@ -44,7 +39,7 @@ export function createSnowWhiteAR({ THREE, reducedMotion = () => false, audio })
   });
   object.scale.setScalar(AR_SCALE);
   const shadows = cast.map((actor, i) => createSoftShadow(THREE, object, {
-    radius: i === 0 ? [.57, .45] : [.40, .32], opacity: .55,
+    radius: [.40, .32], opacity: .55,
     x: AR_SPOTS[i].x, z: AR_SPOTS[i].z, y: .004 / AR_SCALE,
     name: 'AR ' + actor.id + ' shadow',
   }));
@@ -59,10 +54,7 @@ export function createSnowWhiteAR({ THREE, reducedMotion = () => false, audio })
       const wave = calm ? 0 : .79 * hold(clock, [waveStart, waveStart + 1.45], .75);
       const solo = calm ? 0 : .55 * hold(clock, [6.9 + (i % 3) * .95, 8.4 + (i % 3) * .95], .7);
       const dance = Math.max(solo, (.72 + (i % 3) * .075) * allDance);
-      Object.assign(actor.travel, {
-        weight: 1, ...spot, wave, dance,
-        ...(i === 0 ? { bow: calm ? 0 : .7 * hold(clock, [9.6, 10.5], .7) } : {}),
-      });
+      Object.assign(actor.travel, { weight: 1, ...spot, wave, dance });
       actor.update(dt);
       actor.object.position.y += floors[i];
       shadows[i].mesh.rotation.y = actor.object.rotation.y;
