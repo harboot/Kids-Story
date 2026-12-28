@@ -8,6 +8,7 @@ import { createGroundMesh } from '../../core/terrain.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
+import { createSquareFilm } from './square-watch.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -56,11 +57,11 @@ const FACADE = polar(L.facade), TENT = polar(L.tent);
 const DOOR = { x: Math.sin(L.facade.a) * (L.facade.r - 1.6), z: Math.cos(L.facade.a) * (L.facade.r - 1.6) };
 
 void DOOR; void TENT;
-// The opening's spots: Geppetto at the second-hand stall (hanging up his coat), and
+// The story's spots: Geppetto at the second-hand stall (hanging up his coat), and
 // Pinocchio waiting for his book in front of Geppetto's own place.
 export const STALL_SPOT = Object.freeze({ x: -3.75, z: 5.1, yaw: Math.atan2(-.65, .89) });
 export const WAIT_SPOT = Object.freeze({ x: -.4, z: 4.1, yaw: Math.atan2(L.geppetto.x + .4, L.geppetto.z - 4.1) });
-// Pinocchio's skip once round the fountain: from where he waits (the opening) or from
+// Pinocchio's skip once round the fountain: from where he waits (the film) or from
 // his stone step (the story tap), ending back up on the step.
 const RING = [[-2.4, 0, 1.4], [-1.5, 0, -2.2], [1.3, 0, -2.3], [2.7, 0, .5]];
 const STEP = [L.pinocchio.x, 0, L.pinocchio.z];
@@ -69,24 +70,6 @@ export const SQUARE_STEPS = Object.freeze({ coat: .6, book: 1.6, walk: [2.2, 4.2
 // waving, and back up; the camera runs alongside.
 export const SKIP = Object.freeze({ skip: [.3, 5.7], wave: [2.2, 4], end: 6.4 });
 
-/**
- * The 13-second cinematic follows the story text: at the second-hand stall Geppetto
- * hangs up his only coat and takes the ABC book, walks over and gives it to
- * Pinocchio ("Off you go, my boy!"), then runs alongside Pinocchio skipping round the
- * fountain past the busy villagers, and ends wide on him waving from his stone step
- * with Geppetto behind.
- */
-export const SQUARE_INTRO = Object.freeze({
-  duration: 13, absolute: true,
-  keys: Object.freeze([
-    { t: 0, look: [-4, 1.7, 5.5], angle: -.8, distance: 3.6, height: .5 },
-    { t: 2.6, look: [-2.2, 1.6, 4.4], angle: .55, distance: 4.4, height: .6 },
-    { t: 4.6, look: [-.85, 1.3, 4], angle: .2, distance: 3.6, height: .4 },
-    { t: 7.4, look: [-1.8, 1.2, -.4], angle: -1.3, distance: 4.6, height: 1.2 },
-    { t: 9.6, look: [1.8, 1.2, -1.4], angle: 1, distance: 4.8, height: 1.4 },
-    { t: 11.4, look: [.4, 1.7, 3.4], angle: .35, distance: 6.4, height: 1.4 },
-  ]),
-});
 export const SKIP_CINEMATIC = Object.freeze({
   duration: 7, fromPose: true, absolute: true,
   keys: Object.freeze([
@@ -172,7 +155,7 @@ export const SQUARE_POSE = pinocchioPose({ ...L.pinocchio, y: L.pinocchio.pedest
 // Scene 3: in the morning Geppetto (who sold his only coat for an ABC book) waves
 // Pinocchio off to school across the busy village square.
 export function createSquareScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SQUARE_INTRO, ...SQUARE_POSE });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...SQUARE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: MORNING.sky, fog: [34, 95], fogColor: MORNING.fog,
@@ -207,7 +190,8 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   const ducks = createDuckFamily(ctx, L.ducks);
   const hedgehog = createHedgehogCart(ctx, L.hedgehog);
 
-  // The opening: the coat, the book, "Off you go!" and the skip across the square.
+  // The story: the coat, the book, "Off you go!" and the skip across the square
+  // (played by the film, square-watch.js; at rest it has all happened).
   const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
   const span = (t, [a, b]) => (t - a) / (b - a), hold = (t, [a, b], edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
   const turnToward = (from, to, dt) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return Math.abs(d) <= dt * 3.4 ? to : from + Math.sign(d) * dt * 3.4; }; // calm turns
@@ -218,7 +202,7 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   const S = SQUARE_STEPS, G = L.geppetto;
   const toGeppetto = createPathMover([[STALL_SPOT.x, 0, STALL_SPOT.z], [-2.4, 0, 4.4], [G.x, 0, G.z]]);
   const roundFromWait = createPathMover([[WAIT_SPOT.x, 0, WAIT_SPOT.z], ...RING, STEP]), roundFromStep = createPathMover([STEP, ...[...RING].reverse(), [-1, 0, 3.4], STEP]);
-  let story = 0, settled = false, gHeading = STALL_SPOT.yaw, pHeading = WAIT_SPOT.yaw, skipClock = -1, skipNext = true;
+  let story = 0, filmAt = 0, settled = false, gHeading = STALL_SPOT.yaw, pHeading = WAIT_SPOT.yaw, skipClock = -1, skipNext = true;
   // Pinocchio round the fountain: `t` seconds into a skip of `timing` along `path`.
   const skipAt = (t, timing, path) => {
     const u = smooth(span(t, timing.skip)), place = path.progress(u);
@@ -227,9 +211,8 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   };
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < S.settle) story = S.settle;
       const before = story;
-      story += dt;
+      story = film.playing ? filmAt : story + dt;
       const t = story, passed = step => before < step && t >= step;
       // Geppetto: hangs up his coat, takes the book, walks over, gives it, "Off you go!".
       let gPlace = { position: [STALL_SPOT.x, 0, STALL_SPOT.z], yaw: STALL_SPOT.yaw };
@@ -265,7 +248,10 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
         settled = true; geppetto.reset(); pinocchio.reset(); pinocchio.book.visible = true;
       }
     },
-    reset() { story = 0; settled = false; gHeading = STALL_SPOT.yaw; pHeading = WAIT_SPOT.yaw; skipClock = -1; skipNext = true; },
+    reset() { // at rest: the book given, Pinocchio up on his step
+      story = S.settle; settled = true; gHeading = G.yaw; pHeading = L.pinocchio.yaw; skipClock = -1; skipNext = true;
+      coat.cloth.visible = true; coat.cloth.scale.setScalar(1); giftBook.visible = false; pinocchio.book.visible = true;
+    },
   };
   // The story tap on Pinocchio: every other tap he skips once round the fountain again.
   const skipping = {
@@ -280,7 +266,7 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
     },
     reset() {},
   };
-  const ready = () => settled && skipClock < 0 && !pinocchio.busy;
+  const ready = () => !film.playing && settled && skipClock < 0 && !pinocchio.busy;
   const pinocchioTarget = {
     ...pinocchio,
     cinematic: () => (skipNext && ready() ? SKIP_CINEMATIC : null),
@@ -293,8 +279,18 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
 
   const targets = [pinocchioTarget, geppetto, chirpTarget, ...people, baker, goose, ducks, hedgehog, ...set.targets, coat];
   const things = [opening, skipping, pinocchio, geppetto, chirp, ...people, baker, goose, ducks, hedgehog, set, coat];
+  const film = createSquareFilm({
+    geppetto, chirp, others: [...people, baker, goose, ducks, hedgehog],
+    at: seconds => { filmAt = seconds; },
+    start() { // early in the morning, the coat not yet on the stall
+      sparkles.clear(); notes.clear();
+      for (const thing of things) thing.reset();
+      story = 0; filmAt = 0; settled = false; gHeading = STALL_SPOT.yaw; pHeading = WAIT_SPOT.yaw;
+    },
+  });
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
-  return template.complete({
+  opening.reset();
+  return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.square,
     update(dt) {
@@ -302,6 +298,6 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
       notes.update(dt);
       sparkles.update(dt);
     },
-    reset() { sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); },
-  });
+    reset() { film.reset(); sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); opening.reset(); },
+  }), { watch: film });
 }

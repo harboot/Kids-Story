@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/pinocchio/index.js';
+import { SQUARE_LAYOUT } from '../stories/pinocchio/square-scene.js';
+import { SHOW_LAYOUT } from '../stories/pinocchio/show-scene.js';
 import { SEAT } from '../stories/pinocchio/alive-scene.js';
 import { buildScene } from './helpers/story-checks.mjs';
 import { WORKSHOP_LAYOUT } from '../stories/pinocchio/workshop-scene.js';
@@ -9,7 +11,10 @@ import { checkFilms } from './helpers/watch-checks.mjs';
 
 const { room } = WORKSHOP_LAYOUT;
 const ground = (x, z) => (Math.abs(x - room.x) < room.width / 2 + .6 && Math.abs(z - room.z) < room.depth / 2 + .2 ? room.height + room.rise + 1.6 : 0);
-checkFilms(story, { workshop: { ground }, alive: { ground } }, { hero: 'Geppetto', characters: ['Geppetto', 'Pinocchio', 'Stella'] });
+const houses = (x, z) => (Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? 9 : 0);
+const stage = SHOW_LAYOUT.stage;
+const theatre = (x, z) => (Math.abs(x - stage.x) < stage.width / 2 + .6 && Math.abs(z - stage.z) < stage.depth / 2 + .4 ? stage.floor + stage.height + 1 : houses(x, z));
+checkFilms(story, { workshop: { ground }, alive: { ground }, square: { ground: houses }, show: { ground: theatre, hero: 'Pinocchio' } }, { hero: 'Geppetto', characters: ['Geppetto', 'Pinocchio', 'Stella', 'Bruno'] });
 
 test('alive: Geppetto sleeps sitting on the barrel, then stands; the puppet\'s eyes stay shut until he lives', () => {
   const factories = story.load().sceneFactories;

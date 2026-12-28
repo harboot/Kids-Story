@@ -1,7 +1,7 @@
 import { WORKSHOP_LAYOUT, WISH_CINEMATIC as GEPPETTO_WISH_CINEMATIC } from '../stories/pinocchio/workshop-scene.js';
 import { MAGIC_CINEMATIC } from '../stories/pinocchio/alive-scene.js';
-import { SQUARE_INTRO, SQUARE_LAYOUT, SKIP_CINEMATIC, SQUARE_POSE } from '../stories/pinocchio/square-scene.js';
-import { SHOW_INTRO, SHOW_LAYOUT, GIFT_CINEMATIC, SHOW_POSE } from '../stories/pinocchio/show-scene.js';
+import { SQUARE_LAYOUT, SKIP_CINEMATIC, SQUARE_POSE } from '../stories/pinocchio/square-scene.js';
+import { SHOW_LAYOUT, GIFT_CINEMATIC, SHOW_POSE } from '../stories/pinocchio/show-scene.js';
 import { TREEHOUSE_INTRO, TREEHOUSE_LAYOUT, TREEHOUSE_POSE } from '../stories/pinocchio/treehouse-scene.js';
 import { HOME_CINEMATIC, PLAYTIME_INTRO, PLAYTIME_LAYOUT, PLAYTIME_POSE } from '../stories/pinocchio/playtime-scene.js';
 import { SHORE_INTRO, SHORE_LAYOUT, SWIM_CINEMATIC, SHORE_POSE } from '../stories/pinocchio/shore-scene.js';
@@ -25,10 +25,10 @@ const geppettoWish = { ...workshop, plan: GEPPETTO_WISH_CINEMATIC }; // scene 1'
 const stellaMagic = { ...workshop, plan: MAGIC_CINEMATIC }; // scene 2's story tap on Stella
 const home = { ...workshop, plan: HOME_INTRO }; // and on the last morning
 const school = SQUARE_LAYOUT.school;
-const square = { plan: SQUARE_INTRO, pose: SQUARE_POSE, ground: (x, z) => (Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? (Math.abs(x - school.x) < 4.5 && z < school.z + 3 ? 9 : 8) : Math.hypot(x, z) < 2 ? 3 : 0), reach: 30 }; // the square, its fountain, the town houses and the school
+const square = { pose: SQUARE_POSE, ground: (x, z) => (Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? (Math.abs(x - school.x) < 4.5 && z < school.z + 3 ? 9 : 8) : Math.hypot(x, z) < 2 ? 3 : 0), reach: 30 }; // the square, its fountain, the town houses and the school
 const squareSkip = { ...square, plan: SKIP_CINEMATIC }; // scene 3's story tap on Pinocchio
 const stage = SHOW_LAYOUT.stage, wagon = SHOW_LAYOUT.caravan, well = SHOW_LAYOUT.fountain;
-const show = { plan: SHOW_INTRO, pose: SHOW_POSE, reach: 30, ground: (x, z) => (Math.abs(x - stage.x) < stage.width / 2 + .6 && Math.abs(z - stage.z) < stage.depth / 2 + .4 ? stage.floor + stage.height + 2 // the theatre and its canopy
+const show = { pose: SHOW_POSE, reach: 30, ground: (x, z) => (Math.abs(x - stage.x) < stage.width / 2 + .6 && Math.abs(z - stage.z) < stage.depth / 2 + .4 ? stage.floor + stage.height + 2 // the theatre and its canopy
   : Math.abs(x - wagon.x) < 3 && Math.abs(z - wagon.z) < 1.8 ? 3.6 : Math.hypot(x - well.x, z - well.z) < 2 ? 3 : Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? 9 : 0) }; // no fountain in the middle at noon
 const brunoGift = { ...show, plan: GIFT_CINEMATIC }; // scene 4's story tap on Bruno
 const T = TREEHOUSE_LAYOUT, near = (x, z, p, r) => Math.hypot(x - p.x, z - p.z) < r;
@@ -45,7 +45,7 @@ const swim = { plan: SWIM_INTRO, reach: 30, ground: swimGround }; // the swells,
 const paddleMoment = { ...swim, plan: PADDLE_CINEMATIC }; // scene 9's story tap on Pinocchio
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('pinocchio', [...named({ geppettoWish, stellaMagic, square, squareSkip, show, brunoGift, treehouse, playtime, goHome, shore, swimMoment, belly, sneezeMoment, swim, paddleMoment, home })]);
+checkCameraClearance('pinocchio', [...named({ geppettoWish, stellaMagic, squareSkip, brunoGift, treehouse, playtime, goHome, shore, swimMoment, belly, sneezeMoment, swim, paddleMoment, home })]);
 
 test('pinocchio: in scenes 3 to 7 the play camera turns close round Pinocchio, clear of the trees and rides', () => {
   const factories = story.load().sceneFactories;
