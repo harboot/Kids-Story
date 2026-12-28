@@ -321,6 +321,26 @@ test('Malin comes out of the door, kisses Ibu’s hand, takes the parcel and wal
   loader.unload();
 });
 
+test('Malin walks upright through the door: nothing of the house touches his head or shoulders', () => {
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('promise'));
+  const malin = scene.scene.getObjectByName('Malin'), house = scene.scene.getObjectByName('Ibu’s stilt house');
+  const ray = new THREE.Raycaster(), up = new THREE.Vector3(0, 1, 0), clock = { t: 0 };
+  scene.watch.start();
+  scene.update(1 / 60);
+  for (let time = 0; time < PROMISE_STEPS.stairs[1]; time += .1) {
+    watchTo(scene, clock, PROMISE_FILM_MAP, time);
+    scene.scene.updateMatrixWorld(true);
+    const { x, y, z } = malin.position;
+    for (const [dx, dz] of [[0, 0], [.3, 0], [-.3, 0], [0, .2], [0, -.2]]) {
+      ray.set(new THREE.Vector3(x + dx, y + .6, z + dz), up);
+      ray.far = 1.3; // to 1.9 above his feet; he is about 1.7 tall
+      const [hit] = ray.intersectObject(house, true);
+      assert.equal(hit, undefined, `clear at ${time.toFixed(1)} s (${hit?.object.parent.name}, ${hit?.point.y.toFixed(2)})`);
+    }
+  }
+  loader.unload();
+});
+
 for (const aspect of [16 / 9, 9 / 16]) test(`rantau camera clears the port and the ship at aspect ratio ${aspect}`, () => {
   const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...RANTAU_POSE.framing }, aspect);
   assertCameraClear(GREET_CINEMATIC, rantauGround, 30, distanceScale, RANTAU_POSE);

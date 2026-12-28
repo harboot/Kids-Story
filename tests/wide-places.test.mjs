@@ -19,7 +19,7 @@ const OLD = Object.freeze({
   'ugly-duckling': 'hatch swim yard marsh cottage swans winter spring reflection home',
   'aladdin': 'bazaar stone-door jewel-garden hello-genie big-feast princess new-palace lamp-gone sleepy-magician lantern-party',
   'cinderella': 'hearth invitation goodbye godmother gown ball midnight pumpkin slipper wedding',
-  'malin-kundang': 'promise farewell work rantau waiting return gift denial tears stone',
+  'malin-kundang': 'work rantau',
   'prambanan': 'garden proposal condition summon builders worry false-dawn flee statue today',
   'danau-toba': 'fishing promise home lunch nibble broken-promise warning flood lake island',
   'abc-land': 'space forest farm snow planet candy pirate bakery',

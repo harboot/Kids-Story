@@ -11,7 +11,7 @@ export const promiseStoryAt = timeMap(PROMISE_FILM_MAP);
 
 export function createPromiseFilm({ at, start }) {
   const shots = [
-    { at: F.home, look: [-.4, 1.7, -.9], angle: .3, distance: 9, height: 2 },
+    { at: F.home, look: [-.3, 2.3, -.9], angle: .3, distance: 9.6, height: 1.8 },
     { at: F.door, look: [-.5, 1.8, -.8], angle: .45, distance: 5.4, height: 0.6 },
     { at: F.foot, look: [-.6, 1.25, 1], angle: .9, distance: 3.8, height: 0.5 },
     { at: F.kiss, look: [-.68, 1.2, 1.4], angle: 1.25, distance: 2.8, height: 0.3 },

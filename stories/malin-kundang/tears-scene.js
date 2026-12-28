@@ -42,7 +42,7 @@ export function createTearsScene({ THREE, scene, audio, reducedMotion = () => fa
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tears'), renderScene: scene, ...TEARS_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
-  const { fronds } = createHeadland(THREE, scene, kit, { mood: 'storm' });
+  const { fronds, sky } = createHeadland(THREE, scene, kit, { mood: 'storm' });
   const mother = createVillager(THREE, scene, kit, 'mother', WATCH_SPOT[0], WATCH_SPOT[2], 0, sound);
   mother.object.scale.multiplyScalar(1.03); // kneeling at rest, she stays an easy tap
   const { ship, sails } = createTradingShip(THREE, scene, kit);
@@ -68,6 +68,7 @@ export function createTearsScene({ THREE, scene, audio, reducedMotion = () => fa
     was = storyAt;
     if (film.playing) storyAt = tearsStoryAt(filmAt);
     time += dt;
+    sky(reducedMotion() ? 0 : time);
     const t = film.playing ? storyAt : clock.update(dt), again = prayer.update(dt);
     const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const gloom = smooth(span(t, S.clouds));
