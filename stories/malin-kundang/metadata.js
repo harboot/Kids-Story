@@ -31,10 +31,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'work',
   title: 'A Hard Worker',
   text: 'Malin worked hard on a trading ship. He washed the deck and pulled the sails. Little by little, he saved his coins.',
+  narration: Object.freeze([
+    'Malin found work on a big trading ship.',
+    'Every day, he washed the deck.',
+    'He lifted the heavy crates of spices.',
+    'Then he stacked them neatly.',
+    'He pulled the rope, and the sail fell open.',
+    'The captain came with a bag of coins.',
+    '“Thank you, sir!” Malin saved every coin.',
+  ]),
 }), Object.freeze({
   id: 'rantau',
   title: 'A Rich Trader',
   text: 'Years passed. Malin became a rich trader with his own ship, and he married a lady from a faraway town.',
+  narration: Object.freeze([
+    'Years went by. A great ship came into the harbour.',
+    'Down the plank came Malin, now a rich trader.',
+    'A young woman came to meet him.',
+    'She was to be Malin’s wife.',
+    'Malin bowed, and she bowed too.',
+    'Together they looked up at the ship.',
+    'Malin waved to his crew.',
+  ]),
 }), Object.freeze({
   id: 'waiting',
   title: 'Mother Waits',

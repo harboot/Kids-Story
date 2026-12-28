@@ -6,16 +6,18 @@ import { adaptStoryFraming } from '../core/story-framing.js';
 import { STORY_SCENE } from '../core/story-scene.js';
 import { PROMISE_FILM_MAP } from '../stories/malin-kundang/promise-watch.js';
 import { FAREWELL_FILM_MAP } from '../stories/malin-kundang/farewell-watch.js';
+import { WORK_FILM_MAP } from '../stories/malin-kundang/work-watch.js';
+import { RANTAU_FILM_MAP } from '../stories/malin-kundang/rantau-watch.js';
 import story from '../stories/malin-kundang/index.js';
 import { PROMISE_POSE, PROMISE_STEPS, GOODBYE_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
-import { RANTAU_INTRO, RANTAU_POSE, RANTAU_STEPS, GREET_CINEMATIC, rantauGround } from '../stories/malin-kundang/rantau-scene.js';
+import { RANTAU_POSE, RANTAU_STEPS, GREET_CINEMATIC, rantauGround } from '../stories/malin-kundang/rantau-scene.js';
 import { WAITING_INTRO, WAITING_POSE, WAITING_STEPS, LOOK_CINEMATIC, waitingGround } from '../stories/malin-kundang/waiting-scene.js';
 import { TEARS_INTRO, TEARS_POSE, TEARS_STEPS, PRAYER_CINEMATIC, tearsGround } from '../stories/malin-kundang/tears-scene.js';
 import { FAREWELL_POSE, WAVE_CINEMATIC, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
 import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
 import { STONE_INTRO, STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
 import { RETURN_INTRO, RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
-import { WORK_INTRO, WORK_POSE, WORK_STEPS, WORK_LAYOUT, CLIMB, CLIMB_CINEMATIC, workGround } from '../stories/malin-kundang/work-scene.js';
+import { WORK_POSE, WORK_STEPS, WORK_LAYOUT, CLIMB, CLIMB_CINEMATIC, workGround } from '../stories/malin-kundang/work-scene.js';
 import { GIFT_INTRO, GIFT_POSE, GIFT_STEPS, HUG_CINEMATIC, giftGround } from '../stories/malin-kundang/gift-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
@@ -311,7 +313,6 @@ test('Malin comes out of the door, kisses Ibu’s hand, takes the parcel and wal
 
 for (const aspect of [16 / 9, 9 / 16]) test(`rantau camera clears the port and the ship at aspect ratio ${aspect}`, () => {
   const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...RANTAU_POSE.framing }, aspect);
-  assertCameraClear(RANTAU_INTRO, rantauGround, 30, distanceScale, RANTAU_POSE);
   assertCameraClear(GREET_CINEMATIC, rantauGround, 30, distanceScale, RANTAU_POSE);
 });
 
@@ -320,15 +321,19 @@ test('Malin walks down from his ship and meets his wife on the quay', () => {
   const malin = scene.scene.getObjectByName('Malin');
   const wife = scene.scene.getObjectByName('Malin’s wife');
   assert.equal(scene.scene.getObjectByName('Ibu'), undefined);
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.ok(malin.position.y > 1, 'starts on the deck');
-  const advance = seconds => { for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60); };
-  advance(RANTAU_STEPS.settle + .2);
+  watchTo(scene, { t: 0 }, RANTAU_FILM_MAP, RANTAU_STEPS.settle);
+  scene.reset();
   assert.equal(malin.position.y, 0);
   assert.ok(Math.hypot(malin.position.x - wife.position.x, malin.position.z - wife.position.z) < 1.2);
   const lady = scene.tapTargets.find(target => target.id === 'wife');
   assert.ok(lady.cinematic());
   assert.equal(lady.onTap(), 'story');
   scene.reset();
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.ok(malin.position.y > 1);
   loader.unload();
 });
@@ -410,7 +415,7 @@ test('the story has ten scenes and a reading page, with the two new ones in plac
 });
 
 for (const aspect of [16 / 9, 9 / 16]) test(`work and gift cameras stay clear at aspect ratio ${aspect}`, () => {
-  for (const [pose, ground, plans] of [[WORK_POSE, workGround, [WORK_INTRO, CLIMB_CINEMATIC]], [GIFT_POSE, giftGround, [GIFT_INTRO, HUG_CINEMATIC]]]) {
+  for (const [pose, ground, plans] of [[WORK_POSE, workGround, [CLIMB_CINEMATIC]], [GIFT_POSE, giftGround, [GIFT_INTRO, HUG_CINEMATIC]]]) {
     const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...pose.framing }, aspect);
     for (const plan of plans) assertCameraClear(plan, ground, 30, distanceScale, pose);
   }
@@ -422,9 +427,11 @@ test('Malin washes the deck, stows the crate, opens the sail and earns his coins
   const malin = find('Malin'), mop = find('Deck mop'), crate = find('Carried spice crate'), pouch = find('Bag of coins');
   const [, mainSail] = scene.scene.getObjectsByProperty('name', 'Gaff sail');
   const ship = find('Wooden trading ship');
-  let now = 0;
-  const until = seconds => { for (; now < seconds - 1e-6; now += 1 / 60) scene.update(1 / 60); };
+  const clock = { t: 0 };
+  const until = seconds => watchTo(scene, clock, WORK_FILM_MAP, seconds);
   const hand = (figure, side) => ship.worldToLocal(figure.getObjectByName(`${side}Wrist`).getWorldPosition(new THREE.Vector3()));
+  scene.watch.start();
+  scene.update(1 / 60);
   const crateStart = crate.position.clone();
   until(1.5);
   const tip = new THREE.Vector3(0, 1, 0).applyQuaternion(mop.quaternion).multiplyScalar(hand(malin, 'right').distanceTo(mop.position)).add(mop.position);
@@ -436,18 +443,22 @@ test('Malin washes the deck, stows the crate, opens the sail and earns his coins
   assert.ok(crate.position.distanceTo(crateStart) > 2, 'the crate is stowed');
   assert.ok(mainSail.scale.y > .99, 'the big sail is open');
   assert.ok(pouch.position.distanceTo(hand(find('Captain'), 'right')) < .2, 'the captain brings the coins');
-  until(WORK_STEPS.settle + .5);
+  until(WORK_STEPS.settle);
   assert.ok(pouch.position.distanceTo(hand(malin, 'right')) < .2, 'Malin has the coins');
   assert.ok(Math.hypot(malin.position.x - WORK_LAYOUT.rest[0], malin.position.z - WORK_LAYOUT.rest[2]) < .01);
+  scene.reset();
+  let now = 0;
+  const play = seconds => { for (; now < seconds - 1e-6; now += 1 / 60) scene.update(1 / 60); };
   const deck = malin.position.y, target = scene.tapTargets.find(each => each.id === 'malin');
   assert.ok(target.cinematic());
   assert.equal(target.onTap(), 'story');
-  until(now + CLIMB.wave[0] + .5);
+  play(now + CLIMB.wave[0] + .5);
   assert.ok(malin.position.y > deck + 1.6, 'he climbs the mast');
-  until(now + CLIMB.end);
+  play(now + CLIMB.end);
   assert.ok(Math.abs(malin.position.y - deck) < 1e-6, 'and comes down again');
   assert.equal(target.onTap(), 'reaction');
-  scene.reset();
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.ok(crate.position.distanceTo(crateStart) < 1e-6);
   loader.unload();
 });
