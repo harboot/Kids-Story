@@ -110,10 +110,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'sleepy-magician',
   title: 'The Sleepy Magician',
   text: 'The magician sat in his big chair, snoring like a bear. On tiptoe, Aladdin and Princess Badra crept up and took back the lamp. “Thank you, my friends!” whispered the genie.',
+  narration: [
+    "The magician snores in his big chair, with the lamp on his lap.",
+    "Aladdin and Princess Badra tiptoe closer.",
+    "The magician snorts. Is he waking up?",
+    "They freeze, but he goes right on sleeping.",
+    "Aladdin lifts the lamp from the magician’s lap and steps back.",
+    "Aladdin rubs the lamp, and the genie comes out.",
+    "“Thank you, my friends!” The genie tucks the sleeper under a blanket.",
+  ],
 }), Object.freeze({
   id: 'lantern-party',
   title: 'The Lantern Party',
   text: 'That evening, the whole city came to a party. Aladdin let his lantern go, and hundreds more floated up to the stars. And from that day on, Aladdin, his mother, the princess and the genie were the happiest of friends.',
+  narration: [
+    "That evening, the city gathers for a party by the water.",
+    "Aladdin brings his lantern to his friends on the quay.",
+    "The genie blows a tiny light into the lantern.",
+    "Aladdin lifts the glowing lantern and lets it go.",
+    "They look up as his lantern climbs into the night.",
+    "Hundreds of lanterns follow it and shine like stars.",
+    "Aladdin, his mother, Badra, and the genie celebrate together as friends.",
+  ],
 })]);
 
 export const metadata = Object.freeze({
