@@ -9,14 +9,14 @@ function library(THREE,scene,kit,sound){
   const colors=[0x924553,0x396672,0x849258,0xb87938,0x725983].map(c=>matte(c));
   const paper=matte(0xf1d9ac),dark=matte(0x492d35);
   function shelves(name,x,z,yaw, ladder=false){
-    const rack=addGroup(THREE,scene,name,x,0,z,yaw);
+    const rack=addGroup(THREE,scene,name,x+.00137,0,z+.00153,yaw);
     mesh(box,dark,0,4.78,-.244,2.34,9.56,.25,rack);
     for(const side of [-1,1]){
       mesh(box,oak,side*1.12,4.81,.055,.167,9.62,.66,rack);
       mesh(box,gold,side*1.12,4.81,.401,.048,9.5,.041,rack);
     }
     for(let row=0;row<12;row++){
-      const y=.27+row*.78;
+      const y=.27089+row*.78;
       mesh(box,oak,0,y,.006,2.27,.092,.74,rack);
       mesh(box,gold,0,y+.011,.382,2.22,.037,.022,rack);
       for(let i=0;i<12;i++){
@@ -33,7 +33,7 @@ function library(THREE,scene,kit,sound){
     mesh(box,gold,0,9.75,.007,2.42,.077,.80,rack);
     mesh(box,oak,0,.137,.016,2.43,.23,.84,rack);
     if(ladder){
-      const steps=addGroup(THREE,rack,'Brass book ladder',.58,0,.93);
+      const steps=addGroup(THREE,rack,'Brass book ladder',.58,.00037,.93);
       const height=8.64,run=.57;
       for(const side of [-1,1]){
         const rail=mesh(box,oak,side*.255,height/2,-run/2,.086,height,.095,steps);
