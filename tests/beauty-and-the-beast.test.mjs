@@ -24,9 +24,16 @@ test('Belle explores the market, reads, greets her neighbours, and waves to her 
   for(let i=0;i<2;i++){
     scene.reset();scene.watch.start();run(24);
     assert.ok(near(belle.position,-2.15,-.8)&&book.rotation.y<-1.8);
-    run(22);assert.ok(belle.position.x>1.7&&Math.abs(book.rotation.y)<.01);
+    const faces=actor=>{
+      const direction=new THREE.Vector3(0,0,1).applyQuaternion(belle.quaternion);
+      const toward=actor.position.clone().sub(belle.position).setY(0).normalize();
+      assert.ok(direction.dot(toward)>.97);
+    };
+    run(20);faces(find('Baker'));
+    run(2);assert.ok(belle.position.x>1.7&&Math.abs(book.rotation.y)<.01);
     run(11);assert.ok(near(belle.position,.33,.38));
-    run(11);assert.ok(father.position.z<-1.2);
+    run(7);faces(father);
+    run(4);assert.ok(father.position.z<-1.2);
     scene.reset();assert.ok(near(belle.position,0,.25)&&near(father.position,1.66,.28));
   }
   const target=scene.tapTargets.find(t=>t.id==='belle');assert.ok(target.cinematic());target.onTap({});run(2);assert.ok(book.rotation.y<-1.8);
@@ -167,22 +174,25 @@ test('Library entry loads ten films and one bilingual reading with shared source
     }
   }finally{setLanguage('en');loader.unload();}
 });
-test('Homepage AR opens the pair, waves and changes form both ways',async()=>{
+test('Homepage AR places Beast and reacts to a tap',async()=>{
   const module=(await stories[story.id].loadModule()).default;
   assert.equal(storyActivities.ar[story.id],'full-story');
   for(const calm of [false,true]){
     const model=module.arModels[storyActivities.ar[story.id]]({THREE,reducedMotion:()=>calm});
-    const find=n=>model.object.getObjectByName(n),prince=find('Prince'),halo=find('Spell sparks');
-    const tap=x=>model.tap(new THREE.Raycaster(new THREE.Vector3(x,.46,2),new THREE.Vector3(0,0,-1)));
-    const run=n=>{for(let i=0;i<n;i++)model.update(1/60);};
-    assert.ok(find('AR Belle shadow')&&find('AR Beast shadow')&&!find('Hit area')&&!find('Moonstone castle'));
+    const find=name=>model.object.getObjectByName(name);
+    const tap=x=>model.tap(new THREE.Raycaster(new THREE.Vector3(x,.65,2),new THREE.Vector3(0,0,-1)));
+    const glimmer=find('Medallion glimmer');
+    const run=frames=>{for(let i=0;i<frames;i++)model.update(1/60);};
+    assert.ok(find('Beast')&&find('AR Beast shadow'));
+    for(const name of ['Belle','Prince','Hit area','Moonstone castle'])assert.ok(!find(name),name);
+    assert.ok(!glimmer.visible);
     assert.equal(tap(2),false);
-    const arm=find('Belle').getObjectByName('rightShoulder'),start=arm.quaternion.clone();
-    assert.ok(tap(-.262));run(calm?130:60);
-    assert.ok(arm.quaternion.angleTo(start)>.6&&!prince.visible);
-    for(const next of [true,false]){
-      assert.ok(tap(.262));run(40);assert.equal(halo.visible,!calm);
-      run(90);assert.equal(prince.visible,next);assert.ok(!halo.visible);
+    for(let i=0;i<2;i++){
+      assert.ok(tap(0));
+      run(60);
+      assert.ok(glimmer.visible);
+      run(120);
+      assert.ok(!glimmer.visible);
     }
     disposeObjectTree(model.object);
   }

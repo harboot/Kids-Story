@@ -34,4 +34,4 @@
 - `spell.js` menyelaraskan dua rig di bawah selubung cahaya. Kembalikan visibilitas saat reset. Aktor Beast tetap mengendalikan posisi dan bayangan.
 ## Penutup dan AR
 - Scene 11 The Complete Story (`full-story`) memakai `reading.js` dan `lang/id.js`. Sumber sejarah disimpan di versi Inggris dan dipakai kedua bahasa.
-- `ar-adapter.js` memasangkan Belle dan Beast tanpa diorama. Bayangan berada di root AR. `spell.js` menyelaraskan dua rig sehingga arah wajah tetap sama saat berganti wujud. Buang hit box sebelum mengukur model.
+- `ar-adapter.js` menampilkan Beast dengan busana upacara, respons sapaan dan cahaya medali. Bayangan berada di root AR. Buang hit box sebelum mengukur model.
