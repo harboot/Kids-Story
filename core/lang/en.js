@@ -9,7 +9,7 @@ export default Object.freeze({
   'home.arUnsupported': 'Not supported on this device',
   'startup.ready': 'Your storybook is ready!',
   'startup.downloading': 'Preparing story files…',
-  'startup.downloaded': 'Preparing {completed} of {total} files… {percent}%',
+  'startup.downloaded': 'Downloading {completed} of {total} files… {percent}%',
   'startup.onlineOnly': 'Offline download unavailable. You can read online.',
   'update.ready': 'Update ready',
   'update.applying': 'Applying update…',

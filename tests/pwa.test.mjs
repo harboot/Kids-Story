@@ -147,10 +147,10 @@ function workerHarness(assets, { previous = 'none', response, write, clients = [
     delete fingerprints['./style.css'];
     previousFiles.set('./__kids_story_cache_manifest__', new Response(JSON.stringify(fingerprints)));
   }
-  const downloaded = [], oldLookups = [], matches = [], progress = [], cache = new Map(), listeners = {};
+  const downloaded = [], oldLookups = [], matches = [], progress = [], totals = [], cache = new Map(), listeners = {};
   let activated = false, deleted;
   const keys = previous === 'none' ? [] : ['kids-story-old'];
-  const reader = { id: 'reader', url: 'https://example.test/', postMessage: event => { if (event.status === 'downloading') progress.push(event.completed); } };
+  const reader = { id: 'reader', url: 'https://example.test/', postMessage: event => { if (event.status === 'downloading') { progress.push(event.completed); totals.push(event.total); } } };
   previousFiles.set('./old-chunk.js', new Response('old chunk'));
   const runWorker = () => runInNewContext(worker, {
     crypto: webcrypto, Response, URL,
@@ -190,7 +190,7 @@ function workerHarness(assets, { previous = 'none', response, write, clients = [
     },
   });
   runWorker();
-  return { original, downloaded, oldLookups, matches, progress, cache, restart: runWorker,
+  return { original, downloaded, oldLookups, matches, progress, totals, cache, restart: runWorker,
     activate() { let result; listeners.activate({ waitUntil: promise => { result = promise; } }); return result; },
     async message(data) { let result, reply; listeners.message({ data, source: reader, ports: [{ postMessage: value => { reply = value; } }], waitUntil: promise => { result = promise; } }); await result; return reply; },
     get activated() { return activated; }, get deleted() { return deleted; },
@@ -222,7 +222,10 @@ test('updates reuse matching assets from legacy and fingerprinted caches and rol
       assert.equal(h.deleted, fail ? 'kids-story-0123456789abcdef' : undefined);
       if (previous === 'fingerprinted') assert.ok(!h.oldLookups.includes('./style.css'), 'skip known changed cache entries');
       if (previous === 'none') assert.equal(h.oldLookups.length, 0);
-      if (!fail) assert.equal(h.progress.at(-1), assets.length);
+      if (!fail) {
+        assert.equal(h.progress.at(-1), expected.length, 'only downloaded files are counted');
+        assert.equal(h.totals.at(-1), expected.length);
+      }
     }
   }
 });

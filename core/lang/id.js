@@ -9,7 +9,7 @@ export default Object.freeze({
   'home.arUnsupported': 'Tidak didukung di perangkat ini',
   'startup.ready': 'Buku ceritamu sudah siap!',
   'startup.downloading': 'Menyiapkan berkas cerita…',
-  'startup.downloaded': 'Menyiapkan {completed} dari {total} berkas… {percent}%',
+  'startup.downloaded': 'Mengunduh {completed} dari {total} berkas… {percent}%',
   'startup.onlineOnly': 'Unduhan offline tidak tersedia. Kamu bisa membaca online.',
   'update.ready': 'Pembaruan siap',
   'update.applying': 'Menerapkan pembaruan…',
