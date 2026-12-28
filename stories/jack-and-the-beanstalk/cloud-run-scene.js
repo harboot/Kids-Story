@@ -9,6 +9,7 @@ import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBouncyClouds } from './bouncy-clouds.js';
 import { createPerson } from './characters.js';
+import { createRunFilm, runStoryAt } from './cloud-run-watch.js';
 import { BRIDGE_HEIGHT, createCloudCastle, createSkyBird } from './cloud-castle.js';
 import { reactiveProp } from './farm-activities.js';
 import { createGoldenEggs } from './golden-eggs.js';
@@ -45,17 +46,6 @@ const HOP = [.24, .78]; // the part of a leg spent in the air
 const jackLands = k => S.jack + S.jackLeg * (k - 1 + HOP[1]);
 const giantLands = k => S.giant + S.giantLeg * (k - 1) + 1.75;
 
-export const RUN_INTRO = {
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [6.7, 4.7, -7.3], angle: .9, distance: 7.2, height: 1.7 },
-    { t: 2.7, look: [7.9, 4.3, -4.5], angle: .95, distance: 7, height: 1.6 },
-    { t: 5.1, look: [6.9, 4.4, -1.6], angle: .75, distance: 8.2, height: 1.8 },
-    { t: 7.4, look: [4.2, 4.5, 1.6], angle: .55, distance: 9, height: 1.9 },
-    { t: 9.3, look: [.8, 4.3, 3.5], angle: .35, distance: 6.4, height: 1.3 },
-    { t: 11.2, look: [5.1, 5, 1.2], angle: .3, distance: 8, height: 1.1 },
-  ],
-};
 // The story tap on the giant (every other tap): he stumbles and a wisp tickles his nose.
 export const SNEEZE_STEPS = Object.freeze({ stumble: [0, .75], tickle: [.75, 1.75], sneeze: 1.9, end: 3.3 });
 export const SNEEZE_LOOK = {
@@ -81,7 +71,7 @@ const bounceHeight = t => BOUNCES.reduce((y, [a, b, h]) => y + h * arc(span(t, [
 const TRIP = { out: [.1, 1.05], back: [1.45, 2.4], end: 2.7 }; // Jack hops one cloud back and returns
 
 export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(({ id }) => id === 'cloud-run'), ...RUN_POSE, renderScene: scene, intro: RUN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(({ id }) => id === 'cloud-run'), ...RUN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xa8d6ef, fog: [24, 72], fogColor: 0xc6e0ef,
@@ -170,8 +160,10 @@ export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () =>
     id: `bouncy-cloud-${i}`, object: puffs.clouds[i].object, onTap() { landOn(i, 3.4, 9); sound(cue); },
   }));
 
-  let time = 0, jackYaw = 0, giantYaw = 0, reach = 0;
-  const cue = (step, act) => { if (clock.active && clock.passed(step)) act(); };
+  // The story, played by the film (cloud-run-watch.js); at rest the giant is stuck.
+  let time = 0, jackYaw = 0, giantYaw = 0, reach = 0, filmAt = 0, storyAt = 0, was = 0;
+  const passed = step => (film.playing ? was < step && storyAt >= step : clock.passed(step));
+  const cue = (step, act) => { if (clock.active && passed(step)) act(); };
   const stops = [jackStart, ...RUN_CLOUDS.slice(1)];
   const strides = [giantStart, RUN_CLOUDS[1], RUN_CLOUDS[2], RUN_CLOUDS[STUCK]];
   const between = (a, b, k) => a + (b - a) * k;
@@ -193,6 +185,10 @@ export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () =>
       spot = hopTo(stops[i], stops[i + 1], i, i + 1, legs - i);
       walk = 1.35 * hold(t, [S.jack - .2, S.jack + S.jackLeg * LAST - .25], .3);
       if (t < S.look) yaw = heading(stops[i], stops[i + 1]);
+      if (jump >= 0) { // the film's happy bounces
+        jack.object.position.y += bounceHeight(jump);
+        for (const [, down, height] of BOUNCES) if (bounce.passed(down)) landOn(LAST, 3.4 * height, 5);
+      }
     } else if (hop >= 0) {
       const f = smooth(span(hop, TRIP.out)) - smooth(span(hop, TRIP.back));
       spot = hopTo(RUN_CLOUDS[LAST], RUN_CLOUDS[LAST - 1], LAST, LAST - 1, f);
@@ -256,7 +252,9 @@ export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () =>
 
   function update(dt) {
     time += dt;
-    const t = clock.update(dt);
+    was = storyAt;
+    if (film.playing) storyAt = runStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt);
     cue(S.call[0], () => sound('giantCall'));
     for (let k = 1; k <= LAST; k++) cue(jackLands(k), () => { landOn(k, 2.4, 6); sound(k % 2 ? 'cloudBounce' : 'cloudBounceHigh'); });
     for (let k = 1; k <= STUCK; k++) cue(giantLands(k), () => { landOn(k, 4.6, 14); sound('cloudThump'); });
@@ -274,8 +272,8 @@ export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () =>
     sparkles.update(dt);
   }
 
-  function reset() {
-    time = reach = 0;
+  function rewind(still) {
+    time = reach = filmAt = storyAt = was = 0;
     again = false;
     for (const action of [clock, trip, sneeze, laying, flapping]) action.reset();
     bounce.reset();
@@ -283,17 +281,30 @@ export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () =>
     sparkles.clear();
     puffs.reset();
     giant.object.rotation.x = 0;
-    jackYaw = reducedMotion() ? jackHome.yaw : heading(stops[0], stops[1]);
-    giantYaw = reducedMotion() ? giantHome.yaw : heading(strides[0], strides[1]);
-    if (reducedMotion()) { puffs.load(STUCK, .24); puffs.settle(); }
+    jackYaw = still ? jackHome.yaw : heading(stops[0], stops[1]);
+    giantYaw = still ? giantHome.yaw : heading(strides[0], strides[1]);
+    if (still) { puffs.load(STUCK, .24); puffs.settle(); }
+  }
+
+  const film = createRunFilm({
+    at: seconds => { filmAt = seconds; },
+    start() { rewind(false); update(0); },
+    sneeze() { sneeze.start(); sound('giantCall'); },
+    bounce() { bounce.start(); sound('cloudBounceHigh'); },
+  });
+
+  function reset() {
+    film.reset();
+    rewind(true);
+    clock.update(S.settle);
     update(0);
   }
 
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
-    tapTargets: [{ ...jack, onTap: jackTap.onTap }, { ...giant, onTap: giantTap.onTap, cinematic: giantTap.cinematic },
+  return Object.assign(template.complete({
+    tapTargets: [{ ...jack, onTap: jackTap.onTap }, { ...giant, onTap: giantTap.onTap, cinematic: () => (film.playing ? null : giantTap.cinematic()) },
       henTarget, birdTap, rainbowTap, ...cloudTaps, vine.leafTap, door].map(toTapTarget),
     update, reset, music: MUSIC.cloudRun,
-  });
+  }), { watch: film });
 }

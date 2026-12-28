@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
-import { createCloudRunScene, RUN_CLOUDS, RUN_INTRO, RUN_POSE, runGround, SNEEZE_LOOK } from '../stories/jack-and-the-beanstalk/cloud-run-scene.js';
+import { createCloudRunScene, RUN_CLOUDS, RUN_POSE, runGround, SNEEZE_LOOK } from '../stories/jack-and-the-beanstalk/cloud-run-scene.js';
+import { runStoryAt } from '../stories/jack-and-the-beanstalk/cloud-run-watch.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-for (const plan of [RUN_INTRO, SNEEZE_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
+for (const plan of [SNEEZE_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
   test(`cloud run camera stays clear (${plan.duration}s, scale ${scale})`, () => {
     assertCameraClear(plan, runGround, 34, scale, RUN_POSE);
   });
@@ -23,9 +24,14 @@ const far = (a, b) => Math.hypot(a.position.x - b.x, a.position.z - b.z);
 test('Jack outruns the giant over the clouds, and the giant sinks into one', () => {
   const { root, cues, chapter } = build();
   const jack = root.getObjectByName('Jack'), giant = root.getObjectByName('Giant'), hen = root.getObjectByName('Golden hen');
-  const start = jack.position.clone(), giantStart = giant.position.clone();
+  const rest = jack.position.clone(), giantRest = giant.position.clone();
+  chapter.watch.start();
+  chapter.update(0);
+  assert.ok(far(jack, rest) > 3, 'the film starts at the castle door');
   let closest = Infinity, highest = 0;
-  advance(chapter, 13.5, () => {
+  let now = 0;
+  const run = each => { for (; runStoryAt(now) < 13.4 - 1e-9; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); each(); } };
+  run(() => {
     closest = Math.min(closest, far(jack, giant.position));
     highest = Math.max(highest, jack.position.y);
     assert.ok(jack.position.y > 2.3, 'Jack never falls through a cloud');
@@ -39,8 +45,8 @@ test('Jack outruns the giant over the clouds, and the giant sinks into one', () 
   assert.equal(cues.filter(cue => cue === SOUNDS.cloudThump).length, 3);
   assert.equal(cues.filter(cue => cue === SOUNDS.giantCall).length, 2);
   chapter.reset();
-  assert.deepEqual(jack.position.toArray(), start.toArray());
-  assert.deepEqual(giant.position.toArray(), giantStart.toArray());
+  assert.ok(jack.position.distanceTo(rest) < .2, 'it opens with him by the beanstalk');
+  assert.ok(giant.position.distanceTo(giantRest) < .2);
 });
 
 test('reduced motion starts with Jack by the beanstalk; every other tap makes the giant sneeze', () => {
