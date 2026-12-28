@@ -1,6 +1,6 @@
 # The Ugly Duckling: catatan kode
 
-Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, dingin, semi. Judul dan teks kartu ada di `metadata.js`. Scene 1–2 memakai Watch sesuai `docs/WATCH.md`; scene lain tetap memakai pembukaan masing-masing.
+Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, dingin, semi. Judul dan teks kartu ada di `metadata.js`. Scene 1–4 memakai Watch sesuai `docs/WATCH.md`; scene lain tetap memakai pembukaan masing-masing.
 
 ## Aturan
 
@@ -50,12 +50,12 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 ### Scene 3: The Farmyard (`yard`)
 
-- File: `yard-scene.js`, `yard.js`.
+- File: `yard-scene.js`, `yard-watch.js`, `yard.js`. Play menampilkan si abu-abu bersama Ibu Bebek setelah film.
 - `YARD.pond`: kolam bebek. Pagar melingkar dengan gerbang di barat daya.
 
 ### Scene 4: Running Away (`marsh`)
 
-- File: `marsh-scene.js`, `marsh.js`.
+- File: `marsh-scene.js`, `marsh-watch.js`, `marsh.js`. Pose Play berada di batang kayu; reset film juga memulihkan posisi bebek liar.
 - `MARSH.pools` (air sedikit emissive) dan `MARSH.clumps` (alang-alang). Pagar tua punya celah di bawah palang; matahari rendah di barat.
 
 ### Scene 5: The Old Cottage (`cottage`)

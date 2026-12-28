@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
@@ -12,20 +12,11 @@ import { heroPose } from './camera-track.js';
 import { createChicken, createTurkey } from './farm-animals.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
+import { between } from '../../core/story-watch.js';
+import { createYardFilm, YARD_STEPS as S } from './yard-watch.js';
 import { createFarmyard, YARD, yardGround } from './yard.js';
 
-// Scene 3: the farmyard at hot midday. Mother Duck leads her ducklings in through the
-// gate in a line; the big grey one waddles last and stumbles. The farm ducks, the
-// rooster and the turkey turn and laugh at him ("Look at that big ugly one!"); the
-// yellow ducklings giggle too and run off to the pond. He stops and hangs his head,
-// alone (his sad face close up, about 3 s); then Mother Duck comes back and spreads her
-// wings round him, and he looks up at her. Teasing stays gentle: laughing and turning
-// away, no pecking (user, 2026-12-20). The camera stands on one spot and turns in place.
-export const YARD_STEPS = Object.freeze({
-  parade: [.3, 4.4], stumble: [3, 3.7], laugh: [4.6, 6.9], puff: [5, 6.9], giggle: [5.8, 6.9], leave: [6.5, 8.7],
-  alone: [7.4, 10.6], back: [8.8, 10.6], shelter: [10.6, 12.8], lookUp: [11.3, 12.8], settle: 13,
-});
-const S = YARD_STEPS;
+// The farmyard actors share the same layout in Play and Watch.
 const line = createPathMover([[-7.6, 0, 5.6], [-5, 0, 3.6], [-2.6, 0, 2.4], [0, 0, 1.4], [2.2, 0, .2], [3.2, 0, -.7]]);
 const GAP = .85, LAST = 5 * GAP + .4;
 // The line walks on along the path; before the gate it waits in a queue behind its start.
@@ -54,26 +45,6 @@ export const YARD_POSE = heroPose([G[0], .75, G[2]], [1.4, 1.55, 4.8], { distanc
 const GREY_TO_LAUGHERS = yawTo(G, [-2.4, 0, -.8]);
 const GREY_TO_CAMERA = turnPart(yawTo(G, YARD_POSE.position), yawTo(G, L.mother.comfort), .2);
 const MOTHER_TO_GREY = turnPart(yawTo(L.mother.comfort, G), yawTo(L.mother.comfort, YARD_POSE.position), .5);
-export const YARD_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Mother Duck leads the line in through the gate.
-    { t: 0, look: [-6.2, .8, 4.6], angle: 1, distance: 4, height: .6 },
-    { t: 1.8, look: [-3.6, .7, 2.9], angle: .8, distance: 3.6, height: .7 },
-    // The grey duckling, last in line, stumbles: from ahead of him, so his face shows.
-    { t: 3.1, look: [-1.4, .6, 2.1], angle: 1.25, distance: 2.8, height: .7 },
-    // The farm ducks, rooster and turkey laugh at him: from beside him (out of the frame),
-    // so their faces turn toward the camera.
-    { t: 5, look: [-2.6, .9, -.6], angle: 1.35, distance: 3.5, height: .55 },
-    // The yellow ducklings giggle and run off to the pond.
-    { t: 6.7, look: [1.4, .6, .4], angle: .5, distance: 3.8, height: .8 },
-    // He hangs his head, alone: his face.
-    { t: 8.5, look: [G[0], .8, G[2]], angle: .4, distance: 2.1, height: .45 },
-    { t: 9.9, look: [G[0], .85, G[2]], angle: .15, distance: 2, height: .45 },
-    // Mother Duck spreads her wings round him.
-    { t: 11.5, look: [-1.2, .9, 1.8], angle: .45, distance: 3, height: .55 },
-  ],
-});
 // The grey duckling's story tap: his sad face, then Mother Duck's wings round him again.
 export const COMFORT_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -84,9 +55,9 @@ export const COMFORT_REPLAY = Object.freeze({
 });
 export const yardSceneGround = yardGround;
 
-export function createYardScene({ THREE, scene, audio, reducedMotion = () => false }) {
+export function createYardScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'yard'),
-    renderScene: scene, ...YARD_POSE, intro: YARD_INTRO });
+    renderScene: scene, ...YARD_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
@@ -127,37 +98,27 @@ export function createYardScene({ THREE, scene, audio, reducedMotion = () => fal
   water.name = 'Bucket water';
   const drops = [0, 1, 2, 3, 4].map(() => { const drop = mesh(round, matte(0xbfe6f0), 0, 0, 0, .05, .06, .05, bucket); drop.name = 'Water drop'; return drop; });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !grey.busy && !mother.busy });
   const comfortAgain = createActionClock(COMFORT_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: COMFORT_REPLAY,
-    ready: () => clock.settled && !comfortAgain.active,
+    ready: () => !film.playing && !comfortAgain.active,
     playing: () => comfortAgain.active,
     start() { comfortAgain.start(); sound('sad'); },
     react() { grey.onTap(); },
   });
   const splash = createActionClock(2.2), cackle = createActionClock(2.3), roll = createActionClock(2.4), slosh = createActionClock(2);
-  let motherHeading = start.yaw, greyHeading = start.yaw, idle = 0;
+  let motherHeading = start.yaw, greyHeading = start.yaw, idle = 0, time = 0;
   const chickHeadings = chicks.map(() => start.yaw);
   const stopped = chicks.map((_, i) => line.at(line.length - GAP * (i + 1)).position);
+  const film = createYardFilm({ layout: L, setTime(t) { time = t; }, resetPose, sound });
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), again = comfortAgain.update(dt), settled = clock.settled;
+    const settled = !film.playing, t = settled ? S.settle : time, again = comfortAgain.update(dt);
     const at = step => settled || t >= step;
-    if (!reducedMotion()) {
-      if (clock.passed(S.parade[0])) sound('quack');
-      if (clock.passed(S.stumble[0] + .2)) sound('stumble');
-      if (clock.passed(S.laugh[0])) sound('laugh');
-      if (clock.passed(S.puff[0] + .3)) sound('gobble');
-      if (clock.passed(S.laugh[0] + 1.2)) sound('crow');
-      if (clock.passed(S.giggle[0])) sound('giggle');
-      if (clock.passed(S.alone[0] + .6)) sound('sad');
-      if (clock.passed(S.shelter[0])) sound('comfort');
-    }
     const parade = settled ? 1 : smooth(span(t, S.parade));
     const s = parade * line.length;
-    const marching = settled ? 0 : hold(t, [S.parade[0], S.parade[1] - .1], .3);
+    const marching = settled ? 0 : between(t, S.parade[0], S.parade[1], 1.2);
 
     // Mother Duck leads the line to the pond's edge, looks back, then comes back to him.
     let spot, facing;
@@ -170,7 +131,7 @@ export function createYardScene({ THREE, scene, audio, reducedMotion = () => fal
     const replayShelter = again < 0 ? 0 : hold(again, [2.4, 4.6], .5);
     const shelter = Math.max(settled ? .45 : hold(t, [S.shelter[0], S.settle + 1], .6), replayShelter);
     mother.pose(dt, {
-      walk: Math.max(marching, settled ? 0 : hold(t, [S.back[0], S.back[1] - .1], .3)),
+      walk: Math.max(marching, settled ? 0 : between(t, S.back[0], S.back[1], .8)),
       spread: shelter, bow: .4 * shelter, look: settled ? 0 : .35 * hold(t, [S.parade[1], S.back[0]], .5),
       quack: settled ? 0 : hold(t, [S.parade[0], S.parade[0] + .5], .15) + hold(t, [S.shelter[0], S.shelter[0] + .8], .2),
       expression: at(S.laugh[0]) && !at(S.shelter[0]) ? 'surprised' : 'happy',
@@ -190,7 +151,7 @@ export function createYardScene({ THREE, scene, audio, reducedMotion = () => fal
       chick.object.rotation.y = chickHeadings[i];
       const giggling = settled ? 0 : hold(t, [S.giggle[0] + i * .1, S.giggle[1] + .3], .3);
       chick.pose(dt, {
-        walk: Math.max(marching, settled ? 0 : hold(t, [S.leave[0] + i * .2, S.leave[1] - .5], .25)) * (1 - wet), swim: wet,
+        walk: Math.max(marching, settled ? 0 : between(t, S.leave[0] + i * .2, S.leave[1] - .4 + i * .1, .75)) * (1 - wet), swim: wet,
         hop: giggling * Math.abs(Math.sin((t - S.giggle[0]) * 6 + i)), quack: giggling, tilt: .3 * giggling * (i % 2 ? 1 : -1),
         expression: 'happy',
       });
@@ -214,7 +175,7 @@ export function createYardScene({ THREE, scene, audio, reducedMotion = () => fal
     });
 
     // The farm ducks, rooster and turkey turn and laugh at him.
-    const laughing = settled ? 0 : hold(t, S.laugh, .4);
+    const laughing = settled ? 0 : between(t,S.laugh[0],S.laugh[1],1.0) * (.50 + .5 * Math.sin(t*2.05)**2);
     const c = cackle.update(dt), cK = c < 0 ? 0 : hold(c, [0, 1.9], .4);
     ducks.forEach((duck, i) => duck.pose(dt, { quack: Math.max(laughing, cK), tilt: (i ? 1 : -1) * .3 * Math.max(laughing, cK) * Math.sin(idle * 5 + i), proud: .4 * laughing, expression: 'happy' }));
     rooster.pose(dt, { laugh: laughing, crow: settled ? 0 : hold(t, [S.laugh[0] + 1.1, S.laugh[0] + 2], .25), proud: .4 });
@@ -235,19 +196,20 @@ export function createYardScene({ THREE, scene, audio, reducedMotion = () => fal
     });
   }
 
-  function reset() {
-    idle = 0;
+  function resetPose() {
+    idle = time = 0;
     motherHeading = greyHeading = start.yaw;
     chickHeadings.fill(start.yaw);
-    for (const action of [clock, comfortAgain, storyTap, splash, cackle, roll, slosh]) action.reset();
+    for (const action of [comfortAgain, storyTap, splash, cackle, roll, slosh]) action.reset();
     for (const actor of [mother, grey, ...chicks, ...ducks, rooster, turkey]) actor.reset();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.yard,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -259,5 +221,5 @@ export function createYardScene({ THREE, scene, audio, reducedMotion = () => fal
       prop('piglet', piglet, .9, .5, roll, 'oink'),
       prop('bucket', bucket, .6, .3, slosh, 'slosh'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

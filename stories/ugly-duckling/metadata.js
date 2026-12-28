@@ -31,10 +31,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'yard',
   title: 'The Farmyard',
   text: 'In the farmyard, everyone laughed at the grey duckling. “He is so big and ugly!” they said. The duckling felt very sad.',
+  narration: [
+    "Mother Duck leads the family into the farmyard.",
+    "The grey duckling waddles behind them. Oh! He stumbles.",
+    "The farm birds laugh. “Look at that big grey duckling!”",
+    "The yellow ducklings giggle, then hurry away to the pond.",
+    "They splash together. The grey duckling stays behind.",
+    "He lowers his head. He feels terribly sad.",
+    "Mother Duck comes back and opens her wings for him.",
+  ],
 }), Object.freeze({
   id: 'marsh',
   title: 'Running Away',
   text: 'The duckling ran away to a big marsh. The wild ducks flew off without him. He was all alone.',
+  narration: [
+    "The grey duckling slips through the old fence and runs away.",
+    "He crosses the wide marsh between the tall reeds.",
+    "Three wild ducks glide past. The little duckling looks up.",
+    "“May I come with you?” He flaps his wings hopefully.",
+    "The wild ducks take flight and leave him behind.",
+    "He hops onto a fallen log and lowers his head.",
+    "The sun goes down. The grey duckling is all alone.",
+  ],
 }), Object.freeze({
   id: 'cottage',
   title: 'The Old Cottage',
