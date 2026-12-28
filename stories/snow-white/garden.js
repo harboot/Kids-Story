@@ -3,54 +3,26 @@ import { createPatternGround } from '../../core/terrain.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
 import { createFlowerGarden } from './flower-garden.js';
+import { createRoyalCastle } from './castle.js';
 const TAU=Math.PI*2;
 
 export function gardenGround(x,z) {
-  // Keep the whole playable orbit flat; the castle is outside it.
-  if(Math.abs(x)<10 && z < -13 && z > -24)return 12;
+  // Keep the whole playable orbit flat; the castle's hill is outside it.
+  if(Math.abs(x)<18 && z < -18 && z > -46)return 30;
   return 0;
 }
 export function createRoyalGarden(THREE,scene,kit){
   const {mesh,box,round,facet,matte}=kit;
-  const stone=matte(0xe4cfaa),trim=matte(0xf5e3c2),roof=matte(0x376c75),dark=matte(0x425065),gold=matte(0xe1b477);
+  const stone=matte(0xe4cfaa);
   scene.add(createPatternGround(THREE,{size:220,segments:104,tint(x,z,h){
     const palette=Math.hypot(x,z)<15?[0x8fb86f,0x92bb72,0x95bd74,0x8eb86e]:[0x8ebc73,0x99c77b,0x85ae71,0x94bb77];
     return palette[Math.floor(h*4)];
   }}));
-  const castle=addGroup(THREE,scene,'Royal castle',0,0,-19);
+  const castle=createRoyalCastle(THREE,scene,kit);
   const cylinder=new THREE.CylinderGeometry(1,1,1,12);
-  const cone=new THREE.ConeGeometry(1,1,12);
-  const arched=(x,y,z,w,h,parent)=>{
-    mesh(box,dark,x,y-h*.12,z,w,h*.76,.06,parent);
-    mesh(new THREE.CylinderGeometry(w/2,w/2,.07,12),dark,x,y+h*.25,z,1,1,1,parent).rotation.x=Math.PI/2;
-    mesh(box,trim,x,y-h*.53,z+.05,w+.24,.13,.24,parent);
-  };
-  mesh(box,stone,0,3.4,0,16,6.8,7,castle);
-  mesh(box,trim,0,6.85,0,16.6,.42,7.6,castle);
-  mesh(box,stone,0,6.2,-1.2,7.5,5.7,5.4,castle);
-  mesh(box,trim,0,9.15,-1.2,7.85,.32,5.8,castle);
-  const ridge=mesh(new THREE.CylinderGeometry(3.2,3.2,8.1,3),roof,0,10.4,-1.2,1,1,1,castle);ridge.rotation.z=Math.PI/2;ridge.rotation.x=Math.PI;
-  for(let x=-7;x<8;x+=1.3)mesh(box,stone,x,7.35,3.35,.65,.8,.75,castle);
-  for(const x of [-7.8,7.8,-3.75,3.75]){
-    const h=Math.abs(x)>5?8.3:10.5,z=Math.abs(x)>5?2:-2.3;
-    const tower=addGroup(THREE,castle,'Turret',x,0,z);
-    mesh(cylinder,stone,0,h/2,0,1.65,h,1.65,tower);
-    mesh(cylinder,trim,0,h-.15,0,1.85,.45,1.85,tower);
-    mesh(cone,roof,0,h+1.9,0,2.03,4.05,2.03,tower);
-    mesh(cylinder,gold,0,h+4.15,0,.055,.72,.055,tower);
-    mesh(box,matte(0xa24c64),.39,h+4.34,0,.7,.36,.045,tower);
-    for(const y of [2.3,5.1,h-1.65])arched(0,y,1.64,.48,1.23,tower);
-  }
-  for(const x of [-5.4,-2.7,2.7,5.4])for(const y of [2.65,5.1])arched(x,y,3.52,.9,1.55,castle);
-  arched(0,1.75,3.53,2.4,3.35,castle);
-  mesh(box,matte(0x765044),0,1.15,3.59,2.1,2.3,.14,castle);
-  for(let i=-3;i<=3;i++)mesh(box,gold,i*.29,1.17,3.67,.035,2.22,.035,castle);
-  for(const x of [-1.3,1.3])mesh(box,trim,x,1.75,3.65,.22,3.5,.32,castle);
-  // Royal banners and flower terraces.
-  for(const x of [-2,2]){mesh(box,matte(0x9b4663),x,4.8,3.7,.73,1.9,.1,castle);mesh(box,gold,x,5.79,3.75,1.02,.12,.13,castle);mesh(new THREE.OctahedronGeometry(.22),gold,x,4.95,3.79,1,1.3,.2,castle);}
   const leaf=[0x4d925f,0x68a96c,0x7bb66e], bark=matte(0x936c49);
   const tree=(x,z,s)=>{const g=addGroup(THREE,scene,'Garden tree',x,0,z);mesh(cylinder,bark,0,s*.48,0,.16*s,.96*s,.16*s,g);for(let i=0;i<4;i++){const a=i*2.4;mesh(round,matte(leaf[i%3]),Math.cos(a)*s*.33,s*(.99+i*.12),Math.sin(a)*s*.32,s*.51,s*.59,s*.48,g);} };
-  for(let i=0;i<72;i++){const a=i*2.399963, r=15+((i*13)%40);const x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.abs(x)<11&&z<-11&&z>-26)continue;tree(x,z,1.8+(i%5)*.32);}
+  for(let i=0;i<72;i++){const a=i*2.399963, r=15+((i*13)%40);const x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.abs(x)<27&&z<-11&&z>-48)continue;tree(x,z,1.8+(i%5)*.32);}
   for(let i=0;i<24;i++){const a=i/24*TAU;const r=68+i%3*9;mesh(round,matte([0x81a99a,0x90b7a2,0x7da795][i%3]),Math.cos(a)*r,2,Math.sin(a)*r,12+i%4*3,8+i%5*2,12+i%3*5);}
   for(let i=0;i<10;i++){const a=i/10*TAU;const g=addGroup(THREE,scene,'Cloud',Math.cos(a)*44,18+i%3*3,Math.sin(a)*44);for(let j=0;j<4;j++)mesh(round,matte(0xf8f5e9),(j-1.5)*1.6,Math.sin(j)*.4,0,2.1,1.05,1.25,g);}
   createFlowerGarden(THREE,scene,kit);

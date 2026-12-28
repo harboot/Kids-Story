@@ -9,7 +9,9 @@
 - `animals.js`: kelinci dan burung dengan kelompok bagian tubuh animasi tersendiri.
 - `royal-staff.js`: dua pelayan membawa keranjang, dua tukang kebun membawa penyiram dan dua pengawal berperisai; masing-masing rig Universal Humanoid.
 ## Modul bersama
-- `garden.js`: istana, taman, air mancur dan fungsi ketinggian untuk kamera.
+- `garden.js`: taman, air mancur dan fungsi ketinggian untuk kamera.
+- `castle.js`: istana di atas bukit (scene 1 dan 10): banyak menara beratap merah muda, jalan berkelok ke gerbang dan
+  kota kecil di kaki bukit. Desain asli; jangan meniru istana film.
 - `music.js` skor instrumental asli melalui engine yang sudah ada; `audio.js` efek suara.
 ## Scene
 ### Scene 1: The Princess of the Kingdom (`royal-garden`)
