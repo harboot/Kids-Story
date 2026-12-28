@@ -1,5 +1,6 @@
 import { createReadingScene } from '../../core/story-reading.js';
 import { createCinderellaAR } from './ar-adapter.js';
+import { createCinderellaColoring } from './coloring.js';
 import { createBallScene } from './ball-scene.js';
 import { createGodmotherScene } from './godmother-scene.js';
 import { createGoodbyeScene } from './goodbye-scene.js';
@@ -18,6 +19,7 @@ export default {
   ...metadata,
   translations: { id },
   arModels: { 'full-story': createCinderellaAR },
+  coloring: { 'full-story': createCinderellaColoring },
   arText: { character: 'Cinderella', place: 'Place Cinderella' },
   load() {
     return { sceneFactories: [
