@@ -57,4 +57,6 @@
 - Kamera dekat pada kebangkitan, kemudian membuka untuk seluruh pemeran. Drum mengulang tarian tanpa membawa Putri Salju kembali tidur; cinematic pembuka mengulang seluruh adegan.
 ## Penutup dan AR
 - `reading.js` dan `lang/id.js` memuat cerita lengkap dan fakta tentang sumber Grimm, dengan 6 bagian yang sesuai dengan 10 scene.
-- `ar-adapter.js`: hanya penutup `full-story` memiliki AR; daftar homepage melalui `stories/activities.js`. Putri Salju dan ketujuh kurcaci asli disusun dua baris berselang-seling, skala .23, tanpa diorama maupun pedestal. Setiap tokoh punya shadow lembut, jadwal gestur dan tarian otomatis, serta hit area untuk sapaan. Jangan masukkan hit area dalam pengukuran kontak lantai.
+- `coloring.js`: halaman mewarnai dari penutup (user, 2026-12-28): istana di bukit (`castle.js` dengan `drawing`). "Mainkan": taman
+  scene 1 dan kotanya, istana berwarna anak, Putri Salju dan kurcaci, kembang api. Jendela tidak diwarnai.
+- `ar-adapter.js`: hanya penutup `full-story` memiliki AR; daftar homepage melalui `stories/activities.js`. Ketujuh kurcaci saja (user, 2026-12-28), dua baris berselang-seling, skala .23, tanpa diorama maupun pedestal. Setiap tokoh punya shadow lembut, jadwal gestur dan tarian otomatis, serta hit area untuk sapaan. Jangan masukkan hit area dalam pengukuran kontak lantai.
