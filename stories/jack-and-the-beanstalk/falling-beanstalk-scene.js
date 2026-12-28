@@ -1,3 +1,4 @@
+import { createAxeSwing } from './axe.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -73,15 +74,9 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
 
   const { mesh, matte, box, facet, round } = kit;
   const { stump, top } = createBeanStump(THREE, bean.object, kit);
-  const axe = addGroup(THREE, mother.palm, 'Mother’s woodcutting axe', 0, -.055, .01);
-  mesh(box, matte(0x8b5d3d), 0, .25, 0, .06, .71, .062, axe);
-  mesh(box, matte(0x6d7581), .102, .567, 0, .275, .176, .094, axe);
-  mesh(box, matte(0xc2ccd0), .246, .566, 0, .045, .202, .087, axe);
-  const grip = axe.position.clone();
-  const bladeEdge = new THREE.Vector3(.25, .566, 0).normalize();
   const cutPoint = new THREE.Vector3(patch.x + .06, .56, patch.z + .49);
-  const strikeDirection = new THREE.Vector3(), strikeRotation = new THREE.Quaternion();
-  const axeEuler = new THREE.Euler(), axeTarget = new THREE.Quaternion();
+  const axe = createAxeSwing(THREE, kit, mother, cutPoint,
+    { position: motherPath.progress(1).position.slice(), yaw: motherHome.yaw + 3.75 });
   const leaves = addGroup(THREE, bean.object, 'Falling leaves');
   const greens = [matte(0x789942), matte(0xb4c763), matte(0x548544)];
   const leafBits = Array.from({ length: 18 }, (_, i) => {
@@ -148,26 +143,17 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
     const approach = smooth(span(t, [.79, 3.73]));
     const withdraw = smooth(span(t, [10.29, 11.74]));
     const spot = motherPath.progress(approach).position;
-    const chopping = cutTimes.reduce((weight, beat) => weight + hold(t, [beat - .65, beat + .08], .44), 0);
-    const swing = cutTimes.reduce((weight, beat) => weight + hold(t, [beat - .33, beat + .01], .33), 0);
     Object.assign(mother.travel, {
       weight: 1, x: spot[0] + (motherHome.x - spot[0]) * withdraw, z: spot[2] + (motherHome.z - spot[2]) * withdraw,
-      yaw: motherHome.yaw + 3.75 * (approach - withdraw), chopping, swing,
+      yaw: motherHome.yaw + 3.75 * (approach - withdraw),
       walk: hold(t, [.79, 3.4], .33) + hold(t, [10.29, 11.43], .31),
     });
-    axe.visible = t < 10.3;
-    axeTarget.setFromEuler(axeEuler.set(-.39 + .85 * swing, 0, 0));
     Object.assign(jack.travel, { weight: 1, x: jackHome.x, z: jackHome.z, yaw: jackHome.yaw, walk: 0, wave: 0,
       gaze: -.54 * hold(t, [7.62, 10], .68) });
     if (film.playing) runClear(filmAt);
     jack.update(dt);
     mother.update(dt);
-    if (axe.visible && swing > 0) {
-      mother.palm.worldToLocal(strikeDirection.copy(cutPoint)).sub(grip).normalize();
-      strikeRotation.setFromUnitVectors(bladeEdge, strikeDirection);
-      axeTarget.slerp(strikeRotation, swing);
-    }
-    axe.quaternion.rotateTowards(axeTarget, 6.6 * dt);
+    axe.pose(t, cutTimes, replay >= 0);
     shadows();
     const passed = replay >= 0 ? rechop.passed : film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (clock.active || replay >= 0) {
@@ -199,7 +185,6 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
     rise.reset();
     rechop.reset();
     standing = false;
-    axe.rotation.set(-.39, 0, 0);
     jack.reset();
     mother.reset();
     henTap.reset();

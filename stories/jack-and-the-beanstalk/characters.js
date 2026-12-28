@@ -19,10 +19,13 @@ const PEOPLE = {
     top: '#af6d43', bottom: '#414653', trousers: 'trousers', shoes: '#4e3832',
   },
   giant: {
-    name: 'Giant', hair: '#4f3124', style: 'short', skin: '#dc9e7e',
-    body: { preset: 'heavy', height: 1.93, headSize: 1.36, chestScale: 1.42, chestDepth: 1.39, shoulderWidth: .61, armThickness: 1.3 },
-    face: { eyebrowShape: 'angled', facialHair: 'mustache', eyeSize: 1.12, noseSize: 1.47, headWidth: 1.11, jawWidth: 1.28 },
-    top: '#9d4939', bottom: '#503a32', trousers: 'trousers', shoes: '#3e2b23',
+    name: 'Giant', hair: '#5a3826', style: 'short', skin: '#e2a883',
+    // Broad and round: a big belly over short sturdy legs, with huge hands and boots.
+    body: { preset: 'heavy', height: 1.93, headSize: 1.27, chestScale: 1.45, chestDepth: 1.36, waistWidth: 1.55,
+      shoulderWidth: .68, hipWidth: .35, legLength: .8, legThickness: 1.55, armThickness: 1.45, handSize: 1.5,
+      footSize: 1.45, neckThickness: 1.55 },
+    face: { eyebrowShape: 'angled', eyeSize: 1.2, noseSize: 1.55, headWidth: 1.12, jawWidth: 1.28, mouthWidth: 1.45, earSize: 1.2 },
+    top: '#c9863f', bottom: '#4d5a68', trousers: 'trousers', shoes: '#4a3227',
   },
   mother: {
     name: 'Mother', hair: '#533731', style: 'bun', skin: '#daa37c',
@@ -30,6 +33,70 @@ const PEOPLE = {
     top: '#b66b73', bottom: '#74536c', trousers: 'trousers', shoes: '#583d35',
   },
 };
+
+// The giant's shirt is one round belly from hips to shoulders, with a belt and buckle.
+function buildGiantTorso({ shaped, detail }) {
+  shaped('hips', 'giant seat hem', [[.02, .175, .13], [.09, .19, .155, .018], [.18, .19, .17, .03]], 'rust', undefined, 14);
+  shaped('spine', 'giant belly', [[-.07, .188, .165, .028], [.02, .197, .19, .045], [.11, .196, .18, .038],
+    [.2, .19, .14, .012], [.225, .186, .128]], 'rust', undefined, 14);
+  shaped('chest', 'giant shirt', [[-.09, .184, .128], [-.01, .2, .134], [.09, .225, .136], [.155, .22, .12],
+    [.21, .15, .09], [.232, .085, .075]], 'rust', undefined, 14);
+  shaped('hips', 'giant belt', [[.045, .192, .158, .018], [.11, .197, .166, .02]], 'boot', undefined, 14);
+  detail('hips', 'gold', [0, .078, .188], [.085, .062, .02]);
+  detail('hips', 'boot', [0, .078, .2], [.045, .03, .006]);
+}
+
+// An open leather vest, a short beard under a visible smile, tousled hair and rosy cheeks.
+function dressGiant({ THREE, rig, kit }) {
+  const { mesh, matte, round, facet } = kit;
+  const chest = rig.joints.get('chest'), spine = rig.joints.get('spine'), head = rig.joints.get('head');
+  const leather = matte(0x7a4a30), trim = matte(0xb07a48);
+  leather.side = THREE.DoubleSide;
+  // The vest is the shirt's own surface, a little larger and open at the front.
+  for (const [parent, source] of [[chest, 'giant shirt'], [spine, 'giant belly']]) {
+    const shirt = parent.getObjectByName(source);
+    const flat = shirt.geometry.index ? shirt.geometry.toNonIndexed() : shirt.geometry.clone();
+    const at = flat.attributes.position, kept = [];
+    for (let i = 0; i < at.count; i += 3) {
+      // Whole facets only, so both edges of the opening run straight.
+      const front = Math.min(...[0, 1, 2].map(k => Math.abs(Math.atan2(at.getX(i + k), at.getZ(i + k)))));
+      const flatTop = at.getY(i) === at.getY(i + 1) && at.getY(i) === at.getY(i + 2);
+      if (!flatTop && front > .42) for (let k = i; k < i + 3; k++) kept.push(at.getX(k), at.getY(k), at.getZ(k));
+    }
+    flat.dispose();
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(kept, 3));
+    geometry.computeVertexNormals();
+    const vest = mesh(geometry, leather, shirt.position.x, shirt.position.y, shirt.position.z,
+      shirt.scale.x * 1.05, shirt.scale.y, shirt.scale.z * 1.05, parent);
+    vest.name = 'Giant vest';
+  }
+  for (const side of [-1, 1]) {
+    const cuff = mesh(round, trim, 0, -.012, 0, .097, .036, .097, rig.joints.get(`${side > 0 ? 'left' : 'right'}Wrist`));
+    cuff.name = 'Giant wristband';
+  }
+  const beard = addGroup(THREE, head, 'Giant’s thick beard');
+  const bark = matte(0x5a3826), brown = matte(0x6b442f), deep = matte(0x4a2e20);
+  const tuft = (material, x, y, z, w, h, d, name = 'Giant beard') => {
+    const part = mesh(round, material, x, y, z, w, h, d, beard);
+    part.name = name;
+    return part;
+  };
+  // Jaw first, then a fringe of rounded tufts hanging below the chin.
+  tuft(deep, 0, -.028, .09, .185, .078, .12);
+  for (const side of [-1, 1]) {
+    tuft(bark, side * .165, .045, .062, .05, .1, .075);
+    tuft(brown, side * .128, -.022, .125, .075, .082, .07);
+    tuft(bark, side * .062, -.072, .14, .078, .082, .065);
+    tuft(deep, side * .07, .083, .182, .088, .03, .04, 'Giant mustache').rotation.z = side * -.22;
+    mesh(round, matte(0xd98a72), side * .112, .095, .14, .05, .038, .03, head).name = 'Giant cheek';
+    mesh(round, bark, side * .165, .2, -.01, .08, .12, .11, head).name = 'Giant hair';
+  }
+  tuft(brown, 0, -.092, .138, .08, .085, .065);
+  for (const [x, y, z, size] of [[-.09, .29, .075, .09], [0, .315, .085, .1], [.09, .29, .072, .088], [.02, .31, -.04, .11]]) {
+    mesh(facet, x ? bark : brown, x, y, z, size, size * .72, size, head).name = 'Giant hair';
+  }
+}
 
 // Hair geometry is fitted to Jack's head joint so it follows nods and turns.
 function buildJackCurls(THREE, { config, shaped, mesh }) {
@@ -83,7 +150,8 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       bottom: { style: trousers, color: bottom },
       footwear: { style: giant ? 'boots' : 'shoes', color: shoes },
     },
-  }, child ? { hooks: { parts: { hair: context => buildJackCurls(THREE, context) } } } : undefined);
+  }, child ? { hooks: { parts: { hair: context => buildJackCurls(THREE, context) } } }
+    : giant ? { hooks: { parts: { torso: buildGiantTorso } } } : undefined);
   const object = addGroup(THREE, scene, name, home.x, 0, home.z, home.yaw);
   object.add(rig.root);
   const chest = rig.joints.get('chest');
@@ -107,32 +175,14 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
     mesh(box, matte(0x7b3837), 0, .084, .105, .23, .095, .049, chest);
     mesh(facet, matte(0xc97951), .048, .005, .123, .066, .13, .037, chest).rotation.z = .23;
   } else if (giant) {
-    const head = rig.joints.get('head');
-    const beard = addGroup(THREE, head, 'Giant’s thick beard');
-    const bark = matte(0x4f3124), brown = matte(0x59382a), deep = matte(0x432b23);
-    mesh(kit.round, deep, 0, -.082, .127, .238, .235, .13, beard);
-    for (const [x, y, z, width, length] of [
-      [-.169, -.014, .175, .084, .16], [.169, -.014, .175, .084, .16],
-      [-.12, -.116, .201, .094, .182], [.117, -.116, .201, .092, .183],
-      [-.053, -.17, .205, .078, .153], [.053, -.165, .206, .083, .157],
-    ]) mesh(kit.round, x > 0 ? brown : bark, x, y, z, width, length, .086, beard).rotation.z = .22 * Math.sign(x);
-    for (const side of [-1, 1]) {
-      mesh(kit.round, deep, side * .088, .036, .196, .105, .039, .066, beard).rotation.z = side * -.24;
-      mesh(kit.round, matte(0xca886e), side * .137, .09, .147, .069, .056, .039, head);
-      mesh(kit.round, bark, side * .178, .138, -.016, .072, .159, .093, head);
-    }
-    for (let i = -2; i <= 2; i++) {
-      mesh(kit.round, i % 2 ? brown : bark, i * .079, .297 - Math.abs(i) * .022, .069,
-        .073, .089, .093, head).rotation.z = -.36 * i;
-    }
-    mesh(kit.round, matte(0x9d4939), 0, -.094, .086, .291, .226, .191, chest);
+    dressGiant({ THREE, rig, kit });
   } else {
     mesh(box, matte(0xffe5b8), 0, -.105, .11, .25, .36, .04, chest);
     mesh(box, matte(0xe9bd87), 0, -.21, .138, .14, .085, .027, chest);
     mesh(facet, matte(0xffddab), 0, .075, .14, .09, .07, .035, chest);
   }
   const hit = createHitBox(THREE, object, { radius: body.height * .47, y: body.height * .52 });
-  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze', 'toss', 'climb', 'seat', 'drowse', 'carry', 'oneEye', 'nudgeHarp', 'startled', 'searching', 'chopping', 'swing']);
+  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze', 'toss', 'climb', 'seat', 'drowse', 'carry', 'oneEye', 'nudgeHarp', 'startled', 'searching']);
   const mover = createTravelMover(object, home);
   const gait = createWalkCycle({ rate: 8 });
   const turn = createRigRotator(rig);
@@ -173,8 +223,6 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
         turn(`${side}Shoulder`, -.94 * travel.carry);
         turn(`${side}Elbow`, -.92 * travel.carry);
       }
-      turn('rightShoulder', -2.05 * travel.chopping + 1.39 * travel.swing);
-      turn('rightElbow', -.75 * travel.chopping + .47 * travel.swing);
       turn('rightShoulder', .35 * travel.nudgeHarp, 0, -.49 * travel.nudgeHarp);
       turn('rightElbow', -.62 * travel.nudgeHarp);
       for (const [eye, height] of eyes) {

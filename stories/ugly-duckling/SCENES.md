@@ -1,6 +1,6 @@
 # The Ugly Duckling: catatan kode
 
-Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, dingin, semi. Judul dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_STEPS` tiap scene.
+Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, dingin, semi. Judul dan teks kartu ada di `metadata.js`. Scene 1–2 memakai Watch sesuai `docs/WATCH.md`; scene lain tetap memakai pembukaan masing-masing.
 
 ## Aturan
 
@@ -39,13 +39,13 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 ### Scene 1: The Big Egg (`hatch`)
 
-- File: `hatch-scene.js`, `moat.js`.
+- File: `hatch-scene.js`, `hatch-watch.js`, `moat.js`. Play menampilkan keluarga setelah menetas. Reset film mengembalikan pose Play.
 - `createMoatBank` di `moat.js`; tepi parit mengikuti `moatEdge(z)`, di sisi barat.
 - Sebelum menetas, setiap anak itik meringkuk di dalam telurnya yang tertutup (tidak disembunyikan), jadi ukurannya terukur sejak awal. Anak itik abu-abu dan telur besarnya satu target ketuk (`Grey duckling and his egg`); anak-anak itik kuning dan telurnya juga satu target (`Yellow ducklings`).
 
 ### Scene 2: The Best Swimmer (`swim`)
 
-- File: `swim-scene.js`.
+- File: `swim-scene.js`, `swim-watch.js`. Play dimulai dengan keluarga di air agar aksi menyelam tetap bisa diketuk.
 - `createMoatBank` lagi, teratai dipindah lewat `pads`. Capung, katak, dan teratai dari `moat-life.js` (juga scene 1); cipratan, riak, dan jejak air dari `water-effects.js`.
 
 ### Scene 3: The Farmyard (`yard`)
