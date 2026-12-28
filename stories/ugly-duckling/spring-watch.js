@@ -13,7 +13,7 @@ export function createSpringFilm({ setTime, resetPose, sound }) {
     { at: 20, look: [-2.82, 0.85, 2.94], angle: 1.43, distance: 4.2, height: 0.83 },
     { at: 30, look: [-1.58, 2.06, 2.04], angle: 0.88, distance: 4.8, height: 1.27 },
     { at: 40, look: [0.67, 5.63, -0.8], angle: 1.23, distance: 5.5, height: 1.32 },
-    { at: 50, look: [2.59, 4.92, -5.31], angle: 0.84, distance: 5.8, height: 1.19 },
+    { at: 50, look: [2.59, 4.92, -5.31], angle: -.58, distance: 5.8, height: 1.25 },
     { at: 60, look: [3, 2.05, -8.1], angle: 2.78, distance: 4.15, height: 0.82 },
   ];
   return createFilm({
