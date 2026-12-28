@@ -1,3 +1,4 @@
+import { createFishingFilm, fishingStoryAt } from './fishing-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
@@ -29,19 +30,6 @@ export const FISHING_POSE = { position: [3.9, 2.85, 6.2], target: [-.05, .9, .75
 // Shots: the lonely misty river with Toba small on the bank; close on him as he casts;
 // Toba and the float together while he waits; closer as the fish bites and he pulls (his
 // face visible); following the fish into the basket; then close on his smile.
-export const FISHING_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [.2, .7, 1.4], angle: 1.25, distance: 7.6, height: 1.9 },
-    { t: 1.7, look: [-.85, 1.25, .75], angle: 1.15, distance: 3.4, height: .45 },
-    { t: 3.0, look: [-.1, 1.0, .75], angle: 1.05, distance: 3.7, height: .55 },
-    { t: 4.0, look: [.45, .4, .8], angle: 1.0, distance: 4.4, height: 1.0 },
-    { t: 5.2, look: [.2, .8, .8], angle: .9, distance: 3.6, height: .6 },
-    { t: 6.5, look: [-.45, .75, 1.2], angle: .7, distance: 3.2, height: .8 },
-    { t: 8.0, look: [-.8, 1.2, 1.0], angle: .62, distance: 2.5, height: .35 },
-    { t: 9.6, look: [-.75, 1.15, 1.0], angle: .55, distance: 2.8, height: .45 },
-  ],
-});
 // The float's story tap replays the bite and the catch from the waiting float.
 const REPLAY_FROM = 3.8;
 export const CATCH_REPLAY = Object.freeze({
@@ -185,18 +173,24 @@ export function createFishingScene({ THREE, scene, audio, reducedMotion = () => 
   });
   let idle = 0;
 
+  // The story, played by the film (fishing-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = fishingStoryAt(filmAt);
     idle += dt;
     garden.update(dt);
-    const openingTime = clock.update(dt);
+    const openingTime = film.playing ? storyAt : clock.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const replayTime = retell.update(dt);
     const replaying = clock.settled && retell.active && replayTime >= 0;
     const playing = !clock.settled || replaying;
     // Settled, the story rests at its last step; a replay runs it again from the waiting float.
     const time = !clock.settled ? openingTime : replaying ? replayTime + REPLAY_FROM : S.settle;
     if (!reducedMotion() && playing) {
-      if (clock.passed(S.bite[0]) || retell.passed(S.bite[0] - REPLAY_FROM)) sound('splash');
-      if (clock.passed(S.land[1]) || retell.passed(S.land[1] - REPLAY_FROM)) sound('magic');
+      if (passed(S.bite[0]) || retell.passed(S.bite[0] - REPLAY_FROM)) sound('splash');
+      if (passed(S.land[1]) || retell.passed(S.land[1] - REPLAY_FROM)) sound('magic');
     }
     const bobTime = bob.update(dt), frogTime = hop.update(dt), flopTime = flop.update(dt);
     const leap = clamp01(span(time, [S.bite[0] + .3, S.land[1]]));
@@ -272,16 +266,24 @@ export function createFishingScene({ THREE, scene, audio, reducedMotion = () => 
     leaf.rotation.z = .35 * hold(frogTime, [.54, 1.34], .4);
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     garden.reset();
     for (const action of [clock, retell, bob, hop, greet, flop, storyTap]) action.reset();
     toba.resetFace();
+  }
+  const film = createFishingFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'fishing'), ...FISHING_POSE, renderScene: scene, intro: FISHING_INTRO }).complete({
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'fishing'), ...FISHING_POSE, renderScene: scene });
+  return Object.assign(template.complete({
     tapTargets: [
       { id: 'float', object: float, hit: floatHit, ...storyTap },
       { id: 'golden-fish', object: basket, hit: basketHit, onTap() { flop.start(); sound('magic'); } },
@@ -290,7 +292,7 @@ export function createFishingScene({ THREE, scene, audio, reducedMotion = () => 
       ...garden.targets,
     ].map(toTapTarget),
     music: MUSIC.fishing, update, reset,
-  });
+  }), { watch: film });
 }
 
 const clamp01 = value => Math.max(0, Math.min(1, value));

@@ -4,10 +4,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'fishing',
   title: 'The Golden Fish',
   text: 'Long ago, a poor farmer named Toba lived all alone. One misty morning he went fishing and caught a shining golden fish.',
+  narration: Object.freeze([
+    'Long ago, a farmer named Toba lived all alone.',
+    'One misty morning, he cast his line.',
+    'He waited quietly by the river.',
+    'Splash! Something pulled hard!',
+    'Into his basket fell a golden fish.',
+    'Toba knelt to take a closer look.',
+    'He had never seen anything so beautiful.',
+  ]),
 }), Object.freeze({
   id: 'promise',
   title: 'The Promise',
   text: 'The golden fish turned into a kind woman. She agreed to marry Toba if he promised never to say she had been a fish. Toba gave his word.',
+  narration: Object.freeze([
+    'That evening, Toba carried the fish home.',
+    'He tipped it gently into a jar of water.',
+    'The water began to glow like gold.',
+    'The fish rose up into the air...',
+    '...and turned into a kind woman!',
+    '“I will stay, but never call me a fish.”',
+    '“I promise,” said Toba.',
+  ]),
 }), Object.freeze({
   id: 'home',
   title: 'A Happy Home',
