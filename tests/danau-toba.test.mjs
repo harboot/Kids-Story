@@ -5,6 +5,8 @@ import { FISHING_FILM_MAP } from '../stories/danau-toba/fishing-watch.js';
 import { PROMISE_FILM_MAP } from '../stories/danau-toba/promise-watch.js';
 import { HOME_FILM_MAP } from '../stories/danau-toba/home-watch.js';
 import { LUNCH_FILM_MAP } from '../stories/danau-toba/lunch-watch.js';
+import { NIBBLE_FILM_MAP } from '../stories/danau-toba/nibble-watch.js';
+import { BROKEN_PROMISE_FILM_MAP } from '../stories/danau-toba/broken-promise-watch.js';
 import story from '../stories/danau-toba/index.js';
 import { PROMISE_POSE, PROMISE_STEPS, CHANGE_REPLAY, promiseGround } from '../stories/danau-toba/promise-scene.js';
 import { createStoryIntro } from '../core/story-intro.js';
@@ -13,10 +15,10 @@ import { ISLAND_VIEW, LAKE_INTRO, LAKE_POSE, LAKE_STEPS, LAKE_SCENE_TIMELINE, la
 import { floodHeight, lakeLevel } from '../stories/danau-toba/lake-weather.js';
 import { hillHeight } from '../stories/danau-toba/valley.js';
 import { SOUNDS } from '../stories/danau-toba/audio.js';
-import { BROKEN_INTRO, BROKEN_POSE, BROKEN_STEPS, GRAIN_CINEMATIC, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
+import { BROKEN_POSE, BROKEN_STEPS, GRAIN_CINEMATIC, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
 import { LUNCH_POSE, LUNCH_REPLAY, LUNCH_STEPS, lunchGround } from '../stories/danau-toba/lunch-scene.js';
 import { FISHING_POSE, CATCH_REPLAY, fishingGround } from '../stories/danau-toba/fishing-scene.js';
-import { NIBBLE_INTRO, NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
+import { NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
 import { WARNING_INTRO, WARNING_POSE, WARNING_STEPS, POINT_CINEMATIC, warningGround } from '../stories/danau-toba/warning-scene.js';
 import { FLOOD_INTRO, FLOOD_POSE, FLOOD_STEPS, FLOOD_TIMELINE, LOOK_BACK, floodGround } from '../stories/danau-toba/flood-scene.js';
 import { CHASE_REPLAY, HOME_POSE, HOME_STEPS, homeGround } from '../stories/danau-toba/home-scene.js';
@@ -44,11 +46,11 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     for (const plan of [CHANGE_REPLAY]) assertCameraClear(plan, promiseGround, 35, scale, PROMISE_POSE);
     for (const plan of [CHASE_REPLAY]) assertCameraClear(plan, homeGround, 35, scale, HOME_POSE);
     for (const plan of [ISLAND_INTRO, FISH_LEAPS]) assertCameraClear(plan, islandGround, 35, scale, ISLAND_POSE);
-    for (const plan of [NIBBLE_INTRO, BITE_CINEMATIC]) assertCameraClear(plan, nibbleGround, 35, scale, NIBBLE_POSE);
+    for (const plan of [BITE_CINEMATIC]) assertCameraClear(plan, nibbleGround, 35, scale, NIBBLE_POSE);
     for (const plan of [WARNING_INTRO, POINT_CINEMATIC]) assertCameraClear(plan, warningGround, 35, scale, WARNING_POSE);
     for (const plan of [FLOOD_INTRO, LOOK_BACK]) assertCameraClear(plan, floodGround, 35, scale, FLOOD_POSE);
     for (const plan of [LUNCH_REPLAY]) assertCameraClear(plan, lunchGround, 35, scale, LUNCH_POSE);
-    for (const plan of [BROKEN_INTRO, GRAIN_CINEMATIC]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
+    for (const plan of [GRAIN_CINEMATIC]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
     assertCameraClear(LAKE_INTRO, lakeGround, 38, scale, LAKE_POSE);
     assertCameraClear(ISLAND_VIEW, (x, z) => Math.max(lakeLevel, lakeGround(x, z)), 38, scale, LAKE_POSE);
     const orbit = createSceneOrbit(LAKE_POSE);
@@ -104,14 +106,14 @@ test('Samosir gets up, takes the parcel, and can replay the sniff while the yard
 test('Scene 6: Toba opens the parcel, sees one grain, and shouts for ±3 s while Samosir hangs his head', () => {
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('broken-promise'), { playCue(cue) { cues.push(cue); return true; } });
-  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  const run = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
   assert.equal(at('broken-promise'), 5);
-  assert.ok(BROKEN_INTRO.duration <= 12);
   assert.ok(BROKEN_STEPS.shout[1] - BROKEN_STEPS.shout[0] >= 3, 'the outburst is held');
   const child = scene.scene.getObjectByName('Samosir');
   const toba = scene.scene.getObjectByName('Toba');
   const grain = scene.scene.getObjectByName('Last grain of rice');
   const parcel = scene.tapTargets.find(target => target.id === 'field-parcel');
+  const advance = film(scene, BROKEN_PROMISE_FILM_MAP);
   assert.equal(grain.visible, true, 'only one grain is left from Scene 5');
   assert.equal(cues.filter(cue => cue === SOUNDS.bite).length, 0);
   advance(BROKEN_STEPS.shout[0] + 1);
@@ -124,11 +126,13 @@ test('Scene 6: Toba opens the parcel, sees one grain, and shouts for ±3 s while
   const zBefore = child.position.z;
   advance(6);
   assert.ok(Math.abs(child.position.z - zBefore) < .3, 'Samosir does not run off in this scene');
+  scene.reset();
   assert.equal(parcel.cinematic(), GRAIN_CINEMATIC);
   parcel.onTap();
-  advance(GRAIN_CINEMATIC.duration + .2);
+  run(GRAIN_CINEMATIC.duration + .2);
   assert.equal(parcel.cinematic(), null);
   scene.reset();
+  film(scene, BROKEN_PROMISE_FILM_MAP);
   assert.ok(parcel.object.position.distanceTo(toba.position) > 1);
   loader.unload();
 });
@@ -459,15 +463,15 @@ test('Scene 4: Samosir sniffs the rice facing the camera with a smile, and the o
 test('Scene 5: under the banyan Samosir eats three bites, one grain is left, and he looks guilty', () => {
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('nibble'), { playCue(cue) { cues.push(cue); return true; } });
-  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  const run = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
   assert.equal(at('nibble'), 4);
   assert.ok(scene.scene.getObjectByName('Banyan tree'));
   assert.equal(scene.scene.getObjectByName('Ruma Bolon'), undefined);
   assert.equal(scene.scene.getObjectByName('Toba'), undefined, 'Toba is not in this scene');
-  assert.ok(NIBBLE_INTRO.duration <= 12);
   const grain = scene.scene.getObjectByName('Last grain of rice');
   const food = scene.scene.getObjectByName('Rice and side dish');
   const child = scene.scene.getObjectByName('Samosir');
+  const advance = film(scene, NIBBLE_FILM_MAP);
   assert.equal(food.visible, true);
   advance(NIBBLE_STEPS.grain + .3);
   assert.equal(cues.filter(cue => cue === SOUNDS.bite).length, 3);
@@ -477,13 +481,15 @@ test('Scene 5: under the banyan Samosir eats three bites, one grain is left, and
   const [cx, , cz] = NIBBLE_POSE.position;
   assert.ok(Math.abs(child.rotation.y - Math.atan2(cx - child.position.x, cz - child.position.z)) < .6, 'Samosir faces the camera');
   const parcel = scene.tapTargets.find(target => target.id === 'nibble-parcel');
+  scene.reset();
   assert.equal(parcel.cinematic(), BITE_CINEMATIC);
   parcel.onTap();
-  advance(.6);
+  run(.6);
   assert.equal(food.visible, true);
-  advance(BITE_CINEMATIC.duration);
+  run(BITE_CINEMATIC.duration);
   assert.equal(grain.visible, true);
   scene.reset();
+  film(scene, NIBBLE_FILM_MAP);
   assert.equal(food.visible, true);
   loader.unload();
 });
@@ -552,13 +558,13 @@ test('Scene 4 ends with Ibu turning to point the way; Scene 5 has a sniff and a 
   lunch.loader.unload();
 
   assert.ok(NIBBLE_STEPS.sniff[1] <= NIBBLE_STEPS.open[0] && NIBBLE_STEPS.glance[1] <= NIBBLE_STEPS.open[0] + .2);
-  assert.ok(NIBBLE_INTRO.duration <= 11.5);
   const nibble = buildScene(story.load().sceneFactories, at('nibble'));
   const samosir = nibble.scene.scene.getObjectByName('Samosir');
   let low = Infinity, high = -Infinity;
-  for (let i = 0; i < NIBBLE_STEPS.open[0] * 60; i++) {
-    nibble.scene.update(1 / 60);
-    if (i / 60 > NIBBLE_STEPS.glance[0]) { low = Math.min(low, samosir.rotation.y); high = Math.max(high, samosir.rotation.y); }
+  const go = film(nibble.scene, NIBBLE_FILM_MAP);
+  for (let i = 0; i < NIBBLE_STEPS.open[0] * 30; i++) {
+    go(1 / 30);
+    if (i / 30 > NIBBLE_STEPS.glance[0]) { low = Math.min(low, samosir.rotation.y); high = Math.max(high, samosir.rotation.y); }
   }
   assert.ok(high - low > .5, 'he looks left and right');
   nibble.loader.unload();
