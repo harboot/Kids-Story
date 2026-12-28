@@ -1,53 +1,47 @@
+import {addGroup} from '../../core/geometry.js';
 import {createSceneKit} from '../../core/scene-kit.js';
 import {createSoftShadow} from '../../core/ar/ar-shadow.js';
 import {mergeColoredParts} from '../../core/merge-parts.js';
 import {between} from '../../core/story-watch.js';
-import {createVillagePerson} from './characters.js';
 import {createRoyal} from './royal.js';
-import {spell} from './spell.js';
 
 export function createBeautyAR({THREE,reducedMotion=()=>false}){
-  const object=new THREE.Group(),figures=new THREE.Group();
-  object.add(figures);figures.scale.setScalar(.34);
-  const kit=createSceneKit(THREE,figures,{flatShading:true});
-  const belle=createVillagePerson(THREE,figures,kit,'belle',{x:-.77,z:0,yaw:.18});
-  const beast=createRoyal(THREE,figures,kit,'beast',{x:.77,z:0,yaw:-.18});
-  const magic=spell(THREE,figures,kit,beast);
-  for(const actor of [belle,beast,magic.prince]){
-    actor.hit.removeFromParent();actor.hit.geometry.dispose();actor.hit.material.dispose();
+  const object=new THREE.Group();
+  const figure=addGroup(THREE,object,'Beast model');
+  figure.scale.setScalar(.34);
+  const kit=createSceneKit(THREE,figure,{flatShading:true});
+  const beast=createRoyal(THREE,figure,kit,'beast',{x:0,z:0,yaw:0},undefined,{ceremonial:true});
+  beast.hit.removeFromParent();
+  beast.hit.geometry.dispose();
+  beast.hit.material.dispose();
+  createSoftShadow(THREE,object,{name:'AR Beast shadow',radius:[.26,.17]});
+
+  const sparks=addGroup(THREE,figure,'Medallion glimmer',0,1.87,.39);
+  const glow=new THREE.MeshLambertMaterial({color:0xffdfa1,emissive:0xc89144});
+  for(let i=0;i<14;i++){
+    const angle=i*2.4;
+    kit.mesh(kit.facet,glow,.52*Math.sin(angle),.57*Math.cos(angle),.09*Math.sin(i),.032,.052,.032,sparks);
   }
-  for(const [name,x,r] of [['Belle',-.77,.21],['Beast',.77,.25]]){
-    createSoftShadow(THREE,object,{name:'AR '+name+' shadow',x:x*.34,radius:[r,.15]});
-  }
-  let age=3,changed=false,swapped=true,time=0;
+  let time=0,age=3;
   function update(dt){
-    const calm=reducedMotion(),step=dt*(calm?.48:1);
-    time+=step;age+=dt;
-    if(!swapped&&age>=1){changed=!changed;swapped=true;}
-    belle.update(step);beast.update(step);
-    magic.update(step,changed,calm?0:between(age,0,2,.94),time);
+    const calm=reducedMotion();
+    time+=dt*(calm?.45:1);
+    age+=dt;
+    const greeting=between(age,0,2.5,.8);
+    Object.assign(beast.travel,{weight:1,bow:calm?0:.5*greeting,wave:calm?0:.72*greeting});
+    beast.update(dt*(calm?.45:1));
+    sparks.visible=greeting>.001;
+    sparks.rotation.z=calm?0:time*.62;
+    sparks.scale.setScalar(calm?1:.35+.65*greeting);
   }
   function tap(raycaster){
     object.updateWorldMatrix(true,true);
-    const target=changed?magic.prince:beast;
-    const hits=raycaster.intersectObjects([belle.object,target.object],true);
-    const hit=hits.find(({object:part})=>{
-      for(let p=part;p;p=p.parent)if(!p.visible)return false;
-      return true;
-    });
-    if(!hit)return false;
-    for(let p=hit.object;p;p=p.parent){
-      if(p===belle.object){belle.onTap();return true;}
-    }
-    if(age>=2){
-      if(reducedMotion())changed=!changed;
-      else {age=0;swapped=false;}
-      update(0);
-    }
+    if(!raycaster.intersectObject(beast.object,true).length)return false;
+    if(age>=2.5)age=0;
     return true;
   }
-  mergeColoredParts(THREE,figures);
-  figures.traverse(n=>{if(n.isMesh){n.castShadow=false;n.receiveShadow=false;}});
+  mergeColoredParts(THREE,figure);
+  figure.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=false;}});
   update(0);
   return {object,yaw:0,update,tap};
 }

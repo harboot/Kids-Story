@@ -31,7 +31,7 @@ export default {
   ...metadata,
   translations: { id },
   arModels: { 'full-story': createBeautyAR },
-  arText: { character: 'Belle and the Beast', place: 'Place Both' },
+  arText: { character: 'the Beast', place: 'Place Beast' },
   load() {
     return { sceneFactories: metadata.scenes.map(({id,kind}) =>
       kind === 'reading' ? createReadingScene(reading) : {id,build:builders[id]}) };
