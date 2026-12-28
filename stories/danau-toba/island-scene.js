@@ -1,3 +1,4 @@
+import { createIslandFilm, islandStoryAt } from './island-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -32,20 +33,6 @@ export const ISLAND_POSE = {
   position: [.3, 1.95, 4.5], target: [.2, .95, -1],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
 };
-export const ISLAND_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // From over the lake: the boy on his green island; then close on his face.
-    { t: 0, look: [-.5, 1.3, .2], angle: 2.35, distance: 8, height: 1.9 },
-    { t: 3.0, look: [-.72, 1.15, 0], angle: 1.95, distance: 2.6, height: .4 },
-    { t: 4.0, look: [-.7, 1.12, 0], angle: 1.7, distance: 2.7, height: .42 },
-    // Samosir and the leaping fish together.
-    { t: 5.4, look: [.6, .95, -.15], angle: .3, distance: 4.0, height: .8 },
-    { t: 8.0, look: [.65, 1.0, -.2], angle: .12, distance: 4.1, height: .75 },
-    // Past his shoulder to the boats.
-    { t: 10.6, look: [-1.9, .85, -2.2], angle: -.02, distance: 5.0, height: 1.15 },
-  ],
-});
 // The fish's story tap: it leaps twice beside Samosir, who laughs and waves.
 export const FISH_LEAPS = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -155,7 +142,7 @@ function createJettyBirds(THREE, scene, kit, posts) {
 }
 
 export function createIslandScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'island'), ...ISLAND_POSE, renderScene: scene, intro: ISLAND_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'island'), ...ISLAND_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createStorySound(audio);
   const shore = createIslandShore(THREE, scene, kit);
@@ -191,16 +178,22 @@ export function createIslandScene({ THREE, scene, audio, reducedMotion = () => f
 
   const inLeap = (t, windows) => { for (const w of windows) { const k = span(t, w); if (k >= 0 && k <= 1) return k; } return -1; };
 
+  // The story, played by the film (island-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = islandStoryAt(filmAt);
     idle += dt;
-    const time = clock.update(dt), t = Math.min(time, S.settle), replay = leaps.update(dt), jump = hop.update(dt);
+    const time = film.playing ? storyAt : clock.update(dt), t = Math.min(time, S.settle), replay = leaps.update(dt), jump = hop.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(.3)) sound('bird');
-      if (clock.passed(S.leap[0] - .1)) sound('magic');
-      if (clock.passed(S.wave[0])) sound('greet');
-      if (clock.passed(S.boats[0] + 3.2)) sound('paddle');
-      if (clock.passed(S.welcome[0] + .2)) sound('greet');
-      if (clock.passed(S.settle - .8)) sound('promise');
+      if (passed(.3)) sound('bird');
+      if (passed(S.leap[0] - .1)) sound('magic');
+      if (passed(S.wave[0])) sound('greet');
+      if (passed(S.boats[0] + 3.2)) sound('paddle');
+      if (passed(S.welcome[0] + .2)) sound('greet');
+      if (passed(S.settle - .8)) sound('promise');
     }
     // The sunrise turns into a clear morning.
     const day = smooth(span(t, [1, 7]));
@@ -220,7 +213,7 @@ export function createIslandScene({ THREE, scene, audio, reducedMotion = () => f
       burst = hop.passed(.02) || hop.passed(1.28);
     } else if (!clock.settled && !reducedMotion()) {
       leap = inLeap(t, OPENING_LEAPS);
-      burst = OPENING_LEAPS.flat().some(step => clock.passed(step));
+      burst = OPENING_LEAPS.flat().some(step => passed(step));
     }
     if (burst) sound('splash');
     fish.update(dt, idle, leap, burst);
@@ -248,12 +241,19 @@ export function createIslandScene({ THREE, scene, audio, reducedMotion = () => f
     buffalo.update(dt);
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     stroke = 0;
     heading = L.child.lake;
     for (const action of [clock, leaps, hop, greet, hail, farHail, bloom, storyTap, fish, birds, buffalo]) action.reset();
     samosir.resetFace();
+  }
+  const film = createIslandFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
@@ -263,7 +263,7 @@ export function createIslandScene({ THREE, scene, audio, reducedMotion = () => f
   const birdHit = createHitBox(THREE, birds.object, { radius: .7, y: birdY + .2 });
   birdHit.position.x = birdX;
   birdHit.position.z = birdZ;
-  return template.complete({
+  return Object.assign(template.complete({
     music: MUSIC.island, update, reset,
     tapTargets: [
       { id: 'golden-fish', object: fish.object, hit: createHitBox(THREE, fish.object, { radius: .55 }), ...storyTap },
@@ -274,7 +274,7 @@ export function createIslandScene({ THREE, scene, audio, reducedMotion = () => f
       { id: 'jetty-birds', object: birds.object, hit: birdHit, onTap: once(birds.action, 'wings') },
       buffalo,
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
 
 const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;
