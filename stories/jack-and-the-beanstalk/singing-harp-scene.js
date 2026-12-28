@@ -7,6 +7,7 @@ import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createSingingFilm, singingStoryAt } from './singing-harp-watch.js';
 import { createPerson } from './characters.js';
 import { reactiveProp } from './farm-activities.js';
 import { createKitchenSet, KITCHEN_LAYOUT } from './giant-kitchen-set.js';
@@ -27,17 +28,6 @@ export const SINGING_STEPS = {
 };
 const S = SINGING_STEPS;
 
-export const SINGING_INTRO = {
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-.91, 2.64, -.44], angle: .22, distance: 6.54, height: .36 },
-    { t: 3.55, look: [1.11, 2.08, .58], angle: -.18, distance: 5.2, height: .05 },
-    { t: 5.36, look: [1.08, 1.95, .66], angle: .25, distance: 4.74, height: .43 },
-    { t: 7.54, look: [1.38, 2.96, -.38], angle: .27, distance: 5.65, height: .14 },
-    { t: 9.56, look: [.45, 3.35, -2.17], angle: .31, distance: 7.47, height: .48 },
-    { t: 11.45, look: [2.43, 2.28, .15], angle: .20, distance: 7.19, height: .03 },
-  ],
-};
 export const SINGING_LOOK = {
   duration: 6.3, absolute: true, fromPose: true,
   keys: [
@@ -69,7 +59,7 @@ export function createEscapeDoor(THREE, scene, kit, sound, { x = 9.21, y = 0, z 
 }
 
 export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes[5], ...SINGING_POSE, renderScene: scene, intro: SINGING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes[5], ...SINGING_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xe4cbb5, fog: [24, 62], fogColor: 0xe9d4c4,
@@ -98,11 +88,16 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
   const palm = new THREE.Vector3(), grip = new THREE.Vector3();
   const henStart = new THREE.Vector3(L.hen.x, L.hen.y, L.hen.z);
   const edge = new THREE.Vector3(.93, L.hen.y, .13);
-  let time = 0;
+  // The story, played by the film (singing-harp-watch.js); at rest he is at the door.
+  let time = 0, filmAt = 0, storyAt = 0, was = 0;
 
   function update(dt) {
     time += dt;
-    const t = clock.update(dt);
+    was = storyAt;
+    if (film.playing) storyAt = singingStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt);
+    const before = was, passed = film.playing ? step => before < step && t >= step : clock.passed;
+    const settled = !film.playing && clock.settled;
     const dash = smooth(span(t, S.run)), leave = smooth(span(t, S.retreat));
     const arriving = approach.progress(dash), backing = retreat.progress(leave);
     const path = t < S.retreat[0] ? arriving : backing;
@@ -138,18 +133,18 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
     treasures.harp.position.set(L.harp.x - .17 * slide, L.harp.y, L.harp.z + .65 * slide);
     treasures.harp.rotation.z = .18 * nudge;
     treasures.egg.visible = true;
-    if (clock.active && clock.passed(2.7)) sound('goldHen');
-    if (clock.active && clock.passed(S.catch)) sound('henCatch');
-    if (clock.active && clock.passed(S.bump)) sound('harpAlarm');
-    if (clock.active && clock.passed(S.wake[0])) sound('giantStir');
+    if (clock.active && passed(2.7)) sound('goldHen');
+    if (clock.active && passed(S.catch)) sound('henCatch');
+    if (clock.active && passed(S.bump)) sound('harpAlarm');
+    if (clock.active && passed(S.wake[0])) sound('giantStir');
     const music = Math.max(hold(t, S.song, .45), alarm < 0 ? 0 : hold(alarm, [0, 3.63], .36));
     treasures.update(dt, time, music, -1);
     door.update(dt);
-    gags.update(dt, clock.settled);
+    gags.update(dt, settled);
   }
 
-  function reset() {
-    time = 0;
+  function rewind() {
+    time = filmAt = storyAt = was = 0;
     clock.reset();
     gags.reset();
     reprise.reset();
@@ -159,13 +154,24 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
     giant.reset();
     door.reset();
     treasures.props.forEach(target => target.reset());
+  }
+
+  const film = createSingingFilm({
+    at: seconds => { filmAt = seconds; },
+    start() { rewind(); update(0); },
+  });
+
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [jack, { ...giant, onTap() { stir.start(); sound('giantStir'); } }, treasures.props[0], eggTap,
-      { ...harpTap, onTap: storyHarp.onTap, cinematic: storyHarp.cinematic }, door, ...gags.props].map(toTapTarget),
+      { ...harpTap, onTap: storyHarp.onTap, cinematic: () => (film.playing ? null : storyHarp.cinematic()) }, door, ...gags.props].map(toTapTarget),
     update, reset, music: MUSIC.singingHarp,
-  });
+  }), { watch: film });
 }

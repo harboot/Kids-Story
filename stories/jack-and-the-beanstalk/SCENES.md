@@ -9,7 +9,7 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 
 ## Kamera
 
-- Scene 1 sampai 4 diputar sebagai film mode Tonton (`farm-watch.js`, `magic-beans-watch.js`, `beanstalk-watch.js`, `above-clouds-watch.js`), tanpa cinematic pembuka. Lihat `docs/WATCH.md`.
+- Scene 1 sampai 6 diputar sebagai film mode Tonton (`farm-watch.js`, `magic-beans-watch.js`, `beanstalk-watch.js`, `above-clouds-watch.js`, `giant-kitchen-watch.js`, `singing-harp-watch.js`), tanpa cinematic pembuka. Lihat `docs/WATCH.md`.
 - Dapur raksasa (scene 5 dan 6): kamera rendah dan berputar sekitar 61° ke tiap sisi; kedua dinding samping tetap utuh.
 
 ## Tokoh
