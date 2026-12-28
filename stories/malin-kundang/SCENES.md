@@ -2,6 +2,10 @@
 
 Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_STEPS` tiap scene.
 
+## Mode Tonton
+
+- Scene 1 dan 2 tanpa pembukaan sinematik: filmnya di `*-watch.js` (docs/WATCH.md). Scene lain menyusul bertahap.
+
 ## Aturan
 
 - Satu momen utama per scene, dan setiap scene memakai latar atau waktu yang berbeda.

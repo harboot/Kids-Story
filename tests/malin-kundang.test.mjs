@@ -4,12 +4,14 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { adaptStoryFraming } from '../core/story-framing.js';
 import { STORY_SCENE } from '../core/story-scene.js';
+import { PROMISE_FILM_MAP } from '../stories/malin-kundang/promise-watch.js';
+import { FAREWELL_FILM_MAP } from '../stories/malin-kundang/farewell-watch.js';
 import story from '../stories/malin-kundang/index.js';
-import { PROMISE_INTRO, PROMISE_POSE, PROMISE_STEPS, GOODBYE_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
+import { PROMISE_POSE, PROMISE_STEPS, GOODBYE_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
 import { RANTAU_INTRO, RANTAU_POSE, RANTAU_STEPS, GREET_CINEMATIC, rantauGround } from '../stories/malin-kundang/rantau-scene.js';
 import { WAITING_INTRO, WAITING_POSE, WAITING_STEPS, LOOK_CINEMATIC, waitingGround } from '../stories/malin-kundang/waiting-scene.js';
 import { TEARS_INTRO, TEARS_POSE, TEARS_STEPS, PRAYER_CINEMATIC, tearsGround } from '../stories/malin-kundang/tears-scene.js';
-import { FAREWELL_INTRO, FAREWELL_POSE, WAVE_CINEMATIC, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
+import { FAREWELL_POSE, WAVE_CINEMATIC, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
 import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
 import { STONE_INTRO, STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
 import { RETURN_INTRO, RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
@@ -17,11 +19,13 @@ import { WORK_INTRO, WORK_POSE, WORK_STEPS, WORK_LAYOUT, CLIMB, CLIMB_CINEMATIC,
 import { GIFT_INTRO, GIFT_POSE, GIFT_STEPS, HUG_CINEMATIC, giftGround } from '../stories/malin-kundang/gift-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
+// Plays a film on until its story reaches `time`.
+const watchTo = (scene, clock, map, time) => {
+  const i = Math.max(1, map.findIndex(([, story]) => story >= time)), [a, from] = map[i - 1], [b, to] = map[i];
+  for (const end = a + (b - a) * (time - from) / (to - from) + .02; clock.t < end; clock.t += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+};
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
 
-for (const scale of [1, PORTRAIT_SCALE]) test(`farewell camera clears the village at scale ${scale}`, () => {
-  assertCameraClear(FAREWELL_INTRO, farewellGround, 30, scale, FAREWELL_POSE);
-});
 checkScaleAndTempo(story, { scenery: /^(fish-basket|juggling-coconuts|singing-shells|dancing-sandals|puffer-barrel|gull-hat|hiccup-bell|sailboat|cargo-pulley|rope-basket|trading-ship|jetty-lantern|octopus-jar|runaway-broom|sleepy-buoy|hermit-teapot|starfish-wheel|sneezing-chest|tide-pool|yard-hen|fish-line|banana-plant|spice-crates|lantern-string|cloth-stall|sea-gulls|rock-crab|passing-boat|storm-clouds|far-ship|storm-palm|dolphins|spice-crate|ship-sails|stove|kitchen-cat|food-parcel)$/ });
 checkMergeSafety(story);
 
@@ -29,10 +33,12 @@ test('Malin boards and sails away, and replay returns him to shore', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, at('farewell'));
   const boat = scene.scene.getObjectByName('Malin’s wooden sailing boat');
   const malin = scene.scene.getObjectByName('Malin');
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.equal(malin.parent, scene.scene);
   assert.equal(scene.scene.getObjectByName('Timber jetty').visible, false, 'the boat leaves from the beach, not the jetty');
   const start = boat.position.clone();
-  for (let frame = 0; frame < 60 * 14; frame++) scene.update(1 / 60);
+  watchTo(scene, { t: 0 }, FAREWELL_FILM_MAP, 11.2);
   assert.equal(malin.parent, boat);
   assert.ok(boat.position.distanceTo(start) > 4);
   scene.scene.updateMatrixWorld(true);
@@ -42,6 +48,8 @@ test('Malin boards and sails away, and replay returns him to shore', () => {
     assert.ok(new THREE.Box3().setFromObject(door).getSize(new THREE.Vector3()).y > 1.85);
   }
   scene.reset();
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.equal(malin.parent, scene.scene);
   loader.unload();
 });
@@ -254,7 +262,6 @@ test('the stone finale orbits the statue from a low position on the stern side',
 
 for (const aspect of [16 / 9, 9 / 16]) test(`promise camera clears the stilt house at aspect ratio ${aspect}`, () => {
   const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...PROMISE_POSE.framing }, aspect);
-  assertCameraClear(PROMISE_INTRO, promiseGround, 30, distanceScale, PROMISE_POSE);
   assertCameraClear(GOODBYE_CINEMATIC, promiseGround, 30, distanceScale, PROMISE_POSE);
 });
 
@@ -266,19 +273,22 @@ test('Malin comes out of the door, kisses Ibu’s hand, takes the parcel and wal
   const mother = scene.scene.getObjectByName('Ibu');
   const door = scene.scene.getObjectByName('House door');
   const parcel = scene.scene.getObjectByName('Rice parcel in a banana leaf');
-  const advance = seconds => { for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60); };
+  const clock = { t: 0 };
+  const to = time => watchTo(scene, clock, PROMISE_FILM_MAP, time);
+  scene.watch.start();
+  scene.update(1 / 60);
   const gap = () => Math.hypot(malin.position.x - mother.position.x, malin.position.z - mother.position.z);
   assert.ok(malin.position.y > 1, 'starts in the house');
   assert.equal(door.rotation.y, 0, 'the door starts closed');
   assert.ok(parcel.position.distanceTo(mother.position) < 1.4, 'Ibu holds the parcel');
-  advance(PROMISE_STEPS.door[1]);
+  to(PROMISE_STEPS.door[1]);
   assert.ok(door.rotation.y > 1.4, 'the door opens');
-  advance(PROMISE_STEPS.stairs[1] - PROMISE_STEPS.door[1] + .1);
+  to(PROMISE_STEPS.stairs[1] + .1);
   assert.equal(malin.position.y, 0);
   assert.ok(gap() < 1.2);
   const facing = new THREE.Vector3(Math.sin(mother.rotation.y), 0, Math.cos(mother.rotation.y));
   assert.ok(facing.dot(malin.position.clone().sub(mother.position).setY(0).normalize()) > .9, 'Ibu looks at Malin');
-  advance(PROMISE_STEPS.settle - PROMISE_STEPS.stairs[1]);
+  to(PROMISE_STEPS.settle);
   scene.scene.updateMatrixWorld(true);
   const hand = new THREE.Vector3();
   malin.getObjectByName('rightWrist').getWorldPosition(hand);
@@ -286,10 +296,14 @@ test('Malin comes out of the door, kisses Ibu’s hand, takes the parcel and wal
   assert.ok(gap() > 2.2, 'Malin has set off down the path');
   assert.ok(malin.position.z > 3, 'toward the sea');
   const ibu = scene.tapTargets.find(target => target.id === 'mother');
+  scene.reset();
   assert.ok(ibu.cinematic());
   assert.equal(ibu.onTap(), 'story');
   assert.equal(ibu.onTap(), 'reaction');
   scene.reset();
+  assert.equal(malin.position.y, 0, 'at rest he has already set off');
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.ok(malin.position.y > 1);
   assert.equal(door.rotation.y, 0);
   loader.unload();
@@ -381,9 +395,7 @@ for (const aspect of [16 / 9, 9 / 16]) test(`farewell wave-again moment clears t
 test('tapping Ibu on the beach replays the wave with a close-up, every other tap', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, at('farewell'));
   const ibu = scene.tapTargets.find(target => target.id === 'mother');
-  assert.equal(ibu.cinematic(), null, 'not during the opening');
-  for (let frame = 0; frame < 12 * 60; frame++) scene.update(1 / 60);
-  assert.ok(ibu.cinematic());
+  assert.ok(ibu.cinematic(), 'there is no opening to wait for');
   assert.equal(ibu.onTap(), 'story');
   for (let frame = 0; frame < 5 * 60; frame++) scene.update(1 / 60);
   assert.equal(ibu.onTap(), 'reaction');

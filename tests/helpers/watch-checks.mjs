@@ -22,21 +22,23 @@ export function checkFilms(story, films, { hero: heroName, characters, splashes 
       const { shots, duration } = scene.watch;
       const hero = scene.scene.getObjectByName(own);
       for (let i = 0; i < 60; i++) scene.update(1 / 60);
-      const still = hero.position.clone();
+      // World places: a character may step into a boat or onto a horse.
+      const where = () => { scene.scene.updateMatrixWorld(true); return hero.getWorldPosition(hero.position.clone()); };
+      const still = where();
       for (let round = 0; round < 2; round++) {
         scene.reset();
         scene.watch.start();
         scene.update(1 / 60);
-        const at = hero.position.clone();
+        const at = where();
         let last = null, travelled = 0;
         for (let frame = 1; frame < duration * 60; frame++) {
           const time = frame / 60;
           scene.watch.update(1 / 60);
           scene.update(1 / 60);
           const cut = cutShade(shots, time) > 0;
-          const step = hero.position.distanceTo(at);
+          const now = where(), step = now.distanceTo(at);
           if (!cut) { travelled += step; assert.ok(step < .15, `no jump (${time.toFixed(2)} s: ${step.toFixed(2)})`); }
-          at.copy(hero.position);
+          at.copy(now);
           for (const scale of [1, 1.45]) {
             const [x, y, z] = shotPose(shots, time, duration, scale).position;
             assert.ok(y > ground(x, z) + 1.2, `the camera is above the ground at ${time.toFixed(2)} s`);
@@ -49,7 +51,7 @@ export function checkFilms(story, films, { hero: heroName, characters, splashes 
       }
       scene.reset();
       for (let i = 0; i < 60; i++) scene.update(1 / 60);
-      assert.ok(hero.position.distanceTo(still) < .5, 'back where the scene opened');
+      assert.ok(where().distanceTo(still) < .5, 'back where the scene opened');
       for (const { at: cutAt } of shots.slice(1)) assert.equal(cutShade(shots, cutAt), 1);
       loader.unload();
     });
