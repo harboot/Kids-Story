@@ -8,6 +8,7 @@ import { createGroundMesh } from '../../core/terrain.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
+import { createSquareFilm } from './square-watch.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -45,10 +46,22 @@ export const SQUARE_LAYOUT = Object.freeze({
     { kind: 'teacher', x: 1.4, z: -8.6, yaw: 0 },
     { kind: 'boy', x: -.6, z: -7.4, yaw: .3 },
     { kind: 'girl', x: 3.3, z: -7.2, yaw: -.5 },
-    { kind: 'grandpa', x: -7.6, z: 3, yaw: facing(-7.6, 3) },
+    { kind: 'grandpa', x: -4.74, z: 4.5, yaw: Math.atan2(.99, .6) }, // at the stall, buying the coat
   ],
   laundry: { from: [-3.3, -16.6], to: [3.3, -16.6], y: 4.2 },
   turnLimit: undefined, // outdoors: the full 360° turn
+  // Market day: a fruit stall, a flower cart, a balloon stand and children with a ball.
+  fruit: { x: -8.6, z: -5, yaw: facing(-8.6, -5) },
+  flowers: { x: 6.4, z: -4.8, yaw: facing(6.4, -4.8) },
+  balloons: { x: 6.6, z: 4.7, yaw: facing(6.6, 4.7) },
+  ball: { x: -3.1, z: -6.6 },
+  market: [
+    { kind: 'farmer', x: -7.5, z: -4.6, yaw: facing(-7.5, -4.6) },
+    { kind: 'lady', x: 5.4, z: -4.2, yaw: facing(5.4, -4.2) },
+    { kind: 'dog', x: 5.6, z: 4, yaw: facing(5.6, 4) },
+    { kind: 'pupkid', x: -4.2, z: -6.6, yaw: Math.PI / 2 },
+    { kind: 'chick', x: -2, z: -6.6, yaw: -Math.PI / 2 },
+  ],
 });
 const L = SQUARE_LAYOUT;
 const polar = ({ a, r }) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r, yaw: a + Math.PI });
@@ -56,11 +69,11 @@ const FACADE = polar(L.facade), TENT = polar(L.tent);
 const DOOR = { x: Math.sin(L.facade.a) * (L.facade.r - 1.6), z: Math.cos(L.facade.a) * (L.facade.r - 1.6) };
 
 void DOOR; void TENT;
-// The opening's spots: Geppetto at the second-hand stall (hanging up his coat), and
+// The story's spots: Geppetto at the second-hand stall (hanging up his coat), and
 // Pinocchio waiting for his book in front of Geppetto's own place.
 export const STALL_SPOT = Object.freeze({ x: -3.75, z: 5.1, yaw: Math.atan2(-.65, .89) });
 export const WAIT_SPOT = Object.freeze({ x: -.4, z: 4.1, yaw: Math.atan2(L.geppetto.x + .4, L.geppetto.z - 4.1) });
-// Pinocchio's skip once round the fountain: from where he waits (the opening) or from
+// Pinocchio's skip once round the fountain: from where he waits (the film) or from
 // his stone step (the story tap), ending back up on the step.
 const RING = [[-2.4, 0, 1.4], [-1.5, 0, -2.2], [1.3, 0, -2.3], [2.7, 0, .5]];
 const STEP = [L.pinocchio.x, 0, L.pinocchio.z];
@@ -69,24 +82,6 @@ export const SQUARE_STEPS = Object.freeze({ coat: .6, book: 1.6, walk: [2.2, 4.2
 // waving, and back up; the camera runs alongside.
 export const SKIP = Object.freeze({ skip: [.3, 5.7], wave: [2.2, 4], end: 6.4 });
 
-/**
- * The 13-second cinematic follows the story text: at the second-hand stall Geppetto
- * hangs up his only coat and takes the ABC book, walks over and gives it to
- * Pinocchio ("Off you go, my boy!"), then runs alongside Pinocchio skipping round the
- * fountain past the busy villagers, and ends wide on him waving from his stone step
- * with Geppetto behind.
- */
-export const SQUARE_INTRO = Object.freeze({
-  duration: 13, absolute: true,
-  keys: Object.freeze([
-    { t: 0, look: [-4, 1.7, 5.5], angle: -.8, distance: 3.6, height: .5 },
-    { t: 2.6, look: [-2.2, 1.6, 4.4], angle: .55, distance: 4.4, height: .6 },
-    { t: 4.6, look: [-.85, 1.3, 4], angle: .2, distance: 3.6, height: .4 },
-    { t: 7.4, look: [-1.8, 1.2, -.4], angle: -1.3, distance: 4.6, height: 1.2 },
-    { t: 9.6, look: [1.8, 1.2, -1.4], angle: 1, distance: 4.8, height: 1.4 },
-    { t: 11.4, look: [.4, 1.7, 3.4], angle: .35, distance: 6.4, height: 1.4 },
-  ]),
-});
 export const SKIP_CINEMATIC = Object.freeze({
   duration: 7, fromPose: true, absolute: true,
   keys: Object.freeze([
@@ -95,6 +90,29 @@ export const SKIP_CINEMATIC = Object.freeze({
     { t: 5.4, look: [.8, 1.7, 3.4], angle: .35, distance: 6, height: 1.2 },
   ]),
 });
+
+// Big paving blocks over the square and the school street, laid in running bond with a
+// darker band every few rows: one instanced mesh, the ground showing in the joints.
+function layPaving(THREE, scene, light, dark, random) {
+  const W = 1.5, D = 1.05, GAP = .07, spots = [];
+  for (let row = -24; row <= 18; row++) {
+    const z = row * D, shift = row % 2 ? W / 2 : 0;
+    for (let col = -13; col <= 13; col++) {
+      const x = col * W + shift, r = Math.hypot(x, z);
+      if (r < L.square + 1.6 || (Math.abs(x) < 3 && z < 0 && z > -22)) spots.push([x, z, row]);
+    }
+  }
+  const slab = new THREE.PlaneGeometry(W - GAP, D - GAP).rotateX(-Math.PI / 2);
+  const paving = new THREE.InstancedMesh(slab, new THREE.MeshLambertMaterial(), spots.length);
+  paving.name = 'Paving ground blocks';
+  paving.raycast = () => {};
+  const place = new THREE.Matrix4(), color = new THREE.Color();
+  spots.forEach(([x, z, row], i) => {
+    paving.setMatrixAt(i, place.makeTranslation(x, .012, z));
+    paving.setColorAt(i, color.copy(light).lerp(dark, (row % 4 === 0 ? .45 : 0) + random() * .3));
+  });
+  scene.add(paving);
+}
 
 /**
  * The village square, shared by the scenes set there (3 and 4): ground, sky,
@@ -116,13 +134,11 @@ export function buildSquareSet(ctx, { palette = MORNING, fountain: fountainAt = 
     size: [110, 110], segments: [80, 80], name: 'Village square ground',
     tint(x, z, color) {
       const r = Math.hypot(x, z), street = Math.abs(x) < 3 && z < 0 && z > -22;
-      if (r < L.square + 2 || street) {
-        const ring = Math.abs(Math.sin(r * 1.1)) < .2 ? .35 : 0; // rings of darker setts
-        return color.copy(cobble).lerp(dark, ring + (Math.sin(x * 4.3) * Math.sin(z * 3.9) + 1) * .18);
-      }
+      if (r < L.square + 2 || street) return color.copy(dark); // the joints between the paving blocks
       return color.copy(grass).lerp(dry, .5 + .5 * Math.sin(x * .45) * Math.sin(z * .5));
     },
   }));
+  layPaving(THREE, scene, cobble, dark, random);
   const domeGeometry = new THREE.SphereGeometry(90, 24, 12), low = new THREE.Color(P.horizon), high = new THREE.Color(P.sky), c = new THREE.Color(), colors = [];
   const dp = domeGeometry.attributes.position;
   for (let i = 0; i < dp.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, dp.getY(i) / 34))); colors.push(c.r, c.g, c.b); }
@@ -169,10 +185,45 @@ export function buildSquareSet(ctx, { palette = MORNING, fountain: fountainAt = 
 
 export const SQUARE_POSE = pinocchioPose({ ...L.pinocchio, y: L.pinocchio.pedestal, angle: -.25 });
 
+// The new things of market day. The balloons sway and the ball is passed to and fro.
+function createMarket({ THREE, scene, kit, reducedMotion }, { fruit, flowers, balloons, ball }) {
+  const { mesh, matte } = kit;
+  const wood = matte(0x9a6a40), dark = matte(0x5a3a24);
+  const stall = (name, { x, z, yaw }, stripes, goods) => {
+    const root = addGroup(THREE, scene, name, x, 0, z, yaw);
+    mesh(kit.box, wood, 0, .42, 0, 1.7, .84, .8, root);
+    for (const s of [-1, 1]) mesh(kit.box, dark, s * .8, 1.25, -.3, .08, 2.5, .08, root);
+    for (let k = 0; k < 6; k++) mesh(kit.box, matte(stripes[k % 2]), -.75 + k * .3, 2.5, 0, .3, .05, 1.1, root).rotation.x = .2;
+    for (let k = 0; k < 12; k++) mesh(kit.round, matte(goods[k % goods.length]), -.62 + (k % 6) * .25, .95, -.15 + Math.floor(k / 6) * .3, .11, .11, .11, root);
+    batchStaticMeshes(THREE, root);
+  };
+  stall('Fruit stall', fruit, [0xe8503a, 0xf6ecd8], [0xe8403a, 0xf6a02a, 0x8ac84a]);
+  stall('Flower cart', flowers, [0x8a6ad0, 0xf6ecd8], [0xf06aa0, 0xf6d83a, 0xffffff, 0x8a6ad0]);
+  const stand = addGroup(THREE, scene, 'Balloon stand', balloons.x, 0, balloons.z, balloons.yaw);
+  mesh(kit.box, dark, 0, .5, 0, .12, 1, .12, stand);
+  const bunch = addGroup(THREE, stand, 'Balloons', 0, 1, 0);
+  [0xe8404a, 0x4a9af0, 0xf6d83a, 0x6ac86a, 0xb06ad0].forEach((color, k) => {
+    const x = (k - 2) * .26, y = 1.15 + (k % 2) * .34;
+    mesh(kit.box, matte(0xf6ecd8), x / 2, y / 2, 0, .015, y, .015, bunch).rotation.z = -x / y;
+    mesh(kit.round, matte(color), x, y + .2, 0, .2, .26, .2, bunch);
+  });
+  const toy = mesh(kit.round, matte(0xe8503a), ball.x, .2, ball.z, .2, .2, .2);
+  toy.name = 'Play ball';
+  let t = 0;
+  return {
+    update(dt) {
+      t += dt * (reducedMotion() ? .3 : 1);
+      bunch.rotation.z = Math.sin(t * 1.3) * .08;
+      toy.position.set(ball.x + Math.sin(t * 1.6) * .65, .2 + Math.abs(Math.cos(t * 3.2)) * .5, ball.z);
+    },
+    reset() { t = 0; },
+  };
+}
+
 // Scene 3: in the morning Geppetto (who sold his only coat for an ABC book) waves
 // Pinocchio off to school across the busy village square.
 export function createSquareScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SQUARE_INTRO, ...SQUARE_POSE });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...SQUARE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: MORNING.sky, fog: [34, 95], fogColor: MORNING.fog,
@@ -207,7 +258,11 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   const ducks = createDuckFamily(ctx, L.ducks);
   const hedgehog = createHedgehogCart(ctx, L.hedgehog);
 
-  // The opening: the coat, the book, "Off you go!" and the skip across the square.
+  const market = L.market.map(({ kind, ...spot }) => createVillager(ctx, kind, spot));
+  const fair = createMarket(ctx, L);
+
+  // The story: the coat, the book, "Off you go!" and the skip across the square
+  // (played by the film, square-watch.js; at rest it has all happened).
   const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
   const span = (t, [a, b]) => (t - a) / (b - a), hold = (t, [a, b], edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
   const turnToward = (from, to, dt) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return Math.abs(d) <= dt * 3.4 ? to : from + Math.sign(d) * dt * 3.4; }; // calm turns
@@ -218,7 +273,7 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   const S = SQUARE_STEPS, G = L.geppetto;
   const toGeppetto = createPathMover([[STALL_SPOT.x, 0, STALL_SPOT.z], [-2.4, 0, 4.4], [G.x, 0, G.z]]);
   const roundFromWait = createPathMover([[WAIT_SPOT.x, 0, WAIT_SPOT.z], ...RING, STEP]), roundFromStep = createPathMover([STEP, ...[...RING].reverse(), [-1, 0, 3.4], STEP]);
-  let story = 0, settled = false, gHeading = STALL_SPOT.yaw, pHeading = WAIT_SPOT.yaw, skipClock = -1, skipNext = true;
+  let story = 0, filmAt = 0, settled = false, gHeading = STALL_SPOT.yaw, pHeading = WAIT_SPOT.yaw, skipClock = -1, skipNext = true;
   // Pinocchio round the fountain: `t` seconds into a skip of `timing` along `path`.
   const skipAt = (t, timing, path) => {
     const u = smooth(span(t, timing.skip)), place = path.progress(u);
@@ -227,9 +282,8 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
   };
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < S.settle) story = S.settle;
       const before = story;
-      story += dt;
+      story = film.playing ? filmAt : story + dt;
       const t = story, passed = step => before < step && t >= step;
       // Geppetto: hangs up his coat, takes the book, walks over, gives it, "Off you go!".
       let gPlace = { position: [STALL_SPOT.x, 0, STALL_SPOT.z], yaw: STALL_SPOT.yaw };
@@ -258,14 +312,17 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
         ground: t < S.skip[1] - .6 ? 1 : 1 - smooth((t - S.skip[1] + .6) / .6), skip: ring.skip, wave: ring.wave + hold(t, S.hello, .7),
       });
       if (passed(S.skip[0] + .1)) sound('hop');
-      if (passed(S.folk)) { set.fountain.onTap(); ducks.onTap(); for (const folk of people) if (!folk.busy) folk.onTap(); }
+      if (passed(S.folk)) { set.fountain.onTap(); ducks.onTap(); for (const folk of [...people, ...market]) if (!folk.busy) folk.onTap(); }
       if (passed(S.hello[0])) sound('hello');
       // Play starts: everyone in place, the taps start from their first reaction again.
       if (!settled && t >= S.settle && gHeading === G.yaw && pHeading === L.pinocchio.yaw && !geppetto.busy && !pinocchio.busy) {
         settled = true; geppetto.reset(); pinocchio.reset(); pinocchio.book.visible = true;
       }
     },
-    reset() { story = 0; settled = false; gHeading = STALL_SPOT.yaw; pHeading = WAIT_SPOT.yaw; skipClock = -1; skipNext = true; },
+    reset() { // at rest: the book given, Pinocchio up on his step
+      story = S.settle; settled = true; gHeading = G.yaw; pHeading = L.pinocchio.yaw; skipClock = -1; skipNext = true;
+      coat.cloth.visible = true; coat.cloth.scale.setScalar(1); giftBook.visible = false; pinocchio.book.visible = true;
+    },
   };
   // The story tap on Pinocchio: every other tap he skips once round the fountain again.
   const skipping = {
@@ -280,7 +337,7 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
     },
     reset() {},
   };
-  const ready = () => settled && skipClock < 0 && !pinocchio.busy;
+  const ready = () => !film.playing && settled && skipClock < 0 && !pinocchio.busy;
   const pinocchioTarget = {
     ...pinocchio,
     cinematic: () => (skipNext && ready() ? SKIP_CINEMATIC : null),
@@ -291,10 +348,20 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
     },
   };
 
-  const targets = [pinocchioTarget, geppetto, chirpTarget, ...people, baker, goose, ducks, hedgehog, ...set.targets, coat];
-  const things = [opening, skipping, pinocchio, geppetto, chirp, ...people, baker, goose, ducks, hedgehog, set, coat];
+  const targets = [pinocchioTarget, geppetto, chirpTarget, ...people, ...market, baker, goose, ducks, hedgehog, ...set.targets, coat];
+  const things = [opening, skipping, pinocchio, geppetto, chirp, ...people, ...market, fair, baker, goose, ducks, hedgehog, set, coat];
+  const film = createSquareFilm({
+    geppetto, chirp, others: [...people, ...market, baker, goose, ducks, hedgehog],
+    at: seconds => { filmAt = seconds; },
+    start() { // early in the morning, the coat not yet on the stall
+      sparkles.clear(); notes.clear();
+      for (const thing of things) thing.reset();
+      story = 0; filmAt = 0; settled = false; gHeading = STALL_SPOT.yaw; pHeading = WAIT_SPOT.yaw;
+    },
+  });
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
-  return template.complete({
+  opening.reset();
+  return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.square,
     update(dt) {
@@ -302,6 +369,6 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
       notes.update(dt);
       sparkles.update(dt);
     },
-    reset() { sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); },
-  });
+    reset() { film.reset(); sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); opening.reset(); },
+  }), { watch: film });
 }

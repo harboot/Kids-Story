@@ -4,7 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
-import { SKIP, SKIP_CINEMATIC, SQUARE_INTRO, SQUARE_LAYOUT as L, SQUARE_STEPS as S, WAIT_SPOT } from '../stories/pinocchio/square-scene.js';
+import { SKIP, SKIP_CINEMATIC, SQUARE_LAYOUT as L, SQUARE_STEPS as S, WAIT_SPOT } from '../stories/pinocchio/square-scene.js';
+import { SQUARE_FILM_MAP } from '../stories/pinocchio/square-watch.js';
 
 // Scene 3, v2 storytelling (stories/pinocchio/SCENES.md): Geppetto hangs up his coat at
 // the stall, gives Pinocchio the ABC book, and Pinocchio skips round the fountain.
@@ -15,16 +16,24 @@ const build = () => {
   const loader = createSceneLoader(THREE, { services: { audio: { playCue(cue) { played.push(cue); return true; } } } });
   const scene = loader.load(FACTORIES[index], index);
   let now = 0;
-  const until = t => { for (let i = 0; i < Math.round((t - now) * 60); i++) scene.update(1 / 60); now = t; };
+  const until = t => { for (let i = 0; i < Math.round((t - now) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } now = t; };
+  // Story seconds `s` of the film (after its end the story runs on by itself).
+  const storyTo = s => {
+    const map = SQUARE_FILM_MAP, [end, last] = map.at(-1);
+    let i = 1;
+    while (i < map.length - 1 && s > map[i][1]) i++;
+    const [a, from] = map[i - 1], [b, to] = map[i];
+    until(s > last ? end + (s - last) : a + (b - a) * (s - from) / (to - from));
+  };
   const find = name => { let found; scene.scene.traverse(n => { if (!found && n.name === name) found = n; }); return found; };
   const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
-  return { loader, scene, played, until, find, shown };
+  return { loader, scene, played, until, storyTo, find, shown };
 };
 const flat = (node, x, z) => { const p = node.getWorldPosition(new THREE.Vector3()); return Math.hypot(p.x - x, p.z - z); };
 
-test('square: the opening shows the coat sold, the book given and Pinocchio skipping round the fountain up onto his step', () => {
-  const { loader, played, until, find, shown } = build();
-  assert.ok(SQUARE_INTRO.duration > 10 && SQUARE_INTRO.duration <= 14);
+test('square: the film shows the coat sold, the book given and Pinocchio skipping round the fountain up onto his step', () => {
+  const { loader, scene, played, storyTo: until, find, shown } = build();
+  scene.watch.start();
   const coat = find('Coat'), giftBook = find('Geppetto ABC book'), book = find('ABC book'), pinocchio = find('Pinocchio'), geppetto = find('Geppetto'), step = find('Stone step');
   until(.1);
   assert.ok(!shown(coat) && !shown(giftBook) && !shown(book), 'no coat on the stall yet, no book');
@@ -46,8 +55,10 @@ test('square: the opening shows the coat sold, the book given and Pinocchio skip
 test('square: every other tap on Pinocchio skips him round the fountain again with a camera moment', () => {
   const { loader, scene, until, find } = build();
   const target = scene.tapTargets.find(t => t.id === 'pinocchio'), pinocchio = find('Pinocchio');
+  scene.watch.start();
   until(4);
-  assert.equal(target.cinematic(), null, 'not during the opening');
+  assert.equal(target.cinematic(), null, 'not during the film');
+  scene.reset();
   until(S.settle + 1.5);
   assert.equal(target.cinematic(), SKIP_CINEMATIC);
   target.onTap({});

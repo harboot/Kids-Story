@@ -17,11 +17,20 @@ export function createGoldenHen(THREE, scene, kit, sound, position) {
     mesh(round, coral, 0, .996 - i * .022, .28 - i * .074, .061, .104, .069, henBody);
     mesh(facet, feathers, (i - 1) * .13, .595 + .064 * i, -.477, .164, .29, .167, henBody).rotation.x = -.44;
   }
-  for (const side of [-1, 1]) {
-    mesh(round, dark, side * .17, .804, .455, .037, .039, .03, henBody);
-    mesh(box, gold, side * .126, .13, .06, .051, .259, .048, henBody);
-    mesh(box, gold, side * .126, .026, .12, .13, .043, .174, henBody);
-  }
+  for (const side of [-1, 1]) mesh(round, dark, side * .17, .804, .455, .037, .039, .03, henBody);
+  // Each leg swings from its hip, so she can walk.
+  const legs = [-1, 1].map(side => {
+    const leg = group('Golden hen leg', side * .126, .26, .06, henBody);
+    mesh(box, gold, 0, -.13, 0, .051, .259, .048, leg);
+    mesh(box, gold, 0, -.234, .06, .13, .043, .174, leg);
+    return leg;
+  });
+  /** `amount` 0..1 of a walk at `phase` radians; the legs step in turn. */
+  const step = (phase, amount) => legs.forEach((leg, i) => {
+    const swing = Math.sin(phase) * (i ? -1 : 1);
+    leg.rotation.x = .6 * swing * amount;
+    leg.position.y = .26 + .07 * Math.max(0, -Math.cos(phase) * (i ? -1 : 1)) * amount;
+  });
   const wings = [-1, 1].map(side => {
     const wing = group('Golden hen wing', side * .29, .48, 0, henBody);
     mesh(round, feathers, side * .07, -.02, -.018, .155, .196, .32, wing);
@@ -33,7 +42,7 @@ export function createGoldenHen(THREE, scene, kit, sound, position) {
       wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * weight * .43 * Math.sin(t * 14); });
     }, () => { henBody.position.y = 0; wings.forEach(wing => { wing.rotation.z = 0; }); });
 
-  return { hen, henBody, henTap };
+  return { hen, henBody, henTap, step };
 }
 
 /** The golden egg itself; its centre is .242 above whatever it lies on. */
@@ -46,7 +55,7 @@ export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
   const { mesh, matte, round, box } = kit;
   const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z);
   const gold = matte(0xe7ac38), bright = matte(0xffdc75);
-  const { hen, henBody, henTap } = createGoldenHen(THREE, scene, kit, sound, layout.hen);
+  const { hen, henBody, henTap, step } = createGoldenHen(THREE, scene, kit, sound, layout.hen);
   const egg = group('Golden egg', layout.hen.x - .46, layout.hen.y + .225, layout.hen.z + .46);
   const eggBody = group('Golden egg wobble', 0, 0, 0, egg);
   addGoldenEggShape(kit, eggBody);
@@ -91,7 +100,7 @@ export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
     () => sound('goldHarp'), (weight, t) => { pluck = weight; tapTime = t * 3; }, () => { pluck = tapTime = 0; });
 
   return {
-    hen, egg, harp, props: [henTap, eggTap, harpTap],
+    hen, egg, harp, step, props: [henTap, eggTap, harpTap],
     update(dt, time, orchestra, laying) {
       for (const prop of this.props) prop.update(dt);
       henBody.rotation.x = -.2 * hold(laying, [.16, .4], .21);

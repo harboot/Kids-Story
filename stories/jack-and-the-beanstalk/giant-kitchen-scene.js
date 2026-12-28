@@ -9,6 +9,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { pulse } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createKitchenFilm, kitchenStoryAt } from './giant-kitchen-watch.js';
 import { createPerson } from './characters.js';
 import { reactiveProp } from './farm-activities.js';
 import { createKitchenSet, KITCHEN_LAYOUT, KITCHEN_SIDE_WALL } from './giant-kitchen-set.js';
@@ -27,16 +28,6 @@ export const KITCHEN_STEPS = {
   lay: [5.5, 6.44], egg: 6.02, harp: 7.04, sleep: [8.49, 11.1], settle: 13.45,
 };
 const S = KITCHEN_STEPS;
-export const KITCHEN_INTRO = {
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-2.79, 1.37, 1.86], angle: .25, distance: 4.55, height: .02 },
-    { t: 2.78, look: [-.64, 3.16, -1.42], angle: .19, distance: 7.36, height: -.86 },
-    { t: 5.99, look: [-1.07, 2.69, -.69], angle: .01, distance: 5.99, height: .58 },
-    { t: 7.6, look: [.39, 2.98, -.66], angle: .18, distance: 6.01, height: .47 },
-    { t: 10.73, look: [-.83, 3.13, -1.56], angle: -.23, distance: 7.69, height: -.69 },
-  ],
-};
 export const HARP_LOOK = {
   duration: 6.7, fromPose: true, absolute: true,
   keys: [
@@ -69,7 +60,7 @@ export function kitchenGround(x, z) {
 }
 
 export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes[4], ...KITCHEN_POSE, renderScene: scene, intro: KITCHEN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes[4], ...KITCHEN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xe4cbb5, fog: [24, 62], fogColor: 0xe9d4c4,
@@ -117,9 +108,10 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
   const impact = new THREE.Vector3(eggRest.x - .3, .075, .82);
   shell.position.copy(impact);
   const glintAt = new THREE.Vector3();
-  let time = 0, nextGlint = 0;
+  // The story, played by the film (giant-kitchen-watch.js); at rest the giant is asleep.
+  let time = 0, nextGlint = 0, filmAt = 0, storyAt = 0, was = 0;
 
-  function updateEgg(dt, t) {
+  function updateEgg(dt, t, passed) {
     const repeat = replayEgg.update(dt);
     const playing = repeat >= 0;
     const age = playing ? repeat - EGG_REPLAY.lay : t - S.egg;
@@ -128,7 +120,7 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
     treasures.egg.position.copy(eggRest);
     treasures.egg.position.x += .34 * (1 - drop);
     treasures.egg.position.y += .26 * Math.sin(Math.PI * drop);
-    if ((clock.active && clock.passed(S.egg)) || replayEgg.passed(EGG_REPLAY.lay)) {
+    if ((clock.active && passed(S.egg)) || replayEgg.passed(EGG_REPLAY.lay)) {
       sparkles.emit(treasures.egg.position, { amount: 15, size: .091, tint: 0xffe199 });
       sound('goldEgg');
       nextGlint = time + 1.2;
@@ -167,7 +159,11 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
 
   function update(dt) {
     time += dt;
-    const t = clock.update(dt);
+    was = storyAt;
+    if (film.playing) storyAt = kitchenStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt);
+    const before = was, passed = film.playing ? step => before < step && t >= step : clock.passed;
+    const settled = !film.playing && clock.settled;
     const arrived = smooth(span(t, S.arrive)), placed = smooth(span(t, S.lower));
     const seated = smooth(span(t, S.seat)), sleepy = smooth(span(t, S.sleep));
     const dozing = nod.update(dt);
@@ -190,19 +186,19 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
     giant.hand.getWorldPosition(treasures.harp.position).lerp(harpRest, placed);
     treasures.hen.rotation.y = .36 + .4 * (1 - placed);
     treasures.harp.rotation.z = -.16 * (1 - placed);
-    const laying = updateEgg(dt, t);
-    if (clock.active && clock.passed(S.harp)) sound('goldHarp');
-    if (clock.active && clock.passed(11.15)) sound('giantSnore');
+    const laying = updateEgg(dt, t, passed);
+    if (clock.active && passed(S.harp)) sound('goldHarp');
+    if (clock.active && passed(11.15)) sound('giantSnore');
     const replayTime = reprise.update(dt);
     const orchestra = Math.max(hold(t, [S.harp, 11.05], .61), replayTime < 0 ? 0 : hold(replayTime, [0, 3.88], .42));
     treasures.update(dt, time, orchestra, laying);
     kettleTap.update(dt);
-    gags.update(dt, clock.settled);
+    gags.update(dt, settled);
     sparkles.update(dt);
   }
 
-  function reset() {
-    time = nextGlint = 0;
+  function rewind() {
+    time = nextGlint = filmAt = storyAt = was = 0;
     clock.reset();
     replayEgg.reset();
     reprise.reset();
@@ -214,6 +210,17 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
     gags.reset();
     treasures.props.forEach(target => target.reset());
     sparkles.clear();
+  }
+
+  const film = createKitchenFilm({
+    at: seconds => { filmAt = seconds; },
+    start() { rewind(); update(0); },
+  });
+
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
 
@@ -224,12 +231,12 @@ export function createGiantKitchenScene({ THREE, scene, audio, reducedMotion = (
   const layingHen = { ...hen, cinematic: () => canLay() ? EGG_LOOK : null, onTap() {
     if (canLay()) { replayEgg.start(); hen.onTap(); }
   } };
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [jack, { ...giant, onTap() {
       if (!clock.settled) { giant.onTap(); return; }
       nod.start();
       sound('giantSnore');
     } }, layingHen, egg, { ...harpTap, onTap: storyHarp.onTap, cinematic: storyHarp.cinematic }, kettleTap, ...gags.props].map(toTapTarget),
     update, reset, music: MUSIC.giantKitchen,
-  });
+  }), { watch: film });
 }

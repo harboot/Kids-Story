@@ -5,6 +5,7 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
+import { createShowFilm } from './show-watch.js';
 import { mergeColoredParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -66,22 +67,6 @@ export const GIFT = Object.freeze({ walk: [0, 1], offer: [1, 2.4], coins: 1.2, t
 // The story tap on Bruno (every other tap): he sneezes or sobs, then gives the coins again.
 const GIFT_TAP_DELAY = 2.6;
 
-/**
- * The 13-second cinematic follows the story text: behind Pinocchio walking in through
- * the audience, the curtains opening, Pinocchio dancing among the puppets, Bruno's
- * big sneeze and happy tears, and close on the gold coins as Bruno gives them.
- */
-export const SHOW_INTRO = Object.freeze({
-  duration: 13,
-  keys: Object.freeze([
-    { t: 0, look: [-1.4, 1.2, 3.6], angle: -.5, distance: 4.4, height: 1 },
-    { t: 2.6, look: [STAGE.x, 2.6, STAGE.z + .6], angle: .15, distance: 5.6, height: .4 },
-    { t: 4.8, look: [L.pinocchio.x, 1.9, L.pinocchio.z], angle: -.15, distance: 3.8, height: .5 },
-    { t: 7, look: [L.bruno.x, 2.8, L.bruno.z], angle: -.35, distance: 3.6, height: .3 },
-    { t: 9.4, look: [1.7, 2.2, -2.4], angle: .3, distance: 3.8, height: .6 },
-    { t: 11.4, look: [.7, 1.7, -2.2], angle: .1, distance: 3, height: .6 },
-  ]),
-});
 export const GIFT_CINEMATIC = Object.freeze({
   duration: 7.6, fromPose: true, absolute: true,
   keys: Object.freeze([
@@ -97,7 +82,7 @@ export const SHOW_POSE = pinocchioPose({ ...L.pinocchio, reach: REACH });
 // Scene 4: on the way to school Pinocchio joins Bruno's puppet show, dances with the
 // puppets, and Bruno (sneezing and crying with joy) gives him five gold coins.
 export function createShowScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SHOW_INTRO, ...SHOW_POSE });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...SHOW_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const light = setupSceneLighting(THREE, scene, {
     sky: NOON.sky, fog: [34, 96], fogColor: NOON.fog,
@@ -183,13 +168,13 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
     if (before < GIFT.take[0] + .3 && g >= GIFT.take[0] + .3) { pouch.visible = true; sound('cling'); sparkles.emit(pouch.getWorldPosition(at), { amount: 18, spread: .3, speed: .6, size: .08, life: 1.4, tint: 0xffe08a }); }
   };
 
-  // The opening: Pinocchio arrives, the curtains open, the dance, Bruno's sneeze, tears and gift.
-  let story = 0, done = {};
+  // The story: Pinocchio arrives, the curtains open, the dance, Bruno's sneeze, tears and
+  // gift (played by the film, show-watch.js; at rest it has all happened).
+  let story = 0, filmAt = 0, done = {};
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < STEPS.settle) story = STEPS.settle;
       const before = story;
-      story += dt;
+      story = film.playing ? filmAt : story + dt;
       const t = story;
       stage.setOpen(t >= STEPS.curtain ? 1 : 0);
       const cue = (key, fn) => { if (t >= STEPS[key] && !done[key]) { done[key] = true; fn(); } };
@@ -226,7 +211,11 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
       noteWait -= dt;
       if (noteWait > 0 && Math.floor(noteWait * 3) !== Math.floor((noteWait + dt) * 3)) notes.emit(pinocchio.head.localToWorld(at.set(0, .3, 0)));
     },
-    reset() { story = 0; done = {}; noteWait = 0; bHeading = B.yaw; pHeading = P.yaw; giftClock = -1; giftNext = true; pouch.visible = false; book.visible = true; pinocchio.root.position.y = 0; },
+    reset() { // at rest: on stage, the curtains open, the coins his
+      story = STEPS.settle; done = { curtain: true, book: true, dance: true, sneeze: true, sob: true, settle: true };
+      noteWait = 0; bHeading = B.yaw; pHeading = P.yaw; giftClock = -1; giftNext = true;
+      stage.setOpen(1); pouch.visible = true; book.visible = false; pinocchio.root.position.y = FLOOR;
+    },
   };
   // Every other tap on Bruno after the opening: a sneeze or happy tears, then the gift again.
   const giving = {
@@ -246,7 +235,7 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
     },
     reset() {},
   };
-  const ready = () => done.settle && giftClock < 0 && !bruno.busy;
+  const ready = () => !film.playing && done.settle && giftClock < 0 && !bruno.busy;
   const brunoTarget = {
     ...bruno,
     cinematic: () => (giftNext && ready() ? GIFT_CINEMATIC : null),
@@ -277,8 +266,18 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
 
   const targets = [brunoTarget, pinocchioTarget, ...puppets, chirp, stage, coins, ...audience, ducks, goose, hedgehog, ...set.targets];
   const things = [opening, giving, stage, pinocchio, ...puppets, bruno, coins, chirp, ...audience, ducks, goose, hedgehog, set];
+  const film = createShowFilm({
+    pinocchio: pinocchioTarget, puppets, audience, coins,
+    at: seconds => { filmAt = seconds; },
+    start() { // before the show: Pinocchio out in the square, his book in his hand
+      sparkles.clear(); notes.clear();
+      for (const thing of things) thing.reset();
+      story = 0; filmAt = 0; done = {}; stage.setOpen(0); pouch.visible = false; book.visible = true; pinocchio.root.position.y = 0;
+    },
+  });
   mergeColoredParts(THREE, scene, { faces: true }); // fewer draw calls on phones (many characters; no face here blinks or talks)
-  return template.complete({
+  opening.reset();
+  return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.show,
     update(dt) {
@@ -286,7 +285,7 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
       notes.update(dt);
       sparkles.update(dt);
     },
-    reset() { sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); },
-  });
+    reset() { film.reset(); sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); opening.reset(); },
+  }), { watch: film });
 }
 

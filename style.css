@@ -482,7 +482,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #ar-watermark { position: absolute; z-index: -1; right: calc(12px + env(safe-area-inset-right)); bottom: max(12px, calc(12px + env(safe-area-inset-bottom))); width: clamp(160px, 30vw, 236px); max-height: 80px; object-fit: contain; opacity: .9; pointer-events: none; user-select: none; }
 
 /* Coloring page (core/coloring/): the drawing covers the story; Play shows the 3D view behind it. */
-#story[data-coloring] > :not(#coloring):not(#view) { visibility: hidden; pointer-events: none; }
+#story[data-coloring] > :not(#coloring):not(#view):not(#story-watermark) { visibility: hidden; pointer-events: none; }
 #story[data-coloring="play"] #view { visibility: visible; }
 #coloring { position: absolute; inset: 0; z-index: 50; display: grid; gap: 8px; touch-action: none;
   grid-template: "back models play" auto "stage stage stage" minmax(0, 1fr) "tools tools tools" auto / auto minmax(0, 1fr) auto;
@@ -491,6 +491,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   background: #d9f1f7; }
 #coloring[hidden], #coloring [hidden] { display: none; }
 #story[data-coloring="play"] #coloring { background: none; }
+/* The app's logo stays on a Play picture as on a story page, and is off the drawing. */
+#story[data-coloring] #story-watermark { display: none; }
+#story[data-coloring="play"] #story-watermark { display: block; z-index: 51; }
 #coloring-back { grid-area: back; justify-self: start; }
 #coloring-models { grid-area: models; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; }
 #coloring-models button { flex: none; width: 40px; height: 40px; }

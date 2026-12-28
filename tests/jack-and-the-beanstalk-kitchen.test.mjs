@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
-import { EGG_LOOK, HARP_LOOK, KITCHEN_INTRO, KITCHEN_POSE, kitchenGround, createGiantKitchenScene } from '../stories/jack-and-the-beanstalk/giant-kitchen-scene.js';
+import { EGG_LOOK, HARP_LOOK, KITCHEN_POSE, kitchenGround, createGiantKitchenScene } from '../stories/jack-and-the-beanstalk/giant-kitchen-scene.js';
+import { kitchenStoryAt } from '../stories/jack-and-the-beanstalk/giant-kitchen-watch.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { KITCHEN_LAYOUT, KITCHEN_SIDE_WALL } from '../stories/jack-and-the-beanstalk/giant-kitchen-set.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-for (const plan of [KITCHEN_INTRO, HARP_LOOK, EGG_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
+for (const plan of [HARP_LOOK, EGG_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
   test(`kitchen camera avoids props and walls (${plan.duration}s, scale ${scale})`, () => {
     assertCameraClear(plan, kitchenGround, 31, scale, KITCHEN_POSE);
   });
@@ -15,28 +16,37 @@ for (const plan of [KITCHEN_INTRO, HARP_LOOK, EGG_LOOK]) for (const scale of [1,
 const advance = (scene, seconds) => {
   for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60);
 };
+const film = (chapter, storyAt) => {
+  chapter.watch.start();
+  let now = 0;
+  return to => {
+    for (; storyAt(now) < to - 1e-9 && now < 90; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); }
+  };
+};
 
 test('the giant carries the treasures, the hen lays a gold egg, and the harp puts him to sleep', () => {
   const root = new THREE.Scene(), cues = [];
   const kitchen = createGiantKitchenScene({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
   const hen = root.getObjectByName('Golden hen'), harp = root.getObjectByName('Golden harp');
   const egg = root.getObjectByName('Golden egg'), giant = root.getObjectByName('Giant');
+  const to = film(kitchen, kitchenStoryAt);
+  to(.02);
   const entry = hen.position.clone();
   assert.equal(egg.visible, false);
   assert.ok(entry.y > KITCHEN_LAYOUT.table.y);
-  advance(kitchen, 5.4);
+  to(5.4);
   assert.equal(hen.position.y, KITCHEN_LAYOUT.table.y);
   assert.equal(harp.position.y, KITCHEN_LAYOUT.table.y);
   assert.ok(giant.getObjectByName('leftHip').rotation.x < -1);
-  advance(kitchen, 2.6);
+  to(8);
   assert.equal(egg.visible, true);
   assert.equal(root.getObjectByName('Golden music note').visible, true);
-  advance(kitchen, 5.55);
+  to(13.45);
   assert.ok(giant.getObjectByName('head').rotation.x > .22);
   assert.deepEqual(cues, [SOUNDS.goldEgg, SOUNDS.goldHarp, SOUNDS.giantSnore]);
   kitchen.reset();
-  assert.equal(egg.visible, false);
-  assert.ok(hen.position.distanceTo(entry) < .001);
+  assert.equal(egg.visible, true, 'it opens with the egg laid');
+  assert.equal(hen.position.y, KITCHEN_LAYOUT.table.y);
 });
 
 test('reduced motion starts with the giant asleep and harp and egg available', () => {
@@ -57,8 +67,6 @@ test('kitchen gags reveal four distinct reactions and reset with the opening', (
   const root = new THREE.Scene(), cues = [];
   const kitchen = createGiantKitchenScene({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
   const corner = root.getObjectByName('Kitchen curiosities');
-  assert.equal(corner.visible, false);
-  advance(kitchen, 13.55);
   assert.equal(corner.visible, true);
   cues.length = 0;
   const targets = new Map(kitchen.tapTargets.map(target => [target.id, target]));
@@ -70,7 +78,9 @@ test('kitchen gags reveal four distinct reactions and reset with the opening', (
   assert.ok(root.getObjectByName('Napkin mouse peek').visible);
   assert.deepEqual(cues, [SOUNDS.soupDive, SOUNDS.pepperSneeze, SOUNDS.cookieMarch, SOUNDS.mouseSnack]);
   kitchen.reset();
-  assert.equal(corner.visible, false);
+  kitchen.watch.start();
+  kitchen.update(1 / 60);
+  assert.equal(corner.visible, false, 'the film has the kitchen before the surprises');
   assert.equal(root.getObjectByName('Napkin mouse peek').visible, false);
 });
 
@@ -132,9 +142,11 @@ test('Jack stays clear of the teapot and its stand throughout the opening', () =
   const kitchen = createGiantKitchenScene({ THREE, scene: root });
   const jack = root.getObjectByName('Jack'), teapot = root.getObjectByName('Oversized teapot');
   const bounds = new THREE.Box3().setFromObject(teapot);
-  for (let frame = 0; frame <= 815; frame++) {
+  kitchen.watch.start();
+  for (let frame = 0; frame <= kitchen.watch.duration * 60; frame++) {
     root.updateMatrixWorld(true);
     assert.ok(!new THREE.Box3().setFromObject(jack).intersectsBox(bounds), `clear at frame ${frame}`);
+    kitchen.watch.update(1 / 60);
     kitchen.update(1 / 60);
   }
 });

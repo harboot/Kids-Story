@@ -258,16 +258,20 @@ const FOLK = Object.freeze([['teacher', -3.4, 2.5], ['boy', -2.1, 3.1], ['farmer
  * lanterns: `light(k)` (0..1) lights them one after another. Tap the villagers: they
  * cheer, wave and lift their lanterns high.
  */
+const ISLE = Object.freeze({ z: -6, depth: 12 });
 export function createHomeShore(ctx, { toShore, distance }) {
   const { THREE, scene, kit, sound = () => {}, reducedMotion } = ctx;
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Village shore', Math.sin(toShore) * distance, .35, Math.cos(toShore) * distance, toShore + Math.PI); // +z here looks out to sea
   const local = { ...ctx, scene: root };
   const sand = new THREE.Color(0xe6cf9c), wet = new THREE.Color(0xa89878), grass = new THREE.Color(0x86a866);
+  // A rounded island with a wavy waterline: `edge` is 1 at the rim of the flat ground,
+  // and beyond it the sand slopes down under the sea.
+  const edge = (x, z) => { const u = x / 18, v = (z - ISLE.z) / ISLE.depth, a = Math.atan2(v, u); return Math.hypot(u, v) / (1 + .06 * Math.sin(3 * a + 1) + .04 * Math.sin(7 * a + 2)); };
   root.add(createGroundMesh(THREE, {
-    size: [48, 32], segments: [32, 22], offsetZ: 8, name: 'Home beach',
-    height: (x, z) => -1.6 * Math.max(smooth((z - 4) / 4), smooth((Math.abs(x) - 15) / 8)),
-    tint: (x, z, color) => (z > 5 ? color.copy(wet) : z < -1 + Math.sin(x * .6) * .6 ? color.copy(grass) : color.copy(sand)),
+    size: [56, 40], segments: [84, 60], offsetZ: -ISLE.z, name: 'Home beach',
+    height: (x, z) => -1.6 * smooth((edge(x, z) - 1) / .2),
+    tint: (x, z, color) => (edge(x, z) > .96 ? color.copy(wet) : z < -1 + Math.sin(x * .6) * .6 && edge(x, z) < .86 ? color.copy(grass) : color.copy(sand)),
   }));
   createVillage(local, { center: [0, -4], inner: 6.5, outer: 12, count: 15, seed: 8, night: true, clear: [[-1.45, 1.45]] });
   const lighthouse = createLighthouse(local, { x: -11, z: 1, aim: [0, distance] });

@@ -17,7 +17,7 @@ export function createPuffFilm({ wolfie, house, peekers, sound, legs, layout: L,
     { at: F.come, look: [.4, 1.5, 2.4], angle: .5, distance: 6.4, height: 1.8 },
     { at: F.knock, look: [DOOR.x, 1.6, DOOR.z - .4], angle: .85, distance: 4.4, height: 1 },
     { at: F.no, look: [L.house.x + .2, 1.4, L.house.z + 1.5], angle: -.25, distance: 5, height: 1.2 },
-    { at: F.blow, look: [W.x, 2.1, W.z], angle: -.55, distance: 3.4, height: .5 },
+    { at: F.blow, look: [W.x * .3 + L.house.x * .7, 1.5, W.z * .3 + L.house.z * .7], angle: -.7, distance: 10.4, height: 3 }, // far enough to see him and the house
     { at: F.crack, look: [L.house.x + .8, 1.5, L.house.z], angle: .8, distance: 7.8, height: 2.8 },
     { at: F.help, look: [L.house.x, 1, L.house.z + .3], angle: .2, distance: 4.8, height: 1.6 },
   ];

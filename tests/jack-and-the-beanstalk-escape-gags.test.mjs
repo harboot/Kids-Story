@@ -20,7 +20,8 @@ for (const [name, build, props] of [
   const root = new THREE.Scene(), cues = [];
   const chapter = build({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
   const gags = root.getObjectByName(name);
-  assert.equal(gags.visible, false);
+  // A scene with a film opens with its story done; the others play an opening first.
+  assert.equal(gags.visible, Boolean(chapter.watch));
   for (let i = 0; i < 840; i++) chapter.update(1 / 60);
   assert.equal(gags.visible, true);
   cues.length = 0;
@@ -31,5 +32,7 @@ for (const [name, build, props] of [
   }
   assert.deepEqual(cues, props.map(([, , cue]) => SOUNDS[cue]));
   chapter.reset();
+  chapter.watch?.start();
+  chapter.update(1 / 60);
   assert.equal(gags.visible, false);
 });

@@ -9,7 +9,7 @@ import { buildScene } from './story-checks.mjs';
  * `films` lists the scenes with a film; `ground(x, z)` is what its camera must stay
  * 1.2 above. `hero` is the object name of the main character, `characters` the object
  * names of everyone the films move. `splashes` are script seconds where a sudden stop
- * is right (someone hits the water), as { '<scene id>': { name, at } }.
+ * is right (someone hits the water), as { '<scene id>': { name, at } } (or a list of them).
  */
 export function checkFilms(story, films, { hero: heroName, characters, splashes = {} }) {
   const factories = story.load().sceneFactories;
@@ -72,7 +72,7 @@ export function checkFilms(story, films, { hero: heroName, characters, splashes 
           const at = entry.part.position.clone(), turn = entry.part.quaternion.clone();
           if (entry.at) {
             const speed = [at.distanceTo(entry.at), turn.angleTo(entry.turn)];
-            const hit = splash && entry.name === splash.name && Math.abs(time - splash.at / tempo) < .1;
+            const hit = [splash ?? []].flat().some(s => entry.name === s.name && Math.abs(time - s.at / tempo) < .1);
             // The first half second settles in the dark of the first shot; an arm raised
             // briskly in a tap reaction starts at under .12 rad a frame.
             if (entry.speed && time > .5 && !hit && cutShade(shots, time) < .8 && (Math.abs(speed[0] - entry.speed[0]) > .02 || Math.abs(speed[1] - entry.speed[1]) > .12))

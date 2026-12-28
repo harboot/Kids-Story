@@ -12,6 +12,7 @@ import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createWorkshopRoom } from './rooms.js';
 import { createStorySound } from './audio.js';
+import { createWorkshopFilm } from './workshop-watch.js';
 import { MUSIC } from './music.js';
 import { createGeppetto, createMusicNotes, createPinocchio, starGeometry } from './characters.js';
 import { createMoon, createStarrySky, createCoatPeg, createCuckooClock, createFireplace, createMarionettes, createRockingHorse, createShavings, createToyShelf, createVillage, createWorkbench, createWorkshopDecor, createWorkshopDetails } from './workshop.js';
@@ -59,27 +60,6 @@ export const WISH_SPOT = Object.freeze({ x: .95, z: -2.95, yaw: Math.atan2(WINDO
 // His walk to the window and back (seconds from the start of the walk): out, the wish
 // with the star twinkling, back to his bench, then he turns to it again.
 export const WISH_WALK = Object.freeze({ out: [0, 2.2], wish: [2.4, 4.8], star: 2.8, back: [5, 6.8], end: 7.6 });
-// The opening, in step with the cinematic: Geppetto whistles and carves while the
-// puppet sits in a heap on the bench, puffs the shavings away, stands Pinocchio up
-// (the cuckoo clock calls), then walks to the window and wishes on the first star.
-export const WORKSHOP_STEPS = Object.freeze({ whistle: .6, shavings: 1.9, stand: 3, cuckoo: 4, walk: 4.4, settle: 12.6 });
-
-/**
- * The 12-second cinematic follows the story text: from the evening sky above the
- * village roofs down to the workbench where Geppetto carves (shavings fly), the
- * puppet's face as he stands him up, Geppetto walking to the round window, and the
- * first star he wishes on. The camera stays in front of the open wall throughout.
- */
-export const WORKSHOP_INTRO = Object.freeze({
-  duration: 12,
-  keys: Object.freeze([
-    { t: 0, look: [0, 3, -8], angle: .25, distance: 13, height: 9 },
-    { t: 2.2, look: [WORKSHOP_LAYOUT.pinocchio.x, 1.3, WORKSHOP_LAYOUT.pinocchio.z], angle: -.3, distance: 4.6, height: .6 },
-    { t: 4.2, look: [WORKSHOP_LAYOUT.pinocchio.x, 1.75, WORKSHOP_LAYOUT.pinocchio.z], angle: .12, distance: 4.4, height: .2 },
-    { t: 6.4, look: [.8, 1.9, -2.6], angle: .3, distance: 5.2, height: .6 },
-    { t: 8.4, look: [WINDOW.x - 1, WINDOW.y + 1.5, WINDOW.z], angle: .45, distance: 7.4, height: 1.4 },
-  ]),
-});
 // The story tap on Geppetto (every other tap): he walks to the window again and
 // wishes on the star; the camera follows him, rises to the window and the star, and
 // comes back with him to the bench.
@@ -106,7 +86,7 @@ export function cypressGeometry(THREE) {
  * night) and three tappable cypresses. `night` swaps colours and lights; the scene
  * sets up its own lighting. Returns the tap targets and the room.
  */
-export function buildWorkshopSet(ctx, { night = false, palette = null, openSides = false } = {}) {
+export function buildWorkshopSet(ctx, { night = false, palette = null, openSides = false, barrel = null } = {}) {
   const { THREE, scene, kit, sound, sparkles, reducedMotion } = ctx;
   const { mesh, matte } = kit;
   const random = seededRandom(11);
@@ -203,7 +183,7 @@ export function buildWorkshopSet(ctx, { night = false, palette = null, openSides
   const shelf = createToyShelf(ctx, L.shelf);
   const horse = createRockingHorse(ctx, L.horse);
   createWorkshopDecor(ctx, L.decor);
-  createWorkshopDetails(ctx, L.details);
+  createWorkshopDetails(ctx, barrel ? { ...L.details, barrel } : L.details);
   const marionettes = createMarionettes(ctx, L.marionettes);
   const coat = createCoatPeg(ctx, L.coat);
   // Three tall cypresses near the workshop. Tap: a slow sway in the breeze.
@@ -240,7 +220,7 @@ export function buildWorkshopSet(ctx, { night = false, palette = null, openSides
 // evening star shines over the village roofs.
 export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () => false }) {
   // Close in on the workshop (this scene is all about it), turning only round its open front.
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: WORKSHOP_INTRO, target: WORKSHOP_VIEW.target, position: WORKSHOP_VIEW.position, turnLimit: L.turnLimit });
+  const template = createStoryScene({ ...SCENE, renderScene: scene , target: WORKSHOP_VIEW.target, position: WORKSHOP_VIEW.position, turnLimit: L.turnLimit });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: GOLDEN.sky, fog: [30, 95], fogColor: GOLDEN.fog,
@@ -277,14 +257,14 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
   const toWindow = createPathMover([home, bend, spot]), fromWindow = createPathMover([spot, bend, home]);
   const W = WISH_WALK, smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
   const span = (t, [a, b]) => (t - a) / (b - a), hold = (t, [a, b], edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
-  let walkClock = null, heading = G.yaw;
+  let walkClock = null, heading = G.yaw, pace = 1;
   const walker = {
-    start(lead = 0) { walkClock = -lead; heading = G.yaw; },
+    start(lead = 0, slower = 1) { walkClock = -lead; heading = G.yaw; pace = slower; },
     get active() { return walkClock !== null; },
     update(dt) {
       if (walkClock === null) return;
       const before = walkClock;
-      walkClock += dt;
+      walkClock += dt / pace;
       const t = walkClock;
       let place = { position: home, yaw: G.yaw };
       if (t >= W.out[0] && t < W.wish[0]) place = toWindow.progress(smooth(span(t, W.out)));
@@ -302,31 +282,15 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
     reset() { walkClock = null; heading = G.yaw; Object.assign(geppetto.travel, { weight: 0, walk: 0, wish: 0 }); },
   };
 
-  // The opening, on the scene's own story clock (see WORKSHOP_STEPS).
-  const S = WORKSHOP_STEPS;
-  let story = 0, settled = false, wishNext = true;
-  const opening = {
-    update(dt) {
-      if (reducedMotion() && story < S.settle) { story = S.settle; pinocchio.setSlumped(false, true); walker.reset(); }
-      const before = story;
-      story += dt;
-      const passed = at => before < at && story >= at;
-      if (before === 0) pinocchio.setSlumped(true, true); // a heap of pine wood on the bench
-      if (passed(S.whistle)) geppetto.onTap(); // whistling as he carves, then a puff at the shavings
-      if (passed(S.shavings)) bench.onTap();
-      if (passed(S.stand)) { pinocchio.setSlumped(false); sound('creak'); sparkles.emit(pinocchio.root.localToWorld(at.set(0, .8, 0)), { amount: 14, spread: .4, speed: .6, size: .08, life: 1.4, tint: 0xffe6a0 }); }
-      if (passed(S.cuckoo)) set.clock.onTap();
-      if (passed(S.walk)) walker.start(.6);
-      // Once the story has played, the taps start from their first reaction again
-      // (waiting for a reaction a child started to finish, so nothing jumps).
-      if (!settled && story >= S.settle && !walker.active && !geppetto.busy) { settled = true; geppetto.reset(); }
-    },
-    reset() { story = 0; settled = false; wishNext = true; },
-  };
+  // Watch mode's film (workshop-watch.js).
+  let wishNext = true;
+  const film = createWorkshopFilm({ pinocchio, geppetto, walker, set, sound, layout: L, window: WINDOW,
+    sparkle: () => sparkles.emit(pinocchio.root.localToWorld(at.set(0, .8, 0)), { amount: 14, spread: .4, speed: .6, size: .08, life: 1.4, tint: 0xffe6a0 }),
+    start() { for (const thing of [set, geppetto, pinocchio, walker, people]) thing.reset(); pinocchio.setSlumped(true, true); } }); // a heap of pine wood on the bench
 
   // The story tap on Geppetto: every other tap he walks to the window and wishes on
   // the star again (WISH_CINEMATIC); the taps in between are his usual whistle or scratch.
-  const ready = () => settled && !walker.active && !geppetto.busy;
+  const ready = () => !film.playing && !walker.active && !geppetto.busy;
   const geppettoTarget = {
     ...geppetto,
     cinematic: () => (wishNext && ready() ? WISH_CINEMATIC : null),
@@ -338,15 +302,15 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
   };
 
   const targets = [geppettoTarget, pinocchioTarget, ...set.targets];
-  const things = [opening, walker, geppetto, pinocchio, set, people];
+  const things = [walker, geppetto, pinocchio, set, people];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.workshop,
     update(dt) {
       for (const thing of things) thing.update?.(dt);
       sparkles.update(dt);
     },
-    reset() { sparkles.clear(); for (const thing of things) thing.reset?.(); },
-  });
+    reset() { sparkles.clear(); for (const thing of things) thing.reset?.(); wishNext = true; film.reset(); },
+  }), { watch: film });
 }

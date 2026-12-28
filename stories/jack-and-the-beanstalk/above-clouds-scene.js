@@ -8,6 +8,7 @@ import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { cloudStoryAt, createCloudFilm } from './above-clouds-watch.js';
 import { createPerson } from './characters.js';
 import { BRIDGE_HEIGHT, CLOUD_GATE_Z, createCloudCastle, SKY_VINE } from './cloud-castle.js';
 import { createCloudGags } from './cloud-gags.js';
@@ -21,16 +22,6 @@ const bridgePath = createPathMover([[-1.93, BRIDGE_HEIGHT, 2.75], [-.78, BRIDGE_
 export const CLOUD_POSE = { position: [5.6, 9.5, 14.25], target: [0, 6.23, -3.0] };
 export const CLOUD_STEPS = { climb: [.5, 5.05], brush: [5.25, 6.5], reveal: 6.42, walk: [7.15, 10.5], settle: 13 };
 const S = CLOUD_STEPS;
-export const CLOUD_INTRO = {
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-1.93, 1.29, 2.7], angle: .63, distance: 5.03, height: 1.72 },
-    { t: 3.6, look: [-1.72, 2.99, 2.5], angle: .75, distance: 5.7, height: 2.58 },
-    { t: 6.15, look: [-1.27, 4.47, 1.73], angle: .68, distance: 6.18, height: 2.1 },
-    { t: 8.86, look: [-.12, 5.16, -2.13], angle: .45, distance: 9.8, height: 3.04 },
-    { t: 11.15, look: [0, 6.39, -4.19], angle: .34, distance: 14.2, height: 3.3 },
-  ],
-};
 export const CASTLE_LOOK = {
   duration: 7.1, fromPose: true, absolute: true,
   keys: [
@@ -75,7 +66,7 @@ function createCloudClimb(THREE, scene, kit, sound) {
 }
 
 export function createAboveCloudsScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes[3], ...CLOUD_POSE, renderScene: scene, intro: CLOUD_INTRO });
+  const template = createStoryScene({ ...metadata.scenes[3], ...CLOUD_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xa8d6ef, fog: [24, 72], fogColor: 0xc6e0ef,
@@ -92,11 +83,16 @@ export function createAboveCloudsScene({ THREE, scene, audio, reducedMotion = ()
   const look = createActionClock(3.1);
   const sceneTap = createStoryTap({ plan: CASTLE_LOOK, ready: () => clock.settled && !look.active && !jack.busy,
     playing: () => look.active, react: jack.onTap, start() { look.start(); sound('skyReveal'); } });
-  let time = 0;
+  // The story, played by the film (above-clouds-watch.js); at rest he is on the bridge.
+  let time = 0, filmAt = 0, storyAt = 0, was = 0;
 
   function update(dt) {
     time += dt;
-    const t = clock.update(dt);
+    was = storyAt;
+    if (film.playing) storyAt = cloudStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt);
+    const before = was, passed = film.playing ? step => before < step && t >= step : clock.passed;
+    const settled = !film.playing && clock.settled;
     const climbProgress = smooth(span(t, S.climb));
     const sweep = smooth(span(t, S.brush));
     const walking = smooth(span(t, S.walk));
@@ -108,8 +104,8 @@ export function createAboveCloudsScene({ THREE, scene, audio, reducedMotion = ()
     const turn = Math.atan2(Math.sin(facingBridge - facingVine), Math.cos(facingBridge - facingVine));
     const yaw = facingVine + turn * smooth(span(t, [6.67, 7.64]));
     Object.assign(jack.travel, {
-      weight: 1, x: clock.settled ? home.x : step.position[0], z: clock.settled ? home.z : step.position[2],
-      yaw: clock.settled ? home.yaw : yaw, climb: activeClimb,
+      weight: 1, x: settled ? home.x : step.position[0], z: settled ? home.z : step.position[2],
+      yaw: settled ? home.yaw : yaw, climb: activeClimb,
       toss: clock.active ? hold(t, [5.2, 6.16], .38) : 0,
       walk: clock.active ? hold(t, [S.walk[0], 10.07], .43) : 0,
       gaze: clock.active ? -.62 * sweep : examining < 0 ? -.58 : -1.55 * hold(examining, [0, 2.15], .65),
@@ -117,16 +113,16 @@ export function createAboveCloudsScene({ THREE, scene, audio, reducedMotion = ()
     jack.object.position.y = .29 + (BRIDGE_HEIGHT - .29) * climbProgress;
     jack.update(dt);
     climb.cloud.position.set(-.7 + 2.55 * sweep, 4.46 + .28 * sweep + .07 * Math.sin(time * 1.1), 2.15 - .3 * sweep);
-    if (clock.active && clock.passed(1.16)) sound('skyLeaf');
-    if (clock.active && clock.passed(5.79)) sound('skyPuff');
-    if (clock.active && clock.passed(S.reveal)) sound('skyReveal');
+    if (clock.active && passed(1.16)) sound('skyLeaf');
+    if (clock.active && passed(5.79)) sound('skyPuff');
+    if (clock.active && passed(S.reveal)) sound('skyReveal');
     for (const prop of props) prop.update(dt);
     climb.update(dt, time);
     animateCastle(time);
-    gags.update(dt, clock.settled);
+    gags.update(dt, settled);
   }
-  function reset() {
-    time = 0;
+  function rewind() {
+    time = 0; filmAt = storyAt = was = 0;
     clock.reset();
     look.reset();
     sceneTap.reset();
@@ -134,13 +130,24 @@ export function createAboveCloudsScene({ THREE, scene, audio, reducedMotion = ()
     gags.reset();
     jack.reset();
     for (const prop of props) prop.reset();
+  }
+
+  const film = createCloudFilm({
+    at: seconds => { filmAt = seconds; },
+    start() { rewind(); update(0); },
+  });
+
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
 
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
-    tapTargets: [{ ...jack, onTap: sceneTap.onTap, cinematic: sceneTap.cinematic }, ...props, ...gags.props].map(toTapTarget),
+  return Object.assign(template.complete({
+    tapTargets: [{ ...jack, onTap: sceneTap.onTap, cinematic: () => (film.playing ? null : sceneTap.cinematic()) }, ...props, ...gags.props].map(toTapTarget),
     update, reset, music: MUSIC.aboveClouds,
-  });
+  }), { watch: film });
 }

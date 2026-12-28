@@ -138,7 +138,13 @@ export function createRockingHorse({ THREE, scene, kit, sound = () => {}, reduce
   const rock = addGroup(THREE, root, 'Rocker', 0, 0, 0);
   const white = matte(0xf2e8d8), red = matte(0xd0503a), wood = matte(0x8a5a34), mane = matte(0x6a3a24), dark = matte(0x2a2020);
   for (const s of [-1, 1]) mesh(new THREE.TorusGeometry(1.3, .04, 4, 16, Math.PI * .5).rotateZ(Math.PI * 1.25).rotateY(Math.PI / 2), wood, s * .2, 1.35, 0, 1, 1, 1, rock);
-  for (const [lx, lz] of [[-.18, -.4], [.18, -.4], [-.18, .4], [.18, .4]]) { const leg = mesh(kit.box, wood, lx, .35, lz, .06, .55, .06, rock); leg.rotation.x = lz > 0 ? .25 : -.25; }
+  // Four legs, splayed: each from inside the body down onto its rocker.
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const top = new THREE.Vector3(sx * .12, .68, sz * .24), foot = new THREE.Vector3(sx * .2, .12, sz * .42), along = top.clone().sub(foot);
+    const leg = mesh(kit.box, wood, (top.x + foot.x) / 2, (top.y + foot.y) / 2, (top.z + foot.z) / 2, .08, along.length(), .08, rock);
+    leg.quaternion.setFromUnitVectors(up, along.normalize());
+  }
   mesh(kit.round, white, 0, .75, 0, .22, .22, .48, rock);
   const head = addGroup(THREE, rock, 'Horse head', 0, .95, .38);
   mesh(kit.box, white, 0, .1, 0, .16, .32, .16, head).rotation.x = .4;
@@ -354,6 +360,7 @@ export function createWorkshopDetails({ THREE, scene, kit }, spots) {
   mesh(new THREE.CylinderGeometry(.3, .3, .7, 10), wood, 0, .35, 0, 1, 1, 1, b);
   for (const y of [.12, .58]) mesh(new THREE.CylinderGeometry(.31, .31, .04, 10), iron, 0, y, 0, 1, 1, 1, b);
   mesh(new THREE.CylinderGeometry(.3, .3, .02, 10), dark, 0, .71, 0, 1, 1, 1, b);
+  b.scale.y = spots.barrel.h ?? 1; // lower where someone sits on it (scene 2)
   const broom = addGroup(THREE, group, 'Broom', spots.broom.x, 0, spots.broom.z);
   broom.rotation.z = .15;
   mesh(kit.box, wood, 0, .75, 0, .04, 1.5, .04, broom);

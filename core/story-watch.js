@@ -97,3 +97,14 @@ export function shotPose(shots, time, end, scale = 1, still = false) {
 
 /** How dark the picture is at `time` (1 = black, exactly at a cut). */
 export const cutShade = (shots, time) => shots.reduce((shade, { at }) => (at > 0 ? Math.max(shade, 1 - Math.abs(time - at) / CUT) : shade), 0);
+
+// A film tells an older script at its own pace: [film seconds, story seconds] pairs,
+// straight lines in between (and the last pace after the last pair).
+export function timeMap(pairs) {
+  return t => {
+    let i = 1;
+    while (i < pairs.length - 1 && t > pairs[i][0]) i++;
+    const [a, from] = pairs[i - 1], [b, to] = pairs[i];
+    return from + (to - from) * Math.max(0, Math.min(1, (t - a) / (b - a)));
+  };
+}

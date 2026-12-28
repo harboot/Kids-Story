@@ -4,7 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
-import { FERRIS_CINEMATIC, HOME, HOME_CINEMATIC, LEAP, PLAYTIME_LAYOUT, PLAYTIME_STEPS } from '../stories/pinocchio/playtime-scene.js';
+import { FERRIS_CINEMATIC, HOME, HOME_CINEMATIC, LEAP, LEAP_CINEMATIC, PLAYTIME_LAYOUT, PLAYTIME_STEPS } from '../stories/pinocchio/playtime-scene.js';
+import { PLAYTIME_FILM_MAP } from '../stories/pinocchio/playtime-watch.js';
 
 // Scene 6, Playtime Island: the donkey ears pop out during the opening; then a tap
 // on Pinocchio bounces him on the trampoline or makes him "hee-haw".
@@ -16,6 +17,17 @@ const build = () => {
   return { loader, played, scene: loader.load(FACTORIES[index], index) };
 };
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+// Plays the film up to story second `s`; call again to go on.
+const film = scene => {
+  let now = 0;
+  scene.watch.start();
+  return s => {
+    let i = 1;
+    while (i < PLAYTIME_FILM_MAP.length - 1 && s > PLAYTIME_FILM_MAP[i][1]) i++;
+    const [a, from] = PLAYTIME_FILM_MAP[i - 1], [b, to] = PLAYTIME_FILM_MAP[i], t = a + (b - a) * (s - from) / (to - from);
+    for (; now < t; now += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+  };
+};
 const shownEars = scene => {
   let count = 0;
   scene.scene.traverse(node => {
@@ -26,12 +38,14 @@ const shownEars = scene => {
   return count;
 };
 
-test('playtime: donkey ears pop out on Pinocchio and Wick during the opening and stay', () => {
+test('playtime: donkey ears pop out on Pinocchio and Wick during the film and stay', () => {
   const { loader, scene, played } = build();
+  const to = film(scene);
+  to(.1);
   assert.equal(shownEars(scene), 0, 'no donkey ears at first');
-  run(scene, PLAYTIME_STEPS.ears - .2);
+  to(PLAYTIME_STEPS.ears - .2);
   assert.equal(shownEars(scene), 0, 'still none just before the moment');
-  run(scene, 1.2);
+  to(PLAYTIME_STEPS.ears + 1);
   assert.equal(shownEars(scene), 4, 'two ears each on Pinocchio and Wick');
   assert.ok(played.includes(SOUNDS.poing), 'poing!');
   run(scene, 20);
@@ -39,18 +53,19 @@ test('playtime: donkey ears pop out on Pinocchio and Wick during the opening and
   loader.unload();
 });
 
-test('playtime: the opening brings Pinocchio and Wick by boat, over the dock, to the trampoline', () => {
+test('playtime: the film brings Pinocchio and Wick by boat, over the dock, to the trampoline', () => {
   const { loader, scene, played } = build();
   const find = name => { let found; scene.scene.traverse(n => { if (n.name === name) found = n; }); return found; };
   const body = find('Pinocchio'), boat = find('Party boat'), wick = scene.tapTargets.find(t => t.id === 'wick').object;
   const where = node => node.getWorldPosition(new THREE.Vector3());
-  run(scene, 2);
+  const to = film(scene);
+  to(2);
   assert.ok(where(body).distanceTo(where(boat)) < 2.6, 'Pinocchio is on the boat');
   assert.ok(where(wick).distanceTo(where(boat)) < 2.6, 'Wick is on the boat');
-  run(scene, PLAYTIME_STEPS.dock[1] - 2.1);
+  to(PLAYTIME_STEPS.dock[1] - .1);
   assert.ok(Math.hypot(where(body).x, where(body).z) > 15, 'on the dock, far from the plaza');
   assert.ok(played.includes(SOUNDS.boing), 'a hop off the boat');
-  run(scene, PLAYTIME_STEPS.settle + .1 - PLAYTIME_STEPS.dock[1] + .1);
+  to(PLAYTIME_STEPS.settle + .1);
   const P = PLAYTIME_LAYOUT.pinocchio, W = PLAYTIME_LAYOUT.wick;
   assert.ok(Math.hypot(where(body).x - P.x, where(body).z - P.z) < .05, 'Pinocchio on his trampoline');
   assert.ok(Math.hypot(where(wick).x - W.x, where(wick).z - W.z) < .05, 'Wick at his spot');
@@ -75,7 +90,8 @@ test('playtime: every other Pinocchio tap is "time to go home"; the others bounc
   run(scene, .5);
   assert.ok(Math.abs(jumper.rotation.y - still) < 1e-6, 'and back');
   assert.ok(HOME_CINEMATIC.keys.every(key => key.t > 0 && key.t <= HOME_CINEMATIC.duration - 1.4));
-  assert.equal(pinocchio.cinematic(), null, 'the next tap is a plain one');
+  assert.equal(pinocchio.cinematic(), LEAP_CINEMATIC, 'the next tap is the leap, and the camera looks up after him');
+  assert.ok(LEAP_CINEMATIC.keys[0].height < 0, 'from below');
   played.length = 0;
   pinocchio.onTap({});
   let highest = 0;

@@ -1,6 +1,6 @@
 # Pinocchio: catatan kode
 
-Urutan scene, judul, dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_STEPS` tiap scene; klik cerita di `*_CINEMATIC`.
+Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 10) memakai film mode Tonton di `*-watch.js` (`docs/WATCH.md`) (`*_STEPS` tiap scene); klik cerita di `*_CINEMATIC`.
 
 ## Aturan
 

@@ -11,6 +11,8 @@ import { createChirp, createGeppetto, createMusicNotes, createPinocchio, createS
 import { createCandle } from './workshop.js';
 import { NIGHT, WORKSHOP_LAYOUT, WORKSHOP_VIEW, buildWorkshopSet } from './workshop-scene.js';
 
+import { createAliveFilm } from './alive-watch.js';
+
 const SCENE = metadata.scenes.find(scene => scene.id === 'alive');
 const R = WORKSHOP_LAYOUT.room;
 const WINDOW = { x: R.x, y: 2.05, z: R.z - R.depth / 2 };
@@ -26,33 +28,19 @@ export const ALIVE_LAYOUT = Object.freeze({
 });
 const A = ALIVE_LAYOUT;
 
+// Geppetto dozes on the barrel behind his spot, then stands up when he wakes.
+const [fx, fz] = [Math.sin(A.geppetto.yaw), Math.cos(A.geppetto.yaw)];
+export const SEAT = Object.freeze({ x: A.geppetto.x - fx * .45, z: A.geppetto.z - fz * .45, h: .68, stand: [6.9, 8] });
+
 // Where Geppetto goes to see his boy alive, in front of Pinocchio.
 export const MEET_SPOT = Object.freeze({ x: 1.1, z: -.9 });
 
-/**
- * The 13-second cinematic follows the story text: a star falls slowly from the night
- * sky to the round window, Stella flies in leaving a trail of sparkles, close on her
- * wand touching Pinocchio, back to see him jump up and Geppetto wake, then close on
- * Geppetto coming over to his dancing boy and wiping happy tears.
- */
-export const ALIVE_INTRO = Object.freeze({
-  duration: 13,
-  keys: Object.freeze([
-    { t: 0, look: [-4, 7, -14], angle: .2, distance: 18, height: 1.5 },
-    { t: 2.6, look: [WINDOW.x, WINDOW.y, WINDOW.z], angle: -.1, distance: 6.6, height: .6 },
-    { t: 5.2, look: [A.pinocchio.x - .3, 1.4, A.pinocchio.z], angle: -.3, distance: 4.4, height: .4 },
-    { t: 7.6, look: [.6, 1.3, -1.4], angle: .35, distance: 6.4, height: 1.3 },
-    { t: 9.8, look: [.8, 1.2, -.9], angle: .2, distance: 4.2, height: .4 },
-    { t: 11.4, look: [MEET_SPOT.x, 1.6, MEET_SPOT.z - .2], angle: .45, distance: 4.6, height: .5 },
-  ]),
-});
-
-// The magic happens on its own as the scene opens (the cinematic shows it): the star
+// The magic of the scene's story, played by the film (alive-watch.js): the star
 // falls (0 to 2.6 s), Stella flies in through the window (to 3.6 s), her wand touches
 // Pinocchio and he comes alive (5 s), and Geppetto wakes up (6.6 s). He walks over
 // (8.2 to 9.8 s) while Pinocchio turns to him, Pinocchio dances (10), Geppetto wipes
 // happy tears (10.3 to 12.3) and Stella twirls her stardust (10.6); then Geppetto goes
-// back (12.4 to 13.6) and play starts (13.8).
+// back (12.4 to 13.6). The scene opens after it all, Pinocchio alive.
 export const ALIVE_STEPS = Object.freeze({ fall: 2.6, enter: 3.6, touch: 4.4, alive: 5, wake: 6.6, walk: [8.2, 9.8], dance: 10, tears: [10.3, 12.3], twirl: 10.6, back: [12.4, 13.6], settle: 13.8 });
 const STEPS = ALIVE_STEPS;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
@@ -84,7 +72,7 @@ export const MAGIC_CINEMATIC = Object.freeze({
 
 // Scene 2: at night Stella the star fairy brings Pinocchio to life.
 export function createAliveScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: ALIVE_INTRO, target: WORKSHOP_VIEW.target, position: WORKSHOP_VIEW.position, turnLimit: WORKSHOP_LAYOUT.turnLimit });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, target: WORKSHOP_VIEW.target, position: WORKSHOP_VIEW.position, turnLimit: WORKSHOP_LAYOUT.turnLimit });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: NIGHT.sky, fog: [30, 95], fogColor: NIGHT.fog,
@@ -95,7 +83,7 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparkles = createSparkles(THREE, scene, { count: 90 });
   const at = new THREE.Vector3();
   const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
-  const set = buildWorkshopSet(ctx, { night: true });
+  const set = buildWorkshopSet(ctx, { night: true, barrel: SEAT });
 
   // The magic: stardust swirling round the room, and a candle on the stool.
   const stardust = createStardust(THREE, scene, { x: 0, y: 1.6, z: -1.3, radius: 2.6 });
@@ -116,7 +104,15 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   const stellaHome = new THREE.Vector3(A.stella.x, 0, A.stella.z);
   const starFrom = new THREE.Vector3(...A.starFrom), windowIn = new THREE.Vector3(WINDOW.x, WINDOW.y, WINDOW.z - .4), windowOut = new THREE.Vector3(WINDOW.x, WINDOW.y, WINDOW.z + .5);
   const stellaAt = new THREE.Vector3(A.stella.x, A.stella.float + 1, A.stella.z);
-  let story = 0, trail = 0, done = {};
+  let story = 0, trail = 0, done = {}, filmAt = 0, dozing = 0;
+  const film = createAliveFilm({ pinocchio, stella, sound, layout: A, meet: MEET_SPOT, window: WINDOW,
+    at: seconds => { filmAt = seconds; },
+    start() { // the night before the magic
+      sparkles.clear();
+      for (const thing of [set, stella, pinocchio, chirp, geppetto, candle, stardust, flying]) thing.reset();
+      story = 0; trail = 0; done = {}; lastMoment = -99; filmAt = 0; dozing = 0; gHeading = A.geppetto.yaw; pHeading = A.pinocchio.yaw;
+      pinocchio.setAlive(false);
+    } });
   // Geppetto's walk over to Pinocchio and back.
   const span = (t, [a, b]) => (t - a) / (b - a), hold = (t, [a, b], edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
   const turnToward = (from, to, dt) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return Math.abs(d) <= dt * 3.2 ? to : from + Math.sign(d) * dt * 3.2; }; // calm turns, never a snap
@@ -126,8 +122,7 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   let gHeading = A.geppetto.yaw, pHeading = A.pinocchio.yaw;
   const magic = {
     update(dt) {
-      if (reducedMotion() && story < STEPS.settle) story = STEPS.settle - .01;
-      story += dt;
+      story = film.playing ? filmAt : story + dt;
       // The falling star: a slow arc down to the window, then in through it.
       if (story < STEPS.enter) {
         const fall = smooth(story / STEPS.fall), enter = smooth((story - STEPS.fall) / (STEPS.enter - STEPS.fall));
@@ -160,20 +155,27 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
       else if (t >= STEPS.back[0] && t < STEPS.back[1]) place = fromBoy.progress(smooth(span(t, STEPS.back)));
       gHeading = turnToward(gHeading, place.yaw, dt);
       pHeading = turnToward(pHeading, t >= STEPS.walk[0] + .4 && t < STEPS.back[0] ? FACE_GEPPETTO : A.pinocchio.yaw, dt);
-      const moving = !done.settle;
+      const moving = film.playing;
+      // Before he wakes he sits asleep on the barrel; then he gets up onto his spot.
+      const up = moving ? smooth(span(t, SEAT.stand)) : 1, onSeat = [SEAT.x + fx * .08, SEAT.z + fz * .08];
+      if (t < STEPS.walk[0]) place = { position: [onSeat[0] + (A.geppetto.x - onSeat[0]) * up, 0, onSeat[1] + (A.geppetto.z - onSeat[1]) * up], yaw: A.geppetto.yaw };
+      dozing = moving && t < STEPS.wake ? 1 : Math.max(0, dozing - dt * 1.5);
       Object.assign(geppetto.travel, {
-        weight: moving && t > STEPS.wake + 1 ? 1 : 0, x: place.position[0], z: place.position[2], yaw: gHeading,
+        weight: moving ? 1 : 0, sit: 1 - up, sleep: dozing, seat: .72 * SEAT.h, x: place.position[0], z: place.position[2], yaw: gHeading,
         walk: hold(t, STEPS.walk, .4) + hold(t, STEPS.back, .4), wipe: hold(t, STEPS.tears, .5),
       });
       Object.assign(pinocchio.travel, { weight: moving && t > STEPS.walk[0] ? 1 : 0, x: A.pinocchio.x, z: A.pinocchio.z, yaw: pHeading });
       if (story >= STEPS.dance && !done.dance) { done.dance = true; if (!pinocchio.busy) pinocchio.onTap(); }
       if (story >= STEPS.twirl && !done.twirl) { done.twirl = true; if (!stella.busy) stella.onTap(); stardust.burst(); }
       if (story >= STEPS.tears[0] + .5 && !done.tear) { done.tear = true; sparkles.emit(geppetto.head.localToWorld(at.set(0, .1, .15)), { amount: 10, spread: .12, speed: .3, size: .05, life: 1.2, tint: 0xbfe6ff }); sound('heart'); }
-      // Once the story has played, the taps start from their first reaction again
-      // (waiting for a reaction a child started to finish, so nothing jumps).
-      if (!done.settle && story >= STEPS.settle && gHeading === A.geppetto.yaw && pHeading === A.pinocchio.yaw && !geppetto.busy && !pinocchio.busy && !stella.busy) { done.settle = true; geppetto.reset(); pinocchio.reset(); stella.reset(); }
     },
-    reset() { story = 0; trail = 0; lastMoment = -99; done = {}; gHeading = A.geppetto.yaw; pHeading = A.pinocchio.yaw; magicNext = true; flight = -1; pinocchio.setAlive(false); },
+    reset() { // at rest: the magic done, Pinocchio alive and Stella in the room
+      story = STEPS.settle; trail = 0; lastMoment = -99; gHeading = A.geppetto.yaw; pHeading = A.pinocchio.yaw; magicNext = true; flight = -1;
+      done = { touch: true, alive: true, wake: true, dance: true, twirl: true, tear: true, settle: true };
+      comet.visible = false;
+      stella.root.visible = true; stella.root.scale.setScalar(1); stella.root.position.copy(stellaHome);
+      pinocchio.setAlive(true);
+    },
   };
 
   // Stella's tap: she twirls, sprinkles stardust, and every toy on the shelf and the
@@ -224,7 +226,8 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   const targets = [stellaTarget, pinocchioTarget, chirp, geppetto, candle, ...set.targets];
   const things = [magic, flying, stella, pinocchio, chirp, geppetto, candle, stardust, set];
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
-  return template.complete({
+  magic.reset();
+  return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.alive,
     update(dt) {
@@ -232,7 +235,7 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
       notes.update(dt);
       sparkles.update(dt);
     },
-    reset() { sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); },
-  });
+    reset() { sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); film.reset(); },
+  }), { watch: film });
 }
 

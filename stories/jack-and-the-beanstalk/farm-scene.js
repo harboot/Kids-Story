@@ -10,6 +10,7 @@ import { createCow, createPerson } from './characters.js';
 import { createFarmSet } from './farm.js';
 import { createBirdhouse, createWateringBed } from './farm-activities.js';
 import { createFarmProps } from './farm-props.js';
+import { createFarmFilm } from './farm-watch.js';
 import { metadata } from './metadata.js';
 import { createCastShadows, createLead } from './outdoor-cast.js';
 
@@ -61,18 +62,6 @@ export const FARM_STEPS = Object.freeze({
   settle: 12,
 });
 
-export const FARM_INTRO = Object.freeze({
-  duration: FARM_STEPS.settle,
-  keys: [
-    { t: 0, look: [-.9, 1.7, -.8], angle: .22, distance: 7.4, height: 7.6 },
-    { t: 2.4, look: [-.72, .87, .85], angle: .20, distance: 4.9, height: 1.75 },
-    { t: 4.2, look: [-.42, 1.1, 1], angle: .42, distance: 4.3, height: 1.28 },
-    { t: 5.5, look: [.41, 1.07, 1.22], angle: .43, distance: 4.4, height: 1.29 },
-    { t: 8.45, look: [1.14, 1.18, 3.48], angle: .57, distance: 5.45, height: 1.72 },
-    { t: 10.1, look: [1.02, 1.18, 3.5], angle: .80, distance: 6.5, height: 2.11 },
-  ],
-});
-
 const FAREWELL_END = 6.8;
 export const FAREWELL_CINEMATIC = Object.freeze({
   duration: FAREWELL_END,
@@ -89,7 +78,7 @@ const jackPath = createPathMover([point(L.jackStart), [.32, 0, 2.82], point(L.ja
 const cowPath = createPathMover([point(L.cowStart), [.56, 0, 1.85], point(L.cow)]);
 
 export function createFarmScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes[0], renderScene: scene, intro: FARM_INTRO });
+  const template = createStoryScene({ ...metadata.scenes[0], renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xb6dff0, fog: [22, 56], fogColor: 0xe2efdf,
@@ -130,7 +119,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     const patting = hold(t, S.pat, .34);
     transfer = smooth(span(t, S.handoff));
     const jackHeading = t < S.handoff[0] ? L.jackStart.yaw : t < S.pat[0] ? -1.45
-      : t < S.walk[0] ? 2.02 : t < S.turnBack ? jackPlace.yaw : L.jack.yaw;
+      : t < S.walk[0] ? 2.6 : t < S.turnBack ? jackPlace.yaw : L.jack.yaw;
     jackYaw = turnToward(jackYaw, jackHeading, dt, 3.6);
     const cowHeading = t < S.walk[0] - .35 ? L.cowStart.yaw : t < S.turnBack ? cowPlace.yaw : L.cow.yaw;
     cowYaw = turnToward(cowYaw, cowHeading, dt, 2.7);
@@ -147,15 +136,18 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     });
   }
 
+  // The story, played by the film (farm-watch.js); at rest it has all happened.
+  let filmAt = 0, was = 0;
   function update(dt) {
-    const t = clock.update(dt);
-    if (clock.active) {
+    const before = was, t = film.playing ? (was = filmAt) : clock.update(dt);
+    const passed = film.playing ? step => before < step && t >= step : clock.passed;
+    if (film.playing || clock.active) {
       poseOpening(t, dt);
-      if (clock.passed(S.pail[0])) pail.onTap();
-      if (clock.passed(S.handoff[0])) sound('rope');
-      if (clock.passed(S.pat[0] + .25)) sound('moo');
-      if (clock.passed(S.walk[0])) sound('steps');
-      if (clock.passed(S.wave[0])) sound('wave');
+      if (passed(S.pail[0])) pail.onTap();
+      if (passed(S.handoff[0])) sound('rope');
+      if (passed(S.pat[0] + .25)) sound('moo');
+      if (passed(S.walk[0])) sound('steps');
+      if (passed(S.wave[0])) sound('wave');
     } else {
       transfer = 1;
       const go = farewell.update(dt);
@@ -169,8 +161,21 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     lead.update(mother.hand, jack.hand, cow.lead, transfer);
   }
 
+  const film = createFarmFilm({
+    at: seconds => { filmAt = seconds; },
+    start() {
+      clock.reset(); farewell.reset(); storyTap.reset();
+      jackYaw = L.jackStart.yaw; cowYaw = L.cowStart.yaw; transfer = 0; filmAt = was = 0;
+      for (const actor of actors) actor.reset();
+      for (const prop of props) prop.reset();
+      update(0);
+    },
+  });
+
   function reset() {
+    film.reset();
     clock.reset();
+    clock.update(S.settle);
     farewell.reset();
     storyTap.reset();
     jackYaw = L.jackStart.yaw;
@@ -180,8 +185,8 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     update(0);
   }
 
-  const targets = [{ ...jack, cinematic: storyTap.cinematic, onTap: storyTap.onTap }, mother, cow, ...props];
+  const targets = [{ ...jack, cinematic: () => (film.playing ? null : storyTap.cinematic()), onTap: storyTap.onTap }, mother, cow, ...props];
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ tapTargets: targets.map(toTapTarget), update, reset, music: MUSIC.farm });
+  return Object.assign(template.complete({ tapTargets: targets.map(toTapTarget), update, reset, music: MUSIC.farm }), { watch: film });
 }
