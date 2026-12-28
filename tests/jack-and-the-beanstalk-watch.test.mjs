@@ -5,6 +5,8 @@ import { kitchenGround } from '../stories/jack-and-the-beanstalk/giant-kitchen-s
 import { singingGround } from '../stories/jack-and-the-beanstalk/singing-harp-scene.js';
 import { runGround } from '../stories/jack-and-the-beanstalk/cloud-run-scene.js';
 import { descentGround } from '../stories/jack-and-the-beanstalk/down-beanstalk-scene.js';
+import { fallGround } from '../stories/jack-and-the-beanstalk/falling-beanstalk-scene.js';
+import { homeGround } from '../stories/jack-and-the-beanstalk/happy-home-scene.js';
 import { farmGround } from '../stories/jack-and-the-beanstalk/farm-scene.js';
 import { marketGround } from '../stories/jack-and-the-beanstalk/magic-beans-scene.js';
 import { RUN_FILM, runStoryAt } from '../stories/jack-and-the-beanstalk/cloud-run-watch.js';
@@ -22,4 +24,4 @@ const hops = [
   ...['Jack', 'Giant'].map(name => ({ name, at: RUN_FILM.sneeze + 1.9 })),
 ];
 
-checkFilms(story, { farm: { ground: farmGround }, 'magic-beans': { ground: marketGround }, beanstalk: { ground: growthGround }, 'above-clouds': { ground: cloudGround }, 'giant-kitchen': { ground: kitchenGround }, 'singing-harp': { ground: singingGround }, 'cloud-run': { ground: runGround }, 'down-beanstalk': { ground: descentGround } }, { hero: 'Jack', characters: ['Jack', 'Mother', 'Trader', 'Cow', 'Giant'], splashes: { 'cloud-run': hops } });
+checkFilms(story, { farm: { ground: farmGround }, 'magic-beans': { ground: marketGround }, beanstalk: { ground: growthGround }, 'above-clouds': { ground: cloudGround }, 'giant-kitchen': { ground: kitchenGround }, 'singing-harp': { ground: singingGround }, 'cloud-run': { ground: runGround }, 'down-beanstalk': { ground: descentGround }, 'falling-beanstalk': { ground: fallGround }, 'happy-home': { ground: homeGround } }, { hero: 'Jack', characters: ['Jack', 'Mother', 'Trader', 'Cow', 'Giant'], splashes: { 'cloud-run': hops } });
