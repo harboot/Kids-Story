@@ -17,7 +17,8 @@ export {gardenGround};
 export const GARDEN_POSE={position:[1.7,3.3,7.9],target:[0,1.2,0]};
 export const GARDEN_STEPS={walk:[.8,4.7],greet:[5.0,7.4],birds:5.5,rabbits:7.3,settle:12};
 export const GARDEN_INTRO={duration:12,absolute:true,keys:[
-  {t:0,look:[0,3,-6],angle:.12,distance:15,height:8.4},
+  {t:0,look:[0,11,-32],angle:.1,distance:40,height:1}, // the castle on its hill
+  {t:2,look:[0,6,-18],angle:.12,distance:27,height:4},
   {t:3.9,look:[0,1.1,0],angle:.22,distance:6.9,height:2.3},
   {t:6.6,look:[.7,1.2,.2],angle:.42,distance:5.5,height:1.7},
   {t:9.2,look:[.15,1.1,.3],angle:.30,distance:8.2,height:3.2},
@@ -43,7 +44,7 @@ export function createRoyalGardenScene({THREE,scene,audio,reducedMotion=()=>fals
   const storyTap=createStoryTap({plan:GARDEN_CINEMATIC,ready:()=>clock.settled&&!hero.busy&&!action.active&&!reducedMotion(),playing:()=>action.active,
     start(){action.start();sound('hello');birds[0].onTap();},react:()=>hero.onTap()});
   const template=createStoryScene({...metadata.scenes[0],renderScene:scene,...GARDEN_POSE,intro:GARDEN_INTRO,orbitGround:gardenGround,lookUpLimit:60});
-  // Keep the distant palace architecture in its original local coordinates.
+  // The castle is merged on its own (castle.js), in its own coordinates.
   // The larger mesh savings come from the nearby cast and garden scenery.
   castle.removeFromParent();
   mergeColoredParts(THREE,scene);
