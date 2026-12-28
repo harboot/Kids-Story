@@ -82,10 +82,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'warning',
   title: 'Mother’s Sadness',
   text: 'Samosir ran home crying and told his mother. She grew very sad, and pointed to the tallest hill. “Climb it, quickly!”',
+  narration: Object.freeze([
+    'Samosir ran home, crying.',
+    'He told his mother everything.',
+    'She held him close.',
+    'Then she pointed to the highest hill.',
+    '“Hurry, climb up there!”',
+    'Dark clouds were gathering.',
+    'Something big was about to happen.',
+  ]),
 }), Object.freeze({
   id: 'flood',
   title: 'The Great Rain',
   text: 'Heavy rain poured down. Mother and Samosir hurried across the bamboo bridge as the river spilled over and began to fill the valley.',
+  narration: Object.freeze([
+    'Then the rain poured down.',
+    'Together they crossed the bamboo bridge.',
+    'Samosir followed close behind his mother.',
+    'Up the hill they climbed.',
+    'At the top, they turned around.',
+    'The river spilled over the fields.',
+    'Water began to fill the whole valley.',
+  ]),
 }), Object.freeze({
   id: 'lake',
   title: 'A Lake and an Island',
