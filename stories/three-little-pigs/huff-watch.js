@@ -17,7 +17,7 @@ export function createHuffFilm({ wolfie, house, sound, legs, layout: L, wolf: W,
     { at: F.knock, look: [DOOR.x, 1.6, DOOR.z - .3], angle: .85, distance: 4.6, height: 1 },
     { at: F.answer, look: [DOOR.x - .2, 1.4, DOOR.z - .8], angle: .2, distance: 5.6, height: 1.6 },
     { at: F.threat, look: [W.x, 2, W.z], angle: -.6, distance: 4, height: .6 },
-    { at: F.blow, look: [W.x, 2.1, W.z], angle: -.95, distance: 3.2, height: .4 },
+    { at: F.blow, look: [W.x * .4 + L.house.x * .6, 1.6, W.z * .4 + L.house.z * .6], angle: -.6, distance: 9.4, height: 2.8 }, // far enough to see him and the house
     { at: F.whoosh, look: [L.house.x + .6, 1.4, L.house.z + .2], angle: .4, distance: 8, height: 3 },
     { at: F.pip, look: [L.house.x, 1, L.house.z + .2], angle: .15, distance: 4.8, height: 1.7 },
   ];

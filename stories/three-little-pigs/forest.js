@@ -49,7 +49,12 @@ export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedM
       const u = -len / 2 + k * len / n;
       if (skip(u)) continue;
       const h = height + (random() - .3) * .18, [px, pz] = place(u);
-      stick(THREE, kit, body, bark[k % 4], [px, -.02, pz], [px + (random() - .5) * .04, h, pz + (random() - .5) * .04], .05 + random() * .015);
+      const tip = [px + (random() - .5) * .04, h, pz + (random() - .5) * .04], thick = .05 + random() * .015;
+      // With peekers the windows are real holes: the sticks stop at the sill and go on above.
+      if (peekers && pz === D && Math.abs(Math.abs(u) - width * .3) < .34) {
+        stick(THREE, kit, body, bark[k % 4], [px, -.02, pz], [px, .93, pz], thick);
+        stick(THREE, kit, body, bark[k % 4], [px, 1.57, pz], tip, thick);
+      } else stick(THREE, kit, body, bark[k % 4], [px, -.02, pz], tip, thick);
     }
   };
   wall(width, u => [u, D], u => Math.abs(u) < doorHalf + .02); // the front, open for the door
@@ -83,7 +88,7 @@ export function createStickHouse({ THREE, scene, kit, sound = () => {}, reducedM
   for (const s of [-1, 1]) {
     const wx = s * width * .3;
     if (!peekers) kit.mesh(kit.box, glow, wx, 1.25, D + .07, .55, .5, .02, body);
-    for (const [a, b] of [[[-.32, 1.25], [.32, 1.25]], [[0, .95], [0, 1.55]], [[-.32, 1.52], [.32, 1.52]], [[-.32, .98], [.32, .98]], [[-.3, .95], [-.3, 1.55]], [[.3, .95], [.3, 1.55]]])
+    for (const [a, b] of [...(peekers ? [] : [[[-.32, 1.25], [.32, 1.25]], [[0, .95], [0, 1.55]]]), [[-.32, 1.52], [.32, 1.52]], [[-.32, .98], [.32, .98]], [[-.3, .95], [-.3, 1.55]], [[.3, .95], [.3, 1.55]]])
       stick(THREE, kit, body, bark[3], [wx + a[0], a[1], D + .1], [wx + b[0], b[1], D + .1], .03);
     kit.mesh(kit.box, bark[1], wx, .86, D + .2, .7, .12, .18, body);
     for (let k = 0; k < 4; k++) kit.mesh(kit.round, leaf[k % 3], wx - .24 + k * .16, .96, D + .22, .07, .07, .07, body);

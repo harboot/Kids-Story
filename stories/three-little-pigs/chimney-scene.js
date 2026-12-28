@@ -129,7 +129,7 @@ export function createChimneyScene({ THREE, scene, audio, reducedMotion = () => 
         clock += dt / slide;
         const s = state === 'down' ? clock : 1 - clock;
         pose(Math.min(1, Math.max(0, s)), state === 'down');
-        if (state === 'down' && clock > .85 && !plopped) { plopped = true; tub.plop(); for (const pig of pigs) pig.onTap(); }
+        if (state === 'down' && clock > .85 && !plopped) { plopped = true; tub.plop(); for (const pig of pigs) { pig.onTap(); pig.cheer(); } }
         if (clock >= 1) { state = state === 'down' ? 'tub' : 'roof'; clock = 0; pose(state === 'tub' ? 1 : 0, true); }
       } else if (state === 'roof' && again) { // up again: a breath at the top, and down he goes once more
         clock += dt;
