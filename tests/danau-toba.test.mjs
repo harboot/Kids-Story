@@ -7,6 +7,8 @@ import { HOME_FILM_MAP } from '../stories/danau-toba/home-watch.js';
 import { LUNCH_FILM_MAP } from '../stories/danau-toba/lunch-watch.js';
 import { NIBBLE_FILM_MAP } from '../stories/danau-toba/nibble-watch.js';
 import { BROKEN_PROMISE_FILM_MAP } from '../stories/danau-toba/broken-promise-watch.js';
+import { WARNING_FILM_MAP } from '../stories/danau-toba/warning-watch.js';
+import { FLOOD_FILM_MAP } from '../stories/danau-toba/flood-watch.js';
 import story from '../stories/danau-toba/index.js';
 import { PROMISE_POSE, PROMISE_STEPS, CHANGE_REPLAY, promiseGround } from '../stories/danau-toba/promise-scene.js';
 import { createStoryIntro } from '../core/story-intro.js';
@@ -19,8 +21,8 @@ import { BROKEN_POSE, BROKEN_STEPS, GRAIN_CINEMATIC, brokenGround } from '../sto
 import { LUNCH_POSE, LUNCH_REPLAY, LUNCH_STEPS, lunchGround } from '../stories/danau-toba/lunch-scene.js';
 import { FISHING_POSE, CATCH_REPLAY, fishingGround } from '../stories/danau-toba/fishing-scene.js';
 import { NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
-import { WARNING_INTRO, WARNING_POSE, WARNING_STEPS, POINT_CINEMATIC, warningGround } from '../stories/danau-toba/warning-scene.js';
-import { FLOOD_INTRO, FLOOD_POSE, FLOOD_STEPS, FLOOD_TIMELINE, LOOK_BACK, floodGround } from '../stories/danau-toba/flood-scene.js';
+import { WARNING_POSE, WARNING_STEPS, POINT_CINEMATIC, warningGround } from '../stories/danau-toba/warning-scene.js';
+import { FLOOD_POSE, FLOOD_STEPS, FLOOD_TIMELINE, LOOK_BACK, floodGround } from '../stories/danau-toba/flood-scene.js';
 import { CHASE_REPLAY, HOME_POSE, HOME_STEPS, homeGround } from '../stories/danau-toba/home-scene.js';
 import { FISH_LEAPS, ISLAND_INTRO, ISLAND_POSE, ISLAND_STEPS, islandGround } from '../stories/danau-toba/island-scene.js';
 import { assertCameraClear, CAMERA_CLEARANCE, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
@@ -47,8 +49,8 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     for (const plan of [CHASE_REPLAY]) assertCameraClear(plan, homeGround, 35, scale, HOME_POSE);
     for (const plan of [ISLAND_INTRO, FISH_LEAPS]) assertCameraClear(plan, islandGround, 35, scale, ISLAND_POSE);
     for (const plan of [BITE_CINEMATIC]) assertCameraClear(plan, nibbleGround, 35, scale, NIBBLE_POSE);
-    for (const plan of [WARNING_INTRO, POINT_CINEMATIC]) assertCameraClear(plan, warningGround, 35, scale, WARNING_POSE);
-    for (const plan of [FLOOD_INTRO, LOOK_BACK]) assertCameraClear(plan, floodGround, 35, scale, FLOOD_POSE);
+    for (const plan of [POINT_CINEMATIC]) assertCameraClear(plan, warningGround, 35, scale, WARNING_POSE);
+    for (const plan of [LOOK_BACK]) assertCameraClear(plan, floodGround, 35, scale, FLOOD_POSE);
     for (const plan of [LUNCH_REPLAY]) assertCameraClear(plan, lunchGround, 35, scale, LUNCH_POSE);
     for (const plan of [GRAIN_CINEMATIC]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
     assertCameraClear(LAKE_INTRO, lakeGround, 38, scale, LAKE_POSE);
@@ -497,14 +499,13 @@ test('Scene 5: under the banyan Samosir eats three bites, one grain is left, and
 test('Scene 7: on a cloudy afternoon behind the house Ibu hugs Samosir, then points to the hill', () => {
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('warning'), { playCue(cue) { cues.push(cue); return true; } });
-  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
   assert.equal(at('warning'), 6);
-  assert.ok(WARNING_INTRO.duration <= 12);
   assert.ok(scene.scene.getObjectByName('Sopo rice barn'));
   assert.ok(scene.scene.getObjectByName('Clothesline'));
   assert.equal(scene.scene.getObjectByName('Toba'), undefined, 'Toba does not appear after Scene 6');
   const mother = scene.scene.getObjectByName('The woman from the golden fish');
   const child = scene.scene.getObjectByName('Samosir');
+  const advance = film(scene, WARNING_FILM_MAP);
   const skyAtStart = scene.scene.background.getHex();
   advance(WARNING_STEPS.hug[0] + 1);
   assert.ok(mother.position.distanceTo(child.position) < 1.2, 'Samosir reaches Ibu');
@@ -513,9 +514,11 @@ test('Scene 7: on a cloudy afternoon behind the house Ibu hugs Samosir, then poi
   assert.ok(Math.abs(mother.rotation.y - 1.75) < .2, 'Ibu turns toward the hill');
   advance(5);
   assert.notEqual(scene.scene.background.getHex(), skyAtStart, 'the sky darkens');
+  scene.reset();
   const ibu = scene.tapTargets.find(target => target.id === 'woman');
   assert.equal(ibu.cinematic(), POINT_CINEMATIC);
   scene.reset();
+  film(scene, WARNING_FILM_MAP);
   assert.equal(scene.scene.background.getHex(), skyAtStart);
   loader.unload();
 });
@@ -524,25 +527,27 @@ test('Scene 8: in heavy rain Ibu and Samosir cross the bamboo bridge and stay ab
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('flood'), { playCue(cue) { cues.push(cue); return true; } });
   assert.equal(at('flood'), 7);
-  assert.ok(FLOOD_INTRO.duration <= 12);
   assert.ok(scene.scene.getObjectByName('Bamboo crossing'));
   assert.equal(scene.scene.getObjectByName('Toba'), undefined);
   const rain = scene.scene.getObjectByName('Valley rain');
   const water = scene.scene.getObjectByName('Rising Lake Toba');
   const mother = scene.scene.getObjectByName('The woman from the golden fish');
   const child = scene.scene.getObjectByName('Samosir');
+  const play = film(scene, FLOOD_FILM_MAP);
   const startX = mother.position.x;
-  for (let frame = 0; frame < FLOOD_STEPS.settle * 60 + 30; frame++) {
-    scene.update(1 / 60);
-    if (frame === 60) assert.equal(rain.visible, true, 'it rains from the start');
+  for (let frame = 0; frame < FLOOD_STEPS.settle * 20; frame++) {
+    play(1 / 20);
+    if (frame === 20) assert.equal(rain.visible, true, 'it rains from the start');
     if (water.visible) for (const figure of [mother, child]) assert.ok(figure.position.y > water.position.y, `${figure.name} stays above the water`);
   }
   assert.ok(Math.abs(water.position.y - FLOOD_TIMELINE.to) < .01, 'the fields are flooded, the lake is not full yet');
   assert.ok(mother.position.x > startX + 8, 'they crossed the bridge');
   assert.ok(cues.includes(SOUNDS.flood));
+  scene.reset();
   const ibu = scene.tapTargets.find(target => target.id === 'woman');
   assert.equal(ibu.cinematic(), LOOK_BACK);
   scene.reset();
+  film(scene, FLOOD_FILM_MAP);
   assert.ok(Math.abs(mother.position.x - startX) < .01);
   loader.unload();
 });
