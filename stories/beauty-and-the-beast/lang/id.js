@@ -121,7 +121,7 @@ export default {
     "Mereka membuka taman untuk semua orang dan hidup bahagia selamanya."
   ]
 }},
-  ar: { character: 'Belle dan si Buruk Rupa', place: 'Taruh Keduanya' },
+  ar: { character: 'Si Buruk Rupa', place: 'Taruh Si Buruk Rupa' },
   reading:{
     title:'Si Cantik dan Si Buruk Rupa',
     sections:[

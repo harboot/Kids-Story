@@ -10,6 +10,7 @@ const route=[
   {t:50,x:2.1,z:-.9,yaw:-.28},{t:55,x:.33,z:.38,yaw:.45},{t:70,x:.33,z:.38,yaw:.25},
 ];
 const turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+const facing=(from,to)=>Math.atan2(to.x-from.x,to.z-from.z);
 function routeAt(t){
   let i=0;while(i+1<route.length-1&&t>=route[i+1].t)i++;
   const a=route[i],b=route[i+1],u=Math.max(0,Math.min(1,span(t,[a.t,b.t]))),k=smooth(u);
@@ -28,10 +29,17 @@ export function createVillageFilm({belle,father,bookseller,baker,florist,walker,
   const actors=[belle,father,bookseller,baker,florist,walker];
   function act(t,passed){
     const p=routeAt(t),read=between(t,20.4,29,.9);
-    Object.assign(belle.travel,{weight:1,...p,read,wave:Math.max(between(t,40,49,.8)*.6,between(t,61,69,1)*.9),bow:.5*between(t,27.5,29.4,.8),talk:between(t,56,59,.8)});
-    const leaving=smooth(span(t,[62.5,70])),fatherSpot=L.father;
-    Object.assign(father.travel,{weight:1,x:fatherSpot.x+.65*leaving,z:fatherSpot.z-2.65*leaving,
-      yaw:turn(turn(fatherSpot.yaw,-.65,smooth((t-52)/1.7)),2.85,smooth((t-62)/2.0)),walk:between(t,62.5,70,.9)*.8,
+    const leaving=smooth(span(t,[62.5,70]));
+    const fatherSpot=L.father;
+    const fatherPosition={x:fatherSpot.x+.65*leaving,z:fatherSpot.z-2.65*leaving};
+    const greeting=between(t,39,49,.95);
+    const farewell=smooth((t-53)/2);
+    const yaw=turn(turn(p.yaw,facing(p,L.baker),greeting),facing(p,fatherPosition),farewell);
+    Object.assign(belle.travel,{weight:1,...p,yaw,read,wave:Math.max(between(t,40,48.4,.8)*.6,between(t,61,69,1)*.9),bow:.5*between(t,27.5,29.4,.8),talk:between(t,56,59,.8)});
+    const fatherGreeting=smooth((t-52)/1.7);
+    const departure=smooth((t-62)/2);
+    Object.assign(father.travel,{weight:1,...fatherPosition,
+      yaw:turn(turn(fatherSpot.yaw,facing(fatherPosition,p),fatherGreeting),2.90,departure),walk:between(t,62.5,70,.9)*.8,
       talk:between(t,55,60,.9),wave:between(t,59.9,63.0,1)});
     for(const [actor,spot,when] of [[bookseller,L.bookseller,23],[baker,L.baker,44],[florist,L.florist,34]])Object.assign(actor.travel,{weight:1,...spot,wave:between(t,when,when+3.8,.8)*.75,talk:between(t,when+.8,when+3.4,.75)});
     Object.assign(walker.travel,{weight:1,...L.walker,walk:0,wave:0});
