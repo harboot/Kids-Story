@@ -49,7 +49,9 @@ objects to see them react.
   `createTravel` (`{ weight, x, z, yaw, …pose channels }`), `createTravelMover` (blends
   the root between its own spot and the travel spot, leaves a figure the scene places
   itself alone), `createWalkCycle` and the humanoid poses `walkPose`, `carryPose`,
-  `wavePose` (blend a wave in and out over at least .7 s). The Little Mermaid's
+  `wavePose` (blend a wave in and out over at least .7 s; with the right hand, user, 2026-12-28:
+  only Leonardo is left-handed. A thing carried moves to the left hand first. Older stories say
+  `side: 'left'` and stay so: their right hand may hold something). The Little Mermaid's
   swimmers keep their own `{ weight, swim, position, yaw }` contract.
 - A tap moves the camera 30% of the way toward the object (`core/tap-focus.js`),
   starts the reaction when the camera arrives, holds, then glides back. A drag

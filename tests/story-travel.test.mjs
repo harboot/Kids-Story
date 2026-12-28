@@ -66,8 +66,8 @@ test('poses: nothing moves at amount 0; the walk returns a bob; carry and wave r
   carryPose(turn, 1);
   assert.deepEqual(calls.map(c => c[0]).sort(), ['leftElbow', 'leftShoulder', 'rightElbow', 'rightShoulder']);
   calls.length = 0;
-  wavePose(turn, 1, 0, { side: 'right' });
-  assert.ok(calls.every(([id]) => id.startsWith('right')));
+  wavePose(turn, 1, 0);
+  assert.ok(calls.every(([id]) => id.startsWith('right')), 'the right hand waves by default');
   assert.ok(calls.find(([id]) => id === 'rightShoulder')[1] < -2, 'the arm goes up');
 });
 

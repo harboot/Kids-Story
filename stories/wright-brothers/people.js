@@ -204,7 +204,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, i
         }
         turn('spine', lean * ride); turn('head', -.2 * ride);
       }
-      wavePose(turn, wave, swing);
+      wavePose(turn, wave, swing, { side: 'left' });
       turn('rightShoulder', -.55 * think - 1.35 * point, -.25 * think, .12 * think - .25 * point); turn('rightElbow', -2.15 * think - .1 * point); turn('head', .12 * think, 0, -.16 * think);
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.3 * cheer, 0, sign * (2.3 + .2 * sin(swing * 1.2)) * cheer); turn(`${side}Elbow`, -.35 * cheer); }
       turn('leftShoulder', -.95 * reach, 0, .1 * reach); turn('leftElbow', -.4 * reach);

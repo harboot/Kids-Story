@@ -70,7 +70,7 @@ export function createPerson(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, 
       turn('chest', .025 * Math.sin(time * 2.1));
       turn('head', .03 * Math.sin(time * 1.3) + .16 * nod * Math.sin(swing), .14 * Math.sin(time * .7) * still * (1 - scoop));
       turn('leftShoulder', 0, 0, .07); turn('rightShoulder', 0, 0, -.07);
-      wavePose(turn, p('wave'), swing);
+      wavePose(turn, p('wave'), swing, { side: 'left' });
       for (const [side, s] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -2.5 * cheer, 0, s * (.42 + .12 * Math.sin(swing)) * cheer); turn(`${side}Elbow`, -.3 * cheer);
         turn(`${side}Shoulder`, -1.05 * clap, 0, -s * (.12 + .14 * Math.sin(swing * 1.2)) * clap); turn(`${side}Elbow`, -.85 * clap);

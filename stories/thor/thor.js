@@ -221,7 +221,7 @@ export function createThor(THREE, scene, kit, { x = 0, z = 0, yaw = 0, hammer = 
       turn('leftShoulder', 0, 0, .1); turn('rightShoulder', 0, 0, -.12);
       turn('rightElbow', -.22 * (1 - right));
       turn('leftShoulder', 1.1 * hip, -.75 * hip, .95 * hip); turn('leftElbow', -1.42 * hip);
-      wavePose(turn, wave, swing);
+      wavePose(turn, wave, swing, { side: 'left' });
       turn('rightShoulder', -2.3 * windup - 1.5 * cast - 1.45 * reach - 2.6 * raise, 0, -.3 * windup + .04 * cast - .02 * raise);
       turn('rightElbow', -1.15 * windup - .08 * cast - .16 * reach - .1 * raise);
       turn('rightShoulder', -1.2 * pat - 2.4 * scratch, -.6 * pat, .3 * scratch); turn('rightElbow', -.8 * pat - .12 * pat * Math.sin(swing * 1.3) - 1.2 * scratch - .14 * scratch * Math.sin(swing * 1.5));
