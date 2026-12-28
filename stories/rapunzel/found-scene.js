@@ -142,8 +142,8 @@ export function createFoundScene({ THREE, scene, audio, reducedMotion = () => fa
     horse.pose(dt, { walk: settled ? 0 : Math.max(hold(t, [S.horse[0], S.horse[1] - .1], .3), .7 * hold(t, [S.ride[0], S.ride[1] - .1], .3)), graze: 0 });
     horse.object.updateMatrixWorld(true);
 
-    // Climbing into the saddle: each rider rises from the grass to a seat, then rides.
-    const mounting = settled ? 1 : smooth(span(t, S.mount));
+    // No climbing in mid-air: on the riding shot they are already in the saddle.
+    const mounting = settled || t >= S.mount[1] ? 1 : 0;
 
     // The prince walks slowly in, eyes shut, feeling ahead with his stick, and stops.
     let p, facing;
@@ -154,7 +154,7 @@ export function createFoundScene({ THREE, scene, audio, reducedMotion = () => fa
     const seeing = settled || t >= S.see;
     const listening = settled ? 0 : hold(t, [S.hear[0], S.run[1]], .4);
     const hugging = settled ? 0 : hold(t, S.hug, .5);
-    const riding = settled ? 1 : smooth(span(t, [S.mount[0] + .3, S.mount[1]]));
+    const riding = mounting;
     prince.pose(dt, {
       walk: settled ? 0 : .5 * hold(t, [S.walk[0], S.walk[1] - .1], .3),
       hold: (seeing ? 0 : .7) * (1 - hugging), open: .5 * hugging, bow: .3 * hugging, lookUp: .25 * listening, look: settled ? 0 : .3 * listening * Math.sin(idle * 1.2),

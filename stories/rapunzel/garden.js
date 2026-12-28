@@ -270,15 +270,34 @@ export function createCottageGarden(THREE, scene, kit) {
 
   // The well by the lane, with a bucket on a rope.
   const well = addGroup(THREE, scene, 'Village well', G.well.x, 0, G.well.z);
-  mesh(new THREE.CylinderGeometry(.7, .75, .8, 10, 1, true), matte(0x9a8f80), 0, .4, 0, 1, 1, 1, well);
-  mesh(new THREE.TorusGeometry(.72, .08, 4, 12), matte(0x857b6d), 0, .82, 0, 1, 1, 1, well).rotation.x = Math.PI / 2;
-  mesh(new THREE.CylinderGeometry(.68, .68, .05, 10), matte(0x3a5a6a), 0, .45, 0, 1, 1, 1, well);
-  for (const side of [-1, 1]) mesh(box, timber, side * .7, 1.2, 0, .1, 1.6, .1, well);
-  mesh(box, timber, 0, 1.95, 0, 1.6, .1, .1, well);
-  mesh(new THREE.ConeGeometry(1.1, .6, 4), thatchDark, 0, 2.3, 0, 1, 1, .7, well).rotation.y = Math.PI / 4;
+  // A round stone wall with a flat rim, dark water, two posts outside it carrying a
+  // winch and a little roof, and the bucket on its rope.
+  const stones = [matte(0x9a8f80), matte(0x857b6d), matte(0xa89c8a)];
+  mesh(new THREE.CylinderGeometry(.95, 1, .07, 12), stones[1], 0, .035, 0, 1, 1, 1, well);
+  mesh(new THREE.CylinderGeometry(.66, .66, .78, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0x6a6258, flatShading: true, side: THREE.DoubleSide }), 0, .44, 0, 1, 1, 1, well);
+  for (let row = 0; row < 3; row++) {
+    for (let i = 0; i < 12; i++) {
+      const a = (i + (row % 2) * .5) / 12 * Math.PI * 2;
+      mesh(box, stones[(i + row) % 3], Math.sin(a) * .72, .17 + row * .24, Math.cos(a) * .72, .36, .22, .14, well).rotation.y = a;
+    }
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = (i + .5) / 12 * Math.PI * 2;
+    mesh(box, stones[i % 2 ? 2 : 0], Math.sin(a) * .73, .83, Math.cos(a) * .73, .4, .1, .24, well).rotation.y = a;
+  }
+  mesh(new THREE.CylinderGeometry(.66, .66, .05, 12), matte(0x3a5a6a), 0, .5, 0, 1, 1, 1, well);
+  for (const side of [-1, 1]) mesh(box, timber, side * .9, 1.1, 0, .11, 2.14, .11, well);
+  mesh(box, timber, 0, 2.12, 0, 1.95, .1, .12, well);
+  mesh(new THREE.CylinderGeometry(.075, .075, 1.72, 8), timber, 0, 1.75, 0, 1, 1, 1, well).rotation.z = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(.095, .095, .2, 8), matte(0xc8bfa8), 0, 1.75, 0, 1, 1, 1, well).rotation.z = Math.PI / 2;
+  mesh(box, timber, 1.0, 1.66, 0, .05, .24, .05, well);
+  mesh(box, timber, 1.07, 1.56, 0, .18, .05, .05, well);
+  mesh(new THREE.ConeGeometry(1.4, .55, 4), thatchDark, 0, 2.43, 0, 1, 1, .72, well).rotation.y = Math.PI / 4;
   const bucket = addGroup(THREE, well, 'Well bucket', 0, 1.35, 0);
-  mesh(box, matte(0xc8bfa8), 0, .3, 0, .02, .6, .02, bucket);
-  mesh(new THREE.CylinderGeometry(.14, .11, .22, 8), matte(0x8a6a48), 0, 0, 0, 1, 1, 1, bucket);
+  mesh(box, matte(0xc8bfa8), 0, .65, 0, .022, 1.02, .022, bucket);
+  mesh(new THREE.CylinderGeometry(.15, .12, .24, 10), matte(0x8a6a48), 0, 0, 0, 1, 1, 1, bucket);
+  for (const y of [-.07, .08]) mesh(new THREE.TorusGeometry(.142, .012, 4, 12), matte(0x4a4440), 0, y, 0, 1, 1, 1, bucket).rotation.x = Math.PI / 2;
+  mesh(new THREE.TorusGeometry(.14, .012, 4, 10, Math.PI), matte(0x4a4440), 0, .11, 0, 1, 1, 1, bucket);
 
   // The wooden garden gate (it creaks open on a tap).
   const gate = addGroup(THREE, scene, 'Garden gate', G.gate.x - G.gate.width / 2, 0, W.front);
