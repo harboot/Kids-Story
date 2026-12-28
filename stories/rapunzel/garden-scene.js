@@ -9,6 +9,7 @@ import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './characters.js';
 import { createCottageGarden, gardenGround, moveGardenAir } from './garden.js';
+import { createGardenFilm, gardenStoryAt } from './garden-watch.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
 
@@ -46,33 +47,6 @@ const FATHER_TO_WITCH = turnPart(yawTo(L.father.pick, GOTHEL_SPOT), yawTo(L.fath
 const WITCH_TO_FATHER = turnPart(yawTo(GOTHEL_SPOT, L.father.pick), yawTo(GOTHEL_SPOT, GARDEN_POSE.position), .45);
 const WITCH_TO_MOTHER = yawTo(GOTHEL_SPOT, L.mother.wall);
 const MOTHER_TO_GARDEN = yawTo(L.mother.wall, [4, 0, -2.9]);
-export const GARDEN_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Mother points at the garden beside Father, both faces toward the camera.
-    { t: 0, look: [-1.95, 1.35, -.3], angle: 1.2, distance: 3, height: .3 },
-    // Father sets off toward the wall; the camera waits ahead of him.
-    { t: 1.6, look: [.1, 1.4, -.9], angle: 1.75, distance: 2.8, height: 1.1 },
-    // It rises over the wall as he climbs, and looks back at his face from the garden.
-    { t: 2.9, look: [1.1, 1.9, -1.9], angle: 2.75, distance: 2.1, height: .9 },
-    { t: 3.9, look: [1.6, 1.25, -2.3], angle: 2.85, distance: 2.5, height: .55 },
-    // He crouches at the rapunzel bed: the leaves and his happy face.
-    { t: 4.9, look: [2, .85, -2.55], angle: 2.95, distance: 1.8, height: .8 },
-    // He looks up, surprised...
-    { t: 5.9, look: [2, 1.05, -2.4], angle: 2.8, distance: 1.6, height: .6 },
-    // ...and Dame Gothel steps out with her lantern: her stern face, three-quarter.
-    { t: 6.8, look: [3.75, 1.55, -4.35], angle: -1, distance: 2.5, height: .15 },
-    { t: 8.1, look: [3.3, 1.6, -4.3], angle: -.9, distance: 1.9, height: .4 },
-    // Father bows to her and she points over the wall: both in one shot.
-    { t: 8.55, look: [3.15, 1.5, -4.05], angle: 0, distance: 1.25, height: .45 },
-    { t: 9, look: [3, 1.45, -3.8], angle: .9, distance: 1.4, height: .45 },
-    { t: 9.7, look: [2.65, 1.2, -3.35], angle: 1.35, distance: 3.1, height: .6 },
-    // Mother, over the wall, holds their baby girl; the camera draws back between
-    // Father and the witch to its spot.
-    { t: 10.5, look: [-.85, 1.3, -4.2], angle: 1.33, distance: 1.9, height: .35 },
-    { t: 10.9, look: [-.85, 1.3, -4.2], angle: 1.33, distance: 2.1, height: .35 },
-  ],
-});
 // Dame Gothel's story tap: a close-up while she folds her arms and wags a finger again.
 export const STERN_REPLAY = Object.freeze({
   duration: 5.4, fromPose: true, absolute: true,
@@ -85,7 +59,7 @@ export const gardenSceneGround = gardenGround;
 
 export function createGardenScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'garden'),
-    renderScene: scene, ...GARDEN_POSE, intro: GARDEN_INTRO });
+    renderScene: scene, ...GARDEN_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, facet, box } = kit;
   setupSceneLighting(THREE, scene, {
@@ -148,17 +122,23 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
   const draw = createActionClock(2.5), swing = createActionClock(2.6);
   let fatherHeading = start.yaw, gothelHeading = first.yaw, idle = 0, tail = 0;
 
+  // The story, played by the film (garden-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
     idle += dt;
     tail += dt * 2.2;
-    const t = clock.update(dt), again = sternAgain.update(dt), settled = clock.settled;
+    was = storyAt;
+    if (film.playing) storyAt = gardenStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt), again = sternAgain.update(dt), settled = !film.playing && clock.settled;
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(S.point[0])) sound('longing');
-      if (clock.passed(S.climb[0])) sound('climb');
-      if (clock.passed(S.pick[0] + .4)) sound('rustle');
-      if (clock.passed(S.stern[0])) sound('caught');
-      if (clock.passed(S.bow[0] + .3)) sound('sorry');
-      if (clock.passed(S.claim[0] + .6)) sound('cradle');
+      if (passed(S.point[0])) sound('longing');
+      if (passed(S.climb[0])) sound('climb');
+      if (passed(S.pick[0] + .4)) sound('rustle');
+      if (passed(S.stern[0])) sound('caught');
+      if (passed(S.bow[0] + .3)) sound('sorry');
+      if (passed(S.claim[0] + .6)) sound('cradle');
     }
     // Mother points at the garden and asks for the leaves. Later (out of sight while the
     // camera is on the witch) she stands by the wall holding their baby girl.
@@ -192,7 +172,7 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
     const noticing = settled ? 0 : hold(t, S.notice, .4);
     father.pose(dt, {
       walk: settled ? 0 : hold(t, [S.walk[0], S.walk[1] - .1], .25) + hold(t, S.step, .2),
-      climb: settled ? 0 : hold(t, S.climb, .3), crouch: picking, reach: picking * (t < S.pick[1] - .3 ? 1 : .3),
+      climb: settled ? 0 : hold(t, S.climb, .3), crouch: picking, reach: picking * (1 - .7 * smooth((t - S.pick[1] + .5) / .4)),
       bow: bowing, hold: settled ? .4 : .5 * hold(t, [S.pick[1] - .5, S.settle + 1], .5),
       lookUp: .5 * noticing, look: -.35 * noticing,
       expression: noticing > .3 && t < S.stern[0] ? 'surprised' : t > S.stern[0] || settled ? 'sad' : 'smile',
@@ -252,20 +232,27 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
     set.door.rotation.y = -1.4 * swK;
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     tail = 0;
     fatherHeading = start.yaw;
     gothelHeading = first.yaw;
     for (const action of [clock, sternAgain, storyTap, wiggle, scare, purr, draw, swing]) action.reset();
     for (const actor of [mother, father, gothel]) actor.reset();
+  }
+  const film = createGardenFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.garden,
     tapTargets: [
       { ...gothel, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -276,5 +263,5 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
       prop('well', set.well, .9, 1, draw, 'well'),
       prop('garden-gate', set.gate, .8, .6, swing, 'gate'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
