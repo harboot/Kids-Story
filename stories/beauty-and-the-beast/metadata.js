@@ -37,15 +37,15 @@ export const scenes=Object.freeze([Object.freeze({
   ]
 }),Object.freeze({id:'belle-meets-the-beast',
   "title": "Belle Meets the Beast",
-  "text": "When Father told Belle about the rose, she went back with him. At the castle gate, Belle offered to stay in his place.",
+  "text": "When Father told Belle about the rose, she went back with him. At the castle’s outer gate, Belle offered to stay in his place.",
   "narration": [
-    "Belle and her father reached the castle together.",
+    "Belle and her father reached the outer gate together.",
     "The Beast came down to meet them.",
     "“I’m Belle. My father told me everything.”",
     "“Will you let him go if I stay instead?”",
     "“Only if you wish to,” the Beast replied.",
     "“I do.” Belle waved as Father headed home.",
-    "The Beast bowed and led Belle inside."
+    "The Beast bowed and led Belle through the gate."
   ]
 }),Object.freeze({id:'the-enchanted-castle',
   "title": "The Enchanted Castle",

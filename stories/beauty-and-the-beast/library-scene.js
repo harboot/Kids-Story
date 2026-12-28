@@ -44,15 +44,15 @@ function library(THREE,scene,kit,sound){
   ]);
 }
 const reader=[[0,-.5,3,3],[9,-.9,-1,3.4],[17,-2,-2,3.8],[23,-2,0,4.7],[27,-2,0,4.7],[33,-.35,.5,7.6],
-  [40,.55,.46,7.87],[46,.55,.46,6.68],[55,.55,.46,7.8],[63,-.3,.85,8],[70,-.3,.85,7.3]];
+  [39,.55,.46,7.87],[46,.55,.46,6.68],[55,.55,.46,7.8],[63,-.3,.85,8],[70,-.3,.85,7.3]];
 const host=[[0,1,1,-.64],[10,1.6,-2.66,-1.48],[19,.8,-2.1,-.9],[29,.25,-1.6,-1.2],
-  [35,1.99,-1.37,.67],[40,1.55,-.6,-.46],[49,1.7,.18,-1.2],[59,1.58,.16,-1.1],[70,1.05,.28,-1.15]];
+  [31,1.99,-1.37,.67],[38,1.99,-1.37,.67],[45,1.59,.18,-1.2],[69,1.59,.18,-1.1],[70,1.59,.18,-1.15]];
 export const LIBRARY_FRAMES=[[0,1.25,.3,-.34,7],[-.5,2,-2.4,.15,8],[-2.36,1.45,0,.47,4.9],
   [1.55,1.56,-.65,.24,5.9,2.4],[.8,1.51,.16,.37,4.6],[1.12,1.75,.3,-.15,4.9],[.4,1.52,.6,.32,5.4]];
 export const createLibraryScene=context=>court(context,{index:5,homes:{belle:{x:-.72,z:.31,yaw:.31},beast:{x:1.01,z:0,yaw:-.51}},
-  build:library,ground:roomGround,turnLimit:.6,frames:LIBRARY_FRAMES,direct(t,passed,{belle,beast},set,sound){
+  actorOptions:{belle:{carryBook:true}},build:library,ground:roomGround,turnLimit:.6,frames:LIBRARY_FRAMES,direct(t,passed,{belle,beast},set,sound){
     follow(belle,t,reader,{talk:between(t,21,26)+between(t,41,49)+between(t,60,65),read:between(t,39,54,2),bow:between(t,55,58),wave:between(t,65,69)});
-    follow(beast,t,host,{talk:between(t,2,7)+between(t,31,37)+between(t,50,56)+between(t,65,69),bow:between(t,33,38)+between(t,55,59),wave:between(t,11,17)});
+    follow(beast,t,host,{talk:between(t,2,7)+between(t,32,37)+between(t,50,56)+between(t,65,69),bow:between(t,33,38)+between(t,55,59),wave:between(t,11,17)});
     if(passed(22)||passed(34)||passed(41))sound('book');
     if(passed(53)||passed(65))sound('hello');
   }});

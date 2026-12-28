@@ -1,44 +1,43 @@
 import {court,follow} from './court.js';
-import {garden} from './garden.js';
-import {forestGround} from './forest.js';
+import {estateGate,gateGround} from './estate-gate.js';
 import {between} from '../../core/story-watch.js';
-import {addGroup} from '../../core/geometry.js';
+import {smooth} from '../../core/story-timeline.js';
 
-function entrance(THREE,scene,kit,sound){
-  const set=garden(THREE,scene,kit,sound),{mesh,box,matte,round}=kit;
-  const arch=addGroup(THREE,scene,'Gate of swallows',0,0,-3.5);
-  const brass=matte(0xdab476),stone=matte(0xa8a6bb);
-  for(const side of [-1,1]){
-    const x=side*3;
-    mesh(box,stone,x,2,0,.8,4,.8,arch);
-    for(const y of [.2,3.8,4.2])mesh(box,brass,x,y,0,1,.19,1,arch);
-    mesh(round,brass,x,4.64,0,.32,.52,.32,arch);
-    for(let i=0;i<8;i++){
-      const a=i*.19;
-      mesh(box,stone,x*Math.cos(a),4+2*Math.sin(a),0,.62,.52,.8,arch).rotation.z=-side*a;
-    }
-  }
-  mesh(box,brass,0,6,0,.73,.8,.92,arch).rotation.z=Math.PI/4;
-  return set;
-}
-export function gateGround(x,z){
-  return Math.abs(z+3.5)<.55&&Math.abs(x)<3.6?6.6:forestGround(x,z);
-}
-const bellePath=[[0,.45,4,3.2],[10,-.36,1,3],[21,-.34,.42,1.9],[32,.04,.33,1.6],[43,.04,.33,1.6],
-  [50,-.22,.59,4.2],[57,-.22,.59,5.9],[61,-.22,.59,3.2],[70,-.38,-5.7,3.15]];
-const fatherPath=[[0,-1,4,3],[9,-1.65,1.65,2.4],[24,-1.55,1.63,2.25],[42,-1.55,1.63,2.25],[51,-1.05,1.26,1.94],[55,-1.05,1.26,.2],[66,0,8,0],[70,0,8,0]];
-const beastPath=[[0,.3,-6,0],[9,.3,-5,0],[19,1.35,-.56,-.89],[29,1.35,-.56,-.89],[40,1.65,.07,-1.38],
-  [48,1.4,-.05,-1.36],[57,1.4,-.05,-1.36],[62,.65,-.6,-3.1],[70,.45,-6.6,-3.1]];
-export const MEETING_FRAMES=[[-.45,1.3,2,.48,6],[.55,1.5,-1.9,.53,7],[-.25,1.47,.5,-.14,5.8],
-  [.6,1.57,.2,.82,4.8],[.95,1.83,.12,-.48,4.65],[-.55,1.38,1.55,.86,6.2],[0,1.65,-2.3,.19,8.4]];
+export {gateGround};
+const strideSpeed=.88;
+const bellePath=[
+  [0,-.36,6.0,3.13],[16,-.45,.56,2.33],[20,-.45,.56,1.91],[50,-.45,.56,1.91],
+  [53,-.45,.56,5.02],[58,-.45,.56,6.16],[61,-.45,.56,3.22],[70,-.44,-6.55,3.14],
+];
+const fatherPath=[
+  [0,-1.42,6.2,3.14],[16,-1.65,1.45,2.54],[20,-1.65,1.45,2.17],[50,-1.65,1.45,2.17],
+  [53,-1.65,1.45,.19],[66,-.28,8.6,.19],[70,-.28,8.6,.19],
+];
+const beastPath=[
+  [0,.18,-8.4,0],[10,.18,-8.4,0],[16,.42,-3.93,.19],[20,1.22,-.05,-1.22],
+  [57,1.22,-.05,-1.22],[61,1.22,-.05,-2.98],[70,.55,-7.65,-3.08],
+];
+export const MEETING_FRAMES=[
+  [0,3.25,-.5,.13,9.25,.87],[.45,1.79,-2.14,.25,7.4,1.5],
+  [-.35,1.46,.53,-.21,5.4],[.13,1.45,.38,.28,4.58],[.51,1.63,.30,-.38,4.79],
+  [-.59,1.45,1.58,.78,6.25],[0,3.18,-2.3,.10,9.2,1.03],
+];
 function direct(t,passed,{father,belle,beast},set,sound){
-  follow(father,t,fatherPath,{wave:between(t,50,56),bow:between(t,26,31)});
-  follow(belle,t,bellePath,{talk:between(t,21,28)+between(t,31,38)+between(t,50,53),bow:between(t,22,26),wave:between(t,53,59)});
-  follow(beast,t,beastPath,{bow:between(t,41,47,2)+between(t,57,61),talk:between(t,42,49)});
-  if(passed(11)||passed(42))sound('greet');
+  follow(father,t,fatherPath,{bow:between(t,25,31),wave:between(t,49,52)},strideSpeed);
+  follow(belle,t,bellePath,{talk:between(t,21,28)+between(t,31,38)+between(t,50,52),
+    bow:between(t,22,26),wave:between(t,53,59)},strideSpeed);
+  follow(beast,t,beastPath,{bow:between(t,41,47,2)+between(t,57,61),talk:between(t,42,49)},strideSpeed);
+  set.opening=smooth((t-9)/3);
+  if(passed(10)||passed(42))sound('greet');
   if(passed(21)||passed(52))sound('hello');
-  if(passed(32))set.react();
-  if(passed(55))sound('father');
-  if(passed(64))set.targets[1].onTap();
+  if(passed(54))sound('father');
+  if(passed(63))set.targets[1].onTap();
 }
-export const createMeetingScene=context=>court(context,{index:3,homes:{father:{x:-2.16,z:1.72,yaw:.93},belle:{x:-.4,z:.57,yaw:.63},beast:{x:1.5,z:0,yaw:-.68}},build:entrance,ground:gateGround,frames:MEETING_FRAMES,direct});
+export const createMeetingScene=context=>court(context,{
+  index:3,
+  homes:{father:{x:-1.65,z:1.45,yaw:2.17},belle:{x:-.45,z:.56,yaw:1.91},beast:{x:1.22,z:-.05,yaw:-1.22}},
+  actorOptions:{belle:{carryBook:false}},
+  build:estateGate,ground:gateGround,frames:MEETING_FRAMES,direct,
+  lighting:{sky:0xc0dde9,fog:[41,131],fogColor:0xd4e2e5,
+    hemisphere:[0xffefd8,0x86958a,1.95],sun:{color:0xffdfb0,intensity:1.94,position:[-12,15,8]}},
+});
