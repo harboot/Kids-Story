@@ -9,12 +9,13 @@ import { NIBBLE_FILM_MAP } from '../stories/danau-toba/nibble-watch.js';
 import { BROKEN_PROMISE_FILM_MAP } from '../stories/danau-toba/broken-promise-watch.js';
 import { WARNING_FILM_MAP } from '../stories/danau-toba/warning-watch.js';
 import { FLOOD_FILM_MAP } from '../stories/danau-toba/flood-watch.js';
+import { LAKE_FILM_MAP } from '../stories/danau-toba/lake-watch.js';
+import { ISLAND_FILM_MAP } from '../stories/danau-toba/island-watch.js';
 import story from '../stories/danau-toba/index.js';
 import { PROMISE_POSE, PROMISE_STEPS, CHANGE_REPLAY, promiseGround } from '../stories/danau-toba/promise-scene.js';
-import { createStoryIntro } from '../core/story-intro.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
-import { ISLAND_VIEW, LAKE_INTRO, LAKE_POSE, LAKE_STEPS, LAKE_SCENE_TIMELINE, lakeGround } from '../stories/danau-toba/lake-scene.js';
-import { floodHeight, lakeLevel } from '../stories/danau-toba/lake-weather.js';
+import { ISLAND_VIEW, LAKE_POSE, LAKE_STEPS, lakeGround } from '../stories/danau-toba/lake-scene.js';
+import { lakeLevel } from '../stories/danau-toba/lake-weather.js';
 import { hillHeight } from '../stories/danau-toba/valley.js';
 import { SOUNDS } from '../stories/danau-toba/audio.js';
 import { BROKEN_POSE, BROKEN_STEPS, GRAIN_CINEMATIC, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
@@ -24,8 +25,8 @@ import { NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stor
 import { WARNING_POSE, WARNING_STEPS, POINT_CINEMATIC, warningGround } from '../stories/danau-toba/warning-scene.js';
 import { FLOOD_POSE, FLOOD_STEPS, FLOOD_TIMELINE, LOOK_BACK, floodGround } from '../stories/danau-toba/flood-scene.js';
 import { CHASE_REPLAY, HOME_POSE, HOME_STEPS, homeGround } from '../stories/danau-toba/home-scene.js';
-import { FISH_LEAPS, ISLAND_INTRO, ISLAND_POSE, ISLAND_STEPS, islandGround } from '../stories/danau-toba/island-scene.js';
-import { assertCameraClear, CAMERA_CLEARANCE, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
+import { FISH_LEAPS, ISLAND_POSE, ISLAND_STEPS, islandGround } from '../stories/danau-toba/island-scene.js';
+import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
 
 // Plays a film on until its story reaches `time`.
 const watchTo = (scene, clock, map, time) => {
@@ -47,23 +48,13 @@ for (const scale of [1, PORTRAIT_SCALE]) {
     for (const plan of [CATCH_REPLAY]) assertCameraClear(plan, fishingGround, 35, scale, FISHING_POSE);
     for (const plan of [CHANGE_REPLAY]) assertCameraClear(plan, promiseGround, 35, scale, PROMISE_POSE);
     for (const plan of [CHASE_REPLAY]) assertCameraClear(plan, homeGround, 35, scale, HOME_POSE);
-    for (const plan of [ISLAND_INTRO, FISH_LEAPS]) assertCameraClear(plan, islandGround, 35, scale, ISLAND_POSE);
+    for (const plan of [FISH_LEAPS]) assertCameraClear(plan, islandGround, 35, scale, ISLAND_POSE);
     for (const plan of [BITE_CINEMATIC]) assertCameraClear(plan, nibbleGround, 35, scale, NIBBLE_POSE);
     for (const plan of [POINT_CINEMATIC]) assertCameraClear(plan, warningGround, 35, scale, WARNING_POSE);
     for (const plan of [LOOK_BACK]) assertCameraClear(plan, floodGround, 35, scale, FLOOD_POSE);
     for (const plan of [LUNCH_REPLAY]) assertCameraClear(plan, lunchGround, 35, scale, LUNCH_POSE);
     for (const plan of [GRAIN_CINEMATIC]) assertCameraClear(plan, brokenGround, 35, scale, BROKEN_POSE);
-    assertCameraClear(LAKE_INTRO, lakeGround, 38, scale, LAKE_POSE);
     assertCameraClear(ISLAND_VIEW, (x, z) => Math.max(lakeLevel, lakeGround(x, z)), 38, scale, LAKE_POSE);
-    const orbit = createSceneOrbit(LAKE_POSE);
-    orbit.setDistanceScale(scale);
-    const intro = createStoryIntro(LAKE_INTRO);
-    intro.play();
-    for (let frame = 0; frame <= LAKE_INTRO.duration * 60; frame++) {
-      const [, y] = intro.apply(orbit.pose(), scale).position;
-      assert.ok(y > floodHeight(frame / 60, LAKE_SCENE_TIMELINE) + CAMERA_CLEARANCE, `camera stays above rising water at frame ${frame}`);
-      intro.update(1 / 60);
-    }
   });
 }
 checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(home-hen|frangipani|water-lilies|jetty-birds|storm-sky|bamboo-bridge|rain-frog|clothesline|hearth-pot|barn-hen|nibble-parcel|banyan-bird|fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
@@ -141,9 +132,7 @@ test('Scene 6: Toba opens the parcel, sees one grain, and shouts for ±3 s while
 
 test('Scene 9: on the summit the lake fills, Ibu waves and dives, and the summit becomes playable when it clears', () => {
   const { scene, loader } = buildScene(story.load().sceneFactories, at('lake'));
-  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
   assert.equal(at('lake'), 8);
-  assert.ok(LAKE_INTRO.duration <= 12);
   assert.ok(LAKE_STEPS.wave[1] - LAKE_STEPS.wave[0] >= 2.5, 'the goodbye wave is not rushed');
   const samosir = scene.scene.getObjectByName('Samosir');
   const mother = scene.scene.getObjectByName('The woman from the golden fish');
@@ -153,20 +142,23 @@ test('Scene 9: on the summit the lake fills, Ibu waves and dives, and the summit
   const leaves = scene.tapTargets.find(target => target.id === 'wet-leaves');
   const ripple = scene.scene.getObjectByName('Puddle ripple');
   const bird = scene.scene.getObjectByName('Summit bird');
+  const play = film(scene, LAKE_FILM_MAP);
   assert.ok(mother.visible && mother.position.y > 8, 'Ibu starts on the summit');
   assert.ok(samosir.position.y > 8, 'Samosir starts on the summit');
   assert.equal(scene.scene.getObjectByName('Bamboo crossing'), undefined);
   assert.equal(puddle.object.visible, false);
-  for (let frame = 0; frame < LAKE_STEPS.settle * 60 + 30; frame++) {
-    scene.update(1 / 60);
+  for (let frame = 0; frame < LAKE_STEPS.settle * 20; frame++) {
+    play(1 / 20);
     if (lake.visible) assert.ok(samosir.position.y > lake.position.y);
-    if (frame === 60) assert.equal(rain.visible, true);
+    if (frame === 20) assert.equal(rain.visible, true);
   }
   assert.equal(samosir.position.y, hillHeight(samosir.position.x, samosir.position.z));
   assert.equal(scene.scene.getObjectsByProperty('name', 'Lake caldera ridge').length, 4);
   assert.equal(lake.position.y, lakeLevel);
   assert.equal(rain.visible, false);
   assert.equal(puddle.object.visible, true);
+  scene.reset();
+  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
   assert.equal(puddle.cinematic(), ISLAND_VIEW);
   puddle.onTap();
   advance(.35);
@@ -176,6 +168,7 @@ test('Scene 9: on the summit the lake fills, Ibu waves and dives, and the summit
   assert.equal(bird.visible, true);
   scene.reset();
   assert.equal(bird.visible, false);
+  film(scene, LAKE_FILM_MAP);
   assert.ok(mother.visible && mother.position.y > 8);
   loader.unload();
 });
@@ -270,8 +263,7 @@ test('the finale cloud darkens the lake with repeatable rain and wildlife return
   advance(1);
   assert.equal(rain.visible, true);
   scene.reset();
-  assert.equal(rain.visible, true, 'the opening starts in the last of the rain');
-  assert.equal(songbird.visible, false);
+  assert.equal(rain.visible, false);
   loader.unload();
 });
 
@@ -341,10 +333,10 @@ test('the lunch scene keeps the lowered river and the field scene has no houses'
 
 test('Ibu waves while the lake is full and becomes a fish after jumping', () => {
   const { scene, loader } = buildScene(story.load().sceneFactories, at('lake'));
-  const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
   const mother = scene.scene.getObjectByName('The woman from the golden fish');
   const fish = scene.scene.getObjectByName('Mother as the golden fish');
   const lake = scene.scene.getObjectByName('Rising Lake Toba');
+  const advance = film(scene, LAKE_FILM_MAP);
   advance(LAKE_STEPS.wave[0] + .5);
   assert.equal(lake.position.y, lakeLevel);
   assert.ok(mother.visible && !fish.visible);
@@ -358,6 +350,7 @@ test('Ibu waves while the lake is full and becomes a fish after jumping', () => 
   advance(FAREWELL_LEAP[1] - FAREWELL_LEAP[0]);
   assert.equal(fish.visible, false);
   scene.reset();
+  film(scene, LAKE_FILM_MAP);
   assert.ok(mother.visible && !fish.visible);
   loader.unload();
 });
@@ -636,17 +629,16 @@ test('Scene 3: little Samosir runs to Ibu, grows into a boy who chases the hen, 
 test('Scene 10: the golden fish leaps to greet Samosir, the neighbours arrive, and he waves', () => {
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('island'), { playCue(cue) { cues.push(cue); return true; } });
-  const advance = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   assert.equal(at('island'), 9);
-  assert.ok(ISLAND_INTRO.duration <= 14);
   assert.equal(scene.scene.getObjectByName('Toba'), undefined);
   const child = scene.scene.getObjectByName('Samosir'), fish = scene.scene.getObjectByName('Golden fish of the lake');
   const near = scene.scene.getObjectByName('Neighbours’ boat'), far = scene.scene.getObjectByName('Second boat');
+  const play = film(scene, ISLAND_FILM_MAP);
   const started = near.position.clone();
   assert.ok(islandGround(child.position.x, child.position.z) < child.position.y, 'Samosir stands on dry land');
   let highest = 0;
-  for (let i = 0; i < ISLAND_STEPS.settle * 60 + 30; i++) {
-    scene.update(1 / 60);
+  for (let i = 0; i < ISLAND_STEPS.settle * 20; i++) {
+    play(1 / 20);
     highest = Math.max(highest, fish.position.y);
     assert.ok(islandGround(fish.position.x, fish.position.z) < .06, 'the fish stays in the water of the bay');
     for (const boat of [near, far]) assert.ok(islandGround(boat.position.x, boat.position.z) < .01, 'the boats stay on the lake');
@@ -654,6 +646,8 @@ test('Scene 10: the golden fish leaps to greet Samosir, the neighbours arrive, a
   assert.ok(highest > 1.2);
   assert.ok(near.position.distanceTo(started) > 10 && near.position.distanceTo(child.position) < 4);
   assert.equal(cues.filter(cue => cue === SOUNDS.splash).length, 4, 'two leaps, in and out');
+  scene.reset();
+  const advance = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const target = scene.tapTargets.find(entry => entry.id === 'golden-fish');
   assert.equal(target.cinematic(), FISH_LEAPS);
   target.onTap();
@@ -668,6 +662,7 @@ test('Scene 10: the golden fish leaps to greet Samosir, the neighbours arrive, a
   advance(3);
   assert.ok(bird.position.distanceTo(perch) < .01, 'and land again');
   scene.reset();
+  film(scene, ISLAND_FILM_MAP);
   assert.ok(near.position.distanceTo(started) < .1);
   loader.unload();
 });
