@@ -70,6 +70,8 @@ export function checkFilms(story, films, { hero: heroName, characters, splashes 
         scene.update(1 / 60);
         for (const entry of parts) {
           const at = entry.part.position.clone(), turn = entry.part.quaternion.clone();
+          // Getting on or off a horse changes the parent, so the numbers are new ones.
+          if (entry.parent !== entry.part.parent) { entry.parent = entry.part.parent; entry.at = entry.speed = null; }
           if (entry.at) {
             const speed = [at.distanceTo(entry.at), turn.angleTo(entry.turn)];
             const hit = [splash ?? []].flat().some(s => entry.name === s.name && Math.abs(time - s.at / tempo) < .1);

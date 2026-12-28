@@ -10,8 +10,8 @@ import { FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGr
 import { SCISSORS_REPLAY, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
 import { AWAY_LAYOUT, AWAY_POSE, AWAY_STEPS, EVENING_SONG_REPLAY, SING_YAW, awayGround } from '../stories/rapunzel/away-scene.js';
 import { FALL_LAYOUT, FALL_POSE, FALL_STEPS, FEEL_REPLAY, LOST_YAW, TOP_CLIMB, fallGround } from '../stories/rapunzel/fall-scene.js';
-import { FOUND_INTRO, FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, RIDE_YAW, TEARS_REPLAY, foundGround } from '../stories/rapunzel/found-scene.js';
-import { DANCE_REPLAY, HOME_INTRO, HOME_LAYOUT, HOME_POSE, HOME_REST, HOME_STEPS, homeGround } from '../stories/rapunzel/home-scene.js';
+import { FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, RIDE_YAW, TEARS_REPLAY, foundGround } from '../stories/rapunzel/found-scene.js';
+import { DANCE_REPLAY, HOME_LAYOUT, HOME_POSE, HOME_REST, HOME_STEPS, homeGround } from '../stories/rapunzel/home-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 import { GARDEN_FILM_MAP } from '../stories/rapunzel/garden-watch.js';
@@ -20,6 +20,8 @@ import { FRIEND_FILM_MAP } from '../stories/rapunzel/friend-watch.js';
 import { SNIP_FILM_MAP } from '../stories/rapunzel/snip-watch.js';
 import { AWAY_FILM_MAP } from '../stories/rapunzel/away-watch.js';
 import { FALL_FILM_MAP } from '../stories/rapunzel/fall-watch.js';
+import { FOUND_FILM_MAP } from '../stories/rapunzel/found-watch.js';
+import { HOME_FILM_MAP } from '../stories/rapunzel/home-watch.js';
 import { SONG_FILM_MAP } from '../stories/rapunzel/song-watch.js';
 import { CLIMB_FILM_MAP } from '../stories/rapunzel/climb-watch.js';
 
@@ -344,7 +346,7 @@ test('The prince climbs, the witch leans out, he drops softly into the bush, and
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Valley cameras clear the cottage and trees at scale ${scale}`, () => {
-  for (const plan of [FOUND_INTRO, TEARS_REPLAY]) assertCameraClear(plan, foundGround, 30, scale, FOUND_POSE);
+  for (const plan of [TEARS_REPLAY]) assertCameraClear(plan, foundGround, 30, scale, FOUND_POSE);
 });
 
 test('The prince walks with eyes shut, Rapunzel runs to hug him, her tears sparkle and he can see', () => {
@@ -356,33 +358,37 @@ test('The prince walks with eyes shut, Rapunzel runs to hug him, her tears spark
   const horse = scene.scene.getObjectByName('Prince’s horse');
   assert.equal(scene.scene.getObjectByName('Long braid'), undefined, 'her hair is short now');
   const clock = { t: 0 };
-  runTo(scene, clock, S8.hear[0]);
+  scene.watch.start();
+  scene.update(1 / 60);
+  watchTo(scene, clock, FOUND_FILM_MAP, S8.hear[0]);
   const met = FOUND_LAYOUT.prince.met;
   assert.ok(Math.hypot(prince.position.x - met[0], prince.position.z - met[2]) < 1e-6, 'he has walked up and stopped');
   assert.equal(horse.visible, false);
-  runTo(scene, clock, S8.run[1]);
+  watchTo(scene, clock, FOUND_FILM_MAP, S8.run[1]);
   const her = FOUND_LAYOUT.rapunzel.met;
   assert.ok(Math.hypot(rapunzel.position.x - her[0], rapunzel.position.z - her[2]) < 1e-6, 'she has run to him');
   assert.ok(cues.includes(SOUNDS.sing));
-  runTo(scene, clock, S8.see + .2);
+  watchTo(scene, clock, FOUND_FILM_MAP, S8.see + .2);
   assert.ok(cues.includes(SOUNDS.tears) && cues.includes(SOUNDS.joy));
-  runTo(scene, clock, S8.settle + 2);
+  watchTo(scene, clock, FOUND_FILM_MAP, S8.settle);
   assert.ok(horse.visible && Math.hypot(horse.position.x - FOUND_LAYOUT.horse.home[0], horse.position.z - FOUND_LAYOUT.horse.home[2]) < 1e-6, 'they have ridden off');
   assert.ok(Math.abs(horse.rotation.y - RIDE_YAW) < 1e-6);
   const saddle = scene.scene.getObjectByName('Saddle');
   assert.ok(prince.parent === saddle && rapunzel.parent === saddle, 'both ride in the saddle');
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'rapunzel');
   assert.ok(target.cinematic());
   target.onTap();
-  scene.reset();
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.equal(horse.visible, false);
-  assert.ok(prince.parent === scene.scene && rapunzel.parent === scene.scene, 'reset puts them back on the grass');
+  assert.ok(prince.parent === scene.scene && rapunzel.parent === scene.scene, 'the film starts with them on the grass');
   loader.unload();
 });
 const S8 = FOUND_STEPS;
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Lantern garden cameras clear the cottage, well and posts at scale ${scale}`, () => {
-  for (const plan of [HOME_INTRO, DANCE_REPLAY]) assertCameraClear(plan, homeGround, 30, scale, HOME_POSE);
+  for (const plan of [DANCE_REPLAY]) assertCameraClear(plan, homeGround, 30, scale, HOME_POSE);
 });
 
 test('Rapunzel and the prince ride home, her parents hug her, the lanterns light, and they dance', () => {
@@ -394,23 +400,28 @@ test('Rapunzel and the prince ride home, her parents hug her, the lanterns light
   const saddle = find('Saddle'), glow = find('Lantern glow'), lampLight = find('Lantern light');
   const isAt = (id, spot) => Math.hypot(people[id].position.x - spot[0], people[id].position.z - spot[2]) < 1e-6;
   assert.ok(find('Thatched cottage') && find('Garden walls'), 'scene 1\'s cottage and garden');
+  const clock = { t: 0 };
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.ok(people.rapunzel.parent === saddle && people.prince.parent === saddle, 'they come on one horse');
   assert.equal(lampLight.intensity, 0, 'the lanterns are not lit yet');
-  const clock = { t: 0 };
-  runTo(scene, clock, (HOME_STEPS.hug[0] + HOME_STEPS.hug[1]) / 2);
+  watchTo(scene, clock, HOME_FILM_MAP, (HOME_STEPS.hug[0] + HOME_STEPS.hug[1]) / 2);
   for (const id of ['rapunzel', 'mother', 'father']) assert.ok(isAt(id, HOME_LAYOUT[id].hug), `${id} is in the hug`);
   assert.equal(people.rapunzel.parent, scene.scene);
   assert.ok(cues.includes(SOUNDS.hooves) && cues.includes(SOUNDS.joy));
-  runTo(scene, clock, HOME_STEPS.welcome[0] + .5);
+  watchTo(scene, clock, HOME_FILM_MAP, HOME_STEPS.welcome[0] + .5);
   assert.ok(isAt('prince', HOME_LAYOUT.prince.greet), 'the prince greets them');
-  runTo(scene, clock, HOME_STEPS.settle + 3);
+  watchTo(scene, clock, HOME_FILM_MAP, HOME_STEPS.settle);
   for (const id of Object.keys(people)) assert.ok(isAt(id, HOME_REST[id].spot), `${id} is at the party`);
   assert.ok(lampLight.intensity > 5 && cues.includes(SOUNDS.lanterns), 'the garden shines');
   // No two people, nor the horse, ever stand inside each other.
   scene.reset();
+  scene.watch.start();
+  scene.update(1 / 60);
   const spot = (object, v) => object.getWorldPosition(v);
   const a = people.rapunzel.position.clone(), b = a.clone();
-  for (let i = 0; i < HOME_STEPS.settle * 60; i++) {
+  for (let i = 0; i < scene.watch.duration * 60; i++) {
+    scene.watch.update(1 / 60);
     scene.update(1 / 60);
     const walking = Object.entries(people).filter(([, person]) => person.parent === scene.scene);
     for (const [i1, [n1, p1]] of walking.entries()) for (const [n2, p2] of walking.slice(i1 + 1)) {
@@ -418,6 +429,7 @@ test('Rapunzel and the prince ride home, her parents hug her, the lanterns light
       assert.ok(gap > .4, `${n1} and ${n2} are ${gap.toFixed(2)} apart at ${(i / 60).toFixed(1)} s`);
     }
   }
+  scene.reset();
   run(scene, 3);
   const target = scene.tapTargets.find(entry => entry.id === 'prince');
   assert.ok(target.cinematic());
@@ -432,6 +444,6 @@ test('Rapunzel and the prince ride home, her parents hug her, the lanterns light
   assert.ok(height() > before + .1, 'the lanterns bob up');
   assert.ok(glow.isInstancedMesh);
   scene.reset();
-  assert.ok(people.rapunzel.parent === saddle && lampLight.intensity === 0);
+  assert.ok(people.rapunzel.parent === scene.scene && lampLight.intensity > 5, 'at rest the party is on');
   loader.unload();
 });
