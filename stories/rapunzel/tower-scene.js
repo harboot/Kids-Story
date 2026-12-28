@@ -8,6 +8,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './characters.js';
+import { createTowerFilm, towerStoryAt } from './tower-watch.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
 import { createBraid, createTowerClearing, TOWER, towerGround } from './tower.js';
@@ -44,26 +45,6 @@ export const TOWER_POSE = {
   position: [3.2, 2.6, 7.8], target: [0, 5.2, .8],
   framing: { verticalFov: 54, maxDistanceScale: 1.2 },
 };
-export const TOWER_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Close on Rapunzel singing at the window, her braid coiled in her hands.
-    { t: 0, look: [0, 9.35, .45], angle: .3, distance: 2.2, height: .1 },
-    { t: 1.5, look: [0, 9.3, .45], angle: .05, distance: 2.5, height: .05 },
-    // Down the tower to Dame Gothel walking into the clearing with her basket.
-    { t: 3.1, look: [-1.6, 1.5, 3.8], angle: .45, distance: 3.6, height: .3 },
-    // She stops and calls up: her face, from near the tower's foot.
-    { t: 4.8, look: [2.2, 1.75, 3.8], angle: -1.95, distance: 2.3, height: -.1 },
-    // Rapunzel lets the braid fall; the camera follows its tip down the tower...
-    { t: 5.9, look: [0, 8.7, .9], angle: .6, distance: 3.2, height: .5 },
-    { t: 7.1, look: [0, 4.6, 1.1], angle: .55, distance: 5.4, height: .4 },
-    // ...and sees the whole tower with the braid reaching the ground.
-    { t: 8.3, look: [0, 4.6, 1], angle: .45, distance: 8.6, height: -.6 },
-    // She takes hold and climbs, looking up: her face from the side.
-    { t: 9.9, look: [.1, 2.3, 1.6], angle: 1.85, distance: 2.6, height: .4 },
-    { t: 11, look: [.1, 2.8, 1.6], angle: 1.7, distance: 3.2, height: .5 },
-  ],
-});
 // Rapunzel's story tap: up at the window while she sings and the braid swings.
 export const SING_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -76,7 +57,7 @@ export const towerSceneGround = towerGround;
 
 export function createTowerScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tower'),
-    renderScene: scene, ...TOWER_POSE, intro: TOWER_INTRO });
+    renderScene: scene, ...TOWER_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round } = kit;
   setupSceneLighting(THREE, scene, {
@@ -152,16 +133,22 @@ export function createTowerScene({ THREE, scene, audio, reducedMotion = () => fa
   const chirp = createActionClock(2.2), nibble = createActionClock(2.3), bounce = createActionClock(2.2), wave = createActionClock(2.4);
   let heading = startArrive.yaw, idle = 0, flap = 0, swing = 0;
 
+  // The story, played by the film (tower-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
     idle += dt;
     flap += dt * 14;
     swing += dt * 1.3;
-    const t = clock.update(dt), again = singAgain.update(dt), settled = clock.settled;
+    was = storyAt;
+    if (film.playing) storyAt = towerStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt), again = singAgain.update(dt), settled = !film.playing && clock.settled;
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(.4)) sound('sing');
-      if (clock.passed(S.call[0])) sound('call');
-      if (clock.passed(S.fall[0])) sound('braid');
-      if (clock.passed(S.climb[0])) sound('climb');
+      if (passed(.4)) sound('sing');
+      if (passed(S.call[0])) sound('call');
+      if (passed(S.fall[0])) sound('braid');
+      if (passed(S.climb[0])) sound('climb');
     }
     // Rapunzel sings at the window with her coil of hair, then lets the braid down.
     const falling = settled ? 1 : smooth(span(t, S.fall));
@@ -171,7 +158,7 @@ export function createTowerScene({ THREE, scene, audio, reducedMotion = () => fa
     const swayK = (settled ? .5 : hold(t, [S.fall[1] - .4, S.settle + 2], .8) * .5) + (again < 0 ? 0 : hold(again, [.6, 4.4], .7));
     braid.sway(.05 * swayK * Math.sin(swing), .03 * swayK * Math.cos(swing * .7));
     rapunzel.pose(dt, {
-      hold: coil.visible ? .9 : 0, bow: .45 * hold(t, [S.fall[0] - .3, S.fall[1] - .5], .5) * (settled ? 0 : 1),
+      hold: .9 * (1 - smooth(falling / .25)), bow: .45 * hold(t, [S.fall[0] - .3, S.fall[1] - .5], .5) * (settled ? 0 : 1),
       look: .25 * singing * Math.sin(idle * .9), lookUp: .2 * singing - .35 * (settled || t > S.call[0] ? 1 : 0) * (1 - singing),
       wave: settled ? .5 * (again < 0 ? 0 : hold(again, [.9, 4], .8)) : 0,
       talking: singing > .4 || (t > S.call[1] - .4 && t < S.call[1] + .5 && !settled), expression: 'smile',
@@ -206,7 +193,7 @@ export function createTowerScene({ THREE, scene, audio, reducedMotion = () => fa
     const climbing = settled ? 1 : hold(t, [S.climb[0] - .3, S.settle + 5], .4);
     gothel.pose(dt, {
       walk: settled ? 0 : hold(t, [S.walk[0], S.walk[1] - .1], .25) + hold(t, [S.arrive[0], S.arrive[1] - .1], .3),
-      hold: carrying ? .45 * (1 - calling) : 0,
+      hold: settled ? 0 : .45 * (1 - calling) * (1 - smooth((t - S.walk[1] + .5) / .4)),
       lookUp: Math.max(calling, .6 * climbing, settled ? 0 : hold(t, [S.call[1], S.walk[0]], .5)), open: .45 * calling,
       climb: climbing * (.9 + .1 * Math.sin(idle * 1.6)),
       talking: calling > .5, expression: calling > .3 ? undefined : 'smile',
@@ -225,7 +212,8 @@ export function createTowerScene({ THREE, scene, audio, reducedMotion = () => fa
     set.flag.rotation.y = .3 * Math.sin(idle * 1.5) + .6 * wK * Math.sin(w * 5);
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     flap = 0;
     swing = 0;
@@ -233,13 +221,19 @@ export function createTowerScene({ THREE, scene, audio, reducedMotion = () => fa
     for (const action of [clock, singAgain, storyTap, chirp, nibble, bounce, wave]) action.reset();
     rapunzel.reset();
     gothel.reset();
+  }
+  const film = createTowerFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.tower,
     tapTargets: [
       { ...rapunzel, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -249,5 +243,5 @@ export function createTowerScene({ THREE, scene, audio, reducedMotion = () => fa
       prop('mushroom-ring', set.ring, 1.1, .2, bounce, 'boing'),
       prop('stone-tower', set.tower, 2.2, 5, wave, 'bell'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

@@ -11,6 +11,7 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ## Kamera
 
+- Scene 1 dan 2 tanpa pembukaan: diganti film mode Tonton (`garden-watch.js`, `tower-watch.js`, `docs/WATCH.md`). Saat diam, scene menunjukkan akhir ceritanya.
 - Titik tetap dan putar di tempat (`rotateInPlace`): scene 1 (di dalam kebun, dekat gerbang), 3, 5, 6, 7, 9, 10. Scene 7 menghadap pondok dari arah lain daripada scene 9; scene 10 menghadap ke barat, arah lain daripada scene 1.
 - Orbit biasa mengelilingi menara: scene 2, 4, 8, dengan keyframe ringan di pembukaan. Pose akhir scene 2 dekat (radius ±7,6) dan rendah menengadah; scene 4 dari tenggara; scene 8 dari timur.
 - Pose akhir scene 1 adalah two-shot Ayah dan Dame Gothel, scene 3 di belakang-samping pangeran dengan menara jauh di bingkai.
