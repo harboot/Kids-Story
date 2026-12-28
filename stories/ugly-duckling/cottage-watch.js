@@ -14,20 +14,18 @@ export function createCottageFilm({ setTime, resetPose, sound }) {
     { at: 30, look: [-0.5, 0.85, -1.64], angle: 0.55, distance: 2.9, height: 0.6 },
     { at: 40, look: [1.45, 0.8, -0.92], angle: 0.88, distance: 3.6, height: 0.7 },
     { at: 50, look: [3.95, 1.27, -4.03], angle: -1.22, distance: 2.18, height: 0.35 },
-    { at: 60, look: [-2.5, 1, 0.85], angle: -1.1, distance: 2.1, height: 0.75 },
+    { at: 60, look: [-4.46, 2.51, 3.39], angle: -.70, distance: .8, height: .41, push: .04, drift: .09 },
   ];
   return createFilm({
     duration: COTTAGE_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .12, start: resetPose,
     act(t, passed) {
       setTime(storyTime(t));
-      if (passed(2)) sound('creak');
       if (passed(8.2)) sound('splash');
       if (passed(12)) sound('hello');
       if (passed(21.5)) sound('cluck');
       if (passed(25)) sound('pop');
       if (passed(33)) sound('purr');
       if (passed(49.4)) sound('longing');
-      if (passed(65)) sound('creak');
     },
   });
 }

@@ -62,7 +62,7 @@ export default Object.freeze({
         "Kucing melengkungkan punggung. “Bisakah kau mendengkur sepertiku?”",
         "Ia menggeleng, lalu berjalan pelan ke jendela.",
         "Ia menatap hujan dan membayangkan berenang lagi.",
-        "Ia kembali ke pintu. Sudah waktunya kembali ke air.",
+        "Ia berjalan kembali melewati pondok. Sudah waktunya kembali ke air.",
       ],
     },
     swans: { title: 'Angsa Terbang ke Selatan',
