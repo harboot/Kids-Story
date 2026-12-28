@@ -36,10 +36,21 @@ Do not copy the screen or renderer.
 - Back returns to the painting with colors intact while the app is open; paint is not
   persisted across app sessions. No separate menus, text, score or controls per story.
 
-A very intricate subject (the Snow White castle; user, 2026-12-28) is not drawn whole: the page
-shows a few large parts of it, ten at most, and Play shows the whole thing. Its adapter adds
-`colored(colors)`, called on entering Play with each part's main color (null where bare), and
-colors the rest of the model from those. Small things keep the model's own color.
+## Simple enough to color (user, 2026-12-28; applies to every new or reworked drawing)
+
+A child colors on a phone, so a drawing is simple even where the model is not:
+
+- At most ten parts to color, each large. Everything else in Play follows the colors of these.
+- Details too small to color (pearls, buttons, bands, windows, trim) keep the model's color:
+  `partOf` returns null for them.
+- A part made of many small pieces (scales, locks) is listed in the adapter's `smooth`, so that
+  no lines are drawn inside it (Little Mermaid's tail and top).
+- A subject that is still too intricate (the Snow White castle) is not drawn whole: the page
+  shows a few large parts of it and Play shows the whole thing. Its adapter adds
+  `colored(colors)`, called on entering Play with each part's main color (null where bare), and
+  colors the rest of the model from those.
+
+Older drawings with more parts are reworked when the user asks.
 
 ## Shared engine
 
