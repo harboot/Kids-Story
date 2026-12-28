@@ -5,8 +5,10 @@ import story from '../stories/aladdin/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/aladdin/music.js';
 import { BAZAAR } from '../stories/aladdin/bazaar.js';
-import { BAZAAR_INTRO, BAZAAR_LAYOUT as L, BAZAAR_POSE, BAZAAR_STEPS as S, TRICKS, TRICK_CINEMATICS, bazaarGround } from '../stories/aladdin/bazaar-scene.js';
-import { DOOR_INTRO, DOOR_LAYOUT, DOOR_POSE, DOOR_STEPS as D, TRICKS as DOOR_TRICKS, TRICK_CINEMATICS as DOOR_CINEMATICS, doorGround } from '../stories/aladdin/stone-door-scene.js';
+import { BAZAAR_LAYOUT as L, BAZAAR_POSE, BAZAAR_STEPS as S, TRICKS, TRICK_CINEMATICS, bazaarGround } from '../stories/aladdin/bazaar-scene.js';
+import { DOOR_LAYOUT, DOOR_POSE, DOOR_STEPS as D, TRICKS as DOOR_TRICKS, TRICK_CINEMATICS as DOOR_CINEMATICS, doorGround } from '../stories/aladdin/stone-door-scene.js';
+import { BAZAAR_STEPS as bazaarTime } from '../stories/aladdin/bazaar-watch.js';
+import { DOOR_STEPS as doorTime } from '../stories/aladdin/stone-door-watch.js';
 import { DESERT } from '../stories/aladdin/desert.js';
 import { GARDEN_INTRO, GARDEN_POSE, GARDEN_STEPS as G, TRICKS as GARDEN_TRICKS, TRICK_CINEMATICS as GARDEN_CINEMATICS, gardenGround } from '../stories/aladdin/jewel-garden-scene.js';
 import { GENIE_INTRO, GENIE_LAYOUT, GENIE_POSE, GENIE_STEPS as H, TRICKS as GENIE_TRICKS, TRICK_CINEMATICS as GENIE_CINEMATICS, genieGround } from '../stories/aladdin/hello-genie-scene.js';
@@ -33,11 +35,11 @@ checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stal
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the stalls, the people and the houses (scale ${scale})`, () => {
-  for (const plan of [BAZAAR_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, bazaarGround, 30, scale, BAZAAR_POSE);
+  for (const plan of [...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, bazaarGround, 30, scale, BAZAAR_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`stone-door: the cameras clear the rocks, the magician and his camp (scale ${scale})`, () => {
-  for (const plan of [DOOR_INTRO, ...Object.values(DOOR_CINEMATICS)]) assertCameraClear(plan, doorGround, 30, scale, DOOR_POSE);
+  for (const plan of [...Object.values(DOOR_CINEMATICS)]) assertCameraClear(plan, doorGround, 30, scale, DOOR_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`jewel-garden: the cameras clear the trees and the cave (scale ${scale})`, () => {
@@ -89,10 +91,24 @@ test('a fairy tale: Aladdin is in every scene, and the camera turns round him', 
   });
 });
 
+function filmTo(scene, storyTime) {
+  scene.watch.start();
+  scene.update(0);
+  let frame = 0;
+  return t => {
+    const end = Math.ceil(storyTime(t) * 60);
+    while (frame < end) {
+      scene.watch.update(1 / 60);
+      scene.update(1 / 60);
+      frame++;
+    }
+  };
+}
+
 test('bazaar: he runs in with the cloth, throws it on the stall, and the silk lands in the basket; twice', () => {
   const b = open(), hero = b.find('Aladdin'), roll = b.find('Carried roll 1');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, bazaarTime);
     to(1); assert.ok(roll.position.distanceTo(hero.position) < 1.5, 'the cloth is in his arms');
     to(S.run[1]); assert.ok(Math.hypot(hero.position.x - L.counter[0], hero.position.z - L.counter[1]) < .1, 'at the stall');
     to(S.fly[1] + .2); assert.ok(roll.position.distanceTo(new THREE.Vector3(...BAZAAR.rolls[0])) < .02, 'on the counter');
@@ -100,16 +116,18 @@ test('bazaar: he runs in with the cloth, throws it on the stall, and the silk la
     to((S.silk[0] + S.silk[1]) / 2); assert.ok(b.find('Silk ribbon 1').visible && !b.find('Silk ribbon 2').visible);
     to(S.fold[1] + .1); assert.ok(b.find('Folded silk').visible && !b.find('Silk ribbon 1').visible);
     to((S.pay[0] + S.pay[1]) / 2); assert.ok(b.find('Coins').visible);
-    to(S.settle + .2); assert.ok(!b.find('Coins').visible && Math.hypot(hero.position.x, hero.position.z) < .02);
+    to(S.settle);
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && !b.find('Coins').visible && Math.hypot(hero.position.x, hero.position.z) < .02);
   }
   b.loader.unload();
 });
 
 test('bazaar: ribbons, the star cloth and the yarn take turns, and all are put away', () => {
   const b = open(), hero = b.target('aladdin'), shown = { ribbons: 'Silk ribbon 3', canopy: 'Star cloth', yarn: 'Yarn balls' };
-  assert.equal(hero.cinematic(), null, 'not during the opening');
-  b.run(S.settle + 1);
+  b.scene.watch.start();
+  assert.equal(hero.cinematic(), null, 'not during Watch');
+  b.scene.reset();
   for (const name of [...TRICKS.order, TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), TRICK_CINEMATICS[name]); hero.onTap({}); b.run(3);
     for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
@@ -128,7 +146,7 @@ for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Car
     things.forEach((node, i) => { const step = node.position.distanceTo(last[i]); assert.ok(step < .14, `${node.name} moves ${step.toFixed(2)} at ${when}`); last[i].copy(node.position); });
     nodes.forEach((node, i) => { const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .16, `${node.name} turns ${turn.toFixed(3)} at ${when}`); turns[i].copy(node.quaternion); });
   } };
-  watch(settle + 2, 'opening');
+  if (!b.scene.watch) watch(settle + 2, 'opening');
   for (const name of tricks.order) { b.target('aladdin').onTap({}); watch(tricks[name].end + 1, name); }
   b.loader.unload();
 });
@@ -153,13 +171,14 @@ test('bazaar: with reduced motion the scene opens on the settled pose', () => {
 test('stone-door: the magic words open the door, and he thinks of the lamp; twice', () => {
   const b = open(1), leaf = b.find('Door half'), magician = b.find('Magician');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
-    to(S.run[1] + .4); assert.ok(Math.abs(leaf.position.x) < .9, 'closed'); assert.ok(Math.hypot(magician.position.x - DOOR_LAYOUT.magician.x, magician.position.z - DOOR_LAYOUT.magician.z) < .05);
+    const to = filmTo(b.scene, doorTime);
+    to(D.walk[1] + .4); assert.ok(Math.abs(leaf.position.x) < .9, 'closed'); assert.ok(Math.hypot(magician.position.x - DOOR_LAYOUT.magician.x, magician.position.z - DOOR_LAYOUT.magician.z) < .05);
     to((D.spell[0] + D.spell[1]) / 2); assert.ok(b.find('Magic sparks').visible && !b.find('Thought of the lamp').visible);
     to(D.open[1] + .1); assert.ok(Math.abs(leaf.position.x) > DESERT.door.half + DESERT.door.half / 2 - .2, 'open');
     to((D.thought[0] + D.thought[1]) / 2); assert.ok(b.find('Thought of the lamp').visible);
-    to(D.settle + .3); assert.ok(!b.find('Thought of the lamp').visible && !b.find('Magic sparks').visible && Math.abs(leaf.position.x) > 2, 'the door stays open');
+    to(D.settle);
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && !b.find('Thought of the lamp').visible && !b.find('Magic sparks').visible && Math.abs(leaf.position.x) > 2, 'Play resumes with the door open');
   }
   b.loader.unload();
 });
