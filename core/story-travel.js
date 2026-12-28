@@ -98,10 +98,11 @@ export function carryPose(turn, amount, { shoulder = -1, elbow = -.9, spread = .
 }
 
 /**
- * One arm raised, the hand waving from a phase clock (`phase`, radians; advance it by
+ * One arm raised (the right one, unless the figure is left-handed or holds something there),
+ * the hand waving from a phase clock (`phase`, radians; advance it by
  * speed × dt). Blend `amount` in and out over at least .7 s: the shoulder swings far.
  */
-export function wavePose(turn, amount, phase, { side = 'left', shoulder = -2.3, spread = .4, elbow = -.6, swing = .3 } = {}) {
+export function wavePose(turn, amount, phase, { side = 'right', shoulder = -2.3, spread = .4, elbow = -.6, swing = .3 } = {}) {
   if (!(amount > .001)) return;
   const sign = side === 'left' ? 1 : -1;
   turn(`${side}Shoulder`, shoulder * amount, 0, sign * spread * amount);

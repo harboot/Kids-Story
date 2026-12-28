@@ -6,7 +6,7 @@ import { afterPaint } from '../scene-preparation.js';
 import { disposeObjectTree } from '../scene-loader.js';
 import { siteUrl } from '../site-url.js';
 import { drawPage, readFigure } from './drawing.js';
-import { brushWidth, createPaint, ERASER, PALETTE, writePixels } from './paint.js';
+import { brushWidth, createPaint, ERASER, PALETTE, writePixels, partColors } from './paint.js';
 import { createPaintedFigure } from './paint-texture.js';
 import { createTapFocus, TAP_FOCUS } from '../tap-focus.js';
 import { DOUBLE_TAP } from '../tap-interactions.js';
@@ -16,6 +16,10 @@ const TAP = 10; // pixels a finger may move in Play and still be a tap
 const TALL = 2.2; // the picture fills the width, but is at most this many screens high (a story may allow more)
 const THUMB = 64; // the scroll bar's handle, in pixels: never smaller
 const SIDE_BAR = 46; // the scroll bar under a wide picture, with its gap
+export const MAX_ZOOM = 3; // how far two fingers can enlarge a picture (user, 2026-12-28)
+const SECOND_FINGER = 300; // ms: a second finger this soon makes the first one's mark a mistake
+const STRAY = 30; // pixels: and so does one while the first finger has hardly moved this far
+const WHEEL = .0015; // zoom per wheel pixel on a computer
 
 /** Where a pointer is on the page, for a canvas shown with `object-fit: contain`. */
 export function pagePoint({ left, top, width, height }, page, clientX, clientY) {
@@ -128,7 +132,10 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
       current = { content, figure, page, paint, pen, image, show: null, unit: 0 };
       refresh();
       say(null);
-      scrolled = null;
+      sx = sy = null;
+      zoom = 1;
+      fingers.clear();
+      pinch = null;
       setMode('draw');
       layout();
       return true;
@@ -149,53 +156,73 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   }
 
   // A tall picture fills the width and the bar on its right moves it up and down; a wide one
-  // fills the height and the bar under it moves it sideways. A finger on the picture paints.
-  let scrolled = null, held = null, across = false; // 0 top/left .. 1 bottom/right; the finger on the bar
-  function layout() {
+  // fills the height and the bar under it moves it sideways. One finger paints; two fingers
+  // enlarge the picture and move it any way (a computer's wheel enlarges too).
+  let sx = null, sy = null, held = null, across = false, zoom = 1; // sx, sy: 0 left/top .. 1 right/bottom
+  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  /** `redraw` false leaves the lines as they are until the fingers are lifted. */
+  function layout({ redraw = true } = {}) {
     if (mode !== 'draw') return;
     const side = sideways({ width: frame.clientWidth, height: frame.clientHeight }, current.page);
-    if (side !== across || scrolled === null) {
+    if (side !== across || sx === null) {
       across = side;
       if (side) frame.dataset.sideways = ''; else delete frame.dataset.sideways;
       bar.setAttribute('aria-orientation', side ? 'horizontal' : 'vertical');
-      scrolled = side ? .5 : 0; // a wide picture starts at its middle
+      sx = .5; sy = side ? .5 : 0; // a wide picture starts at its middle, a tall one at its top
       label();
     }
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height) return;
-    const size = fitPage({ width, height }, current.page, current.content.page?.tall);
-    drawLines(size.width);
-    const spare = across ? size.aside : size.hidden, long = across ? bar.clientWidth : bar.clientHeight;
+    const fit = fitPage({ width, height }, current.page, current.content.page?.tall);
+    const size = { width: fit.width * zoom, height: fit.height * zoom };
+    size.aside = Math.max(0, size.width - width); size.hidden = Math.max(0, size.height - height);
+    drawLines(size.width, redraw);
+    const scrolled = across ? sx : sy, spare = across ? size.aside : size.hidden, long = across ? bar.clientWidth : bar.clientHeight;
     const handle = Math.max(THUMB, long * (across ? width / size.width : height / size.height));
     for (const canvas of [paper, lines]) Object.assign(canvas.style, { width: `${size.width}px`, height: `${size.height}px`,
-      left: `${size.aside ? -size.aside * scrolled : (width - size.width) / 2}px`,
-      top: `${size.hidden ? -size.hidden * scrolled : (height - size.height) / 2}px` });
+      left: `${size.aside ? -size.aside * sx : (width - size.width) / 2}px`,
+      top: `${size.hidden ? -size.hidden * sy : (height - size.height) / 2}px` });
     bar.style.visibility = spare ? '' : 'hidden';
     const at = `${(long - handle) * scrolled}px`;
     Object.assign(thumb.style, across ? { width: `${handle}px`, left: at, height: '', top: '' } : { height: `${handle}px`, top: at, width: '', left: '' });
     bar.setAttribute('aria-valuenow', String(Math.round(scrolled * 100)));
-    return { ...size, spare, travel: Math.max(1, long - handle), handle };
+    return { ...size, spare, scrolled, travel: Math.max(1, long - handle), handle };
   }
   /** The lines keep their width on the screen, so they are drawn for the size of the picture. */
-  function drawLines(shown) {
+  function drawLines(shown, redraw) {
     const { page } = current, unit = page.width / shown;
-    current.paint.radius = brushWidth(panel.clientWidth, panel.clientHeight) / 2 * unit; // the same on every drawing
-    if (current.unit && Math.abs(unit / current.unit - 1) < .1) return;
+    current.paint.radius = brushWidth(panel.clientWidth, panel.clientHeight) / 2 * unit; // the same on every drawing and zoom
+    if (current.unit && (!redraw || Math.abs(unit / current.unit - 1) < .1)) return;
     current.unit = unit;
     const art = lines.getContext('2d'), over = art.createImageData(page.width, page.height);
     over.data.set(page.draw(unit));
     art.putImageData(over, 0, 0);
   }
+  /** Zooms to `next` keeping the point of the picture at (fx, fy, as shares of it) under (x, y) of the stage. */
+  function zoomAt(next, x, y, fx, fy, options) {
+    zoom = clamp(next, 1, MAX_ZOOM);
+    const fit = fitPage({ width: stage.clientWidth, height: stage.clientHeight }, current.page, current.content.page?.tall);
+    const aside = fit.width * zoom - stage.clientWidth, hidden = fit.height * zoom - stage.clientHeight;
+    sx = aside > 0 ? clamp((fx * fit.width * zoom - x) / aside, 0, 1) : .5;
+    sy = hidden > 0 ? clamp((fy * fit.height * zoom - y) / hidden, 0, 1) : .5;
+    layout(options);
+  }
+  /** A point of the screen, in the stage and as shares of the picture shown there. */
+  function place(clientX, clientY) {
+    const box = stage.getBoundingClientRect(), shown = paper.style;
+    const x = clientX - box.left, y = clientY - box.top;
+    return { x, y, fx: (x - parseFloat(shown.left)) / parseFloat(shown.width), fy: (y - parseFloat(shown.top)) / parseFloat(shown.height) };
+  }
   /** Where a finger is along the bar. */
   const along = event => across ? event.clientX - bar.getBoundingClientRect().left : event.clientY - bar.getBoundingClientRect().top;
-  function scrollTo(value) { scrolled = Math.max(0, Math.min(1, value)); layout(); }
-  if (globalThis.ResizeObserver) new ResizeObserver(layout).observe(stage);
+  function scrollTo(value) { if (across) sx = clamp(value, 0, 1); else sy = clamp(value, 0, 1); layout(); }
+  if (globalThis.ResizeObserver) new ResizeObserver(() => layout()).observe(stage);
   bar.addEventListener('pointerdown', event => {
     const size = layout();
     if (!size || held) return;
     event.preventDefault();
     bar.setPointerCapture?.(event.pointerId);
-    const y = along(event), top = size.travel * scrolled;
+    const y = along(event), top = size.travel * size.scrolled;
     // Beside the handle, it jumps to the finger; on it, it stays under the finger.
     held = { id: event.pointerId, grip: y >= top && y <= top + size.handle ? y - top : size.handle / 2 };
     scrollTo((y - held.grip) / size.travel);
@@ -208,30 +235,63 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) bar.addEventListener(name, event => { if (held?.id === event.pointerId) held = null; });
   bar.addEventListener('keydown', event => {
     const step = { ArrowUp: -.1, ArrowLeft: -.1, ArrowDown: .1, ArrowRight: .1, PageUp: -.4, PageDown: .4, Home: -1, End: 1 }[event.key];
-    if (step) { event.preventDefault(); scrollTo(scrolled + step); }
+    if (step) { event.preventDefault(); scrollTo((across ? sx : sy) + step); }
   });
   frame.addEventListener('wheel', event => {
-    const size = layout();
-    if (size?.spare) { event.preventDefault(); scrollTo(scrolled + ((across && event.deltaX) || event.deltaY) / size.spare); }
+    if (mode !== 'draw' || !layout()) return;
+    event.preventDefault();
+    const { x, y, fx, fy } = place(event.clientX, event.clientY);
+    zoomAt(zoom * Math.exp(-event.deltaY * WHEEL), x, y, fx, fy);
   }, { passive: false });
 
-  // One finger paints; the others wait until it is lifted.
+  // One finger paints. A second one beside it starts the two-finger zoom and move.
   const at = event => pagePoint(paper.getBoundingClientRect(), current.page, event.clientX, event.clientY);
+  const fingers = new Map(); // where each finger on the picture is
+  let started = null, pinch = null; // when and where the stroke began; the two-finger gesture
+  const spread = () => {
+    const [a, b] = fingers.values();
+    return { apart: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
   stage.addEventListener('pointerdown', event => {
-    if (mode !== 'draw' || pointer !== null || event.button > 0) return;
+    if (mode !== 'draw' || event.button > 0 || fingers.size >= 2) return;
     event.preventDefault();
-    pointer = event.pointerId;
-    stage.setPointerCapture?.(pointer);
+    const spot = { x: event.clientX, y: event.clientY };
+    if (pointer !== null) {
+      // A finger laid down long after a real stroke began is left alone.
+      const first = fingers.get(pointer);
+      if (event.timeStamp - started.time > SECOND_FINGER && Math.hypot(first.x - started.x, first.y - started.y) > STRAY) return;
+      refresh(current.paint.cancel());
+      pointer = null;
+    } else if (fingers.size) fingers.clear(); // a lift that never arrived
+    fingers.set(event.pointerId, spot);
+    stage.setPointerCapture?.(event.pointerId);
     if (clearTimer !== null) { disarm(); label(); }
     say(null);
+    if (fingers.size === 2) {
+      const now = spread(), { fx, fy } = place(now.x, now.y);
+      pinch = { apart: now.apart, zoom, fx, fy };
+      return;
+    }
+    pointer = event.pointerId;
+    started = { time: event.timeStamp, ...spot };
     refresh(current.paint.begin(...at(event), color));
   });
   stage.addEventListener('pointermove', event => {
-    if (mode !== 'draw' || event.pointerId !== pointer) return;
-    const steps = event.getCoalescedEvents?.() ?? [];
-    for (const step of steps.length ? steps : [event]) refresh(current.paint.move(...at(step)));
+    if (mode !== 'draw' || !fingers.has(event.pointerId)) return;
+    if (event.pointerId === pointer) {
+      fingers.set(pointer, { x: event.clientX, y: event.clientY });
+      const steps = event.getCoalescedEvents?.() ?? [];
+      for (const step of steps.length ? steps : [event]) refresh(current.paint.move(...at(step)));
+    } else if (pinch) {
+      fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (fingers.size < 2) return;
+      const now = spread(), box = stage.getBoundingClientRect();
+      zoomAt(pinch.zoom * now.apart / pinch.apart, now.x - box.left, now.y - box.top, pinch.fx, pinch.fy, { redraw: false });
+    }
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(name, event => {
+    if (!fingers.delete(event.pointerId)) return;
+    if (pinch) { pinch = null; layout(); return; } // the finger left behind does not paint
     if (event.pointerId !== pointer) return;
     pointer = null;
     current?.paint.end();
@@ -294,6 +354,8 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
       if (!current.show) buildShow();
       if (!current.show.ready) throw new Error('The stage could not be built');
       current.show.painted.refresh(current.paint.paint);
+      // A story whose Play model is more than the drawing colors the rest from each part's main color.
+      current.content.colored?.(partColors(current.page, current.paint.paint, current.content.parts.length));
       current.show.angle = 0;
       current.show.focus.stop();
       lastStageTap = null;

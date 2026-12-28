@@ -14,8 +14,9 @@ export const storyActivities = Object.freeze({
   }),
   coloring: Object.freeze({
     'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, 'jack-and-the-beanstalk': last, rapunzel: last, 'ugly-duckling': last,
-    'monkey-king': last, nezha: last, thor: last,
+    'monkey-king': last, nezha: last, thor: last, aladdin: last, cinderella: last, 'beauty-and-the-beast': last,
     'when-i-grow-up': 'firefighter',
+    'snow-white': last,
   }),
 });
 // How many AR models and drawings a story has, where it is more than one: the label on its card

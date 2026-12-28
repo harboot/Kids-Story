@@ -20,7 +20,9 @@ Do not copy the screen or renderer.
 - Same fifteen colors, one brush, on every drawing 24 CSS px wide on a phone and wider in proportion to a larger screen's short side, constrained to the part of the figure, eraser instead of white,
   then Undo (30 steps, including erase and Clear All), then Clear All (asks for a second tap).
   The picture is as large as the screen permits: a tall one has a vertical scroll bar on its
-  right; a wide one takes the full height and has a horizontal bar under it. No pinch or zoom.
+  right; a wide one takes the full height and has a horizontal bar under it. One finger paints;
+  two fingers zoom (1 to 3 times) and move it, the wheel zooms on a computer. A second finger soon
+  after the first undoes the first one's mark. The brush stays as wide on the screen.
 - Play is standard 3D, not AR: reveal the exact painted character in a recognizable
   story setting, preferably the first scene, with its familiar props and animals.
   Keep the character large, with idle motion and short periodic automatic reactions.
@@ -33,6 +35,11 @@ Do not copy the screen or renderer.
   No shadow in the 2D page and no change to the story's regular scenes or AR.
 - Back returns to the painting with colors intact while the app is open; paint is not
   persisted across app sessions. No separate menus, text, score or controls per story.
+
+A very intricate subject (the Snow White castle; user, 2026-12-28) is not drawn whole: the page
+shows a few large parts of it, ten at most, and Play shows the whole thing. Its adapter adds
+`colored(colors)`, called on entering Play with each part's main color (null where bare), and
+colors the rest of the model from those. Small things keep the model's own color.
 
 ## Shared engine
 

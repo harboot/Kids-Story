@@ -36,3 +36,6 @@
 ## Penutup dan AR
 - Scene 11 The Complete Story (`full-story`) memakai `reading.js` dan `lang/id.js`. Sumber sejarah disimpan di versi Inggris dan dipakai kedua bahasa.
 - `ar-adapter.js` menampilkan Beast dengan busana upacara, respons sapaan dan cahaya medali. Bayangan berada di root AR. Buang hit box sebelum mengukur model.
+- `coloring.js`: halaman mewarnai dari halaman terakhir (user, 2026-12-28): Beast berbusana upacara, 10 bagian (mata, alis,
+  hidung, mulut, taring, dan cakar tidak bisa diwarnai). Mainkan: aula dansa scene 8 bersama Belle; bergantian membungkuk,
+  melambai, berputar. Tes: `tests/beauty-and-the-beast-coloring.test.mjs`.

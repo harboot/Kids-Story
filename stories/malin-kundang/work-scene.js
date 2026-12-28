@@ -1,3 +1,4 @@
+import { createWorkFilm, workStoryAt } from './work-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -23,6 +24,7 @@ export const WORK_STEPS = Object.freeze({
   toRope: [6.4, 7.2], haul: [7.2, 9.3], captain: [8.6, 10.1], toCaptain: [9.5, 10.6], pay: [10.7, 12.1], settle: 13,
 });
 const S = WORK_STEPS;
+const KEEP = [12.05, 12.9];
 // Spots on the deck (the ship stands at the origin, its bow toward +x).
 const FOREMAST = -2.05, ROPE = [1.32, -.35];
 export const WORK_LAYOUT = Object.freeze({
@@ -44,17 +46,6 @@ const toMast = createPathMover([L.rest, [-.9, 0, -.85], L.mast]);
 const REST_YAW = 1.05, CAPTAIN_REST = 2.1;
 
 export const WORK_POSE = heroPose({ hero: [-.1, DECK, -1.03], angle: 1.6 });
-export const WORK_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 3.2, 0], angle: 2.5, distance: 15, height: 4.2 },
-    { t: 2.2, look: [-1.1, 2.2, -.7], angle: 2.7, distance: 4.6, height: 1 },
-    { t: 4.9, look: [.1, 2.2, -.6], angle: 2.6, distance: 4.2, height: .9 },
-    { t: 7.7, look: [.7, 4, -.2], angle: 2.5, distance: 7.6, height: -.4 },
-    { t: 9.2, look: [.5, 3.4, -.3], angle: 2.4, distance: 6, height: .1 },
-    { t: 11.2, look: [-.25, 2.45, -.5], angle: 1.63, distance: 3, height: .55 },
-  ],
-});
 /** The story tap: Malin climbs the front mast, waves from up there and comes down. */
 export const CLIMB = Object.freeze({ walk: [0, 1.2], up: [1.3, 2.7], wave: [2.7, 3.8], down: [4.3, 5.5], back: [5.6, 6.8], height: 1.75, end: 7 });
 export const CLIMB_CINEMATIC = Object.freeze({
@@ -73,7 +64,7 @@ export function workGround(x, z) {
 }
 
 export function createWorkScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'work'), renderScene: scene, ...WORK_POSE, intro: WORK_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'work'), renderScene: scene, ...WORK_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box, round, facet } = kit;
   const sound = createCueSound(audio, SOUNDS);
@@ -144,9 +135,15 @@ export function createWorkScene({ THREE, scene, audio, reducedMotion = () => fal
     malin.object.rotation.y = yaw;
   }
 
+  // The story, played by the film (work-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = workStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt), up = climb.update(dt);
+    const t = film.playing ? storyAt : clock.update(dt), up = climb.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     sail(time);
     ship.rotation.x = .012 * Math.sin(time * .9);
     ship.rotation.z = .008 * Math.sin(time * .7 + 1);
@@ -159,9 +156,10 @@ export function createWorkScene({ THREE, scene, audio, reducedMotion = () => fal
     stroke += dt * (4.6 * mopping + 4.4 * hauling + 6 * moving);
     const walking = Math.max(...DAY.slice(1).map(({ at }) => hold(t, [at[0], at[1] - .25], .25)),
       up < 0 ? 0 : hold(up, [0, CLIMB.walk[1] - .3], .3), up < 0 ? 0 : hold(up, [CLIMB.back[0], CLIMB.back[1] - .3], .3));
+    const keeping = hold(t, KEEP, .35); // the coins go to his left hand, so the right one can wave
     const thanks = hold(t, [S.pay[0] + .7, S.pay[1] - .2], .4);
     malin.pose(dt, {
-      walk: walking, mop: mopping, haul: hauling, carry: carrying, climb: climbing, stroke,
+      walk: walking, mop: mopping, haul: hauling, carry: Math.max(carrying, .8 * keeping), climb: climbing, stroke,
       kneel: .4 * bending, reach: .75 * hold(t, [S.pay[0], S.pay[0] + .8], .4), farewell: .6 * thanks,
       wave: up < 0 ? 0 : .9 * hold(up, CLIMB.wave, .7),
     });
@@ -207,7 +205,7 @@ export function createWorkScene({ THREE, scene, audio, reducedMotion = () => fal
     mainSail.rotation.y = (.03 + .06 * wind) * Math.sin(time * 1.5 + .6);
 
     const paid = smooth(span(t, [S.pay[0] + .25, S.pay[0] + .85]));
-    pouch.position.copy(captainHands.right).lerp(malinHands.right, paid);
+    pouch.position.copy(captainHands.right).lerp(from.copy(malinHands.right).lerp(malinHands.left, smooth(span(t, [KEEP[0] + .1, KEEP[1] - .1]))), paid);
     pouch.position.y -= .1;
     const shower = t < S.pay[0] + .8 || t > S.pay[1] + .1 ? -1 : (t - S.pay[0] - .8) / (S.pay[1] - S.pay[0] - .7);
     coins.forEach((coin, i) => {
@@ -221,23 +219,30 @@ export function createWorkScene({ THREE, scene, audio, reducedMotion = () => fal
     });
     dolphins.update(dt);
     gulls.update(dt);
-    if (clock.active) {
-      if (clock.passed(S.mop[0] + .2) || clock.passed(S.mop[0] + 1.5)) sound('broomShuffle');
-      if (clock.passed(S.haul[0] + .1)) sound('haul');
-      if (clock.passed(S.haul[1] - .5)) sound('sail');
-      if (clock.passed(S.pay[0] + .7)) sound('coins');
+    if (!reducedMotion()) {
+      if (passed(S.mop[0] + .2) || passed(S.mop[0] + 1.5)) sound('broomShuffle');
+      if (passed(S.haul[0] + .1)) sound('haul');
+      if (passed(S.haul[1] - .5)) sound('sail');
+      if (passed(S.pay[0] + .7)) sound('coins');
     }
     if (climb.passed(CLIMB.wave[0])) sound('greet');
   }
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     time = 0;
     stroke = 0;
     for (const each of [clock, climb, gust, toss, story, malin, captain, dolphins, gulls, crate]) each.reset();
+  }
+  const film = createWorkFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.work,
     tapTargets: [
       { ...malin, cinematic: story.cinematic, onTap: story.onTap },
@@ -245,5 +250,5 @@ export function createWorkScene({ THREE, scene, audio, reducedMotion = () => fal
       dolphins, gulls, crate,
       { id: 'ship-sails', object: rigging, hit: createHitBox(THREE, foreSail, { radius: 1.3, y: -1.4 }), onTap() { if (!gust.active) gust.start(); sound('sail'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

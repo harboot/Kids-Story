@@ -1,3 +1,4 @@
+import { createFarewellFilm, farewellStoryAt } from './farewell-watch.js';
 import { createBeachGags } from './beach-gags.js';
 import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
@@ -8,10 +9,11 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createVillager } from './characters.js';
 import { metadata } from './metadata.js';
 import { coastGround, createCoast } from './coast.js';
+import { createDryingRack } from './drying-fish.js';
 import { createBoat } from './village.js';
 
 // Scene 2: on the beach (no jetty), Malin wades to the little boat, climbs in and
@@ -28,16 +30,6 @@ const path = createPathMover([[-.05, 0, .48], [.6, 0, 1.15], [1.55, 0, 1.75], [1
 const motherPath = createPathMover([[-.78, 0, .52], [-.2, 0, 1.05], [.35, 0, 1.4]]);
 // Where Malin ends up in the boat, just off the beach: the play camera turns round him there.
 export const FAREWELL_POSE = heroPose({ hero: [6.3, .1, 6.2], angle: -2.4, ground: coastGround });
-export const FAREWELL_INTRO = {
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [1.2, 1.2, 2], angle: .95, distance: 12, height: 4.2 },
-    { t: 2.4, look: [.8, 1.1, 1.4], angle: .7, distance: 5, height: 1.1 },
-    { t: 4.6, look: [2.2, 1, 2.6], angle: .25, distance: 5.4, height: 1 },
-    { t: 6.8, look: [3.2, 1.2, 3.4], angle: -2.16, distance: 5.6, height: .7 },
-    { t: 8.9, look: [.35, 1.3, 1.4], angle: .3, distance: 3.6, height: .3 },
-  ],
-};
 // Story tap on Ibu: she waves again and Malin waves back from the far boat.
 export const WAVE_AGAIN = Object.freeze({ end: 3.8 });
 export const WAVE_CINEMATIC = Object.freeze({
@@ -47,22 +39,14 @@ export const WAVE_CINEMATIC = Object.freeze({
 export const farewellGround = coastGround;
 
 export function createFarewellScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farewell'), renderScene: scene, ...FAREWELL_POSE, intro: FAREWELL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farewell'), renderScene: scene, ...FAREWELL_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box, round, facet } = kit;
   const shoreWaves = createCoast(THREE, scene, kit, { jetty: false });
   const sound = createCueSound(audio, SOUNDS);
   const gags = createBeachGags(THREE, scene, kit, sound);
-  const wood = [0x97674a, 0xb18358, 0x895943].map(matte);
-  const rack = addGroup(THREE, scene, 'Fish drying rack', -1.8, 0, -.38);
-  for (const x of [-.62, .62]) for (const z of [-.32, .32]) mesh(box, wood[0], x, .35, z, .09, .7, .09, rack);
-  for (let i = -4; i <= 4; i++) mesh(box, wood[1], i * .146, .71, 0, .10, .05, .75, rack);
+  createDryingRack(THREE, scene, kit, { x: -1.8, z: -.38, length: 1.35, rows: 2, columns: 5 });
   const fishMat = matte(0x94a8a3), fin = matte(0x6b8c87);
-  for (let i = 0; i < 8; i++) {
-    const fish = addGroup(THREE, rack, 'Drying fish', -.48 + (i % 4) * .31, .763, i < 4 ? -.15 : .17, i % 2 ? .2 : -.2);
-    mesh(facet, fishMat, 0, 0, 0, .114, .031, .052, fish);
-    mesh(facet, fin, -.12, 0, 0, .049, .018, .055, fish);
-  }
   const basket = addGroup(THREE, scene, 'Woven fish basket', -1.24, 0, .52);
   const weave = matte(0xaa7945);
   mesh(new THREE.CylinderGeometry(.27, .202, .28, 10), weave, 0, .14, 0, 1, 1, 1, basket);
@@ -107,11 +91,17 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     plan: WAVE_CINEMATIC, ready: () => clock.settled && !waveAgain.active,
     playing: () => waveAgain.active, start: () => { waveAgain.start(); sound('parting'); }, react: () => mother.onTap(),
   });
-  let time = 0;
+  let time = 0, motherYaw = 1.2;
+
+  // The story, played by the film (farewell-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
 
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = farewellStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt), aboard = t >= S.hop[1];
+    const t = film.playing ? storyAt : clock.update(dt), aboard = t >= S.hop[1];
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const departure = smooth(span(t, S.depart));
     const again = waveAgain.update(dt), replay = again < 0 ? 0 : hold(again, [.2, 3.4], .76);
     const waving = Math.max(hold(t, S.wave, .76), replay);
@@ -149,15 +139,19 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     malin.pose(dt, { walk: hold(t, [S.walk[0], S.walk[1] - .3], .34), wave: .85 * Math.max(hold(t, [S.wave[0] + .4, S.wave[1] - .2], .76), again < 0 ? 0 : hold(again, [.7, 3.6], .76)) });
     const going = motherPath.progress(smooth(span(t, S.motherWalk)));
     mother.object.position.set(...going.position);
-    mother.object.rotation.y = t < S.motherWalk[0] ? 1.2 : t < S.motherWalk[1] ? going.yaw : going.yaw + .3 * smooth(span(t, [S.motherWalk[1], S.motherWalk[1] + 1]));
+    const heading = t < S.motherWalk[0] ? 1.2 : t < S.motherWalk[1] ? going.yaw : going.yaw + .3;
+    motherYaw = dt > 0 ? turnToward(motherYaw, heading, dt, 2.6) : heading;
+    mother.object.rotation.y = motherYaw;
     mother.pose(dt, { walk: hold(t, [S.motherWalk[0], S.motherWalk[1] - .3], .34), wave: waving });
     crew.pose(dt, { wave: .42 * waving });
     fisher.pose(dt, { wave: .54 * hold(t, [5, 7.5], .84) });
     vendor.pose(dt);
-    if (clock.active && clock.passed(S.sail[0] + .3)) sound('sail');
+    if (!reducedMotion() && passed(S.sail[0] + .3)) sound('sail');
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
+    motherYaw = 1.2;
     gags.reset();
     time = 0;
     clock.reset();
@@ -166,15 +160,21 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
     story.reset();
     sailTap.reset();
     for (const actor of [malin, mother, crew, fisher, vendor]) actor.reset();
+  }
+  const film = createFarewellFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [malin, { ...mother, cinematic: story.cinematic, onTap: story.onTap }, fisher, vendor, crew, ...gags.targets,
       { id: 'fish-basket', object: basket, hit: createHitBox(THREE, basket, { radius: .42, y: .23 }), onTap() { fishTap.start(); sound('fish'); } },
       { id: 'sailboat', object: boat, onTap() { sailTap.start(); sound('sail'); } },
     ].map(toTapTarget),
     update, reset, music: MUSIC.farewell,
-  });
+  }), { watch: film });
 }

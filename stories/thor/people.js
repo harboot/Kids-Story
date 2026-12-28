@@ -77,7 +77,7 @@ export function createFolk(THREE, scene, kit, id, { x = 0, z = 0, yaw = 0, sound
       turn('head', -.12 * lift + .03 * Math.sin(time * 1.2), .14 * Math.sin(time * .6 + x) * (1 - arms));
       turn('leftShoulder', -2.4 * cheer * (1 - wave), 0, .08 + .3 * cheer); turn('rightShoulder', -2.4 * Math.max(cheer, lift), 0, -.08 - .3 * cheer);
       turn('leftElbow', -.12 - .3 * cheer); turn('rightElbow', -.12 - .3 * cheer - .1 * lift);
-      wavePose(turn, wave * (1 - cheer), swing);
+      wavePose(turn, wave * (1 - cheer), swing, { side: 'left' });
       for (const { plait, s } of sway) { plait.rotation.x = -.12 + .05 * Math.sin(time * 1.6 + s) - .12 * cheer * Math.sin(swing); plait.rotation.z = s * (.12 + .12 * cheer); }
       face.update(step, { expression: cheer > .5 || lift > .5 ? 'surprised' : 'smile' });
     },

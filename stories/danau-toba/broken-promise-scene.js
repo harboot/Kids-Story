@@ -1,3 +1,4 @@
+import { createBrokenPromiseFilm, brokenPromiseStoryAt } from './broken-promise-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -30,19 +31,6 @@ export const BROKEN_POSE = {
   position: [-3.67, 1.65, 8.4], target: [-3.67, 1.0, 4.77],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const BROKEN_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-3.0, .95, 4.3], angle: .5, distance: 4.2, height: .8 },
-    { t: 2.4, look: [-3.67, 1.0, 4.77], angle: .05, distance: 3.6, height: .55 },
-    // A close look down at the single grain in Toba's hands.
-    { t: 4.2, look: [-4.0, .95, 4.85], angle: .9, distance: 1.9, height: .55 },
-    // Toba's angry face for the shout, then both of them: Samosir's startle and his sad face.
-    { t: 5.6, look: [-4.15, 1.3, 4.85], angle: .95, distance: 2.6, height: .3 },
-    { t: 7.2, look: [-3.67, 1.05, 4.77], angle: .05, distance: 3.2, height: .4 },
-    { t: 9.0, look: [-3.0, 1.0, 4.68], angle: -.6, distance: 2.5, height: .45 },
-  ],
-});
 // The parcel's story tap: a close look at the single grain in Toba's hands.
 export const GRAIN_CINEMATIC = Object.freeze({
   duration: 4.4, fromPose: true, absolute: true,
@@ -109,14 +97,20 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
   });
   let heading = start.yaw, idle = 0;
 
+  // The story, played by the film (broken-promise-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = brokenPromiseStoryAt(filmAt);
     idle += dt;
     fieldLife.update(dt);
-    const time = clock.update(dt);
+    const time = film.playing ? storyAt : clock.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const lookTime = look.update(dt), flapTime = flap.update(dt);
     if (!reducedMotion()) {
-      if (clock.passed(S.open[0])) sound('wrap');
-      if (clock.passed(S.shout[0] + .1)) sound('outburst');
+      if (passed(S.open[0])) sound('wrap');
+      if (passed(S.shout[0] + .1)) sound('outburst');
     }
     const going = smooth(span(time, S.walk));
     const place = toFather.progress(going);
@@ -152,18 +146,26 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
     parcel.fold(1 - Math.max(opened, peering, .6 * pulse(flapTime, 2)));
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     heading = start.yaw;
     fieldLife.reset();
     for (const action of [clock, look, flap, childWave, fatherWave, gait, storyTap]) action.reset();
     samosir.resetFace();
     toba.resetFace();
+  }
+  const film = createBrokenPromiseFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'broken-promise'), ...BROKEN_POSE, renderScene: scene, intro: BROKEN_INTRO }).complete({
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'broken-promise'), ...BROKEN_POSE, renderScene: scene });
+  return Object.assign(template.complete({
     music: MUSIC.brokenPromise, update, reset,
     tapTargets: [
       { id: 'field-parcel', object: parcel.object, hit: createHitBox(THREE, parcel.object, { radius: .36, y: .13 }), ...storyTap },
@@ -171,7 +173,7 @@ export function createBrokenPromiseScene({ THREE, scene, audio, reducedMotion = 
       { ...samosir, onTap() { if (!childWave.active) { childWave.start(); sound('greet'); } } },
       { ...toba, onTap() { if (!fatherWave.active) { fatherWave.start(); sound('greet'); } } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
 
 const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;

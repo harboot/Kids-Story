@@ -1,10 +1,11 @@
+import { createWaitingFilm, waitingStoryAt } from './waiting-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { heroPose } from './camera.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
@@ -22,16 +23,6 @@ export const WAITING_STEPS = Object.freeze({
 const S = WAITING_STEPS;
 const walk = createPathMover([[-2.7, 0, -4.2], [-2.5, 0, -1.2], [-1.2, 0, 1.6], WATCH_SPOT]);
 export const WAITING_POSE = heroPose({ hero: WATCH_SPOT, angle: -2.1 });
-export const WAITING_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1, 6], angle: .2, distance: 14, height: 4.5 },
-    { t: 2.6, look: [-1.4, 1.2, .6], angle: -.9, distance: 5, height: 1.3 },
-    { t: 5.2, look: [.3, 1.4, 3.3], angle: .35, distance: 3.6, height: .35 },
-    { t: 7.4, look: [1.5, 1, 7], angle: -2.75, distance: 6.4, height: 1.1 },
-    { t: 9.5, look: [.3, 1.3, 3.3], angle: -.4, distance: 3.2, height: .25 },
-  ],
-});
 export const LOOK = Object.freeze({ end: 4.4 });
 export const LOOK_CINEMATIC = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -64,10 +55,10 @@ function createRockCrab(THREE, scene, kit, sound) {
 }
 
 export function createWaitingScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'waiting'), renderScene: scene, ...WAITING_POSE, intro: WAITING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'waiting'), renderScene: scene, ...WAITING_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
-  const { fronds, sun } = createHeadland(THREE, scene, kit, { mood: 'dusk' });
+  const { fronds, sun, sky } = createHeadland(THREE, scene, kit, { mood: 'dusk' });
   const mother = createVillager(THREE, scene, kit, 'mother', -2.7, -4.2, 0, sound);
   const { boat, sail: canvas } = createBoat(THREE, scene, kit);
   boat.name = 'Passing fishing boat';
@@ -82,12 +73,22 @@ export function createWaitingScene({ THREE, scene, audio, reducedMotion = () => 
   });
   let time = 0;
 
+  let motherYaw = 0;
+  // The story, played by the film (waiting-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = waitingStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt), again = look.update(dt);
+    sky(reducedMotion() ? 0 : time);
+    const t = film.playing ? storyAt : clock.update(dt), again = look.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const going = smooth(span(t, S.walk)), step = walk.progress(going);
     mother.object.position.set(...step.position);
-    mother.object.rotation.y = going < 1 ? step.yaw : .1 * Math.sin(time * .4) - .25 * hold(t, S.wave, .5);
+    const heading = going < 1 ? step.yaw : .1 * Math.sin(time * .4) - .25 * hold(t, S.wave, .5);
+    motherYaw = dt > 0 ? turnToward(motherYaw, heading, dt, 3) : heading;
+    mother.object.rotation.y = motherYaw;
     const searching = Math.max(hold(t, S.look, .7), again < 0 ? 0 : hold(again, [.4, 3.6], .7));
     mother.pose(dt, {
       walk: hold(t, [S.walk[0], S.walk[1] - .3], .34), shade: searching,
@@ -104,10 +105,11 @@ export function createWaitingScene({ THREE, scene, audio, reducedMotion = () => 
     fronds.forEach((crown, i) => { crown.rotation.z = .04 * Math.sin(time * .8 + i); });
     gulls.update(dt);
     crab.update(dt);
-    if (clock.active && clock.passed(S.wave[0])) sound('greet');
-    if (clock.active && clock.passed(S.sad[0])) sound('parting');
+    if (!reducedMotion() && passed(S.wave[0])) sound('greet');
+    if (!reducedMotion() && passed(S.sad[0])) sound('parting');
   }
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     time = 0;
     clock.reset();
     look.reset();
@@ -116,15 +118,21 @@ export function createWaitingScene({ THREE, scene, audio, reducedMotion = () => 
     mother.reset();
     gulls.reset();
     crab.reset();
+  }
+  const film = createWaitingFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.waiting,
     tapTargets: [
       { ...mother, cinematic: story.cinematic, onTap: story.onTap }, gulls, crab,
       { id: 'passing-boat', object: boat, onTap() { sailTap.start(); sound('sail'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

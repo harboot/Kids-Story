@@ -64,7 +64,7 @@ const scenes = Object.freeze([Object.freeze({
     "The cat arches her back. “Can you purr like me?”",
     "He shakes his head and waddles over to the window.",
     "He gazes through the rain and dreams of swimming again.",
-    "He goes back to the door. It is time to return to the water.",
+    "He heads back through the cottage. It is time to return to the water.",
   ],
 }), Object.freeze({
   id: 'swans',

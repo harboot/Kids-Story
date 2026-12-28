@@ -22,7 +22,7 @@ const PEOPLE = {
 /**
  * A person of the story at (x, z) facing `yaw`. `pose(dt, channels)` sets the pose for
  * one frame; channels default to 0:
- *   walk, bow, point (right arm straight out), cross (arms folded, stern), wag (a finger
+ *   sit (legs out in front, as when falling on his seat), walk, bow, point (right arm straight out), cross (arms folded, stern), wag (a finger
  *   raised and shaking), crouch, reach (a hand down to the ground), climb (hands up a
  *   wall or a braid), cheek, think, open (arms wide), look (head turn), lookUp,
  *   wave (left hand), hold (the right hand up in front, holding something), ride (seated
@@ -92,6 +92,18 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
   // Something carried in the right hand (a lantern, a bundle of leaves): scenes add to it.
   const grip = addGroup(THREE, rig.joints.get('rightWrist'), `${name}’s hand`, 0, -.09, .03);
   const turn = createRigRotator(rig), gait = createWalkCycle({ rate: 7.4 });
+  // A pointing hand, shown in place of the open one while the arm points: a long
+  // index finger, the other three folded into the palm and the thumb over them.
+  const wrist = rig.joints.get('rightWrist');
+  const openHand = wrist.children.filter(part => part.userData.humanoidPart === 'hand');
+  const pointer = addGroup(THREE, wrist, 'Pointing hand');
+  const flesh = openHand[0].material;
+  mesh(round, flesh, 0, -.045, .004, .043, .058, .031, pointer);
+  mesh(new THREE.CylinderGeometry(.0115, .0135, .085, 8), flesh, .024, -.128, .006, 1, 1, 1, pointer);
+  mesh(round, flesh, .024, -.171, .006, .0115, .013, .0115, pointer);
+  for (let i = 1; i < 4; i++) mesh(round, flesh, .024 - i * .018, -.092, .022, .011, .017, .022, pointer);
+  mesh(round, flesh, .022, -.075, .033, .013, .03, .013, pointer).rotation.z = -.6;
+  pointer.visible = false;
   const face = createNpcFace(rig);
   let time = 0, reaction = 0, waving = 0;
   const tap = createTapReaction({ duration: 2.3,
@@ -103,16 +115,24 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
     onTap() { tap.trigger(); sound(tapSound); },
     reset() { time = 0; waving = 0; gait.reset(); tap.reset(); face.reset(); },
     pose(dt, { walk = 0, bow = 0, point = 0, cross = 0, wag = 0, crouch = 0, reach = 0, climb = 0, cheek = 0,
-      think = 0, open = 0, look = 0, lookUp = 0, wave = 0, hold = 0, ride = 0, ear = 0, expression, talking = false, closed = false } = {}) {
+      think = 0, open = 0, sit = 0, look = 0, lookUp = 0, wave = 0, hold = 0, ride = 0, ear = 0, expression, talking = false, closed = false } = {}) {
       time += dt;
       waving += dt * 6;
       tap.update(dt);
       rig.reset();
+      pointer.visible = point > .4;
+      openHand.forEach(part => { part.visible = !pointer.visible; });
       const nod = reaction;
       rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk, { armFree: 1 - Math.max(cross, climb, hold) });
       turn('chest', .09 * bow + .25 * crouch + .3 * reach + .015 * Math.sin(time * 2.2));
       turn('spine', .12 * bow + .2 * reach);
       turn('head', .2 * bow + .1 * nod * Math.sin(waving) - .32 * lookUp - .2 * crouch + .1 * cheek, .7 * look, .14 * cheek);
+      // Sitting in the air or on something soft: legs out in front, leaning back a little.
+      for (const side of ['left', 'right']) {
+        turn(`${side}Hip`, -1.5 * sit);
+        turn(`${side}Knee`, .65 * sit);
+      }
+      turn('chest', -.22 * sit);
       // Crouching low, with knees bent.
       rig.root.position.y -= .42 * crouch * scale;
       for (const side of ['left', 'right']) {

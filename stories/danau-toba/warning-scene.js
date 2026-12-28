@@ -1,3 +1,4 @@
+import { createWarningFilm, warningStoryAt } from './warning-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -33,18 +34,6 @@ export const WARNING_POSE = {
   position: [homeX - .6, 1.6, backZ - 3.7], target: [homeX + .2, 1.05, backZ],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const WARNING_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [homeX - 2.2, .9, backZ - .6], angle: 2.6, distance: 4.5, height: .8 },
-    // Samosir tells Ibu what happened (his face), then Ibu's sad face as she hugs him.
-    { t: 2.6, look: [homeX - .1, .8, backZ - .1], angle: 2.85, distance: 2.6, height: .5 },
-    { t: 4.8, look: [homeX + .1, .85, backZ - .05], angle: -2.75, distance: 2.4, height: .5 },
-    { t: 6.7, look: [homeX + .4, 1.3, backZ + .05], angle: 2.3, distance: 3.0, height: .3 },
-    // Both look at the hill: one wide side shot with Ibu, Samosir and the hill together.
-    { t: 9.0, look: [homeX + 1.3, 1.4, backZ - .2], angle: 3.14, distance: 5.4, height: .3 },
-  ],
-});
 // Ibu's story tap: she points to the hill again, and the camera turns to see it.
 export const POINT_CINEMATIC = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -125,7 +114,7 @@ function createBackyard(THREE, scene, kit) {
 }
 
 export function createWarningScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warning'), ...WARNING_POSE, renderScene: scene, intro: WARNING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warning'), ...WARNING_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createStorySound(audio);
   const { sun, hemisphere } = createValley(THREE, scene, kit, { lowerRiver: true, omitHouses: OMIT });
@@ -156,13 +145,19 @@ export function createWarningScene({ THREE, scene, audio, reducedMotion = () => 
   });
   let childHeading = run.progress(0).yaw, motherHeading = L.mother.yaw, idle = 0, wind = 0;
 
+  // The story, played by the film (warning-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = warningStoryAt(filmAt);
     idle += dt;
-    const time = clock.update(dt), again = retell.update(dt), hugAgain = comfort.update(dt);
+    const time = film.playing ? storyAt : clock.update(dt), again = retell.update(dt), hugAgain = comfort.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(S.hug[0])) sound('greet');
-      if (clock.passed(S.point[0])) sound('warning');
-      if (clock.passed(S.look[0])) sound('storm');
+      if (passed(S.hug[0])) sound('greet');
+      if (passed(S.point[0])) sound('warning');
+      if (passed(S.look[0])) sound('storm');
     }
     const going = smooth(span(time, S.run));
     const place = run.progress(going);
@@ -220,7 +215,8 @@ export function createWarningScene({ THREE, scene, audio, reducedMotion = () => 
     hen.pose(Math.max(0, dashTime) * 16, hide, 0);
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     wind = 0;
     childHeading = run.progress(0).yaw;
@@ -228,11 +224,17 @@ export function createWarningScene({ THREE, scene, audio, reducedMotion = () => 
     for (const action of [clock, retell, comfort, gust, puff, dash, wave, gait, storyTap]) action.reset();
     samosir.resetFace();
     mother.resetFace();
+  }
+  const film = createWarningFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     music: MUSIC.warning, update, reset,
     tapTargets: [
       { ...mother, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -241,7 +243,7 @@ export function createWarningScene({ THREE, scene, audio, reducedMotion = () => 
       { id: 'hearth-pot', object: yard.hearth, hit: createHitBox(THREE, yard.hearth, { radius: .5, y: .35 }), onTap() { puff.start(); sound('wrap'); } },
       { id: 'barn-hen', object: hen.object, hit: createHitBox(THREE, hen.object, { radius: .43, y: .28 }), onTap() { if (!dash.active) { dash.start(); sound('cluck'); } } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
 
 const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;

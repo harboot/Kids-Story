@@ -150,9 +150,13 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
     for (let k = 0; k < 3; k++) mesh(round, cloudMat, k * 1.7 - 1.7, (k % 2) * .5, 0, 1.8, .75, .6, cloud);
     return { cloud, phase: i * 2.1 };
   });
-  // A fallen branch he finds to feel his way with.
-  const branch = addGroup(THREE, prince.grip, 'Walking branch', 0, -.05, .02);
-  mesh(new THREE.CylinderGeometry(.025, .03, 1.3, 5), matte(0x7a5a3e), 0, -.45, .1, 1, 1, 1, branch).rotation.x = .25;
+  // A fallen branch he finds to feel his way with: held near its top, its tip on the
+  // ground a little ahead of him (the shaft is stretched to reach from his hand).
+  const branch = addGroup(THREE, prince.grip, 'Walking branch');
+  const shaft = addGroup(THREE, branch, 'Branch shaft');
+  mesh(new THREE.CylinderGeometry(.03, .022, 1, 6), matte(0x7a5a3e), 0, -.5, 0, 1, 1, 1, shaft);
+  mesh(new THREE.CylinderGeometry(.028, .03, .14, 6), matte(0x7a5a3e), 0, .07, 0, 1, 1, 1, branch);
+  const hand = new THREE.Vector3(), held = new THREE.Quaternion(), tilt = new THREE.Quaternion(), side = new THREE.Vector3();
   const perch = addGroup(THREE, scene, 'Owl perch', L.perch.x, 0, L.perch.z);
   mesh(box, matte(0x4a3a2e), 0, 1.3, 0, .2, 2.6, .2, perch);
   mesh(box, matte(0x4a3a2e), .3, 2.4, 0, .8, .1, .1, perch);
@@ -304,19 +308,26 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
     else if (t >= S.toBraid[0]) { const m = toBraid.progress(smooth(span(t, S.toBraid))); p = m.position; facing = m.yaw; }
     else { p = L.prince.call; facing = CALL_YAW; }
     heading = settled ? LOST_YAW : turnToward(heading, facing, dt, t >= S.drop[1] ? 2.4 : 3.2);
-    prince.object.position.set(p[0], up, p[2]);
+    // He falls on his seat: legs out in front from the moment he lets go until he
+    // climbs out of the bush, settling down into the leaves.
+    const seated = settled ? 0 : hold(t, [S.drop[0], S.sit[1] - .1], .35) * (1 - smooth(span(t, [S.sit[1] - .4, S.sit[1]])));
+    prince.object.position.set(p[0], up - .5 * seated * smooth(span(t, S.drop)), p[2]);
     prince.object.rotation.y = heading;
     const lost = Math.max(settled ? 1 : hold(t, [S.feel[0], S.settle + 2], .6), again < 0 ? 0 : hold(again, [.4, 4], .5));
     const climbing = settled ? 0 : hold(t, [S.climb[0] - .3, S.drop[0] + .1], .3);
-    const sitting = settled ? 0 : hold(t, [S.drop[1] - .2, S.sit[1] - .1], .3);
     branch.visible = settled || t > S.feel[0];
     prince.pose(dt, {
       climb: climbing, lookUp: settled ? 0 : Math.max(hold(t, S.call, .45), .5 * climbing, hold(t, [S.reveal[0] + .3, S.slide[0] + .3], .3)),
-      open: settled ? 0 : .4 * hold(t, S.call, .45) + .7 * hold(t, S.drop, .2), crouch: .8 * sitting,
+      open: settled ? 0 : .4 * hold(t, S.call, .45) + .7 * hold(t, S.drop, .2), sit: seated,
       walk: settled ? .25 * (again < 0 ? 0 : hold(again, [.6, 3.8], .5)) : hold(t, [S.toBraid[0], S.toBraid[1] - .1], .25) + .45 * hold(t, [S.wander[0], S.wander[1] - .1], .3),
-      reach: 0, hold: .6 * lost, closed: lost > .2 || sitting > .5, look: .35 * lost * Math.sin(idle * 1.1),
-      expression: lost > .3 || sitting > .3 ? 'sad' : t > S.reveal[0] + .6 ? 'surprised' : 'smile', talking: !settled && hold(t, S.call, .45) > .5,
+      reach: 0, hold: .6 * lost, closed: settled || lost > .2 || t >= S.drop[0] + .2, look: .35 * lost * Math.sin(idle * 1.1),
+      expression: lost > .3 || seated > .3 ? 'sad' : t > S.reveal[0] + .6 ? 'surprised' : 'smile', talking: !settled && hold(t, S.call, .45) > .5,
     });
+    prince.object.updateWorldMatrix(true, true);
+    prince.grip.getWorldPosition(hand);
+    branch.quaternion.copy(prince.grip.getWorldQuaternion(held).invert())
+      .multiply(tilt.setFromAxisAngle(side.set(Math.cos(heading), 0, -Math.sin(heading)), -.4));
+    shaft.scale.y = Math.max(.3, hand.y / Math.cos(.4));
     // His cap rides on his head until he lets go, then flies off and lands on the grass.
     const flying = !settled && t >= S.drop[0] ? span(t, [S.drop[0], S.drop[1] + .5]) : settled ? 1 : -1;
     if (flying < 0) { prince.head.add(cap); cap.position.set(0, .22, 0); cap.rotation.set(0, 0, 0); }

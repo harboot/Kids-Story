@@ -123,8 +123,8 @@ export function createTowerRoom(THREE, scene, kit, { day = false } = {}) {
   mesh(box, matte(day ? 0xb8584a : 0x8a3a3a), 0, 0, 0, 1.4, 1.8, .03, tapestry);
   mesh(box, matte(0xe8c47a), 0, 0, .02, 1.2, 1.6, .02, tapestry);
   mesh(box, matte(0x7a5a3e), 0, -.4, .035, .14, .7, .01, tapestry);
-  for (const [x, y, r] of [[0, .15, .42], [-.28, -.05, .26], [.3, -.02, .28]]) mesh(new THREE.CircleGeometry(r, 9), matte(0x5a9a4a), x, y, .04, 1, 1, 1, tapestry);
-  for (const [x, y] of [[-.4, .55], [.42, .5], [.1, .62]]) mesh(round, matte(0x4a6ab8), x, y, .05, .06, .04, .02, tapestry);
+  [[0, .15, .42], [-.28, -.05, .26], [.3, -.02, .28]].forEach(([x, y, r], i) => mesh(new THREE.CircleGeometry(r, 9), matte(0x5a9a4a), x, y, .05 + i * .003, 1, 1, 1, tapestry));
+  for (const [x, y] of [[-.4, .55], [.42, .5], [.1, .62]]) mesh(round, matte(0x4a6ab8), x, y, .07, .06, .04, .02, tapestry);
   for (let i = 0; i < 7; i++) mesh(box, matte(0xd86a6a), -.6 + i * .2, -.85, .04, .08, .1, .01, tapestry);
   // Dried flowers hung upside down in bunches on a rail.
   const dried = onWall(-.95, .2, 2.4, 'Dried flowers');
@@ -177,11 +177,27 @@ export function createTowerRoom(THREE, scene, kit, { day = false } = {}) {
   const peg = addGroup(THREE, scene, 'Silk ladder', R.peg.x, 2.05, R.peg.z, Math.atan2(R.peg.x, R.peg.z) + Math.PI);
   mesh(box, woodDark, 0, .05, 0, .5, .08, .14, peg);
   for (const side of [-1, 1]) mesh(round, matte(0xd8a84a), side * .2, .05, .08, .04, .04, .04, peg);
-  const silk = new THREE.MeshLambertMaterial({ color: 0xfff2d4, emissive: 0x4a3a20, flatShading: true });
+  // Silk, not wood: two thin strands twisted into soft cords that hang in curves,
+  // tied with a knot at each rung, and the last ends loose in a tassel.
+  const silk = [0xfff6e0, 0xf2d28a].map(color => new THREE.MeshLambertMaterial({ color, emissive: 0x3a2c18 }));
+  const cord = (parent, points) => {
+    const path = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+    silk.forEach((material, strand) => {
+      const twist = Array.from({ length: 25 }, (_, i) => {
+        const p = path.getPoint(i / 24), a = i * 1.3 + strand * Math.PI;
+        return p.add(new THREE.Vector3(Math.cos(a) * .007, 0, Math.sin(a) * .007));
+      });
+      mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(twist), 48, .008, 5), material, 0, 0, 0, 1, 1, 1, parent);
+    });
+  };
   const rungs = Array.from({ length: 9 }, (_, i) => {
     const rung = addGroup(THREE, peg, 'Ladder rung', 0, -.15 - i * .2, .06);
-    mesh(box, silk, 0, 0, 0, .46, .04, .04, rung);
-    for (const side of [-1, 1]) mesh(box, silk, side * .22, .1, 0, .03, .22, .03, rung);
+    cord(rung, [[-.22, 0, 0], [-.11, -.028, .008], [0, -.038, .01], [.11, -.028, .008], [.22, 0, 0]]);
+    for (const side of [-1, 1]) {
+      cord(rung, [[side * .22, .2, 0], [side * .235, .1, .006], [side * .22, 0, 0]]);
+      mesh(round, silk[0], side * .22, 0, 0, .024, .02, .024, rung);
+      mesh(round, silk[1], side * .22, -.035, 0, .012, .032, .012, rung);
+    }
     return rung;
   });
 
@@ -301,9 +317,9 @@ function addRoomDecor(THREE, scene, kit, { day, onWall, candleFlame, shelf, tabl
   mesh(box, matte(0xf4ecd8), 0, 1.0, .06, .56, .66, .03, easel);
   mesh(box, matte(0x9ac8e8), 0, 1.15, .08, .5, .32, .01, easel);
   mesh(box, matte(0x6aa05a), 0, .82, .08, .5, .24, .01, easel);
-  mesh(box, matte(0x9a8a7a), .08, 1.04, .085, .08, .36, .01, easel);
-  mesh(box, matte(0x6a5a8a), .08, 1.25, .085, .12, .06, .01, easel);
-  mesh(disc, matte(0xf2c048), -.15, 1.24, .086, .05, .05, 1, easel);
+  mesh(box, matte(0x9a8a7a), .08, 1.04, .095, .08, .36, .01, easel);
+  mesh(box, matte(0x6a5a8a), .08, 1.25, .105, .12, .06, .01, easel);
+  mesh(disc, matte(0xf2c048), -.15, 1.24, .097, .05, .05, 1, easel);
   for (const [x, z, c] of [[-.35, .25, 0xd86a6a], [-.18, .34, 0x6a9ad8], [.02, .3, 0xf2d060], [.2, .36, 0x7ab86a]]) {
     mesh(new THREE.CylinderGeometry(.05, .05, .08, 8), matte(0xe8e0d0), x, .04, z, 1, 1, 1, easel);
     mesh(new THREE.CylinderGeometry(.042, .042, .01, 8), matte(c), x, .085, z, 1, 1, 1, easel);

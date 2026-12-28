@@ -1,3 +1,4 @@
+import { createFloodFilm, floodStoryAt } from './flood-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -24,17 +25,6 @@ const path = createPathMover([[bx - 3.9, 0, bz + .35], [bx - 1.88, .205, bz], [b
 const GAP = .95; // Samosir runs this far behind Ibu.
 const LOOK_YAW = -.75; // at the end both turn back to look at the flooded valley.
 export const FLOOD_POSE = { position: [4.2, 4.6, 1.6], target: [6.6, 2.4, -6.8] };
-export const FLOOD_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [bx - 2.6, 1.0, bz + .2], angle: 1.25, distance: 4.0, height: 1.2 },
-    { t: 2.8, look: [bx + .6, 1.1, bz], angle: 1.3, distance: 3.8, height: 1.0 },
-    { t: 4.6, look: [bx + 2.8, 1.1, bz - .6], angle: 1.4, distance: 4.2, height: 1.2 },
-    // The climb from the side: both faces, and the river spilling over behind them.
-    { t: 6.6, look: [7.2, 2.0, -6.6], angle: 1.6, distance: 5.0, height: 1.5 },
-    { t: 8.8, look: [8.6, 2.6, -8.0], angle: .2, distance: 4.4, height: 1.3 },
-  ],
-});
 // Ibu's story tap: the look back at the flooded valley, close on their faces.
 export const LOOK_BACK = Object.freeze({
   duration: 4.6, fromPose: true, absolute: true,
@@ -48,7 +38,7 @@ export const floodGround = (x, z) => Math.max(valleyGround(x, z), bridgeDeck(x, 
 const onGround = (x, z) => Math.max(hillHeight(x, z), bridgeDeck(x, z));
 
 export function createFloodScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'flood'), ...FLOOD_POSE, renderScene: scene, intro: FLOOD_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'flood'), ...FLOOD_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, round, matte } = kit;
   const sound = createStorySound(audio);
@@ -81,13 +71,19 @@ export function createFloodScene({ THREE, scene, audio, reducedMotion = () => fa
   });
   let childHeading = path.at(0).yaw, motherHeading = startAt.yaw, idle = 0;
 
+  // The story, played by the film (flood-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = floodStoryAt(filmAt);
     idle += dt;
-    const time = clock.update(dt), lookTime = look.update(dt), flashTime = flash.update(dt);
+    const time = film.playing ? storyAt : clock.update(dt), lookTime = look.update(dt), flashTime = flash.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(.2)) sound('storm');
-      if (clock.passed(S.lookBack[0])) sound('warning');
-      if (clock.passed(FLOOD_TIMELINE.flood[0] + 1)) sound('flood');
+      if (passed(.2)) sound('storm');
+      if (passed(S.lookBack[0])) sound('warning');
+      if (passed(FLOOD_TIMELINE.flood[0] + 1)) sound('flood');
     }
     weather.update(Math.min(time, S.settle), idle, reducedMotion());
     // Lightning brightens the sky for a moment (once in the opening, and on a tap).
@@ -126,7 +122,8 @@ export function createFloodScene({ THREE, scene, audio, reducedMotion = () => fa
     frog.rotation.y = Math.PI * 2 * smooth(hopTime / 2);
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     childHeading = path.at(0).yaw;
     motherHeading = startAt.yaw;
@@ -134,11 +131,17 @@ export function createFloodScene({ THREE, scene, audio, reducedMotion = () => fa
     samosir.resetFace();
     mother.resetFace();
     scene.background.setHex(0x7b9da9);
+  }
+  const film = createFloodFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     music: MUSIC.flood, update, reset,
     tapTargets: [
       { ...mother, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -147,7 +150,7 @@ export function createFloodScene({ THREE, scene, audio, reducedMotion = () => fa
       { id: 'bamboo-bridge', object: bridge, hit: createHitBox(THREE, bridge, { radius: 1.4, y: .3 }), onTap() { sway.start(); sound('dipper'); } },
       { id: 'rain-frog', object: stone, hit: createHitBox(THREE, stone, { radius: .45, y: .2 }), onTap() { hop.start(); sound('frog'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
 
 const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;

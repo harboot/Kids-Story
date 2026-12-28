@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 
 // Scene 5's set: inside the old woman's cottage on a rainy autumn night. One warm room
 // (x ±6, z ±5): the fireplace with its fire in the north wall, the rain-streaked window
-// beside it, the door (ajar) in the west wall, a rocking chair by the fire, a rag rug,
+// beside it, an open entrance in the west wall, a rocking chair by the fire, a rag rug,
 // the hen's basket, a table with a teapot and a lamp, a dresser with plates, hanging
 // herbs and onions, beams overhead. The room is a little larger than the cottage looks
 // from outside so the camera can stand inside and turn in place.
@@ -12,7 +12,7 @@ export const ROOM = Object.freeze({
   window: { x: 3.2, z: -4.98, w: 2, h: 1.7, sill: .9 },
   door: { x: -5.98, z: 1.5, w: 1.6, h: 3 },
   chair: { x: -2.6, z: -2.7, yaw: .75 },
-  basket: { x: 3.4, z: 2.2 }, // the hen's basket, out of the camera's way between the window and the door
+  basket: { x: 3.4, z: 2.2 }, // the hen's basket, out of the camera's way between the window and the entrance
   rug: { x: -.4, z: -1.8 },
   table: { x: -4, z: 3.8 },
   dresser: { x: 5.5, z: -1 },
@@ -56,7 +56,7 @@ export function createCottageRoom(THREE, scene, kit) {
     mesh(box, wood, x, .15, z, w, .3, d, room);
   mesh(box, matte(0x4a3424), 0, R.h, 0, R.w, .2, R.d, room);
   for (let i = 0; i < 5; i++) mesh(box, wood, -4.8 + i * 2.4, R.h - .25, 0, .3, .3, R.d, room);
-  // The night outside: dark blue behind the window and the open door.
+  // The night outside: dark blue behind the window and the entrance.
   const night = new THREE.MeshBasicMaterial({ color: 0x24304a });
   mesh(box, night, win.x, win.sill + win.h / 2, -D - .4, win.w + 1, win.h + 1, .05, room);
   mesh(box, night, -W - .4, door.h / 2, door.z, .05, door.h + .5, door.w + 1, room);
@@ -67,7 +67,7 @@ export function createCottageRoom(THREE, scene, kit) {
   mesh(new THREE.CylinderGeometry(.16, .12, .26, 8), matte(0xb8603a), win.x + .6, win.sill + .19, -D + .35, 1, 1, 1, room);
   mesh(round, matte(0x5d8a42), win.x + .6, win.sill + .45, -D + .35, .22, .16, .2, room);
   for (let i = 0; i < 4; i++) mesh(round, matte(0xe8403a), win.x + .45 + i * .1, win.sill + .58, -D + .35 + (i % 2) * .08, .06, .05, .06, room);
-  // The door frame and the door standing ajar.
+  // Timber trim around the open entrance.
   for (const dz of [-1, 1]) mesh(box, wood, -W + .16, door.h / 2, door.z + dz * door.w / 2, .14, door.h, .14, room);
   mesh(box, wood, -W + .16, door.h, door.z, .14, .16, door.w + .14, room);
 
@@ -118,7 +118,7 @@ export function createCottageRoom(THREE, scene, kit) {
     if (i % 2) for (let k = 0; k < 4; k++) mesh(round, matte(0xd8a860), x, R.h - 1 - k * .18, z, .1, .09, .1, room);
     else mesh(new THREE.ConeGeometry(.18, .5, 6), matte(0x6a8a4a), x, R.h - 1.15, z, 1, 1, 1, room).rotation.x = Math.PI;
   }
-  // A broom by the door, a basket of logs by the fire, a sampler on the wall.
+  // A broom by the entrance, a basket of logs by the fire, a sampler on the wall.
   mesh(box, wood, -W + .5, 1.1, door.z + 1.4, .06, 2.2, .06, room).rotation.z = .15;
   mesh(new THREE.ConeGeometry(.25, .6, 6), matte(0xc8a860), -W + .35, .3, door.z + 1.4, 1, 1, 1, room);
   mesh(new THREE.CylinderGeometry(.45, .38, .6, 10), matte(0x9a7a4a), F.x + 2.1, .3, F.z + 1.1, 1, 1, 1, room);
@@ -127,7 +127,7 @@ export function createCottageRoom(THREE, scene, kit) {
   mesh(box, matte(0xc8604a), -2.6, 3, D - .19, .7, .4, .03, room);
   // Things on the walls, so no wall is bare: checked curtains at the window, a round
   // clock and a little shelf of jars beside the fireplace, framed pictures, a plate rack,
-  // a coat and hat on pegs by the door, and a calendar.
+  // a coat and hat on pegs by the entrance, and a calendar.
   const cloth = matte(0xc8504a), check = matte(0xf4e6d0);
   for (const side of [-1, 1]) {
     const x = win.x + side * (win.w / 2 + .25);

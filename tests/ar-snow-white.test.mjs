@@ -10,8 +10,8 @@ import { storyActivities } from '../stories/activities.js';
 import { disposeObjectTree } from '../core/scene-loader.js';
 import { buildScene } from './helpers/story-checks.mjs';
 
-const NAMES = ['Snow White', ...DWARFS.map(d => d.name)];
-const IDS = ['snow-white', ...DWARFS.map(d => d.id)];
+const NAMES = DWARFS.map(d => d.name);
+const IDS = DWARFS.map(d => d.id);
 const step = 1 / 60;
 function setup(reducedMotion = () => false) {
   const cues = [], content = createSnowWhiteAR({ THREE, reducedMotion, audio: { playCue: notes => (cues.push(notes), true) } });
@@ -42,7 +42,7 @@ test('Snow White has ten story scenes, then bilingual complete reading and AR on
   assert.equal(reading.facts.length, words.reading.facts.length);
   loader.unload();
 });
-test('AR contains only eight original characters in a compact group, with each shadow flat on the surface', () => {
+test('AR contains only the seven dwarfs in a compact group, with each shadow flat on the surface', () => {
   const { object, find } = setup();
   const group = new THREE.Box3();
   NAMES.forEach((name, i) => {
@@ -57,9 +57,9 @@ test('AR contains only eight original characters in a compact group, with each s
     assert.ok(Math.abs(pos.y - .004) < .001 && Math.abs(pos.x - actor.position.x * AR_SCALE) < .001);
   });
   const size = group.getSize(new THREE.Vector3());
-  assert.ok(size.x > .9 && size.x < 1.3 && size.z < .7 && size.y > .48 && size.y < .65, size.toArray().join(','));
-  assert.ok(bounds(find('Snow White')).max.y > bounds(find('Oak')).max.y + .12);
-  assert.equal(object.children.length, 16, 'eight characters and their eight shadows, no scenery');
+  assert.ok(size.x > .9 && size.x < 1.3 && size.z < .7 && size.y > .34 && size.y < .65, size.toArray().join(','));
+  assert.equal(find('Snow White'), undefined);
+  assert.equal(object.children.length, 14, 'seven dwarfs and their seven shadows, no scenery');
   let meshes = 0, triangles = 0;
   object.traverseVisible(node => { if (node.isMesh && node.material.visible !== false) {
     meshes++; triangles += (node.geometry.index?.count ?? node.geometry.attributes.position.count) / 3;
@@ -70,7 +70,7 @@ test('AR contains only eight original characters in a compact group, with each s
 });
 test('automatic greetings and dance animate smoothly, repeat, and respect reduced motion', () => {
   const { object, content, find, run, cues } = setup();
-  const hero = find('Snow White'), elbow = hero.getObjectByName('rightElbow'), hip = find('Oak').getObjectByName('leftHip');
+  const hero = find('Oak'), elbow = hero.getObjectByName('leftShoulder'), hip = find('Oak').getObjectByName('leftHip');
   const before = elbow.quaternion.clone(); run(1.6); assert.ok(elbow.quaternion.angleTo(before) > .2);
   run(11.2); const hipStart = hip.quaternion.clone(); let changed = 0;
   const joints = []; object.traverse(node => { if (!node.isMesh) joints.push(node); });
@@ -87,7 +87,7 @@ test('automatic greetings and dance animate smoothly, repeat, and respect reduce
 });
 test('a ray tap greets the selected character, repeats smoothly, and empty floor is ignored', () => {
   const { object, content, find, run, cues } = setup(() => true);
-  const hit = find('Snow White').getObjectByName('Hit area');
+  const hit = find('Oak').getObjectByName('Hit area');
   const dwarf = find('Moss'), dHit = dwarf.getObjectByName('Hit area');
   function tap(target) {
     object.updateMatrixWorld(true);
@@ -95,7 +95,7 @@ test('a ray tap greets the selected character, repeats smoothly, and empty floor
     const eye = aim.clone().add(new THREE.Vector3(0, 1, 1));
     return content.tap(new THREE.Raycaster(eye, aim.clone().sub(eye).normalize()));
   }
-  const arm = find('Snow White').getObjectByName('rightShoulder'), q = arm.quaternion.clone();
+  const arm = find('Oak').getObjectByName('leftShoulder'), q = arm.quaternion.clone();
   const dwarfArm = dwarf.getObjectByName('leftShoulder'), q2 = dwarfArm.quaternion.clone();
   assert.ok(tap(hit)); run(.9);
   assert.ok(arm.quaternion.angleTo(q) > .6 && dwarfArm.quaternion.angleTo(q2) < .1);

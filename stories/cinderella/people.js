@@ -81,7 +81,7 @@ export function createPerson(THREE, parent, kit, who, { x = 0, z = 0, yaw = 0, s
       turn('leftShoulder', gaitSwing * (1 - left), 0, .1); turn('rightShoulder', -gaitSwing * free, 0, -.1);
       turn('chest', .02 * sin(time * 2.1) + .1 * sweep + .12 * offer * kneel + .12 * curtsy - .1 * laugh + .62 * bow, .22 * sweep * stroke, .05 * laugh * sin(swing));
       turn('head', .03 * sin(time * 1.3) + .16 * sweep + .2 * offer + .16 * curtsy - .2 * laugh - .34 * gaze - .12 * reach + .42 * droop, .12 * sin(time * .7) * still * (1 - sweep) * (1 - offer) * (1 - wag) * (1 - trumpet) + .34 * wag * sin(swing * .9), .06 * sin(time * .9) + .12 * gasp);
-      wavePose(turn, p('wave'), swing);
+      wavePose(turn, p('wave'), swing, { side: 'left' });
       turn('leftShoulder', -.75 * offer - 2.1 * reach - 1.4 * point - 1.05 * clap, 0, .04 * offer + .1 * reach + .3 * point - .2 * clap);
       turn('leftElbow', -.35 * offer - .25 * reach - .12 * point - .85 * clap);
       turn('leftShoulder', .25 * hips - .85 * gasp, 0, .62 * hips - .1 * gasp); turn('leftElbow', -1.35 * hips - 2 * gasp, 0, -.9 * hips);

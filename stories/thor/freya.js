@@ -78,7 +78,7 @@ export function createFreya(THREE, scene, kit, { x = 0, z = 0, yaw = 0, necklace
         turn(`${side}Shoulder`, .5 * refuse - .8 * proud - 1.25 * right * giggle - .95 * right * sniff * (1 - busy), -s * (.6 * proud + .45 * right * giggle + .5 * right * sniff * (1 - busy)), s * (.16 + .22 * refuse));
         turn(`${side}Elbow`, -.14 - .12 * refuse - 1.45 * proud - 1.75 * right * giggle - 1.75 * right * sniff * (1 - busy));
       }
-      wavePose(turn, wave * (1 - busy), swing);
+      wavePose(turn, wave * (1 - busy), swing, { side: 'left' });
       flower.scale.setScalar(Math.max(.01, Math.min(1, sniff * 3)));
       skirt.rotation.x = .03 * Math.sin(time * 1.3) - .12 * refuse; skirt.rotation.z = .025 * Math.sin(time * 1.1) + .05 * shake * Math.sin(swing * .95 - 1);
       for (const { braid, s } of braids) { braid.rotation.x = -.16 + .05 * Math.sin(time * 1.5 + s) - .12 * refuse; braid.rotation.z = s * .08 + .3 * shake * Math.sin(swing * .95 - .8) + .05 * jolly; }

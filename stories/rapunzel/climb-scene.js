@@ -55,7 +55,7 @@ export const PRINCE_CLIMBED = 2.4;
 
 export const CLIMB_POSE = {
   position: [5, 5, 7], target: [-1.6, 6.4, .6],
-  framing: { verticalFov: 54, maxDistanceScale: 1.2 },
+  framing: { verticalFov: 54, maxDistanceScale: 1.2 }, tiltUp: 60,
 };
 // The prince's story tap: close beside him on the braid while he climbs a little more.
 export const CLIMB_REPLAY = Object.freeze({

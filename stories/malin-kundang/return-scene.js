@@ -1,3 +1,4 @@
+import { createReturnFilm, returnStoryAt } from './return-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -21,17 +22,6 @@ const settle = 11.8;
 const message = createPathMover([[-1.89, 0, .35], [-2.7, 0, -2.08], [-3.42, 0, -5.02]]);
 
 export const RETURN_POSE = heroPose({ hero: [1.08, 0, -.35], angle: 2.5, ground: returnGround });
-export const RETURN_INTRO = {
-  duration: settle, absolute: true,
-  keys: [
-    { t: 0, look: [7.68, 3.86, 8.32], angle: -.27, distance: 17.8, height: 4.8 },
-    { t: 3.9, look: [5.24, 3.69, 5.72], angle: -.52, distance: 13.8, height: 3.72 },
-    { t: 5.48, look: [3.61, 2.03, 4.34], angle: -.86, distance: 6.1, height: 1.61 },
-    { t: 7.7, look: [.62, 1.24, 2.01], angle: -.87, distance: 4.9, height: 1.3 },
-    { t: 9.1, look: [-1.89, 1.45, .35], angle: 2.2, distance: 3.1, height: .25 },
-    { t: 10.65, look: [-1.6, 1.25, -1], angle: 1.9, distance: 4.4, height: .8 },
-  ],
-};
 
 export function returnGround(x, z) {
   if (x > 3.5 && x < 10 && z > 4.4 && z < 8.25) return 8.65;
@@ -90,9 +80,15 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
     actor.pose(dt, { walk: hold(t, [5 + delay, 9.24 + delay], .36) });
   };
 
+  // The story, played by the film (return-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = returnStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt), docked = smooth(span(t, [0, 4.44]));
+    const t = film.playing ? storyAt : clock.update(dt), docked = smooth(span(t, [0, 4.44]));
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const hoisting = lift.update(dt), stealing = scuttle.update(dt), gust = sailsCue.update(dt);
     const load = hoisting < 0 ? 0 : Math.sin(Math.PI * hoisting / 2.5) ** 2;
     const sneak = stealing < 0 ? 0 : Math.sin(Math.PI * stealing / 2.2) ** 2;
@@ -120,25 +116,33 @@ export function createReturnScene({ THREE, scene, audio, reducedMotion = () => f
     fisher.pose(dt, { walk: hold(t, [9.8, 12.4], .41), wave: hold(t, [8.2, 9.6], .5), reach: .6 * hold(t, [8.4, 9.5], .4) });
     vendor.pose(dt);
     crew.pose(dt, { wave: .45 * hold(t, [3.3, 4.62], .76) });
-    if (clock.active && clock.passed(4.33)) sound('sail');
-    if (clock.active && clock.passed(8.3)) sound('greet');
+    if (!reducedMotion() && passed(4.33)) sound('sail');
+    if (!reducedMotion() && passed(8.3)) sound('greet');
   }
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     time = 0;
     clock.reset();
     gags.reset();
     for (const action of [lift, scuttle, sailsCue]) action.reset();
     for (const actor of [malin, wife, fisher, vendor, crew]) actor.reset();
+  }
+  const film = createReturnFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'return'), ...RETURN_POSE, renderScene: scene, intro: RETURN_INTRO }).complete({
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'return'), ...RETURN_POSE, renderScene: scene });
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.return,
     tapTargets: [malin, wife, fisher, vendor, crew, ...gags.targets,
       { id: 'cargo-pulley', object: hoist, hit: createHitBox(THREE, hoist, { y: 1, radius: .71 }), onTap() { lift.start(); sound('sail'); } },
       { id: 'rope-basket', object: basket, hit: createHitBox(THREE, basket, { y: .25, radius: .44 }), onTap() { scuttle.start(); sound('fish'); } },
       { id: 'trading-ship', object: ship, onTap() { sailsCue.start(); sound('sail'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

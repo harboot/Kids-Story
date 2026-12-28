@@ -5,4 +5,4 @@ export const VILLAGE_MUSIC=Object.freeze({beat:.52,beatsPerBar:3,room:.17,sectio
  {chords,tunes:{village:tune},parts:[{instrument:'flute',tune:'village',level:.3},{instrument:'harp',pattern:[[0,0,.92],[1,1,.85],[2,2,.85]],level:.3},{instrument:'guitar',pattern:[[0,0,1.6]],level:.2}]},
  {chords,tunes:{village:tune},parts:[{instrument:'glockenspiel',tune:'village',level:.19},{instrument:'harp',pattern:[[0,0,.8],[.5,2,.7],[1.5,1,.7],[2.25,2,.6]],level:.25},{instrument:'guitar',pattern:[[0,0,1.7]],level:.2}]},
 ]});
-export const MUSIC=Object.freeze({'belles-village':VILLAGE_MUSIC});
+export const MUSIC=Object.freeze({ 'belles-village': VILLAGE_MUSIC, 'lost-in-the-forest': VILLAGE_MUSIC, 'the-forbidden-rose': VILLAGE_MUSIC, 'belle-meets-the-beast': VILLAGE_MUSIC, 'the-enchanted-castle': VILLAGE_MUSIC, 'a-growing-friendship': VILLAGE_MUSIC, 'a-day-together': VILLAGE_MUSIC, 'the-royal-dance': VILLAGE_MUSIC, 'the-last-petal': VILLAGE_MUSIC, 'the-broken-spell': VILLAGE_MUSIC });

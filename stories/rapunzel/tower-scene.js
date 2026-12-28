@@ -43,7 +43,7 @@ export const CLIMBED = 1.6;
 
 export const TOWER_POSE = {
   position: [3.2, 2.6, 7.8], target: [0, 5.2, .8],
-  framing: { verticalFov: 54, maxDistanceScale: 1.2 },
+  framing: { verticalFov: 54, maxDistanceScale: 1.2 }, tiltUp: 60,
 };
 // Rapunzel's story tap: up at the window while she sings and the braid swings.
 export const SING_REPLAY = Object.freeze({

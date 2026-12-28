@@ -88,7 +88,7 @@ export function createPerson(THREE, parent, kit, look, { id = look.id, x = 0, z 
       turn('chest', .025 * Math.sin(time * 2.1));
       turn('head', .03 * Math.sin(time * 1.3), .14 * Math.sin(time * .7) * still * (1 - p('hose')));
       turn('leftShoulder', 0, 0, .06); turn('rightShoulder', 0, 0, -.06);
-      wavePose(turn, p('wave'), swing);
+      wavePose(turn, p('wave'), swing, { side: 'left' });
       const cheer = p('cheer'), clap = p('clap'), salute = p('salute'), sit = p('sit'), slide = p('slide'), hose = p('hose');
       for (const [side, s] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -2.5 * cheer, 0, s * (.35 + .12 * Math.sin(swing)) * cheer);

@@ -9,7 +9,9 @@
 - `animals.js`: kelinci dan burung dengan kelompok bagian tubuh animasi tersendiri.
 - `royal-staff.js`: dua pelayan membawa keranjang, dua tukang kebun membawa penyiram dan dua pengawal berperisai; masing-masing rig Universal Humanoid.
 ## Modul bersama
-- `garden.js`: istana, taman, air mancur dan fungsi ketinggian untuk kamera.
+- `garden.js`: taman, air mancur dan fungsi ketinggian untuk kamera.
+- `castle.js`: istana di atas bukit (scene 1 dan 10): banyak menara beratap merah muda, jalan berkelok ke gerbang dan
+  kota kecil di kaki bukit. Desain asli; jangan meniru istana film.
 - `music.js` skor instrumental asli melalui engine yang sudah ada; `audio.js` efek suara.
 ## Scene
 ### Scene 1: The Princess of the Kingdom (`royal-garden`)
@@ -55,4 +57,7 @@
 - Kamera dekat pada kebangkitan, kemudian membuka untuk seluruh pemeran. Drum mengulang tarian tanpa membawa Putri Salju kembali tidur; cinematic pembuka mengulang seluruh adegan.
 ## Penutup dan AR
 - `reading.js` dan `lang/id.js` memuat cerita lengkap dan fakta tentang sumber Grimm, dengan 6 bagian yang sesuai dengan 10 scene.
-- `ar-adapter.js`: hanya penutup `full-story` memiliki AR; daftar homepage melalui `stories/activities.js`. Putri Salju dan ketujuh kurcaci asli disusun dua baris berselang-seling, skala .23, tanpa diorama maupun pedestal. Setiap tokoh punya shadow lembut, jadwal gestur dan tarian otomatis, serta hit area untuk sapaan. Jangan masukkan hit area dalam pengukuran kontak lantai.
+- `coloring.js`: halaman mewarnai dari penutup (user, 2026-12-28): halaman hanya menggambar bagian depan istana, maks. 10 bagian
+  besar (user, 2026-12-28). "Mainkan": istana lengkap (`castle.js`) memakai warna utama tiap bagian (`colored`), taman scene 1,
+  kota, Putri Salju dan kurcaci, kembang api. Hal kecil (jendela, emas, lis, air) tetap warna asli.
+- `ar-adapter.js`: hanya penutup `full-story` memiliki AR; daftar homepage melalui `stories/activities.js`. Ketujuh kurcaci saja (user, 2026-12-28), dua baris berselang-seling, skala .23, tanpa diorama maupun pedestal. Setiap tokoh punya shadow lembut, jadwal gestur dan tarian otomatis, serta hit area untuk sapaan. Jangan masukkan hit area dalam pengukuran kontak lantai.

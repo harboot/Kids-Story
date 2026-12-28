@@ -1,3 +1,4 @@
+import { createGiftFilm, giftStoryAt } from './gift-watch.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
@@ -33,17 +34,6 @@ const hurry = createPathMover([L.table, [.28, 0, .35], [.3, 0, 1.45], [.6, 0, 2.
 const SHORE_YAW = .4, FISHER_YAW = Math.atan2(L.first[0] - L.fisher[0], L.first[2] - L.fisher[2]);
 
 export const GIFT_POSE = heroPose({ hero: [1, 0, 3.2], angle: .95, ground: homeGround });
-export const GIFT_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [1.6, 1.6, 9.5], angle: 2.95, distance: 3.6, height: .6 },
-    { t: .8, look: [1.6, 1.55, 9.3], angle: 2.9, distance: 3.6, height: .55 },
-    { t: 3.9, look: [.5, 1.2, 1.7], angle: -.1, distance: 4.9, height: .7 },
-    { t: 6.1, look: [2, 1, .5], angle: .35, distance: 3, height: .75 },
-    { t: 8.9, look: [1.1, .85, .6], angle: .12, distance: 2.8, height: .95 },
-    { t: 11.4, look: [.7, 1.1, 2.3], angle: .72, distance: 4.4, height: .6 },
-  ],
-});
 /** The story tap: Ibu hugs the parcel and waves to the ship. */
 export const HUG = Object.freeze({ hug: [0, 1.7], wave: [1.7, 3], end: 4 });
 export const HUG_CINEMATIC = Object.freeze({
@@ -56,10 +46,10 @@ export function giftGround(x, z) {
 }
 
 export function createGiftScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'gift'), renderScene: scene, ...GIFT_POSE, intro: GIFT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'gift'), renderScene: scene, ...GIFT_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
-  const { bananas } = createHomeSet(THREE, scene, kit, { mood: 'noon' });
+  const { bananas, sky } = createHomeSet(THREE, scene, kit, { mood: 'noon' });
   const { ship, sails } = createTradingShip(THREE, scene, kit);
   ship.name = 'Malin’s ship in the bay';
   ship.position.fromArray(L.ship);
@@ -99,9 +89,15 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
     mother.object.rotation.y = yaw;
   }
 
+  // The story, played by the film (gift-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = giftStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt), again = hug.update(dt);
+    const t = film.playing ? storyAt : clock.update(dt), again = hug.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const joy = hold(t, S.joy, .35), stirring = hold(t, S.stir, .35);
     stroke += dt * 4.2 * stirring;
     const hugging = again < 0 ? 0 : hold(again, HUG.hug, .5);
@@ -109,7 +105,7 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
     moveMother(dt, t, hop);
     const bowlHeld = hold(t, [S.bowl[0], S.serve[0]], .35), holding = smooth(span(t, S.pick));
     const wrapping = hold(t, [S.serve[1], S.pick[0]], .3);
-    mother.pose(dt, {
+    const waving = mother.pose(dt, {
       walk: Math.max(.6 * hold(t, S.toStove, .15), .7 * hold(t, [S.toTable[0], S.toTable[1] - .15], .15), 1.15 * hold(t, [S.hurry[0], S.hurry[1] - .3], .3)),
       pray: .75 * joy, lowered: -.7 * joy + .5 * wrapping + .35 * hugging,
       stir: stirring, carry: Math.max(.75 * bowlHeld, .62 * wrapping, holding * (.85 + .15 * hugging)), stroke,
@@ -128,7 +124,7 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
     hands.read();
     spoon(hands.right, stirring, stroke);
     // The bowl of curry goes from the stump to her hands and on to the table.
-    held.copy(hands.middle);
+    held.copy(hands.middle).lerp(hands.left, waving); // the right hand waves
     held.x += .14 * Math.sin(yaw);
     held.z += .14 * Math.cos(yaw);
     bowl.position.copy(stumpSpot).lerp(held, smooth(span(t, S.bowl))).lerp(tableSpot, smooth(span(t, S.serve)));
@@ -148,29 +144,38 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
     stove.update(dt, stirring);
     cat.update(dt, Math.max(stirring, wrapping));
     hens.update(dt);
+    sky(reducedMotion() ? 0 : time);
     ship.position.y = L.ship[1] + .06 * Math.sin(time * .9);
     for (const sail of sails) sail.rotation.y = .04 * Math.sin(time * 1.3);
     bananas.forEach(({ plant }, i) => { plant.rotation.z = .02 * Math.sin(time * .9 + i); });
-    if (clock.active) {
-      if (clock.passed(S.news[0])) sound('greet');
-      if (clock.passed(S.stir[0])) sound('sizzle');
-      if (clock.passed(S.fold[0])) sound('leafWrap');
-      if (clock.passed(S.wave[0])) sound('greet');
+    if (!reducedMotion()) {
+      if (passed(S.news[0])) sound('greet');
+      if (passed(S.stir[0])) sound('sizzle');
+      if (passed(S.fold[0])) sound('leafWrap');
+      if (passed(S.wave[0])) sound('greet');
     }
   }
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     time = 0;
     stroke = 0;
+    yaw = fisherYaw = 0;
     for (const each of [clock, hug, sniff, story, mother, fisher, stove, cat, hens]) each.reset();
+  }
+  const film = createGiftFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.gift,
     tapTargets: [
       { ...mother, cinematic: story.cinematic, onTap: story.onTap }, fisher, stove, cat, hens,
       { id: 'food-parcel', object: parcel, hit: createHitBox(THREE, parcel, { radius: .19 }), onTap() { if (!sniff.active) sniff.start(); sound('leafWrap'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

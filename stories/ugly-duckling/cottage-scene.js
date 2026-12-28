@@ -16,12 +16,12 @@ import { createCottageFilm } from './cottage-watch.js';
 import { createPerson } from './people.js';
 
 // Scene 5: inside the old woman's cottage on a rainy autumn night. The grey duckling,
-// wet through, squeezes in at the door and shakes himself. The old woman peers at him
+// wet through, steps through the open entrance and shakes himself. The old woman peers at him
 // over her spectacles from her rocking chair and beckons him in. The hen puffs up her
 // chest ("Can you lay eggs?") and lays one; the cat arches her back ("Can you purr?").
 // He shakes his head, waddles to the rain-streaked window and dreams of swimming (a
 // shimmering pond shows faintly on the glass; his face close up, about 3 s); then he
-// goes back out of the door. The camera stands in the room and turns in place.
+// heads back toward the open entrance.
 export const COTTAGE_STEPS = Object.freeze({
   enter: [.3, 2.6], shake: [2.4, 3.2], woman: [2.8, 4.8], hen: [4.8, 6.8], egg: 5.7, cat: [6.6, 8.4], no: [8.2, 9],
   toWindow: [8.8, 10], dream: [9.8, 11.8], leave: [11.6, 13.6], settle: 14,
@@ -47,7 +47,7 @@ const C = ROOM.chair;
 export const COTTAGE_POSE = heroPose([L.door[0], .75, L.door[2]], [0, 1.8, 2], { distance: 3.6, height: 1.2, orbitGround: cottageGround });
 const TO_WINDOW = yawTo(L.window, [ROOM.window.x, 0, ROOM.window.z]);
 const AT_DOOR = turnPart(yawTo(L.door, [-8, 0, 1.45]), yawTo(L.door, COTTAGE_POSE.position), .75);
-// The grey duckling's story tap: he dreams of the water at the door again.
+// The grey duckling's story tap: he dreams of the water by the entrance again.
 export const DREAM_REPLAY = Object.freeze({
   duration: 4.8, fromPose: true, absolute: true,
   keys: [
@@ -87,7 +87,7 @@ export function createCottageScene({ THREE, scene, audio }) {
     flames.add(flame);
     return { flame, h, phase: i * 1.7 };
   });
-  // Rain outside the window and the door: falling streaks against the night.
+  // Rain outside the window and entrance: falling streaks against the night.
   const rain = addGroup(THREE, scene, 'Rain');
   const rainMat = new THREE.MeshBasicMaterial({ color: 0x8aa0c8 });
   const drops = Array.from({ length: 22 }, (_, i) => {
@@ -152,9 +152,6 @@ export function createCottageScene({ THREE, scene, audio }) {
   const cat = createCat(THREE, scene, kit, L.cat[0], L.cat[1], yawTo([L.cat[0], 0, L.cat[1]], STOP), sound);
   const grey = createBird(THREE, scene, kit, 'ugly', L.enter[0][0], L.enter[0][2], Math.PI / 2, sound, { tapSound: 'cheep' });
   const wet = [0, 1, 2, 3, 4, 5].map(() => { const drip = mesh(round, matte(0xa8d0e8), 0, 0, 0, .05, .07, .05, scene); drip.name = 'Water drip'; return drip; });
-  const door = addGroup(THREE, scene, 'Cottage door', -5.95, 0, ROOM.door.z - ROOM.door.w / 2);
-  mesh(box, matte(0x6a4a34), 0, ROOM.door.h / 2, ROOM.door.w / 2, .1, ROOM.door.h - .05, ROOM.door.w - .05, door);
-  mesh(round, matte(0xc8a050), .1, 1.4, ROOM.door.w - .2, .06, .06, .06, door);
 
   let time = 0;
   const film = createCottageFilm({ setTime: value => { time = value; }, resetPose, sound });
@@ -174,7 +171,7 @@ export function createCottageScene({ THREE, scene, audio }) {
     flicker += dt * 9;
     const t = time, again = dreamAgain.update(dt), settled = !film.playing || t >= S.settle;
     const at = step => settled || t >= step;
-    // The duckling: in at the door, shakes off the rain, listens, to the window, out again.
+    // The duckling: in from the rain, shakes off the rain, listens, to the window, out again.
     let p, facing;
     if (!at(S.enter[1])) { p = inside.progress(smooth(span(t, S.enter))); facing = p.yaw; }
     else if (!at(S.toWindow[0])) { p = { position: STOP }; facing = !at(S.woman[1]) ? yawTo(STOP, [C.x, 0, C.z]) : !at(S.hen[1]) ? yawTo(STOP, [ROOM.basket.x, 0, ROOM.basket.z]) : yawTo(STOP, [L.cat[0], 0, L.cat[1]]); }
@@ -200,7 +197,6 @@ export function createCottageScene({ THREE, scene, audio }) {
       drip.visible = !settled && t < S.shake[1] + .3;
       drip.position.set(grey.object.position.x + Math.cos(i * 2) * .35, 1.1 * (1 - k), grey.object.position.z + Math.sin(i * 2) * .35);
     });
-    door.rotation.y = -1.2 * (settled ? .6 : Math.max(hold(t, [S.enter[0] - .2, S.enter[1] + .4], .6), .6 * hold(t, [S.leave[0], S.settle + 1], .6)));
 
     // The old woman rocks and knits, peers at him over her spectacles and beckons.
     const r = rock.update(dt), rK = r < 0 ? 0 : hold(r, [0, 2.2], .5);

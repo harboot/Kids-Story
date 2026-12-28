@@ -1,3 +1,4 @@
+import { createTearsFilm, tearsStoryAt } from './tears-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
@@ -21,15 +22,6 @@ export const TEARS_STEPS = Object.freeze({
 });
 const S = TEARS_STEPS;
 export const TEARS_POSE = heroPose({ hero: WATCH_SPOT, angle: -2.3, chest: .75 });
-export const TEARS_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [5, 1.5, 16], angle: 3.44, distance: 13, height: 3 },
-    { t: 3, look: [.3, 1.2, 3.3], angle: .4, distance: 3.8, height: .4 },
-    { t: 6, look: [.3, .9, 3.3], angle: -.4, distance: 3.4, height: .35 },
-    { t: 8.6, look: [2.5, 1.5, 12], angle: -2.95, distance: 12.5, height: .4 },
-  ],
-});
 export const PRAYER = Object.freeze({ end: 4.4 });
 export const PRAYER_CINEMATIC = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -47,11 +39,12 @@ function createStormClouds(THREE, scene, kit) {
 }
 
 export function createTearsScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tears'), renderScene: scene, ...TEARS_POSE, intro: TEARS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tears'), renderScene: scene, ...TEARS_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
-  const { fronds } = createHeadland(THREE, scene, kit, { mood: 'storm' });
+  const { fronds, sky } = createHeadland(THREE, scene, kit, { mood: 'storm' });
   const mother = createVillager(THREE, scene, kit, 'mother', WATCH_SPOT[0], WATCH_SPOT[2], 0, sound);
+  mother.object.scale.multiplyScalar(1.03); // kneeling at rest, she stays an easy tap
   const { ship, sails } = createTradingShip(THREE, scene, kit);
   ship.name = 'Malin’s ship far at sea';
   ship.scale.setScalar(.55);
@@ -68,9 +61,16 @@ export function createTearsScene({ THREE, scene, audio, reducedMotion = () => fa
   });
   let time = 0;
 
+  // The story, played by the film (tears-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = tearsStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt), again = prayer.update(dt);
+    sky(reducedMotion() ? 0 : time);
+    const t = film.playing ? storyAt : clock.update(dt), again = prayer.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const gloom = smooth(span(t, S.clouds));
     const strike = flashTap.update(dt);
     const flash = Math.max(...S.flashes.map(at => hold(t, [at, at + .12], .08)), strike < 0 ? 0 : hold(strike, [0, .15], .1));
@@ -95,21 +95,28 @@ export function createTearsScene({ THREE, scene, audio, reducedMotion = () => fa
     });
     const gust = palmTap.update(dt), shake = gust < 0 ? 0 : Math.sin(Math.PI * gust / 2.2);
     fronds.forEach((crown, i) => { crown.rotation.z = (.05 + .12 * gloom + .15 * shake) * Math.sin(time * 2.4 + i); });
-    if (clock.active) for (const at of S.flashes) if (clock.passed(at)) sound('thunder');
-    if (clock.active && clock.passed(S.kneel[0])) sound('parting');
+    if (!reducedMotion()) for (const at of S.flashes) if (passed(at)) sound('thunder');
+    if (!reducedMotion() && passed(S.kneel[0])) sound('parting');
   }
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     time = 0;
     clock.reset();
     prayer.reset();
     story.reset();
     for (const action of [flashTap, tossTap, palmTap]) action.reset();
     mother.reset();
+  }
+  const film = createTearsFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.tears,
     tapTargets: [
       { ...mother, cinematic: story.cinematic, onTap: story.onTap },
@@ -117,5 +124,5 @@ export function createTearsScene({ THREE, scene, audio, reducedMotion = () => fa
       { id: 'far-ship', object: ship, hit: createHitBox(THREE, ship, { radius: 5, y: 3 }), onTap() { tossTap.start(); sound('surf'); } },
       { id: 'storm-palm', object: fronds[0].parent, onTap() { palmTap.start(); sound('surf'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

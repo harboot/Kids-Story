@@ -9,55 +9,75 @@ import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 export const SADDLE_HEIGHT = 1.42;
 
 export function createHorse(THREE, scene, kit, x, z, yaw, sound, { name = 'Prince’s horse' } = {}) {
-  const { mesh, matte, round, box, facet } = kit;
+  const { mesh, matte, round, box } = kit;
   const coat = matte(0xf1ece2), patch = matte(0x8a5a3a), dark = matte(0x3a2a24), hoof = matte(0x4a3a30);
   const object = addGroup(THREE, scene, name, x, 0, z, yaw);
   const body = addGroup(THREE, object, 'Horse body', 0, 1.15, 0);
-  mesh(round, coat, 0, 0, 0, .36, .38, .78, body);
-  mesh(round, patch, .2, .08, -.25, .2, .22, .3, body);
-  mesh(round, patch, -.22, -.05, .2, .17, .18, .22, body);
+  const tube = (material, top, bottom, length, px, py, pz, parent) =>
+    mesh(new THREE.CylinderGeometry(top, bottom, length, 8), material, px, py, pz, 1, 1, 1, parent);
+  // A barrel with a deeper chest and round haunches, so the legs grow out of the body.
+  mesh(round, coat, 0, 0, 0, .35, .37, .76, body);
+  mesh(round, coat, 0, -.01, .42, .31, .36, .38, body);
+  mesh(round, coat, 0, .02, -.45, .34, .37, .38, body);
+  // Brown patches lie flat on the coat (a cap of the same curve, a hair above it).
+  const spot = (size, radii, centre, direction) => {
+    const cap = new THREE.SphereGeometry(1.025, 12, 4, 0, Math.PI * 2, 0, size);
+    cap.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...direction).normalize()));
+    mesh(cap, patch, ...centre, ...radii, body);
+  };
+  spot(.62, [.34, .37, .38], [0, .02, -.45], [1, .1, -.35]);
+  spot(.5, [.31, .36, .38], [0, -.01, .42], [-1, -.15, .25]);
   // Saddle cloth and saddle.
   // The red cloth lies over the back and hangs down both flanks with a thin gold hem;
-  // the leather saddle has a raised front (pommel) and back (cantle) and stirrups.
+  // the leather saddle has a low front (pommel) and back (cantle) and stirrups.
   const cloth = matte(0xa8423a), gold = matte(0xd6aa55), leather = matte(0x6a4430);
   mesh(box, cloth, 0, .36, -.02, .4, .04, .56, body);
   for (const side of [-1, 1]) {
     mesh(box, cloth, side * .29, .25, -.02, .04, .22, .5, body).rotation.z = side * .45;
     mesh(box, gold, side * .34, .15, -.02, .03, .03, .52, body).rotation.z = side * .45;
-    mesh(box, leather, side * .3, .02, .02, .02, .34, .03, body);
-    mesh(box, matte(0x8a8a90), side * .3, -.16, .02, .08, .03, .06, body);
+    mesh(box, leather, side * .355, -.02, .02, .02, .34, .03, body);
+    mesh(box, matte(0x8a8a90), side * .355, -.2, .02, .07, .03, .08, body);
   }
-  mesh(round, leather, 0, .4, -.02, .2, .06, .26, body);
-  mesh(round, leather, 0, .46, .2, .1, .08, .06, body);
-  mesh(round, leather, 0, .47, -.25, .16, .09, .06, body);
+  mesh(round, leather, 0, .39, -.04, .19, .05, .26, body);
+  mesh(round, leather, 0, .42, .18, .06, .06, .045, body);
+  mesh(round, leather, 0, .42, -.27, .13, .055, .05, body);
   const saddle = addGroup(THREE, body, 'Saddle', 0, SADDLE_HEIGHT - 1.15, -.02);
   const neck = addGroup(THREE, body, 'Horse neck', 0, .12, .6);
-  mesh(round, coat, 0, .25, .08, .17, .38, .2, neck);
+  tube(coat, .11, .2, .7, 0, .26, .04, neck);
+  mesh(round, coat, 0, .6, .06, .115, .12, .13, neck);
   neck.rotation.x = .5;
-  for (let i = 0; i < 5; i++) mesh(facet, dark, 0, .1 + i * .11, -.08, .05, .09, .08, neck);
-  const head = addGroup(THREE, neck, 'Horse head', 0, .58, .1);
-  mesh(round, coat, 0, 0, .1, .14, .16, .28, head);
-  mesh(round, patch, 0, -.04, .32, .11, .1, .1, head);
+  // The mane: overlapping locks down the back of the neck.
+  for (let i = 0; i < 7; i++) mesh(round, dark, 0, .03 + i * .1, -.14 + i * .012, .045, .085, .07, neck);
+  const head = addGroup(THREE, neck, 'Horse head', 0, .62, .08);
+  mesh(round, coat, 0, .01, .05, .13, .14, .17, head);
+  tube(coat, .075, .11, .3, 0, -.035, .23, head).rotation.x = Math.PI / 2 + .2;
+  mesh(round, patch, 0, -.068, .38, .085, .08, .08, head);
+  mesh(round, dark, 0, .13, .06, .04, .05, .09, head);
   for (const side of [-1, 1]) {
-    mesh(round, dark, side * .12, .05, .14, .03, .035, .03, head);
-    mesh(new THREE.ConeGeometry(.04, .13, 4), coat, side * .07, .18, -.02, 1, 1, 1, head);
+    mesh(round, dark, side * .115, .045, .12, .026, .034, .03, head);
+    mesh(round, dark, side * .05, -.052, .445, .018, .022, .014, head);
+    mesh(new THREE.ConeGeometry(.045, .14, 6), coat, side * .07, .17, -.01, 1, 1, 1, head).rotation.z = -side * .2;
   }
   head.rotation.x = .05;
-  // Bridle round the nose, and the reins running back from it along the neck.
-  mesh(new THREE.TorusGeometry(.13, .018, 4, 10), leather, 0, -.02, .25, 1, .85, 1, head).rotation.x = Math.PI / 2 - .2;
+  // A noseband round the muzzle, and the reins lying along the sides of the neck.
+  mesh(new THREE.TorusGeometry(.096, .014, 5, 14), leather, 0, -.048, .28, 1, 1, 1, head).rotation.x = .2;
   for (const side of [-1, 1]) {
-    mesh(box, leather, side * .12, .02, .12, .015, .015, .32, head);
-    mesh(box, leather, side * .1, .3, -.12, .015, .6, .015, neck).rotation.x = -.6;
+    const rein = new THREE.CatmullRomCurve3([[side * .095, .56, .36], [side * .15, .42, .2], [side * .2, .1, .1]].map(v => new THREE.Vector3(...v)));
+    mesh(new THREE.TubeGeometry(rein, 12, .009, 4), leather, 0, 0, 0, 1, 1, 1, neck);
   }
-  const tail = addGroup(THREE, body, 'Horse tail', 0, .15, -.74);
-  mesh(round, dark, 0, -.32, -.06, .07, .36, .08, tail);
+  const tail = addGroup(THREE, body, 'Horse tail', 0, .15, -.76);
+  tube(dark, .045, .095, .36, 0, -.16, -.05, tail);
+  mesh(new THREE.ConeGeometry(.095, .34, 8), dark, 0, -.5, -.07, 1, 1, 1, tail).rotation.x = Math.PI;
   tail.rotation.x = .35;
   const legs = [[-.2, .48], [.2, .48], [-.2, -.5], [.2, -.5]].map(([lx, lz]) => {
     const leg = addGroup(THREE, object, 'Horse leg', lx, .98, lz);
-    mesh(box, coat, 0, -.25, 0, .13, .5, .15, leg);
+    mesh(round, coat, 0, -.02, 0, .12, .24, .15, leg);
+    tube(coat, .095, .058, .42, 0, -.29, 0, leg);
     const shin = addGroup(THREE, leg, 'Horse shin', 0, -.5, 0);
-    mesh(box, coat, 0, -.2, 0, .1, .4, .11, shin);
-    mesh(box, hoof, 0, -.44, .01, .13, .09, .15, shin);
+    mesh(round, coat, 0, 0, 0, .063, .07, .066, shin);
+    tube(coat, .054, .046, .38, 0, -.2, 0, shin);
+    mesh(round, coat, 0, -.38, .005, .056, .05, .062, shin);
+    tube(hoof, .06, .082, .1, 0, -.43, .012, shin);
     return { leg, shin };
   });
   let phase = 0, swish = 0, toss = 0;

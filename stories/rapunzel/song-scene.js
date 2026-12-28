@@ -26,8 +26,9 @@ export const SONG_LAYOUT = Object.freeze({
 });
 const L = SONG_LAYOUT;
 export const SONG_POSE = {
-  position: [-1.2, 2.9, 3.9], target: [3.1, 2.5, 1.4],
-  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
+  // Slightly down on him, so the prince and his whole horse are in view.
+  position: [-1.9, 3.6, 4.3], target: [3.1, 1.6, 1.4],
+  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60, lookDownLimit: 60,
 };
 // The prince's story tap: his face while he listens again.
 export const LISTEN_REPLAY = Object.freeze({

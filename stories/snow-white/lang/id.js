@@ -1,7 +1,7 @@
 export default {
   title: 'Putri Salju dan Tujuh Kurcaci',
   canvasLabel: 'Dongeng 3D interaktif Putri Salju dan Tujuh Kurcaci',
-  ar: { character: 'Putri Salju dan tujuh kurcaci', place: 'Taruh Putri Salju dan Sahabat', placed: 'Sentuh karakter untuk menyapa.' },
+  ar: { character: 'tujuh kurcaci', place: 'Taruh Tujuh Kurcaci', placed: 'Sentuh karakter untuk menyapa.' },
   scenes: {
     'royal-garden': {
       title: 'Putri di Kerajaan',

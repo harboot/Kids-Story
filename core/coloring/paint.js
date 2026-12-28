@@ -90,6 +90,15 @@ export function createPaint({ width, height, part }, { radius = width * .0485, p
     begin(x, y, color) { end(); before.set(paint); stroke = { x, y, color, part: 0 }; return draw(x, y); },
     move: draw,
     end,
+    /** Forgets the stroke under way, as if it never started; returns the changed rectangle or null. */
+    cancel() {
+      if (!stroke) return null;
+      stroke = null;
+      const touched = area;
+      area = null;
+      if (touched) rows(touched, (at, _, long) => paint.set(before.subarray(at, at + long), at));
+      return touched;
+    },
     clear() { end(); before.set(paint); paint.fill(ERASER); remember({ x: 0, y: 0, width, height }); },
     /** Takes back the last stroke or "clear all"; returns the changed rectangle or null. */
     undo() {
@@ -102,6 +111,16 @@ export function createPaint({ width, height, part }, { radius = width * .0485, p
     get canUndo() { return history.length > 0; },
     get empty() { return paint.every(number => number === ERASER); },
   };
+}
+
+/** For each part, the palette color that covers most of its painted pixels, or null where it is bare. */
+export function partColors({ part }, paint, count) {
+  const seen = Array.from({ length: count }, () => new Uint32Array(PALETTE.length + 1));
+  for (let i = 0; i < part.length; i++) if (part[i] > 0 && part[i] <= count && paint[i] !== ERASER) seen[part[i] - 1][paint[i]]++;
+  return seen.map(of => {
+    const most = of.reduce((best, n, number) => (n > of[best] ? number : best), 0);
+    return most ? parseInt(PALETTE[most - 1].color.slice(1), 16) : null;
+  });
 }
 
 /** Writes a rectangle of the paint as RGBA: paper and colors inside the character, clear outside. */
