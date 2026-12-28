@@ -14,10 +14,10 @@
 - `village-watch.js` menggerakkan pose pemeran secara deterministik; reset mengembalikan semua karakter ke posisi play. Kios dengan kanopi rendah mempunyai kelompok barang yang terpisah untuk interaksi.
 - Bayangan lembut mengikuti setiap karakter, di atas permukaan paving. Jaga furnitur kios di luar jalur berjalan.
 ### Scene 2: Lost in the Forest (`lost-in-the-forest`)
-- `forest.js` membuat hutan instanced dan koridor terbuka menuju `castle.js`. Jaga jalur kamera bebas dari pinus.
+- `forest.js` membuat hutan instanced dan koridor terbuka menuju `castle.js`. Jaga jalur kamera bebas dari pinus. Matahari turun dan kabut berubah warna saat film diputar.
 ### Scene 3: The Forbidden Rose (`the-forbidden-rose`)
 - `royal.js` menggunakan rig yang sama dengan tokoh desa, dengan tanduk bercabang dan surai perak. Beast paling tinggi. `court.js` mengelola pemeran dan bayangan.
-- `garden.js` memindahkan bunga dari pot ke socket tangan kiri dalam koordinat dunia.
+- `garden.js` memindahkan bunga dari pot ke socket tangan kiri dalam koordinat dunia. Gerbang dapat dibuka di halaman mawar. Jalur dialog mempunyai posisi tetap. `morning-wildlife.js` menyimpan objek taman yang bergerak dan sasaran ketuknya.
 ### Scene 4: Belle Meets the Beast (`belle-meets-the-beast`)
 - Gerbang berpasangan membingkai jalan. Jaga lintasan tengah kosong agar Belle dan Beast dapat lewat bersama.
 ### Scene 5: The Enchanted Castle (`the-enchanted-castle`)

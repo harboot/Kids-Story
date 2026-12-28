@@ -14,9 +14,9 @@ export function rose(THREE,parent,{mesh,round,matte},name,x,y,z,petals=8){
   }
   return flower;
 }
-export function garden(THREE,scene,kit,sound,{fading=false}={}){
+export function garden(THREE,scene,kit,sound,{fading=false,opening=false}={}){
   woodland(THREE,scene,kit);
-  const keep=castle(THREE,scene,kit,-14),{mesh,round,box,matte}=kit;
+  const keep=castle(THREE,scene,kit,-14,{opening}),{mesh,round,box,matte}=kit;
   const stone=matte(0xc4b9ac),leaf=matte(0x336453);
   const beds=addGroup(THREE,scene,'Rose parterre');
   for(let i=0;i<24;i++){
@@ -41,10 +41,10 @@ export function garden(THREE,scene,kit,sound,{fading=false}={}){
   const bloom=rose(THREE,scene,kit,'Gift rose',-1.65,1.06,.25,fading?0:8),base=bloom.position.clone(),hand=new THREE.Vector3();
   let age=4,light=4;
   function react(){age=0;sound('hello');}
-  return {react,targets:[
+  return {react,openGate:keep.open,targets:[
     {id:'rose',object:urn,hit:createHitBox(THREE,urn,{radius:.77,y:.89}),onTap:react},
     {id:'castle',object:keep.object,hit:createHitBox(THREE,keep.object,{radius:3,y:3}),onTap(){light=0;sound('greet');}},
-  ],reset(){age=light=4;this.pick=0;this.holder=null;},update(dt){
+  ],reset(){keep.open(0);age=light=4;this.pick=0;this.holder=null;},update(dt){
     const u=between(age+=dt,0,2.5,.85);
     keep.light(between(light+=dt,0,2.5,.9));
     bloom.position.copy(base);bloom.scale.setScalar(1+u*.38);bloom.rotation.y=u*2;
