@@ -15,11 +15,11 @@ const CAST = {
   walker: { name:'Village walker',height:1.69,preset:'normal',skin:'#c99570',hair:'short',hairColor:'#684b37',coat:'#648a89',trousers:'#6f6056',face:'round' },
 };
 
-export function createVillagePerson(THREE,scene,kit,id,home,{sound=()=>{},costume='village',carryBook=true,spec=CAST[id]}={}){
+export function createVillagePerson(THREE,scene,kit,id,home,{sound=()=>{},costume='village',carryBook=true,spec=CAST[id],rigHooks}={}){
   const object=addGroup(THREE,scene,spec.name,home.x,0,home.z,home.yaw??0);
-  const rig=createHumanoidCharacter({version:1,id,body:{height:spec.height,preset:spec.preset,headSize:1.2,handPose:'relaxed'},
-    skin:{color:spec.skin},face:{preset:spec.face,expression:'smile',eyeSize:1.10,eyeColor:'#594537',facialHair:spec.beard??'none',facialHairColor:spec.hairColor},
-    hair:{style:spec.hair,color:spec.hairColor},clothing:{top:{style:'long_sleeve_shirt',color:spec.coat},bottom:{style:'trousers',color:spec.trousers},footwear:{style:'boots',color:'#684b3c'}}});
+  const rig=createHumanoidCharacter({version:1,id,body:{height:spec.height,preset:spec.preset,headSize:1.2,handPose:'relaxed',...spec.body},
+    skin:{color:spec.skin},face:{preset:spec.face,expression:'smile',eyeSize:1.10,eyeColor:spec.eyeColor??'#594537',facialHair:spec.beard??'none',facialHairColor:spec.hairColor},
+    hair:{style:spec.hair,color:spec.hairColor},clothing:{top:{style:'long_sleeve_shirt',color:spec.coat},bottom:{style:'trousers',color:spec.trousers},footwear:{style:'boots',color:'#684b3c'}}},{hooks:rigHooks});
   object.add(rig.root);
   const {mesh,box,round,matte}=kit,hips=rig.joints.get('hips'),head=rig.joints.get('head'),chest=rig.joints.get('chest');
   const cream=matte(0xf3e5ce),brown=matte(0x79503a),gold=matte(0xcaa466);

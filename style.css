@@ -30,7 +30,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story-card-toggle[aria-expanded="false"] .story-show-icon { display: block; }
 
 /* Watch mode (core/story-watch.js): the story plays by itself, its text as subtitles. */
-#watch-story { width: auto; padding: 0 18px; border-radius: 24px; font: 700 17px/1 "Trebuchet MS", system-ui, sans-serif; white-space: nowrap; }
 #story:not([data-state="playing"]) #watch-story, #story:not([data-state="playing"]) #watch-caption { display: none; }
 #story[data-watch] :is(#story-card, #scene-navigation, #enter-ar, #enter-coloring, #choose-story) { display: none; }
 #watch-caption { position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%);

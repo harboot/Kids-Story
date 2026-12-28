@@ -46,13 +46,24 @@ export function createSwallowGate(THREE,scene,kit,z,{walls=false}={}){
     }
     for(const y of [.28,1.4,2.52])mesh(box,metal,-side*1.71,y,0,3.4,.10,.16,hinge);
   }
-  for(let i=0;i<=16;i++){
-    const a=Math.PI*i/16;
-    const arch=mesh(box,i%2?stone:trim,3.64*Math.cos(a),4.12+2.27*Math.sin(a),0,.76,.55,1.02,gate);
-    arch.rotation.z=Math.atan2(2.27*Math.cos(a),-3.64*Math.sin(a));
+  const segment=(start,end,innerX,innerY,outerX,outerY,depth)=>{
+    const shape=new THREE.Shape();
+    shape.moveTo(innerX*Math.cos(start),4.12+innerY*Math.sin(start));
+    shape.lineTo(outerX*Math.cos(start),4.12+outerY*Math.sin(start));
+    shape.lineTo(outerX*Math.cos(end),4.12+outerY*Math.sin(end));
+    shape.lineTo(innerX*Math.cos(end),4.12+innerY*Math.sin(end));
+    shape.closePath();
+    return new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false});
+  };
+  for(let i=0;i<17;i++){
+    const start=i*Math.PI/17+.006,end=(i+1)*Math.PI/17-.006;
+    const stoneWedge=segment(start,end,3.34,2.02,3.95,2.56,1.02);
+    mesh(stoneWedge,i%2?stone:trim,0,0,-.51,1,1,1,gate);
+    const inlay=segment(start+.007,end-.007,3.76,2.40,3.84,2.47,.035);
+    const a=(start+end)/2;
     for(const face of [-1,1]){
-      mesh(box,gold,arch.position.x,arch.position.y+.09,face*.53,.72,.063,.048,gate).rotation.z=arch.rotation.z;
-      if(i%2===0)mesh(facet,teal,arch.position.x,arch.position.y,face*.565,.087,.087,.037,gate);
+      mesh(inlay,gold,0,0,face>0?.522:-.557,1,1,1,gate);
+      if(i%2===0)mesh(facet,teal,3.61*Math.cos(a),4.12+2.26*Math.sin(a),face*.562,.085,.085,.043,gate);
     }
   }
   const plaque=addGroup(THREE,gate,'Swallow crest',0,6.57,.59);
