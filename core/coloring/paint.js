@@ -113,6 +113,16 @@ export function createPaint({ width, height, part }, { radius = width * .0485, p
   };
 }
 
+/** For each part, the palette color that covers most of its painted pixels, or null where it is bare. */
+export function partColors({ part }, paint, count) {
+  const seen = Array.from({ length: count }, () => new Uint32Array(PALETTE.length + 1));
+  for (let i = 0; i < part.length; i++) if (part[i] > 0 && part[i] <= count && paint[i] !== ERASER) seen[part[i] - 1][paint[i]]++;
+  return seen.map(of => {
+    const most = of.reduce((best, n, number) => (n > of[best] ? number : best), 0);
+    return most ? parseInt(PALETTE[most - 1].color.slice(1), 16) : null;
+  });
+}
+
 /** Writes a rectangle of the paint as RGBA: paper and colors inside the character, clear outside. */
 export function writePixels(pixels, { width, height, part }, paint, area = { x: 0, y: 0, width, height }) {
   const colors = [ERASER, ...PALETTE.map((_, i) => i + 1)].map(paintColor);
