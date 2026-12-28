@@ -4,7 +4,7 @@ import { createDryingRack, createFishLine } from './drying-fish.js';
 import { createGarden, createLand, patches, spots } from './plants.js';
 import { createShoreWaves } from './shore-waves.js';
 import { createSky } from './sky.js';
-import { createGadang } from './village.js';
+import { createGadang, GADANG, GRANARY } from './village.js';
 
 const shore = x => 1.51 + .38 * Math.sin(x * .34);
 const buildings = [
@@ -35,13 +35,15 @@ const near = (x, from, to) => Math.min(1, Math.max(0, (Math.abs(x) - from) / (to
 /** Where the sand turns to grass: closer to the water at both ends of the beach. */
 const meadow = x => -5.4 + 2.6 * near(x, 5, 16) + .5 * Math.sin(x * .8);
 
+/** The house at (x, z), counting `room` round it. */
+const houseAt = (x, z, room = 0) => buildings.find(([cx, cz, scale, granary]) => {
+  const { side, back, front } = granary ? GRANARY : GADANG;
+  return Math.abs(x - cx) < side * scale + room && z > cz - back * scale - room && z < cz + front * scale + room;
+});
+
 export function coastGround(x, z) {
-  for (const [cx, cz, scale, granary] of buildings) {
-    if (Math.abs(x - cx) < (granary ? 1.45 : 3.6) * scale && Math.abs(z - cz) < 2.1 * scale) {
-      return (granary ? 4.27 : 5.32) * scale;
-    }
-  }
-  return .22;
+  const house = houseAt(x, z);
+  return house ? (house[3] ? GRANARY : GADANG).top * house[2] : .22;
 }
 
 export function createCoast(THREE, scene, kit, { jettyPlanks = 13, jetty = true, village = true } = {}) {
@@ -81,8 +83,7 @@ export function createCoast(THREE, scene, kit, { jettyPlanks = 13, jetty = true,
   }
 
   // Nothing grows inside a house or on its stairs.
-  const open = (x, z, room = .3) => !village || buildings.every(([bx, bz, scale, granary]) =>
-    Math.abs(x - bx) > (granary ? 1.45 : 3.6) * scale + room || Math.abs(z - bz) > 2.1 * scale + room);
+  const open = (x, z, room = .3) => !village || !houseAt(x, z, room);
   const green = (x, z) => z < meadow(x) && open(x, z);
   const garden = createGarden(THREE, scene);
   garden.palms(PALMS);

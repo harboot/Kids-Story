@@ -55,19 +55,19 @@ function createStiltHouse(THREE, scene, kit) {
   const post = matte(0x5e3f2d), plank = matte(0x9b6e48), board = matte(0x86593c), dark = matte(0x3b2c27);
   const trim = matte(0xd99b55), cream = matte(0xe9c486), rail = matte(0x7a5038);
   const front = depth / 2, porch = front + PORCH.depth;
-  for (const px of [-.47, -.16, .16, .47]) for (const pz of [-.44, 0, .44]) mesh(box, post, px * width, floor / 2, pz * depth, .19, floor, .19, house);
-  for (const px of [-.47, .16, .47]) mesh(box, post, px * width, floor / 2, porch - .08, .16, floor, .16, house);
+  for (const px of [-.47, -.16, .16, .47]) for (const pz of [-.44, 0, .44]) mesh(box, post, px * width, floor / 2 - .03, pz * depth, .19, floor - .06, .19, house);
+  for (const px of [-.47, .16, .47]) mesh(box, post, px * width, floor / 2 - .03, porch - .1, .16, floor - .06, .16, house);
   mesh(box, plank, 0, floor - .06, PORCH.depth / 2, width + .1, .12, depth + PORCH.depth, house);
   // Walls of vertical boards on either side of the doorway, and a panel above it.
   const left = DOOR.x - DOOR.width / 2, right = DOOR.x + DOOR.width / 2;
   for (const [from, to] of [[-width / 2, left], [right, width / 2]]) {
     const count = Math.round((to - from) / .3), step = (to - from) / count;
-    for (let i = 0; i < count; i++) mesh(box, i % 2 ? plank : board, from + (i + .5) * step, floor + wall / 2, front, step + .01, wall, .07, house);
+    for (let i = 0; i < count; i++) mesh(box, i % 2 ? plank : board, from + (i + .5) * step, floor + wall / 2 - (i % 2) * .01, front, step + .01, wall - (i % 2) * .02, i % 2 ? .056 : .07, house);
   }
   mesh(box, board, DOOR.x, floor + (DOOR.height + wall) / 2, front, DOOR.width + .01, wall - DOOR.height, .07, house);
   mesh(box, board, 0, floor + wall / 2, -front, width, wall, .07, house);
   for (const side of [-1, 1]) mesh(box, board, side * width / 2, floor + wall / 2, 0, .07, wall, depth, house);
-  for (const px of [-width / 2, width / 2]) for (const pz of [-front, front]) mesh(box, post, px, floor + wall / 2, pz, .15, wall, .15, house);
+  for (const px of [-width / 2, width / 2]) for (const pz of [-front, front]) mesh(box, post, px, floor + wall / 2 - .02, pz, .15, wall - .04, .15, house);
   // A dark hall behind the doorway, deep enough for the door leaf to swing into.
   const hall = 2.1;
   mesh(box, dark, DOOR.x, floor + wall / 2, front - hall, DOOR.width + .5, wall, .04, house);
@@ -104,7 +104,7 @@ function createStiltHouse(THREE, scene, kit) {
     mesh(box, rail, (from + to) / 2, floor + .6, porch - .06, to - from + .08, .07, .08, house);
   }
   for (const side of [-1, 1]) {
-    mesh(box, rail, side * (width / 2 - .05), floor + .6, front + PORCH.depth / 2, .07, .07, PORCH.depth, house);
+    mesh(box, rail, side * (width / 2 - .05), floor + .6, front + PORCH.depth / 2, .07, .07, PORCH.depth - .04, house);
     mesh(box, post, side * (width / 2 - .05), floor + wall / 2, porch - .06, .12, wall, .12, house);
   }
   mesh(round, matte(0xa3573a), 2.05, floor + .22, front + .42, .24, .26, .24, house);

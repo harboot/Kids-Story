@@ -84,6 +84,9 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
       reaction.update(dt);
       rig.reset();
       rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk, { armFree: 1 - Math.max(carry, mop, haul, climb) });
+      // Everyone waves with the right hand (user, 2026-12-28); the waving arm lets go of
+      // whatever else it was doing, so poses never add up on it.
+      const waving = Math.max(wave, tapWave), free = 1 - waving;
       turn('chest', .29 * farewell + (elder ? .085 : 0) + .018 * Math.sin(time * 2.15));
       rig.root.position.y -= .47 * kneel;
       for (const side of ['left', 'right']) {
@@ -96,40 +99,41 @@ export function createVillager(THREE, scene, kit, id, x, z, yaw, sound) {
       turn('chest', .57 * kneel);
       turn('head', .41 * kneel);
       turn('head', .34 * farewell + .34 * lowered, -.43 * refuse);
-      turn('rightShoulder', -.94 * reach - .67 * refuse, -.33 * refuse);
-      turn('rightElbow', -.55 * reach - 1.01 * refuse);
-      turn('rightWrist', -.43 * refuse);
-      turn('rightShoulder', -.86 * farewell);
-      turn('rightElbow', -.47 * farewell);
+      turn('rightShoulder', (-.94 * reach - .67 * refuse) * free, -.33 * refuse * free);
+      turn('rightElbow', (-.55 * reach - 1.01 * refuse) * free);
+      turn('rightWrist', -.43 * refuse * free);
+      turn('rightShoulder', -.86 * farewell * free);
+      turn('rightElbow', -.47 * farewell * free);
       // shade: a hand over the eyes to look far out to sea; pray: both hands together.
-      turn('rightShoulder', -1.3 * shade, .3 * shade);
-      turn('rightElbow', -1.75 * shade);
+      turn('rightShoulder', -1.3 * shade * free, .3 * shade * free);
+      turn('rightElbow', -1.75 * shade * free);
       turn('head', -.12 * shade);
       for (const side of ['left', 'right']) {
-        turn(`${side}Shoulder`, -.62 * pray, (side === 'left' ? -.38 : .38) * pray);
-        turn(`${side}Elbow`, -1.45 * pray);
+        const arm = side === 'right' ? free : 1;
+        turn(`${side}Shoulder`, -.62 * pray * arm, (side === 'left' ? -.38 : .38) * pray * arm);
+        turn(`${side}Elbow`, -1.45 * pray * arm);
       }
       turn('head', .3 * pray);
-      // Work (scenes 3 and 7). `stroke` is the scene's own phase clock (radians); a waving
-      // left arm lets go of what both hands were doing.
-      const beat = Math.sin(stroke), free = 1 - Math.max(wave, tapWave);
+      // Work (scenes 3 and 7). `stroke` is the scene's own phase clock (radians).
+      const beat = Math.sin(stroke);
       if (carry > 0) {
         carryPose(turn, carry * free);
-        turn('rightShoulder', -carry * (1 - free), 0, .15 * carry * (1 - free));
-        turn('rightElbow', -.9 * carry * (1 - free));
+        turn('leftShoulder', -carry * waving, 0, -.15 * carry * waving);
+        turn('leftElbow', -.9 * carry * waving);
       }
       turn('chest', .26 * mop + .1 * haul, .16 * mop * beat);
       turn('head', .16 * mop - .32 * haul - .2 * climb + .22 * stir);
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
-        const arm = side === 'left' ? free : 1;
+        const arm = side === 'right' ? free : 1;
         turn(`${side}Shoulder`, ((-.78 + .16 * beat) * mop + (-1.95 + sign * .4 * beat) * haul + (-2.15 + sign * .3 * beat) * climb) * arm, 0, -sign * (.32 * mop + .34 * haul + .24 * climb) * arm);
         turn(`${side}Elbow`, (-.62 * mop - (.75 + sign * .35 * beat) * haul - .6 * climb) * arm);
         turn(`${side}Hip`, (-.95 - sign * .3 * beat) * climb);
         turn(`${side}Knee`, (1.45 + sign * .3 * beat) * climb);
       }
-      turn('rightShoulder', (-.95 + .1 * Math.cos(stroke)) * stir, .16 * beat * stir);
-      turn('rightElbow', -.6 * stir);
-      wavePose(turn, Math.max(wave, tapWave), time * 5.3, { side: 'left' });
+      turn('rightShoulder', (-.95 + .1 * Math.cos(stroke)) * stir * free, .16 * beat * stir * free);
+      turn('rightElbow', -.6 * stir * free);
+      wavePose(turn, waving, time * 5.3, { side: 'right' });
+      return waving;
     },
   };
 }

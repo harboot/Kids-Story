@@ -14,6 +14,10 @@ import { GIFT_FILM_MAP } from '../stories/malin-kundang/gift-watch.js';
 import { DENIAL_FILM_MAP } from '../stories/malin-kundang/denial-watch.js';
 import { TEARS_FILM_MAP } from '../stories/malin-kundang/tears-watch.js';
 import { STONE_FILM_MAP } from '../stories/malin-kundang/stone-watch.js';
+import { createSceneKit } from '../core/scene-kit.js';
+import { createVillager } from '../stories/malin-kundang/characters.js';
+import { createHomeSet } from '../stories/malin-kundang/home.js';
+import { createGadang } from '../stories/malin-kundang/village.js';
 import story from '../stories/malin-kundang/index.js';
 import { PROMISE_POSE, PROMISE_STEPS, GOODBYE_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
 import { RANTAU_POSE, RANTAU_STEPS, GREET_CINEMATIC, rantauGround } from '../stories/malin-kundang/rantau-scene.js';
@@ -225,6 +229,57 @@ test('the play camera turns round Malin from close by, with nothing between them
   }
 });
 
+test('everyone waves with the right hand, also with a load or while pointing', () => {
+  const scene = new THREE.Scene(), kit = createSceneKit(THREE, scene, { flatShading: true });
+  for (const id of ['malin', 'adult', 'wife', 'mother', 'fisher', 'vendor', 'captain', 'sailor']) {
+    const person = createVillager(THREE, scene, kit, id, 0, 0, 0, () => {});
+    const height = name => person.object.getObjectByName(name).getWorldPosition(new THREE.Vector3()).y;
+    for (const pose of [{}, { carry: 1 }, { reach: 1 }, { shade: 1 }, { farewell: .7 }]) {
+      person.pose(0, { wave: 1, ...pose });
+      scene.updateMatrixWorld(true);
+      assert.ok(height('rightWrist') > height('rightShoulder'), `${id} raises the right hand (${Object.keys(pose)})`);
+      assert.ok(height('leftWrist') < height('leftShoulder'), `${id} keeps the left hand down (${Object.keys(pose)})`);
+    }
+    // A tap greets with the same hand.
+    person.reset();
+    person.onTap();
+    let left = -9, right = -9;
+    for (let frame = 0; frame < 130; frame++) {
+      person.pose(1 / 60);
+      scene.updateMatrixWorld(true);
+      left = Math.max(left, height('leftWrist'));
+      right = Math.max(right, height('rightWrist'));
+    }
+    assert.ok(right > left + .4, `${id} greets with the right hand`);
+  }
+});
+
+test('the houses have no two faces in one plane (no flicker)', () => {
+  for (const kind of ['gadang', 'granary', 'home']) {
+    const scene = new THREE.Scene(), kit = createSceneKit(THREE, scene, { flatShading: true });
+    const house = kind === 'home' ? createHomeSet(THREE, scene, kit).house : createGadang(THREE, scene, kit, 0, 0, 1, kind === 'granary'), sides = [];
+    house.updateMatrixWorld(true);
+    // Every upright or level box face, as [axis, sign, height of its plane, the rectangle in it].
+    for (const mesh of house.children) {
+      if (mesh.geometry !== kit.box) continue;
+      const turned = [1, 2, 4, 5, 6, 8].some(i => { const n = mesh.matrix.elements[i] / mesh.scale.getComponent(i >> 2); return Math.abs(n) > .001 && Math.abs(n) < .999; });
+      if (turned) continue;
+      const { min, max } = new THREE.Box3().setFromObject(mesh);
+      ['x', 'y', 'z'].forEach((axis, k) => {
+        const [a, b] = ['x', 'y', 'z'].filter(other => other !== axis);
+        for (const end of [min, max]) sides.push({ mesh, key: `${k}${end === max}`, at: end[axis], a: [min[a], max[a]], b: [min[b], max[b]] });
+      });
+    }
+    const shared = (p, q) => Math.min(p[1], q[1]) - Math.max(p[0], q[0]);
+    for (let i = 0; i < sides.length; i++) for (let j = i + 1; j < sides.length; j++) {
+      const p = sides[i], q = sides[j];
+      if (p.key !== q.key || p.mesh.material === q.mesh.material || Math.abs(p.at - q.at) > .004) continue;
+      if (p.key === '1false') continue; // faces that look down
+      assert.ok(shared(p.a, q.a) < .01 || shared(p.b, q.b) < .01, `${kind}: ${p.mesh.material.color.getHexString()} and ${q.mesh.material.color.getHexString()} share a plane at ${p.key} ${p.at.toFixed(3)}, ${p.a.concat(p.b).map(n => n.toFixed(2))} / ${q.a.concat(q.b).map(n => n.toFixed(2))}`);
+    }
+  }
+});
+
 test('Ibu has white hair in every scene she is in', () => {
   for (const [index] of story.load().sceneFactories.entries()) {
     if (story.scenes[index].kind === 'reading') continue;
@@ -303,8 +358,8 @@ test('Malin comes out of the door, kisses Ibu’s hand, takes the parcel and wal
   to(PROMISE_STEPS.settle);
   scene.scene.updateMatrixWorld(true);
   const hand = new THREE.Vector3();
-  malin.getObjectByName('rightWrist').getWorldPosition(hand);
-  assert.ok(parcel.position.distanceTo(hand) < .15, 'Malin keeps the parcel');
+  malin.getObjectByName('leftWrist').getWorldPosition(hand);
+  assert.ok(parcel.position.distanceTo(hand) < .15, 'Malin keeps the parcel in his left hand');
   assert.ok(gap() > 2.2, 'Malin has set off down the path');
   assert.ok(malin.position.z > 3, 'toward the sea');
   const ibu = scene.tapTargets.find(target => target.id === 'mother');
@@ -480,7 +535,7 @@ test('Malin washes the deck, stows the crate, opens the sail and earns his coins
   assert.ok(mainSail.scale.y > .99, 'the big sail is open');
   assert.ok(pouch.position.distanceTo(hand(find('Captain'), 'right')) < .2, 'the captain brings the coins');
   until(WORK_STEPS.settle);
-  assert.ok(pouch.position.distanceTo(hand(malin, 'right')) < .2, 'Malin has the coins');
+  assert.ok(pouch.position.distanceTo(hand(malin, 'left')) < .2, 'Malin has the coins');
   assert.ok(Math.hypot(malin.position.x - WORK_LAYOUT.rest[0], malin.position.z - WORK_LAYOUT.rest[2]) < .01);
   scene.reset();
   let now = 0;
