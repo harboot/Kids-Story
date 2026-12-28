@@ -28,6 +28,10 @@ export const ALIVE_LAYOUT = Object.freeze({
 });
 const A = ALIVE_LAYOUT;
 
+// Geppetto dozes on the barrel behind his spot, then stands up when he wakes.
+const [fx, fz] = [Math.sin(A.geppetto.yaw), Math.cos(A.geppetto.yaw)];
+export const SEAT = Object.freeze({ x: A.geppetto.x - fx * .45, z: A.geppetto.z - fz * .45, h: .68, stand: [6.9, 8] });
+
 // Where Geppetto goes to see his boy alive, in front of Pinocchio.
 export const MEET_SPOT = Object.freeze({ x: 1.1, z: -.9 });
 
@@ -79,7 +83,7 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparkles = createSparkles(THREE, scene, { count: 90 });
   const at = new THREE.Vector3();
   const ctx = { THREE, scene, kit, sound, sparkles, reducedMotion };
-  const set = buildWorkshopSet(ctx, { night: true });
+  const set = buildWorkshopSet(ctx, { night: true, barrel: SEAT });
 
   // The magic: stardust swirling round the room, and a candle on the stool.
   const stardust = createStardust(THREE, scene, { x: 0, y: 1.6, z: -1.3, radius: 2.6 });
@@ -100,13 +104,13 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   const stellaHome = new THREE.Vector3(A.stella.x, 0, A.stella.z);
   const starFrom = new THREE.Vector3(...A.starFrom), windowIn = new THREE.Vector3(WINDOW.x, WINDOW.y, WINDOW.z - .4), windowOut = new THREE.Vector3(WINDOW.x, WINDOW.y, WINDOW.z + .5);
   const stellaAt = new THREE.Vector3(A.stella.x, A.stella.float + 1, A.stella.z);
-  let story = 0, trail = 0, done = {}, filmAt = 0;
+  let story = 0, trail = 0, done = {}, filmAt = 0, dozing = 0;
   const film = createAliveFilm({ pinocchio, stella, sound, layout: A, meet: MEET_SPOT, window: WINDOW,
     at: seconds => { filmAt = seconds; },
     start() { // the night before the magic
       sparkles.clear();
       for (const thing of [set, stella, pinocchio, chirp, geppetto, candle, stardust, flying]) thing.reset();
-      story = 0; trail = 0; done = {}; lastMoment = -99; filmAt = 0; gHeading = A.geppetto.yaw; pHeading = A.pinocchio.yaw;
+      story = 0; trail = 0; done = {}; lastMoment = -99; filmAt = 0; dozing = 0; gHeading = A.geppetto.yaw; pHeading = A.pinocchio.yaw;
       pinocchio.setAlive(false);
     } });
   // Geppetto's walk over to Pinocchio and back.
@@ -152,8 +156,12 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
       gHeading = turnToward(gHeading, place.yaw, dt);
       pHeading = turnToward(pHeading, t >= STEPS.walk[0] + .4 && t < STEPS.back[0] ? FACE_GEPPETTO : A.pinocchio.yaw, dt);
       const moving = film.playing;
+      // Before he wakes he sits asleep on the barrel; then he gets up onto his spot.
+      const up = moving ? smooth(span(t, SEAT.stand)) : 1, onSeat = [SEAT.x + fx * .08, SEAT.z + fz * .08];
+      if (t < STEPS.walk[0]) place = { position: [onSeat[0] + (A.geppetto.x - onSeat[0]) * up, 0, onSeat[1] + (A.geppetto.z - onSeat[1]) * up], yaw: A.geppetto.yaw };
+      dozing = moving && t < STEPS.wake ? 1 : Math.max(0, dozing - dt * 1.5);
       Object.assign(geppetto.travel, {
-        weight: moving && t > STEPS.wake + 1 ? 1 : 0, x: place.position[0], z: place.position[2], yaw: gHeading,
+        weight: moving ? 1 : 0, sit: 1 - up, sleep: dozing, seat: .72 * SEAT.h, x: place.position[0], z: place.position[2], yaw: gHeading,
         walk: hold(t, STEPS.walk, .4) + hold(t, STEPS.back, .4), wipe: hold(t, STEPS.tears, .5),
       });
       Object.assign(pinocchio.travel, { weight: moving && t > STEPS.walk[0] ? 1 : 0, x: A.pinocchio.x, z: A.pinocchio.z, yaw: pHeading });

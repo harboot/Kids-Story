@@ -86,7 +86,7 @@ export function cypressGeometry(THREE) {
  * night) and three tappable cypresses. `night` swaps colours and lights; the scene
  * sets up its own lighting. Returns the tap targets and the room.
  */
-export function buildWorkshopSet(ctx, { night = false, palette = null, openSides = false } = {}) {
+export function buildWorkshopSet(ctx, { night = false, palette = null, openSides = false, barrel = null } = {}) {
   const { THREE, scene, kit, sound, sparkles, reducedMotion } = ctx;
   const { mesh, matte } = kit;
   const random = seededRandom(11);
@@ -183,7 +183,7 @@ export function buildWorkshopSet(ctx, { night = false, palette = null, openSides
   const shelf = createToyShelf(ctx, L.shelf);
   const horse = createRockingHorse(ctx, L.horse);
   createWorkshopDecor(ctx, L.decor);
-  createWorkshopDetails(ctx, L.details);
+  createWorkshopDetails(ctx, barrel ? { ...L.details, barrel } : L.details);
   const marionettes = createMarionettes(ctx, L.marionettes);
   const coat = createCoatPeg(ctx, L.coat);
   // Three tall cypresses near the workshop. Tap: a slow sway in the breeze.
