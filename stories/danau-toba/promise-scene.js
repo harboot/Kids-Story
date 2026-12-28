@@ -1,3 +1,4 @@
+import { createPromiseFilm, promiseStoryAt } from './promise-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
@@ -36,17 +37,6 @@ export const PROMISE_POSE = {
 // Shots: the hut and the lamp at dusk as Toba walks in; over the jar onto his face as he
 // tips the fish in and watches it glow; both of them as the fish rises and changes; a
 // two-shot as they look at each other; closer for the promise.
-export const PROMISE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-1.6, 1.1, -1.6], angle: .45, distance: 6.8, height: 1.8 },
-    { t: 2.4, look: [-.2, .75, -.8], angle: .15, distance: 2.9, height: .55 },
-    { t: 4.2, look: [-.1, .8, -.7], angle: .05, distance: 2.7, height: .5 },
-    { t: 6.4, look: [.15, 1.05, -.55], angle: -.15, distance: 3.6, height: .45 },
-    { t: 8.4, look: [.05, 1.15, -.6], angle: -.1, distance: 3.0, height: .4 },
-    { t: 10.2, look: [0, 1.2, -.62], angle: -.05, distance: 2.7, height: .35 },
-  ],
-});
 // The jar's story tap replays the glow, the rise and the change.
 const REPLAY_FROM = 4.2;
 export const CHANGE_REPLAY = Object.freeze({
@@ -90,7 +80,7 @@ function createFireflies(THREE, scene, kit, sound) {
 }
 
 export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'promise'), ...PROMISE_POSE, renderScene: scene, intro: PROMISE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'promise'), ...PROMISE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, facet, matte } = kit;
   const sound = createStorySound(audio);
@@ -131,16 +121,22 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   });
   let idle = 0, spin = 0;
 
+  // The story, played by the film (promise-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = promiseStoryAt(filmAt);
     idle += dt;
     fireflies.update(dt);
-    const openingTime = clock.update(dt), replayTime = retell.update(dt);
+    const openingTime = film.playing ? storyAt : clock.update(dt), replayTime = retell.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const replaying = clock.settled && retell.active && replayTime >= 0;
     const playing = !clock.settled || replaying;
     const time = !clock.settled ? openingTime : replaying ? replayTime + REPLAY_FROM : S.settle;
     if (!reducedMotion() && playing) {
       for (const [step, cue] of [[S.pour[0] + .9, 'splash'], [S.rise[0], 'magic'], [S.change[0], 'magic'], [S.promise[0], 'promise']]) {
-        if (clock.passed(step) || retell.passed(step - REPLAY_FROM)) sound(cue);
+        if (passed(step) || retell.passed(step - REPLAY_FROM)) sound(cue);
       }
     }
     // Toba walks in carrying the basket, kneels behind the jar and tips the fish in.
@@ -216,18 +212,25 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
     yard.glow.scale.setScalar(.38 * (1 + .08 * Math.sin(idle * 5) + .7 * flick));
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     spin = 0;
     fireflies.reset();
     for (const action of [clock, retell, swirl, greet, reply, flicker, gait, storyTap]) action.reset();
     toba.resetFace();
     woman.resetFace();
+  }
+  const film = createPromiseFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [
       { id: 'fish-jar', object: yard.jar, hit: createHitBox(THREE, yard.jar, { radius: .55, y: .4 }), ...storyTap },
       { id: 'oil-lamp', object: yard.lamp, hit: createHitBox(THREE, yard.lamp, { radius: .45, y: LAMP.height }), onTap() { flicker.start(); sound('magic'); } },
@@ -236,7 +239,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
       { ...woman, onTap() { if (!reply.active) reply.start(); sound('greet'); } },
     ].map(toTapTarget),
     music: MUSIC.promise, update, reset,
-  });
+  }), { watch: film });
 }
 
 const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;
