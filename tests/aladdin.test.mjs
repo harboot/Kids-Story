@@ -10,8 +10,10 @@ import { DOOR_LAYOUT, DOOR_POSE, DOOR_STEPS as D, TRICKS as DOOR_TRICKS, TRICK_C
 import { BAZAAR_STEPS as bazaarTime } from '../stories/aladdin/bazaar-watch.js';
 import { DOOR_STEPS as doorTime } from '../stories/aladdin/stone-door-watch.js';
 import { DESERT } from '../stories/aladdin/desert.js';
-import { GARDEN_INTRO, GARDEN_POSE, GARDEN_STEPS as G, TRICKS as GARDEN_TRICKS, TRICK_CINEMATICS as GARDEN_CINEMATICS, gardenGround } from '../stories/aladdin/jewel-garden-scene.js';
-import { GENIE_INTRO, GENIE_LAYOUT, GENIE_POSE, GENIE_STEPS as H, TRICKS as GENIE_TRICKS, TRICK_CINEMATICS as GENIE_CINEMATICS, genieGround } from '../stories/aladdin/hello-genie-scene.js';
+import { GARDEN_POSE, GARDEN_STEPS as G, TRICKS as GARDEN_TRICKS, TRICK_CINEMATICS as GARDEN_CINEMATICS, gardenGround } from '../stories/aladdin/jewel-garden-scene.js';
+import { GENIE_LAYOUT, GENIE_POSE, GENIE_STEPS as H, TRICKS as GENIE_TRICKS, TRICK_CINEMATICS as GENIE_CINEMATICS, genieGround } from '../stories/aladdin/hello-genie-scene.js';
+import { GARDEN_STEPS as gardenTime } from '../stories/aladdin/jewel-garden-watch.js';
+import { GENIE_STEPS as genieTime } from '../stories/aladdin/hello-genie-watch.js';
 import { FEAST_INTRO, FEAST_POSE, FEAST_STEPS as F, TRICKS as FEAST_TRICKS, TRICK_CINEMATICS as FEAST_CINEMATICS, feastGround } from '../stories/aladdin/big-feast-scene.js';
 import { ROOFTOP } from '../stories/aladdin/rooftop.js';
 import { COURT_INTRO, COURT_POSE, COURT_STEPS as K, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/aladdin/princess-scene.js';
@@ -43,11 +45,11 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`stone-door: the cameras clear the
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`jewel-garden: the cameras clear the trees and the cave (scale ${scale})`, () => {
-  for (const plan of [GARDEN_INTRO, ...Object.values(GARDEN_CINEMATICS)]) assertCameraClear(plan, gardenGround, 30, scale, GARDEN_POSE);
+  for (const plan of [...Object.values(GARDEN_CINEMATICS)]) assertCameraClear(plan, gardenGround, 30, scale, GARDEN_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`hello-genie: the cameras clear the genie and the cave (scale ${scale})`, () => {
-  for (const plan of [GENIE_INTRO, ...Object.values(GENIE_CINEMATICS)]) assertCameraClear(plan, genieGround, 30, scale, GENIE_POSE);
+  for (const plan of [...Object.values(GENIE_CINEMATICS)]) assertCameraClear(plan, genieGround, 30, scale, GENIE_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`big-feast: the cameras clear the table, the people and the roofs (scale ${scale})`, () => {
@@ -205,11 +207,12 @@ test('stone-door: the camp stays off the ring where the camera turns, and reduce
 test('jewel-garden: he finds the lamp on its stand, and it stays in his hand; twice', () => {
   const b = open(2), lamp = b.find('Old lamp'), hand = new THREE.Vector3(), near = () => { b.find('Aladdin').updateWorldMatrix(true, true); return lamp.position.distanceTo(b.find('rightWrist').getWorldPosition(hand)); };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, gardenTime);
     to(G.reach[0]); assert.ok(lamp.position.distanceTo(new THREE.Vector3(CAVERN.stand[0], CAVERN.standTop, CAVERN.stand[1])) < .01, 'on the stand');
     to((G.lift[0] + G.lift[1]) / 2); assert.ok(lamp.position.y > 2.1 && b.find('Lamp rays').visible, 'over his head');
-    to(G.settle + .5); assert.ok(near() < .2 && !b.find('Lamp rays').visible, 'on his hand');
+    to(G.settle); assert.ok(near() < .2 && !b.find('Lamp rays').visible, 'on his hand');
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('aladdin').cinematic(), 'Play tap is available after Watch');
   }
   b.loader.unload();
 });
@@ -236,13 +239,14 @@ test('jewel-garden: the wonders stay off the ring where the camera turns, and re
 test('hello-genie: the door falls shut, he rubs the lamp, and the genie comes out; twice', () => {
   const b = open(3), genie = b.find('Genie'), lamp = b.find('Old lamp'), slab = b.find('Stone slab');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, genieTime);
     to(.5); assert.ok(slab.position.y > 6 && !genie.visible, 'open, and no genie yet');
     to(H.shut[1] + .1); assert.ok(slab.position.y < 4 && !b.find('Daylight').visible, 'shut');
     to(H.rub[1] - .5); assert.ok(lamp.position.y > .9 && !genie.visible, 'in his hands');
     to(H.grow[1] + .1); assert.ok(genie.visible && genie.scale.x > .99);
-    to(H.settle + .5); assert.ok(lamp.position.distanceTo(new THREE.Vector3(...GENIE_LAYOUT.lamp)) < .01, 'on the floor');
+    to(H.settle); assert.ok(lamp.position.distanceTo(new THREE.Vector3(...GENIE_LAYOUT.lamp)) < .01, 'on the floor');
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('aladdin').cinematic(), 'Play tap is available after Watch');
   }
   b.loader.unload();
 });
