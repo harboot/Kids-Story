@@ -8,6 +8,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createAwayFilm, awayStoryAt } from './away-watch.js';
 import { addShortHair, createPerson } from './characters.js';
 import { addRabbit } from './critters.js';
 import { metadata } from './metadata.js';
@@ -46,25 +47,6 @@ const WORK_YAW = yawTo(L.work, [VALLEY.cottage.x, 0, VALLEY.cottage.z]);
 export const SING_YAW = yawTo(L.sing, AWAY_POSE.position) - .12;
 const RABBIT_YAW = yawTo(L.rabbit.from, L.rabbit.to);
 
-export const AWAY_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Rapunzel walks toward us with her bundle, her head low.
-    { t: 0, look: [5.9, 1.4, 1], angle: -1.2, distance: 2.6, height: .15 },
-    { t: 2.4, look: [1.7, 1.4, -.4], angle: -1.1, distance: 2.4, height: .1 },
-    // She stops, looks round and takes heart: her face.
-    { t: 3.7, look: [.4, 1.5, -.6], angle: -.75, distance: 1.9, height: .05 },
-    // The empty spot by the well; the walls go up, the roof comes down.
-    { t: 5, look: [-1.9, 1.3, -2.4], angle: .5, distance: 4.2, height: .45 },
-    { t: 6.8, look: [-2.9, 1.5, -2.8], angle: .85, distance: 4.6, height: .5 },
-    { t: 8.2, look: [-2.7, 1.5, -2.6], angle: .7, distance: 4.3, height: .4 },
-    // The sparrow lands on her hand.
-    { t: 9.9, look: [-.65, 1.5, -.8], angle: .75, distance: 1.8, height: .05 },
-    { t: 10.9, look: [-.65, 1.5, -.8], angle: .4, distance: 1.7, height: .05 },
-    // She sings in the evening light; her notes drift away.
-    { t: 12.3, look: [-.75, 1.6, -.95], angle: .45, distance: 2.9, height: .15 },
-  ],
-});
 // Rapunzel's story tap: close by her while she sings again.
 export const EVENING_SONG_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -83,7 +65,7 @@ export function awayGround(x, z) {
 
 export function createAwayScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'away'),
-    renderScene: scene, ...AWAY_POSE, intro: AWAY_INTRO });
+    renderScene: scene, ...AWAY_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box, facet } = kit;
   const lights = setupSceneLighting(THREE, scene, {
@@ -185,16 +167,22 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
   const hand = new THREE.Vector3();
   let idle = 0, wind = 0, flap = 0, work = 0, paddle = 0, heading = START_YAW;
 
+  // The story, played by the film (away-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
     idle += dt;
     flap += dt * 7;
-    const t = clock.update(dt), again = songAgain.update(dt), settled = clock.settled;
+    was = storyAt;
+    if (film.playing) storyAt = awayStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt), again = songAgain.update(dt), settled = !film.playing && clock.settled;
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(.4)) sound('breeze');
-      if (clock.passed(S.build[0] + .2)) sound('hammer');
-      if (clock.passed(S.build[1])) sound('gate');
-      if (clock.passed(S.bird[0] + .5)) sound('chirp');
-      if (clock.passed(S.sing[0])) sound('sing');
+      if (passed(.4)) sound('breeze');
+      if (passed(S.build[0] + .2)) sound('hammer');
+      if (passed(S.build[1])) sound('gate');
+      if (passed(S.bird[0] + .5)) sound('chirp');
+      if (passed(S.sing[0])) sound('sing');
     }
     const evening = settled ? 1 : smooth(span(t, S.evening));
 
@@ -202,7 +190,7 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
     let place;
     if (settled || t >= S.toSpot[1]) place = { position: L.sing, yaw: SING_YAW };
     else if (t >= S.toSpot[0]) place = toSpot.progress(smooth(span(t, S.toSpot)));
-    else if (t >= S.toWork[1] - .1) place = { position: L.work, yaw: WORK_YAW };
+    else if (t >= S.toWork[1]) place = { position: L.work, yaw: WORK_YAW };
     else if (t >= S.toWork[0]) place = toWork.progress(smooth(span(t, S.toWork)));
     else place = arrive.progress(smooth(span(t, S.walk)));
     heading = settled ? SING_YAW : turnToward(heading, place.yaw, dt, 3.2);
@@ -242,7 +230,7 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
     for (const part of [parts.trim, set.door]) { part.visible = trim > 0; part.scale.setScalar(Math.max(.01, trim)); }
     stones.forEach((stone, i) => { stone.visible = walls < 1 - i / stones.length; });
     logs.forEach((log, i) => { log.visible = i < 3 || roof < 1 - (i - 3) / 6; }); // three stay as firewood
-    if (!reducedMotion()) for (const step of [b0 + .2, b0 + third, b0 + third * 2, b1]) if (clock.passed(step)) {
+    if (!reducedMotion()) for (const step of [b0 + .2, b0 + third, b0 + third * 2, b1]) if (passed(step)) {
       dust.emit({ x: VALLEY.cottage.x + .8, y: .5, z: VALLEY.cottage.z + 1.4 }, { amount: 9, spread: 2.6, speed: .5, size: .07, life: 1, tint: 0xf2dfb0 });
     }
     const op = open.update(dt);
@@ -313,7 +301,8 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
     dust.update(dt);
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     wind = 0;
     flap = 0;
@@ -323,13 +312,19 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
     for (const action of [clock, songAgain, storyTap, breeze, flight, hop, draw, open, bloom]) action.reset();
     rapunzel.reset();
     dust.clear();
+  }
+  const film = createAwayFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.away,
     tapTargets: [
       { ...rapunzel, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -339,5 +334,5 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
       prop('evening-flowers', patch, .7, .25, bloom, 'leaves'),
       prop('rapunzel-cottage', set.cottage, 1.8, 1.4, open, 'gate'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
