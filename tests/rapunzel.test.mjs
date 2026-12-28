@@ -4,8 +4,8 @@ import story from '../stories/rapunzel/index.js';
 import { SOUNDS } from '../stories/rapunzel/audio.js';
 import { GARDEN_LAYOUT, GARDEN_POSE, GARDEN_STEPS, STERN_REPLAY, gardenSceneGround } from '../stories/rapunzel/garden-scene.js';
 import { CLIMBED, SING_REPLAY, TOWER_LAYOUT, TOWER_POSE, TOWER_STEPS, towerSceneGround } from '../stories/rapunzel/tower-scene.js';
-import { LISTEN_REPLAY, SONG_INTRO, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '../stories/rapunzel/song-scene.js';
-import { CLIMB_INTRO, CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
+import { LISTEN_REPLAY, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '../stories/rapunzel/song-scene.js';
+import { CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
 import { FRIEND_INTRO, FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
 import { SCISSORS_REPLAY, SNIP_INTRO, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
 import { AWAY_INTRO, AWAY_LAYOUT, AWAY_POSE, AWAY_STEPS, EVENING_SONG_REPLAY, SING_YAW, awayGround } from '../stories/rapunzel/away-scene.js';
@@ -16,6 +16,8 @@ import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PO
 
 import { GARDEN_FILM_MAP } from '../stories/rapunzel/garden-watch.js';
 import { TOWER_FILM_MAP } from '../stories/rapunzel/tower-watch.js';
+import { SONG_FILM_MAP } from '../stories/rapunzel/song-watch.js';
+import { CLIMB_FILM_MAP } from '../stories/rapunzel/climb-watch.js';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -111,7 +113,7 @@ test('Dame Gothel calls up, the braid tumbles to the ground, and she starts to c
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Song cameras clear the bridge and trees at scale ${scale}`, () => {
-  for (const plan of [SONG_INTRO, LISTEN_REPLAY]) assertCameraClear(plan, songGround, 30, scale, SONG_POSE);
+  for (const plan of [LISTEN_REPLAY]) assertCameraClear(plan, songGround, 30, scale, SONG_POSE);
 });
 
 test('The prince rides over the bridge, stops to listen, and turns his horse toward the song', () => {
@@ -123,24 +125,26 @@ test('The prince rides over the bridge, stops to listen, and turns his horse tow
   assert.equal(prince.parent.name, 'Saddle', 'the prince sits in the saddle');
   assert.ok(scene.scene.getObjectByName('Stone bridge'));
   const clock = { t: 0 };
-  runTo(scene, clock, SONG_STEPS.ride[1] * .5);
+  scene.watch.start();
+  watchTo(scene, clock, SONG_FILM_MAP, SONG_STEPS.ride[1] * .5);
   assert.ok(horse.position.y > .3, 'the horse is up on the humped bridge');
-  runTo(scene, clock, (SONG_STEPS.listen[0] + SONG_STEPS.listen[1]) / 2);
+  watchTo(scene, clock, SONG_FILM_MAP, (SONG_STEPS.listen[0] + SONG_STEPS.listen[1]) / 2);
   assert.ok(Math.abs(horse.position.z - SONG_LAYOUT.stop[1]) < 1e-6, 'he has stopped on the near bank');
   assert.ok(scene.scene.getObjectsByProperty('name', 'Song note').some(note => note.visible), 'song notes drift in');
   assert.ok(cues.includes(SOUNDS.hooves) && cues.includes(SOUNDS.sing));
-  runTo(scene, clock, SONG_STEPS.settle + 2);
+  watchTo(scene, clock, SONG_FILM_MAP, SONG_STEPS.settle);
   assert.ok(Math.abs(horse.rotation.y - SONG_LAYOUT.turnedYaw) < 1e-6, 'he turns toward the song');
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'prince');
   assert.ok(target.cinematic());
   target.onTap();
   scene.reset();
-  assert.equal(horse.position.z, SONG_LAYOUT.start[1]);
+  assert.equal(horse.position.z, SONG_LAYOUT.turned[1]);
   loader.unload();
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Climb cameras clear the tower and the pines at scale ${scale}`, () => {
-  for (const plan of [CLIMB_INTRO, CLIMB_REPLAY]) assertCameraClear(plan, climbGround, 30, scale, CLIMB_POSE);
+  for (const plan of [CLIMB_REPLAY]) assertCameraClear(plan, climbGround, 30, scale, CLIMB_POSE);
 });
 
 test('The witch walks off, the prince peeks and calls, the braid comes down, and he climbs', () => {
@@ -151,26 +155,29 @@ test('The witch walks off, the prince peeks and calls, the braid comes down, and
   const shown = () => links.filter(link => link.visible).length;
   const prince = scene.scene.getObjectByName('Prince');
   const gothel = scene.scene.getObjectByName('Dame Gothel');
-  assert.equal(shown(), links.length, 'the braid still hangs after the witch came down');
-  assert.ok(gothel.visible);
+  assert.equal(shown(), links.length, 'at rest the braid hangs for him');
+  assert.equal(gothel.visible, false, 'at rest the witch has gone');
   const clock = { t: 0 };
-  runTo(scene, clock, CLIMB_STEPS.call[0] + .3);
+  scene.watch.start();
+  assert.ok(gothel.visible);
+  watchTo(scene, clock, CLIMB_FILM_MAP, CLIMB_STEPS.call[0] + .3);
   assert.equal(shown(), 0, 'Rapunzel has pulled it up');
   assert.equal(gothel.visible, false, 'the witch has gone');
   const call = CLIMB_LAYOUT.prince.call;
   assert.ok(Math.hypot(prince.position.x - call[0], prince.position.z - call[2]) < .05, 'the prince calls from the clearing');
-  runTo(scene, clock, CLIMB_STEPS.climb[0]);
+  watchTo(scene, clock, CLIMB_FILM_MAP, CLIMB_STEPS.climb[0]);
   assert.equal(shown(), links.length, 'the braid comes down for him');
   assert.ok(cues.includes(SOUNDS.call) && cues.includes(SOUNDS.braid));
-  runTo(scene, clock, CLIMB_STEPS.settle + 2);
+  watchTo(scene, clock, CLIMB_FILM_MAP, CLIMB_STEPS.settle);
   assert.ok(Math.abs(prince.position.y - PRINCE_CLIMBED) < 1e-6, 'he is climbing the braid');
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'prince');
   assert.ok(target.cinematic());
   target.onTap();
   run(scene, 2);
   assert.ok(prince.position.y > PRINCE_CLIMBED + .1, 'he climbs a little higher on his story tap');
   scene.reset();
-  assert.equal(prince.position.y, 0);
+  assert.equal(prince.position.y, PRINCE_CLIMBED);
   loader.unload();
 });
 

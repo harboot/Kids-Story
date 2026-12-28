@@ -6,6 +6,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createSongFilm, songStoryAt } from './song-watch.js';
 import { createPerson } from './characters.js';
 import { createHorse } from './horse.js';
 import { metadata } from './metadata.js';
@@ -28,23 +29,6 @@ export const SONG_POSE = {
   position: [-1.2, 2.9, 3.9], target: [3.1, 2.5, 1.4],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 60,
 };
-export const SONG_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // The prince rides out of the trees on the far bank, toward the camera.
-    { t: 0, look: [0, 2.1, -6.6], angle: .35, distance: 3.3, height: .2 },
-    // Over the humped bridge: the horse seen whole from the side, the stream below.
-    { t: 2.2, look: [0, 1.7, -2.4], angle: 1.25, distance: 5.2, height: .5 },
-    { t: 3.7, look: [0, 2, -.1], angle: .95, distance: 4.4, height: .3 },
-    // He stops and listens, a hand by his ear: his face.
-    { t: 5.4, look: [0, 2.35, 1.4], angle: .95, distance: 2.3, height: .1 },
-    { t: 7.4, look: [.05, 2.35, 1.4], angle: 1.12, distance: 2.2, height: .1 },
-    // Over his shoulder to the far tower, where the song comes from.
-    { t: 8.7, look: [.9, 2.5, 1.1], angle: -1.15, distance: 3, height: .25 },
-    // He turns his horse toward the song.
-    { t: 10.2, look: [1.6, 2.2, 1.5], angle: -1.45, distance: 3.8, height: .4 },
-  ],
-});
 // The prince's story tap: his face while he listens again.
 export const LISTEN_REPLAY = Object.freeze({
   duration: 4.8, fromPose: true, absolute: true,
@@ -57,7 +41,7 @@ export const songGround = woodsGround;
 
 export function createSongScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'song'),
-    renderScene: scene, ...SONG_POSE, intro: SONG_INTRO });
+    renderScene: scene, ...SONG_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
@@ -113,14 +97,20 @@ export function createSongScene({ THREE, scene, audio, reducedMotion = () => fal
   const hop = createActionClock(2.2), paddle = createActionClock(2.4), leap = createActionClock(2.2), flutter = createActionClock(2.3);
   let heading = 0, idle = 0, flap = 0;
 
+  // The story, played by the film (song-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
     idle += dt;
     flap += dt * 10;
-    const t = clock.update(dt), again = listenAgain.update(dt), settled = clock.settled;
+    was = storyAt;
+    if (film.playing) storyAt = songStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt), again = listenAgain.update(dt), settled = !film.playing && clock.settled;
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(.3)) sound('hooves');
-      if (clock.passed(S.listen[0] - .3)) sound('sing');
-      if (clock.passed(S.turn[0])) sound('neigh');
+      if (passed(.3)) sound('hooves');
+      if (passed(S.listen[0] - .3)) sound('sing');
+      if (passed(S.turn[0])) sound('neigh');
     }
     // The horse walks over the bridge, stops, then turns toward the song.
     let x, z, facing;
@@ -185,20 +175,27 @@ export function createSongScene({ THREE, scene, audio, reducedMotion = () => fal
     });
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     flap = 0;
     heading = 0;
     for (const action of [clock, listenAgain, storyTap, hop, paddle, leap, flutter]) action.reset();
     prince.reset();
     horse.reset();
+  }
+  const film = createSongFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.song,
     tapTargets: [
       { ...prince, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -208,5 +205,5 @@ export function createSongScene({ THREE, scene, audio, reducedMotion = () => fal
       prop('stream-fish', set.stream, 1.2, 0, leap, 'splash'),
       prop('wild-flowers', set.flowerBed, .7, .4, flutter, 'leaves'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
