@@ -12,7 +12,7 @@ export function createStoneDoorFilm({ resetPose, render }) {
     { at: 10, look: [1.83, 1.38, 1], angle: -0.83, distance: 5.3, height: 1.2 },
     { at: 20, look: [1.14, 1.49, -0.52], angle: 0.67, distance: 4.65, height: 0.92 },
     { at: 30, look: [0.17, 2.14, -7.45], angle: 0.14, distance: 5.35, height: 1.03 },
-    { at: 40, look: [1.33, 1.62, -3.2], angle: 0.8, distance: 5.9, height: 1.08 },
+    { at: 40, look: [1.33, 1.62, -3.2], angle: 0.69, distance: 5.9, height: 1.08 },
     { at: 50, look: [1.17, 1.87, -0.48], angle: 0.31, distance: 5.05, height: 1.04 },
     { at: 60, look: [1.05, 1.29, -0.35], angle: 0.31, distance: 4.8, height: 1.2 },
   ];
