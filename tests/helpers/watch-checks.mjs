@@ -15,7 +15,8 @@ export function checkFilms(story, films, { hero: heroName, characters, splashes 
   const factories = story.load().sceneFactories;
   const build = id => buildScene(factories, factories.findIndex(entry => entry.id === id));
 
-  for (const [id, { ground, hero: own = heroName }] of Object.entries(films)) {
+  // `travel` is how far the hero must move in all; less for a scene spent in one spot.
+  for (const [id, { ground, hero: own = heroName, travel = 2 }] of Object.entries(films)) {
     test(`${id}: no opening cinematic; the film is calm, clear of the ground and plays twice the same`, () => {
       const { loader, scene } = build(id);
       assert.equal(scene.config.intro, undefined);
@@ -47,7 +48,7 @@ export function checkFilms(story, films, { hero: heroName, characters, splashes 
           if (!cut && last) assert.ok(Math.hypot(...eye.map((n, i) => n - last[i])) < .03, `the camera moves slowly (${time.toFixed(2)} s)`);
           last = cut ? null : eye;
         }
-        assert.ok(travelled > 2, 'the main character acts');
+        assert.ok(travelled > travel, 'the main character acts');
       }
       scene.reset();
       for (let i = 0; i < 60; i++) scene.update(1 / 60);
