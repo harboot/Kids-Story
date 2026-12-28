@@ -89,8 +89,9 @@ function addStoneWall(THREE, kit, parent, x1, z1, x2, z2, height, gate) {
 }
 
 export function addOak(kit, parent, x, z, h, i) {
-  const { mesh, matte, round, facet } = kit;
-  mesh(facet, matte(0x6b4f3a), x, h * .32, z, .32, h * .36, .32, parent);
+  const { mesh, matte, round, trunk } = kit;
+  mesh(trunk, matte(0x6b4f3a), x, h * .35, z, .3, h * .7, .3, parent);
+  mesh(round, matte(0x6b4f3a), x, .02, z, .46, .2, .46, parent);
   const greens = [matte(0x5f7d45), matte(0x6f8a4a), matte(0x52703f)];
   for (let k = 0; k < 4; k++) {
     const a = k * 1.7 + i;

@@ -22,12 +22,13 @@ export const LEAVES = Object.freeze({
  * strands of leaves that reach almost to the ground (or the water).
  */
 export function addWillow(THREE, kit, parent, x, z, h, { season = 'summer', lean = .15, yaw = 0, snow = false } = {}) {
-  const { mesh, matte, round, facet } = kit;
+  const { mesh, matte, round } = kit;
   const tree = addGroup(THREE, parent, 'Willow', x, 0, z, yaw);
   const bark = matte(0x6e5a46);
-  mesh(facet, bark, 0, h * .25, 0, .38, h * .28, .38, tree).rotation.z = lean;
+  mesh(kit.trunk, bark, 0, h * .26, 0, .34, h * .54, .34, tree).rotation.z = lean;
+  mesh(round, bark, Math.sin(lean) * h * .26, .02, 0, .52, .22, .52, tree);
   const top = [Math.sin(lean) * -h * .45, h * .62];
-  mesh(facet, bark, top[0] * .6, h * .5, 0, .22, h * .2, .22, tree).rotation.z = lean * 1.6;
+  mesh(kit.trunk, bark, top[0] * .6, h * .5, 0, .22, h * .32, .22, tree).rotation.z = lean * 1.6;
   const greens = LEAVES[season];
   if (!greens) {
     // Bare winter branches with snow along their tops.
@@ -75,7 +76,8 @@ export function addAppleTree(THREE, kit, parent, x, z, h, { yaw = 0 } = {}) {
   const { mesh, matte, round, facet } = kit;
   const tree = addGroup(THREE, parent, 'Apple tree', x, 0, z, yaw);
   const bark = matte(0x6a4e3a);
-  mesh(facet, bark, 0, h * .22, 0, .26, h * .25, .26, tree).rotation.z = .12;
+  mesh(kit.trunk, bark, 0, h * .23, 0, .25, h * .48, .25, tree).rotation.z = .12;
+  mesh(round, bark, h * .028, .02, 0, .38, .18, .38, tree);
   for (const side of [-1, 1]) mesh(facet, bark, side * .4, h * .48, 0, .12, h * .18, .12, tree).rotation.z = side * -.7;
   const crown = [matte(0xf6e8ee), matte(0xf3c6d6), matte(0x9fcf6a)];
   for (let k = 0; k < 6; k++) {
