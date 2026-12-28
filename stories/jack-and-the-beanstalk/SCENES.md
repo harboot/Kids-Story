@@ -41,4 +41,4 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 
 - `reading.js` dan `ar-adapter.js`; cara kerja AR ada di `docs/AR.md`.
 
-- Coloring mode pada penutup mengikuti `docs/COLORING.md`: hanya Jack (termasuk rambut keriting dan tasnya), dengan muka tetap. Play pada jalan di luar gerbang halaman pondok scene 1, putaran bebas, Ibu dan sapi tetap di halaman; properti dan hewan memakai reaksi scene 1. Shadow hanya di bawah Jack, meredup saat ia melompat.
+- Coloring mode pada penutup mengikuti `docs/COLORING.md`: hanya Raksasa (kulit, rambut dan janggut, baju, rompi, celana, sepatu dan sabuk), dengan muka tetap (permintaan pengguna, 2026-12-28). Play di jembatan depan istana raksasa di atas awan, bersama ayam emas; putaran bebas. Shadow hanya di bawah Raksasa, meredup saat ia melompat.
