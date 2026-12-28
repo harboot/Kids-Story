@@ -134,6 +134,12 @@ test('Belle watches the skiff rise and the mechanical flower unfold',()=>watchSc
   const ship=find('Cloud skiff'),petal=find('Brass petal 8');
   if(t===0)assert.ok(ship.position.y<1.4&&petal.rotation.x<.3);
   if(t===27)assert.ok(ship.position.y>2.4&&find('Belle').position.x<-1);
+  assert.ok(!find('Belle’s book')&&find('Gallery balcony and furnishings'));
+  assert.ok(find('Gallery chandelier').position.y>7);
+  if(t===44){
+    const belle=find('Belle');
+    assert.ok(Math.sin(belle.rotation.y)>.96&&belle.position.x>-1.8);
+  }
   if(t===56)assert.ok(petal.rotation.x>1.3&&find('Belle').position.x>1);
 }));
 
@@ -141,7 +147,8 @@ checkColorMerge(story,'a-growing-friendship');
 test('The globe turns, the island atlas opens and Belle reads',()=>watchScene(5,(t,find)=>{
   if(t===25)assert.ok(find('Atlas seas').rotation.y>6);
   if(t===38)assert.ok(find('Island cover').rotation.z>2.8);
-  if(t===46)assert.ok(find('Book front hinge').rotation.y<-1.8);
+  if(t===46)assert.ok(find('Belle’s book').visible&&find('Book front hinge').rotation.y<-1.8);
+  if(t===25)assert.ok(!find('Belle’s book').visible);
   if(t===0)assert.equal(find('Island cover').rotation.z,0);
 }));
 
@@ -224,4 +231,15 @@ test('Homepage AR places Beast and reacts to a tap',async()=>{
     }
     disposeObjectTree(model.object);
   }
+});
+
+import {walkPath} from '../stories/beauty-and-the-beast/walking.js';
+test('Story paths turn before translating and plant their feet at a stop',()=>{
+  const path=[[0,0,0,Math.PI],[5,3,0,0],[10,3,0,1]];
+  const turning=walkPath(path,.3),moving=walkPath(path,2.5),stopped=walkPath(path,8);
+  assert.equal(turning.x,0);
+  assert.equal(turning.walk,0);
+  assert.ok(moving.x>0&&moving.walk>0&&Math.abs(moving.yaw-Math.PI/2)<.001);
+  assert.equal(stopped.x,3);
+  assert.equal(stopped.walk,0);
 });

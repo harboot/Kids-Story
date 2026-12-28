@@ -11,6 +11,7 @@ import { metadata } from './metadata.js';
 import {createDome} from '../../core/outside.js';
 import {forest,forestGround} from './forest.js';
 import {createFilm,between} from '../../core/story-watch.js';
+import {walkPath} from './walking.js';
 import {smooth,span} from '../../core/story-timeline.js';
 
 export const FOREST_POSE={position:[.75,3.2,7],target:[0,1.2,-.6]};
@@ -27,10 +28,7 @@ const path=[[0,1,4,3.35],[10,-.55,0,4],[16,-1,-.85,4.4],[20,-1,-.85,1.55],
   [28,2.3,-1,1.4],[33,2.3,-1,-.6],[39,.5,-.75,-1.6],[43,.5,-.75,-3.2],
   [50,-1,-4,-3.4],[57,.5,-6.2,-3.55],[64,.25,-9,-2.9],[70,0,-11,-3.15]];
 function journey(t){
-  const i=path.findIndex(p=>p[0]>t),j=i<0?path.length-1:i;
-  const [a,x,z,yaw]=path[j-1],[b,X,Z,Y]=path[j],u=span(t,[a,b]),k=smooth(u);
-  return {weight:1,x:x+(X-x)*k,z:z+(Z-z)*k,yaw:yaw+(Y-yaw)*k,
-    walk:Math.hypot(X-x,Z-z)>.1?.8*Math.sin(Math.PI*u):0,
+  return {weight:1,...walkPath(path,t),
     bow:.6*between(t,13,18,1),wave:between(t,31,36,1)+between(t,65,70,1),
     talk:between(t,30,38,1)+between(t,64,69,1)};
 }

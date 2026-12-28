@@ -5,6 +5,7 @@
 ## Kamera
 - Plaza desa mempunyai orbit 360 derajat dengan bangunan tinggi di tepi; kamera film tetap di sisi jalur terbuka.
 ## Tokoh
+- `walking.js` menyelaraskan pose jalan, arah hadap, dan perpindahan. Belle mengeluarkan buku selama gerakan membaca di desa dan perpustakaan.
 - `characters.js` memakai Universal Humanoid untuk Belle, ayahnya, penjual buku, roti, bunga dan warga. Belle memakai rambut kuncir auburn, gaun hijau dengan blus merah muda, buku bersampul kulit, dan celemek krem; model dapat dipakai ulang tanpa meniru adaptasi film.
 - Kanal travel `walk`, `wave`, `read`, `bow`, `talk`; buku menempel ke socket tangan kiri, sampul memiliki hinge terpisah.
 ## Modul bersama
@@ -21,7 +22,7 @@
 ### Scene 4: Belle Meets the Beast (`belle-meets-the-beast`)
 - `estate-gate.js` menempatkan gerbang luar dan kastil pada dua titik terpisah. Pertahankan koridor jalan agar sisi kastil terlihat dari gerbang. Ornamen dan daun pintu berasal dari `swallow-gate.js`. Belle meninggalkan bukunya untuk adegan ini. Posisi tokoh tetap selama dialog.
 ### Scene 5: The Enchanted Castle (`the-enchanted-castle`)
-- `room.js` membangun interior terbuka dari depan. Pisahkan poros kelopak dan kapal dari alas statis agar tidak menyatu saat merge.
+- `room.js` membangun interior terbuka dari depan. Aula memakai plafon 10,4 unit, balkon belakang, dan dekorasi di sisi jalur. Pisahkan poros kelopak dan kapal dari alas statis agar tidak menyatu saat merge.
 ### Scene 6: A Growing Friendship (`a-growing-friendship`)
 - Buku di tangan Belle memakai engsel asli. Atlas dan globe memiliki poros sendiri, rak tetap statis.
 ### Scene 7: A Day Together (`a-day-together`)

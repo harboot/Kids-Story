@@ -4,7 +4,7 @@ import { createNpcFace } from '../../core/humanoid/animation-face.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTravel, createTravelMover, resetTravel, createWalkCycle, walkPose, wavePose } from '../../core/story-travel.js';
-import { hold } from '../../core/story-timeline.js';
+import { hold,smooth } from '../../core/story-timeline.js';
 
 const CAST = {
   belle: { name:'Belle',height:2.32,preset:'female',skin:'#e5b58e',hair:'ponytail',hairColor:'#80442c',coat:'#b46a70',trousers:'#426e65',face:'oval' },
@@ -75,11 +75,18 @@ export function createVillagePerson(THREE,scene,kit,id,home,{sound=()=>{},costum
     time+=dt;reaction+=dt;const want=hold(reaction,[0,1.7],.7);blend+=Math.max(-dt*1.65,Math.min(dt*1.65,want-blend));
     const w=mover.update(travel),walk=travel.walk*w,read=travel.read*w,wave=Math.max(travel.wave*w,blend)*(1-read),talk=travel.talk*w,bow=travel.bow*w;
     rig.reset();
-    object.position.y=walkPose(turn,stride.update(dt,walk),walk,{armFree:1-Math.max(wave,book ? .75 : 0)});
+    const draw=book?smooth(read*1.7):0;
+    if(book){book.visible=draw>.015;book.scale.setScalar(Math.max(.1,draw));}
+    object.position.y=walkPose(turn,stride.update(dt,walk),walk,{armFree:1-Math.max(wave,.75*draw)});
     turn('head',.06*Math.sin(time*1.3)+.23*read+.16*bow,.06*Math.sin(time*.8),.04*Math.sin(time));
     turn('chest',.12*bow+.06*read);
-    if(book){turn('leftShoulder',-.47-.46*read,0,.08);turn('leftElbow',-.88-.17*read);turn('rightShoulder',-.53*read);turn('rightElbow',-.64*read);cover.rotation.y=-2.0*read;}
-    else {turn('leftShoulder',-.32*talk,0,.12*talk);turn('leftElbow',-.62*talk);}
+    turn('leftShoulder',-.32*talk*(1-draw)-.47*draw-.46*read,0,.12*talk*(1-draw)+.08*draw);
+    turn('leftElbow',-.62*talk*(1-draw)-.88*draw-.17*read);
+    if(book){
+      turn('rightShoulder',-.53*read);
+      turn('rightElbow',-.64*read);
+      cover.rotation.y=-2*read;
+    }
     if(skirt)skirt.rotation.z=.035*walk*Math.sin(time*3);
     wavePose(turn,wave,time*4.7,{side:'right',shoulder:-1.85});
     face.update(dt,{expression:'smile',talking:talk>.35});

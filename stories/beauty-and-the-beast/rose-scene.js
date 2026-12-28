@@ -22,14 +22,6 @@ export const ROSE_FRAMES=[
   [.06,1.43,.22,.29,5.4],[.24,1.55,.73,.26,6.2],
 ];
 
-function walkTo(actor,t,path,pose){
-  let end=path.findIndex(([at])=>at>t);
-  if(end===-1)end=path.length-1;
-  const [a,x,z]=path[end-1],[b,nextX,nextZ]=path[end];
-  const u=Math.max(0,Math.min(1,(t-a)/(b-a)));
-  const speed=Math.hypot(nextX-x,nextZ-z)*6*u*(1-u)/(b-a);
-  follow(actor,t,path,{...pose,walk:Math.min(1,speed/.94)});
-}
 function morningGarden(THREE,scene,kit,sound,{beast}){
   const set=garden(THREE,scene,kit,sound,{sideView:true});
   const gate=createSwallowGate(THREE,scene,kit,-10.2);
@@ -57,9 +49,9 @@ function morningGarden(THREE,scene,kit,sound,{beast}){
   return set;
 }
 function direct(t,passed,{father,beast},set,sound){
-  walkTo(father,t,fatherPath,{bow:between(t,17,26,2)+between(t,48,55,2),
+  follow(father,t,fatherPath,{bow:between(t,17,26,2)+between(t,48,55,2),
     talk:between(t,18,24,2)+between(t,51,59),wave:between(t,63,66)});
-  walkTo(beast,t,beastPath,{talk:between(t,40,49)+between(t,60,68),bow:between(t,45,49,2)});
+  follow(beast,t,beastPath,{talk:between(t,40,49)+between(t,60,68),bow:between(t,45,49,2)});
   beast.object.visible=t>=27;
   set.openGate(between(t,25,39,2));
   set.holder=father;
