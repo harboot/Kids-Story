@@ -24,7 +24,7 @@ const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b
 const ease = (value, target, dt, rate = 7, speed = 2.4) => value + Math.max(-dt * speed, Math.min(dt * speed, (target - value) * Math.min(1, dt * rate)));
 const lerp = (a, b, t) => a + (b - a) * t;
 // A bright full-moon night by the sea (light enough to see everything).
-export const MOONLIT = Object.freeze({ sand: 0xc8b890, wet: 0x8a8070, grass: 0x5a7a5a, sea: 0x2a4a8a, sky: 0x24366e, horizon: 0x56609a, fog: 0x2a3a6a });
+export const MOONLIT = Object.freeze({ sand: 0xc8b890, wet: 0x8a8070, grass: 0x5a7a5a, sea: 0x3f7fa8, deep: 0x123048, sky: 0x24366e, horizon: 0x56609a, fog: 0x2a3a6a });
 
 // Where things stand (world space). The beach runs along x; the sea lies toward -z
 // (the shore line is at about z -1.4), the village is on the land behind (+z).
@@ -95,7 +95,7 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
       return color.copy(sand).lerp(wet, (Math.sin(x * 1.3) * Math.sin(z * 1.7) + 1) * .08);
     },
   }));
-  const sea = mesh(new THREE.PlaneGeometry(300, 300).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: MOONLIT.sea, emissive: 0x0e1a44, flatShading: true }), 0, -.3, -150);
+  const sea = mesh(new THREE.PlaneGeometry(300, 300).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: MOONLIT.sea, emissive: MOONLIT.deep, flatShading: true }), 0, -.3, -150, 1, 1, 1);
   sea.name = 'Sea';
 
   // The night sky, stars and the full moon over the sea; a silver path of glints

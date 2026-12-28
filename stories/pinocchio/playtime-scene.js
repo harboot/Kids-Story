@@ -25,7 +25,7 @@ const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 -
 const toward = (x, z, [tx, tz]) => Math.atan2(tx - x, tz - z);
 const polar = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
 // A bright, friendly night: deep blue sky, moonlight, and the fair's own lights.
-export const NIGHT_FAIR = Object.freeze({ grass: 0x4a7a62, plaza: 0xb8a8c8, sand: 0xd0c090, sea: 0x2a4a8a, sky: 0x2a3a7a, horizon: 0x5a5aa0, fog: 0x2e3e72 });
+export const NIGHT_FAIR = Object.freeze({ grass: 0x4a7a62, plaza: 0xb8a8c8, sand: 0xd0c090, sea: 0x3f7fa8, deep: 0x123048, sky: 0x2a3a7a, horizon: 0x5a5aa0, fog: 0x2e3e72 });
 
 // Where things stand (world space). The island's fair fills the middle; everything
 // tall stays inside r 8.8 or beyond r 13; the camera turns round Pinocchio inside the light
@@ -75,6 +75,15 @@ export const FERRIS_CINEMATIC = Object.freeze({
 });
 // Pinocchio's big trampoline leap (his first kind of tap): how high and how long.
 export const LEAP = Object.freeze({ height: 2.6, time: 1.5 });
+// The camera on his leap: low in front of the trampoline, looking up after him to the
+// top of the leap and down again.
+export const LEAP_CINEMATIC = Object.freeze({
+  duration: 3.2, fromPose: true, absolute: true,
+  keys: Object.freeze([
+    { t: .7, look: [L.pinocchio.x, 3.9, L.pinocchio.z], angle: -.25, distance: 3.4, height: -1.7 },
+    { t: 1.6, look: [L.pinocchio.x, 1.7, L.pinocchio.z], angle: -.25, distance: 3.4, height: .1 },
+  ]),
+});
 // The opening, in step with the cinematic: the boat sails in (they wave on deck), they
 // hop onto the dock and run along it, (cut) run across the plaza, Pinocchio climbs onto
 // his trampoline and leaps, Wick munches, pop! the ears, "hee-haw", a look toward home.
@@ -126,7 +135,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
       return color.copy(grass).lerp(sand, .1 + .1 * Math.sin(x * .7) * Math.sin(z * .6));
     },
   }));
-  const sea = mesh(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: NIGHT_FAIR.sea, emissive: 0x0e1a44, flatShading: true }), 0, -.4, 0);
+  const sea = mesh(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: NIGHT_FAIR.sea, emissive: NIGHT_FAIR.deep, flatShading: true }), 0, -.4, 0, 1, 1, 1);
   sea.name = 'Sea';
   // Glints on the dark sea that twinkle (one instanced mesh).
   const random = seededRandom(8), glintCount = 70, glints = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.12, 0).scale(1, .2, 1), new THREE.MeshBasicMaterial({ color: 0xfff2c8 }), glintCount);
@@ -250,7 +259,12 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   const ready = () => settled && homeClock < 0 && !pinocchio.busy && !bouncer.active;
   const pinocchioTarget = {
     ...pinocchio, object: jumper,
-    cinematic: () => (!film.playing && homeNext && ready() ? HOME_CINEMATIC : null),
+    cinematic: () => {
+      if (film.playing || homeClock >= 0) return null;
+      if (homeNext && ready()) return HOME_CINEMATIC;
+      // (the bouncer takes turns: the leap, then the hee-haw or giggle)
+      return settled && !pinocchio.busy && !bouncer.active && (bouncer.variation + 1) % 2 === 0 ? LEAP_CINEMATIC : null;
+    },
     onTap() {
       if (homeNext && ready()) { homeClock = 0; homeNext = false; return; }
       if (homeClock >= 0) return; // (he is looking toward home)

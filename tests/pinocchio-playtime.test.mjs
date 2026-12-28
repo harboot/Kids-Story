@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
-import { FERRIS_CINEMATIC, HOME, HOME_CINEMATIC, LEAP, PLAYTIME_LAYOUT, PLAYTIME_STEPS } from '../stories/pinocchio/playtime-scene.js';
+import { FERRIS_CINEMATIC, HOME, HOME_CINEMATIC, LEAP, LEAP_CINEMATIC, PLAYTIME_LAYOUT, PLAYTIME_STEPS } from '../stories/pinocchio/playtime-scene.js';
 import { PLAYTIME_FILM_MAP } from '../stories/pinocchio/playtime-watch.js';
 
 // Scene 6, Playtime Island: the donkey ears pop out during the opening; then a tap
@@ -90,7 +90,8 @@ test('playtime: every other Pinocchio tap is "time to go home"; the others bounc
   run(scene, .5);
   assert.ok(Math.abs(jumper.rotation.y - still) < 1e-6, 'and back');
   assert.ok(HOME_CINEMATIC.keys.every(key => key.t > 0 && key.t <= HOME_CINEMATIC.duration - 1.4));
-  assert.equal(pinocchio.cinematic(), null, 'the next tap is a plain one');
+  assert.equal(pinocchio.cinematic(), LEAP_CINEMATIC, 'the next tap is the leap, and the camera looks up after him');
+  assert.ok(LEAP_CINEMATIC.keys[0].height < 0, 'from below');
   played.length = 0;
   pinocchio.onTap({});
   let highest = 0;
