@@ -35,6 +35,16 @@ a new story gets films instead of openings.
 - Characters ease into every pose, turn and swim: never switch `weight`, `swim` or a yaw
   from one value to another in a frame (use `between`, `smooth`, a shortest-way turn).
 
+## Acting (from the user's viewing, 2026-12-28)
+
+- What is held is held properly: an axe in both hands, raised, then swung into the trunk; a
+  carried animal at the chest, clear of the head, with the arms still while running.
+- Whoever moves, steps: a hen crossing a table moves its legs; nothing slides.
+- The shot shows what the action is done to (the wolf blows: the house is in view too).
+- A window someone peeks through is a real hole. Joy reads from afar: jumps, raised arms.
+- A sleeper sits or lies, never stands; eyes are shut before someone is alive.
+- A change that is the child's to make (Pinocchio turning into a boy) waits for the tap.
+
 ## Code
 
 - `<scene>-watch.js` exports `create<Scene>Film(…)`, which returns `createFilm({ duration,
