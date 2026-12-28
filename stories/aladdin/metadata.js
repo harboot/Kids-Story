@@ -58,10 +58,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'big-feast',
   title: 'The Big Feast',
   text: 'That night, Aladdin and his mother had nothing left to eat. “Dinner is served!” sang the genie, and dish after dish danced onto the table. They ate and laughed until the stars came out.',
+  narration: [
+    "That evening, Aladdin and his mother have only an empty bowl.",
+    "The genie rises out of the lamp. What will he do?",
+    "“Dinner is served!” says the genie. Here comes the first dish!",
+    "One dish after another dances through the air.",
+    "The last plates land. Look at all the food!",
+    "Aladdin and his mother take a bite and laugh together.",
+    "The lanterns glow and the stars come out above the feast.",
+  ],
 }), Object.freeze({
   id: 'princess',
   title: 'Princess Badra',
   text: 'In the palace garden, Aladdin met Princess Badra. He gave her a jewel from the secret cave, and it sparkled like a star. They laughed and played all day, and soon they were best friends.',
+  narration: [
+    "Aladdin walks through the palace garden.",
+    "He meets Princess Badra. She waves to welcome him.",
+    "He bows and shows her a jewel from the secret cave.",
+    "The jewel sparkles like a little star in his hand.",
+    "It floats to Badra’s necklace, and flowers begin to open.",
+    "They laugh and play among the petals.",
+    "Aladdin and Badra wave. They are best friends now.",
+  ],
 }), Object.freeze({
   id: 'new-palace',
   title: 'A Palace in One Night',

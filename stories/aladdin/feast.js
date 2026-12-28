@@ -33,9 +33,9 @@ export function createFeast(THREE, scene, kit, { sound = () => {} } = {}) {
   const hit = createHitBox(THREE, table, { y: .6, radius: 1.4, name: 'Table hit area' }), react = createReaction(() => sound('plates')); let time = 0;
   const feast = { target: { id: 'feast-table', object: table, hit, onTap: react.onTap },
     /** `arrive` 0..1: all dishes, one after another, from the genie's hands at `from` round Aladdin's head and down. */
-    show(arrive, from) {
+    show(arrive, from, spacing = .11) {
       const n = dishes.length; bowl.visible = arrive < .5; bowl.scale.setScalar(Math.max(.001, 1 - smooth(arrive * 4)));
-      dishes.forEach((dish, i) => { const u = Math.max(0, Math.min(1, (arrive * (1 + .11 * (n - 1)) - i * .11))), k = smooth(u), [x, z] = PLACES[i], turn = (1 - k) * 4.4, r = 1.7 * Math.sin(Math.PI * k), hop = .32 * feast.hop * Math.max(0, Math.sin(time * 6 - i * .7)) ** 2; dish.visible = u > .004; dish.position.set(from[0] + (x - from[0]) * k + Math.sin(turn) * r, from[1] + (T.top + .01 - from[1]) * k + arc(k, 1) + hop, from[2] + (z - from[2]) * k + (Math.cos(turn) - 1) * r * .4); dish.rotation.set(0, -turn, .12 * Math.sin(turn * 2)); dish.scale.setScalar(Math.max(.001, Math.min(1, u * 5))); });
+      dishes.forEach((dish, i) => { const u = Math.max(0, Math.min(1, (arrive * (1 + spacing * (n - 1)) - i * spacing))), k = smooth(u), [x, z] = PLACES[i], turn = (1 - k) * 4.4, r = 1.7 * Math.sin(Math.PI * k), hop = .32 * feast.hop * Math.max(0, Math.sin(time * 6 - i * .7)) ** 2; dish.visible = u > .004; dish.position.set(from[0] + (x - from[0]) * k + Math.sin(turn) * r, from[1] + (T.top + .01 - from[1]) * k + arc(k, 1) + hop, from[2] + (z - from[2]) * k + (Math.cos(turn) - 1) * r * .4); dish.rotation.set(0, -turn, .12 * Math.sin(turn * 2)); dish.scale.setScalar(Math.max(.001, Math.min(1, u * 5))); });
     }, hop: 0, party: 0,
     update(dt) { time += dt; feast.hop = Math.max(feast.party, react.step(dt)); }, reset() { time = 0; feast.hop = feast.party = 0; react.reset(); } };
   return feast;

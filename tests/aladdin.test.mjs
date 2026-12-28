@@ -14,9 +14,11 @@ import { GARDEN_POSE, GARDEN_STEPS as G, TRICKS as GARDEN_TRICKS, TRICK_CINEMATI
 import { GENIE_LAYOUT, GENIE_POSE, GENIE_STEPS as H, TRICKS as GENIE_TRICKS, TRICK_CINEMATICS as GENIE_CINEMATICS, genieGround } from '../stories/aladdin/hello-genie-scene.js';
 import { GARDEN_STEPS as gardenTime } from '../stories/aladdin/jewel-garden-watch.js';
 import { GENIE_STEPS as genieTime } from '../stories/aladdin/hello-genie-watch.js';
-import { FEAST_INTRO, FEAST_POSE, FEAST_STEPS as F, TRICKS as FEAST_TRICKS, TRICK_CINEMATICS as FEAST_CINEMATICS, feastGround } from '../stories/aladdin/big-feast-scene.js';
+import { FEAST_POSE, FEAST_STEPS as F, TRICKS as FEAST_TRICKS, TRICK_CINEMATICS as FEAST_CINEMATICS, feastGround } from '../stories/aladdin/big-feast-scene.js';
+import { FEAST_STEPS as feastTime } from '../stories/aladdin/big-feast-watch.js';
+import { COURT_STEPS as courtTime } from '../stories/aladdin/princess-watch.js';
 import { ROOFTOP } from '../stories/aladdin/rooftop.js';
-import { COURT_INTRO, COURT_POSE, COURT_STEPS as K, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/aladdin/princess-scene.js';
+import { COURT_POSE, COURT_STEPS as K, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/aladdin/princess-scene.js';
 import { GARDEN } from '../stories/aladdin/garden.js';
 import { PALACE_INTRO, PALACE_POSE, PALACE_STEPS as N, TRICKS as PALACE_TRICKS, TRICK_CINEMATICS as PALACE_CINEMATICS, palaceGround } from '../stories/aladdin/palace-scene.js';
 import { HILL } from '../stories/aladdin/night-hill.js';
@@ -53,11 +55,11 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`hello-genie: the cameras clear th
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`big-feast: the cameras clear the table, the people and the roofs (scale ${scale})`, () => {
-  for (const plan of [FEAST_INTRO, ...Object.values(FEAST_CINEMATICS)]) assertCameraClear(plan, feastGround, 30, scale, FEAST_POSE);
+  for (const plan of [...Object.values(FEAST_CINEMATICS)]) assertCameraClear(plan, feastGround, 30, scale, FEAST_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`princess: the cameras clear the princess, the animals and the palace (scale ${scale})`, () => {
-  for (const plan of [COURT_INTRO, ...Object.values(COURT_CINEMATICS)]) assertCameraClear(plan, courtGround, 30, scale, COURT_POSE);
+  for (const plan of [...Object.values(COURT_CINEMATICS)]) assertCameraClear(plan, courtGround, 30, scale, COURT_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`new-palace: the cameras clear the genie, the hill and the palace (scale ${scale})`, () => {
@@ -274,12 +276,15 @@ test('hello-genie: nothing stands in the ring of the camera, and reduced motion 
 test('big-feast: an empty bowl, then the genie fills the table, and the lights come on; twice', () => {
   const b = open(4), bowl = b.find('Empty bowl'), dishes = Array.from({ length: 10 }, (_, i) => b.find(`Dish ${i + 1}`)), lantern = b.find('Roof lanterns').material;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, feastTime);
     to(F.fly[0] - .1); assert.ok(bowl.visible && dishes.every(dish => !dish.visible) && b.find('Genie').scale.x > .99);
     to(F.fly[1] + .1); assert.ok(!bowl.visible && dishes.every(dish => dish.visible && dish.position.y < 1)); assert.ok(lantern.emissiveIntensity < .2, 'still dusk');
-    to(F.settle + .3); assert.ok(lantern.emissiveIntensity > .6, 'lanterns lit');
+    to(9.94); assert.ok(b.find('Aladdin’s date').visible, 'he takes a bite once the table is full');
+    to(10.46); assert.ok(b.find('Mother’s date').visible, 'Mother takes a bite too');
+    to(F.settle); assert.ok(lantern.emissiveIntensity > .6, 'lanterns lit');
     for (const [i, one] of dishes.entries()) for (const other of dishes.slice(i + 1)) assert.ok(Math.hypot(one.position.x - other.position.x, one.position.z - other.position.z) > .6, 'plates do not touch');
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('aladdin').cinematic(), 'Play tap is available after Watch');
   }
   b.loader.unload();
 });
@@ -306,11 +311,12 @@ test('big-feast: tall things stand on the neighbours\u2019 roofs, and reduced mo
 test('princess: the jewel goes from his hand to her necklace, and the garden blooms; twice', () => {
   const b = open(5), jewel = b.find('Gift jewel'), place = new THREE.Vector3(), reach = (who, joint) => { b.find(who).updateWorldMatrix(true, true); return jewel.position.distanceTo(b.find(who).getObjectByName(joint).getWorldPosition(place)); };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, courtTime);
     to(1); assert.ok(!jewel.visible);
     to(K.fly[0] - .1); assert.ok(jewel.visible && reach('Aladdin', 'rightWrist') < .5, 'over his hand');
-    to(K.settle + .3); assert.ok(reach('Princess Badra', 'chest') < .4, 'on her necklace');
+    to(K.settle); assert.ok(reach('Princess Badra', 'chest') < .4, 'on her necklace');
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('aladdin').cinematic(), 'Play tap is available after Watch');
   }
   b.loader.unload();
 });
