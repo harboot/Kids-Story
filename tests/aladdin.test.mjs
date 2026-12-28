@@ -20,9 +20,11 @@ import { COURT_STEPS as courtTime } from '../stories/aladdin/princess-watch.js';
 import { ROOFTOP } from '../stories/aladdin/rooftop.js';
 import { COURT_POSE, COURT_STEPS as K, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/aladdin/princess-scene.js';
 import { GARDEN } from '../stories/aladdin/garden.js';
-import { PALACE_INTRO, PALACE_POSE, PALACE_STEPS as N, TRICKS as PALACE_TRICKS, TRICK_CINEMATICS as PALACE_CINEMATICS, palaceGround } from '../stories/aladdin/palace-scene.js';
+import { PALACE_POSE, PALACE_STEPS as N, TRICKS as PALACE_TRICKS, TRICK_CINEMATICS as PALACE_CINEMATICS, palaceGround } from '../stories/aladdin/palace-scene.js';
+import { PALACE_STEPS as palaceTime } from '../stories/aladdin/palace-watch.js';
+import { GONE_STEPS as goneTime } from '../stories/aladdin/lamp-gone-watch.js';
 import { HILL } from '../stories/aladdin/night-hill.js';
-import { GONE_INTRO, GONE_LAYOUT, GONE_POSE, GONE_STEPS as Q, TRICKS as GONE_TRICKS, TRICK_CINEMATICS as GONE_CINEMATICS, goneGround } from '../stories/aladdin/lamp-gone-scene.js';
+import { GONE_LAYOUT, GONE_POSE, GONE_STEPS as Q, TRICKS as GONE_TRICKS, TRICK_CINEMATICS as GONE_CINEMATICS, goneGround } from '../stories/aladdin/lamp-gone-scene.js';
 import { HALL, STAND } from '../stories/aladdin/moon-hall.js';
 import { SLEEPY_INTRO, SLEEPY_POSE, SLEEPY_STEPS as W, TRICKS as SLEEPY_TRICKS, TRICK_CINEMATICS as SLEEPY_CINEMATICS, sleepyGround } from '../stories/aladdin/sleepy-scene.js';
 import { HIDEOUT } from '../stories/aladdin/hideout.js';
@@ -63,11 +65,11 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`princess: the cameras clear the p
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`new-palace: the cameras clear the genie, the hill and the palace (scale ${scale})`, () => {
-  for (const plan of [PALACE_INTRO, ...Object.values(PALACE_CINEMATICS)]) assertCameraClear(plan, palaceGround, 30, scale, PALACE_POSE);
+  for (const plan of [...Object.values(PALACE_CINEMATICS)]) assertCameraClear(plan, palaceGround, 30, scale, PALACE_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`lamp-gone: the cameras clear the divan, the magician and the hall (scale ${scale})`, () => {
-  for (const plan of [GONE_INTRO, ...Object.values(GONE_CINEMATICS)]) assertCameraClear(plan, goneGround, 30, scale, GONE_POSE);
+  for (const plan of [...Object.values(GONE_CINEMATICS)]) assertCameraClear(plan, goneGround, 30, scale, GONE_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`sleepy-magician: the cameras clear the chair, the genie and the ruins (scale ${scale})`, () => {
@@ -345,12 +347,13 @@ test('new-palace: the palace comes piece by piece, and night becomes morning; tw
   const b = open(6), pieces = b.find('New palace').children.filter(node => /^(Palace|Great|Upper|Main|Left|Right) /.test(node.name)), up = () => pieces.filter(node => node.visible).length;
   assert.equal(pieces.length, 14);
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, palaceTime);
     to(N.build[0] - .1); assert.equal(up(), 0); assert.ok(b.find('Stars').visible && b.find('Moon').visible);
     to((N.build[0] + N.build[1]) / 2); assert.ok(up() > 5 && up() < 13, `${up()} pieces`);
-    to(N.settle + .5); assert.equal(up(), 14); for (const piece of pieces) assert.ok(Math.abs(piece.position.y) < 1e-6 && piece.scale.x === 1, piece.name);
+    to(N.settle); assert.equal(up(), 14); for (const piece of pieces) assert.ok(Math.abs(piece.position.y) < 1e-6 && piece.scale.x === 1, piece.name);
     assert.ok(!b.find('Stars').visible && !b.find('Moon').visible && b.find('Sun').position.y > 15);
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('aladdin').cinematic(), 'Play tap is available after Watch');
   }
   b.loader.unload();
 });
@@ -378,11 +381,12 @@ test('new-palace: the things on the hill stay off the ring where the camera turn
 test('lamp-gone: he paints, the magician takes the lamp and hides with it; twice', () => {
   const b = open(7), lamp = b.find('Old lamp'), thief = b.find('Magician'), hero = b.find('Aladdin'), matrix = new THREE.Matrix4(), strokes = b.find('Painted genie'), brush = b.find('Paint brush'), wrist = () => { hero.updateWorldMatrix(true, true); return brush.position.distanceTo(hero.getObjectByName('rightWrist').getWorldPosition(new THREE.Vector3())); }, place = new THREE.Vector3(), reach = () => { thief.updateWorldMatrix(true, true); return lamp.position.distanceTo(thief.getObjectByName('rightWrist').getWorldPosition(place)); };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, goneTime);
     to(4); assert.ok(wrist() < .15 && Math.sin(hero.rotation.y) < -.8, 'busy, with his back to the lamp'); strokes.getMatrixAt(strokes.count - 1, matrix); assert.ok(matrix.elements[0] < .001, 'the picture is not ready'); assert.ok(Math.abs(lamp.position.x - STAND.x) < .01 && Math.abs(lamp.position.y - STAND.top) < .01);
     to(Q.flee[0]); assert.ok(reach() < .3, 'in his hand');
-    to(Q.settle + .5); assert.ok(reach() < .3 && Math.hypot(thief.position.x - GONE_LAYOUT.magician.x, thief.position.z - GONE_LAYOUT.magician.z) < .02); assert.ok(wrist() > 1, 'the brush lies on the table'); strokes.getMatrixAt(strokes.count - 1, matrix); assert.ok(matrix.elements[0] > .02, 'the picture is ready');
+    to(Q.settle); assert.ok(reach() < .3 && Math.hypot(thief.position.x - GONE_LAYOUT.magician.x, thief.position.z - GONE_LAYOUT.magician.z) < .02); assert.ok(wrist() > 1, 'the brush lies on the table'); strokes.getMatrixAt(strokes.count - 1, matrix); assert.ok(matrix.elements[0] > .02, 'the picture is ready');
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('aladdin').cinematic(), 'Play tap is available after Watch');
   }
   b.loader.unload();
 });

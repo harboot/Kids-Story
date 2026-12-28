@@ -84,10 +84,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'new-palace',
   title: 'A Palace in One Night',
   text: 'One starry night, Aladdin wished for a new home for his mother. The genie waved his arms, and a palace flew together piece by piece. When the sun came up, it sparkled like a crown on the hill!',
+  narration: [
+    "Under the stars, Aladdin walks up to his mother and the genie.",
+    "“I wish for a new home for my mother,” Aladdin says.",
+    "The genie waves his arms. The first pieces of a palace rise.",
+    "Walls and towers fly together, one piece at a time.",
+    "Up go the domes and flags. The palace is almost ready!",
+    "The sun rises. The palace sparkles like a crown on the hill.",
+    "Aladdin and his mother cheer for their new home.",
+  ],
 }), Object.freeze({
   id: 'lamp-gone',
   title: 'The Lamp Is Gone!',
   text: 'One night, Aladdin was busy painting a big picture of the genie. Behind his back, the magician tiptoed in and grabbed the magic lamp. When Aladdin turned around, the lamp was gone!',
+  narration: [
+    "One night, Aladdin paints a big picture of the genie.",
+    "Behind him, the magician peeks out from the curtain.",
+    "He tiptoes toward the lamp while Aladdin keeps painting.",
+    "The magician reaches out and takes the magic lamp.",
+    "He slips back to the curtain with the lamp in his hand.",
+    "Aladdin finishes his picture, then turns toward the lamp.",
+    "The cushion is empty. The lamp is gone!",
+  ],
 }), Object.freeze({
   id: 'sleepy-magician',
   title: 'The Sleepy Magician',
