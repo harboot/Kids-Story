@@ -5,6 +5,8 @@ import { workGround } from '../stories/malin-kundang/work-scene.js';
 import { rantauGround } from '../stories/malin-kundang/rantau-scene.js';
 import { waitingGround } from '../stories/malin-kundang/waiting-scene.js';
 import { returnGround } from '../stories/malin-kundang/return-scene.js';
+import { giftGround } from '../stories/malin-kundang/gift-scene.js';
+import { denialGround } from '../stories/malin-kundang/denial-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 
 checkFilms(story, {
@@ -14,4 +16,6 @@ checkFilms(story, {
   rantau: { ground: rantauGround },
   waiting: { ground: waitingGround, hero: 'Ibu' },
   return: { ground: returnGround },
+  gift: { ground: giftGround, hero: 'Ibu' },
+  denial: { ground: denialGround },
 }, { hero: 'Malin', characters: ['Malin', 'Ibu', 'Captain', 'Malin’s wife', 'Fisher'] });

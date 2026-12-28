@@ -1,3 +1,4 @@
+import { createGiftFilm, giftStoryAt } from './gift-watch.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
@@ -33,17 +34,6 @@ const hurry = createPathMover([L.table, [.28, 0, .35], [.3, 0, 1.45], [.6, 0, 2.
 const SHORE_YAW = .4, FISHER_YAW = Math.atan2(L.first[0] - L.fisher[0], L.first[2] - L.fisher[2]);
 
 export const GIFT_POSE = heroPose({ hero: [1, 0, 3.2], angle: .95, ground: homeGround });
-export const GIFT_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [1.6, 1.6, 9.5], angle: 2.95, distance: 3.6, height: .6 },
-    { t: .8, look: [1.6, 1.55, 9.3], angle: 2.9, distance: 3.6, height: .55 },
-    { t: 3.9, look: [.5, 1.2, 1.7], angle: -.1, distance: 4.9, height: .7 },
-    { t: 6.1, look: [2, 1, .5], angle: .35, distance: 3, height: .75 },
-    { t: 8.9, look: [1.1, .85, .6], angle: .12, distance: 2.8, height: .95 },
-    { t: 11.4, look: [.7, 1.1, 2.3], angle: .72, distance: 4.4, height: .6 },
-  ],
-});
 /** The story tap: Ibu hugs the parcel and waves to the ship. */
 export const HUG = Object.freeze({ hug: [0, 1.7], wave: [1.7, 3], end: 4 });
 export const HUG_CINEMATIC = Object.freeze({
@@ -56,7 +46,7 @@ export function giftGround(x, z) {
 }
 
 export function createGiftScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'gift'), renderScene: scene, ...GIFT_POSE, intro: GIFT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'gift'), renderScene: scene, ...GIFT_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
   const { bananas } = createHomeSet(THREE, scene, kit, { mood: 'noon' });
@@ -99,9 +89,15 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
     mother.object.rotation.y = yaw;
   }
 
+  // The story, played by the film (gift-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = giftStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt), again = hug.update(dt);
+    const t = film.playing ? storyAt : clock.update(dt), again = hug.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const joy = hold(t, S.joy, .35), stirring = hold(t, S.stir, .35);
     stroke += dt * 4.2 * stirring;
     const hugging = again < 0 ? 0 : hold(again, HUG.hug, .5);
@@ -151,26 +147,34 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
     ship.position.y = L.ship[1] + .06 * Math.sin(time * .9);
     for (const sail of sails) sail.rotation.y = .04 * Math.sin(time * 1.3);
     bananas.forEach(({ plant }, i) => { plant.rotation.z = .02 * Math.sin(time * .9 + i); });
-    if (clock.active) {
-      if (clock.passed(S.news[0])) sound('greet');
-      if (clock.passed(S.stir[0])) sound('sizzle');
-      if (clock.passed(S.fold[0])) sound('leafWrap');
-      if (clock.passed(S.wave[0])) sound('greet');
+    if (!reducedMotion()) {
+      if (passed(S.news[0])) sound('greet');
+      if (passed(S.stir[0])) sound('sizzle');
+      if (passed(S.fold[0])) sound('leafWrap');
+      if (passed(S.wave[0])) sound('greet');
     }
   }
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     time = 0;
     stroke = 0;
+    yaw = fisherYaw = 0;
     for (const each of [clock, hug, sniff, story, mother, fisher, stove, cat, hens]) each.reset();
+  }
+  const film = createGiftFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.gift,
     tapTargets: [
       { ...mother, cinematic: story.cinematic, onTap: story.onTap }, fisher, stove, cat, hens,
       { id: 'food-parcel', object: parcel, hit: createHitBox(THREE, parcel, { radius: .19 }), onTap() { if (!sniff.active) sniff.start(); sound('leafWrap'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

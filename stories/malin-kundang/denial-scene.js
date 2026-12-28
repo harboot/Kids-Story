@@ -1,3 +1,4 @@
+import { createDenialFilm, denialStoryAt } from './denial-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -24,18 +25,8 @@ const settle = 12.4;
 const board = 11.4;
 const meet = createPathMover([[-3.3, 0, -5], [-2.64, 0, -2.49], [-1.65, 0, -.92], [-.38, 0, -.53]]);
 const retreat = createPathMover([[1.08, 0, -.35], [1.34, 0, -.08], [.47, 0, .36]]);
+const quay = arrival.length - Math.hypot(1.08 - .47, -.35 - .36);
 export const DENIAL_POSE = heroPose({ hero: [4.55, DECK, 4.42], angle: 1.9 });
-export const DENIAL_INTRO = {
-  duration: settle, absolute: true,
-  keys: [
-    { t: 0, look: [-2.96, 1.3, -4], angle: -.38, distance: 7.34, height: 2.64 },
-    { t: 3.1, look: [.2, 1.14, -.37], angle: -.47, distance: 4.18, height: .91 },
-    { t: 5.2, look: [.38, 1.33, -.22], angle: -.54, distance: 3.7, height: .82 },
-    { t: 6.9, look: [.38, 1.33, -.22], angle: -.64, distance: 3.9, height: .86 },
-    { t: 8.3, look: [-.38, 1.3, -.53], angle: 1.4, distance: 2.8, height: .2 },
-    { t: 10.9, look: [.1, 1.3, -.5], angle: 2.37, distance: 3.4, height: .75 },
-  ],
-};
 export const denialGround = returnGround;
 
 export function createDenialScene({ THREE, scene, audio, reducedMotion = () => false }) {
@@ -80,7 +71,8 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
   function returnToShip(actor, delay, offsetX, offsetZ, dt, t) {
     const boarding = smooth(span(t, [7.8 + delay, board + delay]));
     const back = smooth(span(t, [6.2 + delay, 7.8 + delay]));
-    const path = boarding > 0 ? arrival.progress(1 - boarding) : retreat.progress(back);
+    // Back along the gangplank path from where the retreat ends (its last corner).
+    const path = boarding > 0 ? arrival.at(quay * (1 - boarding)) : retreat.progress(back);
     passenger.set(path.position[0] + offsetX * (1 - boarding + .77 * smooth(span(boarding, [.82, 1]))),
       path.position[1], path.position[2] + offsetZ);
     if (boarding >= 1) {
@@ -99,9 +91,15 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
     });
   }
 
+  // The story, played by the film (denial-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = denialStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt);
+    const t = film.playing ? storyAt : clock.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const daylight = .55 + .45 * smooth(span(t, [6, settle]));
     ship.position.set(mooring[0], 0, mooring[2]);
     for (const sail of sails) sail.rotation.y = .036 * Math.sin(time * 2.04);
@@ -123,25 +121,33 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
     amber.opacity = lit ? .26 + .036 * Math.sin(time * 8.4) : 0;
     waves(reducedMotion() ? 1.12 : time);
     gags.update(dt);
-    if (clock.active && clock.passed(4.4)) sound('parting');
-    if (clock.active && clock.passed(10.2)) sound('parting');
+    if (!reducedMotion() && passed(4.4)) sound('parting');
+    if (!reducedMotion() && passed(10.2)) sound('parting');
   }
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     time = 0;
     lit = false;
     clock.reset();
     gags.reset();
     wave.reset();
     for (const actor of [mother, malin, wife, crew, fisher]) actor.reset();
+  }
+  const film = createDenialFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'denial'), ...DENIAL_POSE, renderScene: scene, intro: DENIAL_INTRO }).complete({
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'denial'), ...DENIAL_POSE, renderScene: scene });
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.denial,
     tapTargets: [
       { ...mother, onTap() { wave.start(); sound('parting'); } }, malin, wife, crew, fisher, ...gags.targets,
       { id: 'jetty-lantern', object: lamp, hit: createHitBox(THREE, lamp, { y: 1.53, radius: .56 }), onTap() { lit = !lit; sound('lantern'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

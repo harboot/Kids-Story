@@ -10,17 +10,19 @@ import { WORK_FILM_MAP } from '../stories/malin-kundang/work-watch.js';
 import { RANTAU_FILM_MAP } from '../stories/malin-kundang/rantau-watch.js';
 import { WAITING_FILM_MAP } from '../stories/malin-kundang/waiting-watch.js';
 import { RETURN_FILM_MAP } from '../stories/malin-kundang/return-watch.js';
+import { GIFT_FILM_MAP } from '../stories/malin-kundang/gift-watch.js';
+import { DENIAL_FILM_MAP } from '../stories/malin-kundang/denial-watch.js';
 import story from '../stories/malin-kundang/index.js';
 import { PROMISE_POSE, PROMISE_STEPS, GOODBYE_CINEMATIC, promiseGround } from '../stories/malin-kundang/promise-scene.js';
 import { RANTAU_POSE, RANTAU_STEPS, GREET_CINEMATIC, rantauGround } from '../stories/malin-kundang/rantau-scene.js';
 import { WAITING_POSE, WAITING_STEPS, LOOK_CINEMATIC, waitingGround } from '../stories/malin-kundang/waiting-scene.js';
 import { TEARS_INTRO, TEARS_POSE, TEARS_STEPS, PRAYER_CINEMATIC, tearsGround } from '../stories/malin-kundang/tears-scene.js';
 import { FAREWELL_POSE, WAVE_CINEMATIC, farewellGround } from '../stories/malin-kundang/farewell-scene.js';
-import { DENIAL_INTRO, DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
+import { DENIAL_POSE, denialGround } from '../stories/malin-kundang/denial-scene.js';
 import { STONE_INTRO, STONE_POSE, stoneGround } from '../stories/malin-kundang/stone-scene.js';
 import { RETURN_POSE, returnGround } from '../stories/malin-kundang/return-scene.js';
 import { WORK_POSE, WORK_STEPS, WORK_LAYOUT, CLIMB, CLIMB_CINEMATIC, workGround } from '../stories/malin-kundang/work-scene.js';
-import { GIFT_INTRO, GIFT_POSE, GIFT_STEPS, HUG_CINEMATIC, giftGround } from '../stories/malin-kundang/gift-scene.js';
+import { GIFT_POSE, GIFT_STEPS, HUG_CINEMATIC, giftGround } from '../stories/malin-kundang/gift-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 // Plays a film on until its story reaches `time`.
@@ -107,10 +109,6 @@ test('the trading ship moors, the passengers reach shore, and the fisher heads i
   loader.unload();
 });
 
-for (const aspect of [16 / 9, 9 / 16]) test(`denial camera clears the village and jetty at aspect ratio ${aspect}`, () => {
-  const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...DENIAL_POSE.framing }, aspect);
-  assertCameraClear(DENIAL_INTRO, denialGround, 37, distanceScale, DENIAL_POSE);
-});
 
 test('Mother reaches Malin, he walks back up to his ship, and the lantern can be toggled and reset', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, at('denial'));
@@ -122,14 +120,18 @@ test('Mother reaches Malin, he walks back up to his ship, and the lantern can be
   const glass = scene.scene.getObjectByName('Lantern glass');
   const start = ship.position.clone();
   const advance = frames => { for (let frame = 0; frame < frames; frame++) scene.update(1 / 60); };
-  advance(285);
+  scene.watch.start();
+  scene.update(1 / 60);
+  const clock = { t: 0 };
+  watchTo(scene, clock, DENIAL_FILM_MAP, 4.75);
   assert.ok(mother.position.z > -.65);
   assert.equal(malin.position.y, 0);
-  advance(555);
+  watchTo(scene, clock, DENIAL_FILM_MAP, 12.4);
   assert.ok(malin.position.y > 1, 'Malin is back on deck');
   assert.ok(mother.position.z < 0);
   assert.ok(ramp.visible);
   assert.deepEqual(ship.position.toArray(), start.toArray(), 'the ship sails in the next scene');
+  scene.reset();
   lamp.onTap();
   advance(1);
   assert.ok(glass.material.emissiveIntensity > 1);
@@ -137,6 +139,8 @@ test('Mother reaches Malin, he walks back up to his ship, and the lantern can be
   advance(1);
   assert.equal(glass.material.emissiveIntensity, 0);
   scene.reset();
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.ok(mother.position.z <= -5);
   assert.equal(malin.position.y, 0);
   loader.unload();
@@ -419,7 +423,7 @@ test('the story has ten scenes and a reading page, with the two new ones in plac
 });
 
 for (const aspect of [16 / 9, 9 / 16]) test(`work and gift cameras stay clear at aspect ratio ${aspect}`, () => {
-  for (const [pose, ground, plans] of [[WORK_POSE, workGround, [CLIMB_CINEMATIC]], [GIFT_POSE, giftGround, [GIFT_INTRO, HUG_CINEMATIC]]]) {
+  for (const [pose, ground, plans] of [[WORK_POSE, workGround, [CLIMB_CINEMATIC]], [GIFT_POSE, giftGround, [HUG_CINEMATIC]]]) {
     const { distanceScale } = adaptStoryFraming({ ...STORY_SCENE.framing, ...pose.framing }, aspect);
     for (const plan of plans) assertCameraClear(plan, ground, 30, distanceScale, pose);
   }
@@ -472,8 +476,10 @@ test('Ibu hears the news, cooks, wraps the food in a leaf and hurries toward the
   const find = name => scene.scene.getObjectByName(name);
   const mother = find('Ibu'), fisher = find('Fisher'), parcel = find('Rice parcel in a banana leaf'), leaf = find('Open banana leaf');
   const spoon = find('Stirring spoon');
-  let now = 0;
-  const until = seconds => { for (; now < seconds - 1e-6; now += 1 / 60) scene.update(1 / 60); };
+  const clock = { t: 0 };
+  const until = seconds => watchTo(scene, clock, GIFT_FILM_MAP, seconds);
+  scene.watch.start();
+  scene.update(1 / 60);
   const hand = side => mother.getObjectByName(`${side}Wrist`).getWorldPosition(new THREE.Vector3());
   assert.ok(fisher.position.z > 10, 'the fisherman is still on the path');
   assert.equal(parcel.visible, false);
@@ -483,13 +489,16 @@ test('Ibu hears the news, cooks, wraps the food in a leaf and hurries toward the
   assert.ok(reach.distanceTo(hand('right')) < .05 && hand('right').distanceTo(spoon.position) < .85, 'she stirs the pot');
   until(GIFT_STEPS.fold[1] + .05);
   assert.ok(parcel.visible && !leaf.visible, 'the food is wrapped');
-  until(GIFT_STEPS.settle + .3);
+  until(GIFT_STEPS.settle);
   assert.ok(mother.position.z > 3, 'she is on her way to the shore');
   assert.ok(parcel.position.distanceTo(hand('right')) < .35, 'with the parcel in her hands');
+  scene.reset();
   const ibu = scene.tapTargets.find(target => target.id === 'mother');
   assert.ok(ibu.cinematic());
   assert.equal(ibu.onTap(), 'story');
   scene.reset();
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.equal(parcel.visible, false);
   assert.ok(fisher.position.z > 10);
   loader.unload();

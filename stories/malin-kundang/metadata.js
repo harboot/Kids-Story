@@ -83,10 +83,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'gift',
   title: 'Mother’s Gift',
   text: 'Mother was so happy! She cooked Malin’s favorite food, wrapped it in a banana leaf, and hurried to the shore.',
+  narration: Object.freeze([
+    'A fisherman came running with big news.',
+    '“Malin has come home!” Ibu jumped for joy.',
+    'She cooked Malin’s favourite food.',
+    'Then she carried it to the table.',
+    'She wrapped it warmly in a banana leaf.',
+    'Holding it close, she hurried to the shore.',
+    '“Wait for me, Malin!”',
+  ]),
 }), Object.freeze({
   id: 'denial',
   title: 'The Mother He Denied',
   text: 'Mother reached out to him. But Malin said he did not know her, and walked back to his ship.',
+  narration: Object.freeze([
+    'On the jetty, Ibu saw her son.',
+    '“Malin, my child!” She reached out to him.',
+    'But Malin shook his head. “I don’t know you.”',
+    'His wife looked down sadly.',
+    'Malin turned away from his mother.',
+    'He walked back up to his great ship.',
+    'Ibu stood alone, still holding the food.',
+  ]),
 }), Object.freeze({
   id: 'tears',
   title: 'Mother’s Tears',
