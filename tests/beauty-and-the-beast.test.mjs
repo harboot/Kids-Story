@@ -140,7 +140,20 @@ test('Belle watches the skiff rise and the mechanical flower unfold',()=>watchSc
     const belle=find('Belle');
     assert.ok(Math.sin(belle.rotation.y)>.96&&belle.position.x>-1.8);
   }
-  if(t===56)assert.ok(petal.rotation.x>1.3&&find('Belle').position.x>1);
+  if(t===56){
+    assert.ok(petal.rotation.x>1.3&&find('Belle').position.x>1);
+    const flower=find('Brass garden');
+    flower.updateMatrixWorld(true);
+    const center=flower.getWorldPosition(new THREE.Vector3());
+    for(let i=0;i<10;i++){
+      const hinge=find('Brass petal '+i);
+      const base=hinge.getWorldPosition(new THREE.Vector3());
+      const tip=hinge.localToWorld(new THREE.Vector3(0,.84,0));
+      const radial=base.sub(center).setY(0).normalize();
+      const direction=tip.sub(center).setY(0);
+      assert.ok(direction.length()>.79&&direction.normalize().dot(radial)>.98,'petal '+i);
+    }
+  }
 }));
 
 checkColorMerge(story,'a-growing-friendship');

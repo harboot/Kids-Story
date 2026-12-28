@@ -80,9 +80,15 @@ function gallery(THREE,scene,kit,sound){
   mesh(new THREE.CylinderGeometry(.053,.067,.75,8),gold,0,1.41,0,1,1,1,root);
   mesh(round,matte(0xffce5a),0,1.85,0,.2,.2,.2,root);
   const petals=Array.from({length:10},(_,i)=>{
-    const pivot=addGroup(THREE,root,'Brass petal '+i,0,1.76,0,i*Math.PI/5);
-    mesh(round,i%2?gold:matte(0xf4c581),0,.39,.11,.19,.47,.072,pivot);
-    return pivot;
+    // The fixed azimuth aims out of the flower. Only the inner hinge pitches.
+    const ring=addGroup(THREE,root,'Petal azimuth '+i,0,1.76+(i%2)*.064,0,i*Math.PI/5);
+    const hinge=addGroup(THREE,ring,'Brass petal '+i,0,0,i%2?.153:.211);
+    const brass=i%2?matte(0xf4c581):gold;
+    const blade=mesh(round,brass,0,.36,.018,i%2?.127:.158,i%2?.39:.48,.057,hinge);
+    blade.rotation.x=-.13;
+    const tip=mesh(round,brass,0,i%2?.72:.86,-.031,.085,.21,.044,hinge);
+    tip.rotation.x=-.42;
+    return hinge;
   });
   return ornaments(THREE,sound,[
     ['skiff',port,(k,t,film)=>{
@@ -92,7 +98,8 @@ function gallery(THREE,scene,kit,sound){
       ship.position.x=lift*.43*Math.sin(t*.65);
     }],
     ['brass-bloom',root,(k,t,film)=>petals.forEach((p,i)=>{
-      p.rotation.x=.22+1.19*Math.max(k,film?between(t,45+i*.8,61,2):0);
+      const open=Math.max(k,film?between(t,44+i*.65,61,2.6):0);
+      p.rotation.x=-.105+(i%2?1.18:1.49)*open;
     })],
   ]);
 }
