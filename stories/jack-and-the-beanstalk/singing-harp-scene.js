@@ -88,6 +88,7 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
   const palm = new THREE.Vector3(), grip = new THREE.Vector3();
   const henStart = new THREE.Vector3(L.hen.x, L.hen.y, L.hen.z);
   const edge = new THREE.Vector3(.93, L.hen.y, .13);
+  const walkYaw = Math.atan2(edge.x - henStart.x, edge.z - henStart.z);
   // The story, played by the film (singing-harp-watch.js); at rest he is at the door.
   let time = 0, filmAt = 0, storyAt = 0, was = 0;
 
@@ -126,9 +127,17 @@ export function createSingingHarpScene({ THREE, scene, audio, reducedMotion = ()
     jack.palm.getWorldPosition(palm).lerp(jack.hand.getWorldPosition(grip), .5);
     palm.y += .08;
     const slipping = smooth(span(t, S.fall));
-    treasures.hen.position.copy(henStart).lerp(edge, smooth(span(t, [1.43, S.fall[0]]))).lerp(palm, slipping);
-    treasures.hen.position.y += .12 * Math.sin(Math.PI * slipping);
-    treasures.hen.rotation.y = .36 + (facing - .36) * slipping;
+    // She walks to the edge, slips off, and is hugged against his chest, not on his head.
+    const along = smooth(span(t, [1.43, S.fall[0]])), walking = hold(t, [1.43, S.fall[0] - .25], .25);
+    const stride = along * 26;
+    palm.y -= .4;
+    palm.x += .1 * Math.sin(facing); palm.z += .1 * Math.cos(facing);
+    treasures.hen.position.copy(henStart).lerp(edge, along).lerp(palm, slipping);
+    treasures.hen.position.y += .12 * Math.sin(Math.PI * slipping) + .04 * Math.abs(Math.sin(stride)) * walking;
+    const headed = .36 + (walkYaw - .36) * smooth(span(t, [1.05, 1.6]));
+    treasures.hen.rotation.y = headed + (facing - headed) * slipping;
+    treasures.hen.scale.setScalar(1 - .45 * slipping);
+    treasures.step(stride, walking);
     const slide = smooth(span(t, [2.83, 4.09]));
     treasures.harp.position.set(L.harp.x - .17 * slide, L.harp.y, L.harp.z + .65 * slide);
     treasures.harp.rotation.z = .18 * nudge;

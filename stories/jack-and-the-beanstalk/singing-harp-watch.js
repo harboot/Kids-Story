@@ -4,10 +4,10 @@
 import { createFilm, timeMap } from '../../core/story-watch.js';
 
 /** When each part starts (seconds). */
-export const SINGING_FILM = Object.freeze({ asleep: 0, creep: 8, slip: 17, catch: 25, bump: 34, sing: 42, wake: 50, run: 59, door: 68, end: 76 });
+export const SINGING_FILM = Object.freeze({ asleep: 0, creep: 8, slip: 17, catch: 22, bump: 34, sing: 42, wake: 50, run: 59, door: 68, end: 76 });
 const F = SINGING_FILM;
 /** [film seconds, story seconds]. */
-export const SINGING_FILM_MAP = Object.freeze([[0, 0], [8, 1.2], [17, 3], [25, 4.6], [34, 5.6], [42, 6.66], [50, 8.43], [59, 9.5], [68, 11.6], [76, 13.5]]);
+export const SINGING_FILM_MAP = Object.freeze([[0, 0], [8, 1.2], [17, 3.4], [20.5, 4.03], [22, 5.36], [34, 5.62], [42, 6.66], [50, 8.43], [59, 9.5], [68, 11.6], [76, 13.5]]);
 export const singingStoryAt = timeMap(SINGING_FILM_MAP);
 
 export function createSingingFilm({ at, start }) {
