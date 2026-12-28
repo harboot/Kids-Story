@@ -1,3 +1,4 @@
+import { createPromiseFilm, promiseStoryAt } from './promise-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -32,16 +33,6 @@ const stairs = createPathMover([
 const leave = createPathMover([PROMISE_LAYOUT.malin, [-.1, 0, 1.9], [.35, 0, 2.7], PROMISE_LAYOUT.leave]);
 
 export const PROMISE_POSE = heroPose({ hero: [.55, 0, 3.45], angle: 2.2, ground: homeGround });
-export const PROMISE_INTRO = Object.freeze({
-  duration: PROMISE_STEPS.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1.6, -1.5], angle: .2, distance: 19, height: 3.2 },
-    { t: 2.4, look: [-.5, 1.8, -.8], angle: .45, distance: 5.8, height: .6 },
-    { t: 4.8, look: [-.68, 1.25, 1.4], angle: 1.25, distance: 3.4, height: .35 },
-    { t: 7.1, look: [-.68, 1.15, 1.4], angle: .6, distance: 3.3, height: .3 },
-    { t: 9.6, look: [-.2, 1.2, 2.5], angle: 1.45, distance: 4.2, height: .6 },
-  ],
-});
 export const GOODBYE = Object.freeze({ end: 3.8 });
 export const GOODBYE_CINEMATIC = Object.freeze({
   duration: 4.6, fromPose: true, absolute: true,
@@ -80,7 +71,7 @@ function createFishRack(THREE, scene, kit, sound) {
 }
 
 export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'promise'), renderScene: scene, ...PROMISE_POSE, intro: PROMISE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'promise'), renderScene: scene, ...PROMISE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
   const { bananas, door } = createHomeSet(THREE, scene, kit);
@@ -103,17 +94,24 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
     playing: () => goodbye.active, start: () => { goodbye.start(); sound('parting'); }, react: () => mother.onTap(),
   });
   const bananaTap = createActionClock(2.2);
-  let time = 0, motherYaw = Math.PI;
+  let time = 0, motherYaw = Math.PI, malinYaw = Math.PI;
+
+  // The story, played by the film (promise-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
 
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = promiseStoryAt(filmAt);
     time += dt;
-    const t = clock.update(dt), again = goodbye.update(dt);
+    const t = film.playing ? storyAt : clock.update(dt), again = goodbye.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     door.rotation.y = 1.6 * smooth(span(t, S.door)) * (1 - smooth(span(t, [S.stairs[0] + 1.4, S.stairs[0] + 2.2])) * .85);
     const walking = smooth(span(t, S.stairs)), going = smooth(span(t, S.leave));
     const step = going > 0 ? leave.progress(going) : stairs.progress(walking);
     malin.object.position.set(...step.position);
-    if (going > 0) malin.object.rotation.y = going < 1 ? step.yaw : step.yaw + (lookBack - step.yaw) * smooth(span(t, [S.leave[1], S.leave[1] + .6]));
-    else malin.object.rotation.y = walking < 1 ? step.yaw : facing;
+    const heading = going > 0 ? (going < 1 ? step.yaw : lookBack) : walking < 1 ? step.yaw : facing;
+    malinYaw = dt > 0 ? turnToward(malinYaw, heading, dt, 3.2) : heading;
+    malin.object.rotation.y = malinYaw;
     const bow = hold(t, S.kiss, .6), taking = hold(t, S.parcel, .5);
     const waving = Math.max(hold(t, S.wave, .7), again < 0 ? 0 : hold(again, [.2, 3.4], .7));
     malin.pose(dt, { walk: Math.max(hold(t, [S.stairs[0], S.stairs[1] - .3], .3), hold(t, [S.leave[0], S.leave[1] - .3], .34)),
@@ -138,31 +136,38 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
     });
     hen.update(dt);
     rack.update(dt);
-    if (clock.active && clock.passed(S.door[0])) sound('lantern');
-    if (clock.active && clock.passed(S.kiss[0] + .3)) sound('parting');
-    if (clock.active && clock.passed(S.parcel[0] + .4)) sound('greet');
-    if (clock.active && clock.passed(S.wave[0])) sound('parting');
+    if (!reducedMotion() && passed(S.door[0])) sound('lantern');
+    if (!reducedMotion() && passed(S.kiss[0] + .3)) sound('parting');
+    if (!reducedMotion() && passed(S.parcel[0] + .4)) sound('greet');
+    if (!reducedMotion() && passed(S.wave[0])) sound('parting');
   }
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     time = 0;
     clock.reset();
     goodbye.reset();
-    motherYaw = Math.PI;
+    motherYaw = malinYaw = Math.PI;
     story.reset();
     bananaTap.reset();
     malin.reset();
     mother.reset();
     hen.reset();
     rack.reset();
+  }
+  const film = createPromiseFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.promise,
     tapTargets: [
       malin, { ...mother, cinematic: story.cinematic, onTap: story.onTap }, hen, rack,
       { id: 'banana-plant', object: bananas[0].plant, hit: createHitBox(THREE, bananas[0].plant, { radius: .9, y: 1.6 }), onTap() { bananaTap.start(); sound('fish'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
