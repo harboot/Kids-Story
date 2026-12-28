@@ -158,6 +158,10 @@ test('Belle watches the skiff rise and the mechanical flower unfold',()=>watchSc
 
 checkColorMerge(story,'a-growing-friendship');
 test('The globe turns, the island atlas opens and Belle reads',()=>watchScene(5,(t,find)=>{
+  assert.ok(find('Left bookcase')&&find('Right bookcase')&&find('Brass book ladder'));
+  const rack=find('Left bookcase');
+  rack.updateWorldMatrix(true,true);
+  assert.ok(new THREE.Box3().setFromObject(rack).max.y>9.5);
   if(t===25)assert.ok(find('Atlas seas').rotation.y>6);
   if(t===38)assert.ok(find('Island cover').rotation.z>2.8);
   if(t===46)assert.ok(find('Belle’s book').visible&&find('Book front hinge').rotation.y<-1.8);
@@ -168,6 +172,7 @@ test('The globe turns, the island atlas opens and Belle reads',()=>watchScene(5,
 checkColorMerge(story,'a-day-together');
 test('Robins land, greet Beast and return to the rowan',()=>watchScene(6,(t,find)=>{
   const flock=find('Winter robins');
+  assert.equal(find('Rowan berry cluster').parent.name,'Berry branch -1');
   if(t===15||t===69)assert.ok(flock.position.x<-3);
   if(t===0||t===37)assert.ok(flock.position.y<1.6);
   if(t===44)assert.ok(find('Robin 1').position.y>.6);

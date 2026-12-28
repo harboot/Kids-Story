@@ -29,18 +29,35 @@ function winter(THREE,scene,kit,sound){
   for(const s of [-1,1]){
     mesh(box,wood,s*.74,2.44,0,1.63,.13,.17,tree);
     mesh(box,white,s*.74,2.54,0,1.63,.074,.18,tree);
-    for(let j=0;j<9;j++)mesh(round,matte(0xbb4456),s*(.24+j*.16),3+.52*Math.sin(j),.1,.12,.12,.12,tree);
+    const branch=addGroup(THREE,tree,'Berry branch '+s,s*.69,2.57,-.16);
+    const twig=mesh(new THREE.CylinderGeometry(.029,.055,1.04,7),wood,s*.26,.45,-.084,1,1,1,branch);
+    twig.rotation.z=-s*.55;
+    const berries=matte(0xa63e51),dry=matte(0x876653);
+    for(let j=0;j<3;j++){
+      const x=s*(.19+j*.14),y=.27+j*.235,z=-.105-j*.021;
+      const stem=mesh(new THREE.CylinderGeometry(.010,.019,.34,6),wood,x+s*.10,y+.035,z,1,1,1,branch);
+      stem.rotation.z=-s*.94;
+      const bunch=addGroup(THREE,branch,'Rowan berry cluster',x+s*.239,y-.062,z+.041);
+      for(let k=0;k<5;k++){
+        const a=k*2.4,dy=k*.035,dx=.086*Math.cos(a),dz=.069*Math.sin(a);
+        const berryStem=mesh(new THREE.CylinderGeometry(.005,.008,.175,5),dry,dx*.5,.10-dy*.5,dz*.5,1,1,1,bunch);
+        berryStem.rotation.z=-dx*4;
+        mesh(round,berries,dx,-dy,dz,.043,.048,.043,bunch);
+        mesh(kit.facet,dry,dx,-dy-.042,dz,.016,.012,.016,bunch);
+      }
+    }
   }
   const flock=addGroup(THREE,scene,'Winter robins');
   const birds=[-1,0,1].map(i=>{
     const body=addGroup(THREE,flock,'Robin '+i),brown=matte(0x6b4a41);
     mesh(round,brown,0,0,0,.175,.175,.24,body);
-    mesh(round,matte(0xc7532e),0,0,.13,.15,.15,.16,body);
+    mesh(round,matte(0xc56b43),0,-.016,.132,.133,.123,.127,body);
     mesh(round,brown,0,.16,.13,.14,.13,.14,body);
     mesh(new THREE.ConeGeometry(.047,.12,6),matte(0xfac361),0,.14,.31,1,1,1,body).rotation.x=Math.PI/2;
     mesh(box,brown,0,.04,-.27,.13,.055,.26,body).rotation.x=.27;
     const wings=[-1,1].map(s=>{
       mesh(round,matte(0x241c2a),s*.092,.19,.219,.026,.026,.026,body);
+      for(const offset of [-.025,.019])mesh(kit.facet,matte(0x765645),s*.074+offset,-.166,.059,.019,.018,.061,body);
       const wing=addGroup(THREE,body,'Wing '+s,s*.14,.04,0);
       mesh(round,brown,s*.17,0,-.02,.2,.04,.118,wing);return wing;
     });
