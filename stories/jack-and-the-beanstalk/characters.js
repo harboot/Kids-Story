@@ -156,7 +156,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       reaction.update(dt);
       const weight = mover.update(travel);
       const walking = travel.walk * weight;
-      rig.root.position.y += walkPose(turn, gait.update(dt, walking), walking, { armFree: 1 - travel.lead });
+      rig.root.position.y += walkPose(turn, gait.update(dt, walking), walking, { armFree: 1 - Math.max(travel.lead, travel.carry) });
       const climb = travel.climb;
       const reach = Math.sin(time * 6.9);
       turn('leftShoulder', climb * (-1.67 - .54 * reach));
