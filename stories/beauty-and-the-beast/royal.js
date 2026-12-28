@@ -29,7 +29,7 @@ const parts={
     }
     rounded('head','brow',[0,.079,.161],[.046,.029,.033],undefined,'Beast nose');
   },
-  hand({rounded},side){
+  hand({rounded},_default,side){
     const joint=side+'Wrist',sign=side==='left'?1:-1;
     rounded(joint,'skin',[0,-.043,.008],[.060,.064,.043],undefined,'furred paw');
     rounded(joint,'warm',[-sign*.046,-.050,.029],[.021,.036,.023],[0,0,-sign*.36]);
@@ -39,7 +39,7 @@ const parts={
       rounded(joint,'cream',[x,y-.021,.032],[.011,.013,.011],[-.39,0,0]);
     }
   },
-  foot({shaped,detail},side){
+  foot({shaped,detail},_default,side){
     const joint=side+'Ankle';
     shaped(joint,'Beast boot',[
       [-.087,.091,.138,.058],[-.049,.092,.142,.06],[-.008,.075,.111,.035],
