@@ -2,8 +2,9 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { between } from '../../core/story-watch.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { aladdinPose } from './camera.js';
@@ -11,6 +12,7 @@ import { createCharacter } from './cast.js';
 import { createCrowd } from './crowd.js';
 import { createGenie } from './genie.js';
 import { createLamp } from './lamp.js';
+import { createPalaceFilm } from './palace-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createNewPalace, createPaintBalls, createThrone, createTinyPalace } from './new-palace.js';
@@ -23,21 +25,10 @@ import { addSky } from './sky.js';
 // hands, balls of paint give the domes new colours, and a throne builds itself under him.
 export const PALACE_LAYOUT = Object.freeze({ aladdin: Object.freeze({ x: 0, z: 0, yaw: .1 }), mother: Object.freeze({ x: -2, z: -.25, yaw: .4 }), lamp: Object.freeze([1.35, 0, -.55]), genie: Object.freeze({ hips: Object.freeze([2.4, 1.75, -1.7]), yaw: -.4 }) });
 const L = PALACE_LAYOUT, SPOUT = Object.freeze([L.lamp[0] + .16, .26, L.lamp[2] - .31]), AWAY = 2.9;
-export const PALACE_STEPS = Object.freeze({ wish: [.5, 2], bow: [1.5, 2.5], turn: 2.1, spell: [2.6, 4.2], build: [2.9, 9.6], gasp: [4.4, 6.2], look: [3.2, 8.8], dawn: [8, 11.2], back: 9.3, cheer: [10.1, 11.8], clap: [9.9, 12], laugh: [10.4, 12], hello: [12.1, 13], settle: 13.8 });
+export const PALACE_STEPS = Object.freeze({ wish: [1.03, 2.24], bow: [1.5, 2.5], turn: 2.1, spell: [2.6, 4.2], build: [2.9, 9.6], gasp: [4.4, 6.2], look: [3.2, 8.8], dawn: [8, 11.2], back: 9.3, cheer: [10.1, 11.8], clap: [9.9, 12], laugh: [10.4, 12], hello: [12.1, 13], settle: 13.8 });
 const S = PALACE_STEPS, close = (x, z, p, r) => Math.hypot(x - p[0], z - p[1]) < r;
 export const palaceGround = (x, z) => (close(x, z, [L.genie.hips[0], L.genie.hips[2]], 1.4) ? 5 : close(x, z, [L.mother.x, L.mother.z], .8) ? 2.1 : hillGround(x, z));
 export const PALACE_POSE = aladdinPose([L.aladdin.x, L.aladdin.z], { position: Object.freeze([.5, 2.6, 6]), target: Object.freeze([0, 1.9, 0]), orbitGround: palaceGround });
-export const PALACE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1.7, 0], angle: .35, distance: 7.6, height: .7 }, // the three of them under the stars
-    { t: 1.9, look: [.4, 1.8, -.4], angle: .1, distance: 6.4, height: .6 }, // his wish
-    { t: 4.4, look: [0, 4.4, -12], angle: -.12, distance: 19, height: .4 }, // the walls rise
-    { t: 7.8, look: [0, 5.4, -13], angle: .12, distance: 21, height: .2 }, // domes and flags
-    { t: 10, look: [0, 5.4, -13], angle: .02, distance: 21, height: .2 }, // sunrise
-    { t: 12, look: [0, 2.1, -.5], angle: -.05, distance: 7.4, height: .3 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['tiny', 'paint', 'throne']),
   tiny: Object.freeze({ end: 8.6, hands: [.1, 7.4], grow: [.4, 2], open: [2.3, 3], burst: [2.8, 6], shut: [6, 6.7], away: [6.8, 7.8] }),
   paint: Object.freeze({ end: 9, throws: Object.freeze([Object.freeze([1.1, 2.7]), Object.freeze([3.2, 4.8]), Object.freeze([5.3, 6.9])]), cheer: [7, 8.2] }),
@@ -50,8 +41,8 @@ export const TRICK_CINEMATICS = Object.freeze({
 });
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
-export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'new-palace'), ...PALACE_POSE, renderScene: scene, intro: PALACE_INTRO });
+export function createPalaceScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'new-palace'), ...PALACE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, { sky: 0x2a2c70, fog: [52, 135], fogColor: 0x4a4488, hemisphere: [0xb8b8f8, 0x504880, 1.75], sun: { color: 0xc8d4ff, intensity: 1.35, position: [-4, 9, 9] } });
   const sky = addSky(THREE, scene, { top: 0x5a9ce8, mid: 0xf4b8c8, horizon: 0xffd090, clouds: { color: 0xf4d8e4, emissive: 0x302840 } });
@@ -61,28 +52,32 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkles = createSparkles(THREE, scene, { count: 100, name: 'Palace sparkles' }), spot = new THREE.Vector3(), sparkle = (x, y, z, tint, amount = 16, size = .12) => sparkles.emit(spot.set(x, y, z), { amount, spread: 1, speed: .9, size, life: 1.3, tint });
   const together = createCrowd([mother]), { ask } = together; let heading = 0, hers = 0, next = 0, now = TRICKS.order[0];
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy && !mother.busy, onSettle: rest });
+  let storyTime = 0, passed = () => false;
+  const film = createPalaceFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(name => TRICKS[name].end)), { onEnd: rest });
-  const ready = () => clock.settled && !trick.active && !hero.busy;
+  const ready = () => !film.playing && !trick.active && !hero.busy;
   function hide() { tiny.show(0, 0, 0, 0); paint.hide(); throne.show(0, 0); for (const name of Object.keys(genie.pose)) genie.pose[name] = 0; }
-  /** After the opening: the palace stands in the morning sun. */
+  /** In Play: the palace stands in the morning sun. */
   function rest() { resetTravel(hero.travel); resetTravel(mother.travel); hide(); genie.yaw = L.genie.yaw; palace.built = hill.day = 1; }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const T = hero.travel, M = mother.travel, P = genie.pose, away = t > S.turn && t < S.back;
-    heading = t < .05 ? L.aladdin.yaw : turnToward(heading, away ? AWAY : t < S.turn ? .9 : L.aladdin.yaw, dt, 3.2); hers = t < .05 ? L.mother.yaw : turnToward(hers, away ? AWAY - .2 : L.mother.yaw, dt, 2.8); genie.yaw = t < .05 ? L.genie.yaw : turnToward(genie.yaw, away ? -2.8 : L.genie.yaw, dt, 2.6);
-    Object.assign(T, { weight: 1, x: L.aladdin.x, z: L.aladdin.z, yaw: heading, spell: .8 * hold(t, S.wish, .6), lookUp: .6 * hold(t, S.look, .7), cheer: hold(t, S.cheer, .7), wave: hold(t, S.hello, .69) });
+    const walk = [0, 1.32], approach = 1 - smooth(span(t, walk)), walkingYaw = Math.atan2(1.28, -1.72);
+    const want = t < 1.08 ? walkingYaw : away ? AWAY : t < S.turn ? 1.43 : L.aladdin.yaw;
+    heading = t < .05 ? walkingYaw : turnToward(heading, want, dt, 3.2); hers = t < .05 ? L.mother.yaw : turnToward(hers, away ? AWAY - .2 : L.mother.yaw, dt, 2.8); genie.yaw = t < .05 ? L.genie.yaw : turnToward(genie.yaw, away ? -2.8 : L.genie.yaw, dt, 2.6);
+    Object.assign(T, { weight: 1, x: L.aladdin.x - 1.28 * approach, z: L.aladdin.z + 1.72 * approach,
+      yaw: heading, walk: .76 * between(t, walk[0], walk[1], .32), spell: .8 * hold(t, S.wish, .6), lookUp: .6 * hold(t, S.look, .7), cheer: hold(t, S.cheer, .7), wave: hold(t, S.hello, .69) });
     Object.assign(M, { weight: 1, x: L.mother.x, z: L.mother.z, yaw: hers, lookUp: .5 * hold(t, S.look, .7), call: .9 * hold(t, S.gasp, .6), clap: hold(t, S.clap, .69) });
     P.bow = hold(t, S.bow, .5); P.cheer = hold(t, S.spell, .6); P.offer = hold(t, [S.spell[1], S.build[1] - .6], .6); P.laugh = hold(t, S.laugh, .6); palace.built = part(t, S.build); hill.day = smooth(part(t, S.dawn));
-    if (clock.passed(.3)) sound('hello');
-    if (clock.passed(S.bow[0])) sound('hoho');
-    if (clock.passed(S.spell[0])) { sound('genie'); sparkle(2.2, 3.6, -1.6, 0xd8a0ff, 26); }
-    for (let i = 0; i < palace.count; i++) if (clock.passed(S.build[0] + (S.build[1] - S.build[0]) * palace.landed(i))) sound(i % 2 ? 'place' : 'build');
-    if (clock.passed(S.gasp[0] + .2)) sound('gasp');
-    if (clock.passed(S.dawn[0] + .5)) sound('sunrise');
-    if (clock.passed(S.build[1])) sparkle(0, 13, -16, 0xffe07a, 30, .4);
-    if (clock.passed(S.cheer[0])) sound('cheer');
-    if (clock.passed(S.hello[0])) sound('hello');
+    if (passed(.3)) sound('hello');
+    if (passed(S.bow[0])) sound('hoho');
+    if (passed(S.spell[0])) { sound('genie'); sparkle(2.2, 3.6, -1.6, 0xd8a0ff, 26); }
+    for (let i = 0; i < palace.count; i++) if (passed(S.build[0] + (S.build[1] - S.build[0]) * palace.landed(i))) sound(i % 2 ? 'place' : 'build');
+    if (passed(S.gasp[0] + .2)) sound('gasp');
+    if (passed(S.dawn[0] + .5)) sound('sunrise');
+    if (passed(S.build[1])) sparkle(0, 13, -16, 0xffe07a, 30, .4);
+    if (passed(S.cheer[0])) sound('cheer');
+    if (passed(S.hello[0])) sound('hello');
   }
 
   function perform(n, dt) {
@@ -110,20 +105,22 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step); else { const n = trick.update(step); if (trick.active) perform(n, step); together.join(step); }
+    const step = dt > 0 ? dt : 0;
+    if (film.playing) { act(storyTime, step); passed = () => false; } else { const n = trick.update(step); if (trick.active) perform(n, step); together.join(step); }
     for (const thing of [hero, mother, genie, hill, palace, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, mother, genie, hill, palace, sky]) thing.reset();
-    together.reset(); sparkles.clear(); heading = L.aladdin.yaw; hers = L.mother.yaw; next = 0; now = TRICKS.order[0]; hide(); genie.grow = 1; genie.yaw = L.genie.yaw; update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [trick, hero, mother, genie, hill, palace, sky]) thing.reset();
+    together.reset(); sparkles.clear(); heading = L.aladdin.yaw; hers = L.mother.yaw; next = 0; now = TRICKS.order[0]; rest(); genie.grow = 1; update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC['new-palace'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['new-palace'], tapTargets: [
     { ...targetOf(hero), cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
       onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.aladdin.yaw; trick.start(); } },
     ...[mother, genie, palace, ...hill.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

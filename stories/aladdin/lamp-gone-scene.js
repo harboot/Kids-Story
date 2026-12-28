@@ -3,14 +3,16 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { between } from '../../core/story-watch.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { aladdinPose } from './camera.js';
 import { createCharacter } from './cast.js';
 import { createCushions, createFootprints, createShadowPlay } from './clues.js';
 import { createLamp } from './lamp.js';
+import { createLampGoneFilm } from './lamp-gone-watch.js';
 import { metadata } from './metadata.js';
 import { DIVAN, STAND, createMoonHall, hallGround } from './moon-hall.js';
 import { MUSIC } from './music.js';
@@ -27,17 +29,6 @@ export const GONE_STEPS = Object.freeze({ paint: [-1, 9.3], picture: [.2, 9], co
 const S = GONE_STEPS, LAMP_REST = Object.freeze([STAND.x, STAND.top, STAND.z]);
 export const goneGround = (x, z) => (Math.hypot(x - H.x, z - H.z) < .8 ? 2.8 : Math.max(studioGround(x, z), hallGround(x, z)));
 export const GONE_POSE = aladdinPose([L.aladdin.x, L.aladdin.z], { orbitGround: goneGround });
-export const GONE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 2.6, -3], angle: .22, distance: 11.5, height: 2.4 }, // the hall in the moonlight
-    { t: 2.4, look: [.9, 1.6, -1.4], angle: .16, distance: 7.6, height: .9 }, // somebody is coming
-    { t: 5, look: [.8, 1.55, -.3], angle: .2, distance: 5.6, height: .5 }, // he takes the lamp
-    { t: 7.6, look: [1.6, 1.7, -2], angle: .12, distance: 7.6, height: .9 }, // and tiptoes away
-    { t: 9.8, look: [-.6, 1.5, 0], angle: .34, distance: 4.8, height: .5 }, // the picture is ready
-    { t: 12, look: [.8, 1.5, -.2], angle: .02, distance: 5.4, height: .7 }, // an empty cushion
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['prints', 'cushions', 'shadows']),
   prints: Object.freeze({ end: 8.6, turn: [.2, 5.6], point: [.6, 3.6], out: [.8, 3.6], gone: [5.6, 7.6], call: [4, 5.4], laugh: [3.8, 6.4] }),
   cushions: Object.freeze({ end: 8.8, storm: [.3, 2], back: [5.4, 7.4], swirl: [.2, 3], cheer: [3.4, 5.4], feathers: [2.4, 8.4] }),
@@ -50,8 +41,8 @@ export const TRICK_CINEMATICS = Object.freeze({
 });
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
-export function createLampGoneScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lamp-gone'), ...GONE_POSE, renderScene: scene, intro: GONE_INTRO });
+export function createLampGoneScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lamp-gone'), ...GONE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x2a2a6c, hemisphere: [0xd4ccff, 0x6a5890, 1.9], sun: { color: 0xdce4ff, intensity: 1.4, position: [-4, 9, 8] } });
   const sound = createStorySound(audio), hall = createMoonHall(THREE, scene, kit, { sound }), person = who => createCharacter(THREE, scene, kit, who, { ...L[who], sound }), hero = person('aladdin'), magician = person('magician');
@@ -60,31 +51,35 @@ export function createLampGoneScene({ THREE, scene, audio, reducedMotion = () =>
   lamp.scale.setScalar(.72); const hand = new THREE.Vector3(), left = new THREE.Vector3(), OFF = [0, 0, 0];
   let heading = 0, his = 0, next = 0, now = TRICKS.order[0], thrown = 0, taken = 0, storm = 0, light = 0, pictures = OFF, moment = 0;
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy && !magician.busy, onSettle: rest });
+  let storyTime = 0, passed = () => false;
+  const film = createLampGoneFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(name => TRICKS[name].end)), { onEnd: rest });
-  const ready = () => clock.settled && !trick.active && !hero.busy;
+  const ready = () => !film.playing && !trick.active && !hero.busy;
   function hide() { prints.show(0, 0, 0); light = 0; pictures = OFF; cushions.feathers(0); storm = 0; }
-  /** After the opening: an empty stand, and the magician by the curtain with the lamp in his hand. */
+  /** In Play: an empty stand, and the magician by the curtain with the lamp in his hand. */
   function rest() { resetTravel(hero.travel); resetTravel(magician.travel); hide(); magician.travel.palm = 1; studio.painted = thrown = taken = 1; hall.curtain = 0; }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const T = hero.travel, M = magician.travel, away = t > S.flee[0], come = part(t, S.come), way = away ? path.progress(1 - smooth(span(t, S.flee))) : enter.progress((come + smooth(come)) / 2), toStand = Math.atan2(STAND.x - L.thief[0], STAND.z - L.thief[1]);
-    heading = t < .05 ? L.painting : turnToward(heading, t < S.proud[0] ? L.painting : t < S.proud[1] ? -.35 : t < S.point[1] ? 1.35 : L.aladdin.yaw, dt, 3.4); his = t < .05 ? way.yaw : turnToward(his, away ? (t < S.flee[1] - .3 ? way.yaw + Math.PI : H.yaw) : t < S.come[1] - .4 ? way.yaw : t < S.laugh[0] ? toStand : .1, dt, 4);
-    studio.painted = part(t, S.picture); thrown = part(t, S.drop); Object.assign(T, { weight: 1, x: L.aladdin.x, z: L.aladdin.z, yaw: heading, paint: hold(t, S.paint, .6), nod: .5 * hold(t, S.proud, .4), call: .9 * hold(t, S.gasp, .6), point: hold(t, S.point, .6) });
+    heading = t < .05 ? L.painting : turnToward(heading, t < S.proud[0] ? L.painting : t < S.proud[1] ? -.35 : t < 11.94 ? 1.42 : t < 12.9 ? -1.62 : L.aladdin.yaw, dt, 3.4); his = t < .05 ? way.yaw : turnToward(his, away ? (t < S.flee[1] - .3 ? way.yaw + Math.PI : H.yaw) : t < S.come[1] - .4 ? way.yaw : t < S.laugh[0] ? toStand : .1, dt, 4);
+    const search = smooth(span(t, [10.42, 11.8])) * (1 - smooth(span(t, [12.16, 13.72])));
+    const searchSteps = .59 * (between(t, 10.42, 11.8, .33) + between(t, 12.16, 13.72, .35));
+    studio.painted = part(t, S.picture); thrown = part(t, S.drop);
+    Object.assign(T, { weight: 1, x: L.aladdin.x + 1.20 * search, z: L.aladdin.z + .34 * search, yaw: heading, walk: searchSteps, paint: hold(t, S.paint, .6), nod: .5 * hold(t, S.proud, .4), call: .9 * hold(t, S.gasp, .6), point: hold(t, S.point, .6) });
     const step = Math.max(hold(t, [S.come[0], S.come[1] - .4], .35), hold(t, [S.flee[0], S.flee[1] - .4], .35)); taken = part(t, S.take);
-    Object.assign(M, { weight: 1, x: way.position[0], z: way.position[2], yaw: his, walk: .75 * step, sneak: hold(t, [S.come[0] - .3, S.come[1]], .5), palm: hold(t, [S.reach[0], S.settle + 9], .5), laugh: .8 * hold(t, S.laugh, .5) });
+    Object.assign(M, { weight: 1, x: way.position[0], z: way.position[2], yaw: his, walk: .63 * step, sneak: hold(t, [S.come[0] - .3, S.come[1]], .5), palm: hold(t, [S.reach[0], S.settle + 9], .5), laugh: .8 * hold(t, S.laugh, .5) });
     hall.curtain = Math.max(hold(t, [.3, 1.5], .6), hold(t, [S.flee[1] - .8, S.flee[1] + .4], .6));
-    for (const at of [.2, 2.4, 7.2]) if (clock.passed(at)) sound('brush');
-    if (clock.passed(S.proud[0])) { sound('hello'); sparkle(-1.4, 2.2, .3, 0xffe07a); }
-    if (clock.passed(S.drop[1])) sound('pots');
-    if (clock.passed(S.come[0])) sound('tiptoe');
-    if (clock.passed(S.take[0])) sound('grab');
-    if (clock.passed(S.take[1])) sparkle(...lamp.position.toArray(), 0xffe07a);
-    if (clock.passed(S.laugh[0])) sound('chuckle');
-    if (clock.passed(S.flee[0])) sound('tiptoe');
-    if (clock.passed(S.flee[1])) sound('whoosh');
-    if (clock.passed(S.gasp[0] + .1)) sound('gasp');
-    if (clock.passed(S.point[0])) { sound('gone'); sparkle(STAND.x, STAND.top + .3, STAND.z, 0xb8c8ff, 18); }
+    for (const at of [.2, 2.4, 7.2]) if (passed(at)) sound('brush');
+    if (passed(S.proud[0])) { sound('hello'); sparkle(-1.4, 2.2, .3, 0xffe07a); }
+    if (passed(S.drop[1])) sound('pots');
+    if (passed(S.come[0])) sound('tiptoe');
+    if (passed(S.take[0])) sound('grab');
+    if (passed(S.take[1])) sparkle(...lamp.position.toArray(), 0xffe07a);
+    if (passed(S.laugh[0])) sound('chuckle');
+    if (passed(S.flee[0])) sound('tiptoe');
+    if (passed(S.flee[1])) sound('whoosh');
+    if (passed(S.gasp[0] + .1)) sound('gasp');
+    if (passed(S.point[0])) { sound('gone'); sparkle(STAND.x, STAND.top + .3, STAND.z, 0xb8c8ff, 18); }
   }
 
   function perform(n, dt) {
@@ -116,21 +111,23 @@ export function createLampGoneScene({ THREE, scene, audio, reducedMotion = () =>
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); moment += step;
-    if (!clock.settled) opening(t, step); else { const n = trick.update(step); if (trick.active) perform(n, step); }
+    const step = dt > 0 ? dt : 0; moment += step;
+    if (film.playing) { act(storyTime, step); passed = () => false; } else { const n = trick.update(step); if (trick.active) perform(n, step); }
     for (const thing of [hero, magician, hall, studio, sparkles]) thing.update(step);
     cushions.show(storm, moment); shadows.show(light, pictures, moment); place();
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, magician, hall, studio]) thing.reset();
-    sparkles.clear(); heading = L.painting; his = next = taken = thrown = moment = 0; now = TRICKS.order[0]; hide(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [trick, hero, magician, hall, studio]) thing.reset();
+    sparkles.clear(); heading = L.painting; his = next = taken = thrown = moment = 0; now = TRICKS.order[0]; rest(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC['lamp-gone'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['lamp-gone'], tapTargets: [
     { ...targetOf(hero), cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
       onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.aladdin.yaw; trick.start(); } },
     ...[magician, ...studio.targets, ...hall.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
