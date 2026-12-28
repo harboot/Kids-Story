@@ -7,7 +7,7 @@ import { COLORING_PARTS, createLittleMermaidColoring } from '../stories/little-m
 import { drawPage, LINE, FEATURE, readFigure } from '../core/coloring/drawing.js';
 import { BRUSH, brushWidth, createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
 import { createPaintedFigure, spreadPart } from '../core/coloring/paint-texture.js';
-import { createColoringScreen, fitPage, pagePoint, sideways } from '../core/coloring/coloring-screen.js';
+import { createColoringScreen, fitPage, MAX_ZOOM, pagePoint, sideways } from '../core/coloring/coloring-screen.js';
 
 const content = createLittleMermaidColoring({ THREE }), figure = readFigure(THREE, content.figure, content), page = drawPage(figure);
 const number = id => COLORING_PARTS.indexOf(id) + 1;
@@ -257,12 +257,40 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   stroke();
 
   // The bar on the right moves the picture; its handle follows the finger.
-  const bar = $('#coloring-scroll'), top = () => parseFloat($('#coloring-paint').style.top);
+  const frame = $('#coloring-view'), bar = $('#coloring-scroll'), top = () => parseFloat($('#coloring-paint').style.top);
   assert.ok(top() === 0);
   bar.fire('pointerdown', { clientY: 5 }); bar.fire('pointermove', { clientY: 5000 }); bar.fire('pointerup');
   assert.ok(Math.abs(top() + fitPage({ width: 400, height: 800 }, page).hidden) < .01);
   bar.fire('pointermove', { clientY: 0 });
   assert.ok(top() < 0, 'let go');
+
+  // Two fingers enlarge and move the picture; the first one's mark is taken back.
+  $('#coloring-palette').children[3].fire('click');
+  const paint = $('#coloring-paint'), width = () => parseFloat(paint.style.width), before = screen.paint.paint.slice();
+  const fitted = width(), radius = screen.paint.radius, finger = (name, id, x, y, timeStamp = 0) => stage.fire(name, { pointerId: id, clientX: x, clientY: y, timeStamp });
+  finger('pointerdown', 1, clientX, clientY);
+  finger('pointerdown', 2, clientX + 100, clientY, 50);
+  assert.deepEqual(screen.paint.paint, before);
+  finger('pointermove', 2, clientX + 200, clientY);
+  assert.ok(Math.abs(width() - fitted * 2) < .01, 'twice as far apart, twice as large');
+  assert.ok(Math.abs(screen.paint.radius - radius / 2) < .01, 'the brush stays as wide on the screen');
+  finger('pointermove', 2, clientX + 900, clientY);
+  assert.ok(Math.abs(width() - fitted * MAX_ZOOM) < .01);
+  finger('pointerup', 2, 0, 0);
+  finger('pointermove', 1, clientX + 5, clientY);
+  assert.deepEqual(screen.paint.paint, before, 'the finger left behind does not paint');
+  finger('pointerup', 1, 0, 0);
+  let kept = 0;
+  frame.fire('wheel', { deltaY: 5000, clientX, clientY, preventDefault: () => kept++ });
+  assert.ok(Math.abs(width() - fitted) < .01 && kept === 1, 'the wheel zooms back out');
+  // A finger laid down long after a real stroke does not undo it.
+  finger('pointerdown', 1, clientX, clientY);
+  finger('pointermove', 1, clientX + 60, clientY);
+  const drawnOn = screen.paint.paint.slice();
+  finger('pointerdown', 2, clientX + 100, clientY, 5000);
+  assert.deepEqual(screen.paint.paint, drawnOn);
+  finger('pointerup', 1, 0, 0);
+  screen.paint.undo();
 
   await screen.play();
   assert.equal(root.dataset.coloring, 'play');

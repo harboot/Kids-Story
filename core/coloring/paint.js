@@ -90,6 +90,15 @@ export function createPaint({ width, height, part }, { radius = width * .0485, p
     begin(x, y, color) { end(); before.set(paint); stroke = { x, y, color, part: 0 }; return draw(x, y); },
     move: draw,
     end,
+    /** Forgets the stroke under way, as if it never started; returns the changed rectangle or null. */
+    cancel() {
+      if (!stroke) return null;
+      stroke = null;
+      const touched = area;
+      area = null;
+      if (touched) rows(touched, (at, _, long) => paint.set(before.subarray(at, at + long), at));
+      return touched;
+    },
     clear() { end(); before.set(paint); paint.fill(ERASER); remember({ x: 0, y: 0, width, height }); },
     /** Takes back the last stroke or "clear all"; returns the changed rectangle or null. */
     undo() {
