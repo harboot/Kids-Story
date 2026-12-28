@@ -8,6 +8,7 @@ import { createGroundMesh } from '../../core/terrain.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
+import { createShoreFilm } from './shore-watch.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -45,25 +46,6 @@ const L = SHORE_LAYOUT;
 const P = L.pinocchio;
 
 const W = L.whale;
-/**
- * The 13-second cinematic follows the story text: Pinocchio on his rock looking out
- * to sea, Chirp hopping down from the village with the news, Big Blue rising and
- * spouting under the moon, Pinocchio's brave face as he points, then low over the
- * water after him as he swims far out toward the whale (cut: back on his rock).
- */
-export const SHORE_INTRO = Object.freeze({
-  duration: 13, absolute: true,
-  keys: Object.freeze([
-    { t: 0, look: [P.x, 1.4, P.z], angle: .6, distance: 4, height: 1.6 },
-    { t: 2.2, look: [2.8, .8, 0], angle: .3, distance: 5, height: 1.6 },
-    { t: 4.2, look: [W.x, 2, W.z], angle: .2, distance: 16, height: 3 },
-    { t: 5.7, look: [W.x, 3, W.z + 2], angle: -.25, distance: 13, height: 2.6 },
-    { t: 7.2, look: [P.x, 1.8, P.z], angle: .35, distance: 2.4, height: .3 },
-    { t: 8.6, look: [P.x, .6, P.z - 4], angle: .2, distance: 5.6, height: 2 },
-    { t: 10.2, look: [P.x, .4, P.z - 12], angle: 0, distance: 6, height: 1.8 },
-    { t: 11.1, look: [W.x, 2, W.z], angle: .1, distance: 14, height: 2.6 },
-  ]),
-});
 // The opening, in step with the cinematic: he looks out to sea (hand over his eyes),
 // Chirp hops down to his little rock and chirps the news, Big Blue rises and spouts,
 // Pinocchio points, dives in and swims far out; (cut) back on his rock.
@@ -88,7 +70,7 @@ export const SHORE_POSE = pinocchioPose({ ...P, y: P.rock, angle: .25 });
 // Scene 7: late at night Chirp brings the news that Geppetto's boat was swallowed by
 // a giant whale. Pinocchio sees Big Blue in the moonlit sea and jumps in.
 export function createShoreScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: SHORE_INTRO, ...SHORE_POSE });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...SHORE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {
@@ -217,7 +199,7 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
   const ready = () => settled && mode < 0 && !pinocchio.busy;
   const pinocchioTarget = {
     ...pinocchio, object: perch,
-    cinematic: () => (swimNext && ready() ? SWIM_CINEMATIC : null),
+    cinematic: () => (!film.playing && swimNext && ready() ? SWIM_CINEMATIC : null),
     onTap() {
       if (mode === 1) { pinocchio.onTap(); return; } // mid-swim: a happy wave from the water
       if (swimNext && ready()) { swimNext = false; startSwim(SWIM); return; }
@@ -271,12 +253,12 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
   const chirpHome = chirp.root.position.clone(), local = new THREE.Vector3();
   const towardWhale = Math.atan2(W.x - P.x, W.z - P.z) + TAU, towardChirp = Math.atan2(L.chirp.x - P.x, L.chirp.z - P.z);
   const range = (t, [a, b], edge = .7) => smooth((t - a) / edge) * (1 - smooth((t - b + edge) / edge));
-  let story = 0;
+  // The story, played by the film (shore-watch.js); at rest it has all happened.
+  let story = 0, filmAt = 0;
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < S.settle) story = S.settle;
       const before = story;
-      story += dt;
+      story = film.playing ? filmAt : story + dt;
       const t = story, passed = step => before < step && t >= step;
       whale.root.position.y = W.float - 3 * (1 - smooth((t - S.surface) / (S.up - S.surface)));
       // Where Pinocchio looks: out to sea, at Chirp, at Big Blue (then his own way).
@@ -297,26 +279,40 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
       if (passed(S.hop[0] + .1)) sound('boing');
       if (passed(S.chirp) && !chirp.busy) chirpTarget.onTap();
       if (passed(S.spout)) whale.onTap();
-      if (passed(S.dive) && !reducedMotion()) startSwim(OPEN_SWIM);
-      if (passed(S.cut) && mode === 1) { mode = -1; act = 0; plan = SWIM; } // (the camera is out at Big Blue)
+      if (passed(S.dive)) startSwim(OPEN_SWIM);
+      if (passed(S.cut) && !film.playing && mode === 1) { mode = -1; act = 0; plan = SWIM; } // (the camera is out at Big Blue)
       if (!settled && t >= S.settle && mode < 0) settled = true;
     },
-    reset() { story = 0; settled = false; lookYaw = null; chirp.root.position.copy(chirpHome); chirp.root.rotation.y = 0; },
+    reset() { // at rest: the news told, Big Blue up, Pinocchio back on his rock
+      story = S.settle; settled = true; lookYaw = null; yaw = P.yaw; want.look = want.point = 0;
+      chirp.root.position.copy(chirpHome); chirp.root.rotation.y = 0; whale.root.position.y = W.float;
+    },
   };
 
   const targets = [whale, pinocchioTarget, chirpTarget, crab, moonTarget, lighthouse, waves];
   const things = [opening, diving, whale, pinocchio, chirp, boat, moored, crab, moonTarget, lighthouse, waves];
+  const film = createShoreFilm({
+    crab, moon: moonTarget, pinocchio: L.pinocchio, whale: W,
+    at: seconds => { filmAt = seconds; },
+    start() { // before Chirp arrives, Big Blue still under the sea
+      sparkles.clear(); notes.clear();
+      for (const thing of things) thing.reset();
+      story = 0; filmAt = 0; settled = false;
+      opening.update(0);
+    },
+  });
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
-  return template.complete({
+  opening.reset();
+  return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.shore,
     update(dt) {
-      for (const thing of things) thing.update(dt);
+      for (const thing of things) thing.update(thing === diving && film.playing ? dt * .45 : dt); // (the film's swim is unhurried)
       diving.pose();
       notes.update(dt);
       sparkles.update(dt);
       splash.update(dt);
     },
-    reset() { sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); },
-  });
+    reset() { film.reset(); sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); opening.reset(); },
+  }), { watch: film });
 }

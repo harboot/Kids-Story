@@ -3,11 +3,13 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import { createStoryIntro } from '../core/story-intro.js';
+import { shotPose } from '../core/story-watch.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
 import { BELLY } from '../stories/pinocchio/belly.js';
-import { BELLY_INTRO, BELLY_LAYOUT, BELLY_STEPS, BELLY_VIEW, BIG_SNEEZE, SNEEZE, SNEEZE_CINEMATIC } from '../stories/pinocchio/belly-scene.js';
+import { BELLY_LAYOUT, BELLY_STEPS, BELLY_VIEW, BIG_SNEEZE, SNEEZE, SNEEZE_CINEMATIC } from '../stories/pinocchio/belly-scene.js';
+import { BELLY_FILM_MAP } from '../stories/pinocchio/belly-watch.js';
 
 // Scene 8, inside Big Blue: a doll's-house cutaway (the camera never passes a wall),
 // the hug, and three tickles that make the whale sneeze the boat out and back.
@@ -19,6 +21,17 @@ const build = () => {
   return { loader, played, scene: loader.load(FACTORIES[index], index) };
 };
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+// Plays the film up to story second `s`; call again to go on.
+const film = scene => {
+  let now = 0;
+  scene.watch.start();
+  return s => {
+    let i = 1;
+    while (i < BELLY_FILM_MAP.length - 1 && s > BELLY_FILM_MAP[i][1]) i++;
+    const [a, from] = BELLY_FILM_MAP[i - 1], [b, to] = BELLY_FILM_MAP[i], t = a + (b - a) * (s - from) / (to - from);
+    for (; now < t; now += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+  };
+};
 const find = (scene, name) => { let found; scene.scene.traverse(n => { if (!found && n.name === name) found = n; }); return found; };
 
 // Is a camera point clear of the walls? Inside the arch, or in front of its open part,
@@ -43,7 +56,13 @@ test('belly: the camera only turns round the open front and the cinematic never 
       const pos = [BELLY_VIEW.target[0] + Math.sin(a) * d, BELLY_VIEW.position[1], BELLY_VIEW.target[2] + Math.cos(a) * d];
       assert.equal(clear(pos), '', `normal view at turn ${turn}, scale ${scale}`);
     }
-    for (const plan of [BELLY_INTRO, SNEEZE_CINEMATIC]) {
+    const { loader, scene } = build(), { shots, duration } = scene.watch;
+    for (let t = 0; t < duration; t += .1) {
+      const { position } = shotPose(shots, t, duration, scale);
+      assert.equal(clear(position), '', `the film at ${t.toFixed(1)} s, scale ${scale}: ${position.map(n => n.toFixed(2))}`);
+    }
+    loader.unload();
+    for (const plan of [SNEEZE_CINEMATIC]) {
       const intro = createStoryIntro(plan);
       intro.play();
       for (let frame = 0; frame <= plan.duration * 60; frame++) {
@@ -57,7 +76,7 @@ test('belly: the camera only turns round the open front and the cinematic never 
 
 test('belly: Geppetto hugs and lifts Pinocchio; the third tickle sneezes the boat out and back', () => {
   const { loader, scene, played } = build();
-  run(scene, 14);
+  run(scene, 1);
   const geppetto = scene.tapTargets.find(t => t.id === 'geppetto'), pinocchio = scene.tapTargets.find(t => t.id === 'pinocchio');
   const body = find(scene, 'Pinocchio'), boat = find(scene, "Geppetto's boat");
   geppetto.onTap({});
@@ -89,18 +108,18 @@ test('belly: Geppetto hugs and lifts Pinocchio; the third tickle sneezes the boa
   loader.unload();
 });
 
-test('belly: the opening walks Pinocchio in from the mouth, then the hug and the big sneeze', () => {
+test('belly: the film walks Pinocchio in from the mouth, then the hug and the big sneeze', () => {
   const { loader, scene, played } = build();
-  const body = find(scene, 'Pinocchio'), boat = find(scene, "Geppetto's boat");
+  const body = find(scene, 'Pinocchio'), boat = find(scene, "Geppetto's boat"), to = film(scene);
   const home = boat.position.x;
-  run(scene, BELLY_STEPS.walk[0]);
+  to(BELLY_STEPS.walk[0]);
   assert.ok(body.position.x < -5, `at the mouth at first (${body.position.x.toFixed(2)})`);
-  run(scene, BELLY_STEPS.walk[1] - BELLY_STEPS.walk[0] + .6);
-  assert.ok(Math.hypot(body.position.x - BELLY_LAYOUT.pinocchio.x, body.position.z - BELLY_LAYOUT.pinocchio.z) < .01, 'by the candlelight');
-  run(scene, BELLY_STEPS.sneeze + SNEEZE.out - BELLY_STEPS.walk[1] - .6);
+  to(BELLY_STEPS.walk[1] + .1);
+  assert.ok(Math.hypot(body.position.x - BELLY_LAYOUT.pinocchio.x, body.position.z - BELLY_LAYOUT.pinocchio.z) < .05, 'by the candlelight');
+  let furthest = home;
+  for (let s = BELLY_STEPS.sneeze; s <= 13; s += .1) { to(s); furthest = Math.min(furthest, boat.position.x); }
   assert.ok(played.includes(SOUNDS.heart) && played.includes(SOUNDS.ahChoo), 'the hug and the sneeze');
-  assert.ok(boat.position.x < home - 6, 'the boat blown out of the mouth');
-  run(scene, BELLY_STEPS.settle - BELLY_STEPS.sneeze - SNEEZE.out + .5);
-  assert.ok(Math.abs(boat.position.x - home) < .01, 'back for play');
+  assert.ok(furthest < home - 6, 'the boat blown out of the mouth');
+  assert.ok(Math.abs(boat.position.x - home) < .01, 'and back again');
   loader.unload();
 });
