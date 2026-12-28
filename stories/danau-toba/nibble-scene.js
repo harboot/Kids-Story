@@ -1,3 +1,4 @@
+import { createNibbleFilm, nibbleStoryAt } from './nibble-watch.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
@@ -25,18 +26,6 @@ export const NIBBLE_POSE = {
   position: [.9, 1.45, 3.2], target: [.1, .75, -.9],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const NIBBLE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // One wide shot of the banyan and the path, Samosir walking in from the right.
-    { t: 0, look: [2.9, 1.3, .2], angle: -.58, distance: 8, height: 1.0 },
-    { t: 2.4, look: [SEAT.x, .8, SEAT.z], angle: .1, distance: 3.0, height: .5 },
-    { t: 3.5, look: [SEAT.x, .85, SEAT.z + .1], angle: .05, distance: 2.2, height: .5 },
-    { t: 5.2, look: [SEAT.x, .75, SEAT.z + .1], angle: .15, distance: 2.3, height: .6 },
-    { t: 8.1, look: [SEAT.x + .05, .55, SEAT.z + .2], angle: .4, distance: 2.0, height: .85 },
-    { t: 9.6, look: [SEAT.x, .8, SEAT.z], angle: .1, distance: 2.6, height: .55 },
-  ],
-});
 // The parcel's story tap replays the three bites from the opening of the leaf.
 const REPLAY_FROM = S.sit[1] + .1;
 export const BITE_CINEMATIC = Object.freeze({
@@ -51,7 +40,7 @@ export const BITE_CINEMATIC = Object.freeze({
 export const nibbleGround = meadowGround;
 
 export function createNibbleScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'nibble'), ...NIBBLE_POSE, renderScene: scene, intro: NIBBLE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'nibble'), ...NIBBLE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createStorySound(audio);
   createMeadow(THREE, scene, kit);
@@ -75,16 +64,22 @@ export function createNibbleScene({ THREE, scene, audio, reducedMotion = () => f
   });
   let heading = path.progress(0).yaw, idle = 0;
 
+  // The story, played by the film (nibble-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = nibbleStoryAt(filmAt);
     idle += dt;
-    const openingTime = clock.update(dt), replayTime = retell.update(dt);
+    const openingTime = film.playing ? storyAt : clock.update(dt), replayTime = retell.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const replaying = clock.settled && retell.active && replayTime >= 0;
     const playing = !clock.settled || replaying;
     const time = !clock.settled ? openingTime : replaying ? replayTime + REPLAY_FROM : S.settle;
     if (!reducedMotion() && playing) {
-      for (const bite of S.bites) if (clock.passed(bite) || retell.passed(bite - REPLAY_FROM)) sound('bite');
-      if (clock.passed(S.open[0]) || retell.passed(S.open[0] - REPLAY_FROM) || clock.passed(S.close[0])) sound('wrap');
-      if (clock.passed(S.sniff[0]) || retell.passed(S.sniff[0] - REPLAY_FROM)) sound('sniff');
+      for (const bite of S.bites) if (passed(bite) || retell.passed(bite - REPLAY_FROM)) sound('bite');
+      if (passed(S.open[0]) || retell.passed(S.open[0] - REPLAY_FROM) || passed(S.close[0])) sound('wrap');
+      if (passed(S.sniff[0]) || retell.passed(S.sniff[0] - REPLAY_FROM)) sound('sniff');
     }
     const going = smooth(span(time, S.walk));
     const place = path.progress(going);
@@ -139,16 +134,23 @@ export function createNibbleScene({ THREE, scene, audio, reducedMotion = () => f
     bird.tail.rotation.x = .3 * Math.sin(idle * 2) * .3 + .4 * pulse(hopTime, 2.2);
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     heading = path.progress(0).yaw;
     for (const action of [clock, retell, peek, flight, hop, wave, gait, storyTap]) action.reset();
     samosir.resetFace();
+  }
+  const film = createNibbleFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     music: MUSIC.nibble, update, reset,
     tapTargets: [
       { id: 'nibble-parcel', object: parcel.object, hit: createHitBox(THREE, parcel.object, { radius: .36, y: .13 }), ...storyTap },
@@ -156,7 +158,7 @@ export function createNibbleScene({ THREE, scene, audio, reducedMotion = () => f
       { id: 'banyan-bird', object: bird.perch, hit: createHitBox(THREE, bird.perch, { radius: .45, y: .1 }), onTap() { hop.start(); sound('bird'); } },
       { ...samosir, onTap() { if (!wave.active) { wave.start(); sound('greet'); } } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
 
 const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;

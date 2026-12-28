@@ -56,10 +56,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'nibble',
   title: 'Just One Bite',
   text: 'On the way, the rice smelled so good. Samosir sat under a big banyan tree and took one bite, then another, until only one grain was left.',
+  narration: Object.freeze([
+    'Off Samosir went with the parcel.',
+    'He sat down under a big banyan tree.',
+    'Mmm! The rice smelled so good.',
+    'He looked left, and he looked right.',
+    'One bite, then another, then another!',
+    'Uh oh. Only one grain was left.',
+    'Samosir felt very sorry.',
+  ]),
 }), Object.freeze({
   id: 'broken-promise',
   title: 'The Broken Promise',
   text: 'Toba opened the leaf and saw just one grain of rice. He lost his temper and shouted, “You child of a fish!”',
+  narration: Object.freeze([
+    'Samosir came to his father in the field.',
+    'He handed over the parcel.',
+    'Toba opened it: only one grain of rice!',
+    '“You child of a fish!” Toba shouted.',
+    'Oh no! He had broken his promise.',
+    'Samosir’s eyes filled with tears.',
+    'He hung his head, feeling very sad.',
+  ]),
 }), Object.freeze({
   id: 'warning',
   title: 'Mother’s Sadness',
