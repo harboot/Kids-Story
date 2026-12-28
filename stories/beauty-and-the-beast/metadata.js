@@ -101,7 +101,7 @@ export const scenes=Object.freeze([Object.freeze({
   "narration": [
     "Father was well. Belle hurried back to her friend.",
     "The garden was so quiet. “Where are you?”",
-    "The Beast stumbled toward the rose.",
+    "Belle found the Beast beside the rose. He looked dizzy.",
     "“I’m here,” he whispered. Only one petal remained.",
     "Belle ran to his side. “I came back!”",
     "The last red petal slipped away.",
@@ -116,8 +116,8 @@ export const scenes=Object.freeze([Object.freeze({
     "When the light faded, a prince stood there.",
     "Belle knew those eyes. “It’s you!”",
     "“You saw a friend in me and broke the spell.”",
-    "Sunshine poured through the castle windows.",
-    "Together they opened the garden to all and lived happily ever after."
+    "“Come, everyone!” Belle and the prince opened the garden gates.",
+    "Friends filled the rose garden, and they lived happily ever after."
   ]
 }),completeStoryMetadata]);
 export const metadata=Object.freeze({id:'beauty-and-the-beast',title:'Beauty and the Beast',canvasLabel:'Beauty and the Beast interactive 3D fairy tale',scenes});

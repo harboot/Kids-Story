@@ -102,7 +102,7 @@ export default {
   "narration": [
     "Ayah baik-baik saja. Belle bergegas kembali menemui sahabatnya.",
     "Taman begitu sunyi. “Kau di mana?”",
-    "Si Buruk Rupa berjalan terhuyung menuju mawar.",
+    "Belle menemukan si Buruk Rupa di dekat mawar. Ia tampak linglung.",
     "“Aku di sini,” bisiknya. Tinggal satu kelopak.",
     "Belle berlari mendekat. “Aku sudah kembali!”",
     "Kelopak merah terakhir pun jatuh.",
@@ -117,8 +117,8 @@ export default {
     "Saat cahaya memudar, tampak seorang pangeran.",
     "Belle mengenali tatapannya. “Ini kau!”",
     "“Kau menerimaku sebagai sahabat dan mematahkan kutukan.”",
-    "Sinar matahari membanjiri jendela kastil.",
-    "Mereka membuka taman untuk semua orang dan hidup bahagia selamanya."
+    "“Mari masuk!” Belle dan pangeran membuka gerbang taman.",
+    "Para sahabat memenuhi taman mawar, dan mereka hidup bahagia selamanya."
   ]
 }},
   ar: { character: 'Si Buruk Rupa', place: 'Taruh Si Buruk Rupa' },

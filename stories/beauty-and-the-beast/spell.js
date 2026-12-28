@@ -4,12 +4,15 @@ import {createVillagePerson} from './characters.js';
 const spec={name:'Prince',height:2.39,preset:'normal',skin:'#c58f70',hair:'side_parted',hairColor:'#513646',coat:'#385865',trousers:'#39384b',face:'square'};
 export function spell(THREE,scene,kit,beast){
   const prince=createVillagePerson(THREE,scene,kit,'prince',{x:0,z:0,yaw:0},{spec,costume:'court'});
+  beast.object.add(prince.object);
   const {mesh,box,round,matte}=kit,head=prince.rig.joints.get('head'),chest=prince.rig.joints.get('chest');
   const gold=matte(0xeab76e);
-  mesh(new THREE.CylinderGeometry(.236,.221,.076,16),gold,0,.201,0,1,1,1,head);
+  const crown=addGroup(THREE,head,'Open golden crown',0,.389,-.012);
+  mesh(new THREE.TorusGeometry(.178,.026,7,24),gold,0,0,0,1,1,.90,crown).rotation.x=Math.PI/2;
   for(let i=0;i<8;i++){
     const a=i*Math.PI/4;
-    mesh(new THREE.ConeGeometry(.056,.131,5),gold,.21*Math.sin(a),.301,.21*Math.cos(a),1,1,1,head);
+    mesh(new THREE.ConeGeometry(.050,.108,5),gold,.173*Math.sin(a),.058,.163*Math.cos(a),1,1,1,crown);
+    if(i%2===0)mesh(kit.facet,matte(0xb27baf),.181*Math.sin(a),.028,.173*Math.cos(a),.024,.037,.027,crown);
   }
   for(const s of [-1,1]){
     mesh(box,gold,s*.092,.065,.194,.031,.31,.036,chest).rotation.z=-s*.61;
@@ -29,7 +32,9 @@ export function spell(THREE,scene,kit,beast){
     Object.assign(prince.travel,beast.travel);
     prince.update(dt);
     const {x,y,z}=beast.object.position;
-    prince.object.position.set(x,y,z);prince.object.rotation.copy(beast.object.rotation);
+    // Both forms share the same interactive root and shadow.
+    prince.object.position.set(0,0,0);
+    prince.object.rotation.set(0,0,0);
     prince.object.visible=changed;beast.rig.root.visible=!changed;
     halo.visible=power>.001;halo.position.set(x,y+1.5,z);halo.rotation.y=t*2.2;
     halo.scale.setScalar(.3+.75*power);veil.opacity=power**3;

@@ -1,7 +1,6 @@
 import {court,follow} from './court.js';
 import {garden} from './garden.js';
 import {forestGround} from './forest.js';
-import {createSwallowGate} from './swallow-gate.js';
 import {createHitBox} from '../../core/story-scene.js';
 import {between} from '../../core/story-watch.js';
 import {smooth} from '../../core/story-timeline.js';
@@ -23,9 +22,8 @@ export const ROSE_FRAMES=[
 ];
 
 function morningGarden(THREE,scene,kit,sound,{beast}){
-  const set=garden(THREE,scene,kit,sound,{sideView:true});
-  const gate=createSwallowGate(THREE,scene,kit,-10.2);
-  gate.object.scale.setScalar(.86);
+  const set=garden(THREE,scene,kit,sound,{sideView:true,entry:true});
+  const gate=set.gate;
   set.openGate=gate.open;
   const wildlife=morningWildlife(THREE,scene,kit,sound);
   const {reset,update}=set;
