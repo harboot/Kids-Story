@@ -5,7 +5,7 @@ import story from '../stories/beauty-and-the-beast/index.js';
 import {VILLAGE_POSE,VILLAGE_REPLAY,villageGround,VILLAGE_LAYOUT} from '../stories/beauty-and-the-beast/village-scene.js';
 import {checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,buildScene,measureScene,measurePlace} from './helpers/story-checks.mjs';
 import {checkFilms} from './helpers/watch-checks.mjs';
-checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|rose|skiff|brass-bloom|globe|atlas|seeds|robins|wheel|stars)$/,retap:true});
+checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|luminous-flowers|rose|skiff|brass-bloom|estate-gate|road-lantern|morning-birds|morning-dew|cricket|monkey|globe|atlas|seeds|robins|wheel|stars)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
@@ -82,21 +82,49 @@ function watchScene(index,inspect){
   }
   loader.unload();
 }
-test('Father takes a rose before the Beast approaches',()=>watchScene(2,(t,find)=>{
-  const flower=find('Gift rose'),beast=find('Beast');
-  if(t===0||t===15)assert.equal(flower.position.x,-1.65);
-  if(t===26)assert.ok(beast.position.z<-7&&flower.position.x>-1.5);
-  if(t===46)assert.ok(beast.position.z>-.5&&flower.position.distanceTo(find('Belle’s father').position)<1.8);
+test('Father picks the rose before the Beast leaves the castle and speaks',()=>watchScene(2,(t,find)=>{
+  const flower=find('Gift rose'),beast=find('Beast'),father=find('Belle’s father');
+  const gate=find('Avenue gate leaf 1'),shadow=find('beast court shadow');
+  assert.ok(find('Morning songbirds')&&find('Dew on garden leaves')&&find('Garden cricket')&&find('Peeking monkey'));
+  if(t===0){
+    assert.ok(beast.visible&&shadow.visible&&Math.abs(gate.rotation.y)===0);
+    assert.ok(find('Gate of swallows')&&find('Swallow crest')&&find('Moonstone castle').rotation.y<-.8);
+  }
+  if(t===15)assert.equal(flower.position.x,-1.65);
+  if(t>=1&&t<=26)assert.ok(!beast.visible&&!shadow.visible);
+  if(t===24)assert.ok(flower.position.x>-1.5);
+  if(t===30)assert.ok(beast.visible&&Math.abs(gate.rotation.y)>1&&beast.position.z>-10.2);
+  if(t>=42&&t<=65){
+    assert.ok(father.position.distanceTo(new THREE.Vector3(-.69,0,.57))<.002);
+    assert.ok(beast.position.distanceTo(new THREE.Vector3(1.14,0,-.05))<.002);
+    assert.ok(flower.position.distanceTo(father.position)<1.8);
+  }
+}));
+test('Forest light fades from sunset to dusk and resets',()=>watchScene(1,(t,find)=>{
+  const sun=find('Setting sun');
+  assert.ok(find('Dusk sky'));
+  assert.ok(find('Fireflies among the pines').count>=180&&find('Luminous castle flowers'));
+  if(t===0)assert.equal(sun.position.y,12);
+  if(t===69)assert.ok(sun.position.y<7);
 }));
 
 checkColorMerge(story,'belle-meets-the-beast');
 import {gateGround} from '../stories/beauty-and-the-beast/meeting-scene.js';
 checkCameraClearance(story.id,[{name:'Castle gate',plan:COURT_REPLAY,pose:COURT_POSE,ground:gateGround,reach:15}]);
-test('Belle stays while Father goes home through the garden',()=>watchScene(3,(t,find)=>{
+test('Belle meets the Beast at the outer gate and Father goes home',()=>watchScene(3,(t,find)=>{
   const belle=find('Belle'),father=find('Belle’s father'),beast=find('Beast');
-  if(t===0)assert.equal(belle.position.z,.57);
-  if(t===26)assert.ok(belle.position.distanceTo(beast.position)<2.2&&father.position.x<belle.position.x);
-  if(t===69)assert.ok(belle.position.z<-4&&beast.position.z<belle.position.z&&father.position.z>7);
+  const wall=find('Gate of swallows'),keep=find('Moonstone castle'),door=find('Avenue gate leaf 1');
+  assert.ok(wall.position.z-keep.position.z>30&&keep.rotation.y>.5);
+  assert.ok(find('Swallow crest')&&find('Gate lantern'));
+  assert.ok(!find('Belle’s book')&&!find('Rose urn'));
+  if(t===2)assert.equal(Math.abs(door.rotation.y),0);
+  if(t===15)assert.ok(Math.abs(door.rotation.y)>1.4);
+  if(t>=22&&t<=49){
+    for(const [actor,x,z] of [[belle,-.45,.56],[father,-1.65,1.45],[beast,1.22,-.05]]){
+      assert.ok(actor.position.distanceTo(new THREE.Vector3(x,0,z))<.002);
+    }
+  }
+  if(t===69)assert.ok(belle.position.z<wall.position.z&&beast.position.z<belle.position.z&&father.position.z>7);
 }));
 
 checkColorMerge(story,'the-enchanted-castle');
@@ -106,6 +134,12 @@ test('Belle watches the skiff rise and the mechanical flower unfold',()=>watchSc
   const ship=find('Cloud skiff'),petal=find('Brass petal 8');
   if(t===0)assert.ok(ship.position.y<1.4&&petal.rotation.x<.3);
   if(t===27)assert.ok(ship.position.y>2.4&&find('Belle').position.x<-1);
+  assert.ok(!find('Belle’s book')&&find('Gallery balcony and furnishings'));
+  assert.ok(find('Gallery chandelier').position.y>7);
+  if(t===44){
+    const belle=find('Belle');
+    assert.ok(Math.sin(belle.rotation.y)>.96&&belle.position.x>-1.8);
+  }
   if(t===56)assert.ok(petal.rotation.x>1.3&&find('Belle').position.x>1);
 }));
 
@@ -113,7 +147,8 @@ checkColorMerge(story,'a-growing-friendship');
 test('The globe turns, the island atlas opens and Belle reads',()=>watchScene(5,(t,find)=>{
   if(t===25)assert.ok(find('Atlas seas').rotation.y>6);
   if(t===38)assert.ok(find('Island cover').rotation.z>2.8);
-  if(t===46)assert.ok(find('Book front hinge').rotation.y<-1.8);
+  if(t===46)assert.ok(find('Belle’s book').visible&&find('Book front hinge').rotation.y<-1.8);
+  if(t===25)assert.ok(!find('Belle’s book').visible);
   if(t===0)assert.equal(find('Island cover').rotation.z,0);
 }));
 
@@ -196,4 +231,15 @@ test('Homepage AR places Beast and reacts to a tap',async()=>{
     }
     disposeObjectTree(model.object);
   }
+});
+
+import {walkPath} from '../stories/beauty-and-the-beast/walking.js';
+test('Story paths turn before translating and plant their feet at a stop',()=>{
+  const path=[[0,0,0,Math.PI],[5,3,0,0],[10,3,0,1]];
+  const turning=walkPath(path,.3),moving=walkPath(path,2.5),stopped=walkPath(path,8);
+  assert.equal(turning.x,0);
+  assert.equal(turning.walk,0);
+  assert.ok(moving.x>0&&moving.walk>0&&Math.abs(moving.yaw-Math.PI/2)<.001);
+  assert.equal(stopped.x,3);
+  assert.equal(stopped.walk,0);
 });

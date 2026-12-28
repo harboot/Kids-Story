@@ -1,7 +1,7 @@
 import {createSceneKit} from '../../core/scene-kit.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {createStoryScene,toTapTarget} from '../../core/story-scene.js';
-import {createActionClock,createStoryTap,smooth} from '../../core/story-timeline.js';
+import {createActionClock,createStoryTap} from '../../core/story-timeline.js';
 import {createFilm,between} from '../../core/story-watch.js';
 import {mergeColoredParts} from '../../core/merge-parts.js';
 import {createSoftShadow} from '../../core/ar/ar-shadow.js';
@@ -10,24 +10,22 @@ import {createRoyal} from './royal.js';
 import {createStorySound} from './audio.js';
 import {VILLAGE_MUSIC} from './music.js';
 import {metadata} from './metadata.js';
+import {walkPath} from './walking.js';
 
 export const COURT_POSE={position:[.5,3.4,7.4],target:[0,1.3,0]};
 export const COURT_REPLAY={duration:6,fromPose:true,absolute:true,keys:[
   {t:1.8,look:[.78,1.78,0],angle:-.2,distance:4.8,height:1.3},
   {t:4,look:[-.2,1.38,0],angle:.18,distance:5.5,height:1.2},
 ]};
-export function follow(actor,t,path,pose={}){
-  const i=path.findIndex(([at])=>at>t),j=i<0?path.length-1:i;
-  const [a,x,z,yaw]=path[j-1],[b,X,Z,Y]=path[j],u=Math.min(1,(t-a)/(b-a)),k=smooth(u);
-  Object.assign(actor.travel,{weight:1,x:x+(X-x)*k,z:z+(Z-z)*k,yaw:yaw+(Y-yaw)*k,
-    walk:Math.hypot(X-x,Z-z)>.05?.83*Math.sin(Math.PI*u):0,...pose});
+export function follow(actor,t,path,pose={},strideSpeed){
+  Object.assign(actor.travel,{weight:1,...walkPath(path,t,strideSpeed),...pose});
 }
-export function court({THREE,scene,audio,reducedMotion=()=>false},{index,homes,build,ground,frames,direct,turnLimit}){
+export function court({THREE,scene,audio,reducedMotion=()=>false},{index,homes,build,ground,frames,direct,turnLimit,lighting,actorOptions={}}){
   const kit=createSceneKit(THREE,scene,{flatShading:true}),sound=createStorySound(audio);
-  setupSceneLighting(THREE,scene,{sky:0xc3dfe3,fog:[30,110],fogColor:0xc2d8d9,hemisphere:[0xffedd5,0x89987d,1.92],sun:{color:0xffe3bd,intensity:1.92,position:[-7,13,6]}});
+  setupSceneLighting(THREE,scene,lighting??{sky:0xc3dfe3,fog:[30,110],fogColor:0xc2d8d9,hemisphere:[0xffedd5,0x89987d,1.92],sun:{color:0xffe3bd,intensity:1.92,position:[-7,13,6]}});
   const actors={},shadows={};
   for(const [id,home] of Object.entries(homes)){
-    actors[id]=id==='beast'?createRoyal(THREE,scene,kit,id,home,sound):createVillagePerson(THREE,scene,kit,id,home,{sound});
+    actors[id]=id==='beast'?createRoyal(THREE,scene,kit,id,home,sound):createVillagePerson(THREE,scene,kit,id,home,{sound,carryBook:false,...actorOptions[id]});
     shadows[id]=createSoftShadow(THREE,scene,{radius:id==='beast'?[.65,.48]:[.49,.36],opacity:.45,y:.015,name:id+' court shadow'});
   }
   const cast=Object.values(actors),set=build(THREE,scene,kit,sound,actors);
@@ -48,6 +46,7 @@ export function court({THREE,scene,audio,reducedMotion=()=>false},{index,homes,b
     }
     for(const a of cast){
       a.update(dt);const {x,z}=a.object.position;
+      shadows[a.id].mesh.visible=a.object.visible;
       shadows[a.id].mesh.position.set(x,.015,z);
     }
     set.update(dt,time,film.playing);

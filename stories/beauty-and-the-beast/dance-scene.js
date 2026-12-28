@@ -2,6 +2,7 @@ import {addGroup} from '../../core/geometry.js';
 import {between} from '../../core/story-watch.js';
 import {smooth} from '../../core/story-timeline.js';
 import {court,follow} from './court.js';
+import {walkAmount} from './walking.js';
 import {room,roomGround,ornaments} from './room.js';
 
 export function ballroom(THREE,scene,kit,sound,night=true){
@@ -43,7 +44,7 @@ function dance(actor,t,s){
   }else if(t<=46){
     const u=(t-24)/22,a=smooth(u)*4*Math.PI,k=between(t,24,46,2);
     Object.assign(actor.travel,{weight:1,x:s*.89*Math.cos(a),z:s*.89*Math.sin(a),yaw:face-a,
-      walk:.87*Math.sin(Math.PI*u),talk:.72*k,bow:.29*k*(1+Math.sin(a)),wave:0});
+      walk:walkAmount(.89*4*Math.PI*6*u*(1-u)/22),talk:.72*k,bow:.29*k*(1+Math.sin(a)),wave:0});
   }else{
     const path=s>0?[[46,.89,0,face],[53,1.25,-.24,-1],[61,1.25,-.24,-1],[70,.41,.74,-.08]]:
       [[46,-.89,0,face],[53,-1.32,.35,.35],[60,-1.32,.35,1.68],[64,-1.32,.35,.26],[70,-.17,5,0]];

@@ -8,8 +8,10 @@ import { createVillagePerson } from './characters.js';
 import { createStorySound } from './audio.js';
 import { VILLAGE_MUSIC } from './music.js';
 import { metadata } from './metadata.js';
+import {createDome} from '../../core/outside.js';
 import {forest,forestGround} from './forest.js';
 import {createFilm,between} from '../../core/story-watch.js';
+import {walkPath} from './walking.js';
 import {smooth,span} from '../../core/story-timeline.js';
 
 export const FOREST_POSE={position:[.75,3.2,7],target:[0,1.2,-.6]};
@@ -26,16 +28,24 @@ const path=[[0,1,4,3.35],[10,-.55,0,4],[16,-1,-.85,4.4],[20,-1,-.85,1.55],
   [28,2.3,-1,1.4],[33,2.3,-1,-.6],[39,.5,-.75,-1.6],[43,.5,-.75,-3.2],
   [50,-1,-4,-3.4],[57,.5,-6.2,-3.55],[64,.25,-9,-2.9],[70,0,-11,-3.15]];
 function journey(t){
-  const i=path.findIndex(p=>p[0]>t),j=i<0?path.length-1:i;
-  const [a,x,z,yaw]=path[j-1],[b,X,Z,Y]=path[j],u=span(t,[a,b]),k=smooth(u);
-  return {weight:1,x:x+(X-x)*k,z:z+(Z-z)*k,yaw:yaw+(Y-yaw)*k,
-    walk:Math.hypot(X-x,Z-z)>.1?.8*Math.sin(Math.PI*u):0,
+  return {weight:1,...walkPath(path,t),
     bow:.6*between(t,13,18,1),wave:between(t,31,36,1)+between(t,65,70,1),
     talk:between(t,30,38,1)+between(t,64,69,1)};
 }
 export function createForestScene({THREE,scene,audio,reducedMotion=()=>false}){
   const kit=createSceneKit(THREE,scene,{flatShading:true}),sound=createStorySound(audio);
-  setupSceneLighting(THREE,scene,{sky:0x8496be,fog:[17,108],fogColor:0x8b9bb6,hemisphere:[0xffeae0,0x69759b,1.8],sun:{color:0xffdeb0,intensity:1.7,position:[-8,13,7]}});
+  const {sun,hemisphere}=setupSceneLighting(THREE,scene,{
+    sky:0xe6a09d,fog:[19,100],fogColor:0xc68d9d,
+    hemisphere:[0xf6b9b7,0x51446d,1.42],
+    sun:{color:0xffb276,intensity:1.85,position:[-29,9,-40]},
+  });
+  createDome(THREE,scene,{below:0x916f91,horizon:0xf7a77d,above:0x534e88,name:'Dusk sky'});
+  const disk=new THREE.Mesh(new THREE.SphereGeometry(3.4,24,12),
+    new THREE.MeshBasicMaterial({color:0xffc387,fog:false}));
+  disk.name='Setting sun';
+  disk.position.set(-35,12,-62);
+  scene.add(disk);
+  const mist=new THREE.Color(0x84799b),apricot=scene.fog.color.clone();
   const set=forest(THREE,scene,kit,sound),home={x:0,z:0,yaw:.1};
   const father=createVillagePerson(THREE,scene,kit,'father',home,{sound});
   const shadow=createSoftShadow(THREE,scene,{radius:[.46,.34],opacity:.48,y:.012,name:'Trail shadow'});
@@ -64,6 +74,11 @@ export function createForestScene({THREE,scene,audio,reducedMotion=()=>false}){
     }
     father.update(dt);
     const {x,z}=father.object.position;shadow.mesh.position.set(x,.012,z);
+    const dusk=film.playing?smooth(span(time,[6,66])):0;
+    disk.position.y=12-5.2*dusk;
+    scene.fog.color.copy(apricot).lerp(mist,dusk*.72);
+    sun.intensity=1.85-1.14*dusk;
+    hemisphere.intensity=1.42-.27*dusk;
     set.update(dt,time,guide,shine);
   }
   function reset(){film.reset();clear();action.reset();tap.reset();update(0);}

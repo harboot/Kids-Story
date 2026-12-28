@@ -14,9 +14,13 @@ export function rose(THREE,parent,{mesh,round,matte},name,x,y,z,petals=8){
   }
   return flower;
 }
-export function garden(THREE,scene,kit,sound,{fading=false}={}){
+export function garden(THREE,scene,kit,sound,{fading=false,sideView=false}={}){
   woodland(THREE,scene,kit);
-  const keep=castle(THREE,scene,kit,-14),{mesh,round,box,matte}=kit;
+  const keep=castle(THREE,scene,kit,sideView?-23:-14),{mesh,round,box,matte}=kit;
+  if(sideView){
+    keep.object.position.x=-6.6;
+    keep.object.rotation.y=-.95;
+  }
   const stone=matte(0xc4b9ac),leaf=matte(0x336453);
   const beds=addGroup(THREE,scene,'Rose parterre');
   for(let i=0;i<24;i++){
