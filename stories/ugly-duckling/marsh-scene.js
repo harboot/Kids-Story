@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
@@ -13,22 +13,13 @@ import { addReeds } from './flora.js';
 import { createMarsh, MARSH, marshGround } from './marsh.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
+import { between } from '../../core/story-watch.js';
+import { createMarshFilm, MARSH_STEPS as S } from './marsh-watch.js';
 
-// Scene 4: a wide reed marsh in the golden late afternoon. The grey duckling slips
-// under the farm's old fence and runs through the tall reeds to the water. Three wild
-// ducks swim past; he steps toward them, flapping hopefully, but they glance at him,
-// take off and fly away without him, over the reeds to the far pool. He hops onto a fallen log, sits, hangs his head,
-// then looks out at the setting sun, all alone (his face, lit gold, about 3 s). The camera
-// stands on one spot and turns in place; the opening's keys follow him through the
-// reeds (they brush past the lens) and end on him against the sunset.
-export const MARSH_STEPS = Object.freeze({
-  run: [.3, 3.6], swim: [2.4, 6.2], hope: [4.8, 6.2], glance: [5, 6.2], takeoff: [6.2, 9], watch: [6.4, 8.6],
-  hop: [8.7, 9.3], sad: [9.3, 10.8], sunset: [10.6, 12.6], settle: 12.6,
-});
-const S = MARSH_STEPS;
+// Watch follows the escape; Play starts at the fallen log.
 const L0 = MARSH.log;
 export const MARSH_LAYOUT = Object.freeze({
-  run: [[-7.6, 0, 4.6], [-4.6, 0, 2.8], [-2.2, 0, 1.4], [-.2, 0, .6], [.4, 0, .45]],
+  run: [[-7.9, 0, 4.85], [-7.6, 0, 4.6], [-4.6, 0, 2.8], [-2.2, 0, 1.4], [-.2, 0, .6], [.4, 0, .45]],
   seat: [L0.x - .15, 0, L0.z + .05],
   swim: { from: [7.2, -4.4], to: [.6, -3.3] },
   fly: [-8.9, 0, -1.4], // over the reeds to the far pool, away from him
@@ -44,28 +35,6 @@ const SUNSET_YAW = yawTo(L.seat, [-30, 0, 2]);
 
 // The camera orbits freely through 360° around the main character.
 export const MARSH_POSE = heroPose([L.seat[0], 1, L.seat[2]], [-1.35, 1.5, 1.55], { distance: 5.5, height: 1, orbitGround: marshGround });
-export const MARSH_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // He slips under the old fence at the farm's edge, toward the camera.
-    { t: 0, look: [-7.3, .6, 4.4], angle: 1.9, distance: 3.2, height: .7 },
-    // He runs through the tall reeds: the camera keeps ahead of him, so his face shows.
-    { t: 1.8, look: [-4.2, .7, 2.6], angle: 1.85, distance: 3, height: .7 },
-    { t: 3.3, look: [-.6, .75, .7], angle: 1.1, distance: 3.2, height: .6 },
-    // Wild ducks swim past on the golden water; he steps toward them, hoping. The camera
-    // looks across from the east: his face on one side, the ducks on the other.
-    { t: 5, look: [1.3, .7, -1.55], angle: 1.56, distance: 3.7, height: .7 },
-    // They take off and fly away over the reeds to the far pool: wide, from across the
-    // pool, so the whole flight shows and his upturned face stays in the frame.
-    { t: 6.6, look: [-2, 2.6, -2.8], angle: 2.6, distance: 6.8, height: -.85 },
-    { t: 8, look: [-3.5, 1.9, -1.2], angle: 2.2, distance: 6.4, height: -.45 },
-    // He hops onto the log and sits: from in front of him.
-    { t: 9.1, look: [L0.x - .1, .95, L0.z], angle: -1, distance: 2.6, height: .5 },
-    // His face as he hangs his head, then looks at the sunset.
-    { t: 10.3, look: [L0.x - .15, 1.1, L0.z], angle: -.8, distance: 2, height: .35 },
-    { t: 11.6, look: [L0.x - .15, 1.15, L0.z], angle: -1.4, distance: 2.4, height: .3 },
-  ],
-});
 // The grey duckling's story tap: he looks after the wild ducks again, alone on his log.
 export const LONELY_REPLAY = Object.freeze({
   duration: 4.8, fromPose: true, absolute: true,
@@ -76,9 +45,9 @@ export const LONELY_REPLAY = Object.freeze({
 });
 export const marshSceneGround = marshGround;
 
-export function createMarshScene({ THREE, scene, audio, reducedMotion = () => false }) {
+export function createMarshScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'marsh'),
-    renderScene: scene, ...MARSH_POSE, intro: MARSH_INTRO });
+    renderScene: scene, ...MARSH_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
@@ -124,36 +93,28 @@ export function createMarshScene({ THREE, scene, audio, reducedMotion = () => fa
     return { bug, phase: i * .8 };
   });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !grey.busy });
   const lookAgain = createActionClock(LONELY_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: LONELY_REPLAY,
-    ready: () => clock.settled && !lookAgain.active,
+    ready: () => !film.playing && !lookAgain.active,
     playing: () => lookAgain.active,
     start() { lookAgain.start(); sound('sad'); },
     react() { grey.onTap(); },
   });
   const paddle = createActionClock(2.4), sway = createActionClock(2.2), croak = createActionClock(2), hide = createActionClock(2.6), gather = createActionClock(2.5);
-  let heading = 0, idle = 0;
+  let heading = 0, idle = 0, time = 0;
   const wildHeadings = wild.map(() => -Math.PI / 2);
+  const film = createMarshFilm({ layout: L, setTime(t) { time = t; }, resetPose, sound });
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), again = lookAgain.update(dt), settled = clock.settled;
+    const settled = !film.playing, t = settled ? S.settle : time, again = lookAgain.update(dt);
     const at = step => settled || t >= step;
-    if (!reducedMotion()) {
-      if (clock.passed(S.run[0] + .2)) sound('rustle');
-      if (clock.passed(S.swim[0] + .4)) sound('quack');
-      if (clock.passed(S.hope[0])) sound('cheep');
-      if (clock.passed(S.takeoff[0])) sound('flutter');
-      if (clock.passed(S.sad[0])) sound('sad');
-      if (clock.passed(S.sunset[0] + .3)) sound('longing');
-    }
     // He runs through the reeds, watches the wild ducks, hops onto the log and sits.
     let x, y = 0, z, facing;
     if (!at(S.run[1])) { const p = runPath.progress(smooth(span(t, S.run))); [x, , z] = p.position; facing = p.yaw; }
     else if (!at(S.hop[0])) {
-      const step = hold(t, [S.hope[0], S.hope[1] + .4], .4);
+      const step = between(t,S.hope[0],S.hope[1]+.6,1.2);
       x = STOP[0] - .35 * step; z = STOP[2] - .35 * step;
       facing = t < S.takeoff[0] ? yawTo(STOP, [3.6, 0, -3.6]) : yawTo(STOP, [-3, 0, -6]);
     } else {
@@ -170,8 +131,8 @@ export function createMarshScene({ THREE, scene, audio, reducedMotion = () => fa
     const gaze = settled ? .4 : hold(t, [S.sunset[0], S.settle + 1], .6);
     const hope = settled ? 0 : hold(t, S.hope, .35);
     grey.pose(dt, {
-      walk: settled ? 0 : hold(t, [S.run[0], S.run[1] - .1], .3) + .7 * hope,
-      flap: .8 * hope, quack: hope, sit: settled || t > S.hop[1] ? 1 : 0,
+      walk: settled ? 0 : between(t,S.run[0],S.run[1],.7) + .43*(between(t,S.hope[0],S.hope[0]+1.2,.46)+between(t,S.hope[1]-.6,S.hope[1]+.6,.46)),
+      flap: .8 * hope, quack: hope, sit: settled ? 1 : smooth(span(t, [S.hop[1],S.hop[1]+.63])),
       lookUp: Math.max(.7 * (settled ? 0 : hold(t, S.watch, .4)), .35 * gaze, .3 * replay), bow: .7 * sad,
       look: settled ? 0 : .5 * hold(t, S.watch, .4),
       expression: at(S.glance[1]) ? 'sad' : hope > .3 ? 'happy' : 'surprised',
@@ -194,7 +155,7 @@ export function createMarshScene({ THREE, scene, audio, reducedMotion = () => fa
       const kick = paddle.t >= 0 ? hold(paddle.t, [0, 2], .3) : 0;
       duck.pose(dt, { swim: 1 - flying, fly: flying, spread: .4 * flying, stretch: .5 * flying + .3 * kick,
         quack: settled ? 0 : hold(t, [S.swim[0] + .3, S.swim[0] + 1], .2) + hold(t, [S.takeoff[0], S.takeoff[0] + .8], .2) + kick,
-        tilt: t > S.glance[0] && t < S.glance[1] ? .3 : 0 });
+        tilt: .3*between(t,S.glance[0],S.glance[1],.65) });
     });
     paddle.update(dt);
 
@@ -216,19 +177,20 @@ export function createMarshScene({ THREE, scene, audio, reducedMotion = () => fa
     });
   }
 
-  function reset() {
-    idle = 0;
+  function resetPose() {
+    idle = time = 0;
     heading = 0;
     wildHeadings.fill(-Math.PI / 2);
-    for (const action of [clock, lookAgain, storyTap, paddle, sway, croak, hide, gather]) action.reset();
+    for (const action of [lookAgain, storyTap, paddle, sway, croak, hide, gather]) action.reset();
     for (const actor of [grey, ...wild]) actor.reset();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.marsh,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -238,5 +200,5 @@ export function createMarshScene({ THREE, scene, audio, reducedMotion = () => fa
       prop('snail', snail, .5, .1, hide, 'pop'),
       prop('fireflies', fireflies, 1.2, .8, gather, 'bloom'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

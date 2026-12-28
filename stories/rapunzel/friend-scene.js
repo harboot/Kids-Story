@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createFriendFilm, friendStoryAt } from './friend-watch.js';
 import { addLongBraid, createPerson } from './characters.js';
 import { metadata } from './metadata.js';
 import { addSparrow, createTowerRoom, ROOM, roomGround } from './room.js';
@@ -51,25 +52,6 @@ export const FRIEND_POSE = {
   position: [2.1, 1.6, -2.35], target: [.2, 1.35, -2.95],
   framing: { verticalFov: 60, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 55,
 };
-export const FRIEND_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // The prince climbs in at the window, the moon behind him.
-    { t: 0, look: [0, 1.4, -3.9], angle: .12, distance: 2.9, height: .2 },
-    { t: 1.5, look: [.1, 1.5, -3.2], angle: .15, distance: 2.1, height: .1 },
-    // Rapunzel turns from her wheel, startled, as he sees her; then she slowly smiles.
-    { t: 2.4, look: [-1.9, 1.5, -.8], angle: 2.1, distance: 1.7, height: .05 },
-    { t: 3.4, look: [-1.95, 1.55, -.78], angle: 2.6, distance: 2, height: .05 },
-    { t: 5.4, look: [-1.95, 1.55, -.76], angle: 2.5, distance: 1.7, height: .05 },
-    // He holds out the spool of silk: both of them, from the side.
-    { t: 6.9, look: [-1.5, 1.4, -1.15], angle: .72, distance: 1.9, height: .1 },
-    // She carries the silk across the room to the ladder.
-    { t: 7.9, look: [-.4, 1.35, -2.4], angle: .3, distance: 1.6, height: .12 },
-    // She weaves by the window while the evenings pass: her face, her hands, the ladder.
-    { t: 9, look: [.95, 1.4, -3.2], angle: 1.0, distance: 1.3, height: .15 },
-    { t: 10.8, look: [.95, 1.45, -3.2], angle: 1.05, distance: 1.3, height: .15 },
-  ],
-});
 // Rapunzel's story tap: close by her while she weaves another rung and smiles.
 export const WEAVE_REPLAY = Object.freeze({
   duration: 4.6, fromPose: true, absolute: true,
@@ -82,7 +64,7 @@ export const friendGround = roomGround;
 
 export function createFriendScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'friend'),
-    renderScene: scene, ...FRIEND_POSE, intro: FRIEND_INTRO });
+    renderScene: scene, ...FRIEND_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
@@ -135,16 +117,22 @@ export function createFriendScene({ THREE, scene, audio, reducedMotion = () => f
   const spin = createActionClock(2.4), slide = createActionClock(2.2), flare = createActionClock(2.2), hop = createActionClock(2), twirl = createActionClock(2.2);
   let pHeading = Math.PI, rHeading = AT_WHEEL, idle = 0, wheelTurn = 0, flicker = 0, spoolTurn = 0;
 
+  // The story, played by the film (friend-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
     idle += dt;
     flicker += dt * 7;
-    const t = clock.update(dt), again = weaveAgain.update(dt), settled = clock.settled;
+    was = storyAt;
+    if (film.playing) storyAt = friendStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt), again = weaveAgain.update(dt), settled = !film.playing && clock.settled;
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(.2)) sound('climb');
-      if (clock.passed(S.startle[0] + .2)) sound('gasp');
-      if (clock.passed(S.smile[0] + .6)) sound('greet');
-      if (clock.passed(S.gift[0] + .3)) sound('leaves');
-      if (clock.passed(S.weave[0])) sound('weave');
+      if (passed(.2)) sound('climb');
+      if (passed(S.startle[0] + .2)) sound('gasp');
+      if (passed(S.smile[0] + .6)) sound('greet');
+      if (passed(S.gift[0] + .3)) sound('leaves');
+      if (passed(S.weave[0])) sound('weave');
     }
     // The prince climbs up to the sill, steps down into the room, and brings the silk.
     let p, pFacing;
@@ -203,11 +191,11 @@ export function createFriendScene({ THREE, scene, audio, reducedMotion = () => f
     const extra = again < 0 ? 0 : (again > 2 ? 1 : 0);
     set.rungs.forEach((rung, i) => { rung.visible = i < Math.round(woven) + extra; });
     // The evenings pass: the moon crosses the window and the sill candle burns down.
-    const passed = settled ? 1 : smooth(span(t, S.evenings));
+    const elapsed = settled ? 1 : smooth(span(t, S.evenings));
     const [m0, m1] = EVENINGS.moon;
-    set.moon.position.x = m0[0] + (m1[0] - m0[0]) * passed;
-    set.moon.position.y = m0[1] + (m1[1] - m0[1]) * passed;
-    const height = EVENINGS.wax[0] + (EVENINGS.wax[1] - EVENINGS.wax[0]) * passed;
+    set.moon.position.x = m0[0] + (m1[0] - m0[0]) * elapsed;
+    set.moon.position.y = m0[1] + (m1[1] - m0[1]) * elapsed;
+    const height = EVENINGS.wax[0] + (EVENINGS.wax[1] - EVENINGS.wax[0]) * elapsed;
     set.wax.scale.y = height;
     set.sillFlame.position.y = .07 + .3 * height;
     set.sillFlame.scale.setScalar(1 + .08 * Math.sin(flicker * 1.4));
@@ -233,7 +221,8 @@ export function createFriendScene({ THREE, scene, audio, reducedMotion = () => f
     spool.rotation.y = spoolTurn;
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     flicker = 0;
     wheelTurn = 0;
@@ -243,13 +232,19 @@ export function createFriendScene({ THREE, scene, audio, reducedMotion = () => f
     for (const action of [clock, weaveAgain, storyTap, spin, slide, flare, hop, twirl]) action.reset();
     rapunzel.reset();
     prince.reset();
+  }
+  const film = createFriendFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.friend,
     tapTargets: [
       { ...rapunzel, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -260,5 +255,5 @@ export function createFriendScene({ THREE, scene, audio, reducedMotion = () => f
       prop('bookshelf', set.shelf, .9, 1.1, slide, 'page'),
       prop('sparrow', sparrow, .4, .1, hop, 'chirp'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
