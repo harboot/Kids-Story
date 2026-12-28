@@ -5,7 +5,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { BAZAAR, bazaarGround as marketGround, createBazaar } from './bazaar.js';
@@ -16,6 +16,7 @@ import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, arc, lambert } from './props.js';
 import { createCanopy, createCoins, createRibbons, createYarn } from './silks.js';
+import { createBazaarFilm } from './bazaar-watch.js';
 import { addSky } from './sky.js';
 
 // Scene 1, "The Busy Bazaar": Aladdin runs through the crowd with three rolls of cloth, throws
@@ -34,18 +35,6 @@ export const BAZAAR_STEPS = Object.freeze({
 const S = BAZAAR_STEPS;
 export const bazaarGround = (x, z) => ([L.mother, L.customer, L['spice-seller']].some(p => Math.hypot(x - p.x, z - p.z) < .8) ? 1.95 : Math.hypot(x - L.musician.x, z - L.musician.z) < 1 ? 1.7 : marketGround(x, z));
 export const BAZAAR_POSE = aladdinPose([L.aladdin.x, L.aladdin.z], { orbitGround: bazaarGround });
-export const BAZAAR_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-2, 4, -8], angle: .35, distance: 12.6, height: 5.8 }, // the city, its palace and the bunting
-    { t: 2.2, look: [2, 1.4, 1.4], angle: .1, distance: 5.6, height: 1.6 }, // here he comes
-    { t: 4, look: [0, 1.5, -1.1], angle: .5, distance: 4.4, height: 1.2 },
-    { t: 5.8, look: [0, 1.6, 0], angle: .2, distance: 4.9, height: .9 },
-    { t: 8.2, look: [.2, 1.7, 0], angle: -.3, distance: 5.2, height: 1 }, // the silk dances
-    { t: 10, look: [1.5, 1.3, 0], angle: -.15, distance: 4.5, height: 1.1 },
-    { t: 12.2, look: [-.4, 1.4, 0], angle: .05, distance: 5, height: 1.2 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['ribbons', 'canopy', 'yarn']),
   ribbons: Object.freeze({ end: 7.2, swirl: [.1, 5.6], out: [.5, 2.6], gone: [4.4, 6.5], cheer: [6, 6.5] }),
   canopy: Object.freeze({ end: 7.4, up: [.1, 5.4], open: [.5, 1.9], shut: [5, 6.4], clap: [2, 4.8] }),
@@ -68,8 +57,8 @@ function createBasket(THREE, scene, kit) {
   return { fill(k) { silk.visible = k > .01; silk.scale.setScalar(Math.max(.01, k)); } };
 }
 
-export function createBazaarScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bazaar'), ...BAZAAR_POSE, renderScene: scene, intro: BAZAAR_INTRO });
+export function createBazaarScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bazaar'), ...BAZAAR_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe4f4, fog: [48, 125], fogColor: 0xf6e2bc, hemisphere: [0xfff6e4, 0xc89a68, 2.1], sun: { color: 0xffe8bc, intensity: 2.1, position: [6, 10, 8] } });
   const sky = addSky(THREE, scene, { top: 0x3f9ae4, mid: 0xa4daf4, horizon: 0xffe6b4, sun: { direction: [.45, .5, -.6], color: 0xfff4c4, size: 5 }, clouds: { color: 0xfffaf0, emissive: 0x908878 } });
@@ -85,19 +74,20 @@ export function createBazaarScene({ THREE, scene, audio, reducedMotion = () => f
   const run = createPathMover(L.path.map(([x, z]) => [x, 0, z]), { smoothing: .7 }), basketTop = [L.basket[0], .42, L.basket[1]];
   let heading = 0, next = 0, now = TRICKS.order[0];
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy, onSettle() { resetTravel(hero.travel); settled(); } });
+  let time = 0, passed = () => false;
+  const film = createBazaarFilm({ resetPose, render(t, cues) { time = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(name => TRICKS[name].end)), { onEnd() { resetTravel(hero.travel); hide(); } });
   const together = createCrowd([mother, customer, seller]), { ask, join } = together, everybody = amount => { ask(mother, 'clap', amount); ask(customer, 'clap', amount); ask(seller, 'cheer', amount); };
-  const ready = () => clock.settled && !trick.active && !hero.busy;
+  const ready = () => !film.playing && !trick.active && !hero.busy;
   function hide() { ribbons.hide(); canopy.hide(); yarn.show(0, 0); }
   const lay = () => carried.forEach((roll, i) => { roll.position.set(...BAZAAR.rolls[i]); roll.rotation.set(0, 0, 0); });
   function settled() { lay(); hide(); basket.fill(1); coins.show(0); }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const T = hero.travel, way = run.progress(1 - (1 - part(t, S.run)) ** 1.6), back = smooth(span(t, S.home)), [x, , z] = way.position;
     const want = t < S.run[1] - .45 ? way.yaw : t < S.home[0] ? Math.PI : L.aladdin.yaw;
     heading = t < .05 ? way.yaw : turnToward(heading, want, dt, 5);
-    Object.assign(T, { weight: 1, x: lerp(x, L.aladdin.x, back), z: lerp(z, L.aladdin.z, back), yaw: heading, walk: Math.max(1 - smooth(span(t, [S.run[1] - .5, S.run[1]])), .6 * hold(t, [S.home[0], S.home[1] - .3], .25)),
+    Object.assign(T, { weight: 1, x: lerp(x, L.aladdin.x, back), z: lerp(z, L.aladdin.z, back), yaw: heading, walk: Math.max(.62 * (1 - smooth(span(t, [S.run[1] - .5, S.run[1]]))), .52 * hold(t, [S.home[0], S.home[1] - .3], .25)),
       carry: 1 - smooth(span(t, S.toss)), toss: .5 * hold(t, [S.toss[0] + .15, S.fly[0] + .2], .4), swirl: hold(t, [S.swirl[0], S.swirl[1] - .7], .7), palm: hold(t, S.palm, .5), cheer: hold(t, S.cheer, .7) });
     // The rolls lie across his arms, then fly onto the stall one after the other.
     carried.forEach((roll, i) => {
@@ -108,14 +98,14 @@ export function createBazaarScene({ THREE, scene, audio, reducedMotion = () => f
     ribbons.show(0, 1.8 * smooth(n / (long - .9)), 1.8 * smooth((n - 1.5) / (long - 1.5)), t, basketTop); basket.fill(smooth(span(t, S.fold)));
     if (t >= S.pay[0] && t <= S.pay[1]) coins.show(span(t, S.pay), palmOf(customer), palmOf(hero)); else coins.show(0);
     ask(mother, 'wave', hold(t, [1.4, 2.8], .7)); ask(mother, 'clap', hold(t, [6.4, 8.8], .6)); ask(seller, 'wave', hold(t, [.6, 2.2], .7)); ask(customer, 'clap', hold(t, [6.8, 8.6], .6)); customer.travel.palm = hold(t, S.palm, .5); everybody(hold(t, S.cheer, .7));
-    if (clock.passed(.1)) sound('bazaar');
-    if (clock.passed(.3)) sound('steps');
-    if (clock.passed(S.fly[0] + .35)) sound('thud');
-    if (clock.passed(S.silk[0])) sound('silk');
-    if (clock.passed(7.4)) sparkle(0, 2, 0, 0xffb0c4);
-    if (clock.passed(S.fold[0])) { sound('fold'); sparkle(basketTop[0], .7, basketTop[2], 0xffd86a); }
-    if (clock.passed(S.pay[0])) sound('coins');
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1)) sound('bazaar');
+    if (passed(.3)) sound('steps');
+    if (passed(S.fly[0] + .35)) sound('thud');
+    if (passed(S.silk[0])) sound('silk');
+    if (passed(7.4)) sparkle(0, 2, 0, 0xffb0c4);
+    if (passed(S.fold[0])) { sound('fold'); sparkle(basketTop[0], .7, basketTop[2], 0xffd86a); }
+    if (passed(S.pay[0])) sound('coins');
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function perform(n, dt) {
@@ -142,22 +132,24 @@ export function createBazaarScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step); else { customer.travel.palm = 0; const n = trick.update(step); if (trick.active) perform(n, step); }
+    const step = dt > 0 ? dt : 0;
+    if (film.playing) { act(time, step); passed = () => false; } else { customer.travel.palm = 0; const n = trick.update(step); if (trick.active) perform(n, step); }
     join(step); musician.travel.sit = 1;
     for (const thing of [hero, ...others, bazaar, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, ...others, bazaar, sky]) thing.reset();
+  function resetPose() {
+    time = 0; passed = () => false;
+    for (const thing of [trick, hero, ...others, bazaar, sky]) thing.reset();
     together.reset(); sparkles.clear(); musician.object.position.y = SEAT; heading = next = 0; now = TRICKS.order[0];
-    hide(); basket.fill(0); coins.show(0); update(0);
+    settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.bazaar, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.bazaar, tapTargets: [
     { ...targetOf(hero), cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
       onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.aladdin.yaw; trick.start(); } },
     ...[...others, ...bazaar.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

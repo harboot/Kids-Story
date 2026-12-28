@@ -6,10 +6,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'bazaar',
   title: 'The Busy Bazaar',
   text: 'Long ago, in a golden city by the desert, lived a cheerful boy named Aladdin. Every day he helped his mother sell colorful cloth at the busy bazaar.',
+  narration: [
+    "In a golden city by the desert, Aladdin hurries through the busy bazaar.",
+    "He carries colorful cloth to his mother’s stall.",
+    "Up go the rolls! They land on the counter beside his mother.",
+    "Aladdin swirls a bright ribbon of silk for a shopper.",
+    "The silk dances through the air toward her basket.",
+    "It folds into the basket, and the shopper pays for the cloth.",
+    "Aladdin and his mother smile and cheer together.",
+  ],
 }), Object.freeze({
   id: 'stone-door',
   title: 'The Stone Door',
   text: 'One day a magician took Aladdin far into the desert. He said some magic words, and a great stone door rumbled open! “Go inside,” he said, “and bring me the old lamp.”',
+  narration: [
+    "A magician leads Aladdin far into the desert.",
+    "Aladdin follows him to a wall of tall red rocks.",
+    "The magician raises his hands and says some magic words.",
+    "Rumble! A great stone door slides open.",
+    "The magician points to the cave. “Go inside,” he says.",
+    "“Bring me the old lamp.” A picture of the lamp glows above him.",
+    "Aladdin nods. Now he knows what to look for.",
+  ],
 }), Object.freeze({
   id: 'jewel-garden',
   title: 'The Jewel Garden',
