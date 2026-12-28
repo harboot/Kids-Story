@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
@@ -345,4 +346,11 @@ test('a detail too small to paint keeps its own color, and a thin scrap takes th
   assert.equal(drawing.part[at(30, 85)], 2, 'what is large enough is painted as before');
   assert.equal(figure.pieces[3].part, 1);
   assert.equal(drawing.part[at(82, 12)], 3, 'a part that is small everywhere stays paintable');
+});
+
+test('Play carries the app logo like a story page; the drawing does not', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.match(css, /#story\[data-coloring="play"\] #story-watermark \{ display: block; z-index: 51; \}/);
+  assert.match(css, /#story\[data-coloring\] #story-watermark \{ display: none; \}/);
+  assert.match(css, /#story\[data-coloring\] > :not\(#coloring\):not\(#view\):not\(#story-watermark\)/);
 });
