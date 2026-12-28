@@ -14,7 +14,7 @@ export function createCottageFilm({ setTime, resetPose, sound }) {
     { at: 30, look: [-0.5, 0.85, -1.64], angle: 0.55, distance: 2.9, height: 0.6 },
     { at: 40, look: [1.45, 0.8, -0.92], angle: 0.88, distance: 3.6, height: 0.7 },
     { at: 50, look: [3.95, 1.27, -4.03], angle: -1.22, distance: 2.18, height: 0.35 },
-    { at: 60, look: [-2.05, 0.8, 1.24], angle: 1.29, distance: 3.1, height: 0.68 },
+    { at: 60, look: [-2.5, 1, 0.85], angle: -1.1, distance: 2.2, height: 0.75 },
   ];
   return createFilm({
     duration: COTTAGE_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .12, start: resetPose,
