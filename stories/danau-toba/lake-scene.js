@@ -1,3 +1,4 @@
+import { createLakeFilm, lakeStoryAt } from './lake-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
@@ -34,19 +35,6 @@ const diveYaw = Math.atan2(entryX - launchX, entryZ - launchZ);
 
 export const LAKE_POSE = { position: [safeX - 3.1, safeY + 2.6, safeZ + 5.7], target: [safeX, safeY + .72, safeZ - .39] };
 const midX = (safeX + motherSummit[0]) / 2, midZ = (safeZ + motherSummit[2]) / 2;
-export const LAKE_INTRO = Object.freeze({
-  duration: settle, absolute: true,
-  keys: [
-    { t: 0, look: [safeX - .5, safeY + .3, safeZ + .5], angle: -1.0, distance: 9, height: 3.5 },
-    { t: 2.8, look: [midX, safeY + .75, midZ], angle: -1.03, distance: 3.6, height: .5 },
-    // Close on Ibu's face as she waves goodbye.
-    { t: 4.4, look: [motherSummit[0], safeY + .85, motherSummit[2]], angle: -1.5, distance: 2.6, height: .4 },
-    { t: 6.3, look: [launchX, launchY + .6, launchZ], angle: -.6, distance: 5.5, height: 1.8 },
-    { t: 7.6, look: [entryX + .3, lakeLevel + .5, entryZ], angle: -.4, distance: 6, height: 2.4 },
-    // Samosir on the hill and the fish's farewell leap in one frame.
-    { t: 9.0, look: [10.06, 7.4, -10.4], angle: .55, distance: 7.5, height: 1.3 },
-  ],
-});
 export const ISLAND_VIEW = {
   duration: 6, fromPose: true, absolute: true,
   keys: [
@@ -160,15 +148,21 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
     react() { if (clock.settled && !ripple.active) { ripple.start(); sound('puddle'); } },
   });
 
+  // The story, played by the film (lake-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
-    const time = clock.update(dt);
+    was = storyAt;
+    if (film.playing) storyAt = lakeStoryAt(filmAt);
+    const time = film.playing ? storyAt : clock.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const storyTime = Math.min(time, settle);
     if (!reducedMotion()) {
-      if (clock.passed(.3)) sound('flood');
-      if (clock.passed(S.wave[0])) sound('greet');
-      if (clock.passed(WATER_ENTRY)) sound('splash');
-      if (clock.passed(WATER_ENTRY + .17)) sound('magic');
-      if (clock.passed(S.clear[0] + .8)) sound('clearSky');
+      if (passed(.3)) sound('flood');
+      if (passed(S.wave[0])) sound('greet');
+      if (passed(WATER_ENTRY)) sound('splash');
+      if (passed(WATER_ENTRY + .17)) sound('magic');
+      if (passed(S.clear[0] + .8)) sound('clearSky');
     }
 
     // Samosir stays on the summit: he faces Ibu, watches her dive, then smiles at the lake.
@@ -204,18 +198,26 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
     summit.update(storyTime > S.clear[0], puddleTime, leafTime, reducedMotion() ? 0 : time);
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     wildlife.reset();
     for (const action of [clock, ripple, bird, island, wave, motherGait, puddleTap, rainAgain]) action.reset();
     heading = CHILD_WAVE_YAW;
     motherHeading = MOTHER_WAVE_YAW;
     samosir.resetFace();
     mother.resetFace();
+  }
+  const film = createLakeFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lake'), ...LAKE_POSE, intro: LAKE_INTRO, renderScene: scene }).complete({
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lake'), ...LAKE_POSE, renderScene: scene });
+  return Object.assign(template.complete({
     music: MUSIC.lake, update, reset,
     tapTargets: [
       { id: 'rain-cloud', object: weather.cloud, hit: createHitBox(THREE, weather.cloud, { radius: 2.45, y: .41 }),
@@ -230,7 +232,7 @@ export function createLakeScene({ THREE, scene, audio, reducedMotion = () => fal
         onTap() { if (clock.settled && !bird.active) { bird.start(); sound('bird'); } } },
       { ...samosir, onTap() { if (clock.settled && !wave.active) { wave.start(); sound('greet'); } } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
 
 const pulse = time => time < 0 ? 0 : Math.sin(Math.PI * time / 2.18) ** 2;

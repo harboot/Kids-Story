@@ -108,10 +108,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'lake',
   title: 'A Lake and an Island',
   text: 'Mother waved goodbye and leaped into the water, a golden fish once more. The valley became Lake Toba, and the hill became Samosir Island.',
+  narration: Object.freeze([
+    'Water filled the valley like a great sea.',
+    'Ibu waved goodbye to Samosir.',
+    'Samosir watched her with tears in his eyes.',
+    'Then Ibu leapt into the water.',
+    'She became a golden fish again.',
+    'The fish jumped once more to say farewell.',
+    'The valley became Lake Toba, and the hill became Samosir Island.',
+  ]),
 }), Object.freeze({
   id: 'island',
   title: 'Samosir’s Island',
   text: 'Every morning, a golden fish leaped to say hello. And Samosir learned that a promise is precious.',
+  narration: Object.freeze([
+    'The sun rose over the calm lake.',
+    'Samosir stood on his green island.',
+    'A golden fish leapt up to greet him.',
+    '“Good morning, Mother,” he waved.',
+    'Neighbours came rowing across the water.',
+    'They waved to him happily.',
+    'Samosir always remembered that a promise is precious.',
+  ]),
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
