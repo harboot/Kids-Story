@@ -15,6 +15,7 @@ import { DENIAL_FILM_MAP } from '../stories/malin-kundang/denial-watch.js';
 import { TEARS_FILM_MAP } from '../stories/malin-kundang/tears-watch.js';
 import { STONE_FILM_MAP } from '../stories/malin-kundang/stone-watch.js';
 import { createSceneKit } from '../core/scene-kit.js';
+import { createVillager } from '../stories/malin-kundang/characters.js';
 import { createHomeSet } from '../stories/malin-kundang/home.js';
 import { createGadang } from '../stories/malin-kundang/village.js';
 import story from '../stories/malin-kundang/index.js';
@@ -228,17 +229,28 @@ test('the play camera turns round Malin from close by, with nothing between them
   }
 });
 
-test('everyone waves with the right hand', () => {
-  for (const [index, { id }] of story.load().sceneFactories.entries()) {
-    const { loader, scene } = buildScene(story.load().sceneFactories, index);
-    for (const target of scene.tapTargets.filter(entry => entry.object.getObjectByName('rightWrist') && entry.pose)) {
-      const height = side => target.object.getObjectByName(`${side}Wrist`).getWorldPosition(new THREE.Vector3()).y;
-      const shoulder = () => target.object.getObjectByName('rightShoulder').getWorldPosition(new THREE.Vector3()).y;
-      target.pose(0, { wave: 1 });
-      scene.scene.updateMatrixWorld(true);
-      assert.ok(height('right') > shoulder() && height('left') < shoulder(), `${id}: ${target.id}`);
+test('everyone waves with the right hand, also with a load or while pointing', () => {
+  const scene = new THREE.Scene(), kit = createSceneKit(THREE, scene, { flatShading: true });
+  for (const id of ['malin', 'adult', 'wife', 'mother', 'fisher', 'vendor', 'captain', 'sailor']) {
+    const person = createVillager(THREE, scene, kit, id, 0, 0, 0, () => {});
+    const height = name => person.object.getObjectByName(name).getWorldPosition(new THREE.Vector3()).y;
+    for (const pose of [{}, { carry: 1 }, { reach: 1 }, { shade: 1 }, { farewell: .7 }]) {
+      person.pose(0, { wave: 1, ...pose });
+      scene.updateMatrixWorld(true);
+      assert.ok(height('rightWrist') > height('rightShoulder'), `${id} raises the right hand (${Object.keys(pose)})`);
+      assert.ok(height('leftWrist') < height('leftShoulder'), `${id} keeps the left hand down (${Object.keys(pose)})`);
     }
-    loader.unload();
+    // A tap greets with the same hand.
+    person.reset();
+    person.onTap();
+    let left = -9, right = -9;
+    for (let frame = 0; frame < 130; frame++) {
+      person.pose(1 / 60);
+      scene.updateMatrixWorld(true);
+      left = Math.max(left, height('leftWrist'));
+      right = Math.max(right, height('rightWrist'));
+    }
+    assert.ok(right > left + .4, `${id} greets with the right hand`);
   }
 });
 
