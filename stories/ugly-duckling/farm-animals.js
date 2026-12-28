@@ -91,7 +91,7 @@ export function createChicken(THREE, scene, kit, x, z, yaw, sound, { hen = false
 
 /** A turkey: a round bronze body, a red wattle and a tail that fans out (`puff`). */
 export function createTurkey(THREE, scene, kit, x, z, yaw, sound, { parent = scene } = {}) {
-  const { mesh, matte, round, facet, box } = kit;
+  const { mesh, matte, round, box } = kit;
   const object = addGroup(THREE, parent, 'Turkey', x, 0, z, yaw);
   const model = addGroup(THREE, object, 'Turkey model');
   model.scale.setScalar(1.5);
@@ -100,13 +100,40 @@ export function createTurkey(THREE, scene, kit, x, z, yaw, sound, { parent = sce
   mesh(round, bronze, 0, 0, 0, .36, .32, .42, body);
   mesh(round, dark, 0, -.06, .16, .3, .26, .3, body);
   const fan = addGroup(THREE, body, 'Turkey fan', 0, .1, -.34);
+  const plume = new THREE.Shape();
+  plume.moveTo(-.033, 0);
+  plume.lineTo(-.073, .43);
+  plume.quadraticCurveTo(-.10, .65, 0, .70);
+  plume.quadraticCurveTo(.10, .65, .073, .43);
+  plume.lineTo(.033, 0);
+  plume.closePath();
+  const plumeShape = new THREE.ExtrudeGeometry(plume, {
+    depth: .018, bevelEnabled: true, bevelSize: .004, bevelThickness: .004,
+    bevelSegments: 1, curveSegments: 5,
+  });
+  const featherMaterial = matte(0xffffff).clone();
+  featherMaterial.vertexColors = true;
+  const featherShapes = [0x5a3e2a, 0x8a6440].map(baseColor => {
+    const geometry = plumeShape.clone();
+    const position = geometry.getAttribute('position');
+    const base = new THREE.Color(baseColor), tip = new THREE.Color(0xe8d8b8);
+    const color = new THREE.Color(), colors = [];
+    for (let vertex = 0; vertex < position.count; vertex++) {
+      const blend = THREE.MathUtils.smoothstep(position.getY(vertex), .50, .65);
+      color.copy(base).lerp(tip, blend);
+      colors.push(color.r, color.g, color.b);
+    }
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    return geometry;
+  });
+  plumeShape.dispose();
   const fanFeathers = [];
   for (let i = 0; i < 9; i++) {
     const a = (i - 4) * .3;
-    const feather = addGroup(THREE, fan, 'Fan feather', 0, 0, 0);
+    // Stagger the solid plumes so their faces stay separated even when the fan folds.
+    const feather = addGroup(THREE, fan, 'Fan feather', 0, 0, (i - 4) * .035);
     feather.rotation.z = a * .4;
-    mesh(box, i % 2 ? matte(0x8a6440) : matte(0x5a3e2a), 0, .32, 0, .14, .62, .03, feather);
-    mesh(box, matte(0xe8d8b8), 0, .62, .01, .14, .06, .03, feather);
+    mesh(featherShapes[i % 2], featherMaterial, 0, 0, 0, 1, 1, 1, feather);
     feather.userData.angle = a;
     fanFeathers.push(feather);
   }
@@ -146,27 +173,82 @@ export function createTurkey(THREE, scene, kit, x, z, yaw, sound, { parent = sce
 
 /** A fat ginger cat that sits; pose(dt, { arch (back up, tail high), purr, look }). */
 export function createCat(THREE, scene, kit, x, z, yaw, sound, { parent = scene } = {}) {
-  const { mesh, matte, round, facet } = kit;
+  const { mesh, matte, round } = kit;
   const object = addGroup(THREE, parent, 'Cat', x, 0, z, yaw);
   const model = addGroup(THREE, object, 'Cat model');
   model.scale.setScalar(1.6);
-  const fur = matte(0xe0903e), light = matte(0xf6dcb4), stripe = matte(0xb86a2a);
+  const fur = matte(0xd9893f), light = matte(0xffe1b9), stripe = matte(0x9f532a);
+  const nose = matte(0xba635d), innerEar = matte(0xe5a092);
+  const green = matte(0x93b953), pupil = matte(0x212124), glint = matte(0xfff7de);
   const body = addGroup(THREE, model, 'Cat body', 0, .3, 0);
-  mesh(round, fur, 0, 0, 0, .28, .3, .38, body);
-  mesh(round, light, 0, -.05, .2, .2, .22, .18, body);
-  for (let i = 0; i < 3; i++) mesh(round, stripe, 0, .26, -.15 + i * .14, .2, .05, .04, body);
-  const head = addGroup(THREE, body, 'Cat head', 0, .34, .26);
-  mesh(round, fur, 0, 0, 0, .22, .2, .2, head);
-  mesh(round, light, 0, -.07, .13, .11, .08, .08, head);
+  mesh(round, fur, 0, -.025, -.11, .31, .26, .36, body);
+  mesh(round, fur, 0, .11, .13, .24, .33, .25, body);
+  mesh(round, light, 0, .07, .29, .165, .225, .105, body);
   for (const side of [-1, 1]) {
-    mesh(facet, fur, side * .13, .18, 0, .07, .12, .05, head).rotation.z = side * -.3;
-    mesh(round, matte(0x6ab04a), side * .08, .04, .16, .04, .05, .03, head);
-    mesh(round, matte(0x1d1b22), side * .08, .04, .19, .015, .04, .01, head);
+    mesh(round, fur, side * .21, .18, -.18, .16, .175, .20, model);
+    mesh(round, fur, side * .20, .068, -.07, .10, .063, .13, model);
+    const foreleg = new THREE.CylinderGeometry(.063, .083, .30, 8);
+    mesh(foreleg, fur, side * .11, .22, .245, 1, 1, 1, model).rotation.x = .1;
+    mesh(round, light, side * .11, .061, .29, .084, .062, .115, model);
   }
-  mesh(round, matte(0xe87a8a), 0, -.03, .2, .025, .02, .02, head);
-  const tail = addGroup(THREE, body, 'Cat tail', 0, -.05, -.36);
-  mesh(new THREE.CylinderGeometry(.04, .06, .6, 6), fur, 0, .28, -.05, 1, 1, 1, tail);
-  for (const [lx, lz] of [[-.13, .25], [.13, .25], [-.15, -.2], [.15, -.2]]) mesh(round, fur, lx, .08, lz, .07, .1, .08, model);
+  const head = addGroup(THREE, body, 'Cat head', 0, .395, .24);
+  mesh(round, fur, 0, 0, 0, .242, .205, .197, head);
+  const earProfile = new THREE.Shape();
+  earProfile.moveTo(-.09, 0);
+  earProfile.lineTo(-.038, .143);
+  earProfile.quadraticCurveTo(-.024, .17, -.008, .145);
+  earProfile.lineTo(.088, 0);
+  earProfile.closePath();
+  const ear = new THREE.ExtrudeGeometry(earProfile, {
+    depth: .055, bevelEnabled: true, bevelSize: .012, bevelThickness: .01,
+    bevelSegments: 1, curveSegments: 3,
+  });
+  const earInset = new THREE.ShapeGeometry(earProfile, 3);
+  const whisker = new THREE.CylinderGeometry(.002, .005, 1, 5);
+  for (const side of [-1, 1]) {
+    const upright = addGroup(THREE, head, 'Cat ear', side * .152, .135, .008);
+    upright.rotation.z = side * -.29;
+    upright.scale.x = -side;
+    mesh(ear, fur, 0, 0, 0, 1, 1, 1, upright);
+    mesh(earInset, innerEar, 0, .015, .066, .60, .68, 1, upright);
+    const eye = addGroup(THREE, head, 'Cat eye', side * .106, .028, .163, side * .26);
+    mesh(round, pupil, 0, 0, 0, .062, .049, .025, eye);
+    mesh(round, green, 0, 0, .017, .050, .039, .019, eye);
+    mesh(round, pupil, 0, 0, .033, .014, .035, .007, eye);
+    mesh(round, glint, -.012, .015, .038, .012, .011, .004, eye);
+    mesh(round, light, side * .057, -.059, .181, .085, .061, .061, head);
+    for (let row = 0; row < 3; row++) {
+      const root = new THREE.Vector3(side * .098, -.057 - row * .013, .221);
+      const tip = new THREE.Vector3(side * (.285 - row * .018), -.025 - row * .048, .200);
+      const direction = tip.clone().sub(root);
+      const center = root.addScaledVector(direction, .5);
+      const strand = mesh(whisker, glint, center.x, center.y, center.z, 1, direction.length(), 1, head);
+      strand.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+    }
+  }
+  mesh(round, light, 0, -.103, .171, .071, .043, .049, head);
+  mesh(round, nose, 0, -.032, .229, .038, .025, .019, head);
+  for (const offset of [-.071, 0, .071]) {
+    const mark = mesh(round, stripe, offset, .151, .126, .021, .066, .017, head);
+    mark.rotation.set(-.55, 0, offset * -4);
+  }
+  const tail = addGroup(THREE, body, 'Cat tail', 0, -.055, -.375);
+  const curl = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0), new THREE.Vector3(.05, .12, -.12),
+    new THREE.Vector3(.13, .35, -.21), new THREE.Vector3(.17, .57, -.17),
+    new THREE.Vector3(.13, .68, -.07),
+  ]);
+  const tailShape = new THREE.TubeGeometry(curl, 20, .052, 7, false);
+  const tailMaterial = matte(0xffffff).clone();
+  tailMaterial.vertexColors = true;
+  const tailColors = [];
+  for (let ring = 0; ring <= 20; ring++) {
+    const color = [9, 10, 14, 15, 19, 20].includes(ring) ? stripe.color : fur.color;
+    for (let vertex = 0; vertex < 8; vertex++) tailColors.push(color.r, color.g, color.b);
+  }
+  tailShape.setAttribute('color', new THREE.Float32BufferAttribute(tailColors, 3));
+  mesh(tailShape, tailMaterial, 0, 0, 0, 1, 1, 1, tail);
+  mesh(round, stripe, .13, .68, -.07, .052, .055, .052, tail);
   const react = tapper(2.2);
   let wag = 0;
   return {
