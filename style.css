@@ -39,7 +39,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 /* The soft cut of a film: under the buttons and the subtitles. */
 #watch-shade { position: absolute; inset: 0; background: #06263d; pointer-events: none; z-index: 0; }
 .hud-top { z-index: 1; }
-#watch-caption { z-index: 2; } /* in front of the logo */
+#watch-caption { z-index: 2; }
 #story:not([data-state="playing"]) #watch-shade { display: none; }
 #scene-position { min-width: 64px; padding: 8px 12px; border-radius: 24px; text-align: center; background: var(--surface);
   font-weight: 700; font-size: 18px; box-shadow: 0 3px 12px #06263d55; }
@@ -375,6 +375,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   padding: 0 16px; border-radius: 24px; font: 700 15px/1 system-ui, sans-serif; }
 #human-view-back:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 4px; padding-inline: 8px; }
 #human-view-back:not([hidden]) ~ #story-watermark { right: calc(110px + env(safe-area-inset-right)); }
+/* Watch mode: the logo is top left, opposite the Stop button and clear of the subtitles. */
+#story[data-watch] #story-watermark { inset: calc(12px + env(safe-area-inset-top)) auto auto calc(12px + env(safe-area-inset-left));
+  object-position: left top; }
 @media (orientation: portrait) {
   #story:has(#human-view-back:not([hidden])) #story-card { bottom: calc(66px + env(safe-area-inset-bottom)); }
 }

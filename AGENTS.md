@@ -83,7 +83,7 @@ objects to see them react.
   plays a variation; it is never silently ignored. Give small objects a larger
   invisible hit box. Idle animation keeps the scene alive. There are no hand guides
   or tutorial hints, except while AR looks for a surface (`core/ar/ar-guide.js`; user, 2026-12-23).
-- Keep the small branded watermark at bottom right of playable 3D scenes (not on the Choose Story dialog). It must not intercept taps or cover controls.
+- Keep the small branded watermark at bottom right of playable 3D scenes (not on the Choose Story dialog); while a Watch film plays it is at the top left. It must not intercept taps or cover controls.
 - Bottom left: a story card with the scene title and one to three short sentences
   (full width at the bottom in portrait). Keep the bottom right free for dragging. Keep touch targets large, inside the safe
   area and clear of the HUD.
