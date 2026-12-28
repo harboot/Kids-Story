@@ -11,7 +11,9 @@ a new story gets films instead of openings.
 
 - The scene opens still, with no opening cinematic and nothing playing by itself. The
   cinematic button on the story card starts the film; Stop ends it.
-- The characters act the scene's story, told in subtitles in front of the logo. No voice.
+- The characters act the scene's story, told in subtitles at the bottom. No voice.
+- The logo moves to the top left while a film plays (user, 2026-12-28), opposite the Stop
+  button; it returns to the bottom right in play.
 - At the end the scene returns to play. It never moves to another scene and adds no
   next-scene button. Story-tap cinematics in play stay as they are.
 
