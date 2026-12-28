@@ -13,6 +13,7 @@ import { createFinaleScene } from './finale-scene.js';
 import {createReadingScene} from '../../core/story-reading.js';
 import {reading} from './reading.js';
 import {createBeautyAR} from './ar-adapter.js';
+import {createBeastColoring} from './coloring.js';
 
 const builders = {
   'belles-village': createVillageScene,
@@ -31,6 +32,7 @@ export default {
   ...metadata,
   translations: { id },
   arModels: { 'full-story': createBeautyAR },
+  coloring: { 'full-story': createBeastColoring },
   arText: { character: 'the Beast', place: 'Place Beast' },
   load() {
     return { sceneFactories: metadata.scenes.map(({id,kind}) =>
