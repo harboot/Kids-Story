@@ -3,6 +3,8 @@ import { bazaarGround } from '../stories/aladdin/bazaar-scene.js';
 import { doorGround } from '../stories/aladdin/stone-door-scene.js';
 import { gardenGround } from '../stories/aladdin/jewel-garden-scene.js';
 import { genieGround } from '../stories/aladdin/hello-genie-scene.js';
+import { feastGround } from '../stories/aladdin/big-feast-scene.js';
+import { courtGround } from '../stories/aladdin/princess-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 
 checkFilms(story, {
@@ -14,3 +16,8 @@ checkFilms(story, {
   'jewel-garden': { ground: gardenGround },
   'hello-genie': { ground: genieGround },
 }, { hero: 'Aladdin', characters: ['Aladdin', 'Genie'] });
+
+checkFilms(story, {
+  'big-feast': { ground: feastGround },
+  princess: { ground: courtGround },
+}, { hero: 'Aladdin', characters: ['Aladdin', 'Mother', 'Genie', 'Princess Badra'] });
