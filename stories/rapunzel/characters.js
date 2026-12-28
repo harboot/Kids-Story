@@ -92,6 +92,18 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
   // Something carried in the right hand (a lantern, a bundle of leaves): scenes add to it.
   const grip = addGroup(THREE, rig.joints.get('rightWrist'), `${name}’s hand`, 0, -.09, .03);
   const turn = createRigRotator(rig), gait = createWalkCycle({ rate: 7.4 });
+  // A pointing hand, shown in place of the open one while the arm points: a long
+  // index finger, the other three folded into the palm and the thumb over them.
+  const wrist = rig.joints.get('rightWrist');
+  const openHand = wrist.children.filter(part => part.userData.humanoidPart === 'hand');
+  const pointer = addGroup(THREE, wrist, 'Pointing hand');
+  const flesh = openHand[0].material;
+  mesh(round, flesh, 0, -.045, .004, .043, .058, .031, pointer);
+  mesh(new THREE.CylinderGeometry(.0115, .0135, .085, 8), flesh, .024, -.128, .006, 1, 1, 1, pointer);
+  mesh(round, flesh, .024, -.171, .006, .0115, .013, .0115, pointer);
+  for (let i = 1; i < 4; i++) mesh(round, flesh, .024 - i * .018, -.092, .022, .011, .017, .022, pointer);
+  mesh(round, flesh, .022, -.075, .033, .013, .03, .013, pointer).rotation.z = -.6;
+  pointer.visible = false;
   const face = createNpcFace(rig);
   let time = 0, reaction = 0, waving = 0;
   const tap = createTapReaction({ duration: 2.3,
@@ -108,6 +120,8 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
       waving += dt * 6;
       tap.update(dt);
       rig.reset();
+      pointer.visible = point > .4;
+      openHand.forEach(part => { part.visible = !pointer.visible; });
       const nod = reaction;
       rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk, { armFree: 1 - Math.max(cross, climb, hold) });
       turn('chest', .09 * bow + .25 * crouch + .3 * reach + .015 * Math.sin(time * 2.2));
