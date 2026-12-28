@@ -3,13 +3,21 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/jack-and-the-beanstalk/index.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
-import { FALL_INTRO, FALL_POSE, RECHOP_INTRO, fallGround, createFallingBeanstalkScene } from '../stories/jack-and-the-beanstalk/falling-beanstalk-scene.js';
+import { FALL_POSE, RECHOP_INTRO, fallGround, createFallingBeanstalkScene } from '../stories/jack-and-the-beanstalk/falling-beanstalk-scene.js';
+import { fallStoryAt } from '../stories/jack-and-the-beanstalk/falling-beanstalk-watch.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`finale camera is clear at scale ${scale}`, () => {
-  assertCameraClear(FALL_INTRO, fallGround, 34, scale, FALL_POSE);
   assertCameraClear(RECHOP_INTRO, fallGround, 34, scale, FALL_POSE);
 });
+
+const film = (chapter, storyAt) => {
+  chapter.watch.start();
+  let now = 0;
+  return (to, each = () => {}) => {
+    for (; storyAt(now) < to - 1e-9 && now < 90; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); each(); }
+  };
+};
 
 test('scene 9 of ten cuts the beanstalk down and can replay', () => {
   const factories = story.load().sceneFactories;
@@ -19,16 +27,18 @@ test('scene 9 of ten cuts the beanstalk down and can replay', () => {
   const finale = factories[8].build({ THREE, scene, audio: { playCue: cue => cues.push(cue) } });
   const pivot = scene.getObjectByName('Beanstalk fall pivot'), cut = scene.getObjectByName('Fresh cut');
   assert.equal(scene.getObjectByName('Giant'), undefined);
+  assert.ok(pivot.rotation.z < -1.5, 'it opens with the stalk down');
+  const to = film(finale, fallStoryAt);
+  to(.02);
   assert.equal(cut.visible, false);
   assert.equal(pivot.rotation.z, 0);
-  for (let frame = 0; frame < 60 * 14; frame++) finale.update(1 / 60);
+  to(13.6);
   assert.equal(cut.visible, true);
   assert.ok(pivot.rotation.z < -1.5);
   assert.equal(cues.filter(cue => cue === SOUNDS.stalkChop).length, 3);
   assert.ok(cues.includes(SOUNDS.stalkFall));
   finale.reset();
-  assert.equal(pivot.rotation.z, 0);
-  assert.equal(cut.visible, false);
+  assert.ok(pivot.rotation.z < -1.5);
 });
 
 test('reduced motion opens on the cut stump and fallen vine with no opening sounds', () => {

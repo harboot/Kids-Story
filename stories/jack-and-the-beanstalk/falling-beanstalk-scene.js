@@ -7,6 +7,7 @@ import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createFallFilm, FALL_FILM, fallStoryAt } from './falling-beanstalk-watch.js';
 import { BEAN_PATCH, createBeanstalk, createBeanStump, createStalkCloudBank } from './beanstalk.js';
 import { BEAN_FARM_LAYOUT } from './beanstalk-scene.js';
 import { createPerson } from './characters.js';
@@ -31,10 +32,10 @@ const cutTimes = [4.56, 5.79, 7.02];
 const fallStart = 7.44, impact = 10.24, settle = 13.6;
 
 export const FALL_POSE = { position: [3.7, 4.5, 10.8], target: [1.7, 1.18, -.49] };
-export const FALL_INTRO = {
-  duration: settle, absolute: true,
+/** The camera of the chop a tap on Mother starts again. */
+export const RECHOP_INTRO = {
+  duration: settle, absolute: true, fromPose: true,
   keys: [
-    { t: 0, look: [1.4, 1.5, -.45], angle: .22, distance: 6.7, height: 2 },
     { t: 1.55, look: [1.87, 1.22, -.65], angle: .22, distance: 5.45, height: 1.65 },
     { t: 4.3, look: [1.98, 1.72, -1.12], angle: .08, distance: 7.1, height: 2.31 },
     { t: 7.15, look: [2.65, 6.15, -1.58], angle: -.12, distance: 13.2, height: 1.35 },
@@ -45,11 +46,10 @@ export const FALL_INTRO = {
     { t: 12.32, look: [2.14, 1.44, -.43], angle: .16, distance: 11.7, height: 3.64 },
   ],
 };
-export const RECHOP_INTRO = { ...FALL_INTRO, fromPose: true, keys: FALL_INTRO.keys.slice(1) };
 export const fallGround = (x, z) => Math.hypot(x - patch.x, z - patch.z) < 1 ? 14 : farmGround(x, z, layout);
 
 export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(scene => scene.id === 'falling-beanstalk'), ...FALL_POSE, renderScene: scene, intro: FALL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(scene => scene.id === 'falling-beanstalk'), ...FALL_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xeacdbb, fog: [27, 66], fogColor: 0xe9dbc4,
@@ -101,8 +101,9 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
   const rise = createActionClock(riseSeconds);
   const rechop = createActionClock(settle);
   let standing = false;
-  const canChop = () => clock.settled && standing && !rise.active && !rechop.active;
-  let time = 0, stumpRustle = 0, vineRustle = 0;
+  const canChop = () => !film.playing && clock.settled && standing && !rise.active && !rechop.active;
+  // The story, played by the film (falling-beanstalk-watch.js); at rest the stalk is down.
+  let time = 0, stumpRustle = 0, vineRustle = 0, filmAt = 0, storyAt = 0, was = 0;
   const stumpTap = reactiveProp('bean-stump', stump, createHitBox(THREE, stump, { radius: .65, y: .29 }),
     () => sound('leaves'), weight => { stumpRustle = weight; }, () => { stumpRustle = 0; });
   const vineTap = reactiveProp('fallen-vine', hinge, undefined, () => sound('leaves'),
@@ -110,7 +111,9 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
 
   function update(dt) {
     time += dt;
-    const opening = clock.update(dt);
+    was = storyAt;
+    if (film.playing) storyAt = fallStoryAt(filmAt);
+    const opening = film.playing ? storyAt : clock.update(dt);
     const replay = rechop.update(dt);
     const rising = rise.update(dt);
     const t = replay < 0 ? opening : replay;
@@ -154,7 +157,9 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
     });
     axe.visible = t < 10.3;
     axeTarget.setFromEuler(axeEuler.set(-.39 + .85 * swing, 0, 0));
-    Object.assign(jack.travel, { weight: 1, gaze: -.54 * hold(t, [7.62, 10], .68) });
+    Object.assign(jack.travel, { weight: 1, x: jackHome.x, z: jackHome.z, yaw: jackHome.yaw, walk: 0, wave: 0,
+      gaze: -.54 * hold(t, [7.62, 10], .68) });
+    if (film.playing) runClear(filmAt);
     jack.update(dt);
     mother.update(dt);
     if (axe.visible && swing > 0) {
@@ -164,11 +169,11 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
     }
     axe.quaternion.rotateTowards(axeTarget, 6.6 * dt);
     shadows();
-    const cueClock = replay < 0 ? clock : rechop;
+    const passed = replay >= 0 ? rechop.passed : film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (clock.active || replay >= 0) {
-      for (const beat of cutTimes) if (cueClock.passed(beat)) sound('stalkChop');
-      if (cueClock.passed(fallStart)) sound('stalkCreak');
-      if (cueClock.passed(impact)) { sound('stalkFall'); henTap.onTap(); }
+      for (const beat of cutTimes) if (passed(beat)) sound('stalkChop');
+      if (passed(fallStart)) sound('stalkCreak');
+      if (passed(impact)) { sound('stalkFall'); henTap.onTap(); }
     }
     henTap.update(dt);
     stumpTap.update(dt);
@@ -176,8 +181,20 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
     for (const prop of props) prop.update(dt);
   }
 
-  function reset() {
-    time = 0;
+  // In the film Jack starts by the stalk, runs to safety and cheers at the end.
+  const foot = { x: 1.5, z: -.75 };
+  function runClear(at) {
+    const u = smooth(span(at, [.5, 7])), heading = Math.atan2(jackHome.x - foot.x, jackHome.z - foot.z);
+    const turn = Math.atan2(Math.sin(heading - jackHome.yaw), Math.cos(heading - jackHome.yaw));
+    Object.assign(jack.travel, {
+      x: foot.x + (jackHome.x - foot.x) * u, z: foot.z + (jackHome.z - foot.z) * u,
+      yaw: jackHome.yaw + turn * (1 - smooth(span(at, [6, 8.5]))), walk: hold(at, [.5, 6.2], .8),
+      wave: hold(at, [FALL_FILM.cheer, FALL_FILM.cheer + 6], .9),
+    });
+  }
+
+  function rewind() {
+    time = filmAt = storyAt = was = 0;
     clock.reset();
     rise.reset();
     rechop.reset();
@@ -189,12 +206,23 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
     stumpTap.reset();
     vineTap.reset();
     for (const prop of props) prop.reset();
+  }
+
+  const film = createFallFilm({
+    at: seconds => { filmAt = seconds; },
+    start() { rewind(); update(0); },
+  });
+
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(settle);
     update(0);
   }
 
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     tapTargets: [jack, {
       ...mother, cinematic: () => canChop() ? RECHOP_INTRO : null,
       onTap() {
@@ -216,5 +244,5 @@ export function createFallingBeanstalkScene({ THREE, scene, audio, reducedMotion
       },
     }, ...props].map(toTapTarget),
     update, reset, music: MUSIC.fallingBeanstalk,
-  });
+  }), { watch: film });
 }

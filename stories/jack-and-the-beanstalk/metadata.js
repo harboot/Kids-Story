@@ -124,10 +124,32 @@ const scenes = Object.freeze([Object.freeze({
   id: 'falling-beanstalk',
   title: 'The Falling Beanstalk',
   text: 'Mother took her axe and chopped down the beanstalk. It fell into the empty field in a shower of leaves.',
+  narration: Object.freeze([
+    'Jack climbed down and ran clear of the beanstalk.',
+    'Mother took her axe and hurried over.',
+    'Chop!',
+    'Chop, chop! The beanstalk began to creak.',
+    'Down, down it came!',
+    'Thud! It fell into the empty field.',
+    'Green leaves danced all around.',
+    'Now the giant could not follow them.',
+    '“We did it!” cheered Jack.',
+  ]),
 }), Object.freeze({
   id: 'happy-home',
   title: 'A Happy Home',
   text: 'With one golden egg, Jack brought their cow back home. Her pail was full again, and Jack and his mother were very happy.',
+  narration: Object.freeze([
+    'In the morning, the hen laid a golden egg.',
+    'With the egg, Jack brought their cow back home.',
+    '“Moo!” She was glad to be home.',
+    'Mother waved and smiled.',
+    'The cow walked back to her own spot.',
+    'Splish, splash! The pail was full of milk again.',
+    'Mother gave Jack a big, warm hug.',
+    'Then it was time for a party!',
+    'And Jack and his mother were very happy.',
+  ]),
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

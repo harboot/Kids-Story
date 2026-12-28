@@ -8,6 +8,7 @@ import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createHomeFilm, homeStoryAt } from './happy-home-watch.js';
 import { BEAN_PATCH, createBeanStump } from './beanstalk.js';
 import { createCow, createPerson } from './characters.js';
 import { createFarmSet } from './farm.js';
@@ -40,18 +41,6 @@ export const HOME_STEPS = Object.freeze({
 });
 const S = HOME_STEPS;
 export const HOME_POSE = { position: [2.1, 4.2, 11.1], target: [.8, 1.25, -.1] };
-export const HOME_INTRO = {
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-.5, .75, 2.9], angle: .35, distance: 3.5, height: 1.5 },
-    { t: 2.3, look: [-.45, .7, 2.9], angle: .15, distance: 3.2, height: 1.2 },
-    { t: 4.8, look: [1.6, 1.15, 4.4], angle: -.4, distance: 5.6, height: 1.9 },
-    { t: 7.1, look: [.8, 1.1, 1.9], angle: .1, distance: 6.2, height: 1.8 },
-    { t: 8.9, look: [-1.1, .8, .8], angle: .25, distance: 4.2, height: 1.4 },
-    { t: 10.6, look: [1, 1.2, .6], angle: -.35, distance: 4.4, height: 1.1 },
-    { t: 12.3, look: [1, 1.45, 0], angle: .1, distance: 8.6, height: 2.5 },
-  ],
-};
 // The story tap on Jack (every other tap): he dances with Mother, and the cow nods along.
 export const DANCE_STEPS = Object.freeze({ dance: [.2, 4.8], jackSpin: [1.3, 3.1], motherSpin: [2.5, 4.3], end: 5.4 });
 export const DANCE_LOOK = {
@@ -204,7 +193,7 @@ function createPartyTable(THREE, scene, { mesh, matte, box, round }, sound, spar
 const CONFETTI = [0xf0bd4f, 0xe0675c, 0x5fa8a5, 0xc696c8, 0xfff1c9];
 
 export function createHappyHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(({ id }) => id === 'happy-home'), ...HOME_POSE, renderScene: scene, intro: HOME_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(({ id }) => id === 'happy-home'), ...HOME_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xb9e2f2, fog: [24, 60], fogColor: 0xe9f1dc,
@@ -239,7 +228,10 @@ export function createHappyHomeScene({ THREE, scene, audio, reducedMotion = () =
   const point = new THREE.Vector3();
   const confetti = () => CONFETTI.forEach((tint, i) => sparkles.emit(point.set(-.6 + i * .9, 2.5 + .3 * (i % 2), .5),
     { amount: 9, sphere: 1.3, size: .1, life: 1.7, tint }));
-  const cue = (step, act) => { if (clock.active && clock.passed(step)) act(); };
+  // The story, played by the film (happy-home-watch.js); at rest the party is on.
+  let filmAt = 0, storyAt = 0, was = 0;
+  const passed = step => (film.playing ? was < step && storyAt >= step : clock.passed(step));
+  const cue = (step, act) => { if (clock.active && passed(step)) act(); };
   const layEgg = () => eggs.lay(point.set(L.nest.x, .52, L.nest.z + .1));
   let jackYaw = 0, cowYaw = 0, motherYaw = 0, beat = 0;
 
@@ -276,7 +268,9 @@ export function createHappyHomeScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const t = clock.update(dt);
+    was = storyAt;
+    if (film.playing) storyAt = homeStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt);
     cue(S.lay, () => { henTap.onTap(); layEgg(); });
     cue(S.jack[0] + .3, () => sound('steps'));
     cue(S.moo, () => sound('moo'));
@@ -298,20 +292,32 @@ export function createHappyHomeScene({ THREE, scene, audio, reducedMotion = () =
     sparkles.update(dt);
   }
 
-  function reset() {
+  function rewind(still) {
+    filmAt = storyAt = was = 0;
     for (const thing of [clock, dance, laying, danceTap, eggs, henTap, jack, mother, cow, ...props]) thing.reset();
     sparkles.clear();
     beat = 0;
-    jackYaw = reducedMotion() ? L.jack.yaw : JACK_IN.progress(0).yaw;
-    cowYaw = reducedMotion() ? L.cow.yaw : COW_IN.progress(0).yaw;
-    motherYaw = reducedMotion() ? L.mother.yaw : HUG.mother;
+    jackYaw = still ? L.jack.yaw : JACK_IN.progress(0).yaw;
+    cowYaw = still ? L.cow.yaw : COW_IN.progress(0).yaw;
+    motherYaw = still ? L.mother.yaw : HUG.mother;
+  }
+
+  const film = createHomeFilm({
+    at: seconds => { filmAt = seconds; },
+    start() { rewind(false); update(0); },
+  });
+
+  function reset() {
+    film.reset();
+    rewind(true);
+    clock.update(S.settle);
     update(0);
   }
 
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
-    tapTargets: [{ ...jack, onTap: danceTap.onTap, cinematic: danceTap.cinematic }, mother, cowTarget, henTarget, ...props].map(toTapTarget),
+  return Object.assign(template.complete({
+    tapTargets: [{ ...jack, onTap: danceTap.onTap, cinematic: () => (film.playing ? null : danceTap.cinematic()) }, mother, cowTarget, henTarget, ...props].map(toTapTarget),
     update, reset, music: MUSIC.happyHome,
-  });
+  }), { watch: film });
 }
