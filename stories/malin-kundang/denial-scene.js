@@ -61,7 +61,7 @@ export function createDenialScene({ THREE, scene, audio, reducedMotion = () => f
   const amber = new THREE.MeshBasicMaterial({ color: 0xffc269, transparent: true, opacity: 0, depthWrite: false });
   mesh(round, amber, 0, 0, 0, .166, .182, .166, casework);
 
-  const sky = new THREE.Color(0xb8dfed), evening = new THREE.Color(0xc4adc2);
+  const sky = scene.background.clone(), evening = new THREE.Color(0xc4adc2);
   const fog = scene.fog.color.clone(), darkFog = new THREE.Color(0xc7b6c6);
   const clock = createStoryClock({ settle, reducedMotion });
   const wave = createActionClock(2.55);

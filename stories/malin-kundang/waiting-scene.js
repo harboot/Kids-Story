@@ -58,7 +58,7 @@ export function createWaitingScene({ THREE, scene, audio, reducedMotion = () => 
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'waiting'), renderScene: scene, ...WAITING_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
-  const { fronds, sun } = createHeadland(THREE, scene, kit, { mood: 'dusk' });
+  const { fronds, sun, sky } = createHeadland(THREE, scene, kit, { mood: 'dusk' });
   const mother = createVillager(THREE, scene, kit, 'mother', -2.7, -4.2, 0, sound);
   const { boat, sail: canvas } = createBoat(THREE, scene, kit);
   boat.name = 'Passing fishing boat';
@@ -81,6 +81,7 @@ export function createWaitingScene({ THREE, scene, audio, reducedMotion = () => 
     was = storyAt;
     if (film.playing) storyAt = waitingStoryAt(filmAt);
     time += dt;
+    sky(reducedMotion() ? 0 : time);
     const t = film.playing ? storyAt : clock.update(dt), again = look.update(dt);
     const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const going = smooth(span(t, S.walk)), step = walk.progress(going);

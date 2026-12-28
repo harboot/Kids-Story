@@ -49,7 +49,7 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'gift'), renderScene: scene, ...GIFT_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
-  const { bananas } = createHomeSet(THREE, scene, kit, { mood: 'noon' });
+  const { bananas, sky } = createHomeSet(THREE, scene, kit, { mood: 'noon' });
   const { ship, sails } = createTradingShip(THREE, scene, kit);
   ship.name = 'Malin’s ship in the bay';
   ship.position.fromArray(L.ship);
@@ -144,6 +144,7 @@ export function createGiftScene({ THREE, scene, audio, reducedMotion = () => fal
     stove.update(dt, stirring);
     cat.update(dt, Math.max(stirring, wrapping));
     hens.update(dt);
+    sky(reducedMotion() ? 0 : time);
     ship.position.y = L.ship[1] + .06 * Math.sin(time * .9);
     for (const sail of sails) sail.rotation.y = .04 * Math.sin(time * 1.3);
     bananas.forEach(({ plant }, i) => { plant.rotation.z = .02 * Math.sin(time * .9 + i); });

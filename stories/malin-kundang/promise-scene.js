@@ -1,5 +1,4 @@
 import { createPromiseFilm, promiseStoryAt } from './promise-watch.js';
-import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
@@ -14,6 +13,7 @@ import { createParcel } from './parcel.js';
 import { createHomeSet, DOOR, homeGround, HOUSE, PORCH } from './home.js';
 import { metadata } from './metadata.js';
 import { createChickens } from './chickens.js';
+import { createDryingRack, createFishLine } from './drying-fish.js';
 
 // Scene 1: Malin opens the door of Ibu's little house and comes down the stairs. She
 // watches him come; he kisses her hand and takes the rice parcel she wrapped, then walks
@@ -24,9 +24,9 @@ export const PROMISE_STEPS = Object.freeze({
   door: [.3, 1.1], stairs: [1, 3.6], kiss: [4, 6], parcel: [6.3, 7.9], leave: [8.2, 10.4], wave: [10.5, 12.3], settle: 12.6,
 });
 export const PROMISE_LAYOUT = Object.freeze({
-  malin: [-.35, 0, 1.05], mother: [-1, 0, 1.75], leave: [.55, 0, 3.45], hen: [2.3, 0, 1.6], rack: [-2.6, 0, 1.4],
+  malin: [-.35, 0, 1.05], mother: [-1, 0, 1.75], leave: [.55, 0, 3.45], hen: [2.3, 0, 1.6], rack: [-3.15, 0, 1.35],
 });
-const doorX = HOUSE.x + DOOR.x, inside = HOUSE.z + HOUSE.depth / 2 - .32;
+const doorX = HOUSE.x + DOOR.x, inside = HOUSE.z + HOUSE.depth / 2 - 1.38; // clear of the door leaf, which swings in
 const stairs = createPathMover([
   [doorX, HOUSE.floor, inside], [doorX, HOUSE.floor, porchFront - .1], [doorX, 0, stairsFoot + .1], [-.4, 0, .75], PROMISE_LAYOUT.malin,
 ]);
@@ -41,21 +41,9 @@ export const GOODBYE_CINEMATIC = Object.freeze({
 export const promiseGround = homeGround;
 
 function createFishRack(THREE, scene, kit, sound) {
-  const { mesh, matte, box, facet } = kit;
   const [x, , z] = PROMISE_LAYOUT.rack;
-  const rack = addGroup(THREE, scene, 'Fish drying rack', x, 0, z, .5);
-  const wood = matte(0x94664a), slat = matte(0xb18358);
-  for (const px of [-.62, .62]) for (const pz of [-.32, .32]) mesh(box, wood, px, .36, pz, .09, .72, .09, rack);
-  for (let i = -4; i <= 4; i++) mesh(box, slat, i * .146, .73, 0, .1, .05, .75, rack);
-  const line = addGroup(THREE, rack, 'Hanging fish line', 0, 1.25, 0);
-  mesh(box, wood, 0, 0, 0, 1.4, .04, .04, line);
-  const fish = [-.45, -.15, .15, .45].map((fx, i) => {
-    const hang = addGroup(THREE, line, 'Hanging fish', fx, -.02, 0);
-    mesh(facet, matte(0x94a8a3), 0, -.17, 0, .05, .14, .03, hang);
-    mesh(facet, matte(0x6b8c87), 0, -.32, 0, .05, .04, .02, hang);
-    hang.userData.phase = i;
-    return hang;
-  });
+  const rack = createDryingRack(THREE, scene, kit, { x, z, yaw: .5 });
+  const fish = createFishLine(THREE, rack, kit, { length: 1.9 });
   const action = createActionClock(2.1);
   let time = 0;
   return {
@@ -74,7 +62,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'promise'), renderScene: scene, ...PROMISE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createCueSound(audio, SOUNDS);
-  const { bananas, door } = createHomeSet(THREE, scene, kit);
+  const { bananas, door, sky } = createHomeSet(THREE, scene, kit);
   const malin = createVillager(THREE, scene, kit, 'malin', PROMISE_LAYOUT.malin[0], PROMISE_LAYOUT.malin[2], Math.PI, sound);
   const mother = createVillager(THREE, scene, kit, 'mother', PROMISE_LAYOUT.mother[0], PROMISE_LAYOUT.mother[2], Math.PI, sound);
   const hen = createChickens(THREE, scene, kit, sound, PROMISE_LAYOUT.hen);
@@ -136,6 +124,7 @@ export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => 
     });
     hen.update(dt);
     rack.update(dt);
+    sky(reducedMotion() ? 0 : time);
     if (!reducedMotion() && passed(S.door[0])) sound('lantern');
     if (!reducedMotion() && passed(S.kiss[0] + .3)) sound('parting');
     if (!reducedMotion() && passed(S.parcel[0] + .4)) sound('greet');

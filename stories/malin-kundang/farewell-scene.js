@@ -13,6 +13,7 @@ import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span
 import { createVillager } from './characters.js';
 import { metadata } from './metadata.js';
 import { coastGround, createCoast } from './coast.js';
+import { createDryingRack } from './drying-fish.js';
 import { createBoat } from './village.js';
 
 // Scene 2: on the beach (no jetty), Malin wades to the little boat, climbs in and
@@ -44,16 +45,8 @@ export function createFarewellScene({ THREE, scene, audio, reducedMotion = () =>
   const shoreWaves = createCoast(THREE, scene, kit, { jetty: false });
   const sound = createCueSound(audio, SOUNDS);
   const gags = createBeachGags(THREE, scene, kit, sound);
-  const wood = [0x97674a, 0xb18358, 0x895943].map(matte);
-  const rack = addGroup(THREE, scene, 'Fish drying rack', -1.8, 0, -.38);
-  for (const x of [-.62, .62]) for (const z of [-.32, .32]) mesh(box, wood[0], x, .35, z, .09, .7, .09, rack);
-  for (let i = -4; i <= 4; i++) mesh(box, wood[1], i * .146, .71, 0, .10, .05, .75, rack);
+  createDryingRack(THREE, scene, kit, { x: -1.8, z: -.38, length: 1.35, rows: 2, columns: 5 });
   const fishMat = matte(0x94a8a3), fin = matte(0x6b8c87);
-  for (let i = 0; i < 8; i++) {
-    const fish = addGroup(THREE, rack, 'Drying fish', -.48 + (i % 4) * .31, .763, i < 4 ? -.15 : .17, i % 2 ? .2 : -.2);
-    mesh(facet, fishMat, 0, 0, 0, .114, .031, .052, fish);
-    mesh(facet, fin, -.12, 0, 0, .049, .018, .055, fish);
-  }
   const basket = addGroup(THREE, scene, 'Woven fish basket', -1.24, 0, .52);
   const weave = matte(0xaa7945);
   mesh(new THREE.CylinderGeometry(.27, .202, .28, 10), weave, 0, .14, 0, 1, 1, 1, basket);

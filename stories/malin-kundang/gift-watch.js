@@ -11,7 +11,7 @@ export const giftStoryAt = timeMap(GIFT_FILM_MAP);
 
 export function createGiftFilm({ at, start }) {
   const shots = [
-    { at: F.run, look: [1.2, 1.5, 7.2], angle: 2.9, distance: 5.6, height: 1.6 },
+    { at: F.run, look: [1.2, 1.5, 7.2], angle: 2.9, distance: 4.5, height: 1.4 },
     { at: F.news, look: [0.4, 1.2, 1.8], angle: -0.1, distance: 5, height: 0.9 },
     { at: F.cook, look: [2, 1, 0.5], angle: 0.35, distance: 3.2, height: 1 },
     { at: F.serve, look: [1.4, 0.95, 0.6], angle: 0.2, distance: 3, height: 1.1 },

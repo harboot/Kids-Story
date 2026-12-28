@@ -22,7 +22,10 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ## Modul bersama
 
-- Rumah Ibu di bukit (`home.js`): scene 1, dan scene 7 dengan `mood: 'noon'` dan dapur luar `yard-kitchen.js`.
+- Langit gradasi dan awan (`sky.js`): kubah mengikuti warna `scene.background` (atas) dan `scene.fog` (cakrawala) setiap frame, jadi scene cukup mengubah keduanya.
+- Tanaman (`plants.js`): satu model per jenis, digambar sebagai instance. Tanaman tinggi yang dekat kamera harus masuk `PALMS`/`TREES` di fungsi `*Ground`.
+- Ikan asin (`drying-fish.js`): scene 1, 2, 6, 7, 8.
+- Rumah Ibu di bukit (`home.js`; pintu harus lebih tinggi dari kepala Malin, pengguna 2026-12-28): scene 1, dan scene 7 dengan `mood: 'noon'` dan dapur luar `yard-kitchen.js`.
 - Pantai (`createCoast`): scene 2 dengan `jetty: false`; scene 6 dan 8 adalah satu-satunya latar dermaga; scene 10 dengan `village: false`.
 - Tanjung (`headland.js`): scene 5 dengan `mood: dusk`, scene 9 dengan `mood: storm`.
 - Hujan (`storm.js`): scene 9 dan 10.
