@@ -18,6 +18,9 @@ a new story gets films instead of openings.
 ## Directing
 
 - About 70 seconds a scene. Something happens all the time: no long waits.
+- Never slow everything down to fill the time (user, 2026-12-28: a jump looked like
+  floating). Jumps, hops, throws, drops, chops and falls play at their own pace, about 1
+  second for a jump; stretch the moments before and after them in the story's time map.
 - The film has its own narration (user, 2026-12-28): one short line for each moment,
   simple words for a child, a little speech or a question where it fits. It tells what is
   on screen now. The story card keeps its own text.

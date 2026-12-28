@@ -34,25 +34,46 @@ export const descentGround = growthGround;
 function createGiantGrip(THREE, scene, kit, clouds) {
   const arm = addGroup(THREE, scene, 'Giant hand above the clouds');
   const { mesh, matte, round } = kit;
-  const skin = matte(0xd89d7a), cuff = matte(0x9d4939);
-  const sleeve = mesh(round, cuff, 0, 0, 0, 1, .5, .47, arm);
+  const skin = matte(0xd89d7a), cuff = matte(0x9d4939), trim = matte(0x743027);
+  // A limb is a unit-high tube laid from one point to another, with a ball at each end.
+  const up = new THREE.Vector3(0, 1, 0), axis = new THREE.Vector3();
+  const tube = (from, to) => new THREE.CylinderGeometry(to, from, 1, 10);
+  const lay = (part, a, b) => {
+    axis.copy(b).sub(a);
+    part.position.copy(a).addScaledVector(axis, .5);
+    part.scale.set(1, Math.max(.01, axis.length()), 1);
+    part.quaternion.setFromUnitVectors(up, axis.normalize());
+  };
+  const limb = (parent, from, to, a, b, material) => {
+    lay(mesh(tube(from, to), material, 0, 0, 0, 1, 1, 1, parent), a, b);
+    mesh(round, material, b.x, b.y, b.z, to, to, to, parent);
+  };
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  const wrist = v(1.02, .2, -.04), elbow = new THREE.Vector3(), shoulderAt = new THREE.Vector3();
+  const forearm = mesh(tube(.24, .33), skin, 0, 0, 0, 1, 1, 1, arm);
+  const elbowBall = mesh(round, cuff, 0, 0, 0, .41, .41, .41, arm);
+  forearm.name = 'Giant forearm';
+  elbowBall.name = 'Giant elbow';
+  const sleeve = mesh(tube(.39, .48), cuff, 0, 0, 0, 1, 1, 1, arm);
   sleeve.name = 'Giant sleeve';
-  const shoulder = mesh(round, cuff, 0, 0, 0, .74, .8, .67, arm);
+  const shoulder = mesh(round, cuff, 0, 0, 0, .66, .66, .66, arm);
   shoulder.name = 'Giant shoulder';
-  const wrist = new THREE.Vector3(1.2, .29, -.08);
-  const shoulderAt = new THREE.Vector3(), sleeveAxis = new THREE.Vector3();
-  const right = new THREE.Vector3(1, 0, 0);
-  mesh(round, skin, .96, .24, -.08, .78, .335, .35, arm).rotation.z = .18;
-  mesh(round, skin, .29, .10, .075, .55, .23, .39, arm).rotation.z = .18;
+  mesh(round, trim, wrist.x + .05, wrist.y, wrist.z, .14, .33, .33, arm); // the cuff at the wrist
+  limb(arm, .3, .24, v(.3, .1, -.02), wrist, skin);
+  mesh(round, skin, .48, .06, .02, .42, .36, .24, arm); // the palm, behind the fingers
   const fingers = [];
   for (let i = 0; i < 4; i++) {
-    const finger = addGroup(THREE, arm, 'Giant gripping finger', .19, .24 - i * .13, .274);
-    mesh(round, skin, -.225, 0, .045, .32, .086, .093, finger);
-    mesh(round, skin, -.475, -.026, .001, .139, .086, .091, finger);
+    const finger = addGroup(THREE, arm, 'Giant gripping finger', .3, .3 - i * .17, .1);
+    const knuckle = v(0, 0, 0), middle = v(-.34, -.01, .12), tip = v(-.58, -.04, -.1);
+    mesh(round, skin, 0, 0, 0, .1, .1, .1, finger);
+    limb(finger, .098, .088, knuckle, middle, skin);
+    limb(finger, .088, .072, middle, tip, skin);
     fingers.push(finger);
   }
-  const thumb = addGroup(THREE, arm, 'Giant thumb', .04, -.065, -.22);
-  mesh(round, skin, -.21, -.11, .005, .245, .114, .108, thumb).rotation.z = .29;
+  const thumb = addGroup(THREE, arm, 'Giant thumb', .34, -.18, -.14);
+  mesh(round, skin, 0, 0, 0, .14, .14, .14, thumb);
+  limb(thumb, .13, .11, v(0, 0, 0), v(-.3, -.16, -.2), skin);
+  limb(thumb, .11, .085, v(-.3, -.16, -.2), v(-.56, -.12, -.16), skin);
   return {
     pose(at, amount, time) {
       arm.visible = amount > .01;
@@ -60,15 +81,16 @@ function createGiantGrip(THREE, scene, kit, clouds) {
       arm.position.x += 1.8 * (1 - amount);
       arm.position.y += .12 + 1.08 * (1 - amount);
       arm.position.z += .41;
-      // Keep the shoulder anchored inside the cloud while the wrist follows the vine.
+      // The shoulder stays anchored inside the cloud while the hand follows the vine.
       shoulderAt.set(clouds.position.x + 2.67, clouds.position.y - .26, clouds.position.z - .26).sub(arm.position);
       shoulder.position.copy(shoulderAt);
-      sleeve.position.copy(shoulderAt).lerp(wrist, .5);
-      sleeveAxis.copy(shoulderAt).sub(wrist);
-      sleeve.scale.x = sleeveAxis.length() * .5 + .38;
-      sleeve.quaternion.setFromUnitVectors(right, sleeveAxis.normalize());
-      fingers.forEach((finger, i) => { finger.rotation.y = -.15 - (.55 + i * .074) * amount + .07 * Math.sin(time * 3.4 + i); });
-      thumb.rotation.y = .62 * amount;
+      elbow.copy(wrist).lerp(shoulderAt, .48);
+      elbow.x += .45;
+      lay(forearm, wrist, elbow);
+      elbowBall.position.copy(elbow);
+      lay(sleeve, elbow, shoulderAt);
+      fingers.forEach((finger, i) => { finger.rotation.y = -.5 * (1 - amount) + .07 * Math.sin(time * 3.4 + i); });
+      thumb.rotation.y = .3 * (1 - amount);
     },
   };
 }
