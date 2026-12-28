@@ -4,29 +4,20 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
-import { aimKey, createSplinePath, heroPose } from './camera-track.js';
+import { createSplinePath, heroPose } from './camera-track.js';
 import { metadata } from './metadata.js';
 import { createDragonfly, createFrog, createLilies } from './moat-life.js';
 import { createMoatBank, MOAT, moatEdge, moatGround } from './moat.js';
 import { addSkyDome } from './sky.js';
 import { createRipples, createSplash, createWake } from './water-effects.js';
+import { between } from '../../core/story-watch.js';
+import { createSwimFilm, SWIM_STEPS as S } from './swim-watch.js';
 
-// Scene 2: the first swim, later the same summer day at the nest's moat. Mother Duck leads
-// her line down the path into the water; the yellow ducklings plop in after her one by one.
-// The grey one stops at the edge, looks, then jumps: the biggest splash of all. He bobs up,
-// beams, and glides in one long, smooth sweep round his whole family, faster and further
-// than any of them (the main moment, about 4 s), while they stare and Mother Duck opens her
-// wings, proud. It shows from the start that he is good at something. The camera follows
-// him from the gap in the reeds; afterwards it orbits round him.
-export const SWIM_STEPS = Object.freeze({
-  lead: [.2, 3.6], hops: [2.2, 2.85, 3.5, 4.15], follow: [1.6, 5], doubt: [4.9, 5.8],
-  jump: [5.7, 6.4], bob: [6.4, 7.2], glide: [7, 11], cheer: [10.8, 12.7], settle: 13.2,
-});
-const S = SWIM_STEPS;
+// The family follows the same path in the film; Play opens with them afloat.
 const HOP = .6, PADDLE = 1.7; // a yellow duckling's hop into the water, and its swim to its place
 export const SWIM_LAYOUT = Object.freeze({
   // The line waits on the grass south of the nest and walks to the water's edge.
@@ -63,29 +54,7 @@ export function swimGround(x, z) {
 
 export const SWIM_POSE = heroPose([SPOT[0], .55, SPOT[2]], [SPOT[0] + 4, 2.1, SPOT[2] + .3], { distance: 5, height: 1.6, orbitGround: swimGround });
 const SETTLE_YAW = yawTo(SPOT, SWIM_POSE.position) - .4;
-const glideAt = t => gliding.progress(smooth(span(t, S.glide)));
-// He is followed from one spot in the gap, his whole sweep turning past the camera.
-const followKey = t => { const [x, , z] = glideAt(t + .1).position; return aimKey(t, [-3.45, 2.5, 1.35], [x, .55, z], { reach: 3.2 }); };
 const DOUBT = line.at(GREY_STOP).position;
-export const SWIM_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // From over the water, facing them: Mother Duck leads the line across the grass…
-    aimKey(0, [-5.6, 1.7, 2.6], [0, .5, 2.1], { reach: 3 }),
-    aimKey(1.6, [-5.6, 1.7, 2.7], [-1.2, .45, 1.4], { reach: 3 }),
-    // …and into the water: plop, plop, plop, plop.
-    aimKey(3.2, [-5.8, 1.8, 3.2], [-3.7, .4, .5], { reach: 3 }),
-    aimKey(4.3, [-5.6, 1.7, 3], [-3.9, .45, .3], { reach: 2.8 }),
-    // The grey duckling at the edge: does he dare?
-    aimKey(5.3, [-4.9, 1.5, 2.3], [DOUBT[0], .75, DOUBT[2]], { reach: 2.4 }),
-    // The biggest splash.
-    aimKey(6.4, [-5.1, 2.1, 2.3], [L.jump[0], .5, L.jump[2]], { reach: 2.8 }),
-    // He glides round them all.
-    ...[7.6, 8.3, 9, 9.7, 10.4].map(followKey),
-    // His face, beaming, with the others behind him.
-    { t: 11.8, look: [SPOT[0], .8, SPOT[2]], angle: Math.PI / 2 + .04, distance: 2.4, height: .95 },
-  ],
-});
 // His story tap: he dives, tail in the air, and pops up again with a splash.
 export const DIVE_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -96,9 +65,9 @@ export const DIVE_REPLAY = Object.freeze({
 });
 const DIVE = { tip: [.4, 1.2], sink: [.7, 1.5], turn: [1.4, 2.2], rise: [2, 2.7], leap: [2.4, 3.2], happy: [2.6, 4.4] };
 
-export function createSwimScene({ THREE, scene, audio, reducedMotion = () => false }) {
+export function createSwimScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'swim'),
-    renderScene: scene, ...SWIM_POSE, intro: SWIM_INTRO });
+    renderScene: scene, ...SWIM_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xc8e8f8, fog: [28, 84], fogColor: 0xdcf0f4,
@@ -124,33 +93,22 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
   const plops = chicks.map(() => createSplash(THREE, kit, scene, { size: .55, drops: 6 }));
   const splash = createSplash(THREE, kit, scene, { size: 1.5, drops: 14 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !grey.busy });
   const dive = createActionClock(DIVE_REPLAY.duration), parade = createActionClock(4.6);
   const storyTap = createStoryTap({
     plan: DIVE_REPLAY,
-    ready: () => clock.settled && !dive.active,
+    ready: () => !film.playing && !dive.active,
     playing: () => dive.active,
     start() { dive.start(); sound('cheep'); },
     react() { grey.onTap(); },
   });
-  let idle = 0, motherHeading = 0, greyHeading = 0;
+  let idle = 0, motherHeading = 0, greyHeading = 0, time = 0;
   const chickHeadings = chicks.map(() => 0);
+  const film = createSwimFilm({ setTime(t) { time = t; }, resetPose, sound, frog });
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), settled = clock.settled, d = dive.update(dt), p = parade.update(dt);
+    const settled = !film.playing, t = settled ? S.settle : time, d = dive.update(dt), p = parade.update(dt);
     const at = step => settled || t >= step;
-    if (!reducedMotion()) {
-      if (clock.passed(S.lead[0] + .1)) sound('quack');
-      if (clock.passed(1.7)) sound('splash');
-      S.hops.forEach(hop => { if (clock.passed(hop)) sound('peep'); if (clock.passed(hop + HOP * .9)) sound('plop'); });
-      if (clock.passed(S.doubt[0] + .2)) sound('cheep');
-      if (clock.passed(S.jump[1] - .08)) { sound('bigSplash'); frog.start(); } // the frog jumps too
-      if (clock.passed(S.glide[0] + .3)) sound('glide');
-      if (clock.passed(S.glide[0] + 1.6)) sound('wonder');
-      if (clock.passed(S.cheer[0])) sound('welcome');
-      if (clock.passed(S.cheer[0] + .9)) sound('peeps');
-    }
     if (dive.passed(.95)) sound('splash');
     if (dive.passed(1.5)) sound('bubbles');
     if (dive.passed(DIVE.leap[0])) sound('splash');
@@ -163,8 +121,9 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
       facing = at(S.follow[1] - .3) && !at(S.doubt[1] - .4) ? -.5 : q.yaw; // at the edge he turns to us, then to the water
     } else if (!at(S.jump[1])) {
       const k = span(t, S.jump);
-      x = DOUBT[0] + (L.jump[0] - DOUBT[0]) * k; z = DOUBT[2] + (L.jump[2] - DOUBT[2]) * k;
-      y = WATER * k + 3.6 * k * (1 - k);
+      const u = smooth(k);
+      x = DOUBT[0] + (L.jump[0] - DOUBT[0]) * u; z = DOUBT[2] + (L.jump[2] - DOUBT[2]) * u;
+      y = WATER * u + 14.4 * (k * (1 - k))**2;
       tip = .3 * Math.sin(Math.PI * 2 * k) * -1;
       facing = yawTo(DOUBT, L.jump);
     } else {
@@ -206,12 +165,12 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
     const m = q.position, afloat = smooth((EDGE[0] - .15 - m[0]) / .9);
     const motherFacing = at(S.lead[1]) ? yawTo(L.mother, [x, 0, z]) : q.yaw;
     mother.object.position.set(m[0], afloat * (WATER + .01 * Math.sin(idle * 1.5)), m[2]);
-    motherHeading = t === 0 ? motherFacing : turnToward(motherHeading, motherFacing, dt, 2.4);
+    motherHeading = settled || t === 0 ? motherFacing : turnToward(motherHeading, motherFacing, dt, 2.4);
     mother.object.rotation.y = motherHeading;
     const pleased = settled ? 0 : hold(t, [S.cheer[0], S.cheer[1] - .3], .5);
     mother.pose(dt, {
       walk: settled ? 0 : hold(t, S.lead, .25) * (1 - afloat), swim: afloat,
-      look: settled ? 0 : -.5 * hold(t, [.5, 1.3], .35), spread: .75 * pleased, quack: pleased, proud: .3 * pleased, bow: settled ? .15 : 0, expression: 'happy',
+      look: settled ? 0 : -.5 * hold(t, [2.4, 4.1], .55), spread: .75 * pleased, quack: pleased, proud: .3 * pleased, bow: settled ? .15 : 0, expression: 'happy',
     });
     motherRipples.show(idle + .4, afloat * .8, m[0], m[2]);
 
@@ -221,12 +180,12 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
       const hop = S.hops[i], land = L.land;
       let px, py = 0, pz, yaw, swim = 0, walk = 0, air = 0;
       if (!at(hop)) {
-        const w = [.4 + i * .45, hop], s = line.at(START.chicks[i] + (line.length - START.chicks[i]) * smooth(span(t, w)));
-        [px, , pz] = s.position; yaw = s.yaw; walk = hold(t, [w[0], hop - .1], .2);
+        const w = [5.1 + i * 1.65, hop], s = line.at(START.chicks[i] + (line.length - START.chicks[i]) * smooth(span(t, w)));
+        [px, , pz] = s.position; yaw = s.yaw; walk = between(t,w[0],hop,.22);
       } else if (!at(hop + HOP)) {
         const k = span(t, [hop, hop + HOP]);
         px = EDGE[0] + (land[0] - EDGE[0]) * k; pz = EDGE[2] + (land[1] - EDGE[2]) * k; py = WATER * k + 2 * k * (1 - k);
-        yaw = yawTo(EDGE, [land[0], 0, land[1]]); air = 1;
+        yaw = yawTo(EDGE, [land[0], 0, land[1]]); air = between(t, hop, hop + HOP, .15);
       } else {
         const left = settled ? 0 : 1 - Math.min(1, span(t, [hop + HOP, hop + HOP + PADDLE])), k = 1 - left * left; // off quickly, then slower
         const s = paddling[i].progress(k);
@@ -242,7 +201,7 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
         py = WATER + .015 * Math.sin(idle * 2.6 + i * 1.7);
       }
       chick.object.position.set(px, py, pz);
-      chickHeadings[i] = t === 0 ? yaw : turnToward(chickHeadings[i], yaw, dt, 4.2);
+      chickHeadings[i] = settled && p < 0 || t === 0 ? yaw : turnToward(chickHeadings[i], yaw, dt, 4.2);
       chick.object.rotation.y = chickHeadings[i];
       const stare = settled ? 0 : hold(t, [S.glide[0] + .4 + i * .1, S.cheer[0]], .4), clap = settled ? 0 : hold(t, [S.cheer[0] + .5 + i * .12, S.cheer[1]], .3);
       chick.pose(dt, { walk, swim, flap: Math.max(air, .8 * clap, .4 * even), quack: Math.max(air, clap, even * .7), lookUp: .25 * stare, tilt: (i % 2 ? .2 : -.2) * stare,
@@ -253,24 +212,26 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
     for (const life of [dragonfly, frog, lilies]) life.update(dt);
   }
 
-  function reset() {
-    idle = 0;
-    for (const action of [clock, dive, parade, storyTap, dragonfly, frog, lilies]) action.reset();
+  function resetPose() {
+    idle = time = motherHeading = greyHeading = 0;
+    chickHeadings.fill(0);
+    for (const action of [dive, parade, storyTap, dragonfly, frog, lilies]) action.reset();
     for (const bird of [mother, grey, ...chicks]) bird.reset();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, { object, start }, radius, y, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }), onTap() { start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.swim,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { ...mother, id: 'mother-duck' },
-      { id: 'yellow-ducklings', object: brood, hit: chicks[0].hit, onTap() { if (clock.settled && !parade.active) parade.start(); sound('peeps'); chicks.forEach(chick => chick.react()); } },
+      { id: 'yellow-ducklings', object: brood, hit: chicks[0].hit, onTap() { if (!film.playing && !parade.active) parade.start(); sound('peeps'); chicks.forEach(chick => chick.react()); } },
       prop('frog', frog, .7, .2, 'croak'),
       prop('dragonfly', dragonfly, .7, 0, 'buzz'),
       prop('water-lilies', lilies, 1, .1, 'bloom'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
