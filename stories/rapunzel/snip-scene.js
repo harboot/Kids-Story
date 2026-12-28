@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createSnipFilm, snipStoryAt } from './snip-watch.js';
 import { addLongBraid, braidMaterials, createPerson } from './characters.js';
 import { addButterfly } from './critters.js';
 import { metadata } from './metadata.js';
@@ -54,28 +55,6 @@ export const SNIP_POSE = {
   position: [1.6, 1.6, -1.2], target: [-.05, 1.3, .7],
   framing: { verticalFov: 60, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 55,
 };
-export const SNIP_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Dame Gothel climbs in at the sunny window.
-    { t: 0, look: [0, 1.3, -3.6], angle: .35, distance: 2.5, height: .25 },
-    { t: 2.4, look: [-.6, 1.5, -1.6], angle: -.5, distance: 1.9, height: .15 },
-    // Rapunzel lets slip that the prince climbs faster, and covers her mouth: her face.
-    { t: 4.4, look: [.6, 1.55, 1.2], angle: -2.45, distance: 1.7, height: .05 },
-    { t: 5.6, look: [.6, 1.55, 1.2], angle: -2.5, distance: 1.55, height: .05 },
-    // The witch frowns and points at the silk ladder: both in one frame, from the side.
-    { t: 6.8, look: [.55, 1.45, -2.2], angle: 1.1, distance: 1.8, height: .4 },
-    // Snip! From the side: the braid down her back, the scissors, both faces.
-    { t: 8.9, look: [.35, 1.45, 1.15], angle: -2.77, distance: 1.8, height: .15 },
-    { t: 9.5, look: [.3, 1.4, 1.2], angle: -2.7, distance: 1.8, height: .15 },
-    { t: 10.1, look: [.45, 1.35, 1.3], angle: -1.45, distance: 1.25, height: .4 },
-    // Rapunzel looks down at her long braid on the floor, sad.
-    { t: 10.8, look: [.3, 1.2, 1.5], angle: -.7, distance: 1.5, height: .4 },
-    { t: 11.4, look: [.45, 1.35, 1], angle: -1.5, distance: 1.1, height: .3 },
-    // The witch sends her away: from the window side.
-    { t: 12.2, look: [.2, 1.35, .6], angle: 2.6, distance: 2.1, height: .15 },
-  ],
-});
 // Dame Gothel's story tap: her stern face while she snaps the scissors again.
 export const SCISSORS_REPLAY = Object.freeze({
   duration: 4.6, fromPose: true, absolute: true,
@@ -88,7 +67,7 @@ export const snipGround = roomGround;
 
 export function createSnipScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'snip'),
-    renderScene: scene, ...SNIP_POSE, intro: SNIP_INTRO });
+    renderScene: scene, ...SNIP_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
@@ -166,16 +145,22 @@ export function createSnipScene({ THREE, scene, audio, reducedMotion = () => fal
   const shimmer = createActionClock(2.2), sway = createActionClock(2.4), hop = createActionClock(2), spin = createActionClock(2.4), slide = createActionClock(2.2);
   let gHeading = Math.PI, rHeading = R_TO_GOTHEL, idle = 0, wheelTurn = 0, swayPhase = 0;
 
+  // The story, played by the film (snip-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), again = snapAgain.update(dt), settled = clock.settled;
+    was = storyAt;
+    if (film.playing) storyAt = snipStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt), again = snapAgain.update(dt), settled = !film.playing && clock.settled;
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(.2)) sound('climb');
-      if (clock.passed(S.slip[0])) sound('sing');
-      if (clock.passed(S.oops[0])) sound('gasp');
-      if (clock.passed(S.frown[0])) sound('caught');
-      if (clock.passed(S.snip[0] + .3)) sound('snip');
-      if (clock.passed(S.sad[0] + .3)) sound('sorry');
+      if (passed(.2)) sound('climb');
+      if (passed(S.slip[0])) sound('sing');
+      if (passed(S.oops[0])) sound('gasp');
+      if (passed(S.frown[0])) sound('caught');
+      if (passed(S.snip[0] + .3)) sound('snip');
+      if (passed(S.sad[0] + .3)) sound('sorry');
     }
     // Dame Gothel climbs in, walks over, frowns at the ladder, steps up to snip, and
     // then points to the window: Rapunzel must go.
@@ -256,7 +241,8 @@ export function createSnipScene({ THREE, scene, audio, reducedMotion = () => fal
     set.book.rotation.z = .3 * bK;
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     wheelTurn = 0;
     swayPhase = 0;
@@ -266,13 +252,19 @@ export function createSnipScene({ THREE, scene, audio, reducedMotion = () => fal
     for (const action of [clock, snapAgain, storyTap, shimmer, sway, hop, spin, slide]) action.reset();
     rapunzel.reset();
     gothel.reset();
+  }
+  const film = createSnipFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.snip,
     tapTargets: [
       { ...gothel, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -283,5 +275,5 @@ export function createSnipScene({ THREE, scene, audio, reducedMotion = () => fal
       prop('spinning-wheel', set.spinner, .8, .8, spin, 'spin'),
       prop('bookshelf', set.shelf, .9, 1.1, slide, 'page'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

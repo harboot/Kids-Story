@@ -43,10 +43,12 @@ const scenes = Object.freeze([Object.freeze({
   id: 'friend',
   title: 'A Friend in the Tower',
   text: 'Rapunzel was surprised, but the prince was kind. Each evening he brought silk thread, and she wove a ladder to climb down.',
+  narration: Object.freeze(['The prince climbed in through the window.', 'Oh! Rapunzel was very surprised.', 'But he was kind, and soon she smiled.', 'He had brought her some silk thread.', 'Rapunzel took the soft silk in her hands.', 'She carried it over to the window.', 'Then she began to weave a ladder.', 'Each evening the ladder grew longer.']),
 }), Object.freeze({
   id: 'snip',
   title: 'The Witch Finds Out',
   text: '“The prince climbs faster than you,” Rapunzel said by mistake. The witch frowned and cut off her long hair. Then she sent Rapunzel far away.',
+  narration: Object.freeze(['One sunny day, the witch climbed in.', 'She walked into the little room.', '“The prince climbs faster than you,” said Rapunzel.', 'Oops! She had not meant to say that.', 'The witch frowned at the silk ladder.', 'Snip! She cut off the long braid.', 'Rapunzel looked sadly at her hair.', 'Then the witch sent her far away.']),
 }), Object.freeze({
   id: 'away',
   title: 'Far, Far Away',
