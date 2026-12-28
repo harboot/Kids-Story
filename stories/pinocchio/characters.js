@@ -1,3 +1,4 @@
+import { createNpcFace } from '../../core/humanoid/animation-face.js';
 import { addGroup } from '../../core/geometry.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
@@ -179,6 +180,8 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     return eye;
   });
   const lids = eyes.map(eye => { const lid = part(THREE, eye, new THREE.IcosahedronGeometry(r * .21, 1), skin, [0, r * .16, r * .02], [1.05, .25, .65], [0, 0, 0], 'Eyelid'); return lid; });
+  // Still only a puppet: the lids are down, each with a lash line.
+  const shutLines = eyes.map(eye => { const line = addGroup(THREE, eye, 'Closed eye'); part(THREE, line, new THREE.TorusGeometry(r * .14, r * .025, 4, 10, Math.PI), black, [0, 0, r * .2], [1, .55, 1], [0, 0, Math.PI]); line.visible = false; return line; });
   for (const s of [-1, 1]) {
     part(THREE, head, new THREE.IcosahedronGeometry(r * .15, 1), lambert(THREE, look.cheek), [s * r * .58, -r * .28, r * .7], [1, .8, .4]);
     part(THREE, head, new THREE.BoxGeometry(r * .26, r * .05, r * .04), black, [s * r * .36, r * .44, r * .82], [1, 1, 1], [0, 0, -s * .15]); // eyebrows
@@ -319,7 +322,9 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       let blink = w.blink;
       if (alive && blinkClock < .14) blink = Math.max(blink, Math.sin(Math.PI * Math.max(0, blinkClock) / .14));
       if (blinkClock < 0) blinkClock = 3 + (Math.abs(Math.sin(breathe)) * 2);
-      for (const lid of lids) { lid.position.y = r * (.16 - .14 * blink); lid.scale.y = .25 + .75 * blink; }
+      for (const lid of lids) { lid.position.y = r * (.16 - .14 * blink); lid.scale.set(1.05, .25 + .75 * blink, .65); }
+      if (!alive) for (const lid of lids) { lid.position.y = 0; lid.scale.set(1.12, 1.2, .85); } // shut until he comes alive
+      for (const line of shutLines) line.visible = !alive;
       // Idle: alive, a little bounce and sway; a puppet hangs still with a slight droop.
       turn('spine', Math.sin(breathe) * .02 * calm * life);
       turn('head', (alive ? -.05 : .12) + Math.sin(breathe * .6) * .04 * calm * life, Math.sin(breathe * .35) * .2 * calm * life, w.tilt * .35);
@@ -489,8 +494,11 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
   // `carry` (0..1) both hands out in front; `wish` (0..1) hands clasped at his chest,
   // looking up to the sky; `wipe` (0..1) wipes a happy tear with his right hand;
   // `wave` (0..1) a big wave. Any of them puts his carving down.
-  const travel = { weight: 0, x, z, yaw, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0 };
-  let walkClock = 0, travelled = false, away = 0;
+  // `sit` (0..1) down on a seat `seat` high; `sleep` (0..1) eyes shut, head nodding.
+  const travel = { weight: 0, x, z, yaw, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0, sit: 0, sleep: 0, seat: .5 };
+  character.root.updateMatrixWorld(true);
+  const hipHeight = character.joints.get('leftHip').getWorldPosition(new THREE.Vector3()).y - y, face = createNpcFace(character);
+  let walkClock = 0, travelled = false, away = 0, asleep = false;
   let clock = x * 1.7 + z, puffClock = 0, danceClock = 0, w = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0, wave: 0, shiver: 0 }, want = { ...w }, cue = null, noteWait = 0;
   const reaction = createTapReaction({ duration: 2.6, variations: 2,
     apply(t, v) {
@@ -596,10 +604,19 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       turn('spine', -.12 * travel.wish); turn('head', -.45 * travel.wish + .15 * travel.wipe);
       turn('rightShoulder', -1.85 * travel.wipe, 0, -.25 * travel.wipe); turn('rightElbow', -2.1 * travel.wipe + Math.sin(clock * 3) * .08 * travel.wipe);
       turn('rightShoulder', -2.4 * travel.wave, 0, -.5 * travel.wave); turn('rightElbow', -.5 * travel.wave + Math.sin(clock * 5) * .35 * travel.wave);
+      // Sitting: thighs level, hands in his lap. Asleep: chin down, slow breathing.
+      const sit = travel.sit, doze = travel.sleep, rest = sit * (1 - Math.max(w.rub, w.dance));
+      for (const [side, sign] of [['left', 1], ['right', -1]]) {
+        turn(`${side}Hip`, -1.5 * sit, 0, sign * .08 * sit); turn(`${side}Knee`, 1.5 * sit);
+        turn(`${side}Shoulder`, -.4 * rest, 0, -sign * .12 * rest); turn(`${side}Elbow`, -.55 * rest);
+      }
+      character.root.position.y += (travel.seat + .07 - hipHeight) * sit;
+      turn('spine', (.08 + Math.sin(clock * .8) * .025 * calm) * doze); turn('head', .38 * doze, 0, .14 * doze);
+      if (doze > .5) { face.update(0, { closed: true, still: true }); asleep = true; } else if (asleep) { face.reset(); asleep = false; }
     },
     reset() {
       reaction.reset(); cue = null; for (const key of Object.keys(w)) w[key] = want[key] = 0;
-      Object.assign(travel, { weight: 0, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0 }); away = 0;
+      Object.assign(travel, { weight: 0, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0, sit: 0, sleep: 0 }); away = 0; face.reset(); asleep = false;
       if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
     },
   };
