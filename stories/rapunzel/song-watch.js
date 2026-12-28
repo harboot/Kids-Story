@@ -16,7 +16,7 @@ export function createSongFilm({ at, start }) {
     { at: F.bridge, look: [0, 1.7, -2], angle: 1.25, distance: 5.4, height: 0.6 },
     { at: F.listen, look: [0, 2.35, 1.4], angle: .95, distance: 2.6, height: 0.1 },
     { at: F.notes, look: [.3, 2.6, 1.5], angle: .65, distance: 3.6, height: .8 },
-    { at: F.tower, look: [.9, 2.5, 1.1], angle: -1.15, distance: 3.4, height: 0.3 },
+    { at: F.tower, look: [.9, 1.9, 1.1], angle: -1.15, distance: 4, height: 1.4 },
     { at: F.smile, look: [.05, 2.35, 1.4], angle: 1.1, distance: 2.4, height: 0.1 },
     { at: F.turn, look: [1.4, 2.2, 1.5], angle: -1.45, distance: 4, height: 0.5 },
     { at: F.leave, look: [1.6, 2.2, 1.6], angle: -.8, distance: 5, height: 0.7 },
