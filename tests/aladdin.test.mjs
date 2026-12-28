@@ -26,10 +26,12 @@ import { GONE_STEPS as goneTime } from '../stories/aladdin/lamp-gone-watch.js';
 import { HILL } from '../stories/aladdin/night-hill.js';
 import { GONE_LAYOUT, GONE_POSE, GONE_STEPS as Q, TRICKS as GONE_TRICKS, TRICK_CINEMATICS as GONE_CINEMATICS, goneGround } from '../stories/aladdin/lamp-gone-scene.js';
 import { HALL, STAND } from '../stories/aladdin/moon-hall.js';
-import { SLEEPY_INTRO, SLEEPY_POSE, SLEEPY_STEPS as W, TRICKS as SLEEPY_TRICKS, TRICK_CINEMATICS as SLEEPY_CINEMATICS, sleepyGround } from '../stories/aladdin/sleepy-scene.js';
+import { SLEEPY_POSE, SLEEPY_STEPS as W, TRICKS as SLEEPY_TRICKS, TRICK_CINEMATICS as SLEEPY_CINEMATICS, sleepyGround } from '../stories/aladdin/sleepy-scene.js';
+import { SLEEPY_STEPS as sleepyTime } from '../stories/aladdin/sleepy-watch.js';
+import { PARTY_STEPS as partyTime } from '../stories/aladdin/party-watch.js';
 import { HIDEOUT } from '../stories/aladdin/hideout.js';
 import { FLEET } from '../stories/aladdin/party-boats.js';
-import { PARTY_INTRO, PARTY_POSE, PARTY_STEPS as Y, TRICKS as PARTY_TRICKS, TRICK_CINEMATICS as PARTY_CINEMATICS, partyGround } from '../stories/aladdin/party-scene.js';
+import { PARTY_POSE, PARTY_STEPS as Y, TRICKS as PARTY_TRICKS, TRICK_CINEMATICS as PARTY_CINEMATICS, partyGround } from '../stories/aladdin/party-scene.js';
 import { BAY } from '../stories/aladdin/lantern-bay.js';
 import { CAVERN } from '../stories/aladdin/cavern.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
@@ -73,11 +75,11 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`lamp-gone: the cameras clear the 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`sleepy-magician: the cameras clear the chair, the genie and the ruins (scale ${scale})`, () => {
-  for (const plan of [SLEEPY_INTRO, ...Object.values(SLEEPY_CINEMATICS)]) assertCameraClear(plan, sleepyGround, 30, scale, SLEEPY_POSE);
+  for (const plan of [...Object.values(SLEEPY_CINEMATICS)]) assertCameraClear(plan, sleepyGround, 30, scale, SLEEPY_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`lantern-party: the cameras clear the friends, the genie and the boats (scale ${scale})`, () => {
-  for (const plan of [PARTY_INTRO, ...Object.values(PARTY_CINEMATICS)]) assertCameraClear(plan, partyGround, 30, scale, PARTY_POSE);
+  for (const plan of [...Object.values(PARTY_CINEMATICS)]) assertCameraClear(plan, partyGround, 30, scale, PARTY_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -412,11 +414,12 @@ test('lamp-gone: the things in the hall stay off the ring where the camera turns
 test('sleepy-magician: the lamp goes from his lap to Aladdin, the genie comes out, and he sleeps on; twice', () => {
   const b = open(8), lamp = b.find('Old lamp'), sleeper = b.find('Magician'), hero = b.find('Aladdin'), eye = sleeper.getObjectByName('Bright eye'), place = new THREE.Vector3(), reach = () => { hero.updateWorldMatrix(true, true); return lamp.position.distanceTo(hero.getObjectByName('rightWrist').getWorldPosition(place)); };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, sleepyTime);
     to(W.take[0] - .1); assert.ok(Math.hypot(lamp.position.x - sleeper.position.x, lamp.position.z - sleeper.position.z) < .4 && !b.find('Genie').visible && !b.find('Blanket').visible);
-    to(W.settle + .5); assert.ok(reach() < .3 && b.find('Genie').visible && b.find('Blanket').visible); assert.ok(Math.hypot(hero.position.x, hero.position.z) < .02);
-    b.target('magician').onTap({}); b.run(3); assert.ok(eye.scale.y < .2, 'a tap does not wake him');
+    to(W.settle); assert.ok(reach() < .3 && b.find('Genie').visible && b.find('Blanket').visible); assert.ok(Math.hypot(hero.position.x, hero.position.z) < .02);
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('aladdin').cinematic(), 'Play tap is available after Watch');
+    b.target('magician').onTap({}); b.run(3); assert.ok(eye.scale.y < .2, 'a tap does not wake him');
   }
   b.loader.unload();
 });
@@ -443,11 +446,12 @@ test('sleepy-magician: his things stay off the ring where the camera turns, and 
 test('lantern-party: his lantern lights up and flies, and hundreds follow; twice', () => {
   const b = open(9), own = b.find('Own lantern'), glow = own.getObjectByName('Lantern paper').material;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, partyTime);
     to(1.5); assert.ok(own.position.y < 2 && Math.hypot(own.position.x, own.position.z) < 1 && glow.emissiveIntensity === 0 && !b.find('Sky lanterns').visible, 'in his hands');
     to(Y.lift[0]); assert.ok(glow.emissiveIntensity > .9);
-    to(Y.settle + .5); assert.ok(own.position.y > 12 && b.find('Sky lanterns').visible);
+    to(Y.settle); assert.ok(own.position.y > 12 && b.find('Sky lanterns').visible);
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('aladdin').cinematic(), 'Play tap is available after Watch');
   }
   b.loader.unload();
 });
