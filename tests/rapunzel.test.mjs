@@ -8,8 +8,8 @@ import { LISTEN_REPLAY, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '.
 import { CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
 import { FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
 import { SCISSORS_REPLAY, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
-import { AWAY_INTRO, AWAY_LAYOUT, AWAY_POSE, AWAY_STEPS, EVENING_SONG_REPLAY, SING_YAW, awayGround } from '../stories/rapunzel/away-scene.js';
-import { FALL_INTRO, FALL_LAYOUT, FALL_POSE, FALL_STEPS, FEEL_REPLAY, LOST_YAW, TOP_CLIMB, fallGround } from '../stories/rapunzel/fall-scene.js';
+import { AWAY_LAYOUT, AWAY_POSE, AWAY_STEPS, EVENING_SONG_REPLAY, SING_YAW, awayGround } from '../stories/rapunzel/away-scene.js';
+import { FALL_LAYOUT, FALL_POSE, FALL_STEPS, FEEL_REPLAY, LOST_YAW, TOP_CLIMB, fallGround } from '../stories/rapunzel/fall-scene.js';
 import { FOUND_INTRO, FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, RIDE_YAW, TEARS_REPLAY, foundGround } from '../stories/rapunzel/found-scene.js';
 import { DANCE_REPLAY, HOME_INTRO, HOME_LAYOUT, HOME_POSE, HOME_REST, HOME_STEPS, homeGround } from '../stories/rapunzel/home-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
@@ -18,6 +18,8 @@ import { GARDEN_FILM_MAP } from '../stories/rapunzel/garden-watch.js';
 import { TOWER_FILM_MAP } from '../stories/rapunzel/tower-watch.js';
 import { FRIEND_FILM_MAP } from '../stories/rapunzel/friend-watch.js';
 import { SNIP_FILM_MAP } from '../stories/rapunzel/snip-watch.js';
+import { AWAY_FILM_MAP } from '../stories/rapunzel/away-watch.js';
+import { FALL_FILM_MAP } from '../stories/rapunzel/fall-watch.js';
 import { SONG_FILM_MAP } from '../stories/rapunzel/song-watch.js';
 import { CLIMB_FILM_MAP } from '../stories/rapunzel/climb-watch.js';
 
@@ -255,7 +257,7 @@ test('Rapunzel lets it slip, the witch frowns at the ladder and snips off the lo
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Far valley cameras clear the cottage, well and trees at scale ${scale}`, () => {
-  for (const plan of [AWAY_INTRO, EVENING_SONG_REPLAY]) assertCameraClear(plan, awayGround, 30, scale, AWAY_POSE);
+  for (const plan of [EVENING_SONG_REPLAY]) assertCameraClear(plan, awayGround, 30, scale, AWAY_POSE);
 });
 
 test('Rapunzel walks into the empty valley, builds her home, a sparrow lands on her hand, and she sings', () => {
@@ -267,26 +269,29 @@ test('Rapunzel walks into the empty valley, builds her home, a sparrow lands on 
   const [walls, roof, trim] = ['Cottage walls', 'Cottage roof', 'Cottage trim'].map(find);
   assert.equal(find('Long braid'), undefined, 'her hair is short');
   assert.equal(find('Sheep'), undefined, 'the valley is quiet');
+  const clock = { t: 0 };
+  scene.watch.start();
+  scene.update(1 / 60);
   assert.ok(!walls.visible && !roof.visible && !trim.visible, 'there is no house yet');
   assert.ok(find('Bundle').visible && !find('Mallet').visible);
-  const clock = { t: 0 };
   const isAt = spot => Math.hypot(rapunzel.position.x - spot[0], rapunzel.position.z - spot[2]) < 1e-6;
-  runTo(scene, clock, AWAY_STEPS.look[0] + .3);
+  watchTo(scene, clock, AWAY_FILM_MAP, AWAY_STEPS.look[0] + .3);
   assert.ok(isAt(AWAY_LAYOUT.stop), 'she stops in the meadow');
-  runTo(scene, clock, (AWAY_STEPS.build[0] + AWAY_STEPS.build[1]) / 2);
+  watchTo(scene, clock, AWAY_FILM_MAP, (AWAY_STEPS.build[0] + AWAY_STEPS.build[1]) / 2);
   assert.ok(isAt(AWAY_LAYOUT.work) && find('Mallet').visible, 'she builds');
   assert.ok(walls.visible && roof.visible && !trim.visible, 'the walls stand and the roof comes on');
   assert.ok(cues.includes(SOUNDS.hammer));
-  runTo(scene, clock, AWAY_STEPS.build[1] + .1);
+  watchTo(scene, clock, AWAY_FILM_MAP, AWAY_STEPS.build[1] + .1);
   assert.ok(trim.visible && trim.scale.x === 1 && roof.position.y === 0, 'her home is ready');
   assert.equal(sparrow.visible, false);
   const closed = bud.scale.x;
-  runTo(scene, clock, AWAY_STEPS.settle + 2);
+  watchTo(scene, clock, AWAY_FILM_MAP, AWAY_STEPS.settle);
   const hand = rapunzel.getObjectByName('Rapunzel’s hand').getWorldPosition(sparrow.position.clone());
   assert.ok(sparrow.visible && sparrow.position.distanceTo(hand) < .1, 'the sparrow sits on her hand');
   assert.ok(bud.scale.x > closed * 2, 'the flowers have opened to her song');
   assert.ok(isAt(AWAY_LAYOUT.sing) && Math.abs(rapunzel.rotation.y - SING_YAW) < 1e-6);
   assert.ok(cues.includes(SOUNDS.sing) && cues.includes(SOUNDS.chirp));
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'rapunzel');
   assert.ok(target.cinematic());
   target.onTap();
@@ -295,12 +300,12 @@ test('Rapunzel walks into the empty valley, builds her home, a sparrow lands on 
   run(scene, 1);
   assert.ok(cues.includes(SOUNDS.breeze) && find('Short lock').rotation.x > .4, 'the wind blows through her short hair');
   scene.reset();
-  assert.ok(!walls.visible && !sparrow.visible && isAt(AWAY_LAYOUT.start));
+  assert.ok(walls.visible && sparrow.visible && isAt(AWAY_LAYOUT.sing));
   loader.unload();
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Windy night cameras clear the tower, bush and pines at scale ${scale}`, () => {
-  for (const plan of [FALL_INTRO, FEEL_REPLAY]) assertCameraClear(plan, fallGround, 30, scale, FALL_POSE);
+  for (const plan of [FEEL_REPLAY]) assertCameraClear(plan, fallGround, 30, scale, FALL_POSE);
 });
 
 test('The prince climbs, the witch leans out, he drops softly into the bush, and stands with his eyes shut', () => {
@@ -310,27 +315,31 @@ test('The prince climbs, the witch leans out, he drops softly into the bush, and
   const prince = scene.scene.getObjectByName('Prince');
   const gothel = scene.scene.getObjectByName('Dame Gothel');
   const cap = scene.scene.getObjectByName('Prince’s hat');
-  const backZ = gothel.position.z;
+  let backZ;
   const clock = { t: 0 };
-  runTo(scene, clock, FALL_STEPS.reveal[0]);
+  scene.watch.start();
+  scene.update(1 / 60);
+  backZ = gothel.position.z;
+  watchTo(scene, clock, FALL_FILM_MAP, FALL_STEPS.reveal[0]);
   assert.ok(prince.position.y > TOP_CLIMB - .2, 'he has climbed high');
   let parent = cap.parent; while (parent && parent.name !== 'Prince') parent = parent.parent;
   assert.ok(parent, 'his cap is on his head');
-  runTo(scene, clock, FALL_STEPS.drop[0]);
+  watchTo(scene, clock, FALL_FILM_MAP, FALL_STEPS.drop[0]);
   assert.ok(gothel.position.z > backZ + .5, 'the witch has stepped to the window');
   assert.ok(cues.includes(SOUNDS.caught));
-  runTo(scene, clock, FALL_STEPS.feel[0]);
+  watchTo(scene, clock, FALL_FILM_MAP, FALL_STEPS.feel[0]);
   const landed = FALL_LAYOUT.prince.landed;
   assert.ok(Math.abs(prince.position.y) < 1e-6 && Math.hypot(prince.position.x - landed[0], prince.position.z - landed[2]) < 1e-6, 'he is down by the bush');
   assert.equal(cap.parent, scene.scene, 'his cap has flown off');
-  runTo(scene, clock, FALL_STEPS.settle + 2);
+  watchTo(scene, clock, FALL_FILM_MAP, FALL_STEPS.settle);
   assert.ok(Math.abs(prince.rotation.y - LOST_YAW) < 1e-6);
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'prince');
   assert.ok(target.cinematic());
   target.onTap();
   scene.reset();
-  assert.equal(gothel.position.z, backZ);
-  assert.notEqual(cap.parent, scene.scene);
+  assert.ok(gothel.position.z > backZ + .5);
+  assert.equal(cap.parent, scene.scene);
   loader.unload();
 });
 

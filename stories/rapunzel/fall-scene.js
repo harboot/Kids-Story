@@ -7,6 +7,7 @@ import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-sc
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
+import { createFallFilm, fallStoryAt } from './fall-watch.js';
 import { addPrinceHat, createPerson } from './characters.js';
 import { addBadger } from './critters.js';
 import { createHorse } from './horse.js';
@@ -54,27 +55,6 @@ export const FALL_POSE = {
   position: [6.5, 3, 10], target: [1.1, 2.7, .6],
   framing: { verticalFov: 54, maxDistanceScale: 1.2 },
 };
-export const FALL_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // The prince calls up in the windy night: his face, from the side of the tower.
-    { t: 0, look: [-1.1, 1.75, 2.05], angle: -2.2, distance: 1.7, height: .1 },
-    { t: 1.4, look: [-1.1, 1.8, 2.05], angle: -2.35, distance: 1.9, height: .2 },
-    { t: 2.1, look: [-.6, 3, 1.6], angle: -1.2, distance: 2.5, height: .3 },
-    // The braid comes down.
-    { t: 2.8, look: [0, 5.2, 1.1], angle: -.5, distance: 7.6, height: -2.4 },
-    // He climbs high: from the side, so his face shows beside the braid.
-    { t: 5.3, look: [.06, 4.4, 1.5], angle: 1.5, distance: 3.4, height: .3 },
-    // Dame Gothel leans out and points: her stern face.
-    { t: 7.3, look: [0, 9.4, .7], angle: .35, distance: 3.8, height: -.6 },
-    // He slides down the braid and drops back into the soft bush.
-    { t: 8.9, look: [.3, 3, 1.8], angle: 1, distance: 6, height: .4 },
-    { t: 9.9, look: [.8, 1.2, 2.4], angle: 1, distance: 4.2, height: .6 },
-    // He sits in the bush, then climbs out with his eyes shut, feeling his way.
-    { t: 10.7, look: [.9, 1, 2.5], angle: .8, distance: 2.8, height: .5 },
-    { t: 11.9, look: [2.3, 1.5, 3.8], angle: .7, distance: 2.8, height: .2 },
-  ],
-});
 // The prince's story tap: close by him while he feels his way, eyes shut.
 export const FEEL_REPLAY = Object.freeze({
   duration: 4.6, fromPose: true, absolute: true,
@@ -99,7 +79,7 @@ export function fallGround(x, z) {
 
 export function createFallScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'fall'),
-    renderScene: scene, ...FALL_POSE, intro: FALL_INTRO });
+    renderScene: scene, ...FALL_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
@@ -272,18 +252,24 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
   const bloom = createActionClock(2.2), hop = createActionClock(2.2), hoot = createActionClock(2.3);
   let heading = CALL_YAW, idle = 0, wind = 0, swing = 0, capSpin = 0;
 
+  // The story, played by the film (fall-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
     idle += dt;
     wind += dt * 1.4;
     swing += dt * 1.8;
-    const t = clock.update(dt), again = feelAgain.update(dt), settled = clock.settled;
+    was = storyAt;
+    if (film.playing) storyAt = fallStoryAt(filmAt);
+    const t = film.playing ? storyAt : clock.update(dt), again = feelAgain.update(dt), settled = !film.playing && clock.settled;
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
-      if (clock.passed(S.call[0])) sound('call');
-      if (clock.passed(S.lower[0])) sound('braid');
-      if (clock.passed(S.climb[0])) sound('climb');
-      if (clock.passed(S.reveal[0] + .5)) sound('caught');
-      if (clock.passed(S.drop[0] + .2)) sound('rustle');
-      if (clock.passed(S.feel[0])) sound('sorry');
+      if (passed(S.call[0])) sound('call');
+      if (passed(S.lower[0])) sound('braid');
+      if (passed(S.climb[0])) sound('climb');
+      if (passed(S.reveal[0] + .5)) sound('caught');
+      if (passed(S.drop[0] + .2)) sound('rustle');
+      if (passed(S.feel[0])) sound('sorry');
     }
     // The braid comes down; it swings in the wind.
     braid.setLength(braid.length * (settled ? 1 : smooth(span(t, S.lower))));
@@ -311,7 +297,7 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
       // He lets go and drops back, softly, into the bush.
       const k = span(t, S.drop), a = L.prince.braid, b = L.prince.seat;
       p = a.map((v, i) => v + (b[i] - v) * smooth(k));
-      up = LET_GO + (SEAT_Y - LET_GO) * k * k + .3 * Math.sin(Math.PI * k);
+      up = LET_GO + (SEAT_Y - LET_GO) * smooth(k) + .3 * Math.sin(Math.PI * k) ** 2;
       facing = CLIMB_YAW;
     } else if (t >= S.slide[0]) { p = L.prince.braid; facing = CLIMB_YAW; up = TOP_CLIMB + (LET_GO - TOP_CLIMB) * smooth(span(t, S.slide)); }
     else if (t >= S.toBraid[1]) { p = L.prince.braid; facing = CLIMB_YAW; up = TOP_CLIMB * smooth(span(t, S.climb)); }
@@ -370,7 +356,8 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
     owlHead.rotation.y = .3 * Math.sin(idle * .4) + 1.6 * oK;
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     wind = 0;
     swing = 0;
@@ -378,13 +365,19 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
     heading = CALL_YAW;
     for (const action of [clock, feelAgain, storyTap, bloom, hop, hoot]) action.reset();
     for (const actor of [prince, gothel, horse]) actor.reset();
+  }
+  const film = createFallFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
     onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.fall,
     tapTargets: [
       { ...prince, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -393,5 +386,5 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
       prop('prince-cap', cap, .5, 0, hop, 'boing'),
       prop('owl', perch, .6, 2.6, hoot, 'owl'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
