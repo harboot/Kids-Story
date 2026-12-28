@@ -115,7 +115,7 @@ objects to see them react.
 ## Watch mode
 
 Scenes play as short films (subtitles, no voice) from the cinematic button, instead of an
-opening cinematic (user, 2026-12-28). Built for The Little Mermaid's all 10 scenes and all 10 Three Little Pigs scenes and Pinocchio's scenes 1 to 4. Every
+opening cinematic (user, 2026-12-28). Built for The Little Mermaid's all 10 scenes and all 10 Three Little Pigs scenes and Pinocchio's scenes 1 to 6. Every
 story that gets it follows [docs/WATCH.md](docs/WATCH.md); add it to other scenes or stories
 only when asked. New stories are made with films, not openings.
 

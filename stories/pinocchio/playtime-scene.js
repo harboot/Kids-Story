@@ -8,6 +8,7 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
+import { createPlaytimeFilm } from './playtime-watch.js';
 import { mergeColoredParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -58,26 +59,6 @@ const [boatX, boatZ] = polar(L.boat.a, L.boat.r), [fromX, fromZ] = polar(L.boat.
 const onDock = (lateral, radial) => [lateral * Math.cos(DOCK) + radial * Math.sin(DOCK), -lateral * Math.sin(DOCK) + radial * Math.cos(DOCK)];
 const dockEnd = onDock(-2.2, 19.4);
 
-/**
- * The 13-second cinematic follows the story text: the party boat sails in over the
- * dark sea with Pinocchio and Wick waving on deck, down to the dock as they hop off,
- * a flight over the carousel, down to the plaza as they run in, a close-up as the
- * donkey ears pop out, the "hee-haw", then past Pinocchio out to sea, toward the
- * village lights at home.
- */
-export const PLAYTIME_INTRO = Object.freeze({
-  duration: 13,
-  keys: Object.freeze([
-    { t: 0, look: [boatX + 5, 1.5, boatZ - 6], angle: -1.2, distance: 9, height: 5.5 },
-    { t: 2.6, look: [boatX, 1.6, boatZ], angle: -.4, distance: 8, height: 3.4 },
-    { t: 4.2, look: [dockEnd[0], 1.2, dockEnd[1]], angle: -.2, distance: 7, height: 3 },
-    { t: 5.8, look: [-3, 4, -4], angle: .6, distance: 7, height: 3.6 },
-    { t: 7.4, look: [1.6, 1.6, 1.4], angle: .15, distance: 3.6, height: 1.6 },
-    { t: 9, look: [L.pinocchio.x, 2.2, L.pinocchio.z], angle: -.15, distance: 2.2, height: .3 },
-    { t: 10.4, look: [L.pinocchio.x, 2, L.pinocchio.z], angle: .3, distance: 3, height: .6 },
-    { t: 11.6, look: [-3, 2, 2.2], angle: 1.4, distance: 6, height: 3.2 },
-  ]),
-});
 // A camera moment on a tap on the Ferris wheel: out along the bridge, once round the
 // wheel on its islet, back along the bridge (from the current camera and back).
 const FA = Math.atan2(PLAYTIME_LAYOUT.ferris.x, PLAYTIME_LAYOUT.ferris.z), FX = PLAYTIME_LAYOUT.ferris.x, FZ = PLAYTIME_LAYOUT.ferris.z;
@@ -119,7 +100,7 @@ export const PLAYTIME_POSE = Object.freeze({
 // Scene 6: Wick takes Pinocchio by party boat to Playtime Island. They play under the
 // lights until donkey ears pop out; Pinocchio laughs "hee-haw" and wants to go home.
 export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: PLAYTIME_INTRO, ...PLAYTIME_POSE });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...PLAYTIME_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {
@@ -269,7 +250,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   const ready = () => settled && homeClock < 0 && !pinocchio.busy && !bouncer.active;
   const pinocchioTarget = {
     ...pinocchio, object: jumper,
-    cinematic: () => (homeNext && ready() ? HOME_CINEMATIC : null),
+    cinematic: () => (!film.playing && homeNext && ready() ? HOME_CINEMATIC : null),
     onTap() {
       if (homeNext && ready()) { homeClock = 0; homeNext = false; return; }
       if (homeClock >= 0) return; // (he is looking toward home)
@@ -299,9 +280,9 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
       bounce += (bounceWant - bounce) * Math.min(1, dt * 4);
       hop += dt * (3 + bounce * .6);
       // A very high leap: one big slow arc up from the trampoline and back down.
-      let high = 0;
-      if (leap >= 0) { leap += dt; const u = leap / LEAP.time; high = u < 1 ? Math.sin(Math.PI * u) * LEAP.height * calm : 0; if (u >= 1) leap = -1; }
-      const up = (Math.abs(Math.sin(hop)) * (.08 + bounce * .25) * calm * (leap >= 0 ? .2 : 1) + high) * (1 - ride);
+      let high = 0, idle = 1;
+      if (leap >= 0) { leap += dt; const u = leap / LEAP.time; high = u < 1 ? (film.playing ? (1 - Math.cos(2 * Math.PI * u)) / 2 : Math.sin(Math.PI * u)) * LEAP.height * calm : 0; idle = film.playing ? 1 - .8 * Math.max(0, (1 - Math.cos(2 * Math.PI * u)) / 2) : .2; if (u >= 1) leap = -1; } // (the film's leap starts and lands softly)
+      const up = (Math.abs(Math.sin(hop)) * (.08 + bounce * .25) * calm * idle + high) * (1 - ride);
       // (in the opening he arrives on foot: `ride` hands his height to the story)
       pinocchio.root.position.y = (trampoline.top + up) * (1 - ride) + rideY * ride;
       trampoline.bounce(Math.max(0, .12 - up) * (1 + bounce * 2) * (1 - ride));
@@ -311,7 +292,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
     reset() { bouncer.reset(); bounce = bounceWant = hop = 0; leap = -1; },
   };
 
-  // The opening: the boat sails in with Pinocchio and Wick waving on deck; they hop onto
+  // The story (played by the film, playtime-watch.js): the boat sails in with Pinocchio and Wick waving on deck; they hop onto
   // the dock and run along it; (cut) they run across the plaza, Pinocchio climbs onto his
   // trampoline, Wick to his spot; they play; pop! the donkey ears; "hee-haw"; a look home.
   const S = PLAYTIME_STEPS;
@@ -325,12 +306,11 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   const hold = (t, [a, b], edge = .7) => smooth((t - a) / edge) * (1 - smooth((t - b + edge) / edge));
   const shortest = (a, b, u) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * u;
   const ease = (v, to, dt) => v + (to - v) * Math.min(1, dt * 5);
-  let story = 0, pRun = 0, wRun = 0;
+  let story = 0, filmAt = 0, pRun = 0, wRun = 0;
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < S.settle) story = S.settle;
       const before = story;
-      story += dt;
+      story = film.playing ? filmAt : story + dt;
       const t = story, passed = k => before < k && t >= k;
       boat.sail(smooth(t / S.docked));
       // Where each of them is (world x, y, z and heading) at this moment.
@@ -364,7 +344,10 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
         jumper.worldToLocal(local.set(p.x, 0, p.z));
         Object.assign(pinocchio.travel, { weight: 1, x: local.x, z: local.z, yaw: p.yaw - jumper.rotation.y, skip: pRun = ease(pRun, p.run ? 1 : 0, dt), wave: hold(t, S.wave) });
         ride = 1; rideY = p.y;
-      } else if (ride > 0) { Object.assign(pinocchio.travel, { weight: 0, skip: 0, wave: 0 }); ride = 0; }
+      } else if (ride > 0) { // on the trampoline: let go of his height softly
+        ride = Math.max(0, ride - dt * 2);
+        Object.assign(pinocchio.travel, { weight: ride, skip: pRun = ease(pRun, 0, dt), wave: 0 });
+      }
       if (w) Object.assign(wick.travel, { weight: 1, x: w.x, z: w.z, yaw: w.yaw, y: w.y, run: wRun = ease(wRun, w.run ? 1 : 0, dt) });
       else if (wick.travel.weight > 0) Object.assign(wick.travel, { weight: 0, y: 0, run: 0 });
       if (passed(S.hop[0])) sound('boing');
@@ -395,11 +378,24 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
     reset() { skyClock = skyShot = 0; },
   };
 
+  const film = createPlaytimeFilm({
+    chirp, others: [...maypole.kids, clown, ...bridge.walkers], pinocchio: L.pinocchio, boat: [boatX, boatZ], dock: dockP,
+    at: seconds => { filmAt = seconds; },
+    start() { // still out at sea, with no donkey ears yet
+      sparkles.clear(); fireworks.clear(); notes.clear();
+      for (const thing of things) thing.reset();
+      story = 0; filmAt = 0; settled = false;
+      for (const thing of [opening, boat, opening, jumping, pinocchio]) thing.update(0); // on the boat from the first frame
+    },
+  });
+  // At rest the story has happened: the boat at the dock, the donkey ears on.
+  const rest = () => { story = S.settle; settled = true; boat.sail(1); ears.show(); wick.donkey.show(); };
   const ferrisTarget = { ...ferris, cinematic: () => FERRIS_CINEMATIC };
   const targets = [pinocchioTarget, wick, chirpTarget, ...kidTargets, carousel, lollipops, balloons, fireworksCart, boat, ferrisTarget, castle, seesaw, ...maypole.kids, clown, ...bridge.walkers];
   const things = [opening, homeLook, jumping, pinocchio, ears, wick, chirp, chasing, carousel, lollipops, balloons, fireworksCart, boat, ferris, seaLife, bridge, castle, seesaw, maypole, clown, bunches, skyShow];
   mergeColoredParts(THREE, scene, { faces: true }); // fewer draw calls on phones (about 18 characters; no face here blinks or talks)
-  return template.complete({
+  rest();
+  return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.playtime,
     update(dt) {
@@ -408,6 +404,6 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
       sparkles.update(dt);
       fireworks.update(dt);
     },
-    reset() { sparkles.clear(); fireworks.clear(); notes.clear(); for (const thing of things) thing.reset(); },
-  });
+    reset() { film.reset(); sparkles.clear(); fireworks.clear(); notes.clear(); for (const thing of things) thing.reset(); rest(); },
+  }), { watch: film });
 }
