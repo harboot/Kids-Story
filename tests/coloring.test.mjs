@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/little-mermaid/index.js';
 import { COLORING_PARTS, createLittleMermaidColoring } from '../stories/little-mermaid/coloring.js';
 import { drawPage, LINE, FEATURE, readFigure } from '../core/coloring/drawing.js';
-import { BRUSH, createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
+import { BRUSH, brushWidth, createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
 import { createPaintedFigure, spreadPart } from '../core/coloring/paint-texture.js';
 import { createColoringScreen, fitPage, pagePoint, sideways } from '../core/coloring/coloring-screen.js';
 
@@ -210,6 +210,12 @@ function fakePage() {
   return Object.assign(make(), { ownerDocument: { createElement: make }, querySelector(id) { return parts.get(id) ?? parts.set(id, make()).get(id); } });
 }
 
+test('the brush keeps its size on a phone and grows with a larger screen', () => {
+  assert.equal(brushWidth(360, 780), BRUSH);
+  assert.equal(brushWidth(844, 390), BRUSH);
+  assert.equal(brushWidth(1440, 780), BRUSH * 2);
+});
+
 test('the screen paints, erases, clears on a second tap, plays, and goes back with the paint kept', async () => {
   const root = fakePage(), $ = id => root.querySelector(id), frames = [];
   let drawn = 0, closed = 0, camera, playScene, picked, reactionCount = 0;
@@ -225,7 +231,7 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   assert.equal(await screen.open('mermaid', create), true);
   assert.equal(root.dataset.coloring, 'draw');
   const shown = parseFloat($('#coloring-paint').style.width);
-  assert.ok(Math.abs(screen.paint.radius * 2 * shown / page.width - BRUSH) < .01, 'the brush is as wide on the screen whatever the drawing');
+  assert.ok(Math.abs(screen.paint.radius * 2 * shown / page.width - brushWidth(400, 800)) < .01, 'the brush is as wide on the screen whatever the drawing');
   const [clientX, clientY] = spot('tail', .6), stage = $('#coloring-stage'), dot = () => screen.paint.paint[Math.floor(clientY) * page.width + Math.floor(clientX)];
   const stroke = () => { stage.fire('pointerdown', { clientX, clientY }); stage.fire('pointerup'); };
   $('#coloring-palette').children[5].fire('click');

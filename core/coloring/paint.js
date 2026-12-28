@@ -12,8 +12,10 @@ export const PALETTE = Object.freeze([
 ].map(Object.freeze));
 export const ERASER = 0;
 export const UNDO_STEPS = 30;
-/** The brush's width on the screen in CSS pixels, the same on every drawing (user, 2026-12-27). */
+/** The brush's width on a phone in CSS pixels, the same on every drawing (user, 2026-12-27). */
 export const BRUSH = 24;
+const BRUSH_SCREEN = 390; // a phone's short side; a larger screen gets a brush as much wider (user, 2026-12-28)
+export const brushWidth = (width, height) => BRUSH * Math.max(1, Math.min(width, height) / BRUSH_SCREEN);
 /** RGB bytes of a palette number; bare paper is white. */
 export const paintColor = number => number === ERASER ? [255, 255, 255] : [1, 3, 5].map(i => parseInt(PALETTE[number - 1].color.slice(i, i + 2), 16));
 
