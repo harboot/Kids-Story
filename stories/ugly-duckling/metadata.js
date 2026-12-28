@@ -5,10 +5,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'hatch',
   title: 'The Big Egg',
   text: 'Mother Duck’s eggs hatched one by one. The last egg was big. Out came a duckling who was grey and different.',
+    narration: [
+      "Mother Duck warms her eggs in the nest.",
+      "Crack! One by one, the little yellow ducklings pop out.",
+      "One egg is still closed. It’s much bigger than the others.",
+      "The big egg rocks and cracks. A grey duckling tumbles out!",
+      "He blinks, peeps, and steps out of the nest.",
+      "The yellow ducklings tilt their heads. “He looks different!”",
+      "Mother Duck opens her wings. “Come here, little one.”",
+    ],
 }), Object.freeze({
   id: 'swim',
   title: 'The Best Swimmer',
   text: 'Mother Duck took her ducklings to the water. Splash! The grey one swam better than them all.',
+    narration: [
+      "“Follow me!” Mother Duck leads her family to the water.",
+      "Plop, plop! The yellow ducklings jump in after her.",
+      "The grey duckling pauses at the bank. Will he jump too?",
+      "Splash! The grey duckling leaps and bobs back up.",
+      "He paddles past the others, leaving a trail in the water.",
+      "Look how far he swims! The other ducklings watch him go round.",
+      "Mother Duck spreads her wings. The grey duckling is a wonderful swimmer.",
+    ],
 }), Object.freeze({
   id: 'yard',
   title: 'The Farmyard',
