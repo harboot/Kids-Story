@@ -14,8 +14,8 @@ export const squareStoryAt = timeMap(SQUARE_FILM_MAP);
 export function createSquareFilm({ at, start, geppetto, chirp, others }) {
   const shots = [
     { at: F.morning, look: [-2, 1.6, 3.5], angle: .1, distance: 7.4, height: 2.6 },
-    { at: F.coat, look: [-3.9, 1.6, 5.4], angle: .55, distance: 4.8, height: 1.2 },
-    { at: F.book, look: [-3.7, 1.4, 5.1], angle: .35, distance: 4.6, height: .9 },
+    { at: F.coat, look: [-4.2, 1.6, 5.2], angle: 2.15, distance: 4.8, height: 1.3 },
+    { at: F.book, look: [-4.1, 1.4, 5], angle: 1.95, distance: 4.6, height: 1 },
     { at: F.walk, look: [-2, 1.4, 4.3], angle: .5, distance: 6, height: .9 },
     { at: F.give, look: [-.85, 1.3, 4], angle: .15, distance: 4.8, height: .6 },
     { at: F.off, look: [.2, 1.5, 3.7], angle: .35, distance: 5.8, height: 1 },
