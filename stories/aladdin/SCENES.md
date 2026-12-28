@@ -1,6 +1,6 @@
 # Aladdin and the Magic Lamp: catatan kode
 
-Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Scene 1–6 memakai Watch sesuai `docs/WATCH.md`. Tiap film punya modul `*-watch.js`.
+Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Scene 1–8 memakai Watch sesuai `docs/WATCH.md`. Tiap film punya modul `*-watch.js`.
 
 ## Aturan
 
