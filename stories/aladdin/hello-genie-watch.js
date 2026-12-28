@@ -2,7 +2,7 @@ import { createFilm, timeMap } from '../../core/story-watch.js';
 
 export const GENIE_FILM = Object.freeze({ end: 70 });
 // Give each discovery its own shot while keeping quick movements at their own pace.
-const pace = [[0,0], [10,1], [12,1.52], [13.06,2.19], [20,3.27], [30,5], [31,5.7], [40,6.79], [42,7.4], [50,9.7], [60,11.67], [70,13.8]];
+const pace = [[0,0], [10,1], [13.06,2.19], [20,3.27], [30,5], [31,5.7], [40,6.79], [42,7.4], [50,9.7], [60,11.67], [70,13.8]];
 const storyTime = timeMap(pace);
 export const GENIE_STEPS = timeMap(pace.map(([film, story]) => [story, film]));
 

@@ -10,7 +10,7 @@ export function createJewelGardenFilm({ resetPose, render }) {
   const shots = [
     { at: 0, look: [3.86, 1.4, 5.05], angle: -0.78, distance: 4.55, height: 1.06 },
     { at: 10, look: [-5.46, 2.63, -7.64], angle: 0.38, distance: 5.6, height: 1.04 },
-    { at: 20, look: [2.65, 2.59, -8.87], angle: -0.06, distance: 6.12, height: 1.1 },
+    { at: 20, look: [3.35, 2.7, -9], angle: -0.02, distance: 8.2, height: 1, drift: .08, push: .08 },
     { at: 30, look: [-0.34, 1.4, 0.42], angle: 0.36, distance: 4.65, height: 1.06 },
     { at: 40, look: [-0.71, 1.25, -0.17], angle: 0.19, distance: 3.95, height: 0.86 },
     { at: 50, look: [0.04, 1.87, -0.05], angle: -0.24, distance: 4.45, height: 0.63 },
