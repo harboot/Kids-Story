@@ -1,3 +1,4 @@
+import { createLunchFilm, lunchStoryAt } from './lunch-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -36,17 +37,6 @@ export const LUNCH_POSE = {
   position: [-3.3, 1.6, 1.0], target: [-4.7, 1.0, -2.9],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const LUNCH_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [tableX + .05, .9, tableZ - .25], angle: .05, distance: 2.9, height: .5 },
-    { t: 2.5, look: [-4.5, .95, -3.0], angle: .05, distance: 3.6, height: .55 },
-    { t: 4.0, look: [-4.0, 1.0, -2.9], angle: -.4, distance: 3.0, height: .4 },
-    { t: 5.1, look: [spotX, 1.05, spotZ], angle: -.25, distance: 2.5, height: .25 },
-    { t: 7.4, look: [-4.7, 1.0, -3.25], angle: .1, distance: 2.9, height: .4 },
-    { t: 9.2, look: [-4.6, 1.0, -3.1], angle: .3, distance: 3.3, height: .5 },
-  ],
-});
 export const LUNCH_REPLAY = Object.freeze({
   duration: 4.5, fromPose: true, absolute: true,
   keys: [
@@ -133,7 +123,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   grain.name = 'Rolling rice grain';
   const henHit = createHitBox(THREE, hen.object, { radius: .43, y: .28 });
 
-  const opening = createStoryClock({ settle: S.settle, reducedMotion });
+  const clock = createStoryClock({ settle: S.settle, reducedMotion });
   const sniff = createActionClock(LUNCH_REPLAY.duration);
   const quickSniff = createActionClock(2.18), cluck = createActionClock(2.2);
   const wave = createActionClock(2.2), childWave = createActionClock(2.2);
@@ -142,24 +132,30 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
   const carryPoint = new THREE.Vector3();
   const storyTap = createStoryTap({
     plan: LUNCH_REPLAY,
-    ready: () => opening.settled && !sniff.active && !quickSniff.active,
+    ready: () => clock.settled && !sniff.active && !quickSniff.active,
     playing: () => sniff.active,
     start() { sniff.start(); sound('sniff'); },
-    react() { if (opening.settled && !sniff.active && !quickSniff.active) { quickSniff.start(); sound('sniff'); } },
+    react() { if (clock.settled && !sniff.active && !quickSniff.active) { quickSniff.start(); sound('sniff'); } },
   });
 
   let heading = SEATED_YAW;
 
+  // The story, played by the film (lunch-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = lunchStoryAt(filmAt);
     village.update(dt);
     yard.update(dt);
-    const time = opening.update(dt);
+    const time = film.playing ? storyAt : clock.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     const replayTime = sniff.update(dt), quickTime = quickSniff.update(dt);
     if (!reducedMotion()) {
-      if (opening.passed(S.wrap[0] + .6) || opening.passed(S.hand[0])) sound('wrap');
-      if (opening.passed(S.sniff[0])) sound('sniff');
-      if (opening.passed(S.hand[1])) sound('greet');
-      if (opening.passed(S.point[0] + .3)) sound('greet');
+      if (passed(S.wrap[0] + .6) || passed(S.hand[0])) sound('wrap');
+      if (passed(S.sniff[0])) sound('sniff');
+      if (passed(S.hand[1])) sound('greet');
+      if (passed(S.point[0] + .3)) sound('greet');
     }
 
     const going = smooth(span(time, S.walk));
@@ -167,7 +163,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
     samosir.object.position.set(...place.position);
     // Seated facing the table, a short walk, then turned toward the camera to sniff.
     const desired = going <= 0 ? SEATED_YAW : going < .8 ? place.yaw : SNIFF_YAW;
-    heading = opening.settled ? SNIFF_YAW : turnToward(heading, desired, dt, 4.2);
+    heading = clock.settled ? SNIFF_YAW : turnToward(heading, desired, dt, 4.2);
     samosir.object.rotation.y = heading;
     const walk = hold(time, [S.walk[0], S.walk[1] - .2], .3);
     const pickup = smooth(span(time, S.hand));
@@ -213,17 +209,26 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
     leaf.rotation.z = -.17 * slip;
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
+    heading = SEATED_YAW;
     village.reset();
     yard.reset();
-    for (const clock of [opening, sniff, quickSniff, cluck, wave, childWave, gait, storyTap]) clock.reset();
+    for (const each of [clock, sniff, quickSniff, cluck, wave, childWave, gait, storyTap]) each.reset();
     samosir.resetFace();
     heading = SEATED_YAW;
+  }
+  const film = createLunchFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lunch'), ...LUNCH_POSE, intro: LUNCH_INTRO, renderScene: scene }).complete({
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lunch'), ...LUNCH_POSE, renderScene: scene });
+  return Object.assign(template.complete({
     music: MUSIC.lunch, update, reset,
     tapTargets: [
       { id: 'lunch-parcel', object: parcel.object, hit: parcelHit, ...storyTap },
@@ -233,7 +238,7 @@ export function createLunchScene({ THREE, scene, audio, reducedMotion = () => fa
       { ...mother, onTap() { if (!wave.active) { wave.start(); sound('greet'); } } },
       { ...samosir, onTap() { if (!childWave.active) { childWave.start(); sound('greet'); } } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
 
 const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;

@@ -1,9 +1,13 @@
 import story from '../stories/danau-toba/index.js';
 import { fishingGround } from '../stories/danau-toba/fishing-scene.js';
 import { promiseGround } from '../stories/danau-toba/promise-scene.js';
+import { homeGround } from '../stories/danau-toba/home-scene.js';
+import { lunchGround } from '../stories/danau-toba/lunch-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 
 checkFilms(story, {
   fishing: { ground: fishingGround, hero: 'Golden fish' },
   promise: { ground: promiseGround },
+  home: { ground: homeGround, hero: 'Samosir' },
+  lunch: { ground: lunchGround, hero: 'Samosir', travel: .8 },
 }, { hero: 'Toba', characters: ['Toba', 'The woman from the golden fish', 'Samosir'] });

@@ -30,10 +30,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'home',
   title: 'A Happy Home',
   text: 'Soon they had a son named Samosir. He laughed, he played, and he was always, always hungry.',
+  narration: Object.freeze([
+    'Soon they had a little son named Samosir.',
+    'He toddled straight into his mother’s arms.',
+    'Day by day, Samosir grew bigger.',
+    'He loved to chase the hen.',
+    'Round and round the garden they ran!',
+    'And he was always, always hungry.',
+    'Munch, munch! What a happy home.',
+  ]),
 }), Object.freeze({
   id: 'lunch',
   title: 'A Lunch for Father',
   text: 'One morning Mother wrapped some rice in a banana leaf. She asked Samosir to take it to his father in the fields.',
+  narration: Object.freeze([
+    'One morning, Ibu packed rice for Toba.',
+    'She wrapped it in a banana leaf.',
+    'Then she called Samosir over.',
+    'Mmm! The rice smelled so good.',
+    '“Take this to your father,” she said.',
+    '“He is working in the field.”',
+    'So off Samosir went.',
+  ]),
 }), Object.freeze({
   id: 'nibble',
   title: 'Just One Bite',

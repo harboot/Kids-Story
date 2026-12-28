@@ -1,3 +1,4 @@
+import { createHomeFilm, homeStoryAt } from './home-watch.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
@@ -40,19 +41,6 @@ const HEN_START = henPath.length - Math.hypot(-2.35 - L.hen.x, 1.3 - L.hen.z);
 export const HOME_POSE = {
   position: [PLAY.x + 1.5, 2.7, PLAY.z + 5.1], target: [PLAY.x, .9, PLAY.z], orbitGround: homeGround,
 };
-export const HOME_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Little Samosir runs down the garden path toward the camera, then into Ibu's arms.
-    { t: 0, look: [-2.8, .7, -3.4], angle: .5, distance: 4.4, height: 1.1 },
-    { t: 1.7, look: [-2.0, .65, -1.7], angle: .4, distance: 3.2, height: .7 },
-    { t: 3.4, look: [.3, .8, -.25], angle: .1, distance: 2.6, height: .6 },
-    { t: 4.4, look: [.25, .8, -.2], angle: -.05, distance: 2.8, height: .65 },
-    { t: 6.3, look: [-.9, .75, .7], angle: -.15, distance: 4.0, height: 1.1 },
-    // Close on the boy and his banana, then out to the orbit round him.
-    { t: 8.6, look: [PLAY.x, 1.0, PLAY.z], angle: .1, distance: 2.4, height: .4 },
-  ],
-});
 // The hen's story tap: Samosir chases it round the garden again.
 export const CHASE_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -76,7 +64,7 @@ function createBanana(THREE, kit, hand) {
 }
 
 export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, renderScene: scene, intro: HOME_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, round, box, matte } = kit;
   const sound = createStorySound(audio);
@@ -122,12 +110,18 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   let idle = 0, song = 0, childHeading = 0, motherHeading = 0, tobaHeading = 0, henHeading = 0;
   const henPlace = u => henPath.at(HEN_START + u * henPath.length);
 
+  // The story, played by the film (home-watch.js); at rest it is already over.
+  let filmAt = 0, storyAt = 0, was = 0;
+
   function update(dt) {
+    was = storyAt;
+    if (film.playing) storyAt = homeStoryAt(filmAt);
     idle += dt;
-    const time = clock.update(dt), t = Math.min(time, S.settle), replay = again.update(dt);
+    const time = film.playing ? storyAt : clock.update(dt), t = Math.min(time, S.settle), replay = again.update(dt);
+    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
     if (!reducedMotion()) {
       for (const [step, cue] of [[S.toddle[0] + .2, 'giggle'], [S.toddle[0] + 1.9, 'giggle'], [S.cuddle[0] + .2, 'greet'], [S.chase[0], 'cluck'], [S.chase[0] + 1.2, 'giggle'], [S.snack[0] + .5, 'bite']]) {
-        if (clock.passed(step)) sound(cue);
+        if (passed(step)) sound(cue);
       }
     }
 
@@ -208,7 +202,8 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     });
   }
 
-  function reset() {
+  function rewind() {
+    filmAt = storyAt = was = 0;
     idle = 0;
     song = 0;
     childHeading = toddle.progress(0).yaw;
@@ -217,12 +212,18 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     henHeading = -.5;
     for (const action of [clock, again, cluck, sing, munch, greet, shake, gait, henGait, storyTap, buffalo]) action.reset();
     for (const figure of [mother, toba, samosir]) figure.resetFace();
+  }
+  const film = createHomeFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  function reset() {
+    film.reset();
+    rewind();
+    clock.update(S.settle);
     update(0);
   }
   reset();
   mergeRigidParts(THREE, scene);
   const once = (action, cue) => () => { if (!action.active) { action.start(); sound(cue); } };
-  return template.complete({
+  return Object.assign(template.complete({
     music: MUSIC.home, update, reset,
     tapTargets: [
       { id: 'home-hen', object: hen.object, hit: createHitBox(THREE, hen.object, { radius: .48, y: .3 }), ...storyTap },
@@ -232,7 +233,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
       buffalo,
       { id: 'frangipani', object: yard.tree, hit: createHitBox(THREE, yard.tree, { radius: 1.5, y: 2.6 }), onTap: once(shake, 'petals') },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
 
 const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;
