@@ -4,8 +4,8 @@ import { SQUARE_LAYOUT, SKIP_CINEMATIC, SQUARE_POSE } from '../stories/pinocchio
 import { SHOW_LAYOUT, GIFT_CINEMATIC, SHOW_POSE } from '../stories/pinocchio/show-scene.js';
 import { TREEHOUSE_LAYOUT, TREEHOUSE_POSE } from '../stories/pinocchio/treehouse-scene.js';
 import { HOME_CINEMATIC, PLAYTIME_LAYOUT, PLAYTIME_POSE } from '../stories/pinocchio/playtime-scene.js';
-import { SHORE_INTRO, SHORE_LAYOUT, SWIM_CINEMATIC, SHORE_POSE } from '../stories/pinocchio/shore-scene.js';
-import { BELLY_INTRO, SNEEZE_CINEMATIC } from '../stories/pinocchio/belly-scene.js';
+import { SHORE_LAYOUT, SWIM_CINEMATIC, SHORE_POSE } from '../stories/pinocchio/shore-scene.js';
+import { SNEEZE_CINEMATIC } from '../stories/pinocchio/belly-scene.js';
 import { PADDLE_CINEMATIC, SWIM_INTRO, swimGround } from '../stories/pinocchio/swim-scene.js';
 import { HOME_INTRO } from '../stories/pinocchio/home-scene.js';
 import assert from 'node:assert/strict';
@@ -37,15 +37,15 @@ const F = PLAYTIME_LAYOUT, boat = [Math.sin(F.boat.a) * F.boat.r, Math.cos(F.boa
 const playtime = { pose: PLAYTIME_POSE, reach: 30, ground: (x, z) => (near(x, z, F.carousel, 2.8) ? 5.2 : near(x, z, F.castle, 2) ? 3.2 : near(x, z, F.maypole, 1.6) ? 3.8 : near(x, z, F.seesaw, 1.8) ? 1.6 : near(x, z, F.lollipops, 1.6) ? 4 : Math.hypot(x - boat[0], z - boat[1]) < 3.4 ? 5 : F.stalls.some(s => near(x, z, s, 1.6)) ? 2.6 : Math.abs(Math.hypot(x, z) - 8.4) < .5 ? 3 : 0) };
 const goHome = { ...playtime, plan: HOME_CINEMATIC }; // scene 6's story tap on Pinocchio // the carousel, bouncy castle, maypole, see-saw, lollipops, party boat, stalls and the light-string poles
 const S = SHORE_LAYOUT;
-const shore = { plan: SHORE_INTRO, pose: SHORE_POSE, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
+const shore = { pose: SHORE_POSE, reach: 30, ground: (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0) }; // the lighthouse, Big Blue, the boats, the rock and the village
 const swimMoment = { ...shore, plan: SWIM_CINEMATIC }; // scene 7's story tap on Pinocchio
-const belly = { plan: BELLY_INTRO, reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
+const belly = { reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
 const sneezeMoment = { ...belly, plan: SNEEZE_CINEMATIC }; // scene 8's story tap on Pinocchio
 const swim = { plan: SWIM_INTRO, reach: 30, ground: swimGround }; // the swells, the broken boat, Chirp's crate, the dolphins, Big Blue and the village shore
 const paddleMoment = { ...swim, plan: PADDLE_CINEMATIC }; // scene 9's story tap on Pinocchio
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('pinocchio', [...named({ geppettoWish, stellaMagic, squareSkip, brunoGift, goHome, shore, swimMoment, belly, sneezeMoment, swim, paddleMoment, home })]);
+checkCameraClearance('pinocchio', [...named({ geppettoWish, stellaMagic, squareSkip, brunoGift, goHome, swimMoment, sneezeMoment, swim, paddleMoment, home })]);
 
 test('pinocchio: in scenes 3 to 7 the play camera turns close round Pinocchio, clear of the trees and rides', () => {
   const factories = story.load().sceneFactories;

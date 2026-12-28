@@ -9,6 +9,7 @@ import { createBubbles } from '../../core/effects/bubbles.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
+import { createBellyFilm } from './belly-watch.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -38,24 +39,6 @@ const L = BELLY_LAYOUT;
 const CRATE = .4; // Chirp's crate
 export const BELLY_VIEW = Object.freeze({ target: [0, 1.4, -.8], position: [0, 3.2, 6.6] });
 
-/**
- * The 13-second cinematic follows the story text: in through the whale's yawning
- * mouth after Pinocchio, along the curved ribs toward the candlelight, Geppetto by his
- * candle, a close-up of the hug, the feather tickle, then the big sneeze that blows
- * the boat out of the mouth (and back).
- */
-export const BELLY_INTRO = Object.freeze({
-  duration: 13,
-  keys: Object.freeze([
-    { t: 0, look: [-7, 2.1, -.4], angle: -1.57, distance: 7, height: .5 },
-    { t: 2, look: [-3, 1.4, -.2], angle: -1.2, distance: 4.2, height: .4 },
-    { t: 3.8, look: [L.table.x - .3, 1.2, L.table.z + .2], angle: -.6, distance: 3.4, height: .6 },
-    { t: 5.4, look: [-.4, 1.5, -1.2], angle: .2, distance: 2.6, height: .3 },
-    { t: 7.4, look: [0, 1.6, -1], angle: .35, distance: 4, height: 1 },
-    { t: 9.6, look: [-2, 1.6, -1], angle: -.3, distance: 6, height: 1.4 },
-    { t: 11, look: [-5, 1.6, -.5], angle: -.8, distance: 6, height: 1 },
-  ]),
-});
 // The opening, in step with the cinematic: Pinocchio walks in from the mouth (WALK_IN),
 // "My boy!", the hug, a tickle, then the big sneeze (the boat out of the mouth and back).
 export const BELLY_STEPS = Object.freeze({ walk: [.3, 3.6], myBoy: 3.8, hug: 4.4, tickle: 7.8, sneeze: 9, settle: 13 });
@@ -78,7 +61,7 @@ export const SNEEZE = Object.freeze({ blow: 1, out: 1.9, back: 3.4 });
 // Scene 8: inside Big Blue, Pinocchio finds Geppetto by his candle. They hug, then
 // Pinocchio tickles the whale with a gull feather: three tickles and Big Blue sneezes.
 export function createBellyScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...SCENE, renderScene: scene, intro: BELLY_INTRO, ...BELLY_VIEW, turnLimit: L.turnLimit });
+  const template = createStoryScene({ ...SCENE, renderScene: scene, ...BELLY_VIEW, turnLimit: L.turnLimit });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, {
@@ -173,7 +156,7 @@ export function createBellyScene({ THREE, scene, audio, reducedMotion = () => fa
   const ready = () => settled && bigClock < 0 && sneezeClock < 0 && hugClock < 0 && !pinocchio.busy;
   const pinocchioTarget = {
     ...pinocchio,
-    cinematic: () => (sneezeNext && ready() ? SNEEZE_CINEMATIC : null),
+    cinematic: () => (!film.playing && sneezeNext && ready() ? SNEEZE_CINEMATIC : null),
     onTap() {
       if (sneezeNext && ready()) { sneezeNext = false; bigClock = 0; tickles = 0; tickle(false); return; }
       if (bigClock < 0) sneezeNext = true;
@@ -251,16 +234,15 @@ export function createBellyScene({ THREE, scene, audio, reducedMotion = () => fa
     reset() { hugClock = tickleClock = sneezeClock = humAfter = -1; tickles = 0; for (const key of Object.keys(w)) w[key] = want[key] = key === 'sit' ? 1 : 0; belly.breathe(0); },
   };
 
-  // The opening: Pinocchio walks in from the mouth to the candlelight, Geppetto calls
-  // "My boy!", the hug, a tickle, then the big sneeze; play starts at settle.
+  // The story (played by the film, belly-watch.js): Pinocchio walks in from the mouth to
+  // the candlelight, Geppetto calls "My boy!", the hug, a tickle, then the big sneeze.
   const S = BELLY_STEPS, walkIn = createPathMover(WALK_IN);
   const turnToward = (from, to, dt) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return Math.abs(d) <= dt * 3.4 ? to : from + Math.sign(d) * dt * 3.4; };
-  let story = 0, heading = 0, stroll = 0;
+  let story = 0, filmAt = 0, heading = 0, stroll = 0;
   const opening = {
     update(dt) {
-      if (reducedMotion() && story < S.settle) { story = S.settle; Object.assign(pinocchio.travel, { weight: 0, walk: 0 }); }
       const before = story;
-      story += dt;
+      story = film.playing ? filmAt : story + dt;
       const t = story, passed = k => before < k && t >= k;
       if (t < S.settle && pinocchio.travel.weight > 0 || before === 0) {
         const u = Math.max(0, Math.min(1, (t - S.walk[0]) / (S.walk[1] - S.walk[0]))), place = walkIn.progress(u);
@@ -270,29 +252,41 @@ export function createBellyScene({ THREE, scene, audio, reducedMotion = () => fa
         Object.assign(pinocchio.travel, { weight: 1, x: place.position[0], z: place.position[2], yaw: heading, walk: stroll });
         if (u >= 1 && heading === L.pinocchio.yaw && stroll < .01) Object.assign(pinocchio.travel, { weight: 0, walk: 0 });
       }
-      if (reducedMotion()) { if (!settled && sneezeClock < 0) settled = true; return; }
       if (passed(S.myBoy)) sound('yes');
       if (passed(S.hug)) hug();
       if (passed(S.tickle)) tickle(false);
       if (passed(S.sneeze)) { tickles = 2; tickle(); }
       if (!settled && t >= S.settle && sneezeClock < 0 && hugClock < 0) { settled = true; tickles = 0; }
     },
-    reset() { story = 0; settled = false; heading = 0; stroll = 0; Object.assign(pinocchio.travel, { weight: 0, walk: 0 }); },
+    reset() { // at rest: together by the candle
+      story = S.settle; settled = true; heading = L.pinocchio.yaw; stroll = 0; Object.assign(pinocchio.travel, { weight: 0, walk: 0 });
+    },
   };
   const targets = [geppettoTarget, pinocchioTarget, chirpTarget, candle, boat, pool, fish, belly];
   const things = [opening, bigSneeze, story8, belly, geppetto, pinocchio, chirp, candle, boat, pool, fish];
+  const film = createBellyFilm({
+    chirp: chirpTarget, candle, fish, tickle, pinocchio: L.pinocchio, boat: L.boat,
+    at: seconds => { filmAt = seconds; },
+    start() { // Geppetto alone by his candle
+      sparkles.clear(); notes.clear();
+      for (const thing of things) thing.reset();
+      story = 0; filmAt = 0; settled = false; heading = 0;
+      for (const thing of [opening, pinocchio]) thing.update(0);
+    },
+  });
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
-  return template.complete({
+  opening.reset();
+  return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.belly,
     update(dt) {
-      for (const thing of things) thing.update(dt);
+      for (const thing of things) thing.update(thing === story8 && film.playing ? dt * .5 : dt); // (the film's hug and sneeze are unhurried)
       story8.pose();
       notes.update(dt);
       sparkles.update(dt);
       splash.update(dt);
       bubbles.update(dt);
     },
-    reset() { sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); },
-  });
+    reset() { film.reset(); sparkles.clear(); notes.clear(); for (const thing of things) thing.reset(); opening.reset(); },
+  }), { watch: film });
 }
