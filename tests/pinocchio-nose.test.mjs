@@ -82,8 +82,11 @@ test('the nose cinematic starts and ends at the camera, closes in on the face, t
 test('scene 2: once alive, a tap on Pinocchio dances with a close-up camera moment (not twice at once)', () => {
   const { loader, scene } = build('alive');
   const target = scene.tapTargets.find(t => t.id === 'pinocchio');
-  assert.equal(target.cinematic(), null, 'not before he comes alive');
-  run(scene, 11);
+  scene.watch.start();
+  scene.watch.update(1 / 60); scene.update(1 / 60);
+  assert.equal(target.cinematic(), null, 'not before he comes alive (the night in the film)');
+  scene.reset();
+  run(scene, 1);
   assert.equal(target.cinematic(), DANCE_CINEMATIC);
   assert.ok(DANCE_CINEMATIC.fromPose && DANCE_CINEMATIC.keys.every(key => key.t > 0 && key.t < DANCE_CINEMATIC.duration && key.distance <= 2.2));
   target.onTap({});

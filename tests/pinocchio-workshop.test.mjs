@@ -94,37 +94,36 @@ test('scene 1 is close to the workshop and only turns round its open front, neve
 });
 
 // v2 storytelling opening and story tap (stories/pinocchio/SCENES.md, scene 1).
-test('scene 1 opening tells the story: the puppet sits in a heap, Geppetto stands him up, walks to the window and wishes on the star, then carves again', async () => {
+test('scene 1 film: the puppet sits in a heap, Geppetto stands him up, walks to the window and wishes on the star, then comes back', async () => {
   const { createSceneLoader } = await import('../core/scene-loader.js');
   const { default: story } = await import('../stories/pinocchio/index.js');
   const { SOUNDS } = await import('../stories/pinocchio/audio.js');
-  const { WORKSHOP_STEPS: S, WISH_SPOT, WISH_WALK, WISH_CINEMATIC, WORKSHOP_INTRO } = await import('../stories/pinocchio/workshop-scene.js');
+  const { WISH_SPOT, WISH_WALK, WISH_CINEMATIC } = await import('../stories/pinocchio/workshop-scene.js');
+  const { WORKSHOP_FILM, WORKSHOP_STEPS: S } = await import('../stories/pinocchio/workshop-watch.js');
   const played = [];
   const loader = createSceneLoader(THREE, { services: { audio: { playCue(cue) { played.push(cue); return true; } } } });
   const factories = story.load().sceneFactories;
   const scene = loader.load(factories[0], 0);
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
-  let now = 0;
-  const until = t => { run(t - now); now = t; };
   const find = name => { let found; scene.scene.traverse(n => { if (!found && n.name === name) found = n; }); return found; };
   const geppetto = find('Geppetto'), puppet = find('Pinocchio');
   const target = scene.tapTargets.find(t => t.id === 'geppetto');
   const L = WORKSHOP_LAYOUT.geppetto, near = (spot, limit = .1) => Math.hypot(geppetto.position.x - spot.x, geppetto.position.z - spot.z) < limit;
-  const sets = S.walk + .6; // he puts his carving down, then sets off
-  assert.ok(WORKSHOP_INTRO.duration >= 12 && WORKSHOP_INTRO.duration <= 14);
+  scene.watch.start();
+  let now = 0;
+  const until = t => { for (; now < t - 1e-9; now += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   until(1);
   assert.ok(Math.abs(puppet.children[0].rotation.z) > .1, 'the puppet sits in a heap at first');
-  assert.equal(target.cinematic(), null, 'no story tap while the opening plays');
+  assert.equal(target.cinematic(), null, 'no story tap while the film plays');
   until(S.stand + 1.5);
   assert.ok(Math.abs(puppet.children[0].rotation.z) < .02, 'Geppetto stands him up');
+  until(S.cuckoo + .5);
   assert.ok(played.includes(SOUNDS.cuckoo), 'the cuckoo clock calls');
-  until(sets + WISH_WALK.wish[0] + .3);
+  until(S.walk + (WISH_WALK.wish[0] + .5) * S.pace);
   assert.ok(near(WISH_SPOT), `at the window (${geppetto.position.x.toFixed(2)}, ${geppetto.position.z.toFixed(2)})`);
-  played.length = 0;
-  until(sets + WISH_WALK.star + .1);
-  assert.ok(played.includes(SOUNDS.fairy), 'the star twinkles for his wish');
-  until(S.settle + .2);
-  assert.ok(near(L, 1e-6) && Math.abs(geppetto.rotation.y - L.yaw) < 1e-6, 'back at his bench when play starts');
+  until(WORKSHOP_FILM.end - 1);
+  assert.ok(near(L, 1e-6) && Math.abs(geppetto.rotation.y - L.yaw) < 1e-6, 'back at his bench');
+  scene.reset();
   // Every other tap: the wish again, with its camera moment.
   assert.equal(target.cinematic(), WISH_CINEMATIC);
   target.onTap({});
