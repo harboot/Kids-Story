@@ -35,8 +35,9 @@ export function court({THREE,scene,audio,reducedMotion=()=>false},{index,homes,b
   const film=createFilm({duration:70,shots,captionTimes:shots.map(s=>s.at),drift:.17,start:clear,reset:clear,
     act(t,passed){time=t;direct(t,passed,actors,set,sound);}});
   const action=createActionClock(6),hero=actors.beast;
+  const reactHero=()=>set.heroTap?set.heroTap():hero.onTap();
   const tap=createStoryTap({plan:COURT_REPLAY,ready:()=>!film.playing&&!action.active&&!hero.busy&&!reducedMotion(),playing:()=>action.active,
-    start(){action.start();sound('greet');set.react();},react:()=>hero.onTap()});
+    start(){action.start();if(set.heroTap)set.heroTap();else {sound('greet');set.react();}},react:reactHero});
   const template=createStoryScene({...metadata.scenes[index],renderScene:scene,...COURT_POSE,orbitGround:ground,turnLimit});
   mergeColoredParts(THREE,scene);
   function update(dt){

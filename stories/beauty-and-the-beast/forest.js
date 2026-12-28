@@ -10,19 +10,20 @@ export function forestGround(x,z){
   if(Math.abs(x)<9&&z<-11&&z>-20)return 10;
   return Math.hypot(x,z)>13?8:0;
 }
-export function woodland(THREE,scene,{mesh,box,matte,facet,round},snow=false,{avenue=false}={}){
+export function woodland(THREE,scene,{mesh,box,matte,facet,round},snow=false,{avenue=false,openGarden=false}={}){
   scene.add(createPatternGround(THREE,{size:224,segments:144,tint(x,z,h){
     const road=Math.abs(x-1.45*Math.sin(z*.52))<1.6||Math.abs(z+1)<1.15;
     if(snow)return (road?[0xc8d9e2,0xc0d4e1]:[0xeeeefc,0xfafaff])[+(h>.5)];
     return (road?[0xb09679,0xc2a687]:[0x496e62,0x587d68])[+(h>.5)];
   }}));
-  const rows=[[],[],[],[]];
+  const rows=[[],[],[],[],[],[]];
   for(let i=0;i<960;i++){
     const a=i*2.4,r=13+81*hash2(i,5)**2,x=r*Math.sin(a),z=r*Math.cos(a);
     if(z<0&&((Math.abs(x)<10&&r<24)||(avenue&&Math.abs(x)<13)))continue;
     const h=4+hash2(i,6)*8;
-    rows[0].push([x,h*.29,z,.52,h*.58,.52]);
-    for(let j=0;j<3;j++)rows[1].push([x,h*(.45+j*.19),z,h*(.24-j*.04),h*.55,h*(.24-j*.04)]);
+    const removable=openGarden&&r<56&&i%5!==0;
+    rows[removable?4:0].push([x,h*.29,z,.52,h*.58,.52]);
+    for(let j=0;j<3;j++)rows[removable?5:1].push([x,h*(.45+j*.19),z,h*(.24-j*.04),h*.55,h*(.24-j*.04)]);
     if(i<70)rows[2].push([88*Math.sin(a),0,88*Math.cos(a),17,h*2,16]);
   }
   for(let i=0;i<1100;i++){
@@ -40,11 +41,17 @@ export function woodland(THREE,scene,{mesh,box,matte,facet,round},snow=false,{av
       group.setMatrixAt(i,dummy.matrix);group.setColorAt(i,new THREE.Color(palette[i%palette.length]));
     });
     scene.add(group);
+    return group;
   }
   batch(0,'Pine trunks',box,[0x584454,0x654951]);
   batch(1,'Forest canopy',new THREE.ConeGeometry(1,1,8),[0x214657,0x305865,snow?0xd8e5ec:0x3c706d,0x2d5655]);
   batch(2,'Violet peaks',round,[0x605c80,0x747699]);
   batch(3,'Heather and moss',facet,snow?[0xe7edf7,0xb8cfdf]:[0x6c9151,0x849762,0xbe839a,0x486d53]);
+  if(openGarden){
+    const trunks=batch(4,'Trees outside the small garden',box,[0x584454,0x654951]);
+    const crowns=batch(5,'Canopy outside the small garden',new THREE.ConeGeometry(1,1,8),[0x214657,0x305865,0x3c706d,0x2d5655]);
+    return expanded=>{trunks.visible=crowns.visible=!expanded;};
+  }
 }
 export function forest(THREE,scene,kit,sound){
   woodland(THREE,scene,kit);

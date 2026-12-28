@@ -9,7 +9,7 @@ checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'bea
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
-checkFilms(story,{'the-broken-spell':{ground:forestGround,hero:'Beast'},'the-last-petal':{ground:forestGround,hero:'Beast'},'the-royal-dance':{ground:roomGround,hero:'Beast'},'a-day-together':{ground:forestGround,hero:'Beast'},'a-growing-friendship':{ground:roomGround,hero:'Beast'},'the-enchanted-castle':{ground:roomGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:forestGround,hero:'Beast'},'lost-in-the-forest':{ground:forestGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
+checkFilms(story,{'the-broken-spell':{ground:finaleGround,hero:'Beast'},'the-last-petal':{ground:forestGround,hero:'Belle'},'the-royal-dance':{ground:roomGround,hero:'Beast'},'a-day-together':{ground:forestGround,hero:'Beast'},'a-growing-friendship':{ground:roomGround,hero:'Beast'},'the-enchanted-castle':{ground:roomGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:forestGround,hero:'Beast'},'lost-in-the-forest':{ground:forestGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
 test('Belle explores the market, reads, greets her neighbours, and waves to her father in Watch mode',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0),find=n=>scene.scene.getObjectByName(n);
   const belle=find('Belle'),father=find('Belle’s father'),book=find('Book front hinge'),drops=find('Fountain moving droplets');
@@ -189,6 +189,9 @@ test('Dance partners circle twice, separate and wave goodbye',()=>watchScene(7,(
 checkColorMerge(story,'the-last-petal');
 test('Belle returns before the last petal falls and the light appears',()=>watchScene(8,(t,find)=>{
   const p=find('Last crimson petal'),light=find('First glimmer');
+  assert.ok(find('Gate of swallows')&&find('Rose urn'));
+  if(t>0&&t<30)assert.ok(!find('Beast').visible&&!find('Beast dizzy stars').visible);
+  if(t===33)assert.ok(find('Beast').visible&&find('Beast dizzy stars').visible);
   if(t===0||t===47)assert.ok(!light.visible&&p.position.y>1.5);
   if(t===48)assert.ok(find('Belle').position.distanceTo(find('Beast').position)<1.6);
   if(t===59)assert.ok(p.position.y<.1&&!light.visible);
@@ -196,13 +199,34 @@ test('Belle returns before the last petal falls and the light appears',()=>watch
 }));
 
 checkColorMerge(story,'the-broken-spell');
-test('The prince emerges under the spell and walks out with Belle',()=>watchScene(9,(t,find)=>{
-  const prince=find('Prince'),spark=find('Spell sparks');
-  if(t===0||t===8)assert.ok(!prince.visible&&!spark.visible);
+import {finaleGround} from '../stories/beauty-and-the-beast/finale-scene.js';
+test('The spell lifts before the garden expands and guests arrive',()=>watchScene(9,(t,find)=>{
+  const prince=find('Prince'),spark=find('Spell sparks'),guests=find('Garden visitors');
+  const fence=find('Small rose garden fence'),extension=find('Expanded rose garden');
+  if(t===0)assert.ok(prince.visible&&!spark.visible&&extension.visible&&guests.visible);
+  if(t===8)assert.ok(!prince.visible&&!spark.visible);
   if(t===17)assert.ok(spark.visible&&!prince.visible);
   if(t===26)assert.ok(prince.visible&&!spark.visible);
-  if(t===69)assert.ok(prince.position.z>1.8&&find('Belle').position.z>1.8);
+  if(t>=1&&t<60)assert.ok(fence.visible&&!extension.visible&&!guests.visible);
+  if(t===69){
+    assert.ok(!fence.visible&&extension.visible&&guests.visible&&guests.children.filter(n=>n.name.startsWith('Garden visitor')).length===10);
+    assert.ok(prince.getWorldPosition(new THREE.Vector3()).z>1.8&&find('Belle').position.z>1.8);
+  }
 }));
+test('Tapping the prince temporarily shows the Beast and the crown clears his eyes',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,9);
+  const prince=scene.scene.getObjectByName('Prince'),crown=prince.getObjectByName('Open golden crown');
+  const eye=prince.getObjectByName('eye');
+  assert.ok(prince.visible&&crown.position.y>eye.position.y+eye.scale.y+.08);
+  const target=scene.tapTargets.find(t=>t.id==='beast');
+  assert.ok(prince.parent===target.object);
+  target.onTap({});
+  for(let i=0;i<120;i++)scene.update(1/60);
+  assert.ok(!prince.visible);
+  for(let i=0;i<210;i++)scene.update(1/60);
+  assert.ok(prince.visible);
+  loader.unload();
+});
 
 import {stories} from '../story.js';
 import {storyActivities} from '../stories/activities.js';

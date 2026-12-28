@@ -30,9 +30,9 @@
 ### Scene 8: The Royal Dance (`the-royal-dance`)
 - Gerak tari memakai sudut bersama untuk menjaga jarak kedua tokoh. Lampu gantung berada di atas lintasan kamera.
 ### Scene 9: The Last Petal (`the-last-petal`)
-- Kelopak terpisah dari tangkai. Saat reset, kembalikan kelopak dan sembunyikan cahaya sihir.
+- Taman mawar dan gapura dipakai ulang. Beast tersembunyi sampai ditemukan; bintang kecil mengorbit di atas tanduk. Kelopak terpisah dari tangkai. Saat reset, kembalikan kelopak dan sembunyikan cahaya sihir.
 ### Scene 10: The Broken Spell (`the-broken-spell`)
-- `spell.js` menyelaraskan dua rig di bawah selubung cahaya. Kembalikan visibilitas saat reset. Aktor Beast tetap mengendalikan posisi dan bayangan.
+- `spell.js` menyelaraskan dua rig di bawah selubung cahaya. Kembalikan visibilitas saat reset. Aktor Beast tetap mengendalikan posisi dan bayangan. Sesudah undangan, pagar luar terbuka ke kebun yang lebih luas dan para tamu masuk. Saat Play, wujud awal pangeran dan tap menampilkan Beast sementara.
 ## Penutup dan AR
 - Scene 11 The Complete Story (`full-story`) memakai `reading.js` dan `lang/id.js`. Sumber sejarah disimpan di versi Inggris dan dipakai kedua bahasa.
 - `ar-adapter.js` menampilkan Beast dengan busana upacara, respons sapaan dan cahaya medali. Bayangan berada di root AR. Buang hit box sebelum mengukur model.
