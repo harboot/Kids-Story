@@ -6,8 +6,7 @@ import { TREEHOUSE_LAYOUT, TREEHOUSE_POSE } from '../stories/pinocchio/treehouse
 import { HOME_CINEMATIC, PLAYTIME_LAYOUT, PLAYTIME_POSE } from '../stories/pinocchio/playtime-scene.js';
 import { SHORE_LAYOUT, SWIM_CINEMATIC, SHORE_POSE } from '../stories/pinocchio/shore-scene.js';
 import { SNEEZE_CINEMATIC } from '../stories/pinocchio/belly-scene.js';
-import { PADDLE_CINEMATIC, SWIM_INTRO, swimGround } from '../stories/pinocchio/swim-scene.js';
-import { HOME_INTRO } from '../stories/pinocchio/home-scene.js';
+import { PADDLE_CINEMATIC, swimGround } from '../stories/pinocchio/swim-scene.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
@@ -23,7 +22,6 @@ const room = WORKSHOP_LAYOUT.room;
 const workshop = { ground: (x, z) => (Math.abs(x - room.x) < room.width / 2 + .6 && Math.abs(z - room.z) < room.depth / 2 + .6 ? room.height + room.rise + 1.6 : 0), reach: 30 }; // the workshop and its roof and chimney
 const geppettoWish = { ...workshop, plan: GEPPETTO_WISH_CINEMATIC }; // scene 1's story tap on Geppetto
 const stellaMagic = { ...workshop, plan: MAGIC_CINEMATIC }; // scene 2's story tap on Stella
-const home = { ...workshop, plan: HOME_INTRO }; // and on the last morning
 const school = SQUARE_LAYOUT.school;
 const square = { pose: SQUARE_POSE, ground: (x, z) => (Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? (Math.abs(x - school.x) < 4.5 && z < school.z + 3 ? 9 : 8) : Math.hypot(x, z) < 2 ? 3 : 0), reach: 30 }; // the square, its fountain, the town houses and the school
 const squareSkip = { ...square, plan: SKIP_CINEMATIC }; // scene 3's story tap on Pinocchio
@@ -41,11 +39,11 @@ const shore = { pose: SHORE_POSE, reach: 30, ground: (x, z) => (near(x, z, S.lig
 const swimMoment = { ...shore, plan: SWIM_CINEMATIC }; // scene 7's story tap on Pinocchio
 const belly = { reach: 30, ground: () => 0 }; // the belly floor (the walls: tests/pinocchio-belly.test.mjs)
 const sneezeMoment = { ...belly, plan: SNEEZE_CINEMATIC }; // scene 8's story tap on Pinocchio
-const swim = { plan: SWIM_INTRO, reach: 30, ground: swimGround }; // the swells, the broken boat, Chirp's crate, the dolphins, Big Blue and the village shore
+const swim = { reach: 30, ground: swimGround }; // the swells, the broken boat, Chirp's crate, the dolphins, Big Blue and the village shore
 const paddleMoment = { ...swim, plan: PADDLE_CINEMATIC }; // scene 9's story tap on Pinocchio
 
 const named = entries => Object.entries(entries).map(([name, entry]) => ({ name, ...entry }));
-checkCameraClearance('pinocchio', [...named({ geppettoWish, stellaMagic, squareSkip, brunoGift, goHome, swimMoment, sneezeMoment, swim, paddleMoment, home })]);
+checkCameraClearance('pinocchio', [...named({ geppettoWish, stellaMagic, squareSkip, brunoGift, goHome, swimMoment, sneezeMoment, paddleMoment })]);
 
 test('pinocchio: in scenes 3 to 7 the play camera turns close round Pinocchio, clear of the trees and rides', () => {
   const factories = story.load().sceneFactories;

@@ -5,17 +5,21 @@ import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
 import { PADDLE, PADDLE_CINEMATIC, SWIM_LAYOUT, SWIM_STEPS } from '../stories/pinocchio/swim-scene.js';
+import { swimStoryAt } from '../stories/pinocchio/swim-watch.js';
 
 // Scene 9, the brave swim: the boat breaks, Geppetto climbs on Pinocchio's back and
 // they swim toward the shore, where the villagers light their lanterns.
 const FACTORIES = story.load().sceneFactories;
 const index = FACTORIES.findIndex(entry => entry.id === 'swim');
-const build = ({ reduced = false } = {}) => {
+const build = () => {
   const played = [];
-  const loader = createSceneLoader(THREE, { services: { reducedMotion: () => reduced, audio: { playCue(cue) { played.push(cue); return true; } } } });
+  const loader = createSceneLoader(THREE, { services: { audio: { playCue(cue) { played.push(cue); return true; } } } });
   return { loader, played, scene: loader.load(FACTORIES[index], index) };
 };
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+// Plays the film up to `story` seconds of the story (SWIM_STEPS).
+const filmAt = story => { let lo = 0, hi = 75; while (hi - lo > .001) { const mid = (lo + hi) / 2; if (swimStoryAt(mid) < story) lo = mid; else hi = mid; } return lo; };
+const film = scene => { let now = 0; scene.watch.start(); return story => { const to = filmAt(story); for (; now < to; now += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } }; };
 const find = (scene, name) => { let found; scene.scene.traverse(n => { if (!found && n.name === name) found = n; }); return found; };
 const where = node => { node.updateWorldMatrix(true, false); return node.getWorldPosition(new THREE.Vector3()); };
 const joint = (scene, figure, id) => { let found; find(scene, figure).traverse(n => { if (!found && n.name.endsWith(id)) found = n; }); return found; };
@@ -31,18 +35,19 @@ test('swim: the boat breaks, Pinocchio fetches Geppetto, and the lanterns are li
   const bowHalf = find(scene, 'Bow half'), stern = find(scene, 'Stern half'), pair = find(scene, 'Swimmers'), geppetto = find(scene, 'Geppetto');
   const glass = []; scene.scene.traverse(n => { if (n.name === 'Lantern glass') glass.push(n); });
   const lit = () => glass.filter(n => n.material.color.r > .9).length;
-  run(scene, SWIM_STEPS.crack - .1);
+  const to = film(scene);
+  to(SWIM_STEPS.crack - .1);
   assert.ok(where(bowHalf).distanceTo(where(stern)) < .01, 'one whole boat at first');
   assert.ok(where(geppetto).distanceTo(where(pair)) > 1, 'Geppetto sits on his bench');
-  run(scene, 2);
+  to(SWIM_STEPS.crack + 1.9);
   assert.ok(where(bowHalf).distanceTo(where(stern)) > 2, 'broken in two');
   assert.ok(played.includes(SOUNDS.crack) && played.includes(SOUNDS.splash));
   assert.ok(where(geppetto).y < -.6, 'Geppetto in the water');
-  run(scene, SWIM_STEPS.lanterns[0] - SWIM_STEPS.crack - 1.9);
+  to(SWIM_STEPS.lanterns[0]);
   assert.equal(lit(), 0, 'dark lanterns');
-  run(scene, (SWIM_STEPS.lanterns[1] - SWIM_STEPS.lanterns[0]) / 2);
+  to((SWIM_STEPS.lanterns[0] + SWIM_STEPS.lanterns[1]) / 2);
   assert.ok(lit() > 0 && lit() < glass.length, `some are lit (${lit()} of ${glass.length})`);
-  run(scene, SWIM_STEPS.settle - SWIM_STEPS.lanterns[0]);
+  to(SWIM_STEPS.settle);
   assert.equal(lit(), glass.length, 'all lit');
   const spot = where(pair);
   assert.ok(Math.hypot(spot.x - SWIM_LAYOUT.swimmers.x, spot.z - SWIM_LAYOUT.swimmers.z) < .01, 'in the middle for play');
@@ -83,8 +88,9 @@ test('swim: every other Pinocchio tap is the big paddle with the cheering villag
   loader.unload();
 });
 
-test('swim: with reduced motion they are together at once, the boat broken and the lanterns lit', () => {
-  const { loader, scene } = build({ reduced: true });
+test('swim: at rest they are together, the boat broken and the lanterns lit', () => {
+  const { loader, scene } = build();
+  assert.equal(scene.config.intro, undefined);
   run(scene, .5);
   const pair = where(find(scene, 'Swimmers')), geppetto = where(find(scene, 'Geppetto'));
   assert.ok(Math.hypot(pair.x, pair.z) < .01 && pair.distanceTo(geppetto) < 2);
