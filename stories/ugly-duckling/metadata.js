@@ -109,10 +109,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'reflection',
   title: 'A Beautiful Swan',
   text: 'He saw himself in the water. He was not an ugly duckling at all. He was a beautiful swan, and he was happy at last!',
+  narration: [
+    "A young bird glides down over the lake.",
+    "Splash! He settles on the water.",
+    "He swims closer with his head bowed.",
+    "He looks into the still water. Who is looking back at him?",
+    "It is his own reflection. He is a beautiful swan!",
+    "The other swans glide over and bow in greeting.",
+    "He lifts his head, happy at last.",
+  ],
 }), Object.freeze({
   id: 'home',
   title: 'Home with the Swans',
   text: 'The swans swam around him. “Come with us,” they said. At last, he had found his family.',
+  narration: [
+    "In the evening light, the swans swim toward him.",
+    "They circle him gently, making room for him among them.",
+    "“Come with us,” they say. The young swan nods.",
+    "Together they spread their wings and rise from the water.",
+    "They fly side by side while the children cheer below.",
+    "They turn back and glide down to the lake together.",
+    "The swans settle beside him. He has found his family.",
+  ],
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

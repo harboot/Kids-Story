@@ -4,12 +4,13 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
 import { heroPose } from './camera-track.js';
 import { metadata } from './metadata.js';
+import { createReflectionFilm } from './reflection-watch.js';
 import { createPark, PARK, parkGround } from './park.js';
 import { createCrumbs, createPerson } from './people.js';
 import { addSkyDome } from './sky.js';
@@ -43,27 +44,6 @@ const swanYaw = i => (i < 2 ? yawTo([L.swans.to[i][0], 0, L.swans.to[i][1]], M) 
 
 // The camera orbits freely through 360° around the main character.
 export const REFLECTION_POSE = heroPose([M[0], .8, M[2]], POSE_SPOT, { distance: 5.5, height: 1, orbitGround: parkGround });
-export const REFLECTION_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // He glides down over the lake…
-    { t: 0, look: [5.7, 1.9, -5.9], angle: .95, distance: 6.2, height: 0 },
-    // …and lands on the water with a splash.
-    { t: 2.4, look: [3.2, .6, -3.4], angle: SHY_YAW + .7, distance: 3.6, height: .85 },
-    // He swims toward the swans, head bowed (from ahead, his face).
-    { t: 4.4, look: [1.3, .75, -2.4], angle: SHY_YAW + .85, distance: 3.6, height: .7 },
-    // He looks down: his reflection, a beautiful swan, under his bowed head.
-    { t: 6.2, look: [M[0] + Math.sin(SHY_YAW) * .6, .25, M[2] + Math.cos(SHY_YAW) * .6], angle: SHY_YAW + 1, distance: 3.4, height: 1.05 },
-    // His face: surprised, then happy.
-    { t: 7.8, look: [M[0] + Math.sin(SHY_YAW) * .4, 1, M[2] + Math.cos(SHY_YAW) * .4], angle: SHY_YAW + .65, distance: 3.1, height: .3 },
-    // The three swans swim up and bow to welcome him.
-    { t: 9.6, look: [M[0], 1, M[2] - .6], angle: .3, distance: 4.4, height: .6 },
-    // The children clap on the bank.
-    { t: 11, look: [-2.3, 1.4, 3.1], angle: 3, distance: 3.6, height: .2 },
-    // He lifts his neck and smiles among the swans.
-    { t: 12.4, look: [M[0], 1.2, M[2] - .3], angle: .45, distance: 3.4, height: .35 },
-  ],
-});
 // His story tap: he looks down at his reflection again and smiles.
 export const MIRROR_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -74,9 +54,9 @@ export const MIRROR_REPLAY = Object.freeze({
 });
 export const reflectionGround = parkGround;
 
-export function createReflectionScene({ THREE, scene, audio, reducedMotion = () => false }) {
+export function createReflectionScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'reflection'),
-    renderScene: scene, ...REFLECTION_POSE, intro: REFLECTION_INTRO });
+    renderScene: scene, ...REFLECTION_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round } = kit;
   setupSceneLighting(THREE, scene, {
@@ -127,11 +107,12 @@ export function createReflectionScene({ THREE, scene, audio, reducedMotion = () 
   const throat = mesh(round, matte(0xf0f4c0), 0, .08, .18, .08, .06, .06, frog);
   throat.name = 'Frog throat';
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy });
+  let time = 0;
+  const film = createReflectionFilm({ setTime: value => { time = value; }, resetPose, sound });
   const lookAgain = createActionClock(MIRROR_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: MIRROR_REPLAY,
-    ready: () => clock.settled && !lookAgain.active,
+    ready: () => !film.playing && !lookAgain.active,
     playing: () => lookAgain.active,
     start() { lookAgain.start(); sound('wonder'); },
     react() { hero.onTap(); },
@@ -143,17 +124,8 @@ export function createReflectionScene({ THREE, scene, audio, reducedMotion = () 
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), again = lookAgain.update(dt), settled = clock.settled;
+    const t = time, again = lookAgain.update(dt), settled = !film.playing || t >= S.settle;
     const at = step => settled || t >= step;
-    if (!reducedMotion()) {
-      if (clock.passed(S.land[0] + .2)) sound('flutter');
-      if (clock.passed(S.land[1] - .1)) sound('splash');
-      if (clock.passed(S.look[0] + .4)) sound('wonder');
-      if (clock.passed(S.wow[0] + .2)) sound('bloom');
-      if (clock.passed(S.greet[0] + .4)) sound('trumpet');
-      if (clock.passed(S.clap[0])) sound('clap');
-      if (clock.passed(S.proud[0] + .3)) sound('welcome');
-    }
     // He glides down, lands, swims shyly to the swans, looks down, then lifts his neck.
     let x, y = WATER, z, facing, pitch = 0, flying = 0;
     const G = L.glide;
@@ -223,16 +195,21 @@ export function createReflectionScene({ THREE, scene, audio, reducedMotion = () 
     frog.position.y = .05 + .25 * cK * Math.abs(Math.sin((c < 0 ? 0 : c) * 2.5));
   }
 
-  function reset() {
+  function resetPose() {
+    time = 0;
     idle = 0;
-    for (const action of [clock, lookAgain, storyTap, nod, toss, ripple, croak]) action.reset();
+    for (const action of [lookAgain, storyTap, nod, toss, ripple, croak]) action.reset();
     for (const actor of [hero, mirror, ...swans, girl, boy]) actor.reset();
     update(0);
+  }
+  function reset() {
+    film.reset();
+    resetPose();
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, hit, action, cue, also = () => {}) => ({ id, object, hit, onTap() { action.start(); sound(cue); also(); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.reflection,
     tapTargets: [
       { ...hero, id: 'new-swan', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -241,5 +218,5 @@ export function createReflectionScene({ THREE, scene, audio, reducedMotion = () 
       prop('ripples', ripples, createHitBox(THREE, ripples, { radius: .9 }), ripple, 'splash'),
       prop('frog', frog, createHitBox(THREE, frog, { radius: .6, y: .2 }), croak, 'croak'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

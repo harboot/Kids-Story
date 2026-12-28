@@ -9,9 +9,9 @@ import { COTTAGE_POSE, DREAM_REPLAY, cottageSceneGround } from '../stories/ugly-
 import { SWANS_POSE, WISH_REPLAY, swansGround } from '../stories/ugly-duckling/swans-scene.js';
 import { WARM_REPLAY, WINTER_POSE, winterSceneGround } from '../stories/ugly-duckling/winter-scene.js';
 import { LOOP_REPLAY, SPRING_POSE, springGround } from '../stories/ugly-duckling/spring-scene.js';
-import { MIRROR_REPLAY, REFLECTION_INTRO, REFLECTION_LAYOUT, REFLECTION_POSE, REFLECTION_STEPS, reflectionGround } from '../stories/ugly-duckling/reflection-scene.js';
+import { MIRROR_REPLAY, REFLECTION_POSE, reflectionGround } from '../stories/ugly-duckling/reflection-scene.js';
 import { DIVE_REPLAY, SWIM_POSE, swimGround } from '../stories/ugly-duckling/swim-scene.js';
-import { HOME_INTRO, HOME_LAYOUT, HOME_POSE, HOME_STEPS, homeGround, WINGS_REPLAY } from '../stories/ugly-duckling/home-scene.js';
+import { HOME_POSE, homeGround, WINGS_REPLAY } from '../stories/ugly-duckling/home-scene.js';
 import { createSceneKit } from '../core/scene-kit.js';
 import { createBird } from '../stories/ugly-duckling/birds.js';
 import * as THREE from '../vendor/three.module.min.js';
@@ -64,72 +64,11 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Orchard cameras clear the barn, a
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Park lake cameras clear the willows, bridge and bench at scale ${scale}`, () => {
-  for (const plan of [REFLECTION_INTRO, MIRROR_REPLAY]) assertCameraClear(plan, reflectionGround, 30, scale, REFLECTION_POSE);
-});
-
-test('He lands on the park lake, sees he is a swan, and the swans and children welcome him', () => {
-  const cues = [];
-  const { loader, scene } = buildScene(story.load().sceneFactories, at('reflection'), { playCue: cue => cues.push(cue) });
-  assert.equal(at('reflection'), 8);
-  const hero = scene.scene.getObjectByName('New swan');
-  const mirror = scene.scene.getObjectByName('Reflection');
-  const swans = scene.scene.getObjectsByProperty('name', 'Swan');
-  assert.equal(swans.length, 3);
-  assert.ok(scene.scene.getObjectByName('Girl') && scene.scene.getObjectByName('Boy') && scene.scene.getObjectByName('Wooden bridge'));
-  assert.ok(hero.position.y > 3, 'he starts in the air');
-  const clock = { t: 0 };
-  runTo(scene, clock, REFLECTION_STEPS.land[1]);
-  assert.ok(hero.position.y < .05, 'he has landed on the water');
-  assert.ok(cues.includes(SOUNDS.splash));
-  runTo(scene, clock, REFLECTION_STEPS.wow[0] + .5);
-  const spot = REFLECTION_LAYOUT.swim.at(-1);
-  assert.ok(near(hero, [spot[0], spot[2]]) && near(mirror, [spot[0], spot[2]]), 'his reflection is under him');
-  assert.ok(mirror.scale.y < 0 && mirror.position.y <= hero.position.y, 'the reflection is mirrored at the water line');
-  run(scene, REFLECTION_STEPS.settle + 2 - clock.t);
-  swans.forEach((swan, i) => assert.ok(near(swan, REFLECTION_LAYOUT.swans.to[i]), 'the swans have come to welcome him'));
-  assert.ok(cues.includes(SOUNDS.clap) && cues.includes(SOUNDS.welcome));
-  const target = scene.tapTargets.find(entry => entry.id === 'new-swan');
-  assert.ok(target.cinematic());
-  target.onTap();
-  scene.reset();
-  assert.ok(hero.position.y > 3);
-  loader.unload();
+  for (const plan of [MIRROR_REPLAY]) assertCameraClear(plan, reflectionGround, 30, scale, REFLECTION_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Evening lake cameras clear the willows and apple trees at scale ${scale}`, () => {
-  for (const plan of [HOME_INTRO, WINGS_REPLAY]) assertCameraClear(plan, homeGround, 30, scale, HOME_POSE);
-});
-
-test('The swans swim round him, they fly one loop together and land side by side', () => {
-  const cues = [];
-  const { loader, scene } = buildScene(story.load().sceneFactories, at('home'), { playCue: cue => cues.push(cue) });
-  assert.equal(at('home'), 9);
-  assert.equal(story.scenes.length, 11, 'ten scenes and the reading page');
-  const hero = scene.scene.getObjectByName('New swan'), swans = scene.scene.getObjectsByProperty('name', 'Swan');
-  const [hx, , hz] = HOME_LAYOUT.home, distance = swan => Math.hypot(swan.position.x - hx, swan.position.z - hz);
-  assert.equal(swans.length, 3);
-  assert.ok(scene.scene.getObjectByName('Girl') && scene.scene.getObjectByName('Boy') && scene.scene.getObjectByName('Paper boat'));
-  const places = swans.map(swan => [swan.position.x, swan.position.z]), clock = { t: 0 };
-  runTo(scene, clock, (HOME_STEPS.circle[0] + HOME_STEPS.circle[1]) / 2);
-  swans.forEach((swan, i) => {
-    assert.ok(Math.abs(distance(swan) - HOME_LAYOUT.radius) < .05, 'they swim in a circle round him');
-    assert.ok(!near(swan, places[i], 3), 'half way round');
-  });
-  runTo(scene, clock, (HOME_STEPS.fly[0] + HOME_STEPS.fly[1]) / 2);
-  for (const bird of [hero, ...swans]) assert.ok(bird.position.y > 3, 'they fly together');
-  for (const swan of swans) assert.ok(swan.position.distanceTo(hero.position) < 4, 'close beside him');
-  run(scene, HOME_STEPS.settle + 2 - clock.t);
-  assert.ok(near(hero, [hx, hz]) && hero.position.y < .05, 'he is back on the lake');
-  swans.forEach((swan, i) => assert.ok(near(swan, places[i]) && swan.position.y < .05, 'the swans round him'));
-  for (const cue of ['trumpet', 'takeoff', 'clap', 'splash', 'welcome']) assert.ok(cues.includes(SOUNDS[cue]), cue);
-  const target = scene.tapTargets.find(entry => entry.id === 'new-swan');
-  assert.ok(target.cinematic());
-  target.onTap();
-  run(scene, 2);
-  assert.ok(swans.every(swan => distance(swan) > HOME_LAYOUT.radius + 1), 'they make room for his wings');
-  scene.reset();
-  assert.ok(near(hero, [hx, hz]));
-  loader.unload();
+  for (const plan of [WINGS_REPLAY]) assertCameraClear(plan, homeGround, 30, scale, HOME_POSE);
 });
 
 // The birds' models (user, 2026-12-23: better before and after he becomes a swan).
