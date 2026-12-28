@@ -20,3 +20,4 @@ jobs:
         run: node --test tests/beauty-and-the-beast.test.mjs tests/pwa.test.mjs tests/story-text.test.mjs tests/story-activities.test.mjs tests/ar-shadow.test.mjs
       - name: Check film framing
         run: node scripts/check-watch.mjs beauty-and-the-beast "Belle,Belle’s father,Baker"
+
