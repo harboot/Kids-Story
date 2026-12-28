@@ -6,7 +6,7 @@ import { lakeGround } from './lake.js';
 // cottage on the south-east shore with a glowing yellow window and a smoking chimney,
 // its snowy fence and woodpile, a snowman and a snowy bush where a fox hides.
 export const WINTER = Object.freeze({
-  house: { x: 10.8, z: 13.2, yaw: -2.4 },
+  house: { x: 10.8, z: 13.2, yaw: -2.4, scale: 1.28 },
   snowman: { x: -1.4, z: 8.4 },
   bush: { x: 8.4, z: 2.6 },
   fence: [[6.4, 9.6], [8.6, 7.4]],
@@ -21,7 +21,8 @@ const W = WINTER;
 
 /** The height the camera must clear at (x, z). */
 export function winterGround(x, z) {
-  if (Math.hypot(x - W.house.x, z - W.house.z) < 4.6) return 6;
+  const H = W.house;
+  if (Math.hypot(x - H.x, z - H.z) < 4.6 * H.scale) return 6 * H.scale;
   if (Math.hypot(x - W.snowman.x, z - W.snowman.z) < 1) return 1.9;
   if (Math.hypot(x - W.bush.x, z - W.bush.z) < 1.2) return 1.2;
   for (const [fx, fz, h] of W.firs) if (Math.hypot(x - fx, z - fz) < 1.8) return h;
@@ -35,6 +36,7 @@ export function createWinterFarm(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const H = W.house;
   const house = addGroup(THREE, scene, 'Farmhouse', H.x, 0, H.z, H.yaw);
+  house.scale.setScalar(H.scale);
   const snow = matte(0xf8fbff), wall = matte(0xd8b88a), timber = matte(0x6a4a34);
   mesh(box, wall, 0, 1.5, 0, 5, 3, 3.6, house);
   for (const x of [-2.45, 2.45]) mesh(box, timber, x, 1.5, 0, .14, 3, 3.66, house);
