@@ -14,6 +14,10 @@ import { COTTAGE_LAYOUT, COTTAGE_STEPS, cottageSceneGround } from '../stories/ug
 import { COTTAGE_FILM, COTTAGE_STEPS as COTTAGE_TIME } from '../stories/ugly-duckling/cottage-watch.js';
 import { SWANS_LAYOUT, SWANS_STEPS, swansGround } from '../stories/ugly-duckling/swans-scene.js';
 import { SWANS_FILM, SWANS_STEPS as SWANS_TIME } from '../stories/ugly-duckling/swans-watch.js';
+import { WINTER_LAYOUT, WINTER_STEPS, winterSceneGround } from '../stories/ugly-duckling/winter-scene.js';
+import { WINTER_FILM, WINTER_STEPS as WINTER_TIME } from '../stories/ugly-duckling/winter-watch.js';
+import { SPRING_LAYOUT, SPRING_STEPS, springGround } from '../stories/ugly-duckling/spring-scene.js';
+import { SPRING_FILM, SPRING_STEPS as SPRING_TIME } from '../stories/ugly-duckling/spring-watch.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 import { buildScene } from './helpers/story-checks.mjs';
 
@@ -263,5 +267,71 @@ test('He swims alone, the swans fly over him into the sunset, and he stretches a
   target.onTap();
   scene.reset();
   assert.ok(near(grey, [spot[0], spot[2]]));
+  loader.unload();
+});
+
+checkFilms(story, {
+  winter: { ground: winterSceneGround, hero: 'Grey duckling' },
+  spring: { ground: springGround, hero: 'Grey duckling' },
+}, { characters: ["Grey duckling","Farmer","Farmer child","Swan"] });
+
+test('The farmer wraps him in a red scarf and carries him toward the cottage', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('winter'), { playCue: cue => cues.push(cue) });
+  const grey = scene.scene.getObjectByName('Grey duckling');
+  const farmer = scene.scene.getObjectByName('Farmer');
+  const scarf = scene.scene.getObjectByName('Red scarf');
+  assert.ok(scene.scene.getObjectByName('Frozen lake') && scene.scene.getObjectByName('Farmhouse') && scene.scene.getObjectByName('Snowman'));
+  scene.watch.start();
+  scene.update(0);
+  const start = WINTER_LAYOUT.duckling;
+  assert.ok(near(grey, [start[0], start[2]]) && scarf.scale.x < .01, 'he huddles on the ice, no scarf yet');
+  const clock = { t: 0 };
+  runFilmTo(scene, clock, WINTER_TIME(WINTER_STEPS.wrap[1]));
+  const kneel = WINTER_LAYOUT.farmerIn.at(-1);
+  assert.ok(near(farmer, [kneel[0], kneel[2]]), 'the farmer kneels by him');
+  assert.ok(scarf.scale.x > .99, 'he is wrapped in the red scarf');
+  assert.ok(cues.includes(SOUNDS.hello) && cues.includes(SOUNDS.comfort));
+  runFilmTo(scene, clock, WINTER_TIME(WINTER_STEPS.lift[1]));
+  assert.ok(grey.position.y > .6, 'the farmer has lifted him up');
+  runFilmTo(scene, clock, WINTER_FILM.end);
+  scene.reset();
+  const home = WINTER_LAYOUT.farmerHome.at(-1);
+  assert.ok(near(farmer, [home[0], home[2]]) && Math.hypot(grey.position.x - home[0], grey.position.z - home[2]) < 1, 'he is carried toward the cottage');
+  assert.ok(cues.includes(SOUNDS.crunch) && cues.includes(SOUNDS.welcome));
+  const target = scene.tapTargets.find(entry => entry.id === 'grey-duckling');
+  assert.ok(target.cinematic());
+  target.onTap();
+  scene.reset();
+  assert.ok(near(farmer, [home[0], home[2]]) && scarf.scale.x > .99);
+  loader.unload();
+});
+
+test('He walks out of the barn, flies over the apple trees and lands on the knoll by the lake', () => {
+  const cues = [];
+  const { loader, scene } = buildScene(story.load().sceneFactories, at('spring'), { playCue: cue => cues.push(cue) });
+  const grey = scene.scene.getObjectByName('Grey duckling');
+  assert.ok(scene.scene.getObjectByName('Barn') && scene.scene.getObjectByName('Park lake'));
+  assert.equal(scene.scene.getObjectsByProperty('name', 'Swan').length, 3);
+  scene.watch.start();
+  scene.update(0);
+  const clock = { t: 0 };
+  runFilmTo(scene, clock, SPRING_TIME(SPRING_STEPS.out[1]));
+  const out = SPRING_LAYOUT.out.at(-1);
+  assert.ok(near(grey, [out[0], out[2]]) && grey.position.y === 0, 'he has walked out of the barn');
+  runFilmTo(scene, clock, SPRING_TIME((SPRING_STEPS.fly[0] + SPRING_STEPS.fly[1]) / 2));
+  assert.ok(grey.position.y > 4.4, 'he flies high over the apple trees');
+  assert.ok(cues.includes(SOUNDS.flutter) && cues.includes(SOUNDS.wonder));
+  runFilmTo(scene, clock, SPRING_FILM.end);
+  scene.reset();
+  const land = SPRING_LAYOUT.flight.at(-1);
+  assert.ok(near(grey, [land[0], land[2]]) && Math.abs(grey.position.y - land[1]) < .01, 'he has landed on the knoll');
+  const target = scene.tapTargets.find(entry => entry.id === 'grey-duckling');
+  assert.ok(target.cinematic());
+  target.onTap();
+  run(scene, 3);
+  assert.ok(grey.position.y > 2.5, 'he flies a loop');
+  scene.reset();
+  assert.ok(near(grey, [land[0], land[2]]));
   loader.unload();
 });

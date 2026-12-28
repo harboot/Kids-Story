@@ -4,13 +4,14 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
-import { aimKey, heroPose } from './camera-track.js';
+import { heroPose } from './camera-track.js';
 import { createLake } from './lake.js';
 import { metadata } from './metadata.js';
+import { createWinterFilm } from './winter-watch.js';
 import { createPerson } from './people.js';
 import { addSkyDome } from './sky.js';
 import { createSnowman, createWinterFarm, WINTER, winterGround } from './winter.js';
@@ -54,28 +55,6 @@ const HELD = [E[0] + Math.sin(FACE_YAW) * .7, 1.15, E[2] + Math.cos(FACE_YAW) * 
 
 // The camera orbits freely through 360° around the main character.
 export const WINTER_POSE = heroPose(HELD, CAMERA_SPOT, { distance: 4.5, height: 1.2, orbitGround: winterGround });
-export const WINTER_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // He huddles at the edge of the ice as snow falls, facing us; far behind him the
-    // farmer and his child come walking along the shore.
-    { t: 0, look: [G[0], .5, G[2]], angle: OPEN_ANGLE, distance: 2.4, height: .75 },
-    { t: 1.4, look: [G[0], .55, G[2]], angle: OPEN_ANGLE - .15, distance: 2.6, height: .8 },
-    // The farmer and his child walk along the snowy shore with the sled.
-    aimKey(3, [1.6, 1.7, -.6], [-3, 1.2, 4.6]),
-    // The child sees him and points.
-    { t: 4.6, look: [-.3, 1.1, 3.4], angle: 3.3, distance: 4.2, height: .4 },
-    // The farmer kneels and wraps him in the red scarf (both faces, from the side).
-    { t: 6.6, look: [.8, .75, 2.35], angle: 1.1, distance: 2.9, height: .5 },
-    // He lifts him up, warm in the scarf.
-    { t: 8.6, look: [F[0], 1.5, F[2]], angle: 2, distance: 3.4, height: .1 },
-    // They walk toward the cottage, seen from ahead and to the side.
-    { t: 10.4, look: [2.6, 1.5, 4.7], angle: -.1, distance: 4.4, height: .15 },
-    { t: 11.5, look: [E[0], 1.6, E[2]], angle: -1, distance: 3, height: .1 },
-    // The farmer turns, smiling, with the cottage behind.
-    { t: 12.2, look: [E[0], 1.75, E[2]], angle: -2.4, distance: 4.4, height: 0 },
-  ],
-});
 // The grey duckling's story tap: he snuggles into the scarf in the farmer's arms.
 export const WARM_REPLAY = Object.freeze({
   duration: 4.4, fromPose: true, absolute: true,
@@ -86,9 +65,9 @@ export const WARM_REPLAY = Object.freeze({
 });
 export const winterSceneGround = winterGround;
 
-export function createWinterScene({ THREE, scene, audio, reducedMotion = () => false }) {
+export function createWinterScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'winter'),
-    renderScene: scene, ...WINTER_POSE, intro: WINTER_INTRO });
+    renderScene: scene, ...WINTER_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
   setupSceneLighting(THREE, scene, {
@@ -177,11 +156,12 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
     return { flake, x: Math.sin(a) * r, z: Math.cos(a) * r, phase: (i * .618) % 1, speed: .09 + (i % 4) * .015 };
   });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !grey.busy });
+  let time = 0;
+  const film = createWinterFilm({ setTime: value => { time = value; }, resetPose, sound });
   const snuggle = createActionClock(WARM_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: WARM_REPLAY,
-    ready: () => clock.settled && !snuggle.active,
+    ready: () => !film.playing && !snuggle.active,
     playing: () => snuggle.active,
     start() { snuggle.start(); sound('comfort'); },
     react() { grey.onTap(); },
@@ -192,22 +172,13 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), s = snuggle.update(dt), settled = clock.settled;
+    const t = time, s = snuggle.update(dt), settled = !film.playing || t >= S.settle;
     const at = step => settled || t >= step;
-    if (!reducedMotion()) {
-      if (clock.passed(.2)) sound('sad');
-      if (clock.passed(S.walk[0] + .3)) sound('crunch');
-      if (clock.passed(S.point[0] + .2)) sound('hello');
-      if (clock.passed(S.wrap[0] + .2)) sound('comfort');
-      if (clock.passed(S.lift[0] + .4)) sound('cheep');
-      if (clock.passed(S.home[0] + .2)) sound('crunch');
-      if (clock.passed(S.turn[1])) sound('welcome');
-    }
     // The farmer: walks in, kneels, wraps and lifts him, carries him home, turns round.
     let fx, fz, fYaw, walking = 0;
-    if (!at(S.walk[1])) { const q = paths.farmerIn.progress(smooth(span(t, S.walk))); [fx, , fz] = q.position; fYaw = q.yaw; walking = t > S.walk[0] ? 1 : 0; }
+    if (!at(S.walk[1])) { const q = paths.farmerIn.progress(smooth(span(t, S.walk))); [fx, , fz] = q.position; fYaw = q.yaw; walking = hold(t, [S.walk[0], S.walk[1] - .45], .45); }
     else if (!at(S.home[0])) { [fx, , fz] = F; fYaw = KNEEL_YAW; }
-    else if (!at(S.home[1])) { const q = paths.farmerHome.progress(smooth(span(t, S.home))); [fx, , fz] = q.position; fYaw = q.yaw; walking = 1; }
+    else if (!at(S.home[1])) { const q = paths.farmerHome.progress(smooth(span(t, S.home))); [fx, , fz] = q.position; fYaw = q.yaw; walking = hold(t, [S.home[0], S.home[1] - .45], .45); }
     else { [fx, , fz] = E; fYaw = at(S.turn[0]) ? FACE_YAW : paths.farmerHome.progress(1).yaw; }
     farmer.object.position.set(fx, 0, fz);
     farmerYaw = settled ? FACE_YAW : t === 0 ? fYaw : turnToward(farmerYaw, fYaw, dt, 3.2);
@@ -220,9 +191,9 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
 
     // The child: walks ahead with the sled, points at him, then follows home and waves.
     let cx, cz, cYaw, cWalk = 0;
-    if (!at(S.walk[0] + 3.4)) { const q = paths.childIn.progress(smooth(span(t, [S.walk[0], S.walk[0] + 3.4]))); [cx, , cz] = q.position; cYaw = q.yaw; cWalk = t > S.walk[0] ? 1 : 0; }
+    if (!at(S.walk[0] + 3.4)) { const q = paths.childIn.progress(smooth(span(t, [S.walk[0], S.walk[0] + 3.4]))); [cx, , cz] = q.position; cYaw = q.yaw; cWalk = hold(t, [S.walk[0], S.walk[0] + 2.95], .45); }
     else if (!at(S.home[0] + .4)) { [cx, , cz] = C; cYaw = yawTo(C, G); }
-    else if (!at(S.home[1] + .3)) { const q = paths.childHome.progress(smooth(span(t, [S.home[0] + .4, S.home[1] + .3]))); [cx, , cz] = q.position; cYaw = q.yaw; cWalk = 1; }
+    else if (!at(S.home[1] + .3)) { const q = paths.childHome.progress(smooth(span(t, [S.home[0] + .4, S.home[1] + .3]))); [cx, , cz] = q.position; cYaw = q.yaw; cWalk = hold(t, [S.home[0] + .4, S.home[1] - .15], .45); }
     else { [cx, , cz] = E2; cYaw = CHILD_FACE; }
     child.object.position.set(cx, 0, cz);
     childYaw = settled ? CHILD_FACE : t === 0 ? cYaw : turnToward(childYaw, cYaw, dt, 3.2);
@@ -240,7 +211,7 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
     const up = settled ? 1 : smooth(span(t, S.lift));
     grey.object.position.set(G[0] + (world.x - G[0]) * up, ICE + (world.y - .78 - ICE) * up, G[2] + (world.z - G[2]) * up);
     const gYaw = up > .5 ? farmerYaw : at(S.kneel[0]) ? yawTo(G, F) + WINTER_CHEAT.duckling : at(S.point[0] + .3) ? yawTo(G, C) : COLD_YAW;
-    greyYaw = settled ? farmerYaw : t === 0 ? gYaw : up > .5 ? farmerYaw : turnToward(greyYaw, gYaw, dt, 2.4);
+    greyYaw = settled ? farmerYaw : t === 0 ? gYaw : turnToward(greyYaw, gYaw, dt, 2.4);
     grey.object.rotation.y = greyYaw;
     const cold = settled ? 0 : 1 - smooth(span(t, [S.wrap[0] + .6, S.lift[0]]));
     grey.object.rotation.z = .035 * cold * Math.sin(idle * 7);
@@ -252,7 +223,7 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
     grey.pose(dt, {
       // Fluffed up against the cold, but with his head up so his sad face shows.
       huddle: Math.max(.28 * cold, .5 * cosy), bow: .08 * cold + .3 * cosy, closed: cosy > .5,
-      lookUp: settled ? .2 : Math.max(.2 * cold, .4 * hold(t, [S.kneel[0], S.lift[1]], .4)), sit: up > .3 ? 1 : 0,
+      lookUp: settled ? .2 : Math.max(.2 * cold, .4 * hold(t, [S.kneel[0], S.lift[1]], .4)), sit: smooth(span(up, [.25, .65])),
       expression: at(S.wrap[0] + .6) ? 'happy' : at(S.point[0] + .3) ? 'surprised' : 'sad',
     });
 
@@ -281,16 +252,21 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
     sled.position.y = .08 * sK * Math.abs(Math.sin((sh < 0 ? 0 : sh) * 4));
   }
 
-  function reset() {
+  function resetPose() {
+    time = 0;
     idle = 0;
-    for (const action of [clock, snuggle, storyTap, wobble, peek, hop, shove]) action.reset();
+    for (const action of [snuggle, storyTap, wobble, peek, hop, shove]) action.reset();
     for (const actor of [grey, farmer, child]) actor.reset();
     update(0);
+  }
+  function reset() {
+    film.reset();
+    resetPose();
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, hit, action, cue) => ({ id, object, hit, onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.winter,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -301,5 +277,5 @@ export function createWinterScene({ THREE, scene, audio, reducedMotion = () => f
       prop('fox', fox, createHitBox(THREE, fox, { radius: .6, y: .4 }), peek, 'yip'),
       prop('sparrow', sparrow, createHitBox(THREE, sparrow, { radius: .35, y: .1 }), hop, 'peep'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

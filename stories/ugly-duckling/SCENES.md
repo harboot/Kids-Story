@@ -1,6 +1,6 @@
 # The Ugly Duckling: catatan kode
 
-Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, dingin, semi. Judul dan teks kartu ada di `metadata.js`. Scene 1–6 memakai Watch sesuai `docs/WATCH.md`; scene lain tetap memakai pembukaan masing-masing.
+Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, dingin, semi. Judul dan teks kartu ada di `metadata.js`. Scene 1–8 memakai Watch sesuai `docs/WATCH.md`; scene lain tetap memakai pembukaan masing-masing.
 
 ## Aturan
 
@@ -69,12 +69,12 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 ### Scene 7: Winter (`winter`)
 
-- File: `winter-scene.js`, `winter.js`.
+- File: `winter-scene.js`, `winter-watch.js`, `winter.js`.
 - `createLake` dengan `winter: true`; pondok petani dan benda musim dingin di `winter.js`.
 
 ### Scene 8: Spring Wings (`spring`)
 
-- File: `spring-scene.js`, `orchard.js`.
+- File: `spring-scene.js`, `spring-watch.js`, `orchard.js`.
 - `orchard.js`: bukit kecil (`knoll`) di utara; danau taman dengan angsa ada di bawahnya. Pintu lumbung terbuka ke timur.
 - Anak itik memakai `growth: .55`: lebih besar, leher tiga ruas, bulu abu-abu keputihan.
 
