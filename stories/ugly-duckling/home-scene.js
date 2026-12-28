@@ -3,13 +3,14 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
-import { aimKey, createSplinePath, heroPose } from './camera-track.js';
+import { createSplinePath, heroPose } from './camera-track.js';
 import { addAppleTree } from './flora.js';
 import { metadata } from './metadata.js';
+import { createHomeFilm } from './home-watch.js';
 import { createPark, parkGround } from './park.js';
 import { createCrumbs, createPerson } from './people.js';
 import { addSkyDome } from './sky.js';
@@ -52,23 +53,6 @@ export function homeGround(x, z) {
 
 export const HOME_POSE = heroPose([H[0], .85, H[2]], [H[0] + Math.sin(VIEW), 2.1, H[2] + Math.cos(VIEW)], { distance: 6, height: 1.3, orbitGround: homeGround });
 const REST_YAW = VIEW - .5; // three-quarters to the camera
-// The camera turns after the flock from the north bank, coming a little closer while they are far.
-const followKey = (t, eye) => { const [x, y, z] = flightPath.progress(cruise(span(t + .08, S.fly))).position; return aimKey(t, eye, [x, y + .9, z]); };
-export const HOME_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // The swans swim round him in the evening light.
-    { t: 0, look: [H[0], 1, H[2]], angle: 2.2, distance: 5.8, height: 1.8 },
-    { t: 2.4, look: [H[0], 1.1, H[2]], angle: 2.95, distance: 5.6, height: 1.2 },
-    // One of them bows: "Come with us."
-    { t: 5, look: [1.1, 1.35, -3.1], angle: 2.75, distance: 4, height: .5 },
-    // Off they go, over the lake and the cheering children, and round again.
-    followKey(6.7, [2.2, 2.4, -8.8]), followKey(7.7, [1.4, 2.6, -8.4]), followKey(8.7, [.6, 2.8, -7.4]),
-    followKey(9.7, [.6, 2.8, -7.2]), followKey(10.7, [1.4, 2.6, -8]), followKey(11.6, [2.4, 2.3, -8.6]),
-    // Home, side by side.
-    { t: 12.8, look: [H[0], 1.1, H[2]], angle: VIEW + .1, distance: 4.9, height: .8 },
-  ],
-});
 // His story tap: the others make room and he opens his great white wings.
 export const WINGS_REPLAY = Object.freeze({
   duration: 5.2, fromPose: true, absolute: true,
@@ -101,9 +85,9 @@ function makeBoat(THREE, kit, parent) {
   return { boat, float };
 }
 
-export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
+export function createHomeScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'),
-    renderScene: scene, ...HOME_POSE, intro: HOME_INTRO });
+    renderScene: scene, ...HOME_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round } = kit;
   setupSceneLighting(THREE, scene, {
@@ -149,11 +133,12 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   const ripples = [hero, ...swans].map((_, i) => createRipples(THREE, kit, scene, { name: `Swan ripples ${i + 1}`, count: 2, size: 1.3 }));
   const splashes = [hero, ...swans].map(() => createSplash(THREE, kit, scene, { size: 1.2, drops: 8 }));
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy });
+  let time = 0;
+  const film = createHomeFilm({ setTime: value => { time = value; }, resetPose, sound });
   const wingsWide = createActionClock(WINGS_REPLAY.duration), again = createActionClock(5.2);
   const storyTap = createStoryTap({
     plan: WINGS_REPLAY,
-    ready: () => clock.settled && !wingsWide.active && !again.active,
+    ready: () => !film.playing && !wingsWide.active && !again.active,
     playing: () => wingsWide.active,
     start() { wingsWide.start(); sound('takeoff'); },
     react() { hero.onTap(); },
@@ -164,16 +149,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), settled = clock.settled;
-    if (!reducedMotion()) {
-      if (clock.passed(S.circle[0] + .2)) sound('wonder');
-      if (clock.passed(S.invite[0] + .3)) sound('trumpet');
-      if (clock.passed(S.fly[0])) sound('takeoff');
-      if (clock.passed(S.cheer[0] + .2)) sound('clap');
-      if (clock.passed(S.fly[0] + 3)) sound('trumpet');
-      if (clock.passed(S.land)) sound('splash');
-      if (clock.passed(S.cuddle[0] + .4)) sound('welcome');
-    }
+    const t = time, settled = !film.playing || t >= S.settle;
     const w = wingsWide.update(dt), wide = w < 0 ? 0 : hold(w, [.7, 3.7], .7);
     const r = again.update(dt), round = r < 0 ? 0 : smooth(span(r, [.2, 5]));
 
@@ -243,23 +219,28 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     boatRipples.show(idle, .5 + .5 * bK, boat.position.x, boat.position.z);
   }
 
-  function reset() {
+  function resetPose() {
+    time = 0;
     idle = 0;
-    for (const action of [clock, wingsWide, again, storyTap, toss, shake, sail]) action.reset();
+    for (const action of [wingsWide, again, storyTap, toss, shake, sail]) action.reset();
     for (const actor of [hero, ...swans, girl, boy]) actor.reset();
     update(0);
+  }
+  function reset() {
+    film.reset();
+    resetPose();
   }
   reset();
   mergeRigidParts(THREE, scene);
   const prop = (id, object, hit, action, cue) => ({ id, object, hit, onTap() { action.start(); sound(cue); } });
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.home,
     tapTargets: [
       { ...hero, id: 'new-swan', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
-      { id: 'swans', object: flock, hit: swans[0].hit, onTap() { if (clock.settled && !again.active && !wingsWide.active) again.start(); else swans.forEach(swan => swan.react()); sound('trumpet'); } },
+      { id: 'swans', object: flock, hit: swans[0].hit, onTap() { if (!film.playing && !again.active && !wingsWide.active) again.start(); else swans.forEach(swan => swan.react()); sound('trumpet'); } },
       prop('children', kids, boy.hit, toss, 'giggle'),
       prop('apple-tree', shaker, createHitBox(THREE, shaker, { radius: 1.7, y: 3 }), shake, 'rustle'),
       prop('paper-boat', boat, createHitBox(THREE, boat, { radius: .8, y: .4 }), sail, 'bob'),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

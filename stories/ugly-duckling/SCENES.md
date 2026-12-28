@@ -1,6 +1,6 @@
 # The Ugly Duckling: catatan kode
 
-Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, dingin, semi. Judul dan teks kartu ada di `metadata.js`. Scene 1–8 memakai Watch sesuai `docs/WATCH.md`; scene lain tetap memakai pembukaan masing-masing.
+Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, dingin, semi. Judul dan teks kartu ada di `metadata.js`. Kesepuluh scene memakai Watch sesuai `docs/WATCH.md`.
 
 ## Aturan
 
@@ -80,13 +80,13 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 ### Scene 9: A Beautiful Swan (`reflection`)
 
-- File: `reflection-scene.js`, `park.js`.
+- File: `reflection-scene.js`, `reflection-watch.js`, `park.js`.
 - `park.js`: rumput berlubang oval dengan cekungan di bawah danau; airnya agak tembus pandang supaya bayangan terlihat.
 - Tokoh utama sekarang angsa: `createBird(..., 'ugly', ..., { growth: 1, name: 'New swan' })`. Bayangannya burung yang sama dengan `scale.y = -1` di garis air (`Reflection`), meniru pose dan bergoyang pelan.
 
 ### Scene 10: Home with the Swans (`home`)
 
-- File: `home-scene.js`.
+- File: `home-scene.js`, `home-watch.js`.
 - `createPark` dari scene 9 di senja.
 
 ## Penutup dan AR
