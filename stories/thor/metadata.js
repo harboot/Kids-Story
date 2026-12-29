@@ -46,10 +46,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'thunder',
   title: 'Thunder Returns',
   text: 'Proud Thrym brought out the magic hammer as a gift for his bride. Mjolnir flew straight into Thor’s hand! Off flew the veil, down came the lightning, and all the giants tumbled away.',
+  narration: ["Proud King Thrym brings a gift for his bride.","On a velvet cushion lies Thor's missing hammer, Mjolnir!","The hammer trembles when Thor reaches for it.","Mjolnir flies straight back into Thor's hand!","Thor raises his hammer. The veil flies off and lightning flashes.","The startled giants tumble away through the snow.","Thor and Loki laugh, happy to have the hammer back."],
 }), Object.freeze({
   id: 'rainbow',
   title: 'Rain and Rainbow',
   text: 'Home at last! Thor lifted his hammer, and warm rain fell on the thirsty fields. Flowers bloomed, a bright rainbow filled the sky, and everyone cheered, “Hooray for Thor!”',
+  narration: ["At last, Thor comes home to Asgard.","His family and friends greet him beside the thirsty fields.","Thor lifts Mjolnir high above his head.","A soft bolt of lightning answers the raised hammer.","Warm rain falls and the dry fields turn green.","Flowers bloom and a bright rainbow fills the sky.","Everyone cheers, “Hooray for Thor!”"],
 })]);
 
 export const metadata = Object.freeze({
