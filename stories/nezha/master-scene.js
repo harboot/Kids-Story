@@ -2,7 +2,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
-import { createStoryClock,createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
+import { createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createCharacter } from './characters.js';
 import { createTaiyi } from './taiyi.js';
@@ -13,16 +13,11 @@ import { createVillager } from './villagers.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { metadata } from './metadata.js';
+import { createMasterFilm } from './master-watch.js';
 
 export {templeGround};
 export const MASTER_STEPS=Object.freeze({show:[1.2,3.1],prepare:[3.4,4.3],release:4.5,hit:6.0,catch:7.5,hop:[8.2,9.6],meditate:[9.5,11.1],settle:13});
-export const MASTER_INTRO=Object.freeze({duration:13,absolute:true,keys:[
-  {t:0,look:[0,2.3,-5.1],angle:.17,distance:11.2,height:7.4},
-  {t:3.2,look:[-1,1.3,-.3],angle:.13,distance:5.8,height:2.3},
-  {t:6,look:[2.2,1.4,-1.1],angle:.06,distance:5.9,height:2.0},
-  {t:9.2,look:[1.15,1.35,.6],angle:-.38,distance:6.0,height:2.4},
-  {t:11.6,look:[0,1.3,0],angle:.05,distance:6.9,height:2.5},
-]});
+
 export const RING_TAP=Object.freeze({duration:5.4,fromPose:true,absolute:true,keys:[
   {t:1.55,look:[.8,1.45,-.45],angle:.03,distance:5.6,height:2.0},
   {t:3.35,look:[2.2,1.55,-1.1],angle:.13,distance:5.5,height:2.0},
@@ -70,9 +65,10 @@ export function createMasterScene({THREE,scene,audio,reducedMotion=()=>false}){
     hero.travel.throw=hero.travel.jump=hero.travel.weight=hero.travel.walk=hero.travel.wave=0;
     master.travel.meditate=master.travel.wave=0;hero.ring.object.visible=true;projectile.object.visible=false;
   }
-  const clock=createStoryClock({settle:S.settle,reducedMotion,onSettle:finishTraining});
+  let storyTime=0,passed=()=>false;
+  const film=createMasterFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}});
   const action=createActionClock(5.4,{onEnd:finishTraining});
-  const storyTap=createStoryTap({plan:RING_TAP,ready:()=>clock.settled&&!hero.busy&&!action.active&&!reducedMotion(),
+  const storyTap=createStoryTap({plan:RING_TAP,ready:()=>!film.playing&&!hero.busy&&!action.active&&!reducedMotion(),
     playing:()=>action.active,start(){action.start();sound('magic');},react:()=>target.onTap()});
   // Motion is maintained by hold envelopes and CORE's travel/rotation controls.
   function trainPose(t,release,hit,caught){
@@ -80,13 +76,13 @@ export function createMasterScene({THREE,scene,audio,reducedMotion=()=>false}){
     Object.assign(hero.travel,{weight:1,x:0,z:0,yaw:.1+1.92*facing,throw:hold(t,[release-.8,release+.35],.68)+.40*hold(t,[caught-.65,caught],.65)});
   }
   function impact(){target.onTap();sparks.emit(aim,{amount:14,spread:.28,sphere:.85,size:.11,life:.85,tint:0xffd477});sound('magic');}
-  const template=createStoryScene({...metadata.scenes[2],renderScene:scene,position:[0,2.85,4.8],target:[0,1.32,0],intro:MASTER_INTRO,
+  const template=createStoryScene({...metadata.scenes[2],renderScene:scene,position:[0,2.85,4.8],target:[0,1.32,0],
     lookUpLimit:55,orbitGround:templeGround});
   mergeRigidParts(THREE,scene);
-  return template.complete({music: MUSIC.master,tapTargets:[hero,master,{...target,cinematic:storyTap.cinematic,onTap:storyTap.onTap},stone,posts,crane,bell,lamp,pond,student,attendant].map(toTapTarget),
+  const result=template.complete({music: MUSIC.master,tapTargets:[hero,master,{...target,cinematic:storyTap.cinematic,onTap:storyTap.onTap},stone,posts,crane,bell,lamp,pond,student,attendant].map(toTapTarget),
     update(dt){
-      const t=clock.update(dt);let flight=null;
-      if(!clock.settled){
+      const t=storyTime;let flight=null;
+      if(film.playing){
         master.travel.wave=hold(t,S.show,.74);
         trainPose(t,S.release,S.hit,S.catch);
         // The second lesson is a light hop to the wooden posts and back.
@@ -95,12 +91,12 @@ export function createMasterScene({THREE,scene,audio,reducedMotion=()=>false}){
         if(hop>0){hero.travel.x=3.15*hop;hero.travel.z=1.7*hop;hero.travel.yaw=.1+.85*hop;hero.travel.jump=4.1*hop;}
         else hero.travel.jump=0;
         master.travel.meditate=hold(t,S.meditate,.85);
-        if(clock.passed(S.show[0]))sound('greet');
-        if(clock.passed(S.release))sound('ring');
-        if(clock.passed(S.hit))impact();
-        if(clock.passed(S.catch))sound('magic');
-        if(clock.passed(S.hop[0]))posts.onTap();
-        if(clock.passed(S.meditate[0]))sound('meditate');
+        if(passed(S.show[0]))sound('greet');
+        if(passed(S.release))sound('ring');
+        if(passed(S.hit))impact();
+        if(passed(S.catch))sound('magic');
+        if(passed(S.hop[0]))posts.onTap();
+        if(passed(S.meditate[0]))sound('meditate');
         flight=[t,S.release,S.hit,S.catch];
       }
       if(action.active){
@@ -113,10 +109,14 @@ export function createMasterScene({THREE,scene,audio,reducedMotion=()=>false}){
           flight=[u,1.5,2.8,4.2];
         }
       }
+      passed=()=>false;
       for(const thing of things)thing.update(dt);
       if(flight)ringFlight(...flight,dt);
       sparks.update(dt);
     },
-    reset(){clock.reset();action.reset();storyTap.reset();for(const thing of things)thing.reset();finishTraining();projectile.reset();sparks.clear();}
+    reset(){film.reset();resetPose();}
   });
+  function resetPose(){storyTime=0;passed=()=>false;action.reset();storyTap.reset();for(const thing of things)thing.reset();finishTraining();projectile.reset();sparks.clear();}
+  resetPose();
+  return Object.assign(result,{watch:film});
 }

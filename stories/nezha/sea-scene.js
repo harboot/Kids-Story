@@ -3,7 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox,createStoryScene,toTapTarget } from '../../core/story-scene.js';
-import { createStoryClock,createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
+import { createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createCharacter } from './characters.js';
 import { createVillager } from './villagers.js';
@@ -12,16 +12,11 @@ import { createEasternSea,createCoast,createFishingBoat,createBeachCrab,createFl
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { metadata } from './metadata.js';
+import { createSeaFilm } from './sea-watch.js';
 
 export {coastGround};
 export const SEA_STEPS=Object.freeze({approach:[1.2,3.8],ribbon:[3.7,5.4],whirl:[5.1,7.6],calm:[8.8,11.8],settle:13.4});
-export const SEA_INTRO=Object.freeze({duration:13.4,absolute:true,keys:[
-  {t:0,look:[0,.6,-4],angle:.16,distance:13.4,height:8.0},
-  {t:3.2,look:[0,1.1,-.3],angle:.10,distance:5.6,height:2.1},
-  {t:6.3,look:[0,.1,-4.0],angle:.11,distance:7.1,height:4.2},
-  {t:9.0,look:[.2,-.1,-6.3],angle:-.12,distance:6.0,height:4.9},
-  {t:11.8,look:[0,1.1,.15],angle:-.08,distance:7.0,height:2.8},
-]});
+
 export const WHIRL_TAP=Object.freeze({duration:6.6,fromPose:true,absolute:true,keys:[
   {t:1.4,look:[0,1.0,-.4],angle:.05,distance:5.7,height:2.2},
   {t:3.8,look:[.2,.1,-4.5],angle:.10,distance:7.4,height:4.5},
@@ -88,10 +83,11 @@ export function createSeaScene({THREE,scene,audio,reducedMotion=()=>false}){
   const things=[hero,fisher,seller,walker,west,east,crab,turtle,fish,stall,gull,lantern];
   let time=0,ribbon=0,requested=0;
   function settle(){hero.travel.weight=hero.travel.walk=hero.travel.throw=0;requested=0;sea.setIntensity(0);}
-  const clock=createStoryClock({settle:SEA_STEPS.settle,reducedMotion,onSettle:settle});
+  let storyTime=0,passed=()=>false;
+  const film=createSeaFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}});
   const action=createActionClock(6.6,{onEnd:settle});
   function showMagic(){sound('whirl');sparkles.emit({x:VORTEX.x,y:WATER_LEVEL+.4,z:VORTEX.z},{amount:16,spread:1.0,ring:.47,size:.09,life:1.4,tint:0x9ceaf4});}
-  const storyTap=createStoryTap({plan:WHIRL_TAP,ready:()=>clock.settled&&!action.active&&!hero.busy&&!reducedMotion(),playing:()=>action.active,
+  const storyTap=createStoryTap({plan:WHIRL_TAP,ready:()=>!film.playing&&!action.active&&!hero.busy&&!reducedMotion(),playing:()=>action.active,
     start(){action.start();sound('sash');},react:()=>{hero.onTap();fish.onTap();}});
   function pose(t,approach,extend,whirl,calm,finish){
     const near=smooth(span(t,approach))*(1-smooth(span(t,finish)));
@@ -100,18 +96,18 @@ export function createSeaScene({THREE,scene,audio,reducedMotion=()=>false}){
     Object.assign(hero.travel,{weight:1,x:0,z:.8-1.35*near,yaw:.05+(Math.PI-.05)*turn,walk:Math.max(hold(t,[approach[0],approach[1]-.65],.6),hold(t,[finish[0],finish[1]-.55],.55)),throw:m*.85});
     requested=m;sea.setIntensity(smooth(span(t,whirl))*(1-smooth(span(t,calm))));
   }
-  const template=createStoryScene({...metadata.scenes[3],renderScene:scene,position:[0,3.0,5.6],target:[0,1.25,.8],intro:SEA_INTRO,lookUpLimit:55,orbitGround:coastGround});
+  const template=createStoryScene({...metadata.scenes[3],renderScene:scene,position:[0,3.0,5.6],target:[0,1.25,.8],lookUpLimit:55,orbitGround:coastGround});
   mergeRigidParts(THREE,scene);
-  return template.complete({music: MUSIC.sea,tapTargets:[{...hero,cinematic:storyTap.cinematic,onTap:storyTap.onTap},{id:'sea-ripple',object:focus,hit,cinematic:storyTap.cinematic,onTap:storyTap.onTap},
+  const result=template.complete({music: MUSIC.sea,tapTargets:[{...hero,cinematic:storyTap.cinematic,onTap:storyTap.onTap},{id:'sea-ripple',object:focus,hit,cinematic:storyTap.cinematic,onTap:storyTap.onTap},
     fisher,seller,walker,west,east,crab,turtle,fish,stall,gull,lantern].map(toTapTarget),
     update(dt){
-      time+=dt;const t=clock.update(dt);
-      if(!clock.settled){
+      time+=dt;const t=storyTime;
+      if(film.playing){
         pose(t,SEA_STEPS.approach,SEA_STEPS.ribbon,SEA_STEPS.whirl,SEA_STEPS.calm,[10.5,13.0]);
-        if(clock.passed(SEA_STEPS.ribbon[0]))sound('sash');
-        if(clock.passed(SEA_STEPS.whirl[0]))showMagic();
-        if(clock.passed(SEA_STEPS.whirl[1]))fish.onTap();
-        if(clock.passed(SEA_STEPS.calm[0]))sound('splash');
+        if(passed(SEA_STEPS.ribbon[0]))sound('sash');
+        if(passed(SEA_STEPS.whirl[0]))showMagic();
+        if(passed(SEA_STEPS.whirl[1]))fish.onTap();
+        if(passed(SEA_STEPS.calm[0]))sound('splash');
       }
       if(action.active){
         const u=action.update(dt);
@@ -122,6 +118,7 @@ export function createSeaScene({THREE,scene,audio,reducedMotion=()=>false}){
         }
       }
       sea.update(dt);
+      passed=()=>false;
       for(const thing of things)thing.update(dt);
       hero.object.position.y=sandHeight(hero.object.position.x,hero.object.position.z);
       ribbon+=(requested-ribbon)*Math.min(1,dt*6);
@@ -130,6 +127,9 @@ export function createSeaScene({THREE,scene,audio,reducedMotion=()=>false}){
       focus.visible=sea.intensity<.10;
       sparkles.update(dt);
     },
-    reset(){time=ribbon=requested=0;clock.reset();action.reset();storyTap.reset();for(const thing of things)thing.reset();sea.reset();sash.reset();sparkles.clear();settle();focus.visible=true;focus.position.y=WATER_LEVEL+.035;ring.scale.setScalar(1);hero.object.position.y=0;}
+    reset(){film.reset();resetPose();}
   });
+  function resetPose(){storyTime=0;passed=()=>false;time=ribbon=requested=0;action.reset();storyTap.reset();for(const thing of things)thing.reset();sea.reset();sash.reset();sparkles.clear();settle();focus.visible=true;focus.position.y=WATER_LEVEL+.035;ring.scale.setScalar(1);hero.object.position.y=0;}
+  resetPose();
+  return Object.assign(result,{watch:film});
 }

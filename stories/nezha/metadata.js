@@ -18,7 +18,8 @@ const narration=Object.freeze({
     "He bends down and helps put everything back.",
     "The fruit seller and Nezha greet each other.",
     "Nezha has learned to help his neighbors."
-  ]
+  ],
+"master":["Nezha visits the wise immortal Taiyi Zhenren.","Taiyi shows him how to use his magic carefully.","Nezha prepares his golden Universe Ring.","The ring flies toward the training target and comes back.","Nezha practices a big hop by the wooden posts.","Taiyi sits quietly and teaches Nezha to be calm.","With practice, Nezha learns to control his magic."],"sea":["One day Nezha visits the shore of the Eastern Sea.","He walks toward the water, holding his red sash.","Nezha plays with the sash, and it stretches toward the sea.","The magical sash stirs the water into a swirling whirlpool.","Far below, the waters of the Dragon Kingdom are shaken.","Nezha lets the sash settle and the waves grow calm.","He walks back as the water settles beside the shore."]
 });
 
 // The ten 3D scenes of the story; the reading page (The Complete Story) closes it.
