@@ -400,11 +400,11 @@ test('two drawings get ‹ and ›: each keeps its paint, and Back still leaves 
   screen.close();
 
   // The excavator is wider than tall: it takes the full height and scrolls sideways.
-  const bar = $('#coloring-scroll'), canvas = $('#coloring-paint'), rect = () => ({ left: 0, top: 0, width: 400, height: 40 });
+  const bar = $('#coloring-scroll-x'), canvas = $('#coloring-paint'), rect = () => ({ left: 0, top: 0, width: 400, height: 40 });
   bar.getBoundingClientRect = rect;
   await screen.open('digger', createDiggerColoring);
-  assert.equal($('#coloring-view').dataset.sideways, '');
-  assert.equal(bar.attributes['aria-orientation'], 'horizontal');
+  assert.equal(bar.style.visibility, '');
+  assert.equal($('#coloring-scroll').style.visibility, 'hidden');
   assert.equal(canvas.style.height, '800px');
   const width = parseFloat(canvas.style.width), middle = parseFloat(canvas.style.left);
   assert.ok(width > 400 && Math.abs(middle - (400 - width) / 2) < .01, 'starts at its middle');
