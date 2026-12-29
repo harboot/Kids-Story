@@ -4,8 +4,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
-import { resetTravel } from '../../core/story-travel.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
@@ -16,6 +15,7 @@ import { createWhiteHorse } from './horse.js';
 import { createMagicCloud, createMagicPuff, leapArc } from './magic.js';
 import { metadata } from './metadata.js';
 import { addMonkeySky } from './sky.js';
+import { createScrollsFilm } from './scrolls-watch.js';
 
 // Scene 10, "The Sacred Scrolls", the end of the story: the four friends walk up to the
 // golden temple in the West and bow to the keeper; the chest opens and three glowing
@@ -41,23 +41,6 @@ export const scrollsGround = goldenGround;
 export const SCROLLS_STEPS = Object.freeze({ walk: [0, 3.2], bow: [3.3, 5], open: [4.8, 5.8], scrolls: [5.4, 7.2], cheer: [6.9, 8.2],
   cloud: [7.7, 8.6], hop: [7.8, 8.6], rise: [8.6, 10.3], loop: [9.6, 13.5], settle: 13.8 });
 const S = SCROLLS_STEPS;
-export const SCROLLS_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // The golden temple, then down to the four friends walking up to it.
-    { t: 0, look: [0, 4.4, -10], angle: .3, distance: 15, height: 2.6 },
-    { t: 2.2, look: [0, 1.7, 1.4], angle: .75, distance: 8.4, height: 1.8 },
-    // They bow; the chest opens.
-    { t: 3.9, look: [0, 1.2, -.6], angle: 1.15, distance: 6.8, height: 1 },
-    { t: 5.4, look: [.2, 1.4, -2], angle: .8, distance: 6.6, height: 1.3 },
-    // The scrolls float over to them, and they cheer.
-    { t: 7.4, look: [0, 1.8, .6], angle: 1.7, distance: 7, height: 1 },
-    // Up they go: a loop over the plaza.
-    { t: 9.4, look: [0, 2.2, 1], angle: 1.1, distance: 8.6, height: 1 },
-    { t: 11.4, look: [-1.2, 3, 1.8], angle: .7, distance: 9.4, height: .9 },
-    { t: 12.8, look: [-.4, 2.8, 1.3], angle: .3, distance: 8.6, height: 1.8 },
-  ],
-});
 // The flight of the story tap: a wide loop over the plaza and back.
 export const FLIGHT = Object.freeze({ loop: [.3, 6.5], cheer: [2, 4.4], radius: 4.2, lift: 1.7, end: 6.9 });
 const OPENING_LOOP = Object.freeze({ radius: 2.5, lift: 1.3 });
@@ -86,8 +69,8 @@ export function ferryLoop(u, { radius, lift }) {
 // The camera orbits freely through 360° around the main character.
 export const SCROLLS_POSE = wukongPose([L.centre[0], L.hover + L.wukongCloud + 1.2, L.centre[1]], { distance: 8.4, orbitGround: scrollsGround });
 
-export function createScrollsScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'scrolls'), ...SCROLLS_POSE, renderScene: scene, intro: SCROLLS_INTRO });
+export function createScrollsScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'scrolls'), ...SCROLLS_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xfbe6c0, fog: [32, 95], fogColor: 0xfbeacc,
@@ -118,14 +101,16 @@ export function createScrollsScene({ THREE, scene, audio, reducedMotion = () => 
   // The chest's place in the ferry's space while it stands on the ground.
   const from = [L.chest[0] - L.centre[0], .95, L.chest[1] - L.centre[1]];
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion,
-    ready: () => !walkers.some(([hero]) => hero.busy),
-    onSettle() { for (const [hero] of walkers) resetTravel(hero.travel); } });
+  let storyTime = 0, passed = () => false;
+  const film = createScrollsFilm({
+    resetPose,
+    render(t, cues) { storyTime = t; passed = cues; },
+  });
   const point = { x: 0, y: 0, z: 0 };
   const burst = (x, y, z, options) => { point.x = x; point.y = y; point.z = z; sparkles.emit(point, options); };
   const flight = createActionClock(FLIGHT.end, { onEnd() { for (const [hero] of walkers) hero.travel.cheer = 0; } });
   const storyTap = createStoryTap({ plan: FLIGHT_CINEMATIC,
-    ready: () => clock.settled && !flight.active && !walkers.some(([hero]) => hero.busy),
+    ready: () => !film.playing && !flight.active && !walkers.some(([hero]) => hero.busy),
     playing: () => flight.active,
     start() { flight.start(); cloud.spin(); sound('whoosh'); },
     react() { wukong.onTap(); } });
@@ -178,15 +163,15 @@ export function createScrollsScene({ THREE, scene, audio, reducedMotion = () => 
     ferry.rotation.y = (L.facing - Math.PI) * up - TAU * u;
     cloud.pose({ fly: hold(t, [S.loop[0], S.loop[1] - .6], .6) });
     placeWukong(hop, leapArc(span(t, S.hop), .8));
-    if (clock.passed(.3) || clock.passed(1.7)) sound('hooves');
-    if (clock.passed(S.bow[0])) sound('bow');
-    if (clock.passed(S.open[0])) { sound('treasure'); burst(L.chest[0], 1.3, L.chest[1], { amount: 14, spread: 1, tint: 0xffe08a }); }
-    if (clock.passed(S.scrolls[0])) sound('shine');
-    if (clock.passed(S.cheer[0])) sound('cheer');
-    if (clock.passed(S.cloud[0])) { sound('puff'); puff.emit({ x: L.centre[0], y: .3, z: L.centre[1] + L.cloudZ }, { amount: 24, size: .5, spread: 4 }); }
-    if (clock.passed(S.hop[0])) sound('flip');
-    if (clock.passed(S.rise[0])) sound('whoosh');
-    if (clock.passed(S.loop[0] + .6)) sound('crown');
+    if (passed(.3) || passed(1.7)) sound('hooves');
+    if (passed(S.bow[0])) sound('bow');
+    if (passed(S.open[0])) { sound('treasure'); burst(L.chest[0], 1.3, L.chest[1], { amount: 14, spread: 1, tint: 0xffe08a }); }
+    if (passed(S.scrolls[0])) sound('shine');
+    if (passed(S.cheer[0])) sound('cheer');
+    if (passed(S.cloud[0])) { sound('puff'); puff.emit({ x: L.centre[0], y: .3, z: L.centre[1] + L.cloudZ }, { amount: 24, size: .5, spread: 4 }); }
+    if (passed(S.hop[0])) sound('flip');
+    if (passed(S.rise[0])) sound('whoosh');
+    if (passed(S.loop[0] + .6)) sound('crown');
   }
 
   function flyingAt(dt) {
@@ -214,25 +199,27 @@ export function createScrollsScene({ THREE, scene, audio, reducedMotion = () => 
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     idle += step;
-    const t = clock.update(dt);
-    if (clock.settled) flyingAt(dt);
-    else openingAt(t, step);
+    if (!film.playing) flyingAt(dt);
+    else openingAt(storyTime, step);
+    passed = () => false;
     for (const thing of [wukong, tang, bajie, sha, cloud, scrolls, keeper, crane, set]) thing.update(dt);
     puff.update(dt);
     sparkles.update(dt);
   }
 
-  function reset() {
-    for (const action of [clock, flight, storyTap]) action.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const action of [flight, storyTap]) action.reset();
     idle = 0; glitter = 0;
     for (const thing of [wukong, tang, bajie, sha, horse, cloud, scrolls, keeper, crane, set]) thing.reset();
     puff.clear(); sparkles.clear();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
 
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.scrolls,
     tapTargets: [
       { ...wukong, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -240,5 +227,5 @@ export function createScrollsScene({ THREE, scene, audio, reducedMotion = () => 
       { id: 'golden-bell', object: set.bell.object, hit: set.bell.hit, onTap() { set.bell.tap.trigger(); sound('bell'); } },
       { id: 'lotus-pond', object: set.pond.object, hit: set.pond.hit, onTap() { set.pond.tap.trigger(); sound('chime'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
