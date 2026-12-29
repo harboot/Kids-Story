@@ -4,12 +4,13 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { buildersTint, createSetGround } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { addTropicalFlanks } from './landscape.js';
+import { createMidnightFilm } from './midnight-watch.js';
 import { metadata } from './metadata.js';
 import { createTemple } from './temple.js';
 import { addForest } from './village.js';
@@ -21,19 +22,6 @@ export const MIDNIGHT_STEPS = Object.freeze({ fly: [.6, 7.5], grow: [3.4, 7.3], 
 const settle = MIDNIGHT_STEPS.settle;
 export const TEMPLE_SITES = [[4.55,-4.45,1,3.4],[-3.6,-5.48,.77,6.1],[10.7,-8.15,.69,6.5]];
 export const MIDNIGHT_POSE = { position: [1.5, 3.3, 9.9], target: [2.6, 2.2, -1.2] };
-export const MIDNIGHT_INTRO = {
-  duration: settle, absolute: true,
-  keys: [
-    // Spirits lift stones from the pile.
-    { t: 0, look: [-1.4,1.25,1.6], angle: -.45, distance: 5.2, height: .6 },
-    // The stones fly toward the main temple.
-    { t: 2.6, look: [2.2,1.9,-1.2], angle: -.35, distance: 6.6, height: .7 },
-    // The main temple rises, seen from low down.
-    { t: 4.8, look: [4.55,2.5,-4.45], angle: -.2, distance: 8.6, height: .9 },
-    { t: 7.3, look: [4.4,2.8,-4.3], angle: -.12, distance: 8.9, height: 1.2 },
-    { t: 9.4, look: [3.4,2.4,-3.2], angle: -.05, distance: 9.4, height: 1.9 },
-  ],
-};
 // Bandung's story tap: the stones fly again, from the pile to the main temple.
 export const STONES_REPLAY = Object.freeze({
   duration: 5.4, fromPose: true, absolute: true,
@@ -178,11 +166,13 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
     mesh(box,blocks[i%3],0,0,0,.35,.33,.45,stone);
     return stone;
   });
-  const clock = createStoryClock({settle,reducedMotion});
+  let storyTime = 0, passed = () => false;
+  let filmTime = 0;
+  const film = createMidnightFilm({ resetPose, render(t, cues, seconds) { storyTime = t; passed = cues; filmTime = seconds; } });
   const joke = createActionClock(2.55), stack = createActionClock(2.65), again = createActionClock(STONES_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: STONES_REPLAY,
-    ready: () => clock.settled && !again.active,
+    ready: () => !film.playing && !again.active,
     playing: () => again.active,
     start() { again.start(); sound('stoneLift'); },
     react() { bandung.onTap(); },
@@ -190,9 +180,9 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
   let time = 0;
   function update(dt) {
     time += dt;
-    const t = clock.update(dt), surprise = joke.update(dt), restack = stack.update(dt), replay = again.update(dt);
+    const t = film.playing ? storyTime : settle, surprise = joke.update(dt), restack = stack.update(dt), replay = again.update(dt);
     const oops = hold(surprise,[0,1.79],.42), height = hold(restack,[0,1.99],.5);
-    const working = .7 + .3 * (clock.settled ? (replay < 0 ? 0 : hold(replay, [0, 4.4], .6)) : hold(t, [.3, settle - 1], .8));
+    const working = .7 + .3 * (!film.playing ? (replay < 0 ? 0 : hold(replay, [0, 4.4], .6)) : hold(t, [.3, settle - 1], .8));
     for (const { model, scale, start } of towers) {
       const growth = smooth(span(t,[start,start+3.9]));
       model.visible = growth > .003;
@@ -217,7 +207,8 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
     reversed.visible = oops > .04;
     reversed.rotation.x = Math.PI * smooth(span(surprise,[.52,1.74]));
     reversed.position.y = 1.48 + .34*oops*Math.sin(surprise*4.1)**2;
-    const flightTime = replay >= 0 ? replay - .3 : clock.settled ? -1 : t - MIDNIGHT_STEPS.fly[0];
+    // Each wave finishes before the next begins, with every stone travelling at the Play speed.
+    const flightTime = replay >= 0 ? replay - .3 : film.playing && filmTime > 1 && filmTime < 58 ? (filmTime - 1) % 10 : -1;
     for (let i=0;i<flying.length;i++) {
       const path = span(flightTime,[i*.42,2.4+i*.42]);
       flying[i].visible = path > 0 && path < 1;
@@ -231,15 +222,18 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
       stone.position.set((i-2)*.33*(1-amount), .145 + i*.26*amount, i%2*.21*(1-amount));
       stone.rotation.y = .43 * amount * (i%2 ? -1 : 1);
     });
-    if (clock.active && clock.passed(1.6)) sound('stoneLift');
-    if (clock.active && clock.passed(9.6)) sound('lastStone');
+    if (film.playing && passed(1.6)) sound('stoneLift');
+    if (film.playing && passed(9.6)) sound('lastStone');
+    passed = () => false;
   }
-  function reset() {
-    time = 0; clock.reset(); joke.reset(); stack.reset(); again.reset(); storyTap.reset(); bandung.reset(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false; filmTime = 0;
+    time = 0; joke.reset(); stack.reset(); again.reset(); storyTap.reset(); bandung.reset(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE,scene);
-  return createStoryScene({...metadata.scenes.find(entry => entry.id === 'builders'), ...MIDNIGHT_POSE, renderScene:scene, intro:MIDNIGHT_INTRO}).complete({
+  return Object.assign(createStoryScene({...metadata.scenes.find(entry => entry.id === 'builders'), ...MIDNIGHT_POSE, renderScene:scene}).complete({
     update, reset, music: MUSIC.builders,
     tapTargets: [{ ...bandung, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       {id:'night-builder',object:builders[0].actor,hit:createHitBox(THREE,builders[0].actor,{y:.78,radius:.56}),
@@ -247,5 +241,5 @@ export function createMidnightScene({ THREE, scene, audio, reducedMotion = () =>
       {id:'stone-pile',object:pile,hit:createHitBox(THREE,pile,{y:.24,radius:.84}),
         onTap(){ if (!stack.active) { stack.start(); sound('stoneLift'); } }},
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

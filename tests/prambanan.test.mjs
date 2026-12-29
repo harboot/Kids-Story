@@ -1,3 +1,5 @@
+import { MIDNIGHT_TIME as midnightTime } from '../stories/prambanan/midnight-watch.js';
+import { WORRY_TIME as worryTime } from '../stories/prambanan/worry-watch.js';
 import { CONDITION_TIME as conditionTime } from '../stories/prambanan/condition-watch.js';
 import { SUMMON_TIME as summonTime } from '../stories/prambanan/summon-watch.js';
 import { MORNING_TIME as morningTime } from '../stories/prambanan/morning-watch.js';
@@ -8,10 +10,10 @@ import story from '../stories/prambanan/index.js';
 import { SOUNDS } from '../stories/prambanan/audio.js';
 import { COUNT_REPLAY, FINALE_INTRO, FINALE_POSE, STATUE_STEPS, finaleGround } from '../stories/prambanan/finale-scene.js';
 import { DAWN_INTRO, DAWN_POSE, DAWN_STEPS, GLOW_REPLAY, dawnGround } from '../stories/prambanan/dawn-scene.js';
-import { MIDNIGHT_INTRO, MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightGround } from '../stories/prambanan/midnight-scene.js';
+import { MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { DOUBT_REPLAY, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
 import { CALL_REPLAY, SUMMON_POSE, SUMMON_STEPS, summonGround } from '../stories/prambanan/summon-scene.js';
-import { IDEA_REPLAY, WORRY_INTRO, WORRY_POSE, WORRY_STEPS, worryGround } from '../stories/prambanan/worry-scene.js';
+import { IDEA_REPLAY, WORRY_POSE, WORRY_STEPS, worryGround } from '../stories/prambanan/worry-scene.js';
 import { FLEE_INTRO, FLEE_LAYOUT, FLEE_POSE, FLEE_STEPS, STONE_CINEMATIC, fleeGround } from '../stories/prambanan/flee-scene.js';
 import { CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
 import { DANCE_REPLAY, MORNING_LAYOUT, MORNING_POSE, MORNING_STEPS, morningGround } from '../stories/prambanan/morning-scene.js';
@@ -140,7 +142,7 @@ test('Bandung sits still with closed eyes and the spirits rise one by one, then 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Midnight cameras clear the rising temples at scale ${scale}`, () => {
-  for (const plan of [MIDNIGHT_INTRO, STONES_REPLAY]) assertCameraClear(plan, midnightGround, 36, scale, MIDNIGHT_POSE);
+  for (const plan of [STONES_REPLAY]) assertCameraClear(plan, midnightGround, 36, scale, MIDNIGHT_POSE);
 });
 
 test('the temples rise and the builder and stack can repeat after the cinematic', () => {
@@ -149,23 +151,25 @@ test('the temples rise and the builder and stack can repeat after the cinematic'
   const reversed = scene.scene.getObjectByName('Oops stone');
   const blocks = scene.scene.getObjectsByProperty('name', 'Stackable block');
   const advance = n => { for (let i=0;i<n;i++) scene.update(1/60); };
+  const to = watchTo(scene, midnightTime);
   assert.ok(towers.every(tower => !tower.visible));
-  advance(840);
+  to(MIDNIGHT_STEPS.settle);
   assert.ok(towers.every(tower => tower.visible && tower.scale.y > .68));
+  scene.reset();
   scene.tapTargets.find(target => target.id === 'night-builder').onTap();
   scene.tapTargets.find(target => target.id === 'stone-pile').onTap();
   advance(90);
   assert.ok(reversed.visible && reversed.rotation.x > 1);
   assert.ok(blocks.at(-1).position.y > .85);
   scene.reset();
-  assert.ok(towers.every(tower => !tower.visible));
+  assert.ok(towers.every(tower => tower.visible));
   assert.equal(reversed.visible, false);
   assert.equal(blocks.at(-1).position.y, .145);
   loader.unload();
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Porch cameras clear the house and roof at scale ${scale}`, () => {
-  for (const plan of [WORRY_INTRO, IDEA_REPLAY]) assertCameraClear(plan, worryGround, 36, scale, WORRY_POSE);
+  for (const plan of [IDEA_REPLAY]) assertCameraClear(plan, worryGround, 36, scale, WORRY_POSE);
 });
 
 test('Rara steps onto the porch, the far temples appear one by one, and she worries, then has an idea', () => {
@@ -174,14 +178,17 @@ test('Rara steps onto the porch, the far temples appear one by one, and she worr
   const rara = scene.scene.getObjectByName('Rara Jonggrang');
   const batch = scene.scene.getObjectByName('Temple bases');
   const all = batch.instanceMatrix.count;
+  const home = rara.position.clone();
+  const to = watchTo(scene, worryTime);
   const start = rara.position.clone();
   assert.ok(batch.count < all / 2);
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  advance(WORRY_STEPS.watch[1] + .2);
+  to(WORRY_STEPS.watch[1] + .2);
   assert.equal(batch.count, all);
   assert.ok(rara.position.distanceTo(start) > 1);
   assert.ok(Math.abs(rara.rotation.y - Math.PI / 2) < .05, 'she faces the fields');
-  advance(WORRY_STEPS.settle + 3 - WORRY_STEPS.watch[1] - .2);
+  to(WORRY_STEPS.idea[0] + .8);
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'rara');
   assert.ok(target.cinematic());
   target.onTap();
@@ -189,8 +196,8 @@ test('Rara steps onto the porch, the far temples appear one by one, and she worr
   advance(.5);
   assert.ok(Math.abs(scene.scene.getObjectByName('Kentongan').rotation.z) > .01);
   scene.reset();
-  assert.deepEqual(rara.position.toArray(), start.toArray());
-  assert.ok(batch.count < all / 2);
+  assert.deepEqual(rara.position.toArray(), home.toArray());
+  assert.equal(batch.count, all);
   loader.unload();
 });
 
@@ -343,9 +350,10 @@ test('the spirits are at work from the start and the story tap sends the stones 
   const [main] = scene.scene.getObjectsByProperty('name', 'Prambanan-inspired temple');
   assert.ok(spirits.every(spirit => spirit.visible));
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  advance(MIDNIGHT_STEPS.grow[1] + .2);
+  const to = watchTo(scene, midnightTime);
+  to(MIDNIGHT_STEPS.grow[1] + .2);
   assert.ok(main.scale.y > .95, 'the main temple has risen');
-  advance(MIDNIGHT_STEPS.settle + 3 - MIDNIGHT_STEPS.grow[1] - .2);
+  scene.reset();
   assert.ok(stones.every(stone => !stone.visible));
   const bandung = scene.tapTargets.find(entry => entry.id === 'bandung');
   assert.ok(bandung.cinematic());

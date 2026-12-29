@@ -3,6 +3,8 @@ import { morningGround } from '../stories/prambanan/morning-scene.js';
 import { proposalGround } from '../stories/prambanan/proposal-scene.js';
 import { conditionGround } from '../stories/prambanan/condition-scene.js';
 import { summonGround } from '../stories/prambanan/summon-scene.js';
+import { midnightGround } from '../stories/prambanan/midnight-scene.js';
+import { worryGround } from '../stories/prambanan/worry-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 
 checkFilms(story, {
@@ -10,4 +12,6 @@ checkFilms(story, {
   proposal: { ground: proposalGround },
   condition: { ground: conditionGround },
   summon: { ground: summonGround, hero: 'Night builder', travel: 1.2 },
+  builders: { ground: midnightGround, hero: 'Night builder' },
+  worry: { ground: worryGround, travel: 1.1 },
 }, { hero: 'Rara Jonggrang', characters: ['Rara Jonggrang', 'Bandung Bondowoso', 'Garden stag', 'Night builder'] });
