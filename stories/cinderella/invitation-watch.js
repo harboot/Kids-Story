@@ -1,7 +1,7 @@
 import { createFilm, timeMap } from '../../core/story-watch.js';
 
 export const INVITATION_FILM = Object.freeze({ end: 70 });
-const pace = [[0,0], [10,2.5], [20,4.65], [30,6.08], [30.6,6.2], [31.7,7.1], [40,8.35], [50,9.95], [60,11.38], [70,13.8]];
+const pace = [[0,0], [10,2.5], [20,4.65], [30,6.08], [30.6,6.56], [31.7,7.1], [40,8.35], [50,9.95], [60,11.38], [70,13.8]];
 const storyTime = timeMap(pace);
 export const INVITATION_STEPS = timeMap(pace.map(([film, story]) => [story, film]));
 
