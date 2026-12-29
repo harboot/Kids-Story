@@ -4,20 +4,21 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createSetGround, proposalTint } from './ground.js';
 import { createBackgroundVillager, createPalacePerson } from './characters.js';
 import { createCourtyardDetails } from './courtyard.js';
 import { addMountainFlanks, addTropicalFlanks } from './landscape.js';
+import { createProposalFilm } from './proposal-watch.js';
 import { metadata } from './metadata.js';
 import { createPendopo } from './temple.js';
 import { addForest, addVillageGarden, createWoodenHouse } from './village.js';
 
 // Scene 2: the palace courtyard at midday. Bandung bows and asks Rara to marry him
 // (his face), then the camera turns to Rara: her smile fades and she looks down.
-// The camera stands on one spot and turns in place.
+// The Play camera stands on one spot and turns in place.
 export const PROPOSAL_STEPS = Object.freeze({ bow: [.9, 2.7], ask: [2.9, 5.5], doubt: [6, 9.2], settle: 10.6 });
 const S = PROPOSAL_STEPS;
 export const PROPOSAL_LAYOUT = Object.freeze({
@@ -38,18 +39,6 @@ export const PROPOSAL_POSE = {
   position: [.2, 1.65, 4.1], target: [0, 1.2, -.6],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const PROPOSAL_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1.25, -.6], angle: .12, distance: 5.4, height: .55 },
-    // Bandung bows and asks: his face, three-quarter.
-    { t: 2.5, look: [.82, 1.55, -.5], angle: -.72, distance: 2.5, height: .08 },
-    { t: 5.4, look: [.8, 1.55, -.5], angle: -.62, distance: 2.4, height: .08 },
-    // Rara's face: the smile fades and she looks down.
-    { t: 6.9, look: [-.85, 1.48, -.55], angle: .62, distance: 2.3, height: .02 },
-    { t: 9.2, look: [-.85, 1.46, -.55], angle: .55, distance: 2.4, height: .05 },
-  ],
-});
 // Rara's story tap: the camera comes close while she looks down again.
 export const DOUBT_REPLAY = Object.freeze({
   duration: 4.6, fromPose: true, absolute: true,
@@ -69,7 +58,7 @@ export function proposalGround(x, z) {
 
 export function createProposalScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'proposal'),
-    renderScene: scene, ...PROPOSAL_POSE, intro: PROPOSAL_INTRO });
+    renderScene: scene, ...PROPOSAL_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box, round, facet } = kit;
   setupSceneLighting(THREE, scene, {
@@ -134,31 +123,41 @@ export function createProposalScene({ THREE, scene, audio, reducedMotion = () =>
   for (const x of [-.16, .16]) mesh(box, timber, x, -.092, 0, .022, .226, .027, gong);
 
   const gongTap = createActionClock(2.16);
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  let storyTime = 0, passed = () => false;
+  const film = createProposalFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const doubtAgain = createActionClock(DOUBT_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: DOUBT_REPLAY,
-    ready: () => clock.settled && !doubtAgain.active,
+    ready: () => !film.playing && !doubtAgain.active,
     playing: () => doubtAgain.active,
     start() { doubtAgain.start(); sound('condition'); },
     react() { rara.onTap(); },
   });
 
+  let facing = L.rara.yaw;
   function update(dt) {
-    const t = clock.update(dt), again = doubtAgain.update(dt);
+    const t = storyTime, again = doubtAgain.update(dt);
     courtyard.update(dt);
     if (!reducedMotion()) {
-      if (clock.passed(S.bow[0])) sound('greet');
-      if (clock.passed(S.doubt[0])) sound('condition');
+      if (passed(S.bow[0])) sound('greet');
+      if (passed(S.doubt[0])) sound('condition');
     }
+    passed = () => false;
+    const arriving = !film.playing ? 1 : smooth(span(t, [0, .91]));
+    bandung.object.position.set(L.bandung.x + 2.55 * (1 - arriving), 0, L.bandung.z + .88 * (1 - arriving));
+    bandung.object.rotation.y = L.bandung.yaw + .36 * (1 - arriving);
     const asking = hold(t, S.ask, .6);
-    bandung.pose(dt, { bow: .55 * hold(t, S.bow, .5) + .2 * asking, gesture: .75 * asking,
+    bandung.pose(dt, { walk: film.playing ? hold(t, [-.2, .91], .3) : 0, bow: .55 * hold(t, S.bow, .5) + .2 * asking, gesture: .75 * asking,
       talking: t > S.ask[0] + .2 && t < S.ask[1] - .4, expression: 'smile' });
     // Rara's smile fades: she looks down and turns a little away from him.
-    const doubt = Math.max(hold(t, [S.doubt[0], S.settle + 1], .8) * (clock.settled ? 0 : 1),
+    const doubt = Math.max(hold(t, [S.doubt[0], S.settle + 1], .8) * (film.playing ? 1 : 0),
       again < 0 ? 0 : hold(again, [.9, 3.8], .7));
-    rara.object.rotation.y = L.rara.yaw + (L.rara.away - L.rara.yaw) * doubt;
-    rara.pose(dt, { bow: .5 * doubt, cheek: .55 * doubt, gesture: .25 * hold(t, [.6, 2.4], .5),
+    const leaving = film.playing ? smooth(span(t, [7.65, 9.48])) : 0;
+    rara.object.position.set(L.rara.x - 1.57 * leaving, 0, L.rara.z + 1.82 * leaving);
+    const want = film.playing && t > 7.35 && t < 9.35 ? Math.atan2(-1.57, 1.82) : L.rara.yaw + (L.rara.away - L.rara.yaw) * doubt;
+    facing = turnToward(facing, want, dt, 2.6);
+    rara.object.rotation.y = facing;
+    rara.pose(dt, { walk: hold(t, [7.65, 9.48], .3), bow: .5 * doubt, cheek: .55 * doubt, gesture: .25 * hold(t, [.6, 2.4], .5),
       expression: doubt > .3 ? 'sad' : 'smile' });
     guard.pose(dt, { bow: .46 * hold(t, [1, 2.4], .6) });
     attendant.pose(dt, { bow: .3 * hold(t, [1.2, 2.6], .6) });
@@ -167,14 +166,16 @@ export function createProposalScene({ THREE, scene, audio, reducedMotion = () =>
     gong.rotation.x = ring < 0 ? 0 : .16 * Math.sin(ring * 12) * hold(ring, [0, .6], 1.5);
   }
 
-  function reset() {
-    for (const action of [clock, gongTap, doubtAgain, storyTap, courtyard]) action.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false; facing = L.rara.yaw;
+    for (const action of [gongTap, doubtAgain, storyTap, courtyard]) action.reset();
     for (const actor of [rara, bandung, guard, attendant, ...villagers]) actor.reset();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.proposal,
     tapTargets: [
       { ...rara, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -182,5 +183,5 @@ export function createProposalScene({ THREE, scene, audio, reducedMotion = () =>
       { id: 'palace-gong', object: stand, hit: createHitBox(THREE, stand, { y: 1.1, radius: .58 }),
         onTap() { if (!gongTap.active) { gongTap.start(); sound('gong'); } } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

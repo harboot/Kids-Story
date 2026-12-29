@@ -1,5 +1,7 @@
 # Prambanan Temple: 1,000 Temples in One Night: catatan kode
 
+Scene 1–2 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
+
 Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; waktu pembukaan di `*_STEPS` dan klik cerita di `*_REPLAY` atau `*_CINEMATIC` tiap scene.
 
 ## Aturan
