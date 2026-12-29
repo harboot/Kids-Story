@@ -3,22 +3,18 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
-import { createStoryClock,createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
+import { createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
 import { createCharacter } from './characters.js';
 import { createChentang,createMarketStall,createBasketStack,createChicken,createRock,createLantern,townGround } from './chentang.js';
 import { createVillager } from './villagers.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { metadata } from './metadata.js';
+import { createChildFilm } from './child-watch.js';
 
 export {townGround};
 export const CHILD_STEPS=Object.freeze({hop:[1.3,3.1],spill:[3.4,5.8],restore:[6.2,9.2],wave:[9.3,10.5],settle:12.4});
-export const CHILD_INTRO=Object.freeze({duration:12.4,absolute:true,keys:[
-  {t:0,look:[0,1.4,-1.2],angle:-.12,distance:10,height:6.2},
-  {t:3.0,look:[0,1.3,0],angle:-.2,distance:5.7,height:1.9},
-  {t:5.8,look:[-1.8,.85,-.1],angle:.02,distance:4.5,height:2},
-  {t:9.0,look:[-1,1.1,0],angle:.23,distance:5.8,height:2.1},
-]});
+
 export const BASKET_TAP=Object.freeze({duration:5.4,fromPose:true,absolute:true,keys:[
   {t:1.6,look:[-1.5,1,0],angle:.03,distance:4.8,height:1.7},
   {t:3.7,look:[-1.5,1,0],angle:.19,distance:4.7,height:1.8},
@@ -57,29 +53,34 @@ export function createChildScene({THREE,scene,audio,reducedMotion=()=>false}){
   }
   for(let i=0;i<3;i++)kit.mesh(kit.box,kit.matte(0xc19a66),0,.95,(i-1)*.59,1.0,.32,.52,cart);
   const things=[hero,stack,fruit,buns,cloth,vendor,baker,porter,shopper,teaSeller,visitor,stone,hen,lantern];
-  const clock=createStoryClock({settle:CHILD_STEPS.settle,reducedMotion,onSettle(){stack.setScatter(0);hero.travel.jump=hero.travel.wave=hero.travel.bow=hero.travel.walk=hero.travel.weight=0;}});
+  let storyTime=0, passed=()=>false;
+  const film=createChildFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}});
   const action=createActionClock(5.4,{onEnd(){stack.setScatter(0);hero.travel.bow=hero.travel.jump=hero.travel.walk=hero.travel.weight=0;}});
-  const storyTap=createStoryTap({plan:BASKET_TAP,ready:()=>clock.settled&&!hero.busy&&!action.active&&!reducedMotion(),playing:()=>action.active,
+  const storyTap=createStoryTap({plan:BASKET_TAP,ready:()=>!film.playing&&!hero.busy&&!action.active&&!reducedMotion(),playing:()=>action.active,
     start(){action.start();sound('goods');hero.onTap();},react:()=>stack.onTap()});
-  const template=createStoryScene({...metadata.scenes[1],renderScene:scene,position:[0,2.75,5.1],target:[0,1.3,0],intro:CHILD_INTRO,lookUpLimit:55,orbitGround:townGround});
+  const template=createStoryScene({...metadata.scenes[1],renderScene:scene,position:[0,2.75,5.1],target:[0,1.3,0],lookUpLimit:55,orbitGround:townGround});
   mergeRigidParts(THREE,scene);
-  return template.complete({music: MUSIC.child,tapTargets:[hero,{...stack,cinematic:storyTap.cinematic,onTap:storyTap.onTap},fruit,buns,cloth,vendor,baker,porter,shopper,teaSeller,visitor,stone,hen,lantern].map(toTapTarget),
+  const result=template.complete({music: MUSIC.child,tapTargets:[hero,{...stack,cinematic:storyTap.cinematic,onTap:storyTap.onTap},fruit,buns,cloth,vendor,baker,porter,shopper,teaSeller,visitor,stone,hen,lantern].map(toTapTarget),
     update(dt){
-      const t=clock.update(dt);
-      if(!clock.settled){
+      const t=storyTime;
+      if(film.playing){
         hero.travel.jump=hold(t,CHILD_STEPS.hop,.65);
         const spill=smooth(span(t,[CHILD_STEPS.spill[0],CHILD_STEPS.spill[1]]))*(1-smooth(span(t,CHILD_STEPS.restore)));
         stack.setScatter(spill);
         const approach=smooth(span(t,[4.4,6.0]))*(1-smooth(span(t,[8.7,10.2])));
         Object.assign(hero.travel,{weight:1,x:-.92*approach,z:.12*approach,yaw:-.65*approach,walk:Math.max(hold(t,[4.4,5.3],.55),hold(t,[8.7,9.5],.55))});
         hero.travel.bow=hold(t,[6.0,8.9],.8);hero.travel.wave=hold(t,CHILD_STEPS.wave,.7);
-        if(clock.passed(CHILD_STEPS.hop[0]))sound('hero');
-        if(clock.passed(CHILD_STEPS.spill[0]))sound('goods');
-        if(clock.passed(CHILD_STEPS.restore[0]))sound('magic');
-        if(clock.passed(CHILD_STEPS.wave[0]))vendor.onTap();
+        if(passed(CHILD_STEPS.hop[0]))sound('hero');
+        if(passed(CHILD_STEPS.spill[0]))sound('goods');
+        if(passed(CHILD_STEPS.restore[0]))sound('magic');
+        if(passed(CHILD_STEPS.wave[0]))vendor.onTap();
       }
       if(action.active){const u=action.update(dt);if(action.active){stack.setScatter(smooth(u/1.5)*(1-smooth((u-2.0)/2.5)));const approach=smooth((u-.5)/1.25)*(1-smooth((u-3.8)/1.5));Object.assign(hero.travel,{weight:1,x:-.92*approach,z:.12*approach,yaw:-.65*approach,walk:Math.max(hold(u,[.5,1.1],.5),hold(u,[3.8,4.6],.5))});hero.travel.bow=hold(u,[2.0,4.1],.7);}}
+      passed=()=>false;
       for(const thing of things)thing.update(dt);
     },
-    reset(){clock.reset();action.reset();storyTap.reset();for(const thing of things)thing.reset();}});
+    reset(){film.reset();resetPose();}});
+  function resetPose(){storyTime=0;passed=()=>false;action.reset();storyTap.reset();for(const thing of things)thing.reset();stack.setScatter(0);hero.travel.jump=hero.travel.wave=hero.travel.bow=hero.travel.walk=hero.travel.weight=0;}
+  resetPose();
+  return Object.assign(result,{watch:film});
 }
