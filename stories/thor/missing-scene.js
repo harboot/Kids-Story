@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createGoat, createRavens } from './animals.js';
 import { createStorySound } from './audio.js';
@@ -12,6 +12,7 @@ import { MUSIC } from './music.js';
 import { thorPose } from './camera.js';
 import { CHAMBER, chamberGround, createBeardFinds, createChamber } from './chamber.js';
 import { metadata } from './metadata.js';
+import { createMissingFilm } from './missing-watch.js';
 import { addAsgardSky } from './sky.js';
 import { createThor } from './thor.js';
 
@@ -29,21 +30,7 @@ const S = MISSING_STEPS;
 export const missingGround = (x, z) => (Math.hypot(x - L.goat.x, z - L.goat.z) < 1.1 ? 1.9 : Math.hypot(x - L.ravens.x, z - L.ravens.z) < 1.4 ? 3 : chamberGround(x, z));
 // An interior: the camera turns only round its open front.
 export const MISSING_POSE = thorPose([L.thor.x, L.thor.z], { orbitGround: missingGround, turnLimit: .85 });
-export const MISSING_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-3.5, 1.1, -1.5], angle: .5, distance: 3.6, height: 1.7 }, // snoring
-    { t: 2.4, look: [-3.3, 1.2, -1.4], angle: .3, distance: 3.1, height: 1.1 },
-    { t: 4.4, look: [-2.95, 1.55, -.9], angle: .15, distance: 3.2, height: .5 }, // good morning
-    { t: 6.3, look: [-3.1, 1.4, -.7], angle: .1, distance: 2.9, height: .7 }, // where is it?
-    { t: 7.4, look: [-2.8, 1.5, -.6], angle: .25, distance: 3.2, height: .5 },
-    { t: 8.6, look: [-1, 1.3, -.4], angle: .25, distance: 3.6, height: .6 },
-    { t: 9.8, look: [-.8, .75, -1.2], angle: .15, distance: 3.6, height: .5 }, // under the bed
-    { t: 10.8, look: [-.8, .75, -1.2], angle: 0, distance: 3.4, height: .5 },
-    { t: 12.2, look: [0, 1.5, .4], angle: .05, distance: 3.5, height: .45 }, // MY HAMMER!
-    { t: 13, look: [0, 1.5, .7], angle: .1, distance: 3.6, height: .6 },
-  ],
-});
+
 // His story tap: he shakes his beard, and out come an apple, a spoon and a little bird.
 export const BEARD = Object.freeze({ shake: [.3, 3.2], end: 5.6 });
 export const BEARD_CINEMATIC = Object.freeze({
@@ -56,7 +43,7 @@ export const BEARD_CINEMATIC = Object.freeze({
 });
 
 export function createMissingScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'missing'), ...MISSING_POSE, renderScene: scene, intro: MISSING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'missing'), ...MISSING_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xf6dcb8, fog: [40, 110], fogColor: 0xf8e8cc, hemisphere: [0xfff2dc, 0xa07850, 2.3], sun: { color: 0xffe2ae, intensity: 1.7, position: [3, 6, 10] } });
   const sound = createStorySound(audio);
@@ -69,10 +56,11 @@ export function createMissingScene({ THREE, scene, audio, reducedMotion = () => 
   const spot = { x: CHAMBER.stand[0], y: 1.2, z: CHAMBER.stand[1] }, chin = new THREE.Vector3();
   const toBed = createPathMover([[L.edge[0], 0, L.edge[1] + .75], [-1.6, 0, .1], [-.2, 0, -.25], [L.look[0], 0, L.look[1]]]), home = createPathMover([[L.look[0], 0, L.look[1]], [L.thor.x, 0, L.thor.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !thor.busy, onSettle() { resetTravel(thor.travel); thor.gaze.yaw = thor.gaze.pitch = 0; thor.expression = 'smile'; } });
+  let storyTime = 0, passed = () => false, filmMode = 'opening';
+  const film = createMissingFilm({ resetPose, render(t, cues, mode) { storyTime = t; passed = cues; filmMode = mode; } });
   const search = createActionClock(BEARD.end, { onEnd() { resetTravel(thor.travel); thor.gaze.pitch = 0; } });
   const storyTap = createStoryTap({ plan: BEARD_CINEMATIC,
-    ready: () => clock.settled && !search.active && !thor.busy, playing: () => search.active,
+    ready: () => !film.playing && !search.active && !thor.busy, playing: () => search.active,
     start() { search.start(); sound('hmm'); },
     react() { if (search.active) { sound('rustle'); goat.onTap(); } else thor.onTap(); } });
   let heading = Math.PI / 2, time = 0;
@@ -101,49 +89,55 @@ export function createMissingScene({ THREE, scene, audio, reducedMotion = () => 
     chamber.stand.glow = hold(t, [S.gasp, S.stand[1]], .4);
     chamber.rattle.amount = hold(t, [S.call[0] + .2, S.call[1] + .4], .4);
     goat.look = Math.max(-1, Math.min(1, Math.sin(Math.atan2(T.x - L.goat.x, T.z - L.goat.z) - L.goat.yaw)));
-    if (clock.passed(.05)) sound('snore');
-    if (clock.passed(S.stretch[0] + .1)) sound('yawn');
-    if (clock.passed(S.pat[0] + .4)) sound('pat');
-    if (clock.passed(S.gasp)) { sound('gasp'); sparkles.emit(spot, { amount: 9, spread: .5, tint: 0xbfe8ff }); }
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.kneel[0] + .7)) sound('huh');
-    if (clock.passed(S.call[0] + .1)) sound('shout');
+    if (passed(.05)) sound('snore');
+    if (passed(S.stretch[0] + .1)) sound('yawn');
+    if (passed(S.pat[0] + .4)) sound('pat');
+    if (passed(S.gasp)) { sound('gasp'); sparkles.emit(spot, { amount: 9, spread: .5, tint: 0xbfe8ff }); }
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.kneel[0] + .7)) sound('huh');
+    if (passed(S.call[0] + .1)) sound('shout');
   }
-  function shaking(e) {
+  function shaking(e, cue = search.passed) {
     const T = thor.travel;
     T.beard = hold(e, BEARD.shake, .7); T.shrug = hold(e, [4.1, 4.7], .6);
     thor.gaze.pitch = .16 * hold(e, BEARD.shake, .6);
-    if (search.passed(.6)) sound('rustle');
-    if (search.passed(1.3)) sound('plop');
-    if (search.passed(2)) sound('clink');
-    if (search.passed(2.8)) sound('chirp');
+    if (cue(.6)) sound('rustle');
+    if (cue(1.3)) sound('plop');
+    if (cue(2)) sound('clink');
+    if (cue(2.8)) sound('chirp');
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
     let e = -1;
-    if (!clock.settled) opening(t, step);
+    if (film.playing) {
+      if (filmMode === 'opening') opening(t, step);
+      else { e = t; shaking(e, passed); }
+    }
     else {
       Object.assign(chamber.bed, { sleep: 0, snore: 0, peep: 0 }); chamber.stand.glow = chamber.rattle.amount = 0; goat.look = 0;
       e = search.update(step);
       if (search.active) shaking(e); else e = -1;
     }
+    passed = () => false;
     thor.update(step);
     thor.joint('head').updateWorldMatrix(true, false); thor.joint('head').localToWorld(chin.set(0, -.12, .16));
     finds.play(e, chin);
     for (const thing of [chamber, goat, ravens, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, search, storyTap, thor, chamber, goat, ravens, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false; filmMode = 'opening';
+    for (const thing of [ search, storyTap, thor, chamber, goat, ravens, sky]) thing.reset();
     sparkles.clear(); heading = Math.PI / 2; time = 0;
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.missing, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.missing, tapTargets: [
     { ...targetOf(thor), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
     ...[goat, ravens, ...chamber.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

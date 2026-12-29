@@ -6,9 +6,11 @@ export default Object.freeze({
   ar: { character: 'Thor', place: 'Taruh Thor' },
   scenes: {
     training: { title: 'Thor dan Palunya',
-      text: 'Di Asgard yang keemasan tinggallah Thor, dewa petir. Setiap pagi ia melempar palu ajaibnya, Mjolnir, dan palu itu selalu terbang kembali ke tangannya!' },
+      text: 'Di Asgard yang keemasan tinggallah Thor, dewa petir. Setiap pagi ia melempar palu ajaibnya, Mjolnir, dan palu itu selalu terbang kembali ke tangannya!',
+      narration: ["Di Asgard yang keemasan tinggallah Thor, dewa petir.","Setiap pagi Thor berjalan keluar untuk berlatih dengan palu ajaibnya.","Anak-anaknya menonton saat ia bersiap melempar Mjolnir.","Palu itu terbang mengelilingi tempat latihan.","Palu menjatuhkan batu sasaran lalu kembali ke tangan Thor!","Thor mengangkat Mjolnir tinggi-tinggi, dan kilat menyambar.","Anak-anaknya bersorak saat batu-batu berdiri kembali."] },
     missing: { title: 'Palu yang Hilang',
-      text: 'Suatu pagi Thor bangun dan hendak mengambil palunya. Palu itu hilang! Ia mencarinya di bawah ranjang, bahkan di dalam janggut merahnya yang lebat.' },
+      text: 'Suatu pagi Thor bangun dan hendak mengambil palunya. Palu itu hilang! Ia mencarinya di bawah ranjang, bahkan di dalam janggut merahnya yang lebat.',
+      narration: ["Suatu pagi Thor tertidur lelap di ranjang besarnya.","Ia bangun dan duduk di tepi ranjang.","Thor meregangkan badan dan meraih palunya.","Tangannya hanya menemukan penyangga kosong. Mjolnir hilang!","Thor berdiri dan mencari di sekitar kamar.","Ia mengintip ke bawah ranjang, tetapi hanya melihat sepasang mata berkedip.","Ia bahkan mencari di dalam janggut merahnya. Di mana palu itu?"] },
     search: { title: 'Mencari Bersama Loki',
       text: 'Thor dan temannya yang cerdik, Loki, mencari ke mana-mana: di tong, di jerami, dan di balik perisai. Palunya tidak ada! Maka Loki memakai jubah bulunya dan terbang untuk mencari dari langit.' },
     giant: { title: 'Permintaan Si Raksasa',
