@@ -36,10 +36,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'chariot',
   title: 'The Goat Chariot',
   text: 'Thor jumped into his chariot with Loki, and his two strong goats galloped across the sky. Thunder rolled, lightning flashed, and the bride’s veil flew in the wind. “Faster!” roared Thor.',
+  narration: ["Thor climbs into his chariot with Loki, still dressed as a bride.","His two strong goats pull the chariot into the sky.","The goats gallop through the clouds toward the giants' land.","“Faster!” calls Thor as the wind blows his veil.","Thunder rolls and lightning flashes across the sky.","The goats leap over a great cloud.","Thor and Loki ride on through the storm."],
 }), Object.freeze({
   id: 'feast',
   title: 'The Giant Feast',
   text: 'At the wedding feast, the bride gobbled up all the fish, the bread and the cakes, and drank a whole barrel of juice! “What a hungry bride!” gasped Thrym. “She was too excited to eat for eight days,” said Loki quickly.',
+  narration: ["At Thrym's wedding feast, the guests welcome the bride.","Thor lifts his veil and looks at the food.","The hungry bride gobbles up the fish and bread.","Cakes disappear too, one after another.","Thor drinks a whole barrel of juice!","“What a hungry bride!” gasps Thrym.","Loki quickly says she was too excited to eat for eight days."],
 }), Object.freeze({
   id: 'thunder',
   title: 'Thunder Returns',

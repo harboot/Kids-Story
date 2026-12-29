@@ -14,8 +14,10 @@ import { FREYA_TIME } from '../stories/thor/freya-watch.js';
 import { BRIDE_TIME } from '../stories/thor/bride-watch.js';
 import { CAT_CINEMATIC, CAT_LIFT, FREYA_LAYOUT, FREYA_POSE, FREYA_STEPS as F, freyaGround } from '../stories/thor/freya-scene.js';
 import { BRIDE_LAYOUT, BRIDE_POSE, BRIDE_STEPS as D, TWIRL, TWIRL_CINEMATIC, brideGround } from '../stories/thor/bride-scene.js';
-import { CHARIOT_INTRO, CHARIOT_LAYOUT, CHARIOT_POSE, CHARIOT_STEPS as C, GALLOP, GALLOP_CINEMATIC, chariotGround } from '../stories/thor/chariot-scene.js';
-import { FEAST_INTRO, FEAST_LAYOUT, FEAST_POSE, FEAST_STEPS as E, SECOND, SECOND_CINEMATIC } from '../stories/thor/feast-scene.js';
+import { CHARIOT_TIME } from '../stories/thor/chariot-watch.js';
+import { FEAST_TIME } from '../stories/thor/feast-watch.js';
+import { CHARIOT_LAYOUT, CHARIOT_POSE, CHARIOT_STEPS as C, GALLOP, GALLOP_CINEMATIC, chariotGround } from '../stories/thor/chariot-scene.js';
+import { FEAST_LAYOUT, FEAST_POSE, FEAST_STEPS as E, SECOND, SECOND_CINEMATIC } from '../stories/thor/feast-scene.js';
 import { icehallGround } from '../stories/thor/icehall.js';
 import { FOOD } from '../stories/thor/feast.js';
 import { SLAM, SLAM_CINEMATIC, STRIKE, THUNDER_INTRO, THUNDER_LAYOUT, THUNDER_POSE, THUNDER_STEPS as T9 } from '../stories/thor/thunder-scene.js';
@@ -35,8 +37,8 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale 
   assertCameraClear(SNOWBALL_CINEMATIC, snowGround, 30, scale, GIANT_POSE);
   assertCameraClear(CAT_CINEMATIC, freyaGround, 30, scale, FREYA_POSE);
   assertCameraClear(TWIRL_CINEMATIC, brideGround, 30, scale, BRIDE_POSE);
-  for (const plan of [CHARIOT_INTRO, GALLOP_CINEMATIC]) assertCameraClear(plan, chariotGround, 30, scale, CHARIOT_POSE);
-  for (const plan of [FEAST_INTRO, SECOND_CINEMATIC]) assertCameraClear(plan, icehallGround, 30, scale, FEAST_POSE);
+  assertCameraClear(GALLOP_CINEMATIC, chariotGround, 30, scale, CHARIOT_POSE);
+  assertCameraClear(SECOND_CINEMATIC, icehallGround, 30, scale, FEAST_POSE);
   for (const plan of [THUNDER_INTRO, SLAM_CINEMATIC]) assertCameraClear(plan, terraceGround, 30, scale, THUNDER_POSE);
   for (const plan of [RAINBOW_INTRO, OVER_CINEMATIC]) assertCameraClear(plan, rainbowGround, 30, scale, RAINBOW_POSE);
 });
@@ -404,10 +406,30 @@ test('bride: nothing jumps between frames, and reduced motion opens on the settl
   assert.ok(Math.hypot(x - BRIDE_LAYOUT.thor.x, z - BRIDE_LAYOUT.thor.z) < .01 && scene.scene.getObjectByName('Bride skirt').visible && scene.scene.getObjectByName('Bride crown').visible);
 });
 
+test('Thor chariot and feast Watch films start on request and restore Play', () => {
+  for (const index of [6, 7]) {
+    const b = open(index);
+    assert.equal(b.scene.config.intro, undefined);
+    assert.equal(b.scene.watch.playing, false);
+    assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.captionTimes.length, 7);
+    b.scene.watch.start();
+    assert.equal(b.scene.watch.playing, true);
+    b.scene.reset();
+    assert.equal(b.scene.watch.playing, false);
+    for (const target of b.scene.tapTargets) assert.doesNotThrow(() => target.onTap({}));
+    b.loader.unload();
+  }
+});
+
 test('chariot: they arrive, lightning strikes, they leap over a cloud and ride on; twice', () => {
   const b = open(6), home = new THREE.Vector3(CHARIOT_LAYOUT.thor.x, 0, CHARIOT_LAYOUT.thor.z);
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(CHARIOT_TIME(time) * 60));
+      for (; frame < end; frame++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); }
+    };
     to(.1); assert.ok(b.at('Thor').distanceTo(home) > 4, 'they come from afar');
     to((C.strike[0] + C.strike[1]) / 2 + .2); assert.ok(b.find('Lightning bolt').visible && b.at('Thor').distanceTo(home) < .2);
     to((C.leap[0] + C.leap[1]) / 2); assert.ok(b.at('Thor').y > .9 && b.at('Tanngrisnir').y > .5, 'the leap');
@@ -421,7 +443,7 @@ test('chariot: they arrive, lightning strikes, they leap over a cloud and ride o
 test('chariot: Thor holds the reins of both goats, also in his story tap', () => {
   const b = open(6), thor = b.target('thor'), reins = []; b.scene.scene.traverse(node => { if (node.name === 'Rein') reins.push(node); });
   const tied = when => { b.scene.scene.updateMatrixWorld(true); reins.forEach((rein, i) => { const wrist = b.at(['rightWrist', 'leftWrist'][i]), end = rein.localToWorld(new THREE.Vector3(0, 1, 0)), goat = b.at(['Tanngrisnir', 'Tanngnjostr'][i]); assert.ok(rein.getWorldPosition(new THREE.Vector3()).distanceTo(wrist) < .2, `${when}: in his hand`); assert.ok(end.distanceTo(goat) < 1.6, `${when}: at the goat`); }); };
-  assert.equal(thor.cinematic(), null, 'not during the opening');
+  assert.ok(thor.cinematic(), 'story tap is ready in Play');
   b.run(C.settle + 1); tied('calm');
   for (let i = 0; i < 2; i++) {
     assert.equal(thor.cinematic(), GALLOP_CINEMATIC);
@@ -459,7 +481,11 @@ test('chariot: nothing jumps between frames, and reduced motion opens on the set
 test('feast: he eats everything, drinks the barrel, and the table is laid again; twice', () => {
   const b = open(7), food = () => { let n = 0; b.scene.scene.traverse(node => { if (node.name === 'Feast food' && node.visible) n += 1; }); return n; }, hands = () => b.at('leftWrist').lerp(b.at('rightWrist'), .5);
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(FEAST_TIME(time) * 60));
+      for (; frame < end; frame++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); }
+    };
     to(1); assert.equal(food(), FOOD.length); assert.ok(b.find('Bride crown').visible && b.find('Bride skirt').visible);
     to(E.eat + 1); assert.ok(b.find('Veil front').rotation.x < -1, 'his veil is up'); assert.ok(food() < FOOD.length);
     to(E.fetch[0]); assert.equal(food(), 0, 'all gone');
@@ -472,7 +498,7 @@ test('feast: he eats everything, drinks the barrel, and the table is laid again;
 
 test('feast: his story tap is a second helping, and Thrym answers taps meanwhile', () => {
   const b = open(7), thor = b.target('thor'), food = () => { let n = 0; b.scene.scene.traverse(node => { if (node.name === 'Feast food' && node.visible) n += 1; }); return n; };
-  assert.equal(thor.cinematic(), null, 'not during the opening');
+  assert.ok(thor.cinematic(), 'story tap is ready in Play');
   b.run(E.settle + 1);
   for (let i = 0; i < 2; i++) {
     assert.equal(thor.cinematic(), SECOND_CINEMATIC);
