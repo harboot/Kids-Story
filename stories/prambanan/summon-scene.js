@@ -4,11 +4,12 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createSetGround, summonTint } from './ground.js';
 import { createPalacePerson } from './characters.js';
+import { createSummonFilm } from './summon-watch.js';
 import { metadata } from './metadata.js';
 import { createBuilders } from './midnight-scene.js';
 import { addForest } from './village.js';
@@ -29,20 +30,6 @@ export const SUMMON_POSE = {
   position: [.3, 1.55, 4.3], target: [0, 1.05, -.8],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const SUMMON_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // The moon over the hill, Bandung small and still on his rock.
-    { t: 0, look: [0, 1.5, -.8], angle: .22, distance: 4.8, height: .7 },
-    // His face: eyes closed, very still.
-    { t: 2.4, look: [0, 1.38, -.7], angle: .08, distance: 2.1, height: .1 },
-    { t: 3.7, look: [0, 1.38, -.7], angle: .05, distance: 2.2, height: .1 },
-    // The glow spreads and the spirits rise round him.
-    { t: 5.6, look: [0, 1.05, -1.2], angle: .42, distance: 5.2, height: .9 },
-    // They line up and bow.
-    { t: 8.4, look: [0, 1.1, -1.1], angle: .25, distance: 4.5, height: .55 },
-  ],
-});
 // Bandung's story tap: he calls again; the glow pulses and the spirits bow.
 export const CALL_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -114,7 +101,7 @@ function createOwl(THREE, scene, kit) {
 
 export function createSummonScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'summon'),
-    renderScene: scene, ...SUMMON_POSE, intro: SUMMON_INTRO });
+    renderScene: scene, ...SUMMON_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, round } = kit;
   const lights = setupSceneLighting(THREE, scene, {
@@ -158,12 +145,13 @@ export function createSummonScene({ THREE, scene, audio, reducedMotion = () => f
     return fly;
   });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  let storyTime = 0, passed = () => false;
+  const film = createSummonFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const callAgain = createActionClock(CALL_REPLAY.duration);
   const sleepy = createActionClock(2.4), hoot = createActionClock(2.2), dance = createActionClock(2.4), shine = createActionClock(2.4);
   const storyTap = createStoryTap({
     plan: CALL_REPLAY,
-    ready: () => clock.settled && !callAgain.active,
+    ready: () => !film.playing && !callAgain.active,
     playing: () => callAgain.active,
     start() { callAgain.start(); sound('summon'); },
     react() { bandung.onTap(); },
@@ -172,12 +160,13 @@ export function createSummonScene({ THREE, scene, audio, reducedMotion = () => f
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), again = callAgain.update(dt);
+    const t = film.playing ? storyTime : S.settle, again = callAgain.update(dt);
     if (!reducedMotion()) {
-      if (clock.passed(S.glow[0])) sound('summon');
-      if (clock.passed(S.rise[0] + 1)) sound('spiritRise');
-      if (clock.passed(S.bow[0])) sound('greet');
+      if (passed(S.glow[0])) sound('summon');
+      if (passed(S.rise[0] + 1)) sound('spiritRise');
+      if (passed(S.bow[0])) sound('greet');
     }
+    passed = () => false;
     // The moon climbs over the forest while Bandung sits still.
     const climb = smooth(span(t, [0, 5]));
     moon.position.y = L.moon[1] - 4 + 4 * climb;
@@ -186,11 +175,11 @@ export function createSummonScene({ THREE, scene, audio, reducedMotion = () => f
     lights.hemisphere.intensity = 1.55 + .2 * climb;
     // Bandung: eyes closed and hands on his knees, then he opens his eyes and nods.
     const calling = again < 0 ? 0 : hold(again, [.3, 3.6], .5);
-    const still = clock.settled ? calling : hold(t, [S.still[0], S.rise[1]], .5);
+    const still = !film.playing ? calling : hold(t, [S.still[0], S.rise[1]], .5);
     bandung.pose(dt, { sit: 1, bow: .15 * still, gesture: .4 * hold(t, [S.glow[0], S.rise[0] + 1.2], .5),
       closed: still > .5, expression: still > .5 ? undefined : 'smile' });
     // The glow spreads and each spirit rises from it, then all bow.
-    const glow = Math.max(clock.settled ? 0 : hold(t, [S.glow[0], S.bow[1]], .8), again < 0 ? 0 : hold(again, [.6, 3.4], .6));
+    const glow = Math.max(!film.playing ? 0 : hold(t, [S.glow[0], S.bow[1]], .8), again < 0 ? 0 : hold(again, [.6, 3.4], .6));
     glowMaterial.opacity = .55 * glow;
     glows.forEach((disc, i) => disc.scale.setScalar(.6 + .5 * glow + .08 * Math.sin(idle * 2 + i)));
     const bowing = Math.max(hold(t, S.bow, .5), again < 0 ? 0 : hold(again, [2.2, 4.2], .5));
@@ -198,7 +187,7 @@ export function createSummonScene({ THREE, scene, audio, reducedMotion = () => f
     drift += dt * 1.6;
     spirits.forEach(({ actor, arms }, i) => {
       const [x, z] = L.spirits[i];
-      const rise = clock.settled ? 1 : smooth(span(t, [S.rise[0] + i * .45, S.rise[0] + i * .45 + 1.4]));
+      const rise = !film.playing ? 1 : smooth(span(t, [S.rise[0] + i * .45, S.rise[0] + i * .45 + 1.4]));
       actor.visible = rise > .01;
       actor.position.set(x, -1.1 + 1.55 * rise + .12 * Math.sin(drift + i) * rise, z);
       actor.rotation.y = Math.atan2(L.rock.x - x, L.rock.z - z);
@@ -227,17 +216,19 @@ export function createSummonScene({ THREE, scene, audio, reducedMotion = () => f
     flyMaterial.opacity = .55 + .35 * Math.sin(idle * 3) ** 2;
   }
 
-  function reset() {
+  function resetPose() {
+    storyTime = 0; passed = () => false;
     idle = 0;
     drift = 0;
     swirl = 0;
-    for (const action of [clock, callAgain, sleepy, hoot, dance, shine, storyTap]) action.reset();
+    for (const action of [callAgain, sleepy, hoot, dance, shine, storyTap]) action.reset();
     bandung.reset();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.summon,
     tapTargets: [
       { ...bandung, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -250,5 +241,5 @@ export function createSummonScene({ THREE, scene, audio, reducedMotion = () => f
       { id: 'full-moon', object: moon, hit: createHitBox(THREE, moon, { radius: 3 }),
         onTap() { if (!shine.active) shine.start(); sound('moonGlow'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

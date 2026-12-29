@@ -4,17 +4,18 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createPalacePerson } from './characters.js';
 import { createGarden, gardenAir, gardenGround, moveGarden } from './garden.js';
 import { addMountainFlanks } from './landscape.js';
+import { createConditionFilm } from './condition-watch.js';
 import { metadata } from './metadata.js';
 
 // Scene 3: the palace garden at golden dusk. Rara walks by the lotus pool thinking,
 // gets an idea, turns to Bandung and opens her arms wide: "a thousand temples!".
-// Bandung nods, sure of himself. The camera stands on one spot and turns in place.
+// Bandung nods, sure of himself. The Play camera stands on one spot and turns in place.
 export const CONDITION_STEPS = Object.freeze({ walk: [0, 3], idea: [3.2, 4.7], ask: [4.9, 7.7], nod: [7.9, 9.8], settle: 10.8 });
 const S = CONDITION_STEPS;
 export const CONDITION_LAYOUT = Object.freeze({
@@ -27,21 +28,6 @@ export const CONDITION_POSE = {
   position: [.1, 1.65, 5.3], target: [0, 1.15, .4],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const CONDITION_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Rara walks along the pool, thinking (her face as she comes).
-    { t: 0, look: [-2.9, 1.35, .7], angle: 1.05, distance: 3.3, height: .2 },
-    { t: 2.6, look: [-1.4, 1.45, .95], angle: .85, distance: 2.4, height: .05 },
-    // The idea: a finger up and a smile.
-    { t: 4.4, look: [-1.25, 1.48, 1.0], angle: .8, distance: 2.3, height: .05 },
-    // "A thousand temples": both of them in one shot.
-    { t: 5.6, look: [.1, 1.3, 1.15], angle: .1, distance: 4.1, height: .3 },
-    // Bandung nods, sure of himself.
-    { t: 8.2, look: [1.45, 1.55, 1.35], angle: -.78, distance: 2.4, height: .06 },
-    { t: 9.8, look: [1.45, 1.55, 1.35], angle: -.7, distance: 2.5, height: .06 },
-  ],
-});
 // Rara's story tap: she opens her arms again, both of them in the shot.
 export const THOUSAND_REPLAY = Object.freeze({
   duration: 4.8, fromPose: true, absolute: true,
@@ -54,7 +40,7 @@ export const conditionGround = (x, z) => gardenGround(x, z);
 
 export function createConditionScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'condition'),
-    renderScene: scene, ...CONDITION_POSE, intro: CONDITION_INTRO });
+    renderScene: scene, ...CONDITION_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xf2c48e, fog: [20, 64], fogColor: 0xe8b98c,
@@ -68,12 +54,13 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
   const rara = createPalacePerson(THREE, scene, kit, 'rara', start.position[0], start.position[2], start.yaw, sound, { animateFace: true });
   const bandung = createPalacePerson(THREE, scene, kit, 'bandung', L.bandung.x, L.bandung.z, L.bandung.yaw, sound, { animateFace: true });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  let storyTime = 0, passed = () => false;
+  const film = createConditionFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const askAgain = createActionClock(THOUSAND_REPLAY.duration);
   const leap = createActionClock(2.2), flutter = createActionClock(2.4), fan = createActionClock(2.6);
   const storyTap = createStoryTap({
     plan: THOUSAND_REPLAY,
-    ready: () => clock.settled && !askAgain.active,
+    ready: () => !film.playing && !askAgain.active,
     playing: () => askAgain.active,
     start() { askAgain.start(); sound('condition'); },
     react() { rara.onTap(); },
@@ -82,25 +69,26 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
   let heading = start.yaw;
 
   function update(dt) {
-    const t = clock.update(dt), again = askAgain.update(dt);
+    const t = film.playing ? storyTime : S.settle, again = askAgain.update(dt);
     if (!reducedMotion()) {
-      if (clock.passed(S.idea[0])) sound('greet');
-      if (clock.passed(S.ask[0])) sound('condition');
-      if (clock.passed(S.nod[0])) sound('gong');
+      if (passed(S.idea[0])) sound('greet');
+      if (passed(S.ask[0])) sound('condition');
+      if (passed(S.nod[0])) sound('gong');
     }
+    passed = () => false;
     // Rara strolls along the pool, stops, and turns to Bandung.
     const going = smooth(span(t, S.walk));
     const place = stroll.progress(going);
     rara.object.position.set(...place.position);
-    const facing = clock.settled ? L.rara.toBandung : t < S.idea[1] ? place.yaw : L.rara.toBandung;
-    heading = clock.settled ? facing : turnToward(heading, facing, dt, 2.4);
+    const facing = !film.playing ? L.rara.toBandung : t < S.idea[1] ? place.yaw : L.rara.toBandung;
+    heading = !film.playing ? facing : turnToward(heading, facing, dt, 2.4);
     rara.object.rotation.y = heading;
     const idea = hold(t, S.idea, .45);
     const thousand = Math.max(hold(t, [S.ask[0] + .4, S.ask[1]], .6), again < 0 ? 0 : hold(again, [.8, 3.9], .6));
     rara.pose(dt, {
       walk: hold(t, [S.walk[0], S.walk[1] - .2], .3), bow: .25 * hold(t, [.3, S.walk[1]], .5),
       think: idea, lookUp: .5 * idea, open: thousand,
-      talking: thousand > .5, expression: t < S.idea[0] && !clock.settled ? undefined : 'smile',
+      talking: thousand > .5, expression: t < S.idea[0] && film.playing ? undefined : 'smile',
     });
     // Bandung listens, then nods twice, sure of himself.
     const nodding = hold(t, S.nod, .4);
@@ -111,17 +99,19 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
     moveGarden(garden, air, dt, { jump: leap.update(dt), burst: flutter.update(dt), show: fan.update(dt) });
   }
 
-  function reset() {
+  function resetPose() {
+    storyTime = 0; passed = () => false;
     Object.assign(air, gardenAir());
     heading = start.yaw;
-    for (const action of [clock, askAgain, leap, flutter, fan, storyTap]) action.reset();
+    for (const action of [askAgain, leap, flutter, fan, storyTap]) action.reset();
     rara.reset();
     bandung.reset();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.condition,
     tapTargets: [
       { ...rara, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -133,5 +123,5 @@ export function createConditionScene({ THREE, scene, audio, reducedMotion = () =
       { id: 'garden-peacock', object: garden.peacock.root, hit: createHitBox(THREE, garden.peacock.root, { radius: .7, y: .8 }),
         onTap() { if (!fan.active) fan.start(); sound('roosterStrut'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
