@@ -112,7 +112,7 @@ export function createTricksterScene({ THREE, scene, audio }) {
     Object.assign(wukong.travel, { weight: 1, x: w.x + (L.wukong[0] - w.x) * k, z: L.wukongWalk[2] + (L.wukong[1] - L.wukongWalk[2]) * k,
       yaw: face('wukong', t < S.leap[0] ? Math.PI / 2 : last ? L.wukong[2] : toGranny, 3), walk: w.walk,
       point: hold(t, [S.eyes[0], S.eyes[1] - .3], .5), kungfu: .55 * hold(t, S.stance, .5), cheer });
-    wukong.object.position.y = leapArc(span(t, S.leap), 1.5);
+    wukong.object.position.y = leapArc(k, 1.5);
     eyes.shine(hold(t, S.eyes, .35));
     wukong.props.staff.twirl(t > S.twirl[0] && t < S.twirl[1] ? 1 : 0);
     // The trickster: a granny, then herself, then away in one whirl over the rock.
