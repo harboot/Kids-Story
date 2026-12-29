@@ -16,10 +16,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'search',
   title: 'Searching with Loki',
   text: 'Thor and his clever friend Loki searched everywhere: in the barrel, in the hay, and behind the shields. No hammer! So Loki put on his cloak of feathers and flew up to look from the sky.',
+  narration: ["Thor and his clever friend Loki set out to find the missing hammer.","Thor peeks into a barrel. A hen pops out!","Loki looks behind the shields, but finds no hammer.","Thor searches through the hay. A goat peeks out instead.","The friends look everywhere, but Mjolnir is still missing.","Loki spreads his cloak of feathers.","He flies above Thor to search from the sky."],
 }), Object.freeze({
   id: 'giant',
   title: 'The Giant’s Wish',
   text: 'In the snowy land of giants, King Thrym laughed so hard that the ground shook. “I hid your hammer deep under the ground! You can have it back if beautiful Freya marries me.”',
+  narration: ["Thor and Loki travel through the snow to the land of giants.","They find Thrym, the king of the giants.","Thrym laughs so hard that the ground shakes.","He points to the ground. He has hidden Thor's hammer deep below!","Thrym dreams of beautiful Freya.","He says Thor can have the hammer back if Freya marries him.","Thor clutches his beard in surprise. What can they do?"],
 }), Object.freeze({
   id: 'freya',
   title: 'Asking Freya',
