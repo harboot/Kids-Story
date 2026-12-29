@@ -17,7 +17,7 @@ import { createCharacter } from './characters.js';
 import { createBell, createChentang, createKoiPond, createLantern } from './chentang.js';
 import { createDragon, createDragonTrack } from './dragon.js';
 
-export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'shirt', 'trousers', 'sandals', 'petals', 'leaves', 'gold', 'sash', 'ring', 'spear', 'blade', 'wheels', 'fire']);
+export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'shirt', 'trousers', 'petals', 'gold', 'sash', 'ring', 'spear', 'wheels']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 6; // seconds
 export const COLORING_SPOT = Object.freeze({ x: 0, z: 1.2 }); // on the broad path of the courtyard
 const FLOOR = .045, HOVER = .16, RISE = .75, TURNS = 2, SPREAD = .22;
@@ -37,25 +37,25 @@ const NAMED = {
   rust: 'shirt', 'fore sleeve': 'shirt', 'upper sleeve': 'shirt', top: 'shirt', waist: 'shirt',
   cuff: 'gold', neckline: 'gold', 'top hem': 'gold',
   seat: 'trousers', thigh: 'trousers', pants: 'trousers', shin: 'trousers', 'trouser cuff': 'trousers',
-  'sandal sole': 'sandals', boot: 'sandals', 'Spear blade': 'blade',
+  'sandal sole': 'trousers', boot: 'trousers', 'Spear blade': 'spear',
 };
-const GOLD = new Set([0xe9b34d, 0xefb23f, 0xf7bd56]), PINK = new Set([0xf08fa6, 0xffd9dc]), GEM = 0xd9607f;
+const GOLD = new Set([0xe9b34d, 0xefb23f, 0xf7bd56]), GEM = 0xd9607f;
 export function partOf(name, _color, mesh) {
   if (Object.hasOwn(NAMED, name)) return NAMED[name];
   const hex = mesh.material.color.getHex(), group = mesh.parent.name;
-  if (group.startsWith('Sash segment')) return GOLD.has(hex) ? 'gold' : 'sash';
+  if (group.startsWith('Sash segment')) return GOLD.has(hex) ? null : 'sash'; // small gold bits keep their color
   switch (group) {
-    case 'Traditional hair ornaments': return GOLD.has(hex) ? 'gold' : hex === 0xc52e36 ? 'sash' : 'hair';
+    case 'Traditional hair ornaments': return GOLD.has(hex) ? null : hex === 0xc52e36 ? 'sash' : 'hair';
     case 'Universe Ring': return 'ring';
     case 'Traditional costume details': case 'leftWrist': case 'rightWrist': case 'leftAnkle': case 'rightAnkle': return 'gold';
     case 'Lotus crown': case 'Lotus collar': case 'Lotus shoulder guard': return GOLD.has(hex) ? 'gold' : 'petals';
     case 'Golden bracer': return hex === GEM ? null : 'gold';
     case 'Lotus greave': return GOLD.has(hex) ? 'gold' : 'petals';
-    case 'Decorated waist': return GOLD.has(hex) ? 'gold' : 'sash';
-    case 'Lotus petal skirt': return hex === GEM ? null : GOLD.has(hex) ? 'gold' : PINK.has(hex) ? 'petals' : 'leaves';
-    case 'Spinning spear': return hex === 0xb5282f ? 'spear' : 'gold';
-    case 'Fire tongue': return 'fire';
-    case 'Turning wheel': return mesh.geometry.type === 'LatheGeometry' ? 'fire' : 'wheels';
+    case 'Decorated waist': return GOLD.has(hex) ? null : 'sash';
+    case 'Lotus petal skirt': return hex === GEM ? null : GOLD.has(hex) ? 'gold' : 'petals'; // pink petals and green leaves are one skirt
+    case 'Spinning spear': return hex === 0xb5282f ? 'spear' : null;
+    case 'Fire tongue': return 'wheels';
+    case 'Turning wheel': return 'wheels';
     default: throw new RangeError(`Unknown Nezha coloring mesh: ${name} (${group})`);
   }
 }
