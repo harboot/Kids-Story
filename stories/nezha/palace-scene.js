@@ -4,7 +4,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
-import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
+import { createActionClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { SWIM_TIME,createAoBing,glide } from './ao-bing.js';
 import { createStorySound } from './audio.js';
@@ -13,6 +13,7 @@ import { createCharacter } from './characters.js';
 import { createDragonTrack } from './dragon.js';
 import { PALACE_LAYOUT,createDragonPalace,createPalaceGate,palaceGround } from './dragon-palace.js';
 import { metadata } from './metadata.js';
+import { createPalaceFilm } from './palace-watch.js';
 import { createCoralHome,createCrabGuard,createJellyfish,createPalaceTurtle,createPearlClam,createReefFish,createSchools,createShrimpGuard } from './sea-life.js';
 
 // Scene 5, "The Dragon Palace": Nezha dives through the sunlit water to the bottom of the
@@ -34,18 +35,7 @@ export const NEZHA_DIVE=Object.freeze([[-5.2,13.5,8.2],[-4.7,9.8,7.2],[-4.9,6.2,
 
 export const PALACE_STEPS=Object.freeze({dive:[0,5.1],gate:[5.1,6.6],dragon:[5.5,9.3],change:[9.4,11.1],bow:[11.2,12.4],wave:[11.4,13.2],close:12.2,settle:13.8});
 const S=PALACE_STEPS;
-export const PALACE_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  // Down through the sunbeams and the fish beside Nezha.
-  {t:0,look:[-4.6,12.6,7.9],angle:.55,distance:6.2,height:2.2},
-  {t:2.3,look:[-4.6,7.0,5.5],angle:.75,distance:6.0,height:1.3},
-  // The whole palace appears.
-  {t:4.5,look:[0,4.1,-11],angle:.10,distance:21.5,height:1.1},
-  // The gate opens and the blue dragon comes out.
-  {t:6.9,look:[.3,2.2,-6.0],angle:.16,distance:14.2,height:2.0},
-  {t:9.2,look:[1.7,1.9,-1.6],angle:.22,distance:8.0,height:2.2},
-  // Water spins round him: the dragon is a prince.
-  {t:11.4,look:[1.0,1.45,-.2],angle:.05,distance:5.9,height:1.7},
-]});
+
 export const TRANSFORM_TAP=Object.freeze({duration:4.4,fromPose:true,absolute:true,keys:[
   {t:1.0,look:[1.7,1.5,-.8],angle:.12,distance:6.2,height:1.9},{t:2.8,look:[1.9,1.6,-1.5],angle:.26,distance:8.0,height:2.5},
 ]});
@@ -99,7 +89,8 @@ export function createPalaceScene({THREE,scene,audio,reducedMotion=()=>false}){
     resetTravel(hero.travel);resetTravel(prince.human.travel);
     prince.lead(null);prince.setMorph(0);gate.setOpen(null);
   }
-  const clock=createStoryClock({settle:S.settle,reducedMotion,onSettle:settle});
+  let storyTime=0,passed=()=>false;
+  const film=createPalaceFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}});
   // Opening: every pose is a function of the clock, so a replay is identical.
   function play(t,dt){
     const d=dive.length*glide(span(t,S.dive),.24);
@@ -116,42 +107,46 @@ export function createPalaceScene({THREE,scene,audio,reducedMotion=()=>false}){
     prince.lead(lead);prince.setMorph(t<4.3?0:1-span(t,S.change));
     if(t<4.3)prince.human.object.visible=false;
     Object.assign(prince.human.travel,{cast:1-smooth(span(t,[S.change[1]-.5,S.change[1]+.5])),bow:hold(t,S.bow,.45),wave:hold(t,[S.bow[1],S.settle-.8],.7)});
-    if(clock.passed(.15))sound('splash');
-    if(clock.passed(2.4))sound('bubbles');
-    if(clock.passed(S.gate[0])){sound('gate');puff([0,1.5,-9.4]);}
-    if(clock.passed(6.6))sound('dragon');
-    if(clock.passed(S.change[0])){sound('transform');magic([PX,1.4,PZ],true);}
-    if(clock.passed(S.bow[0]))sound('greet');
+    if(passed(.15))sound('splash');
+    if(passed(2.4))sound('bubbles');
+    if(passed(S.gate[0])){sound('gate');puff([0,1.5,-9.4]);}
+    if(passed(6.6))sound('dragon');
+    if(passed(S.change[0])){sound('transform');magic([PX,1.4,PZ],true);}
+    if(passed(S.bow[0]))sound('greet');
     // A stream of bubbles behind Nezha while he swims.
     trail+=dt*swim;
     if(trail>.22){trail=0;bubbles.emit(at([here.x,here.y+1.5,here.z]),{amount:3,spread:.5,speed:1.1,size:.075});}
   }
   const vents=[[L.reef[0],.5,L.reef[1]],[6.6,.3,-3.4],[-5.4,.2,6.6],[4.2,.2,6.4],[-8.6,.3,-8.2],[8.8,.3,3.6]];
-  const template=createStoryScene({...metadata.scenes[4],renderScene:scene,position:[0,2.95,5.65],target:[.2,1.35,NZ-.1],intro:PALACE_INTRO,lookUpLimit:60,orbitGround:palaceGround});
+  const template=createStoryScene({...metadata.scenes[4],renderScene:scene,position:[0,2.95,5.65],target:[.2,1.35,NZ-.1],lookUpLimit:60,orbitGround:palaceGround});
   mergeRigidParts(THREE,scene);
   function update(dt){
-    time+=dt;const t=clock.update(dt);
-    if(!clock.settled)play(t,dt);
+    time+=dt;const t=storyTime;
+    if(film.playing)play(t,dt);
     const c=cheer.update(dt);
     if(cheer.active)hero.travel.wave=hold(c,[.5,SWIM_TIME-1.6],.9);
+    passed=()=>false;
     for(const thing of things)thing.update(dt);
     hero.update(dt);prince.update(dt);
-    if(!clock.settled&&t<4.3)prince.human.object.visible=false;
+    if(film.playing&&t<4.3)prince.human.object.visible=false;
     // Weightless: Nezha keeps drifting a little above the mosaic.
-    hero.object.position.y=(clock.settled?0:here.y)+.05+.035*Math.sin(time*1.4);
+    hero.object.position.y=(!film.playing?0:here.y)+.05+.035*Math.sin(time*1.4);
     vent+=dt;
     if(vent>.62){const n=Math.floor(time/.62)%vents.length;vent=0;bubbles.emit(at(vents[n]),{amount:3,spread:.4,speed:1.25,size:.085});}
     bubbles.update(dt);sparkles.update(dt);
   }
   const princeTap={id:prince.id,object:prince.object,hit:prince.hit,onTap:prince.onTap,
-    cinematic:()=>!clock.settled||reducedMotion()?null:{transform:TRANSFORM_TAP,swim:SWIM_TAP}[prince.next]??null};
-  return template.complete({music: MUSIC.palace,update,
+    cinematic:()=>!!film.playing||reducedMotion()?null:{transform:TRANSFORM_TAP,swim:SWIM_TAP}[prince.next]??null};
+  const result=template.complete({music: MUSIC.palace,update,
     tapTargets:[hero,princeTap,gate,shrimpWest,shrimpEast,crabWest,crabEast,turtle,clamPink,clamGold,coral,reefFish,angelFish].map(toTapTarget),
-    reset(){
-      time=vent=trail=0;heading=Math.PI;clock.reset();cheer.reset();
-      for(const thing of things)thing.reset();
-      hero.reset();prince.reset();bubbles.clear();sparkles.clear();
-      dive.at(0,here);update(0);
-    },
+    reset(){film.reset();resetPose();},
   });
+  function resetPose(){
+    storyTime=0;passed=()=>false;time=vent=trail=0;heading=Math.PI;cheer.reset();
+    for(const thing of things)thing.reset();
+    hero.reset();prince.reset();bubbles.clear();sparkles.clear();
+    dive.at(0,here);if(!film.playing)settle();update(0);
+  }
+  resetPose();
+  return Object.assign(result,{watch:film});
 }
