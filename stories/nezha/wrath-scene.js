@@ -3,7 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
-import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
+import { createActionClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createDragonKing } from './ao-guang.js';
 import { glide } from './ao-bing.js';
@@ -17,6 +17,7 @@ import { createFishingBoat } from './east-sea.js';
 import { FLOOD_LAYOUT,createDais,createDucks,createFlood,createRefuge,createTownRain,createWarningGong,floodGround,refugeSpot } from './flood-town.js';
 import { createRedSash,createUniverseRing } from './magic.js';
 import { metadata } from './metadata.js';
+import { createWrathFilm } from './wrath-watch.js';
 import { createStormSky,createThunderCloud } from './storm-sea.js';
 import { createVillager } from './villagers.js';
 
@@ -37,14 +38,7 @@ export const GIFT_BEAT=Object.freeze({raise:[.15,2.9],leave:.95,arrive:3.0,back:
 export const ROAR_BEAT=Object.freeze({roar:[.2,2.5],end:4.6});
 export const WRATH_STEPS=Object.freeze({gong:.3,king:[1.4,5.5],shield:4.9,gift:9.6,settle:14});
 const S=WRATH_STEPS,IDLE_TIDE=.64;
-export const WRATH_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  {t:0,look:[-2.6,1.4,-4],angle:.30,distance:15.5,height:7.2},
-  {t:2.2,look:[-3.6,1.8,-4.4],angle:.16,distance:12,height:3.4},
-  {t:4.7,look:[-.4,5.0,-6.2],angle:.04,distance:14.6,height:.2},
-  {t:7.4,look:[-2.6,3.9,-5.2],angle:.16,distance:14.0,height:.8},
-  {t:9.8,look:[.2,2.9,-1.2],angle:.10,distance:9.4,height:1.2},
-  {t:12.2,look:[.7,4.7,-4.0],angle:-.02,distance:13.0,height:.2},
-]});
+
 const tapPlan=(duration,keys)=>Object.freeze({duration,fromPose:true,absolute:true,keys});
 export const WRATH_TAPS=Object.freeze({
   shield:tapPlan(5.6,[{t:1.3,look:[-2.6,3.7,-5.0],angle:.14,distance:13.6,height:.9},{t:3.8,look:[-3.0,3.6,-5.2],angle:.05,distance:13.0,height:1.1}]),
@@ -130,25 +124,26 @@ export function createWrathScene({THREE,scene,audio,reducedMotion=()=>false}){
     // The magic comes back to him, so that play can go on.
     if(!reducedMotion()){hero.grip.getWorldPosition(hand);glint(hand,0xffd977,18);sound('ring');}
   }
-  const clock=createStoryClock({settle:S.settle,reducedMotion,onSettle:settle});
+  let storyTime=0,passed=()=>false;
+  const film=createWrathFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}});
   function opening(t,dt){
     ask.tide=smooth((t-.8)/6);ask.rain=1;
     for(const person of people)person.goTo(1);
     const u=span(t,S.king);king.lead(lead);lead.distance=(arrive)*glide(u,.32);lead.swim=1-.85*smooth((t-S.king[1]+.9)/.9);
     if(u<0)lead.distance=-8; // still behind the clouds
-    const beat=(name,from)=>{const v=t-from;if(v>=0&&v<=beats[name].end)play[name](v,step=>clock.passed(from+step));};
+    const beat=(name,from)=>{const v=t-from;if(v>=0&&v<=beats[name].end)play[name](v,step=>passed(from+step));};
     beat('shield',S.shield);beat('gift',S.gift);
     const want=t<S.shield-.9?-1.4:t<S.gift-.5?TO_REFUGE:t<S.settle-1.25?TO_KING-Math.PI*2:YAW;
     heading=t<.05?YAW:turnToward(heading,want,dt,2.1);Object.assign(hero.travel,{weight:1,x:0,z:0,yaw:heading,wave:.9*hold(t,[.9,2.9],.7)});
-    if(clock.passed(S.gong)){gong.onTap();}
-    if(clock.passed(1.2)){sky.strike();sound('thunder');}
-    if(clock.passed(S.king[0]+1.5))sound('king');
+    if(passed(S.gong)){gong.onTap();}
+    if(passed(1.2)){sky.strike();sound('thunder');}
+    if(passed(S.king[0]+1.5))sound('king');
   }
-  const template=createStoryScene({...metadata.scenes[6],renderScene:scene,position:[0,2.5,5.7],target:[0,2.6,-.2],intro:WRATH_INTRO,lookUpLimit:60,orbitGround:floodGround});
+  const template=createStoryScene({...metadata.scenes[6],renderScene:scene,position:[0,2.5,5.7],target:[0,2.6,-.2],lookUpLimit:60,orbitGround:floodGround});
   mergeRigidParts(THREE,scene);
   function update(dt){
-    time+=dt;const t=clock.update(dt);Object.assign(ask,{weave:0,reach:0,power:0,gift:-1,calm:0,tide:IDLE_TIDE,rain:.55});
-    if(!clock.settled)opening(t,dt);
+    time+=dt;const t=storyTime;Object.assign(ask,{weave:0,reach:0,power:0,gift:-1,calm:0,tide:IDLE_TIDE,rain:.55});
+    if(film.playing)opening(t,dt);
     else{
       alarm=Math.max(0,alarm-dt);
       for(const [name,action] of Object.entries(clocks)){const u=action.update(dt);if(action.active)play[name](u,action.passed);}
@@ -157,8 +152,9 @@ export function createWrathScene({THREE,scene,audio,reducedMotion=()=>false}){
       people.forEach((person,i)=>person.goTo(alarm>0||(time+i*7)%35<21?1:0));
     }
     const ease=rate=>Math.min(1,dt*rate);
-    calm+=(ask.calm-calm)*ease(ask.calm>calm?1.7:.7);tide+=(ask.tide-tide)*ease(clock.settled?.9:2);force+=((ask.calm?0:ask.rain)-force)*ease(2.4);
+    calm+=(ask.calm-calm)*ease(ask.calm>calm?1.7:.7);tide+=(ask.tide-tide)*ease(!film.playing?.9:2);force+=((ask.calm?0:ask.rain)-force)*ease(2.4);
     flood.setTide(tide);sky.setCalm(calm);
+    passed=()=>false;
     for(const thing of things)thing.update(dt);
     hero.update(dt);hero.object.position.y=L.dais;king.update(dt);rain.update(dt,force<.05?0:force);
     hero.object.updateWorldMatrix(true,true);king.object.updateWorldMatrix(true,true);
@@ -175,15 +171,20 @@ export function createWrathScene({THREE,scene,audio,reducedMotion=()=>false}){
     }
     sparkles.update(dt);
   }
-  const free=()=>clock.settled&&!running()&&!king.flying,skills=['shield','gift'],moods=['roar','fly'];
+  const free=()=>!film.playing&&!running()&&!king.flying,skills=['shield','gift'],moods=['roar','fly'];
   const nezhaTap={...hero,cinematic:()=>free()&&!reducedMotion()?WRATH_TAPS[skills[turn]]:null,
     onTap(){if(!free()){hero.onTap();return;}clocks[skills[turn]].start();turn=(turn+1)%skills.length;}};
   const kingTap={id:king.id,object:king.object,hit:king.hit,cinematic:()=>free()&&!reducedMotion()?WRATH_TAPS[moods[kingTurn]]:null,
     onTap(){if(!free()){sound('king');return;}const mood=moods[kingTurn];kingTurn=(kingTurn+1)%moods.length;if(mood==='fly'){king.fly();sound('king');}else clocks.roar.start();}};
-  return template.complete({music: MUSIC.storm,update,tapTargets:[nezhaTap,kingTap,...people,gong,boat,ducks,stall,lantern,cloud].map(toTapTarget),
-    reset(){
-      time=turn=kingTurn=calm=tide=alarm=0;force=.55;heading=YAW;clock.reset();for(const action of Object.values(clocks))action.reset();
-      for(const thing of [...things,rain,dome,stream,ring,sash])thing.reset();
-      hero.reset();king.reset();rest();sparkles.clear();update(0);
-    }});
+  const result=template.complete({music: MUSIC.storm,update,tapTargets:[nezhaTap,kingTap,...people,gong,boat,ducks,stall,lantern,cloud].map(toTapTarget),
+    reset(){film.reset();resetPose();}});
+  function resetPose(){
+    storyTime=0;passed=()=>false;time=turn=kingTurn=calm=tide=alarm=0;force=.55;heading=YAW;for(const action of Object.values(clocks))action.reset();
+    for(const thing of [...things,rain,dome,stream,ring,sash])thing.reset();
+    hero.reset();king.reset();rest();sparkles.clear();
+    if(!film.playing){resetTravel(hero.travel);hero.travel.yaw=YAW;king.lead(null);}
+    update(0);
+  }
+  resetPose();
+  return Object.assign(result,{watch:film});
 }

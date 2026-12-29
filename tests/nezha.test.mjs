@@ -10,8 +10,8 @@ import {RING_TAP,templeGround} from '../stories/nezha/master-scene.js';
 import {WHIRL_TAP,coastGround} from '../stories/nezha/sea-scene.js';
 import {TRANSFORM_TAP,SWIM_TAP,palaceGround} from '../stories/nezha/palace-scene.js';
 import {BATTLE_TAPS,stormGround} from '../stories/nezha/battle-scene.js';
-import {WRATH_INTRO,WRATH_TAPS,floodGround} from '../stories/nezha/wrath-scene.js';
-import {LOTUS_INTRO,LOTUS_TAPS,lakeGround} from '../stories/nezha/lotus-scene.js';
+import {WRATH_TAPS,floodGround} from '../stories/nezha/wrath-scene.js';
+import {LOTUS_TAPS,lakeGround} from '../stories/nezha/lotus-scene.js';
 import {FESTIVAL_INTRO,FESTIVAL_TAPS,festivalGround} from '../stories/nezha/festival-scene.js';
 import {PEACE_INTRO,PEACE_TAPS,realmGround} from '../stories/nezha/peace-scene.js';
 import {buildScene,measureScene,checkCameraClearance} from './helpers/story-checks.mjs';
@@ -77,6 +77,21 @@ test('Palace and battle Watch films start on request and restore Play',()=>{
     loader.unload();
   }
 });
+test('Storm and lotus Watch films start on request and restore Play',()=>{
+  for(const index of [6,7]){
+    const {loader,scene}=buildScene(story.load().sceneFactories,index);
+    assert.equal(scene.config.intro,undefined);
+    assert.equal(scene.watch.playing,false);
+    assert.equal(scene.watch.duration,70);
+    assert.equal(scene.watch.captionTimes.length,7);
+    scene.watch.start();
+    assert.equal(scene.watch.playing,true);
+    scene.reset();
+    assert.equal(scene.watch.playing,false);
+    for(const target of scene.tapTargets)assert.doesNotThrow(()=>target.onTap({}));
+    loader.unload();
+  }
+});
 checkCameraClearance('nezha',[
   {name:'birth replay',plan:BIRTH_TAP,ground:estateGround},
   {name:'basket replay',plan:BASKET_TAP,ground:townGround},
@@ -84,8 +99,8 @@ checkCameraClearance('nezha',[
   {name:'whirl replay',plan:WHIRL_TAP,ground:coastGround},
   {name:'prince transforms',plan:TRANSFORM_TAP,ground:palaceGround},{name:'dragon swims',plan:SWIM_TAP,ground:palaceGround},
   ...Object.entries(BATTLE_TAPS).map(([name,plan])=>({name:'battle '+name,plan,ground:stormGround})),
-  {name:'wrath',plan:WRATH_INTRO,ground:floodGround},...Object.entries(WRATH_TAPS).map(([name,plan])=>({name:'wrath '+name,plan,ground:floodGround})),
-  {name:'lotus',plan:LOTUS_INTRO,ground:lakeGround},...Object.entries(LOTUS_TAPS).map(([name,plan])=>({name:'lotus '+name,plan,ground:lakeGround})),
+  ...Object.entries(WRATH_TAPS).map(([name,plan])=>({name:'wrath '+name,plan,ground:floodGround})),
+  ...Object.entries(LOTUS_TAPS).map(([name,plan])=>({name:'lotus '+name,plan,ground:lakeGround})),
   {name:'hero',plan:PEACE_INTRO,ground:realmGround},...Object.entries(PEACE_TAPS).map(([name,plan])=>({name:'hero '+name,plan,ground:realmGround})),
   {name:'festival',plan:FESTIVAL_INTRO,ground:festivalGround},...Object.entries(FESTIVAL_TAPS).map(([name,plan])=>({name:'festival '+name,plan,ground:festivalGround}))
 ]);
