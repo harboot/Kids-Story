@@ -58,10 +58,28 @@ export default {
     'seven-dwarfs': {
       title: 'Tujuh Kurcaci',
       text: 'Pondok kecil itu adalah milik tujuh kurcaci yang bekerja bersama di tambang kristal yang indah. Mereka menggali, memilah permata berkilau, dan mengisi gerobak tambang. Saat jam kerja berakhir, mereka bersiap pulang tanpa mengetahui kejutan yang menanti.',
+      narration: [
+        "Pondok itu milik tujuh kurcaci yang bekerja di tambang kristal.",
+        "Ting, ting! Oak menggali untuk mencari kristal biru.",
+        "Flint mengetuk batu. Moss menggali di sampingnya.",
+        "“Yang ini berkilau!” Berry dan Pebble memilah permata.",
+        "Gerobak penuh kristal meluncur di atas rel.",
+        "Spark mengangkat lentera. “Saatnya pulang!”",
+        "Mereka pun berangkat. Ada kejutan menanti di rumah!",
+      ],
     },
     'cottage-dinner': {
       title: 'Makan Malam di Pondok',
       text: 'Ketujuh kurcaci menyambut Putri Salju di rumah mereka. Mereka menikmati sup hangat dan roti bersama, lalu pondok kecil itu dipenuhi tawa dan tarian. Putri Salju bahagia memiliki tujuh sahabat baru.',
+      narration: [
+        "“Selamat datang, Putri Salju!” Tujuh kurcaci melambaikan tangan.",
+        "“Ayo makan bersama!” Mereka duduk mengelilingi meja.",
+        "Sendok pun terangkat. Supnya masih mengepul!",
+        "“Ada roti hangat juga untukmu!”",
+        "Moss dan Berry mulai menari. Asyik sekali!",
+        "Putri Salju ikut menari sambil tertawa.",
+        "Betapa senangnya ia punya tujuh sahabat baru!",
+      ],
     },
     'secret-workshop': {
       title: 'Ruang Rahasia Sang Ratu',

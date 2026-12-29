@@ -79,3 +79,35 @@ test('little-cottage door opens before entry, followed by chairs, beds, sweep an
     to(65); assert.ok(!dust.visible && hero.position.y>=.15);
   });
 });
+
+import { mineGround } from '../stories/snow-white/mine-scene.js';
+import { DWARFS } from '../stories/snow-white/dwarfs.js';
+
+checkFilms(story, {
+  'seven-dwarfs': { ground:mineGround, hero:'Spark' },
+  'cottage-dinner': { ground:cottageGround, travel:1 },
+}, { hero:'Snow White', characters:['Snow White', ...DWARFS.map(d=>d.name)] });
+
+test('seven-dwarfs work, sort gems, roll the cart and head home',()=>{
+  film(4,(find,to)=>{
+    const spark=find('Spark'), cart=find('Crystal mine cart');
+    const arm=find('Oak').getObjectByName('rightShoulder'), start=arm.quaternion.clone();
+    to(13); assert.ok(arm.quaternion.angleTo(start)>.3 && find('oak-crystals sparks').visible);
+    to(25); assert.ok(find('flint-crystals sparks').visible);
+    to(35); assert.equal(cart.position.z,-.9);
+    to(49); assert.ok(cart.position.z>2 && find('Cart wheel').rotation.x>10);
+    to(56); assert.equal(spark.position.z,1.12);
+    to(69); assert.ok(spark.position.z>4 && !find('oak-crystals sparks').visible);
+  });
+});
+
+test('cottage-dinner starts standing, serves soup and brings Snow White into the dance',()=>{
+  film(5,(find,to)=>{
+    const hero=find('Snow White'), spoon=find('Oak spoon'), arm=find('Moss').getObjectByName('rightShoulder');
+    to(2); assert.ok(!spoon.visible && !find('Cottage entrance').visible);
+    to(22); assert.ok(spoon.visible && !find('Moss spoon').visible);
+    const idle=arm.quaternion.clone();
+    to(54); assert.ok(arm.quaternion.angleTo(idle)>.35 && hero.position.z>1.7);
+    assert.equal(find('Dinner Snow White shadow').position.x,hero.position.x);
+  });
+});
