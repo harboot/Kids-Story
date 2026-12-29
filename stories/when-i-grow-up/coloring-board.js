@@ -14,7 +14,7 @@ import { createChild, createWorker } from './cast.js';
 import { CLASSROOM, createClassroom } from './classroom.js';
 import { addSky } from './sky.js';
 
-export const COLORING_PARTS = Object.freeze(['frame', 'chalks', 'bird-body', 'bird-belly', 'bird-wing', 'bird-tail', 'beak', 'butterfly-body', 'upper-wings', 'lower-wings', 'wing-spots', 'fish-body', 'fish-stripes', 'fish-fins', 'fish-tail']);
+export const COLORING_PARTS = Object.freeze(['frame', 'bird-body', 'bird-wing', 'beak', 'butterfly-body', 'upper-wings', 'lower-wings', 'fish-body', 'fish-stripes', 'fish-fins']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 7; // seconds
 export const COLORING_FLIGHT = 5; // seconds out, round and back
 export const CREATURES = Object.freeze(['bird', 'butterfly', 'fish']);
@@ -47,7 +47,7 @@ function buildBoard(THREE, parent) {
     piece('frame', box, wood, s * 1.17, .06, 0, .2, .12, .8);
   }
   piece('frame', box, wood, 0, .83, .14, 2.3, .09, .24);
-  [[-.7, white], [-.3, sun], [.1, pink], [.5, sky]].forEach(([x, color]) => piece('chalks', box, color, x, .92, .18, .24, .085, .08));
+  [[-.7, white], [-.3, sun], [.1, pink], [.5, sky]].forEach(([x, color]) => piece(null, box, color, x, .92, .18, .24, .085, .08));
 
   const eye = (into, x, y, z) => {
     piece(null, round, dark, x, y, z, .05, .06, .03, into);
@@ -57,10 +57,10 @@ function buildBoard(THREE, parent) {
   const bird = addGroup(THREE, parent, 'Coloring bird', -.02, 3.68, .12);
   piece('bird-body', round, white, -.05, 0, 0, .5, .32, .13, bird);
   piece('bird-body', round, white, .42, .2, 0, .26, .25, .12, bird);
-  piece('bird-belly', round, white, .02, -.14, .07, .34, .17, .09, bird);
+  piece('bird-body', round, white, .02, -.14, .07, .34, .17, .09, bird);
   const beak = piece('beak', new THREE.ConeGeometry(.1, .28, 10).rotateZ(-Math.PI / 2), sun, .78, .17, 0, 1, 1, 1, bird);
   beak.name = 'Beak';
-  for (const [y, tilt] of [[.13, -.45], [-.05, .15]]) piece('bird-tail', round, sky, -.66, y, -.02, .27, .085, .06, bird).rotation.z = tilt;
+  for (const [y, tilt] of [[.13, -.45], [-.05, .15]]) piece('bird-wing', round, sky, -.66, y, -.02, .27, .085, .06, bird).rotation.z = tilt;
   eye(bird, .48, .27, .11);
   const birdWings = [1, -1].map(s => {
     const wing = addGroup(THREE, bird, 'Coloring bird wing', -.08, .12, s * .14);
@@ -81,8 +81,8 @@ function buildBoard(THREE, parent) {
     const wing = addGroup(THREE, butterfly, 'Coloring butterfly wing', s * .05, 0, 0);
     piece('upper-wings', round, pink, s * .46, .2, 0, .46, .34, .045, wing).rotation.z = s * .35;
     piece('lower-wings', round, sky, s * .36, -.27, -.01, .34, .27, .04, wing).rotation.z = -s * .4;
-    piece('wing-spots', round, white, s * .55, .25, .04, .15, .15, .025, wing);
-    piece('wing-spots', round, white, s * .38, -.3, .035, .11, .11, .025, wing);
+    piece(null, round, white, s * .55, .25, .04, .15, .15, .025, wing);
+    piece(null, round, white, s * .38, -.3, .035, .11, .11, .025, wing);
     return { wing, s };
   });
   // The fish, seen from its side and swimming to the right.
@@ -93,7 +93,7 @@ function buildBoard(THREE, parent) {
   piece('fish-fins', round, pink, -.02, -.4, -.02, .2, .12, .045, fish).rotation.z = -.35;
   eye(fish, .36, .09, .13);
   const tail = addGroup(THREE, fish, 'Coloring fish tail', -.54, 0, 0);
-  for (const s of [-1, 1]) piece('fish-tail', round, pink, -.23, s * .17, 0, .3, .14, .045, tail).rotation.z = -s * .6;
+  for (const s of [-1, 1]) piece('fish-fins', round, pink, -.23, s * .17, 0, .3, .14, .045, tail).rotation.z = -s * .6;
   return { creatures: { bird, butterfly, fish }, birdWings, butterflyWings, tail };
 }
 

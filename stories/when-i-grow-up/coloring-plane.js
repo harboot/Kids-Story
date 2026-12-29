@@ -16,7 +16,7 @@ import { createChild, createWorker } from './cast.js';
 import { createPlane } from './plane.js';
 import { addSky } from './sky.js';
 
-export const COLORING_PARTS = Object.freeze(['body', 'belly', 'stripe', 'nose', 'engine', 'spinner', 'propeller', 'wings', 'wingtips', 'wing-stripes', 'tail', 'seats', 'spats', 'wheels']);
+export const COLORING_PARTS = Object.freeze(['body', 'stripe', 'nose', 'engine', 'propeller', 'wings', 'wingtips', 'tail', 'seats', 'wheels']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 7; // seconds
 export const COLORING_TURN = Math.PI / 2 - .35; // the nose to the right and a little toward the viewer
 export const COLORING_LEAN = .42; // tipped toward the viewer in the drawing only
@@ -29,16 +29,16 @@ const RED = 0xe8503c, WHITE = 0xfbf8f0, GOLD = 0xffd24a, DARK = 0x34404e, LEATHE
 export function partOf(name, _color, mesh) {
   if (name === 'Blade') return 'propeller';
   if (name === 'Dashboard lamp' || mesh.parent.name === 'Steering wheel') return null;
-  if (mesh.parent.name === 'Propeller hub') return 'spinner';
+  if (mesh.parent.name === 'Propeller hub') return 'nose';
   const hex = mesh.material.color.getHex(), { x, y, z } = mesh.position, side = Math.abs(x);
-  if (side > 1 && side < 1.3 && y < .7) return hex === WHITE ? 'spats' : 'wheels';
+  if (side > 1 && side < 1.3 && y < .7) return 'wheels';
   if (z < -4.5) return hex === DARK && y < 1 ? 'wheels' : 'tail';
-  if (y < .9 && y > .8 && z > -.3 && side > 2.5) return hex === RED ? 'wingtips' : hex === GOLD ? 'wing-stripes' : hex === FLAP ? 'wings' : 'wingtips';
-  if (hex === LEATHER) return y > 1 ? 'seats' : 'belly';
+  if (y < .9 && y > .8 && z > -.3 && side > 2.5) return hex === RED ? 'wingtips' : hex === GOLD ? 'stripe' : hex === FLAP ? 'wings' : 'wingtips';
+  if (hex === LEATHER) return y > 1 ? 'seats' : 'body';
   if (z > 1.9 && z < 2.2) return null; // the dashboard and its dials
-  if (z > 4.1) return 'spinner';
+  if (z > 4.1) return 'nose';
   if (z > 2.2) return hex === RED ? 'nose' : 'engine';
-  if (hex === WHITE && side < .1) return z > .5 ? 'wings' : 'belly';
+  if (hex === WHITE && side < .1) return z > .5 ? 'wings' : 'body';
   if (hex === WHITE || hex === GOLD) return 'stripe';
   if (hex === RED) return 'body';
   throw new RangeError(`Unknown plane coloring mesh: ${name} ${hex.toString(16)}`);
