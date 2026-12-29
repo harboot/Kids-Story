@@ -110,10 +110,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'trickster',
   title: 'The White Bone Trickster',
   text: 'A sly trickster came in disguise. But Wukong\u2019s golden eyes saw the truth, and he chased it away to keep his friends safe.',
+  narration: [
+    "The four friends follow a road through the autumn mountains.",
+    "An old woman offers peaches, and hungry Bajie lights up.",
+    "Wukong leaps between the woman and his friends.",
+    "His golden eyes shine. He can see through the disguise!",
+    "The trickster appears, and the peaches turn into frogs!",
+    "Wukong spins his staff. The trickster whirls away behind a rock.",
+    "His friends cheer. Wukong has kept them safe.",
+  ],
 }), Object.freeze({
   id: 'scrolls',
   title: 'The Sacred Scrolls',
   text: 'After a long, long journey, the four friends reached the West. Wukong had learned to be brave and kind.',
+  narration: [
+    "After a long journey, the four friends reach the golden temple in the West.",
+    "The friends bow to the keeper, who opens a chest.",
+    "Three sacred scrolls float out of the chest and glide toward the friends.",
+    "They cheer, and a golden cloud starts to form beneath them.",
+    "Wukong hops onto his own cloud, and the whole party rises.",
+    "They glide over the temple courtyard and turn toward home.",
+    "The mischievous Stone Monkey has learned to be brave and kind.",
+  ],
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

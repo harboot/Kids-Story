@@ -23,8 +23,10 @@ import { CATCH, CLONE, CLONE_CINEMATIC, HEAVEN_SCENE_LAYOUT, HEAVEN_STEPS, heave
 import { MOUNTAIN_SCENE_LAYOUT, MOUNTAIN_STEPS, PINNED_DEPTH, SEASONS, SEASONS_CINEMATIC, mountainSceneGround, MOUNTAIN_POSE } from '../stories/monkey-king/mountain-scene.js';
 import { FREED_LAYOUT, FREED_STEPS, RING, RING_CINEMATIC, freedGround, FREED_POSE } from '../stories/monkey-king/freed-scene.js';
 import { NAP, NAP_CINEMATIC, WEST_LAYOUT, WEST_STEPS, westGround, WEST_POSE } from '../stories/monkey-king/west-scene.js';
-import { SEE, SEE_CINEMATIC, TRICKSTER_INTRO, TRICKSTER_LAYOUT, TRICKSTER_POSE, TRICKSTER_STEPS, tricksterGround } from '../stories/monkey-king/trickster-scene.js';
-import { FLIGHT, FLIGHT_CINEMATIC, SCROLLS_INTRO, SCROLLS_LAYOUT, SCROLLS_POSE, SCROLLS_STEPS, ferryLoop, scrollsGround } from '../stories/monkey-king/scrolls-scene.js';
+import { TRICKSTER_TIME } from '../stories/monkey-king/trickster-watch.js';
+import { SCROLLS_TIME } from '../stories/monkey-king/scrolls-watch.js';
+import { SEE, SEE_CINEMATIC, TRICKSTER_LAYOUT, TRICKSTER_POSE, TRICKSTER_STEPS, tricksterGround } from '../stories/monkey-king/trickster-scene.js';
+import { FLIGHT, FLIGHT_CINEMATIC, SCROLLS_LAYOUT, SCROLLS_POSE, SCROLLS_STEPS, ferryLoop, scrollsGround } from '../stories/monkey-king/scrolls-scene.js';
 import { SADDLE_HEIGHT, createWhiteHorse, seatRider } from '../stories/monkey-king/horse.js';
 import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMirrorClones, createShapeShift, leapArc } from '../stories/monkey-king/magic.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
@@ -562,21 +564,23 @@ test('The White Bone Trickster: Wukong sees through the granny, her peaches are 
   const wukong = get('Sun Wukong'), trickster = get('White Bone Trickster'), beams = get('Golden eye beams');
   const look = () => trickster.children.filter(node => / look$/.test(node.name) && node.visible).map(node => node.name).join();
   const S = TRICKSTER_STEPS, L = TRICKSTER_LAYOUT;
+  const to = watchTo(scene, TRICKSTER_TIME);
   assert.equal(look(), 'Granny look');
   assert.ok(wukong.position.x < -5, 'the friends start down the road');
-  run(scene, S.leap[0]);
+  to(S.leap[0]);
   assert.ok(get('Basket peaches').visible && !get('Frog').visible, 'peaches in the basket');
-  run(scene, S.eyes[0] + .6 - S.leap[0]);
+  to(S.eyes[0] + .6);
   assert.ok(Math.hypot(wukong.position.x - L.wukong[0], wukong.position.z - L.wukong[1]) < 1e-6 && Math.abs(wukong.position.y) < 1e-6, 'Wukong stands between her and his friends');
   assert.equal(beams.visible, true, 'his golden eyes shine');
   assert.equal(look(), 'Granny look');
-  run(scene, S.reveal + .2 - S.eyes[0] - .6);
+  to(S.reveal + .2);
   assert.equal(look(), 'Spirit look', 'the disguise is gone');
   assert.ok(!get('Basket peaches').visible && get('Frog').visible, 'and the peaches are frogs');
-  run(scene, S.settle + 1 - S.reveal - .2);
+  to(S.settle - .15);
   assert.ok(Math.hypot(trickster.position.x - L.hiding[0], trickster.position.z - L.hiding[1]) < 1e-6 && Math.abs(trickster.position.y) < 1e-6, 'she hides behind the rock');
   assert.equal(beams.visible, false);
   for (const cue of ['hooves', 'oink', 'leap', 'shine', 'puff', 'croak', 'twirl', 'whoosh', 'cheer']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  scene.reset();
   const target = id => scene.tapTargets.find(entry => entry.id === id);
   for (const expected of ['Pumpkin look', 'Granny look']) {
     target('white-bone-trickster').onTap({});
@@ -593,8 +597,8 @@ test('The White Bone Trickster: Wukong sees through the granny, her peaches are 
   assert.ok(look() === 'Spirit look' && !beams.visible);
   for (const id of ['tang', 'bajie', 'sha', 'white-horse', 'fruit-basket', 'old-maple', 'deer']) assert.ok(target(id), id);
   scene.reset();
-  assert.equal(look(), 'Granny look');
-  assert.ok(get('Basket peaches').visible);
+  assert.equal(look(), 'Spirit look');
+  assert.ok(get('Frog').visible);
   loader.unload();
 });
 
@@ -605,17 +609,19 @@ test('The Sacred Scrolls: the friends bow, the scrolls float out of the chest, a
   const get = name => scene.scene.getObjectByName(name);
   const ferry = get('Ferry'), wukong = get('Sun Wukong'), scrolls = get('Sacred scrolls'), cloud = get('Golden ferry cloud');
   const S = SCROLLS_STEPS, L = SCROLLS_LAYOUT;
+  const to = watchTo(scene, SCROLLS_TIME);
   assert.ok(wukong.position.z > 5 && !cloud.visible && !scrolls.visible, 'they walk up to the temple');
-  run(scene, (S.bow[0] + S.bow[1]) / 2);
+  to((S.bow[0] + S.bow[1]) / 2);
   assert.ok(['Sun Wukong', 'Tang Sanzang', 'Zhu Bajie', 'Sha Wujing'].every(name => get(name).position.z < 2.1), 'all four before the keeper');
-  run(scene, S.scrolls[1] + .1 - (S.bow[0] + S.bow[1]) / 2);
+  to(S.scrolls[1] + .1);
   assert.ok(scrolls.visible && scrolls.children.every(scroll => scroll.position.y > 2.8), 'three scrolls float over them');
   assert.ok(ferry.position.y < 1e-6, 'still on the ground');
-  run(scene, (S.loop[0] + S.loop[1]) / 2 - S.scrolls[1] - .1);
+  to((S.loop[0] + S.loop[1]) / 2);
   assert.ok(cloud.visible && ferry.position.y > 2, 'up in the air');
-  run(scene, S.settle + 1 - (S.loop[0] + S.loop[1]) / 2);
+  to(S.settle - .1);
   assert.ok(Math.abs(ferry.position.y - L.hover) < .1 && Math.hypot(ferry.position.x - L.centre[0], ferry.position.z - L.centre[1]) < 1e-6);
   for (const cue of ['hooves', 'bow', 'treasure', 'shine', 'cheer', 'puff', 'whoosh', 'crown']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  scene.reset();
   const target = id => scene.tapTargets.find(entry => entry.id === id);
   const sheet = get('Scroll sheet');
   target('sacred-scrolls').onTap({});
@@ -632,7 +638,7 @@ test('The Sacred Scrolls: the friends bow, the scrolls float out of the chest, a
   assert.ok(Math.hypot(ferry.position.x - L.centre[0], ferry.position.z - L.centre[1]) < 1e-6);
   for (const id of ['tang', 'bajie', 'sha', 'white-horse', 'scroll-keeper', 'golden-bell', 'lotus-pond', 'crane']) assert.ok(target(id), id);
   scene.reset();
-  assert.ok(wukong.position.z > 5 && !cloud.visible);
+  assert.ok(wukong.position.z < 1 && cloud.visible);
   loader.unload();
 });
 

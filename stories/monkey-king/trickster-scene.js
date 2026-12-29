@@ -3,7 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -15,6 +15,7 @@ import { createWhiteHorse, seatRider } from './horse.js';
 import { createEyeBeams, createMagicPuff, leapArc } from './magic.js';
 import { metadata } from './metadata.js';
 import { addMonkeySky } from './sky.js';
+import { createTricksterFilm } from './trickster-watch.js';
 import { createTrickster } from './trickster.js';
 
 // Scene 9, "The White Bone Trickster": an autumn mountain pass. The four friends come up
@@ -36,24 +37,6 @@ export const tricksterGround = passGround;
 export const TRICKSTER_STEPS = Object.freeze({ walk: [0, 3.3], offer: [2.4, 5.6], want: [3.4, 4.9], leap: [5, 5.8], eyes: [6, 7.9],
   reveal: 7.4, scared: [7.5, 9.7], stance: [8, 10.3], twirl: [8.2, 9.9], flee: [9.3, 11.1], cheer: [11.3, 12.7], turn: 12.6, settle: 13.7 });
 const S = TRICKSTER_STEPS;
-export const TRICKSTER_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // The four friends on the road.
-    { t: 0, look: [-6, 1.3, .8], angle: .6, distance: 6.4, height: 1.3 },
-    { t: 2.4, look: [-2.4, 1.3, 1], angle: .2, distance: 6.4, height: 1.1 },
-    // The granny and her peach.
-    { t: 4, look: [2.2, 1.1, 1.9], angle: -.75, distance: 4.4, height: .6 },
-    // Wukong lands in between; his eyes shine.
-    { t: 5.7, look: [1.1, 1.4, 1.4], angle: .3, distance: 4.6, height: .5 },
-    { t: 6.8, look: [1.1, 1.5, 1.4], angle: .45, distance: 3.9, height: .5 },
-    // The truth: a pale little trickster (and two frogs).
-    { t: 7.9, look: [2.2, 1.2, 2], angle: -.3, distance: 4.8, height: .6 },
-    { t: 9.4, look: [2, 1.4, 1.8], angle: -.1, distance: 5.8, height: .8 },
-    // She whirls away behind the rock.
-    { t: 11, look: [2.6, 1.5, 1], angle: -.05, distance: 7.4, height: 1.6 },
-  ],
-});
 // Wukong's story tap: she tries the disguise once more, and he sees through it again.
 export const SEE = Object.freeze({ disguise: .2, eyes: [.8, 2.9], reveal: 2.4, scared: [2.5, 4], twirl: [3, 4.2], end: 5.4 });
 export const SEE_CINEMATIC = Object.freeze({
@@ -68,8 +51,8 @@ export const SEE_CINEMATIC = Object.freeze({
 // The camera orbits freely through 360° around the main character.
 export const TRICKSTER_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { orbitGround: tricksterGround });
 
-export function createTricksterScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'trickster'), ...TRICKSTER_POSE, renderScene: scene, intro: TRICKSTER_INTRO });
+export function createTricksterScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'trickster'), ...TRICKSTER_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xe6d2e0, fog: [26, 82], fogColor: 0xecd8de,
@@ -92,19 +75,16 @@ export function createTricksterScene({ THREE, scene, audio, reducedMotion = () =
   const deer = createDeer(THREE, scene, kit, { x: L.deer[0], z: L.deer[1], yaw: L.deer[2], sound });
   const eyes = createEyeBeams(THREE, wukong, { length: 1.7, pitch: Math.PI / 2 + .06, width: .13 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion,
-    ready: () => ![wukong, bajie, sha, trickster].some(figure => figure.busy),
-    onSettle() {
-      for (const hero of [wukong, bajie, sha]) { resetTravel(hero.travel); hero.expression = 'smile'; }
-      wukong.object.position.y = 0;
-      trickster.show('spirit', { quiet: true });
-      basket.trick(true);
-    } });
+  let storyTime = 0, passed = () => false;
+  const film = createTricksterFilm({
+    resetPose,
+    render(t, cues) { storyTime = t; passed = cues; },
+  });
   const point = { x: 0, y: 0, z: 0 };
   const burst = (x, y, z, options) => { point.x = x; point.y = y; point.z = z; sparkles.emit(point, options); };
   const see = createActionClock(SEE.end, { onEnd() { resetTravel(wukong.travel); wukong.props.staff.twirl(0); } });
   const storyTap = createStoryTap({ plan: SEE_CINEMATIC,
-    ready: () => clock.settled && !see.active && !wukong.busy && !trickster.busy,
+    ready: () => !film.playing && !see.active && !wukong.busy && !trickster.busy,
     playing: () => see.active,
     start() { see.start(); sound('eerie'); },
     react() { wukong.onTap(); } });
@@ -140,21 +120,21 @@ export function createTricksterScene({ THREE, scene, audio, reducedMotion = () =
     trickster.object.position.set(L.granny[0] + (L.hiding[0] - L.granny[0]) * f, leapArc(f, 1.9), L.granny[1] + (L.hiding[1] - L.granny[1]) * f);
     trickster.object.rotation.y = L.granny[2] + (L.hiding[2] - L.granny[2] + Math.PI * 2) * f;
     Object.assign(trickster.act, { offer: hold(t, S.offer, .6), scared: hold(t, S.scared, .4), giggle: 0 });
-    trickster.show(t < S.reveal ? 'granny' : 'spirit', { quiet: !clock.passed(S.reveal) });
+    trickster.show(t < S.reveal ? 'granny' : 'spirit', { quiet: !passed(S.reveal) });
     basket.trick(t >= S.reveal);
-    if (clock.passed(S.walk[0] + .3) || clock.passed(S.walk[0] + 1.9)) sound('hooves');
-    if (clock.passed(S.offer[0])) sound('hello');
-    if (clock.passed(S.want[0])) sound('oink');
-    if (clock.passed(S.leap[0])) sound('leap');
-    if (clock.passed(S.eyes[0])) sound('shine');
-    if (clock.passed(S.reveal)) {
+    if (passed(S.walk[0] + .3) || passed(S.walk[0] + 1.9)) sound('hooves');
+    if (passed(S.offer[0])) sound('hello');
+    if (passed(S.want[0])) sound('oink');
+    if (passed(S.leap[0])) sound('leap');
+    if (passed(S.eyes[0])) sound('shine');
+    if (passed(S.reveal)) {
       burst(L.granny[0], 1.2, L.granny[1], { amount: 18, spread: 1.2, tint: 0xffd64a });
       puff.emit({ x: L.basket[0], y: .6, z: L.basket[1] }, { amount: 8, size: .25, spread: .5 });
     }
-    if (clock.passed(S.reveal + .5)) sound('croak');
-    if (clock.passed(S.twirl[0])) sound('twirl');
-    if (clock.passed(S.flee[0])) { sound('whoosh'); puff.emit({ x: L.granny[0], y: .4, z: L.granny[1] }, { amount: 12, size: .35, spread: 1, tint: 0xeadcff }); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); burst(L.wukong[0], 2, L.wukong[1], { amount: 14, spread: 1.6, tint: 0xffd64a }); }
+    if (passed(S.reveal + .5)) basket.onTap();
+    if (passed(S.twirl[0])) sound('twirl');
+    if (passed(S.flee[0])) { sound('whoosh'); puff.emit({ x: L.granny[0], y: .4, z: L.granny[1] }, { amount: 12, size: .35, spread: 1, tint: 0xeadcff }); }
+    if (passed(S.cheer[0])) { sound('cheer'); burst(L.wukong[0], 2, L.wukong[1], { amount: 14, spread: 1.6, tint: 0xffd64a }); }
   }
 
   function seeAt(t) {
@@ -174,8 +154,7 @@ export function createTricksterScene({ THREE, scene, audio, reducedMotion = () =
 
   function update(dt) {
     const step = dt > 0 ? dt : 0;
-    const t = clock.update(dt);
-    if (!clock.settled) openingAt(t, step);
+    if (film.playing) openingAt(storyTime, step);
     else {
       horse.object.position.set(L.horse[1], 0, L.horse[2]);
       horse.object.rotation.y = L.horse[3];
@@ -186,32 +165,39 @@ export function createTricksterScene({ THREE, scene, audio, reducedMotion = () =
       if (a >= 0 && see.active) seeAt(a);
       else { eyes.shine(0); trickster.act.offer = trickster.act.scared = 0; }
     }
+    passed = () => false;
     for (const thing of [wukong, tang, bajie, sha, trickster, basket, deer, set]) thing.update(dt);
     puff.update(dt);
     sparkles.update(dt);
   }
 
-  function reset() {
-    for (const action of [clock, see, storyTap]) action.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const action of [see, storyTap]) action.reset();
     for (const key of Object.keys(yaws)) yaws[key] = Math.PI / 2;
     for (const hero of [wukong, bajie, sha]) hero.reset();
     wukong.object.position.y = 0;
     tang.reset(); tang.travel.ride = 1;
     for (const thing of [horse, trickster, basket, deer, set]) thing.reset();
     puff.clear(); sparkles.clear();
+    if (!film.playing) {
+      trickster.show('spirit', { quiet: true });
+      basket.trick(true);
+    }
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
 
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.trickster,
     tapTargets: [
       { ...wukong, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       // While the opening or Wukong's story tap moves her, a tap makes her giggle sound only.
-      { ...trickster, onTap() { if (clock.settled && !see.active) trickster.onTap(); else sound('giggle'); } },
+      { ...trickster, onTap() { if (!film.playing && !see.active) trickster.onTap(); else sound('giggle'); } },
       tang, bajie, sha, horse, basket, deer,
       { id: 'old-maple', object: set.maple.object, hit: set.maple.hit, onTap() { set.maple.tap.trigger(); sound('leaves'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
