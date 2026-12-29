@@ -26,10 +26,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'freya',
   title: 'Asking Freya',
   text: 'Thor brought Freya his prettiest flowers. “Please, will you marry the giant?” he begged. “NO!” Freya snorted, so hard that her golden necklace swung and all the petals flew away.',
+  narration: ["Thor brings his prettiest flowers to Freya's garden.","He walks up to Freya with the bouquet.","Thor asks Freya to marry the giant so he can get his hammer back.","Freya listens to his surprising request.","“No!” she snorts, and her golden necklace swings.","The gust sends petals flying and pushes Thor back.","Thor looks down at the bare stems in surprise."],
 }), Object.freeze({
   id: 'bride',
   title: 'The Funny Bride',
   text: 'Loki had a clever plan: Thor would dress up as the bride! Freya lent him a long white dress and her golden necklace. But the veil was much too short to hide his big red beard.',
+  narration: ["Loki has a clever plan. Thor will dress up as the bride!","Thor goes behind Freya's folding screen.","Clothes fly over the screen as Thor changes.","Freya lends Thor a long white dress and her golden necklace.","Thor comes out dressed as a bride.","Two doves bring the veil down over his face.","But the veil is much too short to hide his big red beard!"],
 }), Object.freeze({
   id: 'chariot',
   title: 'The Goat Chariot',

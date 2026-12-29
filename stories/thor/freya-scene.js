@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -12,6 +12,7 @@ import { thorPose } from './camera.js';
 import { createCat, createFreya } from './freya.js';
 import { createBouquet, createGarden, gardenGround } from './garden.js';
 import { metadata } from './metadata.js';
+import { createFreyaFilm } from './freya-watch.js';
 import { addAsgardSky } from './sky.js';
 import { createGust } from './snowland.js';
 import { createThor } from './thor.js';
@@ -30,19 +31,7 @@ export const FREYA_STEPS = Object.freeze({ walk: [0, 2.5], plea: [2.7, 6.1], lis
 const S = FREYA_STEPS;
 export const freyaGround = (x, z) => Math.max(gardenGround(x, z), L.cats.some(cat => Math.hypot(x - cat.x, z - cat.z) < 1.1) ? 1.3 : 0);
 export const FREYA_POSE = thorPose([L.thor.x, L.thor.z], { orbitGround: freyaGround });
-export const FREYA_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-.4, 1.4, 4.9], angle: 2.3, distance: 4, height: .7 }, // with flowers in his hand
-    { t: 1.7, look: [0, 1.5, 2.4], angle: 1.5, distance: 3.9, height: .8 },
-    { t: 3.4, look: [.6, 1.4, .3], angle: .75, distance: 3.9, height: .5 }, // please, Freya!
-    { t: 5.6, look: [.7, 1.4, .15], angle: .6, distance: 3.6, height: .4 },
-    { t: 7, look: [.45, 1.4, .4], angle: .7, distance: 4.2, height: .7 }, // NO!
-    { t: 9, look: [.3, 1.4, .8], angle: .4, distance: 4.1, height: .6 },
-    { t: 10.8, look: [.12, 1.6, .75], angle: .1, distance: 3.6, height: .4 }, // only stems
-    { t: 12.2, look: [0, 1.6, .8], angle: .1, distance: 3.8, height: .7 },
-  ],
-});
+
 // His story tap: he tries to lift the silver cat, and she only gets longer (an old tale).
 export const CAT_LIFT = Object.freeze({ go: [.1, 1.7], grip: [1.8, 2.5], up: [2.5, 3.9], down: [5, 5.9], back: [6.1, 7.6], end: 7.9 });
 const B = CAT_LIFT, CAT = L.cats[0], BEHIND = [CAT.x, CAT.z - .72];
@@ -57,7 +46,7 @@ export const CAT_CINEMATIC = Object.freeze({
 });
 
 export function createFreyaScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'freya'), ...FREYA_POSE, renderScene: scene, intro: FREYA_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'freya'), ...FREYA_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xd0ecf8, fog: [36, 110], fogColor: 0xfcecec, hemisphere: [0xfff6ee, 0x90a878, 2.1], sun: { color: 0xfff0cc, intensity: 2.1, position: [6, 10, 9] } });
   const sound = createStorySound(audio);
@@ -69,11 +58,12 @@ export function createFreyaScene({ THREE, scene, audio, reducedMotion = () => fa
   const left = new THREE.Vector3(), right = new THREE.Vector3(), mouth = new THREE.Vector3();
   const there = createPathMover([[L.thor.x, 0, L.thor.z], [-.45, 0, -.35], [BEHIND[0] + .3, 0, BEHIND[1] - .05], [BEHIND[0], 0, BEHIND[1]]], { smoothing: .4 }), home = createPathMover([[BEHIND[0], 0, BEHIND[1]], [-.6, 0, -.3], [L.thor.x, 0, L.thor.z]], { smoothing: .4 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !thor.busy && !freya.busy, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createFreyaFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const lifting = createActionClock(B.end, { onEnd: calm });
   function calm() { for (const one of [thor, freya]) { resetTravel(one.travel); one.gaze.yaw = one.gaze.pitch = 0; } thor.expression = 'smile'; thor.wind = garden.storm = 0; bouquet.show(0, 0); gust.play(0); for (const cat of cats) cat.held = cat.purr = cat.look = 0; }
   const storyTap = createStoryTap({ plan: CAT_CINEMATIC,
-    ready: () => clock.settled && !lifting.active && !thor.busy, playing: () => lifting.active,
+    ready: () => !film.playing && !lifting.active && !thor.busy, playing: () => lifting.active,
     start() { lifting.start(); heading = L.thor.yaw; sound('steps'); },
     react() { if (lifting.active) freya.onTap(); else thor.onTap(); } });
   const mix = (a, b, k) => a + (b - a) * k, toFreya = Math.atan2(L.freya.x - PLEA[0], L.freya.z - PLEA[1]);
@@ -94,13 +84,13 @@ export function createFreyaScene({ THREE, scene, audio, reducedMotion = () => fa
     freya.joint('head').updateWorldMatrix(true, false); freya.joint('head').localToWorld(mouth.set(0, 0, .2));
     gust.play(span(t, [S.storm[0], S.storm[0] + 1.7]), mouth.toArray(), [T.x - 1.3, 1.1, T.z + 1.2]);
     for (const cat of cats) cat.look = .4 * hold(t, [S.storm[0], S.storm[1] + .6], .5) * (cat === golden ? 1 : -.6);
-    if (clock.passed(.1)) { sound('morning'); sound('steps'); }
-    if (clock.passed(S.plea[0] + .3)) sound('hello');
-    if (clock.passed(S.listen)) sound('gasp');
-    if (clock.passed(S.storm[0])) { sound('hmph'); sound('petalStorm'); }
-    if (clock.passed(S.storm[0] + .5)) sound('clink');
-    if (clock.passed(S.proud[0] + .1)) golden.onTap();
-    if (clock.passed(S.shrug[0])) sound('huh');
+    if (passed(.1)) { sound('morning'); sound('steps'); }
+    if (passed(S.plea[0] + .3)) sound('hello');
+    if (passed(S.listen)) sound('gasp');
+    if (passed(S.storm[0])) { sound('hmph'); sound('petalStorm'); }
+    if (passed(S.storm[0] + .5)) sound('clink');
+    if (passed(S.proud[0] + .1)) golden.onTap();
+    if (passed(S.shrug[0])) sound('huh');
   }
   function lift(e, dt) {
     const T = thor.travel; T.weight = 1;
@@ -123,22 +113,25 @@ export function createFreyaScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step); else lifting.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step); else lifting.update(step);
+    passed = () => false;
     thor.update(step); // before the cat, who follows his hands
     if (lifting.active) lift(lifting.t, step);
     for (const thing of [freya, ...cats, garden, sky, petals]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, lifting, storyTap, thor, freya, ...cats, garden, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ lifting, storyTap, thor, freya, ...cats, garden, sky]) thing.reset();
     petals.clear(); calm(); heading = Math.PI - .1; freya.travel.yaw = L.freya.yaw;
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.freya, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.freya, tapTargets: [
     { ...targetOf(thor), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
     ...[freya, ...cats, ...garden.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

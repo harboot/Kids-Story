@@ -10,8 +10,10 @@ import { GIANT_TIME } from '../stories/thor/giant-watch.js';
 import { LIFT, LIFT_CINEMATIC, SEARCH_LAYOUT, SEARCH_POSE, SEARCH_STEPS as Q, searchGround } from '../stories/thor/search-scene.js';
 import { GIANT_LAYOUT, GIANT_POSE, GIANT_STEPS as G, SNOWBALL, SNOWBALL_CINEMATIC } from '../stories/thor/giant-scene.js';
 import { snowGround } from '../stories/thor/snowland.js';
-import { CAT_CINEMATIC, CAT_LIFT, FREYA_INTRO, FREYA_LAYOUT, FREYA_POSE, FREYA_STEPS as F, freyaGround } from '../stories/thor/freya-scene.js';
-import { BRIDE_INTRO, BRIDE_LAYOUT, BRIDE_POSE, BRIDE_STEPS as D, TWIRL, TWIRL_CINEMATIC, brideGround } from '../stories/thor/bride-scene.js';
+import { FREYA_TIME } from '../stories/thor/freya-watch.js';
+import { BRIDE_TIME } from '../stories/thor/bride-watch.js';
+import { CAT_CINEMATIC, CAT_LIFT, FREYA_LAYOUT, FREYA_POSE, FREYA_STEPS as F, freyaGround } from '../stories/thor/freya-scene.js';
+import { BRIDE_LAYOUT, BRIDE_POSE, BRIDE_STEPS as D, TWIRL, TWIRL_CINEMATIC, brideGround } from '../stories/thor/bride-scene.js';
 import { CHARIOT_INTRO, CHARIOT_LAYOUT, CHARIOT_POSE, CHARIOT_STEPS as C, GALLOP, GALLOP_CINEMATIC, chariotGround } from '../stories/thor/chariot-scene.js';
 import { FEAST_INTRO, FEAST_LAYOUT, FEAST_POSE, FEAST_STEPS as E, SECOND, SECOND_CINEMATIC } from '../stories/thor/feast-scene.js';
 import { icehallGround } from '../stories/thor/icehall.js';
@@ -31,8 +33,8 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale 
   assertCameraClear(BEARD_CINEMATIC, missingGround, 30, scale, MISSING_POSE);
   assertCameraClear(LIFT_CINEMATIC, searchGround, 30, scale, SEARCH_POSE);
   assertCameraClear(SNOWBALL_CINEMATIC, snowGround, 30, scale, GIANT_POSE);
-  for (const plan of [FREYA_INTRO, CAT_CINEMATIC]) assertCameraClear(plan, freyaGround, 30, scale, FREYA_POSE);
-  for (const plan of [BRIDE_INTRO, TWIRL_CINEMATIC]) assertCameraClear(plan, brideGround, 30, scale, BRIDE_POSE);
+  assertCameraClear(CAT_CINEMATIC, freyaGround, 30, scale, FREYA_POSE);
+  assertCameraClear(TWIRL_CINEMATIC, brideGround, 30, scale, BRIDE_POSE);
   for (const plan of [CHARIOT_INTRO, GALLOP_CINEMATIC]) assertCameraClear(plan, chariotGround, 30, scale, CHARIOT_POSE);
   for (const plan of [FEAST_INTRO, SECOND_CINEMATIC]) assertCameraClear(plan, icehallGround, 30, scale, FEAST_POSE);
   for (const plan of [THUNDER_INTRO, SLAM_CINEMATIC]) assertCameraClear(plan, terraceGround, 30, scale, THUNDER_POSE);
@@ -273,10 +275,30 @@ test('giant: nothing jumps between frames, and reduced motion opens on the settl
   assert.ok(Math.hypot(x - GIANT_LAYOUT.thor.x, z - GIANT_LAYOUT.thor.z) < .01);
 });
 
+test('Thor Freya and bride Watch films start on request and restore Play', () => {
+  for (const index of [4, 5]) {
+    const b = open(index);
+    assert.equal(b.scene.config.intro, undefined);
+    assert.equal(b.scene.watch.playing, false);
+    assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.captionTimes.length, 7);
+    b.scene.watch.start();
+    assert.equal(b.scene.watch.playing, true);
+    b.scene.reset();
+    assert.equal(b.scene.watch.playing, false);
+    for (const target of b.scene.tapTargets) assert.doesNotThrow(() => target.onTap({}));
+    b.loader.unload();
+  }
+});
+
 test('freya: he begs with flowers, she says no, and the storm leaves him only stems; twice', () => {
   const b = open(4), bloom = () => b.find('Bouquet').visible && b.find('Bouquet bloom').visible;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(FREYA_TIME(time) * 60));
+      for (; frame < end; frame++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); }
+    };
     to(F.listen); assert.ok(bloom() && b.at('Thor').distanceTo(b.at('Freya')) < 2.1, 'he offers her the flowers');
     const asked = b.at('Thor');
     to(F.storm[1] + .4); assert.ok(!bloom() && b.find('Bouquet').visible, 'only stems'); assert.ok(b.at('Thor').distanceTo(b.at('Freya')) > asked.distanceTo(b.at('Freya')) + .6, 'the storm pushed him back');
@@ -288,7 +310,7 @@ test('freya: he begs with flowers, she says no, and the storm leaves him only st
 
 test('freya: in his story tap the cat grows long in his hands, and her paws stay on the ground', () => {
   const b = open(4), thor = b.target('thor'), cat = b.target('silver-cat').object, back = () => Math.max(...cat.children.filter(node => node.name === 'Cat cushion').map(node => node.getWorldPosition(new THREE.Vector3()).y));
-  assert.equal(thor.cinematic(), null, 'not during the opening');
+  assert.ok(thor.cinematic(), 'story tap is ready in Play');
   b.run(F.settle + 1); const rest = back();
   for (let i = 0; i < 2; i++) {
     assert.equal(thor.cinematic(), CAT_CINEMATIC);
@@ -328,7 +350,11 @@ test('freya: nothing jumps between frames, and reduced motion opens on the settl
 test('bride: he changes behind the screen, comes out in a dress, and the veil lands on his head; twice', () => {
   const b = open(5), seen = name => b.find(name).visible;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(BRIDE_TIME(time) * 60));
+      for (; frame < end; frame++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); }
+    };
     to(.1); assert.ok(!seen('Bride skirt') && !seen('Bride crown'), 'in his own clothes');
     to(D.dress[0] - .1); assert.ok(b.at('Thor').z < b.at('Folding screen').z - .6 && b.at('head').y > 1.5, 'behind the screen, with his head above it'); assert.ok(!seen('Bride skirt') && seen('Thrown cloth'), 'clothes fly');
     to(D.leave[1] + .1); assert.ok(seen('Bride skirt') && b.at('Bride crown').y > b.at('head').y + 1, 'the veil floats above him');
@@ -342,7 +368,7 @@ test('bride: he changes behind the screen, comes out in a dress, and the veil la
 
 test('bride: his story tap turns him round and flips the veil up, and it always falls back', () => {
   const b = open(5), thor = b.target('thor'), lift = () => -b.find('Veil front').rotation.x;
-  assert.equal(thor.cinematic(), null, 'not during the opening');
+  assert.ok(thor.cinematic(), 'story tap is ready in Play');
   b.run(D.settle + 1);
   for (let i = 0; i < 2; i++) {
     assert.equal(thor.cinematic(), TWIRL_CINEMATIC);

@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -13,6 +13,7 @@ import { thorPose } from './camera.js';
 import { createCat, createFreya } from './freya.js';
 import { createLoki } from './loki.js';
 import { metadata } from './metadata.js';
+import { createBrideFilm } from './bride-watch.js';
 import { addAsgardSky } from './sky.js';
 import { createThor } from './thor.js';
 import { WARDROBE, createDoves, createWardrobe, wardrobeGround } from './wardrobe.js';
@@ -29,19 +30,7 @@ export const BRIDE_STEPS = Object.freeze({ shrug: [.1, 1.1], enter: [1.3, 3.5], 
 const S = BRIDE_STEPS;
 export const brideGround = (x, z) => Math.max(wardrobeGround(x, z), Math.hypot(x - L.cat.x, z - L.cat.z) < 1.2 ? 1.5 : 0);
 export const BRIDE_POSE = thorPose([L.thor.x, L.thor.z], { orbitGround: brideGround });
-export const BRIDE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [.3, 1.5, -.6], angle: .25, distance: 4, height: .5 }, // who, me?
-    { t: 1.6, look: [.3, 1.5, -1], angle: .3, distance: 4.1, height: .7 },
-    { t: 3.6, look: [-1.1, 1.65, -2.8], angle: .42, distance: 4.3, height: .7 }, // clothes fly over the screen
-    { t: 5.9, look: [-1.1, 1.65, -2.8], angle: .34, distance: 4, height: .6 },
-    { t: 7.6, look: [.4, 1.35, -1.9], angle: .1, distance: 4.4, height: .5 }, // here comes the bride
-    { t: 9.2, look: [0, 1.7, .7], angle: .1, distance: 4.4, height: .4 }, // the doves with the veil
-    { t: 11, look: [0, 1.6, .8], angle: .15, distance: 3.6, height: .3 }, // and his beard
-    { t: 12.4, look: [0, 1.5, .8], angle: .15, distance: 3.8, height: .6 },
-  ],
-});
+
 // His story tap: a curtsy and two turns; the wind of it blows the veil up, and he hides his beard.
 export const TWIRL = Object.freeze({ curtsy: [.1, 1.1], spin: [1.5, 5.7], open: [3, 6.6], hide: [6.7, 7.9], end: 8.8 });
 const W = TWIRL;
@@ -56,7 +45,7 @@ export const TWIRL_CINEMATIC = Object.freeze({
 });
 
 export function createBrideScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bride'), ...BRIDE_POSE, renderScene: scene, intro: BRIDE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bride'), ...BRIDE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xf8dcd8, fog: [40, 110], fogColor: 0xfce8e0, hemisphere: [0xfff4ee, 0xb88878, 2.3], sun: { color: 0xffeccc, intensity: 1.7, position: [3, 6, 10] } });
   const sound = createStorySound(audio);
@@ -70,7 +59,8 @@ export function createBrideScene({ THREE, scene, audio, reducedMotion = () => fa
   const hidden = [HIDDEN[0], 0, HIDDEN[1]];
   const enter = createPathMover([[FROM[0], 0, FROM[1]], ...CORNER, hidden], { smoothing: .4 }), leave = createPathMover([hidden, CORNER[1], CORNER[0], [L.thor.x, 0, L.thor.z]], { smoothing: .4 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !thor.busy && !loki.busy && !freya.busy, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createBrideFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const twirl = createActionClock(W.end, { onEnd: calm });
   /** Everyone in place; Thor is dressed and stays a bride. */
   function calm() {
@@ -79,7 +69,7 @@ export function createBrideScene({ THREE, scene, audio, reducedMotion = () => fa
     room.toss(-1); room.screen.shake = room.mirror.shine = 0; doves.carry(0);
   }
   const storyTap = createStoryTap({ plan: TWIRL_CINEMATIC,
-    ready: () => clock.settled && !twirl.active && !thor.busy, playing: () => twirl.active,
+    ready: () => !film.playing && !twirl.active && !thor.busy, playing: () => twirl.active,
     start() { twirl.start(); sound('curtsy'); },
     react() { if (twirl.active) loki.onTap(); else thor.onTap(); } });
   let heading = .2;
@@ -100,16 +90,16 @@ export function createBrideScene({ THREE, scene, audio, reducedMotion = () => fa
     room.mirror.shine = .6 * hold(t, [S.lower[1], S.shrug2[0]], .6);
     loki.travel.weight = 1; Object.assign(loki.travel, { x: L.loki.x, z: L.loki.z, yaw: L.loki.yaw, point: hold(t, [-1, 1.2], .8) }); loki.gaze.yaw = -.5 * changing; loki.travel.shrug = .6 * hold(t, [S.puff[0] + .2, S.shrug2[1]], .6);
     freya.travel.weight = 1; Object.assign(freya.travel, { x: L.freya.x, z: L.freya.z, yaw: L.freya.yaw, giggle: hold(t, [S.leave[1] - .6, S.lower[0]], .8) + hold(t, [S.puff[0] + .2, S.shrug2[1]], .7) }); freya.gaze.yaw = -.3 * changing;
-    if (clock.passed(.1)) { sound('morning'); sound('hey'); }
-    if (clock.passed(S.shrug[0] + .4)) sound('huh');
-    if (clock.passed(S.enter[0])) sound('steps');
-    if (clock.passed(S.change[0])) sound('rustle');
-    if (clock.passed(S.change[0] + 1.2)) { sound('rustle'); sound('knock'); }
-    if (clock.passed(S.leave[0] + .2)) { sound('wedding'); sound('steps'); }
-    if (clock.passed(S.fly[0])) sound('coo');
-    if (clock.passed(S.lower[0])) { sound('dream'); sparkles.emit(crownAt, { amount: 14, spread: .8, tint: 0xfff0c8 }); }
-    if (clock.passed(S.puff[0])) sound('puff');
-    if (clock.passed(S.puff[0] + .4)) sound('giggle');
+    if (passed(.1)) { sound('morning'); sound('hey'); }
+    if (passed(S.shrug[0] + .4)) sound('huh');
+    if (passed(S.enter[0])) sound('steps');
+    if (passed(S.change[0])) sound('rustle');
+    if (passed(S.change[0] + 1.2)) { sound('rustle'); sound('knock'); }
+    if (passed(S.leave[0] + .2)) { sound('wedding'); sound('steps'); }
+    if (passed(S.fly[0])) sound('coo');
+    if (passed(S.lower[0])) { sound('dream'); sparkles.emit(crownAt, { amount: 14, spread: .8, tint: 0xfff0c8 }); }
+    if (passed(S.puff[0])) sound('puff');
+    if (passed(S.puff[0] + .4)) sound('giggle');
   }
   function turnRound(e) {
     const T = thor.travel, spin = smooth(span(e, W.spin)), whirl = hold(e, [W.spin[0] + .3, W.spin[1] - .9], .8);
@@ -127,21 +117,24 @@ export function createBrideScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else { twirl.update(step); if (twirl.active) turnRound(twirl.t); }
+    passed = () => false;
     for (const thing of [thor, bride, loki, freya, cat, doves, room, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, twirl, storyTap, thor, bride, loki, freya, cat, doves, room, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ twirl, storyTap, thor, bride, loki, freya, cat, doves, room, sky]) thing.reset();
     sparkles.clear(); calm(); heading = .2;
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.bride, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.bride, tapTargets: [
     { ...targetOf(thor), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
     ...[loki, freya, cat, doves, ...room.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
