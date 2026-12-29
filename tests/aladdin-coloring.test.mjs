@@ -15,7 +15,7 @@ test('Aladdin offers coloring on the closing page only', () => {
   assert.equal(story.scenes.at(-1).id, 'full-story');
 });
 
-test('every part of Aladdin can be painted, and the face stays drawn', () => {
+test('every part of the Genie can be painted, and the face stays drawn', () => {
   const count = new Map();
   for (const part of page.part) count.set(part, (count.get(part) ?? 0) + 1);
   COLORING_PARTS.forEach((part, i) => assert.ok(count.get(i + 1) > 600, `${part}: ${count.get(i + 1)}`));
@@ -31,7 +31,7 @@ test('Play: the set, one shadow, moves, taps and a clear view', () => {
   const run = seconds => { for (let t = 0; t < seconds - 1e-6; t += .05) content.update(.05); scene.updateMatrixWorld(true); };
   assert.ok(scene.getObjectByName('Coloring bazaar'));
   const shadows = [];
-  scene.traverse(node => { if (node.name === 'Coloring Aladdin shadow') shadows.push(node); });
+  scene.traverse(node => { if (node.name === 'Coloring Genie shadow') shadows.push(node); });
   assert.equal(shadows.length, 1);
   const budget = measureScene(scene);
   assert.ok(budget.meshes <= 700 && budget.triangles <= 500000, JSON.stringify(budget));
@@ -42,7 +42,7 @@ test('Play: the set, one shadow, moves, taps and a clear view', () => {
   for (const aspect of [.46, 1.78]) for (const angle of [-.7, -.35, 0, .35, .7]) {
     const far = Math.max(view.height, view.width / aspect) / 2 / Math.tan(view.fov * Math.PI / 360);
     eye.set(view.target[0] + Math.sin(angle) * far, view.target[1] + view.rise, view.target[2] + Math.cos(angle) * far);
-    for (const side of [-.6, 0, .6]) for (const y of [.5, 1.3, 2]) {
+    for (const side of [-.7, 0, .7]) for (const y of [.5, 1.8, 3.2]) {
       point.set(view.target[0] + side * Math.cos(angle), y, view.target[2] - side * Math.sin(angle));
       way.subVectors(point, eye);
       ray.far = way.length() - .1;
@@ -53,9 +53,9 @@ test('Play: the set, one shadow, moves, taps and a clear view', () => {
   }
   ray.far = Infinity;
   run(COLORING_FIRST_ACTION + COLORING_ACTION_EVERY * 4);
-  const at = scene.getObjectByName('Aladdin coloring hit area').getWorldPosition(new THREE.Vector3());
+  const at = scene.getObjectByName('Genie coloring hit area').getWorldPosition(new THREE.Vector3());
   ray.set(at.clone().setZ(at.z + 3), new THREE.Vector3(0, 0, -1));
-  assert.equal(content.tap(ray), 'aladdin');
-  assert.equal(content.tap(ray), 'aladdin', 'a second tap while busy is safe');
+  assert.equal(content.tap(ray), 'genie');
+  assert.equal(content.tap(ray), 'genie', 'a second tap while busy is safe');
   run(8);
 });
