@@ -4,13 +4,14 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createMice } from './animals.js';
 import { createStorySound } from './audio.js';
 import { BOWER, bowerGround, createBower, createFlock } from './bower.js';
 import { cinderellaPose } from './camera.js';
 import { createGuests } from './guests.js';
+import { createWeddingFilm } from './wedding-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { HOLD, createPerson } from './people.js';
@@ -34,18 +35,6 @@ export const WEDDING_STEPS = Object.freeze({ bells: [.05, 3.2], aisle: [1.4, 5.4
 const S = WEDDING_STEPS;
 export const weddingGround = (x, z) => (Math.hypot(x - L.prince.x, z - L.prince.z) < .75 ? 2.35 : ['king', 'godmother', ...FAMILY].some(who => Math.hypot(x - L[who].x, z - L[who].z) < .75) ? 2 : bowerGround(x, z));
 export const WEDDING_POSE = cinderellaPose(HOME, { orbitGround: weddingGround });
-export const WEDDING_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 2.6, -8], angle: -.05, distance: 8.6, height: 0 }, // under the roses
-    { t: 2, look: [0, 1.8, -6.6], angle: -.03, distance: 6.6, height: .5 },
-    { t: 5, look: [.2, 1.5, -.5], angle: .12, distance: 5.6, height: .9 }, // down the aisle
-    { t: 7.4, look: [-1, 1.4, -.1], angle: .3, distance: 4.8, height: .9 }, // we are so sorry
-    { t: 9.2, look: [-.8, 1.4, -.1], angle: .2, distance: 4.6, height: .8 },
-    { t: 11.4, look: [2.2, 2, -.9], angle: .02, distance: 6.4, height: .6 }, // someone from the stars
-    { t: 12.6, look: [.6, 1.8, -.3], angle: .1, distance: 6, height: .9 },
-  ],
-});
 /** Her wonders, in the order the taps play them. */
 export const WONDERS = Object.freeze({ order: Object.freeze(['bouquet', 'doves', 'round']),
   bouquet: Object.freeze({ end: 9.2, swing: [.3, 1.6], fly: [1.4, 3.2], home: [6.4, 8.2] }),
@@ -60,8 +49,8 @@ export const WONDER_CINEMATICS = Object.freeze({
 });
 const PETALS = 90, RING = Object.freeze(['stepmother', 'prunella', 'marigold', 'king', 'godmother']);
 
-export function createWeddingScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wedding'), ...WEDDING_POSE, renderScene: scene, intro: WEDDING_INTRO });
+export function createWeddingScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wedding'), ...WEDDING_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xffdca8, fog: [46, 125], fogColor: 0xffe0b4, hemisphere: [0xfff0d4, 0xa88a5c, 2.2], sun: { color: 0xffd890, intensity: 1.9, position: [-7, 8, 7] } });
   const sky = addSky(THREE, scene, { top: 0x5fa4dc, mid: 0xffd49c, horizon: 0xfff0c4, sun: { direction: [-.62, .24, -.7], color: 0xfff6cc, size: 7 }, cloud: 0xffeedc, shade: 0xa8826c });
@@ -75,10 +64,11 @@ export function createWeddingScene({ THREE, scene, audio, reducedMotion = () => 
   const atFeet = i => { const a = -.95 + i * .22, r = 1.2 + .16 * (i % 2); return { x: home.x + Math.sin(a) * r, z: home.z + Math.cos(a) * r, yaw: a + Math.PI }; };
   const point = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, options) => sparkles.emit(Object.assign(point, { x, y, z }), options), hand = new THREE.Vector3(), other = new THREE.Vector3();
   const headings = {}, face = (who, one, want, dt, speed = 3.4) => { headings[who] = turnToward(headings[who], want, dt, speed); one.travel.yaw = headings[who]; };
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !heroine.busy || reducedMotion(), onSettle() { rest(); } });
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end)), wonder = createActionClock(longest, { onEnd() { rest(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createWeddingFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   let next = 0, now = WONDERS.order[0], time = 0, trail = 0, caught = 0, tossed = 0;
-  const ready = () => clock.settled && !wonder.active && !heroine.busy;
+  const ready = () => !film.playing && !wonder.active && !heroine.busy;
   const homeward = () => { for (const who of ['cinderella', 'prince', ...RING]) headings[who] = L[who].yaw; };
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
@@ -102,7 +92,7 @@ export function createWeddingScene({ THREE, scene, audio, reducedMotion = () => 
     const one = others[who], from = L[who], away = Math.atan2(goal[0] - from.x, goal[1] - from.z); Object.assign(one.travel, { weight: 1, x: lerp(from.x, goal[0], k), z: lerp(from.z, goal[1], k), walk: moving }); face(who, one, moving > .25 ? (back ? away + Math.PI : away) : still, dt, 4);
   }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const H = heroine.travel, P = prince.travel; if (t < .05) { homeward(); headings.cinderella = Math.PI / 2; headings.prince = -Math.PI / 2; }
     // Side by side down the aisle, from the arch to the middle.
     const k = smooth(span(t, S.aisle)), walking = hold(t, [S.aisle[0], S.aisle[1] - .4], .4), turned = smooth(span(t, [4.6, 5.6])), toFamily = t > S.come[0] + .4 && t < S.back[0], z = lerp(-8.1, home.z, k);
@@ -116,15 +106,15 @@ export function createWeddingScene({ THREE, scene, audio, reducedMotion = () => 
     const seen = t > S.float[0]; godmother.object.visible = seen; godmother.object.position.y = 3.4 * (1 - smooth(span(t, S.float))); Object.assign(godmother.travel, { cast: Math.max(.3, hold(t, S.stars, .5)), wave: hold(t, [10.2, 11.2], .7) });
     garden.bells.ring = Math.max(hold(t, S.bells, .7), hold(t, S.cheer, .7)); garden.arch.bloom = hold(t, [0, 3], .6); garden.maypole.spin = .25 + .75 * hold(t, [S.stars[0], 13], .6); mice.cheer = hold(t, S.cheer, .4); rain(Math.max(hold(t, S.petals, .8), hold(t, S.cheer, .6)));
     if (seen && t < S.stars[1] + .3) { trail += dt * 40; while (trail >= 1) { trail -= 1; const a = t * 6 + trail * 3, late = t > S.stars[0], r = late ? 1 + 2.6 * span(t, S.stars) : .7, [cx, cz] = late ? HOME : [L.godmother.x, L.godmother.z]; sparkle(cx + Math.sin(a) * r, late ? .5 + 1.8 * trail : godmother.object.position.y + .4 + trail, cz + Math.cos(a) * r, { amount: 2, spread: .4, speed: .3, size: .15, life: 1.2, tint: trail < .5 ? 0xffe08a : 0xfff6dc }); } }
-    if (clock.passed(.05) || clock.passed(S.cheer[0])) sound('wedding');
-    if (clock.passed(S.petals[0] + .4)) sound('petals');
-    if (clock.passed(S.aisle[0])) sound('steps');
-    if (clock.passed(3.2)) sound('applause');
-    if (clock.passed(S.sorry[0])) sound('sorry');
-    if (clock.passed(S.forgive[0] + .3)) { sound('kind'); sparkle(-.9, 1.5, .1, { amount: 20, spread: .8, size: .13, tint: 0xf8b4d4 }); }
-    if (clock.passed(S.float[0])) sound('appear');
-    if (clock.passed(S.stars[0] + .2)) sound('wand');
-    if (clock.passed(S.cheer[0] + .6)) sound('hooray');
+    if (passed(.05) || passed(S.cheer[0])) sound('wedding');
+    if (passed(S.petals[0] + .4)) sound('petals');
+    if (passed(S.aisle[0])) sound('steps');
+    if (passed(3.2)) sound('applause');
+    if (passed(S.sorry[0])) sound('sorry');
+    if (passed(S.forgive[0] + .3)) { sound('kind'); sparkle(-.9, 1.5, .1, { amount: 20, spread: .8, size: .13, tint: 0xf8b4d4 }); }
+    if (passed(S.float[0])) sound('appear');
+    if (passed(S.stars[0] + .2)) sound('wand');
+    if (passed(S.cheer[0] + .6)) sound('hooray');
   }
 
   function work(n, dt) {
@@ -161,23 +151,25 @@ export function createWeddingScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step; let n = -1;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0; time += step; let n = -1;
+    if (film.playing) { act(storyTime, step); passed = () => false; }
     else { n = wonder.update(step); if (wonder.active) work(n, step); }
     for (const thing of [...people, mice, company, garden, sky, sparkles]) thing.update(step);
     veil.rotation.x = .05 + .03 * Math.sin(time * 1.3) + .1 * Math.max(heroine.travel.walk, heroine.travel.waltz); carry(n);
     if (wonder.active && now === 'doves') flock.show(Math.max(0, Math.min(1, span(n, WONDERS.doves.come))), Math.max(0, Math.min(1, span(n, WONDERS.doves.leave))), time);
   }
-  function reset() {
-    for (const thing of [clock, wonder, ...people, garden, company, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [wonder, ...people, garden, company, sky]) thing.reset();
     sparkles.clear(); next = time = trail = 0; now = WONDERS.order[0]; homeward(); rest(); mice.reset(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene); // many characters: fewer draw calls on phones
-  return template.complete({ update, reset, music: MUSIC.wedding, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.wedding, tapTargets: [
     { ...targetOf(heroine), id: 'cinderella', cinematic: story.cinematic, onTap: story.onTap },
     ...[prince, ...Object.values(others), mice, company, ...garden.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 
 /** A long veil and a wreath of roses over the ball gown; returns the veil. */
