@@ -3,7 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox,createStoryScene,toTapTarget } from '../../core/story-scene.js';
-import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
+import { createActionClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { glide } from './ao-bing.js';
 import { createStorySound } from './audio.js';
@@ -13,6 +13,7 @@ import { createDragonTrack } from './dragon.js';
 import { createLotus,petalGeometry } from './lotus.js';
 import { LAKE_LAYOUT,createButterflies,createLakeWater,createLeapingKoi,createLotusLake,createRainbow,createSmallBud,lakeGround } from './lotus-lake.js';
 import { metadata } from './metadata.js';
+import { createLotusFilm } from './lotus-watch.js';
 import { createCrane } from './mountain-temple.js';
 import { createTaiyi } from './taiyi.js';
 
@@ -28,14 +29,7 @@ export const SPEAR_BEAT=Object.freeze({raise:[.15,3.0],twirl:[.55,3.05],thrust:[
 export const FLY_BEAT=Object.freeze({go:[.3,8.0],end:8.7});
 export const LOTUS_STEPS=Object.freeze({cast:[.5,4.6],petals:[.9,4.3],open:[3.9,6.2],rise:[5.2,6.7],spear:6.7,wheels:[7.2,7.9],fly:[7.9,13.5],settle:14});
 const S=LOTUS_STEPS;
-export const LOTUS_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  {t:0,look:[0,1.9,-2.5],angle:-.30,distance:15.5,height:5.6},
-  {t:2.5,look:[-1.7,1.7,.3],angle:-.08,distance:9.4,height:1.9},
-  {t:5.0,look:[0,2.1,0],angle:.10,distance:9.0,height:2.5},
-  {t:7.3,look:[0,2.5,0],angle:.03,distance:7.4,height:1.2},
-  {t:9.2,look:[.4,3.0,-.6],angle:.10,distance:12.6,height:2.0},
-  {t:12.2,look:[-.4,3.1,-.6],angle:-.10,distance:13.2,height:2.1},
-]});
+
 const tapPlan=(duration,keys)=>Object.freeze({duration,fromPose:true,absolute:true,keys});
 export const LOTUS_TAPS=Object.freeze({
   spear:tapPlan(4.6,[{t:1.1,look:[0,2.7,0],angle:-.12,distance:7.2,height:1.2},{t:3.3,look:[.1,2.6,.1],angle:.16,distance:7.0,height:1.2}]),
@@ -92,28 +86,30 @@ export function createLotusScene({THREE,scene,audio,reducedMotion=()=>false}){
   }
   const play={spear:playSpear,fly:playFly,bloom:playBloom};
   function settle(){resetTravel(hero.travel);resetTravel(taiyi.travel);rest();rainbow.show(.42);}
-  const clock=createStoryClock({settle:S.settle,reducedMotion,onSettle:settle});
+  let storyTime=0,passed=()=>false;
+  const film=createLotusFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}});
   function opening(t){
     ask.open=smooth(span(t,S.open));ask.light=.8*hold(t,[1.6,4.6],1.1);ask.heal=span(t,S.petals);ask.hidden=t<S.open[0]+.3;
     ask.crouch=1-smooth(span(t,S.rise));ask.ride=smooth(span(t,S.wheels));ask.spear=smooth(span(t,[S.spear,S.spear+.7]));
     taiyi.travel.meditate=hold(t,S.cast,.9);taiyi.travel.wave=hold(t,[11.4,13.0],.8);
     hero.travel.throw=.8*hold(t,[S.spear-.2,S.spear+.9],.5);hero.travel.wave=.9*hold(t,[S.rise[1]-.2,S.rise[1]+.3],.6);
     fly(span(t,S.fly));rainbow.show(t<S.open[0]?.05:.5);
-    if(clock.passed(S.cast[0]))sound('meditate');
-    if(clock.passed(S.petals[0]+.5))sound('magic');
-    if(clock.passed(S.open[0])){sound('bloom');glint(point.set(0,3.4,0),0xffc6d4,30,2.6);}
-    if(clock.passed(S.spear)){sound('fire');hero.spear.tip.getWorldPosition(tip);glint(tip,0xffb240,18);}
-    if(clock.passed(S.wheels[0])){sound('ring');glint(point.set(0,1.3,0),0xffa02e,20);}
-    if(clock.passed(S.fly[0]+.4))sound('hero');
-    if(clock.passed(11.4))sound('greet');
+    if(passed(S.cast[0]))sound('meditate');
+    if(passed(S.petals[0]+.5))sound('magic');
+    if(passed(S.open[0])){sound('bloom');glint(point.set(0,3.4,0),0xffc6d4,30,2.6);}
+    if(passed(S.spear)){sound('fire');hero.spear.tip.getWorldPosition(tip);glint(tip,0xffb240,18);}
+    if(passed(S.wheels[0])){sound('ring');glint(point.set(0,1.3,0),0xffa02e,20);}
+    if(passed(S.fly[0]+.4))sound('hero');
+    if(passed(11.4))sound('greet');
   }
-  const template=createStoryScene({...metadata.scenes[7],renderScene:scene,position:[0,3.7,5.35],target:[0,2.5,0],intro:LOTUS_INTRO,lookUpLimit:60,orbitGround:lakeGround});
+  const template=createStoryScene({...metadata.scenes[7],renderScene:scene,position:[0,3.7,5.35],target:[0,2.5,0],lookUpLimit:60,orbitGround:lakeGround});
   mergeRigidParts(THREE,scene);
   function update(dt){
-    time+=dt;const t=clock.update(dt);home();
-    if(!clock.settled)opening(t);
+    time+=dt;const t=storyTime;home();
+    if(film.playing)opening(t);
     else for(const [name,action] of Object.entries(clocks)){const u=action.update(dt);if(action.active)play[name](u,action.passed);}
     lotus.set(ask.open,ask.light);lotus.update(dt);land.update(time);
+    passed=()=>false;
     for(const thing of things)thing.update(dt);
     // Nezha: on the pod, or somewhere on his flight.
     let y=POD;
@@ -136,15 +132,18 @@ export function createLotusScene({THREE,scene,audio,reducedMotion=()=>false}){
     }
     healing.instanceMatrix.needsUpdate=true;sparkles.update(dt);
   }
-  const free=()=>clock.settled&&!running(),skills=['spear','fly'];
+  const free=()=>!film.playing&&!running(),skills=['spear','fly'];
   const nezhaTap={...hero,cinematic:()=>free()&&!reducedMotion()?LOTUS_TAPS[skills[turn]]:null,
     onTap(){if(!free()){hero.onTap();return;}clocks[skills[turn]].start();turn=(turn+1)%skills.length;}};
   const lotusTap={id:'grand-lotus',object:lotus.object,hit:lotusHit,cinematic:()=>free()&&!reducedMotion()?LOTUS_TAPS.bloom:null,
     onTap(){if(free())clocks.bloom.start();else{sound('bloom');glint(point.set(0,2.4,0),0xffc6d4);}}};
-  return template.complete({music: MUSIC.lotus,update,tapTargets:[nezhaTap,lotusTap,taiyi,pink,gold,koi,butterflies,crane].map(toTapTarget),
-    reset(){
-      time=turn=trail=0;heading=YAW;clock.reset();for(const action of Object.values(clocks))action.reset();
-      for(const thing of [...things,lotus])thing.reset();
-      hero.reset();rest();sparkles.clear();home();update(0);
-    }});
+  const result=template.complete({music: MUSIC.lotus,update,tapTargets:[nezhaTap,lotusTap,taiyi,pink,gold,koi,butterflies,crane].map(toTapTarget),
+    reset(){film.reset();resetPose();}});
+  function resetPose(){
+    storyTime=0;passed=()=>false;time=turn=trail=0;heading=YAW;for(const action of Object.values(clocks))action.reset();
+    for(const thing of [...things,lotus])thing.reset();
+    hero.reset();rest();sparkles.clear();home();if(!film.playing)settle();update(0);
+  }
+  resetPose();
+  return Object.assign(result,{watch:film});
 }
