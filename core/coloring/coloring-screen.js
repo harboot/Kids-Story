@@ -15,7 +15,6 @@ const CONFIRM_MS = 3000; // "clear all" asks for a second tap within this time
 const TAP = 10; // pixels a finger may move in Play and still be a tap
 const TALL = 2.2; // the picture fills the width, but is at most this many screens high (a story may allow more)
 const THUMB = 44; // the scroll bar's round handle, in pixels (user, 2026-12-29)
-const SIDE_BAR = 46; // the scroll bar under a wide picture, with its gap
 export const MAX_ZOOM = 3; // how far two fingers can enlarge a picture (user, 2026-12-28)
 const SECOND_FINGER = 300; // ms: a second finger this soon makes the first one's mark a mistake
 const STRAY = 30; // pixels: and so does one while the first finger has hardly moved this far
@@ -26,9 +25,6 @@ export function pagePoint({ left, top, width, height }, page, clientX, clientY) 
   const scale = Math.min(width / page.width, height / page.height);
   return [(clientX - left - (width - page.width * scale) / 2) / scale, (clientY - top - (height - page.height * scale) / 2) / scale];
 }
-
-/** A wide drawing that would leave room above and below it: it takes the full height instead. */
-export const sideways = ({ width, height }, page) => page.width > page.height && width * page.height / page.width < height - SIDE_BAR;
 
 /** How large the picture is in its frame, and how far it can scroll: down (`hidden`) or sideways (`aside`). */
 export function fitPage({ width, height }, page, tall = TALL) {
@@ -49,7 +45,8 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   }
   const panel = $('#coloring'), message = $('#coloring-message'), frame = $('#coloring-view'), stage = $('#coloring-stage'), back = $('#coloring-back');
   const paper = $('#coloring-paint'), lines = $('#coloring-lines'), palette = $('#coloring-palette');
-  const bar = $('#coloring-scroll'), thumb = $('#coloring-thumb');
+  // The bar on the right moves the picture up and down, the one at the bottom moves it sideways.
+  const bars = [['y', '#coloring-scroll', '#coloring-thumb'], ['x', '#coloring-scroll-x', '#coloring-thumb-x']].map(([axis, track, handle]) => ({ axis, bar: $(track), thumb: $(handle) }));
   const clearButton = $('#coloring-clear'), playButton = $('#coloring-play');
   const models = $('#coloring-models'), modelName = $('#coloring-model-name');
   const saved = new Map(); // the paint of each page stays while the app is open
@@ -93,9 +90,6 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     clearButton.toggleAttribute('data-armed', clearTimer !== null);
     back.setAttribute('aria-label', t(mode === 'play' ? 'coloring.again' : 'coloring.close'));
     modelName.textContent = pages?.label() ?? '';
-    const scrollKey = across ? 'coloring.scrollSide' : 'coloring.scroll';
-    bar.setAttribute('data-i18n-label', scrollKey);
-    bar.setAttribute('aria-label', t(scrollKey));
   }
   onLanguageChange(label);
 
@@ -155,38 +149,32 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     pen.putImageData(image, 0, 0, x, y, width, height);
   }
 
-  // A tall picture fills the width and the bar on its right moves it up and down; a wide one
-  // fills the height and the bar under it moves it sideways. One finger paints; two fingers
-  // enlarge the picture and move it any way (a computer's wheel enlarges too).
-  let sx = null, sy = null, held = null, across = false, zoom = 1; // sx, sy: 0 left/top .. 1 right/bottom
+  // A tall picture fills the width and a wide one the height; each bar shows while the picture is
+  // larger than the stage that way. One finger paints; two fingers enlarge the picture and move it
+  // any way (a computer's wheel enlarges too).
+  let sx = null, sy = null, held = null, zoom = 1; // sx, sy: 0 left/top .. 1 right/bottom
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   /** `redraw` false leaves the lines as they are until the fingers are lifted. */
   function layout({ redraw = true } = {}) {
     if (mode !== 'draw') return;
-    const side = sideways({ width: frame.clientWidth, height: frame.clientHeight }, current.page);
-    if (side !== across || sx === null) {
-      across = side;
-      if (side) frame.dataset.sideways = ''; else delete frame.dataset.sideways;
-      bar.setAttribute('aria-orientation', side ? 'horizontal' : 'vertical');
-      sx = .5; sy = side ? .5 : 0; // a wide picture starts at its middle, a tall one at its top
-      label();
-    }
+    if (sx === null) { sx = .5; sy = 0; } // a wide picture starts at its middle, a tall one at its top
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height) return;
     const fit = fitPage({ width, height }, current.page, current.content.page?.tall);
     const size = { width: fit.width * zoom, height: fit.height * zoom };
     size.aside = Math.max(0, size.width - width); size.hidden = Math.max(0, size.height - height);
     drawLines(size.width, redraw);
-    const scrolled = across ? sx : sy, spare = across ? size.aside : size.hidden, long = across ? bar.clientWidth : bar.clientHeight;
-    const handle = THUMB;
     for (const canvas of [paper, lines]) Object.assign(canvas.style, { width: `${size.width}px`, height: `${size.height}px`,
       left: `${size.aside ? -size.aside * sx : (width - size.width) / 2}px`,
       top: `${size.hidden ? -size.hidden * sy : (height - size.height) / 2}px` });
-    bar.style.visibility = spare ? '' : 'hidden';
-    const at = `${(long - handle) * scrolled}px`;
-    Object.assign(thumb.style, across ? { left: at, top: '' } : { top: at, left: '' });
-    bar.setAttribute('aria-valuenow', String(Math.round(scrolled * 100)));
-    return { ...size, spare, scrolled, travel: Math.max(1, long - handle), handle };
+    for (const { axis, bar, thumb } of bars) {
+      const side = axis === 'x', spare = side ? size.aside : size.hidden, scrolled = side ? sx : sy;
+      bar.style.visibility = spare ? '' : 'hidden';
+      const travel = Math.max(1, (side ? bar.clientWidth : bar.clientHeight) - THUMB);
+      Object.assign(thumb.style, side ? { left: `${travel * scrolled}px` } : { top: `${travel * scrolled}px` });
+      bar.setAttribute('aria-valuenow', String(Math.round(scrolled * 100)));
+    }
+    return size;
   }
   /** The lines keep their width on the screen, so they are drawn for the size of the picture. */
   function drawLines(shown, redraw) {
@@ -213,30 +201,31 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     const x = clientX - box.left, y = clientY - box.top;
     return { x, y, fx: (x - parseFloat(shown.left)) / parseFloat(shown.width), fy: (y - parseFloat(shown.top)) / parseFloat(shown.height) };
   }
-  /** Where a finger is along the bar. */
-  const along = event => across ? event.clientX - bar.getBoundingClientRect().left : event.clientY - bar.getBoundingClientRect().top;
-  function scrollTo(value) { if (across) sx = clamp(value, 0, 1); else sy = clamp(value, 0, 1); layout(); }
   if (globalThis.ResizeObserver) new ResizeObserver(() => layout()).observe(stage);
-  bar.addEventListener('pointerdown', event => {
-    const size = layout();
-    if (!size || held) return;
-    event.preventDefault();
-    bar.setPointerCapture?.(event.pointerId);
-    const y = along(event), top = size.travel * size.scrolled;
-    // Beside the handle, it jumps to the finger; on it, it stays under the finger.
-    held = { id: event.pointerId, grip: y >= top && y <= top + size.handle ? y - top : size.handle / 2 };
-    scrollTo((y - held.grip) / size.travel);
-  });
-  bar.addEventListener('pointermove', event => {
-    if (held?.id !== event.pointerId) return;
-    const size = layout();
-    if (size) scrollTo((along(event) - held.grip) / size.travel);
-  });
-  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) bar.addEventListener(name, event => { if (held?.id === event.pointerId) held = null; });
-  bar.addEventListener('keydown', event => {
-    const step = { ArrowUp: -.1, ArrowLeft: -.1, ArrowDown: .1, ArrowRight: .1, PageUp: -.4, PageDown: .4, Home: -1, End: 1 }[event.key];
-    if (step) { event.preventDefault(); scrollTo((across ? sx : sy) + step); }
-  });
+  for (const { axis, bar } of bars) {
+    const side = axis === 'x';
+    /** Where a finger is along this bar. */
+    const along = event => side ? event.clientX - bar.getBoundingClientRect().left : event.clientY - bar.getBoundingClientRect().top;
+    const travel = () => Math.max(1, (side ? bar.clientWidth : bar.clientHeight) - THUMB);
+    const scrollTo = value => { if (side) sx = clamp(value, 0, 1); else sy = clamp(value, 0, 1); layout(); };
+    bar.addEventListener('pointerdown', event => {
+      if (!layout() || held) return;
+      event.preventDefault();
+      bar.setPointerCapture?.(event.pointerId);
+      const y = along(event), top = travel() * (side ? sx : sy);
+      // On the handle it stays under the finger; beside it, it jumps there.
+      held = { bar, id: event.pointerId, grip: y >= top && y <= top + THUMB ? y - top : THUMB / 2 };
+      scrollTo((y - held.grip) / travel());
+    });
+    bar.addEventListener('pointermove', event => {
+      if (held?.bar === bar && held.id === event.pointerId) scrollTo((along(event) - held.grip) / travel());
+    });
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) bar.addEventListener(name, event => { if (held?.bar === bar && held.id === event.pointerId) held = null; });
+    bar.addEventListener('keydown', event => {
+      const step = { ArrowUp: -.1, ArrowLeft: -.1, ArrowDown: .1, ArrowRight: .1, PageUp: -.4, PageDown: .4, Home: -1, End: 1 }[event.key];
+      if (step) { event.preventDefault(); scrollTo((side ? sx : sy) + step); }
+    });
+  }
   frame.addEventListener('wheel', event => {
     if (mode !== 'draw' || !layout()) return;
     event.preventDefault();
