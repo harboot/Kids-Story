@@ -3,13 +3,15 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { between } from '../../core/story-watch.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { MOUSE_COUNT, createCat, createMice } from './animals.js';
 import { createStorySound } from './audio.js';
 import { cinderellaPose } from './camera.js';
 import { ROOM, createCookroom, createFireDream, createWindowView, roomGround } from './cookroom.js';
+import { createHearthFilm } from './hearth-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -32,20 +34,6 @@ const S = HEARTH_STEPS;
 export const hearthGround = (x, z) => ([L.prunella, L.marigold].some(one => Math.hypot(x - one.x, z - one.z) < .8) ? 2 : Math.hypot(x - L.cat.x, z - L.cat.z) < 1 ? .8 : roomGround(x, z));
 // An interior: the camera turns only round its open front.
 export const HEARTH_POSE = cinderellaPose([L.cinderella.x, L.cinderella.z], { orbitGround: hearthGround, turnLimit: .8 });
-export const HEARTH_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-1.2, 1.5, -3], angle: .4, distance: 5.2, height: 1 }, // the fire and the broom
-    { t: 2, look: [-.8, 1.4, -2.4], angle: .2, distance: 3.5, height: .5 },
-    { t: 3.4, look: [-.4, 1.5, -2.5], angle: .05, distance: 3.9, height: .5 },
-    { t: 5.2, look: [2.9, 1.5, -2.9], angle: -.1, distance: 4.3, height: .5 }, // here they come
-    { t: 6.5, look: [2.7, 1.4, -2.6], angle: -.15, distance: 4.3, height: .5 },
-    { t: 7.6, look: [.7, 1.3, -2], angle: 0, distance: 4.4, height: .6 }, // yes, sisters
-    { t: 9.4, look: [.1, 1.2, .4], angle: .1, distance: 3.9, height: .8 },
-    { t: 10.8, look: [.45, .75, .95], angle: .25, distance: 2.9, height: .8 }, // bread for everybody
-    { t: 12.3, look: [.35, .85, .9], angle: .35, distance: 3.1, height: .9 },
-  ],
-});
 /** Her wonders, in the order the taps play them. */
 export const WONDERS = Object.freeze({ order: Object.freeze(['waltz', 'dream', 'tower']),
   waltz: Object.freeze({ end: 8, dance: [.2, 6.9], turn: [.5, 6.9], curtsy: [6.9, 7.4] }),
@@ -61,8 +49,8 @@ export const WONDER_CINEMATICS = Object.freeze({
 /** The tower: three mice, then two, then one. */
 export const TOWER = Object.freeze([[-.3, 0], [0, 0], [.3, 0], [-.15, .36], [.15, .36], [0, .72]].map(spot => Object.freeze(spot)));
 
-export function createHearthScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hearth'), ...HEARTH_POSE, renderScene: scene, intro: HEARTH_INTRO });
+export function createHearthScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hearth'), ...HEARTH_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xffe2b4, fog: [44, 120], fogColor: 0xffecc8, hemisphere: [0xfff0d6, 0xb08058, 2.2], sun: { color: 0xffe0a4, intensity: 1.7, position: [-4, 7, 10] } });
   const sky = addSky(THREE, scene, { top: 0x74b4e6, mid: 0xffdca4, horizon: 0xfff0c8, sun: { direction: [-.75, .34, -.2], color: 0xfff4c4, size: 6 }, cloud: 0xfff6ea, shade: 0x9a8c84 });
@@ -75,6 +63,9 @@ export function createHearthScene({ THREE, scene, audio, reducedMotion = () => f
   const gown = new THREE.Group(); gown.name = 'Thrown gown'; scene.add(gown);
   kit.mesh(new THREE.CylinderGeometry(.14, .42, .5, 12, 1, true), lambert(THREE, 0xb274b0, { side: THREE.DoubleSide }), 0, 0, 0, 1, 1, 1, gown); kit.mesh(new THREE.CylinderGeometry(.42, .45, .08, 12), kit.matte(0xf0c850), 0, -.26, 0, 1, 1, 1, gown); kit.mesh(kit.round, kit.matte(0x8a4a8c), 0, .32, 0, .17, .16, .12, gown); for (const s of [-1, 1]) kit.mesh(kit.round, kit.matte(0x8a4a8c), s * .22, .3, 0, .14, .07, .07, gown).rotation.z = -s * .5;
 
+  const cloth = kit.mesh(kit.box, kit.matte(0xcbb69b), 0, -.075, .06, .20, .04, .15, heroine.joint('leftWrist'));
+  cloth.name = 'Scrubbing cloth';
+
   // Where the mice go: out of the hole, a half circle at her feet, a ring, a tower.
   const [hx, hz] = ROOM.hole, home = L.cinderella;
   const inHole = i => ({ x: hx + .06 * (i - 2.5), z: hz - .1 - .16 * i, yaw: 0 });
@@ -86,12 +77,12 @@ export function createHearthScene({ THREE, scene, audio, reducedMotion = () => f
   const basket = [ROOM.laundry[0], .82, ROOM.laundry[1]], hand = [L.prunella.x - .45, 1.35, L.prunella.z + .3], point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, options) => sparkles.emit(Object.assign(point, { x, y, z }), options);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !heroine.busy || reducedMotion(),
-    onSettle() { for (const one of [heroine, prunella, marigold]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createHearthFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end));
   const wonder = createActionClock(longest, { onEnd() { resetTravel(heroine.travel); rest(); } });
   let next = 0, now = WONDERS.order[0], heading = 0, stroke = 0;
-  const ready = () => clock.settled && !wonder.active && !heroine.busy;
+  const ready = () => !film.playing && !wonder.active && !heroine.busy;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() {
@@ -104,7 +95,7 @@ export function createHearthScene({ THREE, scene, audio, reducedMotion = () => f
     mice.eat = mice.dance = mice.cheer = 0; mice.speed = 3.4; mice.go(atFeet); dream.hide(); room.fire.glow = 0; cat.awake = 0;
     heroine.gear.loaf.visible = false; for (const one of [prunella, marigold]) resetTravel(one.travel);
   }
-  function settled() { rest(); if (!mice.arrived) mice.place(); drop(1); room.bells.ring = 0; }
+  function settled() { cloth.visible = false; rest(); if (!mice.arrived) mice.place(); drop(1); room.bells.ring = 0; }
   /** The gown on its way (0..1) from Prunella's hand to the basket. */
   function drop(k) {
     gown.visible = k > 0; const soft = smooth(k);
@@ -113,11 +104,13 @@ export function createHearthScene({ THREE, scene, audio, reducedMotion = () => f
     room.laundry.drop = flat;
   }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const T = heroine.travel, way = smooth(span(t, S.walk)), { position: [x, , z], yaw } = homeward.progress(way);
     const want = t < S.enter[1] - .9 ? .55 : t < S.walk[0] ? 1.7 : t < S.walk[1] - .3 ? yaw : .55;
     heading = t < .05 ? .55 : turnToward(heading, t > S.kneel[1] ? home.yaw : want, dt, 3);
-    Object.assign(T, { weight: 1, x, z, yaw: heading, walk: hold(t, [S.walk[0], S.walk[1] - .35], .35), sweep: hold(t, S.sweep, .5), curtsy: hold(t, S.curtsy, .45), kneel: hold(t, S.kneel, .8), offer: hold(t, [S.kneel[0] + .5, S.kneel[1] - .3], .7) });
+    const scrub = between(t, 1.43, 2.96, .35);
+    cloth.visible = scrub > .18;
+    Object.assign(T, { weight: 1, x, z, yaw: heading, walk: hold(t, [S.walk[0], S.walk[1] - .35], .35), sweep: hold(t, S.sweep, .5) * (1 - scrub), bow: .38 * scrub, curtsy: hold(t, S.curtsy, .45), kneel: Math.max(scrub, hold(t, S.kneel, .8)), offer: Math.max(scrub * (.52 + .3 * Math.sin(heroine.swing)), hold(t, [S.kneel[0] + .5, S.kneel[1] - .3], .7)) });
     heroine.gear.loaf.visible = t > S.walk[0] + .3 && t < S.eat[0] + .2;
     room.bells.ring = hold(t, S.ring, .3); cat.awake = hold(t, [S.ring[0] + .2, S.walk[0]], .4);
     // Dust flies at the end of every stroke of the broom.
@@ -132,17 +125,17 @@ export function createHearthScene({ THREE, scene, audio, reducedMotion = () => f
     prunella.travel.fan = hold(t, [S.walk[0], 12.6], .7); marigold.travel.laugh = hold(t, [S.toss[1], S.toss[1] + 1.4], .6);
     drop(span(t, S.toss));
     if (t >= S.scurry) mice.go(atFeet); mice.eat = hold(t, S.eat, .4); mice.cheer = hold(t, [S.kneel[0], S.eat[0]], .4);
-    if (clock.passed(.05)) sound('morning');
-    if (clock.passed(.2)) sound('broom');
-    if (clock.passed(S.ring[0])) sound('bells');
-    if (clock.passed(S.enter[0] + .5)) sound('heels');
-    if (clock.passed(S.call[0] + .35)) sound('faster');
-    if (clock.passed(S.toss[0])) sound('whoosh');
-    if (clock.passed(S.toss[1])) { sound('flop'); sparkle(basket[0], 1, basket[2], { amount: 10, spread: .6, tint: 0xf0dcc0 }); }
-    if (clock.passed(S.toss[1] + .3)) sound('titter');
-    if (clock.passed(S.walk[0] + .1)) { sound('steps'); sound('scurry'); }
-    if (clock.passed(S.eat[0] - .4)) { sound('kind'); sparkle(.7, .8, 1.3, { amount: 12, spread: .7, tint: 0xffe08a }); }
-    if (clock.passed(S.eat[0])) sound('nibble');
+    if (passed(.05)) sound('morning');
+    if (passed(.2)) sound('broom');
+    if (passed(S.ring[0])) sound('bells');
+    if (passed(S.enter[0] + .5)) sound('heels');
+    if (passed(S.call[0] + .35)) sound('faster');
+    if (passed(S.toss[0])) sound('whoosh');
+    if (passed(S.toss[1])) { sound('flop'); sparkle(basket[0], 1, basket[2], { amount: 10, spread: .6, tint: 0xf0dcc0 }); }
+    if (passed(S.toss[1] + .3)) sound('titter');
+    if (passed(S.walk[0] + .1)) { sound('steps'); sound('scurry'); }
+    if (passed(S.eat[0] - .4)) { sound('kind'); sparkle(.7, .8, 1.3, { amount: 12, spread: .7, tint: 0xffe08a }); }
+    if (passed(S.eat[0])) sound('nibble');
   }
 
   function work(n, dt) {
@@ -176,22 +169,26 @@ export function createHearthScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0;
+    if (film.playing) { act(storyTime, step); passed = () => false; }
     else { const n = wonder.update(step); if (wonder.active) work(n, step); }
     for (const thing of [heroine, prunella, marigold, mice, cat, room, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, wonder, heroine, prunella, marigold, cat, room, sky]) thing.reset();
-    sparkles.clear(); next = heading = stroke = 0; now = WONDERS.order[0]; rest(); drop(0); mice.go(inHole); mice.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [wonder, heroine, prunella, marigold, cat, room, sky]) thing.reset();
+    sparkles.clear(); next = heading = stroke = 0; now = WONDERS.order[0]; settled();
+    if (film.playing) { mice.go(inHole); drop(0); }
+    mice.reset();
     for (const entrance of entrances) entrance.yaw = 0;
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.hearth, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.hearth, tapTargets: [
     { ...targetOf(heroine), cinematic: story.cinematic, onTap: story.onTap },
     ...[prunella, marigold, mice, cat, ...room.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

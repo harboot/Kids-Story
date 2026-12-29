@@ -155,8 +155,8 @@ test('only the painted mermaid has a Play shadow, following the sand and fading 
   assert.ok(highest > lowest && faint < dark && faint > 0);
 });
 
-test('the palette has fifteen colors and no white', () => {
-  assert.equal(PALETTE.length, 15);
+test('the palette has twenty-one colors and no white', () => {
+  assert.equal(PALETTE.length, 21);
   assert.deepEqual(paintColor(ERASER), [255, 255, 255]);
   for (let i = 1; i <= PALETTE.length; i++) assert.ok(Math.min(...paintColor(i)) < 200, PALETTE[i - 1].id);
   const pixels = new Uint8ClampedArray(page.part.length * 4);
@@ -227,8 +227,8 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
     return own;
   };
   const screen = createColoringScreen({ THREE, root, view, onClose: () => closed++, painted: async () => {}, request: run => frames.push(run), cancel: () => { frames.length = 0; } });
-  assert.equal($('#coloring-palette').children.length, 18, '15 colors, eraser, undo, clear all');
-  assert.deepEqual($('#coloring-palette').children.slice(15, 18).map(button => button === $('#coloring-clear')), [false, false, true]);
+  assert.equal($('#coloring-palette').children.length, 24, '21 colors, eraser, undo, clear all');
+  assert.deepEqual($('#coloring-palette').children.slice(21, 24).map(button => button === $('#coloring-clear')), [false, false, true]);
   assert.equal(await screen.open('mermaid', create), true);
   assert.equal(root.dataset.coloring, 'draw');
   const shown = parseFloat($('#coloring-paint').style.width);
@@ -238,7 +238,7 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   $('#coloring-palette').children[5].fire('click');
   stroke();
   assert.equal(dot(), 6);
-  $('#coloring-palette').children[15].fire('click');
+  $('#coloring-palette').children[21].fire('click');
   stroke();
   assert.equal(dot(), ERASER);
   $('#coloring-palette').children[1].fire('click');
@@ -248,7 +248,7 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   assert.equal($('#coloring-message').hidden, false);
   $('#coloring-clear').fire('click');
   assert.equal(screen.paint.empty, true);
-  const undo = $('#coloring-palette').children[16];
+  const undo = $('#coloring-palette').children[22];
   assert.equal(undo.disabled, false);
   undo.fire('click');
   assert.equal(dot(), 2, 'undo brings back what was cleared');
