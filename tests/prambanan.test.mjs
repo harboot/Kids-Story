@@ -1,3 +1,5 @@
+import { CONDITION_TIME as conditionTime } from '../stories/prambanan/condition-watch.js';
+import { SUMMON_TIME as summonTime } from '../stories/prambanan/summon-watch.js';
 import { MORNING_TIME as morningTime } from '../stories/prambanan/morning-watch.js';
 import { PROPOSAL_TIME as proposalTime } from '../stories/prambanan/proposal-watch.js';
 import assert from 'node:assert/strict';
@@ -8,10 +10,10 @@ import { COUNT_REPLAY, FINALE_INTRO, FINALE_POSE, STATUE_STEPS, finaleGround } f
 import { DAWN_INTRO, DAWN_POSE, DAWN_STEPS, GLOW_REPLAY, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_INTRO, MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { DOUBT_REPLAY, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
-import { CALL_REPLAY, SUMMON_INTRO, SUMMON_POSE, SUMMON_STEPS, summonGround } from '../stories/prambanan/summon-scene.js';
+import { CALL_REPLAY, SUMMON_POSE, SUMMON_STEPS, summonGround } from '../stories/prambanan/summon-scene.js';
 import { IDEA_REPLAY, WORRY_INTRO, WORRY_POSE, WORRY_STEPS, worryGround } from '../stories/prambanan/worry-scene.js';
 import { FLEE_INTRO, FLEE_LAYOUT, FLEE_POSE, FLEE_STEPS, STONE_CINEMATIC, fleeGround } from '../stories/prambanan/flee-scene.js';
-import { CONDITION_INTRO, CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
+import { CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
 import { DANCE_REPLAY, MORNING_LAYOUT, MORNING_POSE, MORNING_STEPS, morningGround } from '../stories/prambanan/morning-scene.js';
 import { GLOW_AGAIN, TODAY_INTRO, TODAY_LAYOUT, TODAY_POSE, TODAY_STEPS, todayGround } from '../stories/prambanan/today-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
@@ -65,7 +67,7 @@ checkScaleAndTempo(story, { scenery: /^(palace-gamelan|royal-procession|main-tem
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the gate and trees at scale ${scale}`, () => {
-  for (const plan of [CONDITION_INTRO, THOUSAND_REPLAY]) assertCameraClear(plan, conditionGround, 36, scale, CONDITION_POSE);
+  for (const plan of [THOUSAND_REPLAY]) assertCameraClear(plan, conditionGround, 36, scale, CONDITION_POSE);
 });
 
 test('Rara strolls by the lotus pool, gets her idea and asks for a thousand temples; the koi and peacock replay', () => {
@@ -76,12 +78,14 @@ test('Rara strolls by the lotus pool, gets her idea and asks for a thousand temp
   assert.equal(scene.scene.getObjectsByProperty('name', 'Split gate tower').length, 2);
   assert.equal(scene.scene.getObjectByName('Wooden village house'), undefined);
   const rara = scene.scene.getObjectByName('Rara Jonggrang');
+  const home = rara.position.clone();
+  const to = watchTo(scene, conditionTime);
   const start = rara.position.clone();
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  advance(CONDITION_STEPS.ask[1]);
+  to(CONDITION_STEPS.ask[1]);
   assert.ok(rara.position.distanceTo(start) > 2);
   assert.ok(cues.includes(SOUNDS.condition));
-  advance(CONDITION_STEPS.settle + 3 - CONDITION_STEPS.ask[1]);
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'rara');
   assert.ok(target.cinematic());
   target.onTap();
@@ -95,14 +99,14 @@ test('Rara strolls by the lotus pool, gets her idea and asks for a thousand temp
   advance(.6);
   assert.ok(tail.rotation.x < -.8);
   scene.reset();
-  assert.deepEqual(rara.position.toArray(), start.toArray());
+  assert.deepEqual(rara.position.toArray(), home.toArray());
   assert.equal(koi.visible, false);
   assert.equal(Math.abs(tail.rotation.x), 0);
   loader.unload();
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Summon cameras clear the hill and trees at scale ${scale}`, () => {
-  for (const plan of [SUMMON_INTRO, CALL_REPLAY]) assertCameraClear(plan, summonGround, 36, scale, SUMMON_POSE);
+  for (const plan of [CALL_REPLAY]) assertCameraClear(plan, summonGround, 36, scale, SUMMON_POSE);
 });
 
 test('Bandung sits still with closed eyes and the spirits rise one by one, then bow', () => {
@@ -112,15 +116,17 @@ test('Bandung sits still with closed eyes and the spirits rise one by one, then 
   const moon = scene.scene.getObjectByName('Rising full moon');
   assert.equal(spirits.length, 6);
   assert.equal(scene.scene.getObjectByName('Prambanan-inspired temple'), undefined);
+  const home = moon.position.y;
+  const to = watchTo(scene, summonTime);
   assert.ok(spirits.every(spirit => !spirit.visible));
   const low = moon.position.y;
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  advance(SUMMON_STEPS.rise[0] + .8);
+  to(SUMMON_STEPS.rise[0] + .8);
   assert.ok(spirits[0].visible && !spirits[5].visible, 'they rise one by one');
-  advance(SUMMON_STEPS.bow[0] + .8 - SUMMON_STEPS.rise[0] - .8);
+  to(SUMMON_STEPS.bow[0] + .8);
   assert.ok(spirits.every(spirit => spirit.visible && spirit.rotation.x > .2), 'all bow');
   assert.ok(moon.position.y > low + 2);
-  advance(4);
+  scene.reset();
   assert.ok(spirits.every(spirit => Math.abs(spirit.rotation.x) < .01));
   const bandung = scene.tapTargets.find(entry => entry.id === 'bandung');
   assert.ok(bandung.cinematic());
@@ -128,8 +134,8 @@ test('Bandung sits still with closed eyes and the spirits rise one by one, then 
   advance(2.6);
   assert.ok(spirits.every(spirit => spirit.rotation.x > .2), 'the story tap bows them again');
   scene.reset();
-  assert.ok(spirits.every(spirit => !spirit.visible));
-  assert.equal(moon.position.y, low);
+  assert.ok(spirits.every(spirit => spirit.visible && Math.abs(spirit.rotation.x) < .01));
+  assert.equal(moon.position.y, home);
   loader.unload();
 });
 
