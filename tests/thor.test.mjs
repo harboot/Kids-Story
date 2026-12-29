@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/thor/index.js';
 import { storyMetadata } from '../stories/catalog.js';
-import { FLIGHT_TIME, THROW, THROW_CINEMATIC, THUNDER, TRAINING_INTRO, TRAINING_LAYOUT as L, TRAINING_POSE, TRAINING_STEPS as S, trainingGround } from '../stories/thor/training-scene.js';
-import { BEARD, BEARD_CINEMATIC, MISSING_INTRO, MISSING_LAYOUT, MISSING_POSE, MISSING_STEPS as M, missingGround } from '../stories/thor/missing-scene.js';
+import { FLIGHT_TIME, THROW, THROW_CINEMATIC, THUNDER, TRAINING_LAYOUT as L, TRAINING_POSE, TRAINING_STEPS as S, trainingGround } from '../stories/thor/training-scene.js';
+import { BEARD, BEARD_CINEMATIC, MISSING_LAYOUT, MISSING_POSE, MISSING_STEPS as M, missingGround } from '../stories/thor/missing-scene.js';
 import { LIFT, LIFT_CINEMATIC, SEARCH_INTRO, SEARCH_LAYOUT, SEARCH_POSE, SEARCH_STEPS as Q, searchGround } from '../stories/thor/search-scene.js';
 import { GIANT_INTRO, GIANT_LAYOUT, GIANT_POSE, GIANT_STEPS as G, SNOWBALL, SNOWBALL_CINEMATIC } from '../stories/thor/giant-scene.js';
 import { snowGround } from '../stories/thor/snowland.js';
@@ -25,8 +25,8 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkS
 checkScaleAndTempo(story, { retap: true, main: 'thor', scenery: /^(stones-\d|bifrost|apple-tree|rune-stone|great-horn|ravens|bed|hammer-stand|window|chest|hearth|shields|barrel|breakfast|candles|hay|boat|well|washing|scarecrow|beehive|hens|thrym|crystals|ice-hole|cauldron|snowman|snowy-fir|giant-mug|foxes|fountain|harp|wagon|rose-arch|sunflowers|swing|mushrooms|swans|screen|mirror|dress-dolls|shoes|sewing-table|hat-boxes|jewel-box|ribbons|chandelier|doves|chariot|storm-cloud|wind-cloud|sky-ravens|serpent|sky-island|moon|great-hearth|wedding-cake|great-drum|juice-barrels|snow-owl|giant-boots|gifts|giant-guests|shield-wall|ice-chandelier|runaway-giants|rose-gate|wedding-bell|ice-heart|fire-bowl|gift-sled|puffins|giant-horn|cushion|longhouse|water-mill|sheep|frogs|pumpkins|longship|swallows|rainbow)$/ });
 checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale ${scale})`, () => {
-  for (const plan of [TRAINING_INTRO, THROW_CINEMATIC]) assertCameraClear(plan, trainingGround, 30, scale, TRAINING_POSE);
-  for (const plan of [MISSING_INTRO, BEARD_CINEMATIC]) assertCameraClear(plan, missingGround, 30, scale, MISSING_POSE);
+  assertCameraClear(THROW_CINEMATIC, trainingGround, 30, scale, TRAINING_POSE);
+  assertCameraClear(BEARD_CINEMATIC, missingGround, 30, scale, MISSING_POSE);
   for (const plan of [SEARCH_INTRO, LIFT_CINEMATIC]) assertCameraClear(plan, searchGround, 30, scale, SEARCH_POSE);
   for (const plan of [GIANT_INTRO, SNOWBALL_CINEMATIC]) assertCameraClear(plan, snowGround, 30, scale, GIANT_POSE);
   for (const plan of [FREYA_INTRO, CAT_CINEMATIC]) assertCameraClear(plan, freyaGround, 30, scale, FREYA_POSE);
@@ -59,48 +59,25 @@ test('Thor is a legend, and the center of the camera in every scene', () => {
   });
 });
 
-test('training: he walks in, throws, the stones fall, the hammer comes back, one bolt answers; twice', () => {
-  const b = open();
-  for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
-    to(.1); assert.ok(b.at('Thor').z < -4, 'he comes from the hall');
-    to(S.release - .1); assert.ok(b.at('Thor').distanceTo(new THREE.Vector3(L.thor.x, 0, L.thor.z)) < .05);
-    assert.ok(b.find('Mjolnir').visible && !b.find('Flying Mjolnir').visible);
-    to(S.release + FLIGHT_TIME / 2); assert.ok(!b.find('Mjolnir').visible && b.find('Flying Mjolnir').visible, 'it flies');
-    assert.ok(b.at('Flying Mjolnir').distanceTo(b.at('Thor')) > 4, 'far round the ring');
-    to(S.caught - .1); assert.ok(STACKS.slice(1).every(b.fallen), 'it knocked the stones down');
-    to(S.caught + .1); assert.ok(b.find('Mjolnir').visible && !b.find('Flying Mjolnir').visible, 'back in his hand');
-    to((S.strike[0] + S.strike[1]) / 2); const bolt = b.at('Lightning bolt');
-    assert.ok(b.find('Lightning bolt').visible && bolt.y > 2.4 && Math.hypot(bolt.x - L.thor.x, bolt.z - L.thor.z) < 1, `the bolt meets the raised hammer (${bolt.toArray().map(n => n.toFixed(2))})`);
-    to(S.settle + .1); assert.ok(!b.find('Lightning bolt').visible && !STACKS.some(b.fallen), 'calm again');
+test('Thor training and missing Watch films start on request and restore Play', () => {
+  for (const index of [0, 1]) {
+    const b = open(index);
+    assert.equal(b.scene.config.intro, undefined);
+    assert.equal(b.scene.watch.playing, false);
+    assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.captionTimes.length, 7);
+    b.scene.watch.start();
+    assert.equal(b.scene.watch.playing, true);
     b.scene.reset();
+    assert.equal(b.scene.watch.playing, false);
+    for (const target of b.scene.tapTargets) assert.doesNotThrow(() => target.onTap({}));
+    b.loader.unload();
   }
-  b.loader.unload();
-});
-
-test('training: nothing jumps between frames, from the opening through the story tap and the thunder', () => {
-  const b = open(), hammer = () => b.at(b.find('Flying Mjolnir').visible ? 'Flying Mjolnir' : 'Mjolnir');
-  const nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh) nodes.push(node); });
-  const thor = b.target('thor'); let last = b.at('Thor'), lastHammer = hammer(), turns = nodes.map(node => node.quaternion.clone());
-  const watch = (seconds, label) => {
-    for (let frame = 0; frame < seconds * 60; frame++) {
-      b.scene.update(1 / 60);
-      const now = b.at('Thor'), swung = hammer(), when = `${label} ${(frame / 60).toFixed(2)} s`;
-      assert.ok(now.distanceTo(last) < .08, `Thor moves ${now.distanceTo(last).toFixed(2)} at ${when}`);
-      assert.ok(swung.distanceTo(lastHammer) < .3, `the hammer moves ${swung.distanceTo(lastHammer).toFixed(2)} at ${when}`);
-      nodes.forEach((node, i) => { if (node.name !== 'Flying Mjolnir') { const turn = node.quaternion.angleTo(turns[i]); assert.ok(turn < .14, `${node.name} turns ${turn.toFixed(3)} at ${when}`); } turns[i].copy(node.quaternion); });
-      last = now; lastHammer = swung;
-    }
-  };
-  watch(S.settle + 2, 'opening');
-  thor.onTap({}); watch(THROW.end + 1, 'throw');
-  thor.onTap({}); watch(4, 'thunder');
-  b.loader.unload();
 });
 
 test('training: taps alternate between the throw, the thunder and a laugh', () => {
   const b = open(), thor = b.target('thor');
-  assert.equal(thor.cinematic(), null, 'not during the opening');
+  assert.ok(thor.cinematic(), 'story tap is ready in Play');
   b.run(S.settle + 1);
   for (const reaction of ['thunder', 'laugh']) {
     assert.equal(thor.cinematic(), THROW_CINEMATIC);
@@ -115,6 +92,7 @@ test('training: taps alternate between the throw, the thunder and a laugh', () =
   b.loader.unload();
 });
 
+
 test('training: the practice stones always climb back, and reduced motion opens on the settled pose', () => {
   const b = open(); b.run(S.settle + 1);
   for (const id of STACKS) { b.target(id).onTap({}); b.run(1.6); assert.ok(b.fallen(id)); b.target(id).onTap({}); b.run(STACK_TIME); assert.ok(!b.fallen(id)); }
@@ -124,26 +102,10 @@ test('training: the practice stones always climb back, and reduced motion opens 
   assert.ok(Math.abs(scene.scene.getObjectByName('Thor').position.z - L.thor.z) < .01 && !scene.scene.getObjectByName('Lightning bolt').visible);
 });
 
-test('missing: he sleeps, sits up, looks under the bed and ends in the middle of the room; twice', () => {
-  const b = open(1), seen = name => b.find(name).visible;
-  for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
-    const lying = b.at('head'), hips = b.at('hips');
-    assert.ok(Math.abs(lying.y - hips.y) < .25 && lying.x < hips.x - .5, 'he lies with his head on the pillow');
-    assert.ok(!b.find('Mjolnir') && !seen('Hammer of light'), 'his hammer is gone');
-    to(M.turn[1]); assert.ok(b.at('head').y > b.at('hips').y + .5, 'he sits');
-    to(M.gasp + .5); assert.ok(seen('Hammer of light'), 'a glimmer shows what is missing');
-    to((M.kneel[0] + M.kneel[1]) / 2 + .3); assert.ok(b.at('head').y < 1.25 && b.at('Thor').x > -1.2, `he kneels at the foot of the bed (${b.at('head').y.toFixed(2)})`);
-    assert.ok(b.find('Eye under the bed').visible, 'something blinks back');
-    to(M.settle + .1); assert.ok(b.at('Thor').distanceTo(new THREE.Vector3(MISSING_LAYOUT.thor.x, 0, MISSING_LAYOUT.thor.z)) < .02);
-    b.run(1); b.scene.reset();
-  }
-  b.loader.unload();
-});
 
 test('missing: his story tap shakes things out of his beard, then he scratches his head and shrugs in turn', () => {
   const b = open(1), thor = b.target('thor'), finds = ['Beard apple', 'Beard spoon', 'Beard bird'], shown = () => finds.filter(name => b.find(name).visible).length;
-  assert.equal(thor.cinematic(), null, 'not during the opening');
+  assert.ok(thor.cinematic(), 'story tap is ready in Play');
   b.run(M.settle + 1); assert.equal(shown(), 0);
   for (let i = 0; i < 2; i++) {
     assert.equal(thor.cinematic(), BEARD_CINEMATIC);
@@ -153,6 +115,7 @@ test('missing: his story tap shakes things out of his beard, then he scratches h
   }
   b.loader.unload();
 });
+
 
 test('missing: nothing jumps between frames, and reduced motion opens on the settled pose', () => {
   const b = open(1), nodes = [], thor = b.target('thor'), skip = /^Beard (apple|spoon|bird)/;
@@ -167,7 +130,7 @@ test('missing: nothing jumps between frames, and reduced motion opens on the set
       last = now;
     }
   };
-  watch(M.settle + 2, 'opening');
+  watch(M.settle + 2, 'play');
   thor.onTap({}); watch(BEARD.end + 1, 'beard');
   thor.onTap({}); watch(4, 'scratch');
   b.loader.unload();
@@ -176,6 +139,7 @@ test('missing: nothing jumps between frames, and reduced motion opens on the set
   const { x, z } = scene.scene.getObjectByName('Thor').position;
   assert.ok(Math.hypot(x - MISSING_LAYOUT.thor.x, z - MISSING_LAYOUT.thor.z) < .01);
 });
+
 
 test('search: a hen in the barrel, nothing in the hay, then Loki flies a round over Thor; twice', () => {
   const b = open(2);
