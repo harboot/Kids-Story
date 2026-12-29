@@ -8,6 +8,8 @@ import { gownGround } from '../stories/cinderella/gown-scene.js';
 import { ballGround } from '../stories/cinderella/ball-scene.js';
 import { midnightGround } from '../stories/cinderella/midnight-scene.js';
 import { pumpkinGround } from '../stories/cinderella/pumpkin-scene.js';
+import { slipperGround } from '../stories/cinderella/slipper-scene.js';
+import { weddingGround } from '../stories/cinderella/wedding-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 
 checkFilms(story, {
@@ -19,4 +21,6 @@ checkFilms(story, {
   ball: { ground: ballGround, hero: 'Cinderella at the ball' },
   midnight: { ground: midnightGround, hero: 'Cinderella at the ball' },
   pumpkin: { ground: pumpkinGround },
-}, { hero: 'Cinderella', characters: ['Cinderella', 'Prunella', 'Marigold', 'Stepmother', 'Palace horse', 'Fairy godmother', 'Cinderella at the ball', 'Prince'] });
+  slipper: { ground: slipperGround },
+  wedding: { ground: weddingGround, hero: 'Cinderella at the ball' },
+}, { hero: 'Cinderella', characters: ['Cinderella', 'Prunella', 'Marigold', 'Stepmother', 'Palace horse', 'Fairy godmother', 'Cinderella at the ball', 'Prince', 'Royal herald', 'King'] });

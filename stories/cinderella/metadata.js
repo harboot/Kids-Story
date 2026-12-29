@@ -110,10 +110,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'slipper',
   title: 'The Slipper Fits',
   text: 'The prince went from house to house with the glass slipper. It was too short for Prunella and too tight for Marigold, but it fitted Cinderella perfectly! Then she smiled and took the other slipper out of her pocket.',
+  narration: Object.freeze([
+    "The prince has looked from house to house. Now he brings the slipper here.",
+    "Prunella pushes, but the little slipper is too short.",
+    "Marigold tries next. It’s too tight, and off it pops!",
+    "Cinderella comes over and asks to try it.",
+    "The glass slipper fits Cinderella perfectly!",
+    "She smiles and takes the other slipper out of her pocket.",
+    "The two slippers match. The prince has found Cinderella!",
+  ]),
 }), Object.freeze({
   id: 'wedding',
   title: 'Happily Ever After',
   text: 'There were bells, cake and roses at the royal wedding. The stepmother and her daughters said sorry, and Cinderella forgave them with a warm smile. Her fairy godmother filled the garden with stars, and they all lived happily ever after!',
+  narration: Object.freeze([
+    "Bells ring under the roses on the royal wedding day.",
+    "Cinderella and the prince walk down the aisle together.",
+    "There’s a wedding cake, and the guests cheer for the happy couple.",
+    "“We’re sorry,” say Cinderella’s stepmother and stepsisters.",
+    "Cinderella forgives them with a warm smile.",
+    "The fairy godmother floats down, bringing a trail of stars.",
+    "Stars fill the garden, and they all live happily ever after.",
+  ]),
 })]);
 export const metadata = Object.freeze({ id: 'cinderella', title: 'Cinderella',
   canvasLabel: 'Cinderella interactive 3D fairy tale', scenes: Object.freeze([...scenes, completeStoryMetadata]) });

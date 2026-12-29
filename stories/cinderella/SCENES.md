@@ -2,7 +2,7 @@
 
 Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js`.
 
-Scene 1–8 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
+Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ## Aturan
 
