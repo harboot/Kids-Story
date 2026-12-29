@@ -38,6 +38,8 @@ function testStoryOrder(stories) {
 // Pictures, styles, notes and the generated sw.js cannot change how a scene behaves.
 export const isLooksOnly = file => file === 'sw.js' || /\.(css|webp|png|jpe?g|svg|md)$/.test(file);
 const isTooling = file => /^(scripts\/|\.github\/)/.test(file) || ['.gitignore', 'LICENSE', 'status.html'].includes(file);
+// A page of its own with one 3D model: it cannot change a story.
+const modelOf = file => /^models\/([^/]+)\//.exec(file)?.[1] ?? /^(racing-duck)\.html$/.exec(file)?.[1];
 const storyOf = file => /^stories\/([^/]+)\//.exec(file)?.[1];
 const isTest = file => /^tests\/[^/]+\.test\.mjs$/.test(file);
 
@@ -92,6 +94,11 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
       continue;
     }
     if (isTooling(file)) continue;
+    const model = modelOf(file);
+    if (model) {
+      for (const [name, source] of Object.entries(tests)) if (source.includes(`models/${model}/`)) files.add(name);
+      continue;
+    }
     const story = storyOf(file);
     // CORE, the shell, the catalog, test helpers and anything unknown can affect every story.
     if (stories.includes(story)) touched.add(story);

@@ -35,8 +35,11 @@ test('looks, tooling and a single test file need only the fast checks and the te
   assert.deepEqual(plan.catalog, []);
   assert.ok(plan.files.includes('tests/dinosaur-world-herd.test.mjs'), 'reads style.css');
   assert.ok(plan.files.includes('tests/pinocchio-nose.test.mjs'));
-  assert.ok(plan.files.length < 9);
+  assert.ok(plan.files.length < 10);
   assert.ok(quick('stories/nezha/dragon.js', 'tests/stories.test.mjs').files.includes('tests/stories.test.mjs'), 'a changed catalog test runs whole');
+  const model = quick('models/racing-duck/model.js', 'racing-duck.html');
+  assert.equal(model.mode, 'quick');
+  assert.ok(model.files.includes('tests/racing-duck.test.mjs'), 'a model page runs its own test');
 });
 
 test('the deploy runs no tests for only pictures, CSS and notes, and picks quick or full for the rest', () => {
