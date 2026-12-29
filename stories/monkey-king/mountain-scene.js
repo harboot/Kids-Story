@@ -4,8 +4,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
-import { resetTravel } from '../../core/story-travel.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -14,6 +13,7 @@ import { createHero } from './characters.js';
 import { createDeer } from './critters.js';
 import { FIVE_LAYOUT, createFiveElementsMountain, createPineShake, fiveGround } from './fivepeaks.js';
 import { createMagicPuff } from './magic.js';
+import { createMountainFilm } from './mountain-watch.js';
 import { metadata } from './metadata.js';
 import { addMonkeySky } from './sky.js';
 import { createPheasant, createRabbits } from './valley-animals.js';
@@ -37,25 +37,6 @@ export const MOUNTAIN_STEPS = Object.freeze({ kungfu: [.2, 1.6], lookUp: [1.3, 3
   land: 3.4, sink: [3.4, 3.9], rise: [3.4, 4.6], fade: [3.6, 4.8], seal: 4.8, pinned: 3.6, seasons: [5, 10.6], bird: 10.4, settle: 13.9 });
 const S = MOUNTAIN_STEPS;
 export const PINNED_DEPTH = 1.05;
-export const MOUNTAIN_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Wukong shows off; a golden light in the clouds; the hand comes down.
-    { t: 0, look: [.5, 1.2, -4.6], angle: .25, distance: 6, height: .8 },
-    { t: 1.8, look: [0, 9, -10], angle: .05, distance: 15, height: -3 },
-    { t: 3.4, look: [0, 4, -9], angle: .1, distance: 14, height: -1 },
-    // Pinned under the mountain: only his head and an arm.
-    { t: 4.5, look: [.5, .7, -4.6], angle: .15, distance: 4.6, height: .8 },
-    // The seasons turn round the valley.
-    { t: 5.6, look: [0, 2.6, -6], angle: -1.1, distance: 9, height: 2.2 },
-    { t: 7, look: [0, 2.6, -6], angle: -.4, distance: 9, height: 2.2 },
-    { t: 8.4, look: [0, 2.6, -6], angle: .4, distance: 9, height: 2.2 },
-    { t: 9.8, look: [0, 2.6, -6], angle: 1.1, distance: 9, height: 2.2 },
-    // The pheasant brings him a peach; he smiles, patient.
-    { t: 11, look: [1.4, .9, -3.8], angle: .5, distance: 4.6, height: .6 },
-    { t: 12.2, look: [.5, .8, -4.4], angle: .1, distance: 3.4, height: .5 },
-  ],
-});
 // The mountain's story tap: the seasons go round once more.
 export const SEASONS = Object.freeze({ turn: [.3, 6.3], end: 6.6 });
 export const SEASONS_CINEMATIC = Object.freeze({
@@ -69,8 +50,8 @@ export const SEASONS_CINEMATIC = Object.freeze({
 // The camera orbits freely through 360° around the main character.
 export const MOUNTAIN_POSE = wukongPose([L.wukong[0], .5, L.wukong[1]], { orbitGround: mountainSceneGround });
 
-export function createMountainScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mountain'), ...MOUNTAIN_POSE, renderScene: scene, intro: MOUNTAIN_INTRO });
+export function createMountainScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mountain'), ...MOUNTAIN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xbfe0f0, fog: [26, 80], fogColor: 0xf0e8ea,
@@ -104,14 +85,13 @@ export function createMountainScene({ THREE, scene, audio, reducedMotion = () =>
   const playPinned = v => { sneezed = false; sound(v ? 'achoo' : 'giggle'); };
   const pinnedHit = createHitBox(THREE, wukong.object, { y: PINNED_DEPTH + .35, radius: .6, name: 'Pinned Wukong hit area' });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion,
-    ready: () => !pheasant.busy,
-    onSettle() { resetTravel(wukong.travel); } });
+  let storyTime = 0, passed = () => false;
+  const film = createMountainFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const point = { x: 0, y: 0, z: 0 };
   const burst = (x, y, z, options) => { point.x = x; point.y = y; point.z = z; sparkles.emit(point, options); };
   const seasons = createActionClock(SEASONS.end, { onEnd() { set.setSeason(0); } });
   const storyTap = createStoryTap({ plan: SEASONS_CINEMATIC,
-    ready: () => clock.settled && !seasons.active,
+    ready: () => !film.playing && !seasons.active,
     playing: () => seasons.active,
     start() { seasons.start(); sound('morning'); },
     react() { burst(0, 12.4, -12.6, { amount: 14, spread: 1.4, tint: 0xffd64a }); sound('shine'); } });
@@ -119,9 +99,9 @@ export function createMountainScene({ THREE, scene, audio, reducedMotion = () =>
 
   function update(dt) {
     const step = dt > 0 ? dt : 0;
-    const t = clock.update(dt), settled = clock.settled;
+    const t = film.playing ? storyTime : S.settle, settled = !film.playing;
     if (!settled) {
-      if (clock.passed(.1)) sound('hiya');
+      if (passed(.1)) sound('hiya');
       // Kung fu and a grin, a look up at the light, a crouch as the hand comes down.
       Object.assign(wukong.travel, {
         weight: 1, x: L.wukong[0], z: L.wukong[1], yaw: L.wukong[2],
@@ -133,18 +113,18 @@ export function createMountainScene({ THREE, scene, audio, reducedMotion = () =>
       const down = smooth(span(t, S.hand)), fade = 1 - smooth(span(t, S.fade));
       set.handAt(down, smooth(span(t, [S.hand[0], S.hand[0] + .8])) * fade, hold(t, S.clouds, .8));
       set.rise(smooth(span(t, S.rise)));
-      if (clock.passed(S.hand[0])) sound('shine');
-      if (clock.passed(S.land)) {
+      if (passed(S.hand[0])) sound('shine');
+      if (passed(S.land)) {
         sound('stone');
         staff.object.visible = false;
         puff.emit({ x: L.wukong[0], y: .4, z: L.wukong[1] }, { amount: 24, size: .5, spread: 2.4 });
         burst(0, 3, -9, { amount: 24, spread: 5, tint: 0xffd64a });
       }
-      if (clock.passed(S.seal)) { sound('sparkle'); burst(0, 12.2, -12.6, { amount: 16, spread: 1.2, tint: 0xffd64a }); }
+      if (passed(S.seal)) { sound('sparkle'); burst(0, 12.2, -12.6, { amount: 16, spread: 1.2, tint: 0xffd64a }); }
       // The seasons go by.
       set.setSeason(4 * Math.max(0, Math.min(1, span(t, S.seasons))));
-      if (clock.passed(S.seasons[0])) sound('morning');
-      if (clock.passed(S.bird)) pheasant.bring();
+      if (passed(S.seasons[0])) sound('morning');
+      if (passed(S.bird)) pheasant.bring();
     } else {
       Object.assign(wukong.travel, pinnedPose(), { kungfu: 0, crouch: 0 });
       wukong.object.position.y = -PINNED_DEPTH;
@@ -152,6 +132,7 @@ export function createMountainScene({ THREE, scene, audio, reducedMotion = () =>
       set.rise(1);
       set.handAt(0, 0, 0);
     }
+    passed = () => false;
     // The mountain's story tap: round the seasons once more.
     const s = seasons.update(dt);
     if (s >= 0) set.setSeason(4 * Math.max(0, Math.min(1, span(s, SEASONS.turn))));
@@ -177,8 +158,9 @@ export function createMountainScene({ THREE, scene, audio, reducedMotion = () =>
     sparkles.update(dt);
   }
 
-  function reset() {
-    for (const action of [clock, seasons, storyTap]) action.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const action of [seasons, storyTap]) action.reset();
     pinnedTap.reset(); pendingTap = false; wiggle = sneezeBack = sneezeFwd = 0; variation = -1; fingers = 0;
     wukong.reset();
     wukong.object.position.y = 0;
@@ -188,10 +170,11 @@ export function createMountainScene({ THREE, scene, audio, reducedMotion = () =>
     puff.clear(); sparkles.clear();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
 
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.mountain,
     tapTargets: [
       { id: 'wukong', object: wukong.object, hit: pinnedHit, get busy() { return pinnedTap.active || pendingTap; }, onTap() {
@@ -207,5 +190,5 @@ export function createMountainScene({ THREE, scene, audio, reducedMotion = () =>
         puff.emit({ x: px, y: 2.6, z: pz }, { amount: 12, size: .3, spread: 1.6 });
       } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

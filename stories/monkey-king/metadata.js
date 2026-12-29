@@ -58,10 +58,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'heaven',
   title: 'Trouble in Heaven',
   text: 'In the palace above the clouds, Wukong ate the magic peaches and made a big mess. He turned into many monkeys, and nobody could catch him!',
+  narration: Object.freeze([
+    "Wukong rides his cloud into the palace above the sky.",
+    "He hops down into the garden and reaches for a magic peach.",
+    "He munches happily, leaving a mess behind.",
+    "The Jade Emperor’s soldiers hurry into the garden.",
+    "Wukong blows on a hair. Suddenly there are five monkeys!",
+    "Two soldiers chase the same monkey and bump into each other.",
+    "The Jade Emperor holds his forehead. Nobody can catch Wukong!",
+  ]),
 }), Object.freeze({
   id: 'mountain',
   title: 'Under the Mountain',
   text: 'Wukong was too naughty, so he was trapped under the Five Elements Mountain. He waited there for five hundred years, through many springs and winters.',
+  narration: Object.freeze([
+    "Wukong is still showing off his kung fu.",
+    "A giant golden hand appears in the clouds.",
+    "It becomes the Five Elements Mountain, and Wukong is trapped underneath.",
+    "Only his head and one arm peek out. Wukong has to wait.",
+    "Spring flowers bloom, and summer butterflies fill the valley.",
+    "Autumn leaves fall. Then the valley turns white with snow.",
+    "Spring returns, and a golden pheasant brings Wukong a peach.",
+  ]),
 }), Object.freeze({
   id: 'freed',
   title: 'A New Friend',

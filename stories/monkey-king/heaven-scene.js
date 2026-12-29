@@ -4,8 +4,7 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { resetTravel } from '../../core/story-travel.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
@@ -14,6 +13,7 @@ import { createCrane } from './critters.js';
 import { HEAVEN_LAYOUT, createHeavenPalace, heavenGround } from './heaven.js';
 import { createFairies, createJadeEmperor, createSoldier } from './heaven-people.js';
 import { createMagicCloud, createMagicPuff, createMirrorClones, leapArc } from './magic.js';
+import { createHeavenFilm } from './heaven-watch.js';
 import { metadata } from './metadata.js';
 import { addMonkeySky } from './sky.js';
 
@@ -43,25 +43,6 @@ export const HEAVEN_STEPS = Object.freeze({ arrive: [0, 2.4], hop: [2.4, 3], rea
   run: [5, 7], shock: [5, 6.8], hair: [7, 8.1], blow: 7.5, clone: 8.1, about: [8.3, 11.4], dash: [9.5, 10.2], bump: 10.2,
   sit: [10.2, 11.6], facepalm: [10.9, 12.6], unclone: 12.6, settle: 13.6 });
 const S = HEAVEN_STEPS;
-export const HEAVEN_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Wukong rides his cloud in over the bridge to the peach garden.
-    { t: 0, look: [4.6, 2, 5.6], angle: .2, distance: 6, height: 1.4 },
-    { t: 2.4, look: [-3.2, 1.3, .6], angle: .6, distance: 5.6, height: .6 },
-    // He picks a peach and munches it, the fairies gasp.
-    { t: 4.4, look: [-4.2, 1.3, .8], angle: 1.1, distance: 3.8, height: .3 },
-    // The soldiers come running from the hall.
-    { t: 6.2, look: [0, 1.2, -4.4], angle: .45, distance: 8.4, height: 1.2 },
-    // He plucks a hair and blows: five Wukongs!
-    { t: 7.7, look: [-3.4, 1.4, .5], angle: .7, distance: 3.6, height: .2 },
-    { t: 9.3, look: [-2.4, 1, .6], angle: .35, distance: 8, height: 1.4 },
-    // Two soldiers bump into each other.
-    { t: 10.3, look: [1, 1, -1.5], angle: 1.5, distance: 5.4, height: .8 },
-    // The Jade Emperor claps a hand to his forehead.
-    { t: 11.8, look: [0, 1.7, -10.6], angle: 0, distance: 6, height: .6 },
-  ],
-});
 // Wukong's story tap: he plucks a hair, blows, and his copies hop about, then vanish.
 export const CLONE = Object.freeze({ hair: [.05, 1.2], blow: .7, show: 1.2, hide: 4.4, end: 5 });
 export const CLONE_CINEMATIC = Object.freeze({
@@ -79,8 +60,8 @@ const yawTo = ([ax, az], [bx, bz]) => Math.atan2(bx - ax, bz - az);
 // The camera orbits freely through 360° around the main character.
 export const HEAVEN_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { orbitGround: heavenSceneGround });
 
-export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'heaven'), ...HEAVEN_POSE, renderScene: scene, intro: HEAVEN_INTRO });
+export function createHeavenScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'heaven'), ...HEAVEN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xbfe0f6, fog: [30, 90], fogColor: 0xf4ece6,
@@ -105,14 +86,13 @@ export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => f
   kit.mesh(kit.round, kit.matte(0x6fa84c), 0, .1, 0, .06, .02, .04, heldPeach);
   const clones = createMirrorClones(THREE, scene, wukong, { spots: L.clones, puff, sound });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion,
-    ready: () => !wukong.busy,
-    onSettle() { resetTravel(wukong.travel); wukong.object.position.y = 0; } });
+  let storyTime = 0, passed = () => false;
+  const film = createHeavenFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const point = { x: 0, y: 0, z: 0 };
   const burst = (x, y, z, options) => { point.x = x; point.y = y; point.z = z; sparkles.emit(point, options); };
   const cloneAction = createActionClock(CLONE.end, { onEnd() { clones.show(false); } });
   const storyTap = createStoryTap({ plan: CLONE_CINEMATIC,
-    ready: () => clock.settled && !cloneAction.active && !catcher.active && !wukong.busy,
+    ready: () => !film.playing && !cloneAction.active && !catcher.active && !wukong.busy,
     playing: () => cloneAction.active,
     start() { cloneAction.start(); },
     react() { wukong.onTap(); } });
@@ -123,10 +103,10 @@ export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => f
 
   function update(dt) {
     const step = dt > 0 ? dt : 0;
-    const t = clock.update(dt), settled = clock.settled;
+    const t = film.playing ? storyTime : S.settle, settled = !film.playing;
     let peachShown = false;
     if (!settled) {
-      if (clock.passed(.1)) sound('whoosh');
+      if (passed(.1)) sound('whoosh');
       // In on the cloud, a hop down to his spot.
       const [ax, ay, az] = L.arrive, [cx, cy, cz] = L.cloud, [wx, wz] = L.wukong;
       const f = smooth(span(t, S.arrive));
@@ -149,10 +129,10 @@ export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => f
       wukong.object.position.y = (fy + .26) * riding + (t > S.hop[0] && t < S.hop[1] ? leapArc(span(t, S.hop), .8) : 0)
         + (t > S.reach[0] + .3 && t < S.reach[1] - .1 ? leapArc(span(t, [S.reach[0] + .3, S.reach[1] - .1]), .45) : 0);
       peachShown = t > S.pick && t < S.munch[1];
-      if (clock.passed(S.hop[0])) sound('leap');
-      if (clock.passed(S.pick)) { sound('peach'); set.peachTree.onTap(); }
-      if (clock.passed(S.munch[0])) sound('munch');
-      if (clock.passed(S.mess)) { set.mess.visible = true; sound('pop'); burst(-3.4, .6, .8, { amount: 14, spread: 1.6, tint: 0xf6a46a }); }
+      if (passed(S.hop[0])) sound('leap');
+      if (passed(S.pick)) { sound('peach'); set.peachTree.onTap(); }
+      if (passed(S.munch[0])) sound('munch');
+      if (passed(S.mess)) { set.mess.visible = true; sound('pop'); burst(-3.4, .6, .8, { amount: 14, spread: 1.6, tint: 0xf6a46a }); }
       fairies.act.gasp = hold(t, [S.munch[0] + .3, S.run[0] + .8], .4);
       // The soldiers come running, look about at all the monkeys, two bump together.
       soldiers.forEach((soldier, i) => {
@@ -176,12 +156,12 @@ export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => f
           sit: bumper ? hold(t, S.sit, .3) : 0,
         });
       });
-      if (clock.passed(S.run[0])) sound('gong');
-      if (clock.passed(S.blow)) { sound('whoosh'); burst(wx + .3, 1.5, wz + .5, { amount: 10, spread: .6, tint: 0xffd64a }); }
-      if (clock.passed(S.clone)) { clones.show(true); sound('clones'); }
-      if (clock.passed(S.bump)) { sound('boing'); burst(1, 1.6, -1.5, { amount: 14, spread: 1, tint: 0xffe07a }); }
-      if (clock.passed(S.unclone)) clones.show(false);
-      if (clock.passed(S.facepalm[0])) sound('gasp');
+      if (passed(S.run[0])) sound('gong');
+      if (passed(S.blow)) { sound('whoosh'); burst(wx + .3, 1.5, wz + .5, { amount: 10, spread: .6, tint: 0xffd64a }); }
+      if (passed(S.clone)) { clones.show(true); sound('clones'); }
+      if (passed(S.bump)) { sound('boing'); burst(1, 1.6, -1.5, { amount: 14, spread: 1, tint: 0xffe07a }); }
+      if (passed(S.unclone)) clones.show(false);
+      if (passed(S.facepalm[0])) sound('gasp');
       Object.assign(emperor.act, { shock: hold(t, S.shock, .4), point: hold(t, [S.shock[0] + .6, S.run[1]], .4), facepalm: hold(t, S.facepalm, .4) });
       cloud.object.visible = true;
     } else {
@@ -197,6 +177,7 @@ export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => f
         for (const key of Object.keys(soldier.act)) soldier.act[key] = 0;
       });
     }
+    passed = () => false;
     // Wukong's story tap: pluck, blow, five Wukongs, gone again.
     const c = cloneAction.update(dt);
     if (c >= 0) {
@@ -230,10 +211,11 @@ export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => f
     sparkles.update(dt);
   }
 
-  function reset() {
-    for (const action of [clock, cloneAction, catcher, storyTap]) action.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const action of [cloneAction, catcher, storyTap]) action.reset();
     yaw = L.wukong[2];
-    L.soldiers.forEach((g, i) => { soldierYaw[i] = yawTo(g.home, g.chase); });
+    L.soldiers.forEach((g, i) => { soldierYaw[i] = film.playing ? yawTo(g.home, g.chase) : restYaw[i]; });
     wukong.reset();
     wukong.object.position.y = 0;
     clones.reset();
@@ -241,23 +223,24 @@ export function createHeavenScene({ THREE, scene, audio, reducedMotion = () => f
     puff.clear(); sparkles.clear();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene); // many characters: fewer draw calls on phones
 
   const cloudHit = cloud.hit;
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.heaven,
     tapTargets: [
       { ...wukong, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { id: 'peach-tree', object: set.peachTree.object, hit: set.peachTree.hit, onTap() {
         set.peachTree.onTap(); sound('peach');
-        if (clock.settled && !catcher.active && !cloneAction.active && !wukong.busy) catcher.start();
+        if (!film.playing && !catcher.active && !cloneAction.active && !wukong.busy) catcher.start();
       } },
       emperor, ...soldiers, fairies, crane,
       { id: 'magic-cloud', object: cloud.object, hit: cloudHit, onTap() { cloud.spin(); sound('whoosh'); burst(L.cloud[0], L.cloud[1] + .3, L.cloud[2], { amount: 10, spread: 1, tint: 0xffd64a }); } },
       { id: 'sky-dragon', object: set.dragon.object, hit: set.dragon.hit, onTap() { set.dragon.tap.trigger(); sound('roar'); } },
       { id: 'heaven-gong', object: set.gong.object, hit: set.gong.hit, onTap() { set.gong.tap.trigger(); sound('gong'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
 
