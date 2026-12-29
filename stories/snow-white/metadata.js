@@ -32,10 +32,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'huntsman',
   title: 'The Huntsman',
   text: 'The jealous Queen sent a huntsman to take Snow White deep into the forest. But he felt sorry for the princess and told her to run away to safety. Snow White thanked him and followed the woodland path.',
+  narration: [
+    "The jealous Queen sent a huntsman to lead Snow White away.",
+    "Deeper and deeper they went into the woods.",
+    "Snow White stopped. “Where are we going?”",
+    "The huntsman saw how scared she was. His heart softened.",
+    "“Run down this path! You’ll be safe there.”",
+    "“Thank you!” Snow White bowed and waved.",
+    "Away she went, following the winding path.",
+  ],
 }), Object.freeze({
   id: 'little-cottage',
   title: 'The Little Cottage',
   text: 'As evening came, Snow White wandered through the forest and found a little cottage. Inside were seven tiny chairs and seven little beds. She tidied the rooms and rested, grateful to have found shelter.',
+  narration: [
+    "At dusk, Snow White spotted a cottage among the trees.",
+    "“Is anyone home?” The little door swung open.",
+    "She stepped inside and looked around.",
+    "Seven tiny chairs stood around the table.",
+    "And over here… seven little beds!",
+    "“I can help.” She swept the dusty floor.",
+    "At last she could catch her breath. How good to be safe!",
+  ],
 }), Object.freeze({
   id: 'seven-dwarfs',
   title: 'The Seven Dwarfs',

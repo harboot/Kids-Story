@@ -46,3 +46,36 @@ test('the oracle gives way to the princess before the Queen turns away',()=>{
     to(64); assert.ok(queen.rotation.y < 1.3 && !vision.visible);
   });
 });
+
+import { forestGround } from '../stories/snow-white/huntsman-scene.js';
+import { cottageGround } from '../stories/snow-white/cottage-scene.js';
+
+checkFilms(story, {
+  huntsman: { ground:forestGround },
+  'little-cottage': { ground:cottageGround },
+}, { hero:'Snow White', characters:['Snow White','The Huntsman'] });
+
+test('huntsman leads, points to safety, and watches Snow White leave',()=>{
+  film(2,(find,to)=>{
+    const hero=find('Snow White'), guide=find('The Huntsman');
+    const arm=guide.getObjectByName('leftShoulder');
+    to(1); assert.ok(hero.position.z < -7 && guide.position.z < -6);
+    to(20); assert.ok(hero.position.z > -.4 && guide.position.z > -.8);
+    const idle=arm.quaternion.clone();
+    to(43); assert.ok(arm.quaternion.angleTo(idle)>.4);
+    to(54); assert.ok(hero.rotation.y < -.8);
+    to(69); assert.ok(hero.position.z > 5 && guide.position.z < 0);
+  });
+});
+
+test('little-cottage door opens before entry, followed by chairs, beds, sweep and rest',()=>{
+  film(3,(find,to)=>{
+    const hero=find('Snow White'), door=find('Cottage door hinge'), dust=find('Swept dust motes');
+    to(9); assert.ok(hero.position.z > 5 && door.rotation.y===0);
+    to(16); assert.ok(door.rotation.y>1.5 && hero.position.z>4);
+    to(34); assert.ok(hero.position.z<0 && hero.rotation.y>1);
+    to(44); assert.ok(hero.rotation.y < -1 && find('Bed quilt 7').position.y>.61);
+    to(54); assert.ok(dust.visible && find('Cottage broom').position.distanceTo(hero.position)<2);
+    to(65); assert.ok(!dust.visible && hero.position.y>=.15);
+  });
+});

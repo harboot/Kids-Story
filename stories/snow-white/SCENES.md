@@ -3,7 +3,7 @@
 - Adaptasi dongeng Grimm versi domain publik, bukan desain adaptasi film. Rancangan disetujui pengguna 2026-12-27: 10 scene dan satu penutup; hanya penutup memiliki AR.
 - Tambahkan scene ke metadata, terjemahan dan daftar factory hanya setelah selesai agar tidak ada placeholder yang dapat dibuka.
 ## Kamera
-- Scene 1 dan 2 memakai film Tonton 70 detik dari tombol sinematik. Caption EN dan ID mengikuti tujuh shot per film. Stop dan akhir film mengembalikan pose Play.
+- Scene 1–4 memakai film Tonton 70 detik dari tombol sinematik. Caption EN dan ID mengikuti tujuh shot per film. Stop dan akhir film mengembalikan pose Play.
 - Taman dapat diputar 360 derajat. Kastil berada di luar orbit; jangan menambah benda tinggi dalam jalur kamera.
 ## Tokoh
 - `characters.js`: Snow White memakai rig Universal Humanoid, gaun merah anggur dengan bordir emas, mahkota kecil, rambut panjang hitam; dipakai ulang di scene berikutnya.
