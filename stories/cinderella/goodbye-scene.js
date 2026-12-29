@@ -4,7 +4,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createCat, createMice } from './animals.js';
 import { ATTIC, atticGround, createAttic } from './attic.js';
@@ -12,6 +12,7 @@ import { createStorySound } from './audio.js';
 import { cinderellaPose } from './camera.js';
 import { createCoach } from './coach.js';
 import { mount } from './horse.js';
+import { createGoodbyeFilm } from './goodbye-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -31,19 +32,6 @@ const S = GOODBYE_STEPS;
 export const goodbyeGround = (x, z) => (Math.hypot(x - L.cat.x, z - L.cat.z) < 1 ? .8 : atticGround(x, z));
 // An interior: the camera turns only round its open front.
 export const GOODBYE_POSE = cinderellaPose([L.cinderella.x, L.cinderella.z], { orbitGround: goodbyeGround, turnLimit: .8 });
-export const GOODBYE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [2.6, -1.6, -16.5], angle: -.08, distance: 14.6, height: 4.3 }, // the coach is ready
-    { t: 2.3, look: [2.2, -1.5, -16.5], angle: -.05, distance: 14.6, height: 4.4 },
-    { t: 4, look: [.3, 1.2, -4.6], angle: .3, distance: 4.4, height: 1.6 }, // she waves
-    { t: 5.6, look: [-.2, 1.4, -2.8], angle: .3, distance: 4.2, height: .9 },
-    { t: 7.4, look: [0, 1.3, -1.9], angle: .1, distance: 3.6, height: .8 }, // left behind
-    { t: 9.4, look: [.4, .8, -1.5], angle: .25, distance: 3.2, height: .9 }, // a ribbon from the mice
-    { t: 10.8, look: [.35, 1, -1.6], angle: .2, distance: 3.4, height: .9 },
-    { t: 12.3, look: [.6, 2, -3], angle: -.05, distance: 4.8, height: .5 }, // the first star
-  ],
-});
 /** Her wonders, in the order the taps play them. */
 export const WONDERS = Object.freeze({ order: Object.freeze(['shadows', 'star', 'bounce']),
   shadows: Object.freeze({ end: 9, glow: [.2, 7.9], bird: [.9, 3.9], rabbit: [4.4, 7.4], reach: [.7, 7.2] }),
@@ -57,8 +45,8 @@ export const WONDER_CINEMATICS = Object.freeze({
   bounce: view(9.2, { t: 1.8, look: [-2.4, 1.2, -2], angle: .35, distance: 5.2, height: 1.2 }, { t: 5, look: [-2.5, 1.3, -2], angle: .2, distance: 5, height: 1.1 }, { t: 7.6, look: [-1, 1.2, -1.9], angle: .2, distance: 4.8, height: 1.2 }),
 });
 
-export function createGoodbyeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'goodbye'), ...GOODBYE_POSE, renderScene: scene, intro: GOODBYE_INTRO });
+export function createGoodbyeScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'goodbye'), ...GOODBYE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xf6c89a, fog: [45, 130], fogColor: 0xf8d8b0, hemisphere: [0xffe8d0, 0xa8805c, 2.1], sun: { color: 0xffcf90, intensity: 1.8, position: [-6, 9, 9] } });
   const sky = addSky(THREE, scene, { top: 0x5a7ac4, mid: 0xf4a884, horizon: 0xffe0a4, sun: { direction: [-.2, .1, -.95], color: 0xffeeb4, size: 5 }, cloud: 0xffe0cc, shade: 0x8a6a78 });
@@ -67,6 +55,7 @@ export function createGoodbyeScene({ THREE, scene, audio, reducedMotion = () => 
   const riders = [['prunella', 'left'], ['marigold', 'right'], ['stepmother', 'front'], ['coachman', 'box']].map(([who, seat]) => { const one = createPerson(THREE, scene, kit, who, { sound }); mount(THREE, coach.seats[seat], one, seat === 'front' ? Math.PI : 0); return one; }), [prunella, marigold, stepmother, coachman] = riders;
   const mice = createMice(THREE, scene, kit, { sound }), cat = createCat(THREE, scene, kit, { ...L.cat, sound }), shadows = createShadowPlay(THREE, scene, [-4.1, 3.05, ATTIC.back + .04]), stars = createStarSlipper(THREE, scene, [2, 3.2, -4.8], [L.cinderella.x, L.cinderella.z], [0, 4.25, -2.6]), sparkles = createSparkles(THREE, scene, { count: 60 });
   // The first star over the palace, and the ribbon the mice give her: it stays on her wrist.
+  const starWindowHeight = 12.7;
   const star = addGroup(THREE, scene, 'First star', ...L.star), glow = new THREE.MeshBasicMaterial({ color: 0xfffbe0, fog: false }); for (const turn of [0, Math.PI / 4]) { for (const quarter of [0, Math.PI / 2]) { const ray = new THREE.Mesh(new THREE.OctahedronGeometry(1, 0), glow); ray.scale.set(turn ? .16 : .24, turn ? .8 : 1.7, .1); ray.rotation.z = turn + quarter; star.add(ray); } }
   const ribbon = addGroup(THREE, scene, 'Ribbon'), rose = kit.matte(0xf07aa0), deep = kit.matte(0xd85a88); for (const s of [-1, 1]) { kit.mesh(kit.round, rose, s * .1, .02, 0, .1, .06, .045, ribbon).rotation.z = s * .35; kit.mesh(kit.box, deep, s * .06, -.09, 0, .045, .17, .02, ribbon).rotation.z = s * .35; } kit.mesh(kit.round, deep, 0, 0, .01, .04, .04, .045, ribbon);
 
@@ -76,10 +65,11 @@ export function createGoodbyeScene({ THREE, scene, audio, reducedMotion = () => 
   const onBed = n => i => ({ x: bx - .4 + .8 * (i % 2), y: .82 + (n < WONDERS.bounce.jump[0] || n > WONDERS.bounce.jump[1] ? 0 : .5 * Math.sin((n - WONDERS.bounce.jump[0]) * 3 - (i % 3) * .9) ** 2), z: bz - .5 + .6 * Math.floor(i / 2), yaw: 1.2 });
   const point = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, options) => sparkles.emit(Object.assign(point, { x, y, z }), options), wrist = new THREE.Vector3(), mouth = new THREE.Vector3();
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !heroine.busy || reducedMotion(), onSettle() { resetTravel(heroine.travel); rest(); if (!mice.arrived) mice.place(); } });
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end)), wonder = createActionClock(longest, { onEnd() { resetTravel(heroine.travel); rest(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createGoodbyeFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   let next = 0, now = WONDERS.order[0], heading = 0, time = 0;
-  const ready = () => clock.settled && !wonder.active && !heroine.busy;
+  const ready = () => !film.playing && !wonder.active && !heroine.busy;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() {
@@ -93,23 +83,23 @@ export function createGoodbyeScene({ THREE, scene, audio, reducedMotion = () => 
     mice.eat = mice.dance = mice.cheer = 0; mice.speed = 3.4; mice.go(atFeet); cat.awake = 0; coach.eager = .3; attic.lamp.glow = attic.bed.press = 0; shadows.show(0, 0); stars.show(0, 0, 1, 0);
   }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const T = heroine.travel, k = smooth(span(t, S.walk)), away = Math.PI + .25, want = t < S.walk[0] - .3 ? away - .5 * hold(t, S.wave, .5) : t < S.kneel[0] ? .3 : t < S.star ? .5 : 2.2 * hold(t, S.gaze, .2) + home.yaw;
     heading = t < .05 ? away : turnToward(heading, want, dt, 2.8);
     Object.assign(T, { weight: 1, x: lerp(L.lookout[0], home.x, k), z: lerp(L.lookout[1], home.z, k), yaw: heading, walk: hold(t, [S.walk[0], S.walk[1] - .3], .3), wave: hold(t, S.wave, .8), droop: Math.max(.35 * hold(t, [-1, 2.4], .6), hold(t, S.droop, .7)), kneel: hold(t, S.kneel, .8), offer: hold(t, [S.kneel[0] + .4, S.kneel[1] - .5], .7), gaze: .6 * hold(t, S.gaze, .6) });
     // Down in the coach they wave their fans and shout goodbye.
     coach.eager = hold(t, [-1, 6], .5); prunella.travel.wave = hold(t, S.call, .8); marigold.travel.wave = hold(t, [S.call[0] + .4, S.call[1]], .8); marigold.travel.laugh = hold(t, [.5, 2], .6); stepmother.travel.fan = hold(t, [.3, 5], .7); coachman.travel.wave = hold(t, [.5, 2], .7);
     if (t >= S.scurry) mice.go(atFeet); mice.cheer = hold(t, [S.give[0] - .6, 12.6], .4); cat.awake = hold(t, [5.4, 12], .5);
-    if (clock.passed(.05)) sound('coach');
-    if (clock.passed(1)) sound('snort');
-    if (clock.passed(S.call[0] + .2)) sound('goodbye');
-    if (clock.passed(S.wave[0] + .4)) sound('hello');
-    if (clock.passed(S.walk[0])) { sound('steps'); }
-    if (clock.passed(S.walk[1])) sound('sigh');
-    if (clock.passed(S.scurry + .1)) sound('scurry');
-    if (clock.passed(S.give[0] - .4)) sound('squeak');
-    if (clock.passed(S.give[1])) { sound('kind'); sparkle(home.x + .3, 1, home.z + .8, { amount: 16, spread: .5, tint: 0xf8b4c8 }); }
-    if (clock.passed(S.star)) sound('star');
+    if (passed(.05)) sound('coach');
+    if (passed(1)) sound('snort');
+    if (passed(S.call[0] + .2)) sound('goodbye');
+    if (passed(S.wave[0] + .4)) sound('hello');
+    if (passed(S.walk[0])) { sound('steps'); }
+    if (passed(S.walk[1])) sound('sigh');
+    if (passed(S.scurry + .1)) sound('scurry');
+    if (passed(S.give[0] - .4)) sound('squeak');
+    if (passed(S.give[1])) { sound('kind'); sparkle(home.x + .3, 1, home.z + .8, { amount: 16, spread: .5, tint: 0xf8b4c8 }); }
+    if (passed(S.star)) sound('star');
   }
 
   function work(n, dt) {
@@ -137,27 +127,29 @@ export function createGoodbyeScene({ THREE, scene, audio, reducedMotion = () => 
 
   /** The ribbon rides on the first mouse, hops up, and stays on her left wrist; the star comes out. */
   function follow(t) {
-    const joint = heroine.joint('leftWrist'), { mouse } = mice.crew[1], k = clock.settled ? 1 : span(t, S.give), soft = smooth(k); joint.updateWorldMatrix(true, false); joint.localToWorld(wrist.set(0, .03, .05)); mouse.updateWorldMatrix(true, false); mouse.localToWorld(mouth.set(0, .3, .32));
-    ribbon.visible = clock.settled || t > S.scurry; ribbon.position.lerpVectors(mouth, wrist, soft); ribbon.position.y += arc(soft, .5); ribbon.rotation.y = lerp(mouse.rotation.y, heroine.object.rotation.y, soft);
-    const shine = clock.settled ? 1 : smooth((t - S.star) / .8); star.visible = shine > 0; star.scale.setScalar(Math.max(.01, shine * (1 + .12 * Math.sin(time * 2.4)))); star.rotation.z = .08 * Math.sin(time * .9);
+    const joint = heroine.joint('leftWrist'), { mouse } = mice.crew[1], k = !film.playing ? 1 : span(t, S.give), soft = smooth(k); joint.updateWorldMatrix(true, false); joint.localToWorld(wrist.set(0, .03, .05)); mouse.updateWorldMatrix(true, false); mouse.localToWorld(mouth.set(0, .3, .32));
+    ribbon.visible = !film.playing || t > S.scurry; ribbon.position.lerpVectors(mouth, wrist, soft); ribbon.position.y += arc(soft, .5); ribbon.rotation.y = lerp(mouse.rotation.y, heroine.object.rotation.y, soft);
+    const shine = !film.playing ? 1 : smooth((t - S.star) / .8); star.position.y = film.playing ? starWindowHeight : L.star[1]; star.visible = shine > 0; star.scale.setScalar(Math.max(.01, shine * (1 + .12 * Math.sin(time * 2.4)))); star.rotation.z = .08 * Math.sin(time * .9);
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0; time += step;
+    if (film.playing) { act(storyTime, step); passed = () => false; }
     else { const n = wonder.update(step); if (wonder.active) work(n, step); }
     for (const thing of [heroine, coach, ...riders, mice, cat, attic, shadows, sky, sparkles]) thing.update(step);
-    follow(t);
+    follow(storyTime);
   }
-  function reset() {
-    for (const thing of [clock, wonder, heroine, coach, ...riders, cat, attic, shadows, sky]) thing.reset();
-    sparkles.clear(); next = heading = time = 0; now = WONDERS.order[0]; rest(); mice.go(inHole); mice.reset(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [wonder, heroine, coach, ...riders, cat, attic, shadows, sky]) thing.reset();
+    sparkles.clear(); next = heading = time = 0; now = WONDERS.order[0]; rest(); if (film.playing) mice.go(inHole); mice.reset(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.goodbye, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.goodbye, tapTargets: [
     { ...targetOf(heroine), cinematic: story.cinematic, onTap: story.onTap },
     ...[...riders, coach, coach.horses, mice, cat, ...attic.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
