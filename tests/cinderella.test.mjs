@@ -1,3 +1,5 @@
+import { GOWN_TIME as gownTime } from '../stories/cinderella/gown-watch.js';
+import { BALL_TIME as ballTime } from '../stories/cinderella/ball-watch.js';
 import { GOODBYE_TIME as goodbyeTime } from '../stories/cinderella/goodbye-watch.js';
 import { GODMOTHER_TIME as godmotherTime } from '../stories/cinderella/godmother-watch.js';
 import assert from 'node:assert/strict';
@@ -47,10 +49,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`godmother: the cameras clear the 
   for (const plan of Object.values(GM.WONDER_CINEMATICS)) assertCameraClear(plan, GM.godmotherGround, 30, scale, GM.GODMOTHER_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`gown: the cameras clear the pond (scale ${scale})`, () => {
-  for (const plan of [GW.GOWN_INTRO, ...Object.values(GW.WONDER_CINEMATICS)]) assertCameraClear(plan, GW.gownGround, 30, scale, GW.GOWN_POSE);
+  for (const plan of Object.values(GW.WONDER_CINEMATICS)) assertCameraClear(plan, GW.gownGround, 30, scale, GW.GOWN_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`ball: the cameras clear the hall (scale ${scale})`, () => {
-  for (const plan of [BL.BALL_INTRO, ...Object.values(BL.WONDER_CINEMATICS)]) assertCameraClear(plan, BL.ballGround, 30, scale, BL.BALL_POSE);
+  for (const plan of Object.values(BL.WONDER_CINEMATICS)) assertCameraClear(plan, BL.ballGround, 30, scale, BL.BALL_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`midnight: the cameras clear the palace stairs (scale ${scale})`, () => {
   for (const plan of [MN.MIDNIGHT_INTRO, ...Object.values(MN.WONDER_CINEMATICS)]) assertCameraClear(plan, MN.midnightGround, 30, scale, MN.MIDNIGHT_POSE);
@@ -276,7 +278,7 @@ test('godmother: reduced motion starts with the coach and its horses', () => {
 test('gown: in the whirl her old dress becomes the gown, and the slippers fly to her feet; twice', () => {
   const b = open(4), { GOWN_STEPS: T } = GW, gown = b.target('cinderella').object, old = b.find('Cinderella');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, gownTime);
     to(T.change - .1); assert.ok(old.visible && !gown.visible); const yaw = old.rotation.y;
     to(T.change + .1); assert.ok(!old.visible && gown.visible && gown.position.distanceTo(old.position) < 1e-6); assert.ok(Math.abs(gown.rotation.y - yaw) < 1.4, 'the turn goes on');
     to(T.slippers[0] + 1); assert.ok(b.find('Flying slipper').visible && b.at('Flying slipper').y > 1, 'slippers in the air');
@@ -284,6 +286,7 @@ test('gown: in the whirl her old dress becomes the gown, and the slippers fly to
     to((T.clock[0] + T.clock[1]) / 2); assert.ok(b.find('Star clock').visible, 'the clock of stars');
     to(T.settle + .3); assert.ok(gown.visible && !old.visible && !b.find('Flying slipper').visible && !b.find('Star clock').visible);
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('cinderella').cinematic(), 'Play tap is ready after Watch');
   }
   b.loader.unload();
 });
@@ -310,13 +313,14 @@ test('gown: reduced motion starts with Cinderella in her gown', () => {
 test('ball: she comes down the stairs, the prince bows, and they dance hand in hand; twice', () => {
   const b = open(5), { BALL_STEPS: T, BALL_LAYOUT: P } = BL, her = b.target('cinderella').object, him = b.target('prince').object;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, ballTime);
     to(.2); assert.ok(her.position.y > 2.3, 'at the top');
     to(T.down[1] + .1); assert.ok(her.position.y < .01, 'at the foot');
     to(T.bow[0] + .8); assert.ok(Math.abs(him.position.distanceTo(her.position) - .9) < .05, 'face to face');
     for (let i = 0; i < 4; i++) { to(T.dance[0] + .5 + i * 1.3); assert.ok(wrist(b, 'cinderella', 'right').distanceTo(wrist(b, 'prince', 'left')) < .3, 'hand in hand'); }
     to(T.settle + .3); assert.ok(Math.hypot(her.position.x, her.position.z - .3) < .01 && Math.hypot(him.position.x - P.prince.x, him.position.z - P.prince.z) < .01);
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('cinderella').cinematic(), 'Play tap is ready after Watch');
   }
   b.loader.unload();
 });

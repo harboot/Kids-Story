@@ -3,7 +3,7 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createMice } from './animals.js';
 import { createStorySound } from './audio.js';
@@ -11,6 +11,7 @@ import { BALLROOM, ballroomGround, createBallroom, createFireworks, stairY } fro
 import { cinderellaPose } from './camera.js';
 import { mount } from './horse.js';
 import { createGuests } from './guests.js';
+import { createBallFilm } from './ball-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { HOLD, createPerson } from './people.js';
@@ -32,17 +33,6 @@ export const BALL_STEPS = Object.freeze({ down: [.2, 4], hush: [.2, 6.6], meet: 
 const S = BALL_STEPS, FOOT = Object.freeze([0, -5.7]);
 export const ballGround = (x, z) => (FAMILY.some(who => Math.hypot(x - L[who].x, z - L[who].z) < .8) ? 2.1 : Math.hypot(x - L.prince.x, z - L.prince.z) < .6 ? 2.35 : ballroomGround(x, z));
 export const BALL_POSE = cinderellaPose(HOME, { orbitGround: ballGround });
-export const BALL_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 3.6, -12.4], angle: .16, distance: 8.6, height: .2 }, // at the top of the stairs
-    { t: 2.4, look: [0, 2.6, -10], angle: .24, distance: 7, height: .5 },
-    { t: 4.4, look: [.2, 1.4, -6.3], angle: .4, distance: 5, height: .9 }, // may I have this dance?
-    { t: 6.4, look: [0, 1.4, -5.7], angle: .15, distance: 4.6, height: .9 },
-    { t: 9, look: [.1, 1.4, -3], angle: -.25, distance: 5.6, height: 1.4 }, // round and round
-    { t: 11.6, look: [.3, 1.3, -.1], angle: .1, distance: 5.2, height: 1.4 },
-  ],
-});
 /** Her wonders, in the order the taps play them. */
 export const WONDERS = Object.freeze({ order: Object.freeze(['petals', 'fireworks', 'mice']),
   petals: Object.freeze({ end: 9.6, take: [.1, .8], dance: [.8, 7.8], thanks: [8, 8.9], turns: 3, radius: 1.3 }),
@@ -57,8 +47,8 @@ export const WONDER_CINEMATICS = Object.freeze({
 });
 const PETALS = 90;
 
-export function createBallScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ball'), ...BALL_POSE, renderScene: scene, intro: BALL_INTRO });
+export function createBallScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ball'), ...BALL_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x1c2458, fog: [45, 130], fogColor: 0xd8a888, hemisphere: [0xfff0da, 0xa87c78, 2.2], sun: { color: 0xffe0a8, intensity: 1.5, position: [4, 12, 8] } });
   const sky = addSky(THREE, scene, { top: 0x141c50, mid: 0x26347c, horizon: 0x5a5a98, cloud: 0x5a68a8, shade: 0x161e48 });
@@ -80,10 +70,11 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
   const place = (x, z, angle) => { for (const [one, s] of [[heroine, .5], [prince, -.5]]) Object.assign(one.travel, { weight: 1, x: x + Math.sin(angle) * HOLD * s, z: z + Math.cos(angle) * HOLD * s }); };
   const face = (her, him) => { heroine.travel.yaw = couple.heading = her; prince.travel.yaw = couple.his = him; };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !heroine.busy || reducedMotion(), onSettle() { rest(); } });
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end)), wonder = createActionClock(longest, { onEnd() { rest(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createBallFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   let next = 0, now = WONDERS.order[0], time = 0;
-  const ready = () => clock.settled && !wonder.active && !heroine.busy;
+  const ready = () => !film.playing && !wonder.active && !heroine.busy;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() {
@@ -102,7 +93,7 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
     for (let i = 0; i < PETALS; i++) { const u = (time * .16 + i * .618) % 1, a = i * 2.39996, r = 5.6 * Math.sqrt((i + .5) / PETALS); petals.put(i, [Math.sin(a) * r + .35 * Math.sin(time * 1.3 + i), 7.5 * (1 - u) + .04, Math.cos(a) * r + .35 * Math.cos(time * 1.1 + i)], amount * Math.min(1, u * 8), [time * 1.4 + i, i, time + i]); }
   }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const H = heroine.travel, P = prince.travel, k = smooth(span(t, S.down)), turned = smooth(span(t, S.dance)), start = Math.PI, end = L.prince.yaw + TAU + 2 * TAU, before = -13.1;
     if (t < S.dance[0]) { // she comes down the stairs, he walks to meet her
       const her = [0, lerp(before, FOOT[1] - HOLD / 2, k)], m = smooth(span(t, S.meet)), him = [lerp(3.4, 0, m), lerp(-4.2, FOOT[1] + HOLD / 2, m)], walking = hold(t, [S.meet[0], S.meet[1] - .3], .3);
@@ -113,16 +104,20 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
     heroine.object.position.y = stairY(H.z);
     const held = hold(t, [S.take[0], S.dance[1] - .1], .6); H.waltz = P.lead = held; P.bow = Math.max(hold(t, S.bow, .5), hold(t, S.thanks, .4)); H.curtsy = Math.max(hold(t, S.curtsy, .45), hold(t, S.thanks, .4));
     hall.guests.hush = hold(t, S.hush, .4); hall.guests.dance = .55 + .45 * hold(t, [S.dance[0] + .8, S.dance[1]], .8) - .55 * hold(t, [-1, S.dance[0]], .8);
-    company.clap = Math.max(.8 * hold(t, [S.dance[0] + .6, 8.6], .7), hold(t, S.thanks, .5)); company.hop = .6 * hold(t, [S.dance[0] + .8, S.dance[1]], .8); company.wave = hold(t, S.thanks, .5); king.travel.clap = hold(t, [S.dance[0] + .6, 13], .7); marigold.travel.gasp = hold(t, [.6, 5], .7); prunella.travel.gasp = hold(t, [1, 4.6], .7); prunella.travel.fan = .7 * hold(t, [5.4, 20], .6); stepmother.travel.gasp = hold(t, [1.4, 5.4], .7); stepmother.travel.hips = hold(t, [7.4, 12], .7);
+    company.clap = Math.max(.8 * hold(t, [S.dance[0] + .6, 8.6], .7), hold(t, S.thanks, .5)); company.hop = .6 * hold(t, [S.dance[0] + .8, S.dance[1]], .8); company.wave = hold(t, S.thanks, .5); king.travel.clap = hold(t, [S.dance[0] + .6, 13], .7); marigold.travel.gasp = Math.max(hold(t, [.6, 5], .7), .7 * hold(t, [10.7, 12.1], .45)); prunella.travel.gasp = Math.max(hold(t, [1, 4.6], .7), .55 * hold(t, [10.9, 12.3], .45)); prunella.travel.fan = .7 * hold(t, [5.4, 20], .6); stepmother.travel.gasp = hold(t, [1.4, 5.4], .7); stepmother.travel.hips = hold(t, [7.4, 12], .7);
+    for (const [one, toward, at] of [[prunella, 1.73, 10.7], [marigold, -.85, 10.9]]) {
+      const spot = L[one.id], glance = hold(t, [at, at + 1.25], .45);
+      Object.assign(one.travel, { ...spot, weight: 1, yaw: lerp(spot.yaw, toward, glance) });
+    }
     if (t > .3 && t < S.down[1] && Math.floor(t * 5) !== Math.floor((t - dt) * 5)) sparkle(H.x, heroine.object.position.y + .3, H.z, { amount: 3, spread: .9, speed: .3, size: .11, tint: 0xfff0b0 });
-    if (clock.passed(.05)) sound('sparkle');
-    if (clock.passed(.6)) sound('crowd');
-    if (clock.passed(S.meet[0])) sound('steps');
-    if (clock.passed(S.bow[0] + .1)) sound('gentle');
-    if (clock.passed(S.curtsy[0] + .2)) sound('curtsy');
-    if (clock.passed(S.dance[0])) sound('waltz');
-    if (clock.passed(9)) sparkle(H.x, .6, H.z, { amount: 16, ring: 1.2, tint: 0xffe08a });
-    if (clock.passed(S.thanks[0])) { sound('applause'); sparkle(middle[0], .6, middle[1], { amount: 20, ring: 1.4, tint: 0xffe08a }); }
+    if (passed(.05)) sound('sparkle');
+    if (passed(.6)) sound('crowd');
+    if (passed(S.meet[0])) sound('steps');
+    if (passed(S.bow[0] + .1)) sound('gentle');
+    if (passed(S.curtsy[0] + .2)) sound('curtsy');
+    if (passed(S.dance[0])) sound('waltz');
+    if (passed(9)) sparkle(H.x, .6, H.z, { amount: 16, ring: 1.2, tint: 0xffe08a });
+    if (passed(S.thanks[0])) { sound('applause'); sparkle(middle[0], .6, middle[1], { amount: 20, ring: 1.4, tint: 0xffe08a }); }
   }
 
   function work(n, dt) {
@@ -153,20 +148,22 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0; time += step;
+    if (film.playing) { act(storyTime, step); passed = () => false; }
     else { const n = wonder.update(step); if (wonder.active) work(n, step); }
     for (const thing of [heroine, prince, king, ...family, mice, company, hall, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, wonder, heroine, prince, king, ...family, hall, company, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [wonder, heroine, prince, king, ...family, hall, company, sky]) thing.reset();
     sparkles.clear(); next = time = 0; now = WONDERS.order[0]; couple.heading = home.yaw; couple.his = L.prince.yaw; rest(); mice.reset(); mice.crew.forEach(({ mouse }, i) => { mouse.visible = i < 4; }); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene); // many guests: fewer draw calls on phones
-  return template.complete({ update, reset, music: MUSIC.ball, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.ball, tapTargets: [
     { ...targetOf(heroine), id: 'cinderella', cinematic: story.cinematic, onTap: story.onTap },
     ...[prince, king, ...family, mice, company, ...hall.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
