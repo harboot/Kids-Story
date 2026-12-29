@@ -6,10 +6,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'royal-garden',
   title: 'The Princess of the Kingdom',
   text: 'Snow White lived in a beautiful castle and loved its royal garden. Every morning she greeted the birds and rabbits, who were happy to see their kind friend.',
+  narration: [
+    "Snow White lived in the castle on the hill.",
+    "Every morning she took her favorite path through the garden.",
+    "“Good morning, little bluebird!”",
+    "A golden bird fluttered up to say hello, too.",
+    "“And how are you, little bunny?”",
+    "Hop, hop! The brown rabbit wanted a turn.",
+    "How happy they were to see their kind friend!",
+  ],
 }), Object.freeze({
   id: 'magic-mirror',
   title: 'The Magic Mirror',
   text: 'The Queen asked her magic mirror who was the fairest in the land. When the mirror showed Snow White, the Queen grew jealous of the kind young princess.',
+  narration: [
+    "“Magic mirror, wake up!” called the Queen.",
+    "“Who is the fairest in all the land?”",
+    "Stars spun around a face in the glass.",
+    "“Well?” The Queen waited for her name.",
+    "There in the mirror was Snow White!",
+    "“Snow White?” The Queen drew back in surprise.",
+    "How jealous she was of the kind young princess!",
+  ],
 }), Object.freeze({
   id: 'huntsman',
   title: 'The Huntsman',
