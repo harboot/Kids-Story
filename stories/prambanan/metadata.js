@@ -30,10 +30,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'condition',
   title: 'A Thousand Temples',
   text: 'Rara thought of a clever plan. “Build me a thousand temples in one night, before the sun rises.” Bandung said, “I will!”',
+  narration: Object.freeze([
+    "Rara walks beside the lotus pool, thinking hard.",
+    "She slows down. How can she answer Bandung?",
+    "Rara stops. She has an idea!",
+    "“Build me a thousand temples,” Rara tells Bandung.",
+    "“You must finish them in one night, before the sun rises.”",
+    "Bandung nods. “I can do it!”",
+    "Rara watches as Bandung accepts her challenge.",
+  ]),
 }), Object.freeze({
   id: 'summon',
   title: 'Calling the Spirits',
   text: 'When night came, Bandung sat very still and called the spirits. One by one, they rose up to help him.',
+  narration: Object.freeze([
+    "Night falls, and the moon rises over the hill.",
+    "Bandung sits very still with his eyes closed.",
+    "From his seat on the rock, he calls to the spirits.",
+    "A blue light begins to glow on the ground.",
+    "The first spirits rise out of the light.",
+    "One by one, the others rise around Bandung.",
+    "They bow to Bandung, ready to help him.",
+  ]),
 }), Object.freeze({
   id: 'builders',
   title: 'The Midnight Builders',
