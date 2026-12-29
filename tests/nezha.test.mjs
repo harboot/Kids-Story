@@ -4,8 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/nezha/index.js';
 import {plannedScenes} from '../stories/nezha/metadata.js';
 import {storyMetadata} from '../stories/catalog.js';
-import {BIRTH_INTRO,BIRTH_TAP,estateGround} from '../stories/nezha/birth-scene.js';
-import {CHILD_INTRO,BASKET_TAP,townGround} from '../stories/nezha/child-scene.js';
+import {BIRTH_TAP,estateGround} from '../stories/nezha/birth-scene.js';
+import {BASKET_TAP,townGround} from '../stories/nezha/child-scene.js';
 import {MASTER_INTRO,RING_TAP,templeGround} from '../stories/nezha/master-scene.js';
 import {SEA_INTRO,WHIRL_TAP,coastGround} from '../stories/nezha/sea-scene.js';
 import {PALACE_INTRO,TRANSFORM_TAP,SWIM_TAP,palaceGround} from '../stories/nezha/palace-scene.js';
@@ -21,26 +21,20 @@ test('Nezha registered in Legends; ten scenes and the closing page exposed',()=>
   assert.deepEqual(story.load().sceneFactories.map(x=>x.id),['birth','child','master','sea','palace','prince','storm','lotus','hero','festival','full-story']);
   assert.deepEqual(story.load().sceneFactories.map(x=>x.id),story.scenes.map(x=>x.id));
 });
-test('Birth cinematic reveals baby, replay restores the closed pearl',()=>{
-  const {loader,scene}=buildScene(story.load().sceneFactories,0);
-  const baby=scene.scene.getObjectByName('Baby Nezha');
-  scene.reset();assert.equal(baby.visible,false);
-  for(let i=0;i<750;i++)scene.update(1/60);
-  assert.equal(baby.visible,true);
-  for(const target of scene.tapTargets)assert.doesNotThrow(()=>target.onTap({}));
-  scene.reset();assert.equal(baby.visible,false);
-  loader.unload();
-});
-test('Market cinematic scatters and restores baskets',()=>{
-  const {loader,scene}=buildScene(story.load().sceneFactories,1);
-  const b=scene.scene.getObjectByName('Woven basket 2');
-  assert.ok(b);
-  for(let i=0;i<340;i++)scene.update(1/60);
-  assert.ok(b.position.x>.5);
-  for(let i=0;i<460;i++)scene.update(1/60);
-  assert.ok(Math.abs(b.position.x)<.05);
-  scene.reset();assert.ok(Math.abs(b.position.x)<.05);
-  loader.unload();
+test('Birth and market Watch films start on request and restore Play',()=>{
+  for(const index of [0,1]){
+    const {loader,scene}=buildScene(story.load().sceneFactories,index);
+    assert.equal(scene.config.intro,undefined);
+    assert.equal(scene.watch.playing,false);
+    assert.equal(scene.watch.duration,70);
+    assert.equal(scene.watch.captionTimes.length,7);
+    scene.watch.start();
+    assert.equal(scene.watch.playing,true);
+    scene.reset();
+    assert.equal(scene.watch.playing,false);
+    for(const target of scene.tapTargets)assert.doesNotThrow(()=>target.onTap({}));
+    loader.unload();
+  }
 });
 test('All scenes respond to taps and remain within budget',()=>{
   for(const [i,f] of plannedScenes.entries()){ // the reading page has no 3D scene
@@ -82,8 +76,8 @@ test('Sea magic sash creates a whirlpool and returns to calm',()=>{
   loader.unload();
 });
 checkCameraClearance('nezha',[
-  {name:'birth',plan:BIRTH_INTRO,ground:estateGround},{name:'birth replay',plan:BIRTH_TAP,ground:estateGround},
-  {name:'child',plan:CHILD_INTRO,ground:townGround},{name:'basket replay',plan:BASKET_TAP,ground:townGround},
+  {name:'birth replay',plan:BIRTH_TAP,ground:estateGround},
+  {name:'basket replay',plan:BASKET_TAP,ground:townGround},
   {name:'master',plan:MASTER_INTRO,ground:templeGround},{name:'ring replay',plan:RING_TAP,ground:templeGround},
   {name:'sea',plan:SEA_INTRO,ground:coastGround},{name:'whirl replay',plan:WHIRL_TAP,ground:coastGround},
   {name:'palace',plan:PALACE_INTRO,ground:palaceGround},{name:'prince transforms',plan:TRANSFORM_TAP,ground:palaceGround},{name:'dragon swims',plan:SWIM_TAP,ground:palaceGround},

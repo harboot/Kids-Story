@@ -1,5 +1,26 @@
 import { completeStoryMetadata } from '../../core/story-reading.js';
 
+const narration=Object.freeze({
+  "birth": [
+    "In Chentang, a golden light shines at Li Jing and Lady Yin's home.",
+    "A magical pearl glows in the courtyard.",
+    "The pearl begins to open like a flower.",
+    "Its golden petals unfold, little by little.",
+    "Inside is a baby boy. His name is Nezha!",
+    "His mother and father welcome their magical child.",
+    "They smile together as Nezha rests in the open pearl."
+  ],
+  "child": [
+    "Nezha grows into a playful child in Chentang.",
+    "He hops happily through the busy market.",
+    "Oh! His great strength knocks the baskets over.",
+    "Nezha goes to see what has spilled.",
+    "He bends down and helps put everything back.",
+    "The fruit seller and Nezha greet each other.",
+    "Nezha has learned to help his neighbors."
+  ]
+});
+
 // The ten 3D scenes of the story; the reading page (The Complete Story) closes it.
 export const plannedScenes=Object.freeze([
   ['birth','The Magical Birth','A golden light fills the home of Li Jing and Lady Yin. Their magical child Nezha arrives!'],
@@ -12,7 +33,7 @@ export const plannedScenes=Object.freeze([
   ['lotus','Rebirth of the Lotus','On a lake in the sky, Taiyi wakes Nezha inside a magical lotus. Nezha gets a fire spear and flying wheels!'],
   ['hero','The Hero of Fire and Wind','Nezha meets the Dragon King high above the clouds. This time he only shields himself and blows the storm away, and they all become friends.'],
   ['festival','The Guardian of Chentang','Chentang thanks its young guardian with lanterns, dancing and fireworks. Then Nezha and Ao Bing fly toward the sunrise, ready for a new adventure!'],
-].map(([id,title,text])=>Object.freeze({id,title,text})));
+].map(([id,title,text])=>Object.freeze({id,title,text,...(narration[id]?{narration:narration[id]}:{})})));
 
 export const metadata=Object.freeze({
   id:'nezha',title:'Nezha: The Little Fire Hero',canvasLabel:'Nezha interactive 3D legend',
