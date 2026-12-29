@@ -111,3 +111,35 @@ test('cottage-dinner starts standing, serves soup and brings Snow White into the
     assert.equal(find('Dinner Snow White shadow').position.x,hero.position.x);
   });
 });
+
+import { workshopGround } from '../stories/snow-white/workshop-scene.js';
+import { cottageGardenGround } from '../stories/snow-white/apple-scene.js';
+import { POT, BASKET } from '../stories/snow-white/workshop.js';
+
+checkFilms(story, {
+  'secret-workshop': { ground:workshopGround, hero:'Magic apple stage' },
+  'enchanted-apple': { ground:cottageGardenGround, hero:'Disguised Queen' },
+}, { characters:['The Queen','Disguised Queen','Snow White'] });
+
+test('secret-workshop lifts the apple, covers the disguise and lands it in the basket',()=>{
+  film(6,(find,to)=>{
+    const queen=find('The Queen'), traveller=find('Disguised Queen'), fruit=find('Magic apple stage');
+    to(4); assert.ok(queen.visible && !traveller.visible && fruit.position.x===POT.x);
+    to(27); assert.ok(fruit.position.y>1.8 && find('Apple magic halo').visible);
+    to(36); assert.ok(!queen.visible && traveller.visible && find('Disguise magical swirl').visible);
+    to(58); assert.ok(Math.abs(fruit.position.x-BASKET.x-.06)<.01 && !find('Disguise magical swirl').visible);
+  });
+});
+
+test('enchanted-apple reaches the lips before the bite and the traveller leaves',()=>{
+  film(7,(find,to)=>{
+    const hero=find('Snow White'), visitor=find('Disguised Queen'), fruit=find('Enchanted apple journey');
+    const bite=find('Apple bite mark'), head=hero.getObjectByName('head');
+    to(1); assert.ok(visitor.position.z>4 && !bite.visible);
+    to(17); assert.ok(Math.abs(visitor.position.z-.84)<.01);
+    to(32.3); assert.ok(!bite.visible && fruit.position.distanceTo(head.getWorldPosition(hero.position.clone()))<.48);
+    to(36); assert.ok(bite.visible && find('Sleeping spell stars').visible);
+    to(45); assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01 && Math.abs(fruit.position.x+.72)<.01);
+    to(65); assert.ok(visitor.position.z>3.8 && !find('Sleeping spell stars').visible);
+  });
+});

@@ -84,10 +84,28 @@ export default {
     'secret-workshop': {
       title: 'Ruang Rahasia Sang Ratu',
       text: 'Ratu yang iri pergi ke ruang rahasianya dan menggunakan sihir untuk menjampi sebuah apel merah. Ia menyamar sebagai seorang nenek pengembara dan meletakkan apel itu di keranjang. Sihirnya akan membuat Putri Salju tertidur lelap.',
+      narration: [
+        "Di ruang rahasianya, Sang Ratu menyusun rencana.",
+        "Ia membacakan mantra pada sebuah apel merah.",
+        "Apel itu melayang, berkilau bagai bintang!",
+        "Kabut keperakan menyelimuti Sang Ratu.",
+        "Kini ia tampak seperti pengembara tua.",
+        "Dengan lambaian tangan, ia memasukkan apel itu ke keranjang.",
+        "Satu gigitan saja akan membuat Putri Salju tertidur.",
+      ],
     },
     'enchanted-apple': {
       title: 'Apel Ajaib',
       text: 'Seorang nenek pengembara datang ke taman pondok dan menawarkan apel merah kepada Putri Salju. Setelah satu gigitan, sihir membuatnya mengantuk dan ia perlahan berbaring. Nenek itu pergi sementara hewan-hewan hutan tetap berada di dekatnya.',
+      narration: [
+        "Sang Ratu datang ke taman pondok dengan menyamar.",
+        "“Ini apel merah untukmu!” kata pengembara itu.",
+        "“Untukku? Terima kasih!” Putri Salju menerima apel itu.",
+        "Baru satu gigitan, ia sudah mengantuk sekali!",
+        "Perlahan, ia berbaring di atas selimut.",
+        "Pengembara itu pergi menyusuri jalan setapak.",
+        "Seekor kelinci dan burung kecil tetap menemani Putri Salju.",
+      ],
     },
     'sleeping-princess': {
       title: 'Putri yang Tertidur',

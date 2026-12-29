@@ -84,10 +84,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'secret-workshop',
   title: "The Queen's Secret Workshop",
   text: 'The jealous Queen went to her secret workshop and used her magic to enchant a red apple. She disguised herself as an elderly traveller and placed the apple in a basket. Its spell would send Snow White into a deep sleep.',
+  narration: [
+    "In her secret workshop, the Queen had a plan.",
+    "She cast a spell over a bright red apple.",
+    "Up it floated, sparkling like a star!",
+    "A silver mist curled around the Queen.",
+    "Now she looked like an old traveller.",
+    "With a wave, she sent the apple into her basket.",
+    "Just one bite would put Snow White to sleep.",
+  ],
 }), Object.freeze({
   id: 'enchanted-apple',
   title: 'The Enchanted Apple',
   text: 'An elderly traveller came to the cottage garden and offered Snow White a red apple. After one bite, the magic spell made her sleepy, and she gently lay down. The traveller left while the woodland animals stayed nearby.',
+  narration: [
+    "The Queen came to the cottage garden in disguise.",
+    "“A lovely red apple for you!” said the traveller.",
+    "“For me? Thank you!” Snow White took the apple.",
+    "She took one bite. Oh, how sleepy she felt!",
+    "Gently, she lay down on the quilt.",
+    "The traveller slipped away along the path.",
+    "A rabbit and a little bird stayed close to Snow White.",
+  ],
 }), Object.freeze({
   id: 'sleeping-princess',
   title: 'The Sleeping Princess',
