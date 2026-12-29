@@ -6,10 +6,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'hearth',
   title: 'The Girl by the Fire',
   text: 'Cinderella swept and scrubbed from morning till night. “Faster, Cinderella!” called her two stepsisters. But she always had a smile, and a little bread to share with the mice.',
+  narration: [
+    "Cinderella sweeps the kitchen beside the fire.",
+    "She kneels to scrub the floor. Then the bells ring.",
+    "Her stepsisters hurry into the kitchen.",
+    "“Faster, Cinderella!” They toss a gown onto the laundry.",
+    "Cinderella curtsies, then carries a little bread to the rug.",
+    "Little mice come out to meet her.",
+    "She smiles and shares her bread with them.",
+  ],
 }), Object.freeze({
   id: 'invitation',
   title: 'The Royal Invitation',
   text: 'A royal messenger rode up with an invitation to the prince’s ball. “May I come too?” asked Cinderella, but her stepmother shook her head.',
+  narration: [
+    "A royal messenger rides up to the house.",
+    "He stops and blows his trumpet. A message from the palace!",
+    "The family comes out. The prince has invited them to a ball.",
+    "The messenger sends the invitation to the stepmother. The sisters clap for joy.",
+    "Cinderella steps closer. “May I come too?”",
+    "Her stepmother holds the invitation and shakes her head.",
+    "Cinderella lowers her head and steps away.",
+  ],
 }), Object.freeze({
   id: 'goodbye',
   title: 'Left Behind',

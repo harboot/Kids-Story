@@ -3,14 +3,16 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { between } from '../../core/story-watch.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createCat, createMice } from './animals.js';
 import { createStorySound } from './audio.js';
 import { cinderellaPose } from './camera.js';
 import { createHorse, mount } from './horse.js';
 import { createInvitation, createPretendGown } from './invitation.js';
+import { createInvitationFilm } from './invitation-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -36,20 +38,6 @@ export const invitationGround = (x, z) => {
   return Math.hypot(x - 3.1, z + .7) < 1.15 ? 2.7 : FAMILY.some(who => near(L[who], .8)) ? 2 : near(L.cat, 1) ? .8 : yardGround(x, z);
 };
 export const INVITATION_POSE = cinderellaPose([L.cinderella.x, L.cinderella.z], { orbitGround: invitationGround });
-export const INVITATION_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [8, 1.6, 1.8], angle: -.5, distance: 6, height: 1.6 }, // a horse on the drive
-    { t: 2, look: [4.6, 1.7, .4], angle: -.25, distance: 5.6, height: 1.2 },
-    { t: 3.6, look: [2.6, 2, -.5], angle: .1, distance: 4.4, height: .7 }, // the trumpet
-    { t: 5.2, look: [-1.2, 1.5, -4.2], angle: -.12, distance: 7, height: 1.2 }, // out they come
-    { t: 6.6, look: [.3, 1.6, -.8], angle: .05, distance: 6.2, height: 1 }, // the letter flies
-    { t: 7.8, look: [-2.6, 1.4, -.7], angle: .3, distance: 4.4, height: .7 },
-    { t: 9.3, look: [-.9, 1.5, .1], angle: .15, distance: 4, height: .7 }, // may I come too?
-    { t: 10.8, look: [-1.2, 1.5, 0], angle: .25, distance: 3.8, height: .7 },
-    { t: 12.3, look: [0, 1.4, .4], angle: .2, distance: 3.2, height: .8 },
-  ],
-});
 /** Her wonders, in the order the taps play them. */
 export const WONDERS = Object.freeze({ order: Object.freeze(['gown', 'letter', 'bow']),
   gown: Object.freeze({ end: 9.4, fly: [.2, 2.2], wear: [2.2, 2.9], dance: [2.8, 6.5], turn: [2.9, 6.5], off: [6.9, 7.5], back: [7.5, 9.2] }),
@@ -63,8 +51,8 @@ export const WONDER_CINEMATICS = Object.freeze({
   bow: view(7.6, { t: 1.6, look: [1.2, 1.4, 0], angle: -.1, distance: 5, height: .8 }, { t: 5, look: [.8, 1.5, .1], angle: -.2, distance: 4.2, height: .7 }),
 });
 
-export function createInvitationScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'invitation'), ...INVITATION_POSE, renderScene: scene, intro: INVITATION_INTRO });
+export function createInvitationScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'invitation'), ...INVITATION_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe4f4, fog: [50, 125], fogColor: 0xdff0ee, hemisphere: [0xf4faff, 0x9aa868, 2.1], sun: { color: 0xfff0cc, intensity: 1.9, position: [6, 12, 9] } });
   const sky = addSky(THREE, scene, { top: 0x4aa0e4, mid: 0xa4d8f4, horizon: 0xeaf6ee, sun: { direction: [.55, .72, .3], color: 0xfff6cc, size: 6 }, shade: 0x8a949c });
@@ -87,11 +75,12 @@ export function createInvitationScene({ THREE, scene, audio, reducedMotion = () 
   const held = { from: new THREE.Vector3(), to: new THREE.Vector3(), last: new THREE.Vector3() };
   const inHand = (who, side, out) => { const wrist = who.joint(`${side}Wrist`); wrist.updateWorldMatrix(true, false); return wrist.localToWorld(out.set(0, -.1, .05)); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !heroine.busy || reducedMotion(), onSettle: settled });
+  let storyTime = 0, passed = () => false;
+  const film = createInvitationFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end));
   const wonder = createActionClock(longest, { onEnd() { resetTravel(heroine.travel); rest(); } });
   let next = 0, now = WONDERS.order[0], heading = 0, birdYaw = 0;
-  const ready = () => clock.settled && !wonder.active && !heroine.busy;
+  const ready = () => !film.playing && !wonder.active && !heroine.busy;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() {
@@ -112,10 +101,12 @@ export function createInvitationScene({ THREE, scene, audio, reducedMotion = () 
     horse.object.position.set(L.horse.x, 0, L.horse.z); horse.object.rotation.y = L.horse.yaw;
   }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const T = heroine.travel, trot = smooth(span(t, S.ride) * .5 + .5) * 2 - 1, ridden = drive.progress(Math.max(0, trot));
     const want = t < 1.7 ? .3 : t < 6.5 ? 1.15 : t < S.droop[1] ? -1.2 : home.yaw; heading = t < .05 ? .3 : turnToward(heading, want, dt, 2.6);
-    Object.assign(T, { weight: 1, x: home.x, z: home.z, yaw: heading, sweep: hold(t, S.sweep, .5), curtsy: hold(t, [4.7, 5.6], .5), gasp: hold(t, [2.2, 3.7], .7), plead: hold(t, S.plead, .6), droop: hold(t, S.droop, .6) });
+    const approach = smooth(span(t, [7.95, 8.96])) * (1 - smooth(span(t, [11.62, 13.35])));
+    const steps = .55 * (between(t, 7.95, 8.96, .25) + between(t, 11.62, 13.35, .33));
+    Object.assign(T, { weight: 1, x: home.x - 1.08 * approach, z: home.z + .37 * approach, yaw: heading, walk: steps, sweep: hold(t, S.sweep, .5), curtsy: hold(t, [4.7, 5.6], .5), gasp: hold(t, [2.2, 3.7], .7), plead: hold(t, S.plead, .6), droop: hold(t, S.droop, .6) });
     // The messenger trots up the drive and blows his trumpet.
     horse.object.position.set(ridden.position[0], 0, ridden.position[2]); horse.object.rotation.y = t < .05 ? ridden.yaw : turnToward(horse.object.rotation.y, t > S.ride[1] - .6 ? L.horse.yaw : ridden.yaw, dt, 2);
     horse.walk = 1 - smooth((t - S.ride[1] + .6) / .7); horse.low = hold(t, [S.fanfare[0] - .4, S.fanfare[1]], .5); horse.look = t > S.settle - 2 ? .3 : 0;
@@ -130,18 +121,18 @@ export function createInvitationScene({ THREE, scene, audio, reducedMotion = () 
     prunella.travel.clap = marigold.travel.clap = hold(t, S.joy, .5); prunella.travel.hop = marigold.travel.hop = hold(t, S.joy, .4); prunella.travel.fan = hold(t, [S.no[0], 12.8], .6); marigold.travel.laugh = hold(t, [S.no[0] + .5, 12.4], .6);
     stepmother.travel.show = smooth((t - S.give[0]) / .6); stepmother.travel.wag = hold(t, S.no, .6);
     if (t < S.ride[1]) mice.go(hiding); else mice.go(atFeet); mice.cheer = hold(t, [4.4, 6.4], .4); cat.awake = hold(t, [1, 12], .4);
-    if (clock.passed(.05)) { sound('trot'); sound('morning'); }
-    if (clock.passed(S.ride[1] - .3)) sound('neigh');
-    if (clock.passed(S.fanfare[0] + .15)) sound('fanfare');
-    if (clock.passed(S.door)) sound('door');
-    if (clock.passed(S.enter[0] + .5)) sound('heels');
-    if (clock.passed(S.show[0] + .1)) sound('hear');
-    if (clock.passed(S.give[0])) sound('whoosh');
-    if (clock.passed(S.give[1])) { sound('kind'); sparkle(L.stepmother.x + .4, 1.5, L.stepmother.z + .3, { amount: 14, spread: .6, tint: 0xffe08a }); }
-    if (clock.passed(S.joy[0])) sound('joy');
-    if (clock.passed(S.plead[0] + .2)) sound('plead');
-    if (clock.passed(S.no[0] + .3)) sound('no');
-    if (clock.passed(S.droop[0] + .3)) sound('sigh');
+    if (passed(.05)) { sound('trot'); sound('morning'); }
+    if (passed(S.ride[1] - .3)) sound('neigh');
+    if (passed(S.fanfare[0] + .15)) sound('fanfare');
+    if (passed(S.door)) sound('door');
+    if (passed(S.enter[0] + .5)) sound('heels');
+    if (passed(S.show[0] + .1)) sound('hear');
+    if (passed(S.give[0])) sound('whoosh');
+    if (passed(S.give[1])) { sound('kind'); sparkle(L.stepmother.x + .4, 1.5, L.stepmother.z + .3, { amount: 14, spread: .6, tint: 0xffe08a }); }
+    if (passed(S.joy[0])) sound('joy');
+    if (passed(S.plead[0] + .2)) sound('plead');
+    if (passed(S.no[0] + .3)) sound('no');
+    if (passed(S.droop[0] + .3)) sound('sigh');
   }
 
   function work(n, dt) {
@@ -177,7 +168,7 @@ export function createInvitationScene({ THREE, scene, audio, reducedMotion = () 
   /** Puts the letter in the hand that has it, or on its way, once the people have moved. */
   function carry(t, n, dt) {
     const p = letter.object.position, last = held.last.copy(p); let yaw = stepmother.object.rotation.y - .5;
-    if (!clock.settled) {
+    if (film.playing) {
       const k = span(t, S.give), soft = smooth(k); letter.object.visible = t > S.show[0];
       inHand(herald, 'right', held.from); inHand(stepmother, 'right', held.to); p.lerpVectors(held.from, held.to, soft); p.y += arc(soft, .9);
       yaw = lerp(horse.object.rotation.y + .6, yaw, soft); birdYaw = yaw; letter.object.rotation.set(0, yaw, k > 0 && k < 1 ? -TAU * soft : 0); letter.object.scale.setScalar(Math.max(.02, smooth((t - S.show[0]) / .3)));
@@ -194,23 +185,27 @@ export function createInvitationScene({ THREE, scene, audio, reducedMotion = () 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); let n = -1;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0; let n = -1;
+    if (film.playing) { act(storyTime, step); passed = () => false; }
     else { n = wonder.update(step); if (wonder.active) work(n, step); }
     for (const thing of [horse, heroine, ...family, herald, mice, cat, yard, sky, gown, sparkles]) thing.update(step);
-    carry(t, n, step);
+    carry(storyTime, n, step);
   }
-  function reset() {
-    for (const thing of [clock, wonder, horse, heroine, ...family, herald, cat, yard, sky, letter, gown]) thing.reset();
-    sparkles.clear(); next = heading = birdYaw = 0; now = WONDERS.order[0]; rest(); mice.go(hiding); mice.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [wonder, horse, heroine, ...family, herald, cat, yard, sky, letter, gown]) thing.reset();
+    sparkles.clear(); next = heading = birdYaw = 0; now = WONDERS.order[0]; settled();
+    if (film.playing) mice.go(hiding);
+    mice.reset();
     for (const entrance of entrances) entrance.yaw = 0;
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.invitation, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.invitation, tapTargets: [
     { ...targetOf(heroine), cinematic: story.cinematic, onTap: story.onTap },
     ...[...family, herald, horse, mice, cat, ...yard.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
