@@ -58,10 +58,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'gown',
   title: 'The Glass Slippers',
   text: 'By the moonlit pond, the wand swished once more. Round and round went Cinderella, and her old dress became a gown of silver and gold, with two slippers made of glass! “But be home before midnight,” said her godmother, “for then the magic ends.”',
+  narration: Object.freeze([
+    "Cinderella and her fairy godmother stand by the moonlit pond.",
+    "With a swish of the wand, tiny stars begin to swirl.",
+    "Round and round goes Cinderella in a whirl of stars.",
+    "Look! Her old dress has become a gown of silver and gold.",
+    "Two glass slippers appear, sparkling in the moonlight.",
+    "The slippers fly down and fit her feet perfectly.",
+    "“Be home before midnight, when the magic ends,” says the fairy godmother.",
+  ]),
 }), Object.freeze({
   id: 'ball',
   title: 'The Royal Ball',
   text: 'Everyone at the palace fell silent when Cinderella came down the stairs. “May I have this dance?” asked the prince, and he danced with nobody else all evening. Not even her stepsisters knew who she was!',
+  narration: Object.freeze([
+    "At the top of the palace stairs, Cinderella takes a deep breath.",
+    "The hall falls silent as she comes down the stairs.",
+    "The prince bows. “May I have this dance?”",
+    "Cinderella curtsies and takes the prince’s hand.",
+    "They turn and glide across the floor together.",
+    "Her stepsisters look at each other. Who could she be?",
+    "The prince dances with Cinderella all evening.",
+  ]),
 }), Object.freeze({
   id: 'midnight',
   title: 'Midnight!',
