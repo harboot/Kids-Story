@@ -30,9 +30,11 @@ export default Object.freeze({
       text: 'Di pesta pernikahan, sang pengantin melahap semua ikan, roti, dan kue, lalu minum setong sari buah! “Pengantin ini lapar sekali!” seru Thrym. “Ia terlalu gembira sampai tidak makan delapan hari,” jawab Loki cepat-cepat.',
       narration: ["Di pesta pernikahan Thrym, para tamu menyambut pengantin.","Thor mengangkat kerudung dan melihat hidangan.","Pengantin yang lapar melahap ikan dan roti.","Kue-kue juga habis satu demi satu.","Thor meminum setong sari buah!","“Pengantin ini lapar sekali!” seru Thrym.","Loki cepat-cepat berkata bahwa ia terlalu gembira untuk makan selama delapan hari."] },
     thunder: { title: 'Petir Kembali',
-      text: 'Thrym dengan bangga mengeluarkan palu ajaib sebagai hadiah untuk pengantinnya. Mjolnir langsung terbang ke tangan Thor! Kerudung terlempar, petir menyambar, dan semua raksasa jatuh berguling-guling.' },
+      text: 'Thrym dengan bangga mengeluarkan palu ajaib sebagai hadiah untuk pengantinnya. Mjolnir langsung terbang ke tangan Thor! Kerudung terlempar, petir menyambar, dan semua raksasa jatuh berguling-guling.',
+      narration: ["Raja Thrym yang bangga membawa hadiah untuk pengantinnya.","Di atas bantal beludru terletak Mjolnir, palu Thor yang hilang!","Palu itu bergetar saat Thor meraihnya.","Mjolnir langsung terbang kembali ke tangan Thor!","Thor mengangkat palu. Kerudung terbang dan kilat menyambar.","Para raksasa terkejut dan berguling menjauh di salju.","Thor dan Loki tertawa, gembira karena palunya kembali."] },
     rainbow: { title: 'Hujan dan Pelangi',
-      text: 'Akhirnya pulang! Thor mengangkat palunya, dan hujan hangat turun membasahi ladang yang kehausan. Bunga bermekaran, pelangi cerah menghiasi langit, dan semua bersorak, “Hidup Thor!”' },
+      text: 'Akhirnya pulang! Thor mengangkat palunya, dan hujan hangat turun membasahi ladang yang kehausan. Bunga bermekaran, pelangi cerah menghiasi langit, dan semua bersorak, “Hidup Thor!”',
+      narration: ["Akhirnya Thor pulang ke Asgard.","Keluarga dan teman-temannya menyambut di dekat ladang yang kehausan.","Thor mengangkat Mjolnir tinggi-tinggi.","Kilat lembut menyambar ke arah palu yang terangkat.","Hujan hangat turun dan ladang yang kering menjadi hijau.","Bunga bermekaran dan pelangi cerah memenuhi langit.","Semua bersorak, “Hidup Thor!”"] },
   },
   reading: {
     title: 'Thor dan Palu yang Hilang',

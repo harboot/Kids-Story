@@ -20,9 +20,11 @@ import { CHARIOT_LAYOUT, CHARIOT_POSE, CHARIOT_STEPS as C, GALLOP, GALLOP_CINEMA
 import { FEAST_LAYOUT, FEAST_POSE, FEAST_STEPS as E, SECOND, SECOND_CINEMATIC } from '../stories/thor/feast-scene.js';
 import { icehallGround } from '../stories/thor/icehall.js';
 import { FOOD } from '../stories/thor/feast.js';
-import { SLAM, SLAM_CINEMATIC, STRIKE, THUNDER_INTRO, THUNDER_LAYOUT, THUNDER_POSE, THUNDER_STEPS as T9 } from '../stories/thor/thunder-scene.js';
+import { THUNDER_TIME } from '../stories/thor/thunder-watch.js';
+import { RAINBOW_TIME } from '../stories/thor/rainbow-watch.js';
+import { SLAM, SLAM_CINEMATIC, STRIKE, THUNDER_LAYOUT, THUNDER_POSE, THUNDER_STEPS as T9 } from '../stories/thor/thunder-scene.js';
 import { TERRACE, terraceGround } from '../stories/thor/terrace.js';
-import { OVER, OVER_CINEMATIC, RAINBOW_INTRO, RAINBOW_LAYOUT, RAINBOW_POSE, RAINBOW_STEPS as R, SHOWER, rainbowGround } from '../stories/thor/rainbow-scene.js';
+import { OVER, OVER_CINEMATIC, RAINBOW_LAYOUT, RAINBOW_POSE, RAINBOW_STEPS as R, SHOWER, rainbowGround } from '../stories/thor/rainbow-scene.js';
 import { STACK_TIME } from '../stories/thor/asgard.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
@@ -39,8 +41,8 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale 
   assertCameraClear(TWIRL_CINEMATIC, brideGround, 30, scale, BRIDE_POSE);
   assertCameraClear(GALLOP_CINEMATIC, chariotGround, 30, scale, CHARIOT_POSE);
   assertCameraClear(SECOND_CINEMATIC, icehallGround, 30, scale, FEAST_POSE);
-  for (const plan of [THUNDER_INTRO, SLAM_CINEMATIC]) assertCameraClear(plan, terraceGround, 30, scale, THUNDER_POSE);
-  for (const plan of [RAINBOW_INTRO, OVER_CINEMATIC]) assertCameraClear(plan, rainbowGround, 30, scale, RAINBOW_POSE);
+  assertCameraClear(SLAM_CINEMATIC, terraceGround, 30, scale, THUNDER_POSE);
+  assertCameraClear(OVER_CINEMATIC, rainbowGround, 30, scale, RAINBOW_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -533,10 +535,30 @@ test('feast: nothing jumps between frames, and reduced motion opens on the settl
   assert.ok(Math.hypot(x - FEAST_LAYOUT.thor.x, z - FEAST_LAYOUT.thor.z) < .01 && scene.scene.getObjectByName('Bride skirt').visible && scene.scene.getObjectByName('Bride crown').visible);
 });
 
+test('Thor thunder and rainbow Watch films start on request and restore Play', () => {
+  for (const index of [8, 9]) {
+    const b = open(index);
+    assert.equal(b.scene.config.intro, undefined);
+    assert.equal(b.scene.watch.playing, false);
+    assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.captionTimes.length, 7);
+    b.scene.watch.start();
+    assert.equal(b.scene.watch.playing, true);
+    b.scene.reset();
+    assert.equal(b.scene.watch.playing, false);
+    for (const target of b.scene.tapTargets) assert.doesNotThrow(() => target.onTap({}));
+    b.loader.unload();
+  }
+});
+
 test('thunder: the hammer flies from the cushion to his hand, the dress goes, the giants flee; twice', () => {
   const b = open(8), seen = name => b.find(name).visible, cushion = new THREE.Vector3(TERRACE.cushion[0], .9, TERRACE.cushion[1]);
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(THUNDER_TIME(time) * 60));
+      for (; frame < end; frame++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); }
+    };
     to(1); assert.ok(seen('Bride skirt') && !seen('Mjolnir') && seen('Flying Mjolnir') && b.at('Flying Mjolnir').distanceTo(cushion) < .25, 'on the cushion');
     const near = b.at('Thrym').z; assert.ok(near > -8);
     to(T9.call[1] - .03); assert.ok(b.at('Flying Mjolnir').distanceTo(b.at('Mjolnir')) < .2, 'it reaches his hand');
@@ -550,7 +572,7 @@ test('thunder: the hammer flies from the cushion to his hand, the dress goes, th
 
 test('thunder: his story tap strikes the ground; then he lifts the hammer or laughs', () => {
   const b = open(8), thor = b.target('thor');
-  assert.equal(thor.cinematic(), null, 'not during the opening');
+  assert.ok(thor.cinematic(), 'story tap is ready in Play');
   b.run(T9.settle + 1);
   for (const reaction of ['thunder', 'laugh']) {
     assert.equal(thor.cinematic(), SLAM_CINEMATIC);
@@ -589,7 +611,11 @@ test('thunder: nothing jumps between frames, and reduced motion opens on the set
 test('rainbow: dry fields, thunder and rain, then green fields and a rainbow; twice', () => {
   const b = open(9), seen = name => b.find(name).visible, rain = () => { const mesh = b.find('Warm rain'), m = new THREE.Matrix4(); let n = 0; for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, m); if (m.elements[0] > .5) n += 1; } return n; };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(RAINBOW_TIME(time) * 60));
+      for (; frame < end; frame++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); }
+    };
     to(.1); assert.ok(seen('Dry fields') && b.find('Dry fields').material.opacity > .99 && !seen('Rainbow ribbon') && rain() === 0); assert.ok(b.at('Thor').z < -5);
     to((R.bolt[0] + R.bolt[1]) / 2 + .1); assert.ok(seen('Lightning bolt'));
     to(7); assert.ok(rain() > 200, 'it rains');
@@ -601,7 +627,7 @@ test('rainbow: dry fields, thunder and rain, then green fields and a rainbow; tw
 
 test('rainbow: his story tap sends the hammer over the fields and back; then a warm shower or a laugh', () => {
   const b = open(9), thor = b.target('thor');
-  assert.equal(thor.cinematic(), null, 'not during the opening');
+  assert.ok(thor.cinematic(), 'story tap is ready in Play');
   b.run(R.settle + 1);
   for (const reaction of ['raise', 'laugh']) {
     assert.equal(thor.cinematic(), OVER_CINEMATIC);
