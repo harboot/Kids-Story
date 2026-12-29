@@ -32,10 +32,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'goodbye',
   title: 'Left Behind',
   text: 'From her little room, Cinderella saw the coach in front of the house, ready to leave for the ball. She waved kindly, though her heart was heavy. The mice brought her a ribbon, and the first star began to shine.',
+  narration: Object.freeze([
+    "The coach is waiting below Cinderella’s window.",
+    "Her family calls goodbye from the coach.",
+    "Cinderella waves back, though her heart is heavy.",
+    "She turns from the window and walks back into her room.",
+    "Here come the mice! One of them has a ribbon.",
+    "The mice give Cinderella the ribbon. She wears it on her wrist.",
+    "Look! The first star is shining over the palace.",
+  ]),
 }), Object.freeze({
   id: 'godmother',
   title: 'The Fairy Godmother',
   text: 'In the pumpkin garden, a kind old lady appeared in a shower of stars. “You shall go to the ball, my dear!” said her fairy godmother. She waved her wand, and a pumpkin became a golden coach, and two mice became fine horses!',
+  narration: Object.freeze([
+    "Cinderella kneels among the pumpkins, feeling sad.",
+    "A kind old lady floats down in a shower of stars.",
+    "“You shall go to the ball, my dear!” says her fairy godmother.",
+    "The fairy godmother waves her wand. Stars fly toward a pumpkin.",
+    "The pumpkin grows into a golden coach!",
+    "Two mice hurry to the coach and turn into horses.",
+    "Cinderella jumps for joy. Now she can go to the ball!",
+  ]),
 }), Object.freeze({
   id: 'gown',
   title: 'The Glass Slippers',
