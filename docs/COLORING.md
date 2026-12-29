@@ -17,9 +17,9 @@ Do not copy the screen or renderer.
   Keep the face features readable and the limbs separated. Multiple characters are stacked
   vertically on the page, not squeezed across the phone.
 - Top row: Back, the ‹ name (i/n) › switch when there is more than one drawing, then Play (▶ icon only).
-- Same fifteen colors, one brush, on every drawing 24 CSS px wide on a phone and wider in proportion to a larger screen's short side, constrained to the part of the figure, eraser instead of white,
+- Same twenty-one colors (rows of eight small buttons with eraser, Undo, Clear All), one brush, on every drawing 24 CSS px wide on a phone and wider in proportion to a larger screen's short side, constrained to the part of the figure, eraser instead of white,
   then Undo (30 steps, including erase and Clear All), then Clear All (asks for a second tap).
-  The picture is as large as the screen permits: a tall one has a vertical scroll bar on its
+  The scroll bar is a thin line with a large round handle. The picture is as large as the screen permits: a tall one has a vertical scroll bar on its
   right; a wide one takes the full height and has a horizontal bar under it. One finger paints;
   two fingers zoom (1 to 3 times) and move it, the wheel zooms on a computer. A second finger soon
   after the first undoes the first one's mark. The brush stays as wide on the screen.

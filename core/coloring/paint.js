@@ -2,12 +2,13 @@
 // round brush, and a stroke stays inside the part of the character where it began.
 import { FEATURE } from './drawing.js';
 
+// In the palette's rows of eight, with the eraser, Undo and Clear All closing the third.
 export const PALETTE = Object.freeze([
-  { id: 'red', color: '#e8414b' }, { id: 'orange', color: '#ff9330' }, { id: 'yellow', color: '#ffd93b' },
-  { id: 'lime', color: '#a6d93f' }, { id: 'green', color: '#3fae52' }, { id: 'aqua', color: '#33c9c5' },
-  { id: 'sky', color: '#7cc8f8' }, { id: 'blue', color: '#3d7be0' }, { id: 'navy', color: '#2b3f8c' },
-  { id: 'purple', color: '#9a5fd6' }, { id: 'pink', color: '#ff8dbb' },
-  { id: 'peach', color: '#f6c49c' }, { id: 'brown', color: '#8a5636' }, { id: 'gray', color: '#9aa3ad' },
+  { id: 'red', color: '#e8414b' }, { id: 'maroon', color: '#8e2435' }, { id: 'orange', color: '#ff9330' }, { id: 'yellow', color: '#ffd93b' },
+  { id: 'cream', color: '#ffeea6' }, { id: 'lime', color: '#a6d93f' }, { id: 'green', color: '#3fae52' }, { id: 'forest', color: '#1f6b43' },
+  { id: 'mint', color: '#a8ebc9' }, { id: 'aqua', color: '#33c9c5' }, { id: 'sky', color: '#7cc8f8' }, { id: 'blue', color: '#3d7be0' },
+  { id: 'navy', color: '#2b3f8c' }, { id: 'lavender', color: '#c3a6f2' }, { id: 'purple', color: '#9a5fd6' }, { id: 'magenta', color: '#d63a8e' },
+  { id: 'pink', color: '#ff8dbb' }, { id: 'peach', color: '#f6c49c' }, { id: 'brown', color: '#8a5636' }, { id: 'gray', color: '#9aa3ad' },
   { id: 'black', color: '#2e2b33' },
 ].map(Object.freeze));
 export const ERASER = 0;

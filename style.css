@@ -509,24 +509,27 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #coloring-view { grid-area: stage; display: flex; gap: 6px; min-width: 0; min-height: 0; }
 #coloring-stage { flex: 1; min-width: 0; position: relative; overflow: hidden; touch-action: none; cursor: crosshair; }
 #coloring-stage canvas { position: absolute; pointer-events: none; } /* sized and moved by layout() */
-#coloring-scroll { flex: none; position: relative; width: 40px; touch-action: none; cursor: pointer; border-radius: 20px; background: #ffffff8c; }
-#coloring-thumb { position: absolute; left: 4px; right: 4px; top: 0; display: grid; place-items: center; border-radius: 16px; background: #17785d; box-shadow: 0 2px 6px #06263d44; pointer-events: none; }
+/* A thin line with a large round handle; the whole strip takes the finger. */
+#coloring-scroll { flex: none; position: relative; width: 44px; touch-action: none; cursor: pointer; }
+#coloring-scroll::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; bottom: 0; border-radius: 2px; background: #17785d66; }
+#coloring-thumb { position: absolute; left: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #17785d; box-shadow: 0 2px 6px #06263d44; pointer-events: none; }
 #coloring-thumb::before { content: "↕\fe0e"; color: #fff; font: 700 22px/1 system-ui, sans-serif; }
 #coloring-view[data-sideways] { flex-direction: column; }
-#coloring-view[data-sideways] #coloring-scroll { width: auto; height: 40px; }
-#coloring-view[data-sideways] #coloring-thumb { top: 4px; bottom: 4px; right: auto; }
+#coloring-view[data-sideways] #coloring-scroll { width: auto; height: 44px; }
+#coloring-view[data-sideways] #coloring-scroll::before { left: 0; right: 0; top: 20px; bottom: 20px; }
 #coloring-view[data-sideways] #coloring-thumb::before { content: "↔\fe0e"; }
 #coloring-tools { grid-area: tools; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-#coloring-palette { display: grid; grid-template-columns: repeat(6, 44px); gap: clamp(4px, 1.8vw, 8px); }
-.coloring-swatch { width: 44px; height: 44px; padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px #06263d44; cursor: pointer; }
+#coloring-palette { display: grid; grid-template-columns: repeat(8, var(--swatch)); gap: clamp(4px, 1.6vw, 8px); --swatch: min(36px, calc((100vw - 52px) / 8)); }
+.coloring-swatch { width: var(--swatch); height: var(--swatch); padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px #06263d44; cursor: pointer; }
 .coloring-swatch[aria-pressed="true"] { outline: 4px solid var(--ink); transform: scale(1.06); }
-.coloring-eraser { display: grid; place-items: center; border-radius: 14px; color: var(--ink); background: #fff; }
+.coloring-eraser { display: grid; place-items: center; border-radius: 11px; color: var(--ink); background: #fff; }
+.coloring-eraser img { width: 22px; height: 22px; }
 #coloring-palette button:disabled { opacity: .45; cursor: default; }
 #coloring-clear[data-armed], #coloring-clear[data-armed]:hover { color: #fff; background: #b3323b; }
 @media (orientation: landscape) {
   #coloring { grid-template: "back models play" auto "back stage play" auto "back stage tools" minmax(0, 1fr) / auto minmax(0, 1fr) auto; }
   #coloring-tools { justify-content: center; }
-  #coloring-palette { grid-template-columns: repeat(5, 44px); }
+  #coloring-palette { grid-template-columns: repeat(6, var(--swatch)); --swatch: 34px; }
 }
 @media (orientation: landscape) and (max-height: 420px) {
   #coloring-palette { gap: 6px; }
