@@ -6,10 +6,28 @@ export default {
     'royal-garden': {
       title: 'Putri di Kerajaan',
       text: 'Putri Salju tinggal di istana yang indah dan menyukai taman kerajaan. Setiap pagi ia menyapa burung-burung dan kelinci yang senang bertemu sahabat baik mereka.',
+      narration: [
+        "Putri Salju tinggal di istana di atas bukit.",
+        "Setiap pagi ia menyusuri jalan kesukaannya di taman.",
+        "“Selamat pagi, Burung Biru!”",
+        "Burung emas pun mengepakkan sayap untuk menyapa.",
+        "“Apa kabar, Kelinci Kecil?”",
+        "Hop, hop! Kelinci cokelat juga ingin disapa.",
+        "Senangnya mereka bertemu sahabat yang baik hati!",
+      ],
     },
     'magic-mirror': {
       title: 'Cermin Ajaib',
       text: 'Sang Ratu bertanya kepada cermin ajaib siapa yang paling cantik di negeri itu. Ketika cermin memperlihatkan Putri Salju, Sang Ratu menjadi iri kepada putri muda yang baik hati.',
+      narration: [
+        "“Cermin Ajaib, bangunlah!” panggil Sang Ratu.",
+        "“Siapa yang paling cantik di seluruh negeri?”",
+        "Bintang-bintang berputar mengelilingi wajah di cermin.",
+        "“Bagaimana?” Sang Ratu menunggu namanya disebut.",
+        "Ternyata Putri Salju yang muncul di cermin!",
+        "“Putri Salju?” Sang Ratu tersentak kaget.",
+        "Betapa irinya Sang Ratu kepada putri yang baik hati itu!",
+      ],
     },
     'huntsman': {
       title: 'Sang Pemburu',
