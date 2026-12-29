@@ -15,7 +15,7 @@ import { createGuests } from './guests.js';
 import { createPerson } from './people.js';
 import { addSky } from './sky.js';
 
-export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'crown', 'gown', 'frill', 'trim', 'bodice', 'collar', 'sleeves', 'gloves', 'slippers']);
+export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'crown', 'gown', 'frill', 'trim', 'bodice', 'sleeves', 'gloves', 'slippers']); // at most ten; the collar is the bodice
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 6.5; // seconds
 const HOME = Object.freeze({ x: 0, z: .3 }), PRINCE = Object.freeze({ x: -2.1, z: -.7, yaw: .7 });
 const MOVES = Object.freeze({ curtsy: 2.6, wave: 3, turn: 3.6 }), ORDER = Object.freeze(['curtsy', 'wave', 'turn']);
@@ -26,7 +26,7 @@ const NAMED = {
   mouth: null, 'mouth corner': null, eye: null, iris: null, cream: null, eyebrow: null,
   hair: 'hair', bun: 'hair', hairLight: 'hair',
   rust: 'sleeves', 'upper sleeve': 'sleeves', 'fore sleeve': 'gloves', cuff: 'gloves',
-  top: 'bodice', waist: 'gown', neckline: 'collar', 'top hem': 'trim',
+  top: 'bodice', waist: 'gown', neckline: 'bodice', 'top hem': 'trim',
   seat: 'gown', pants: 'gown', shin: 'gown', 'trouser cuff': 'gown', thigh: 'gown',
   'shoe sole': 'slippers', 'shoe upper': 'slippers',
 };
@@ -42,7 +42,7 @@ export function partOf(name, _color, mesh) {
     if (parent.name === 'Skirt') return hex === 0xe6e4f2 ? 'gown' : hex === 0xf6cc58 ? 'trim' : 'frill';
     if (/Shoulder$/.test(parent.name)) return hex === 0xf6cc58 ? 'trim' : 'sleeves';
     if (/Elbow$/.test(parent.name)) return 'gloves';
-    if (parent.name === 'chest') return hex === 0xf6cc58 ? 'bodice' : 'collar';
+    if (parent.name === 'chest') return hex === 0xf6cc58 ? null : 'bodice'; // the gold buttons keep their color
   }
   throw new RangeError(`Unknown Cinderella coloring mesh: ${name} (${parent.name})`);
 }

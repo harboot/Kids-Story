@@ -16,7 +16,7 @@ import { createCharacter } from './cast.js';
 import { createLamp } from './lamp.js';
 import { addSky } from './sky.js';
 
-export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'cap', 'tunic', 'trim', 'patches', 'sash', 'gold', 'trousers', 'shoes', 'lamp']);
+export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'cap', 'tunic', 'trim', 'sash', 'gold', 'trousers', 'shoes', 'lamp']); // at most ten; the patches keep their color
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 6.5; // seconds
 const L = BAZAAR_LAYOUT, MOVES = Object.freeze({ wave: 3, rub: 3.6, cheer: 3 }), ORDER = Object.freeze(['wave', 'rub', 'cheer']);
 
@@ -37,7 +37,7 @@ export function partOf(name, _color, mesh) {
     if (node.name === 'Old lamp') return 'lamp';
     if (node.name === 'Bright face') return null;
     if (node.name === 'Stitched cap') return mesh.material.color.getHex() === 0x1f9a9a ? 'cap' : 'gold';
-    if (node.name === 'Patch') return 'patches';
+    if (node.name === 'Patch') return null;
     if (node.name === 'Sash end') return 'sash';
   }
   if (Object.hasOwn(NAMED, name)) return NAMED[name];
