@@ -271,6 +271,16 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   bar.fire('keydown', { key: 'End' });
   assert.ok(Math.abs(top() + parseFloat($('#coloring-paint').style.height) - 800) < .01, 'and its end reaches the bottom');
   back.getBoundingClientRect = () => ({ left: 0, top: 0, bottom: 0 });
+  // The palette lies over the bottom of the stage in the same way; beside the stage it takes nothing.
+  const tools = $('#coloring-tools'), plain = stage.getBoundingClientRect;
+  stage.getBoundingClientRect = () => ({ left: 0, top: 0, right: 400, bottom: 800 });
+  tools.getBoundingClientRect = () => ({ left: 0, right: 400, top: 700, bottom: 800 });
+  bar.fire('keydown', { key: 'End' });
+  assert.ok(Math.abs(top() + parseFloat($('#coloring-paint').style.height) - 700) < .01, 'the end of the picture comes up above the palette');
+  tools.getBoundingClientRect = () => ({ left: 400, right: 600, top: 100, bottom: 800 });
+  bar.fire('keydown', { key: 'End' });
+  assert.ok(Math.abs(top() + parseFloat($('#coloring-paint').style.height) - 800) < .01);
+  stage.getBoundingClientRect = plain;
   bar.fire('keydown', { key: 'Home' });
   // Two fingers enlarge and move the picture; the first one's mark is taken back.
   $('#coloring-palette').children[3].fire('click');
