@@ -8,9 +8,9 @@ import {FOREST_POSE,FOREST_REPLAY,forestGround} from '../stories/snow-white/hunt
 import {COTTAGE_POSE,COTTAGE_REPLAY,cottageGround} from '../stories/snow-white/cottage-scene.js';
 import {MINE_POSE,MINE_REPLAY,mineGround,MINE_CAST} from '../stories/snow-white/mine-scene.js';
 import {DINNER_POSE,DINNER_REPLAY,DINNER_CAST} from '../stories/snow-white/dinner-scene.js';
-import {WORKSHOP_POSE,WORKSHOP_INTRO,WORKSHOP_REPLAY,workshopGround} from '../stories/snow-white/workshop-scene.js';
-import {POT,BASKET} from '../stories/snow-white/workshop.js';
-import {APPLE_POSE,APPLE_INTRO,APPLE_REPLAY,cottageGardenGround} from '../stories/snow-white/apple-scene.js';
+import {WORKSHOP_POSE,WORKSHOP_REPLAY,workshopGround} from '../stories/snow-white/workshop-scene.js';
+import {BASKET} from '../stories/snow-white/workshop.js';
+import {APPLE_POSE,APPLE_REPLAY,cottageGardenGround} from '../stories/snow-white/apple-scene.js';
 import {SLEEPING_POSE,SLEEPING_INTRO,SLEEPING_REPLAY,clearingGround,VIGIL_CAST} from '../stories/snow-white/sleeping-scene.js';
 import {CELEBRATION_POSE,CELEBRATION_INTRO,CELEBRATION_REPLAY,CELEBRATION_CAST} from '../stories/snow-white/celebration-scene.js';
 import {DWARFS} from '../stories/snow-white/dwarfs.js';
@@ -21,7 +21,7 @@ checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
 checkColorMerge(story,'magic-mirror');
 checkColorMerge(story,'seven-dwarfs');
-checkCameraClearance(story.id,[{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18},{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop opening',plan:WORKSHOP_INTRO,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple opening",plan:APPLE_INTRO,ground:cottageGardenGround,pose:APPLE_POSE,reach:24},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"sleeping opening",plan:SLEEPING_INTRO,ground:clearingGround,pose:SLEEPING_POSE,reach:24},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration opening",plan:CELEBRATION_INTRO,ground:gardenGround,pose:CELEBRATION_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
+checkCameraClearance(story.id,[{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18},{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"sleeping opening",plan:SLEEPING_INTRO,ground:clearingGround,pose:SLEEPING_POSE,reach:24},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration opening",plan:CELEBRATION_INTRO,ground:gardenGround,pose:CELEBRATION_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
 test('the princess waits for Play, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
@@ -169,10 +169,9 @@ test('the Queen enchants an apple, changes costume through magical particles and
  assert.equal(scene.tapTargets.map(t=>t.id).join(','),'queen,magic-cauldron,enchanted-apple,workshop-book');
  const matrix=new THREE.Matrix4(),later=new THREE.Matrix4();
  for(let repeat=0;repeat<2;repeat++){
-   scene.reset();assert.ok(queen.visible&&!traveller.visible&&!swirl.visible);
-   assert.ok(Math.abs(apple.position.x-POT.x)<.01);bubbles.getMatrixAt(3,matrix);
-   frame(5.4);bubbles.getMatrixAt(3,later);assert.notDeepEqual(matrix.elements,later.elements);assert.ok(apple.position.y>1.8&&halo.visible);
-   frame(2.3);assert.ok(!queen.visible&&traveller.visible&&swirl.visible);
+   scene.reset();assert.ok(!queen.visible&&traveller.visible&&!swirl.visible);
+   bubbles.getMatrixAt(3,matrix);frame(2);bubbles.getMatrixAt(3,later);
+   assert.notDeepEqual(matrix.elements,later.elements);
    frame(5.8);assert.ok(!swirl.visible&&traveller.visible);assert.ok(Math.abs(apple.position.x-(BASKET.x+.06))<.02);
  }
  const target=scene.tapTargets.find(t=>t.id==='magic-cauldron');assert.ok(target.cinematic());target.onTap({});
@@ -191,10 +190,7 @@ test('the traveller offers one apple, Snow White tastes it and gently falls into
  assert.ok(find('Cottage flower petals').count>=1000&&find('Garden cabbages').count>=12);
  assert.ok(find('Woven apple basket')&&find('Garden watering can')&&find('garden-rabbit')&&find('garden-songbird'));
  for(let repeat=0;repeat<2;repeat++){
-   scene.reset();assert.ok(hero.rotation.z<.01&&traveller.position.z>4&&!bite.visible);
-   const initial=apple.position.clone();frame(3.8);assert.ok(Math.abs(traveller.position.z-.84)<.1&&apple.position.distanceTo(initial)>1);
-   frame(2.65);assert.ok(apple.position.x<-.5&&apple.position.y>1.3);assert.ok(apple.position.distanceTo(hero.getObjectByName('head').getWorldPosition(new THREE.Vector3()))<.48,'apple reaches the lips');
-   frame(3.15);assert.ok(hero.rotation.z>.9&&spell.visible&&bite.visible);
+   scene.reset();assert.ok(bite.visible && !spell.visible);
    frame(4);assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01&&traveller.position.z>3.8&&!spell.visible);
    assert.ok(Math.abs(apple.position.x+.72)<.02);
    hero.updateWorldMatrix(true,true);const bounds=new THREE.Box3();hero.traverse(n=>{if(n.isMesh&&n.material.visible!==false){n.geometry.computeBoundingBox();bounds.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));}});assert.ok(bounds.min.y>=.035&&bounds.min.y<.25,'body rests above the quilt');
