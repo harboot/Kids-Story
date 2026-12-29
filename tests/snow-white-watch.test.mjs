@@ -79,3 +79,112 @@ test('little-cottage door opens before entry, followed by chairs, beds, sweep an
     to(65); assert.ok(!dust.visible && hero.position.y>=.15);
   });
 });
+
+import { mineGround } from '../stories/snow-white/mine-scene.js';
+import { DWARFS } from '../stories/snow-white/dwarfs.js';
+
+checkFilms(story, {
+  'seven-dwarfs': { ground:mineGround, hero:'Spark' },
+  'cottage-dinner': { ground:cottageGround, travel:1 },
+}, { hero:'Snow White', characters:['Snow White', ...DWARFS.map(d=>d.name)] });
+
+test('seven-dwarfs work, sort gems, roll the cart and head home',()=>{
+  film(4,(find,to)=>{
+    const spark=find('Spark'), cart=find('Crystal mine cart');
+    const arm=find('Oak').getObjectByName('rightShoulder'), start=arm.quaternion.clone();
+    to(13); assert.ok(arm.quaternion.angleTo(start)>.3 && find('oak-crystals sparks').visible);
+    to(25); assert.ok(find('flint-crystals sparks').visible);
+    to(35); assert.equal(cart.position.z,-.9);
+    to(49); assert.ok(cart.position.z>2 && find('Cart wheel').rotation.x>10);
+    to(56); assert.equal(spark.position.z,1.12);
+    to(69); assert.ok(spark.position.z>4 && !find('oak-crystals sparks').visible);
+  });
+});
+
+test('cottage-dinner starts standing, serves soup and brings Snow White into the dance',()=>{
+  film(5,(find,to)=>{
+    const hero=find('Snow White'), spoon=find('Oak spoon'), arm=find('Moss').getObjectByName('rightShoulder');
+    to(2); assert.ok(!spoon.visible && !find('Cottage entrance').visible);
+    to(22); assert.ok(spoon.visible && !find('Moss spoon').visible);
+    const idle=arm.quaternion.clone();
+    to(54); assert.ok(arm.quaternion.angleTo(idle)>.35 && hero.position.z>1.7);
+    assert.equal(find('Dinner Snow White shadow').position.x,hero.position.x);
+  });
+});
+
+import { workshopGround } from '../stories/snow-white/workshop-scene.js';
+import { cottageGardenGround } from '../stories/snow-white/apple-scene.js';
+import { POT, BASKET } from '../stories/snow-white/workshop.js';
+
+checkFilms(story, {
+  'secret-workshop': { ground:workshopGround, hero:'Magic apple stage' },
+  'enchanted-apple': { ground:cottageGardenGround, hero:'Disguised Queen' },
+}, { characters:['The Queen','Disguised Queen','Snow White'] });
+
+test('secret-workshop lifts the apple, covers the disguise and lands it in the basket',()=>{
+  film(6,(find,to)=>{
+    const queen=find('The Queen'), traveller=find('Disguised Queen'), fruit=find('Magic apple stage');
+    to(4); assert.ok(queen.visible && !traveller.visible && fruit.position.x===POT.x);
+    to(27); assert.ok(fruit.position.y>1.8 && find('Apple magic halo').visible);
+    to(36); assert.ok(!queen.visible && traveller.visible && find('Disguise magical swirl').visible);
+    to(58); assert.ok(Math.abs(fruit.position.x-BASKET.x-.06)<.01 && !find('Disguise magical swirl').visible);
+  });
+});
+
+test('enchanted-apple reaches the lips before the bite and the traveller leaves',()=>{
+  film(7,(find,to)=>{
+    const hero=find('Snow White'), visitor=find('Disguised Queen'), fruit=find('Enchanted apple journey');
+    const bite=find('Apple bite mark'), head=hero.getObjectByName('head');
+    to(1); assert.ok(visitor.position.z>4 && !bite.visible);
+    to(17); assert.ok(Math.abs(visitor.position.z-.84)<.01);
+    to(32.3); assert.ok(!bite.visible && fruit.position.distanceTo(head.getWorldPosition(hero.position.clone()))<.48);
+    to(36); assert.ok(bite.visible && find('Sleeping spell stars').visible);
+    to(45); assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01 && Math.abs(fruit.position.x+.72)<.01);
+    to(65); assert.ok(visitor.position.z>3.8 && !find('Sleeping spell stars').visible);
+  });
+});
+
+import * as THREE from '../vendor/three.module.min.js';
+import { clearingGround } from '../stories/snow-white/sleeping-scene.js';
+
+checkFilms(story, {
+  'sleeping-princess': { ground:clearingGround, hero:'The Prince' },
+  'happily-ever-after': { ground:gardenGround },
+}, { hero:'Snow White', characters:['Snow White','The Prince',...DWARFS.map(d=>d.name)] });
+
+test('sleeping-princess stays asleep as the canopy appears and the prince bows',()=>{
+  film(8,(find,to)=>{
+    const prince=find('The Prince'), glass=find('Glass canopy panes'), hero=find('Snow White');
+    to(5); assert.ok(!prince.visible && !glass.visible);
+    to(15); assert.ok(glass.visible && find('Glass resting place glints').visible);
+    to(31); assert.ok(prince.visible && prince.position.z>5.4);
+    to(36); assert.ok(prince.position.z<5 && prince.position.z>2.22);
+    const arm=find('Oak').getObjectByName('rightShoulder'), q=arm.quaternion.clone();
+    to(54); assert.ok(Math.abs(prince.position.z-2.22)<.04);
+    assert.ok(prince.getObjectByName('chest').rotation.x>.1);
+    to(66); assert.ok(arm.quaternion.angleTo(q)>.07 && Math.abs(hero.rotation.z-Math.PI/2)<.01);
+  });
+});
+
+test('happily-ever-after lifts the spell before the princess walks and the dwarfs dance',()=>{
+  film(9,(find,to)=>{
+    const hero=find('Snow White'), petals=find('Celebration falling petals'), magic=find('Fading enchantment stars');
+    to(5); assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01 && !petals.visible);
+    hero.updateWorldMatrix(true,true);
+    const bounds=new THREE.Box3();
+    hero.traverse(n=>{
+      if(n.isMesh && n.material.visible!==false){
+        n.geometry.computeBoundingBox();
+        bounds.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));
+      }
+    });
+    assert.ok(bounds.min.y>=.18 && bounds.min.y<.36,'princess rests above cushion');
+    to(15); assert.ok(magic.visible);
+    to(27); assert.ok(hero.rotation.z<.01 && !magic.visible && hero.position.z<-2);
+    to(46); assert.ok(hero.position.z>-.1 && find('The Prince').position.z>-.1 && petals.visible);
+    const leg=find('Oak').getObjectByName('leftHip'), q=leg.quaternion.clone();
+    let motion=0;
+    for(let i=1;i<=30;i++){to(46+i/15);motion=Math.max(motion,leg.quaternion.angleTo(q));}
+    assert.ok(motion>.12);
+  });
+});

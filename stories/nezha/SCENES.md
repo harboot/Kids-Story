@@ -43,7 +43,7 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 
 - `reading.js` dan `ar-adapter.js` (`AR_NEZHA_STEPS`). Jarak naga (`LOOP`) menjaga tubuhnya bebas dari putaran tombak (`tests/ar-nezha.test.mjs`).
 - `coloring.js`: halaman mewarnai dari halaman terakhir (user, 2026-12-27). Yang diwarnai Nezha versi reborn (`nezha-hero`)
-  dengan tombak, cincin, dan roda; 14 bagian (mata, alis, mulut, permata tidak bisa diwarnai). Mainkan: halaman rumah
+  dengan tombak, cincin, dan roda; maks. 10 bagian (mata, alis, mulut, permata, hiasan emas kecil tidak bisa diwarnai). Mainkan: halaman rumah
   scene 1 bersama Li Jing, Lady Yin, kolam koi, lampion, lonceng, dan Ao Bing naga kecil di belakang; aksi
   bergantian (melambai/lompat, putar tombak, terbang berputar, membungkuk), tanpa putaran dan terbang saat reduced
   motion. Tes: `tests/nezha-coloring.test.mjs`.

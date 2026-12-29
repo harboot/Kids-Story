@@ -78,11 +78,13 @@ export function createGlassRest(THREE,scene,kit,sound){
   const L=1.78,W=.77,Y=.76,H=1.96,R=2.21,bevel=.28;
   const glass=new THREE.MeshBasicMaterial({color:0xc5e5ed,transparent:true,opacity:.095,depthWrite:false,side:THREE.DoubleSide});
   const roofGlass=new THREE.MeshBasicMaterial({color:0xb6ddea,transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide});
+  const panes=addGroup(THREE,object,'Glass canopy panes');
+  const rails=addGroup(THREE,frame,'Glass canopy rails');
   const panel=(name,verts,mat)=>{
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute([...verts[0],...verts[1],...verts[2],...verts[0],...verts[2],...verts[3]],3));geo.computeVertexNormals();
-    const m=mesh(geo,mat,0,0,0,1,1,1,object);m.name=name;m.renderOrder=2;return m;
+    const m=mesh(geo,mat,0,0,0,1,1,1,panes);m.name=name;m.renderOrder=2;return m;
   };
-  const beam=(a,c,r=.026)=>{const d=new THREE.Vector3(...c).sub(new THREE.Vector3(...a)),v=new THREE.Vector3(...a).addScaledVector(d,.5);const m=mesh(new THREE.CylinderGeometry(r,r,d.length(),8),brass,v.x,v.y,v.z,1,1,1,frame);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;};
+  const beam=(a,c,r=.026)=>{const d=new THREE.Vector3(...c).sub(new THREE.Vector3(...a)),v=new THREE.Vector3(...a).addScaledVector(d,.5);const m=mesh(new THREE.CylinderGeometry(r,r,d.length(),8),brass,v.x,v.y,v.z,1,1,1,rails);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;};
   for(const s of [-1,1]){
     panel('Glass long wall '+s,[[-L,Y,s*W],[L,Y,s*W],[L,H,s*W],[-L,H,s*W]],glass);
     panel('Glass end wall '+s,[[s*L,Y,-W],[s*L,Y,W],[s*L,H,W],[s*L,H,-W]],glass);
@@ -111,7 +113,7 @@ export function createGlassRest(THREE,scene,kit,sound){
   // Small magical glints and low-opacity panes keep the princess visible.
   const glints=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.045),new THREE.MeshBasicMaterial({color:0xf5dfb1}),22);glints.name='Glass resting place glints';glints.frustumCulled=false;object.add(glints);
   const dummy=new THREE.Object3D(),hit=createHitBox(THREE,frame,{radius:.62,y:.50});let time=0,tap=4,blend=0;
-  return{id:'glass-rest',object,frame,hit,onTap(){tap=0;sound('gem');},reset(){time=blend=0;tap=4;},update(dt,story=0){
+  return{id:'glass-rest',object,frame,panes,rails,hit,onTap(){tap=0;sound('gem');},reset(){time=blend=0;tap=4;},update(dt,story=0){
     time+=dt;tap+=dt;const want=Math.max(story,hold(tap,[0,1.55],.65));blend+=Math.max(-dt*1.8,Math.min(dt*1.8,want-blend));
     glass.opacity=.085+.028*blend;roofGlass.opacity=.105+.035*blend;glints.visible=blend>.035;
     for(let i=0;i<22;i++){const a=i*TAU/22+time*.64,v=(time*.46+i/22)%1;dummy.position.set(1.83*Math.cos(a),.87+v*1.52,.82*Math.sin(a));dummy.scale.setScalar(blend*(.55+.45*Math.sin(time*3+i)));dummy.updateMatrix();glints.setMatrixAt(i,dummy.matrix);}glints.instanceMatrix.needsUpdate=true;

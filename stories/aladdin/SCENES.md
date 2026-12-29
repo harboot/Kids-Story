@@ -121,6 +121,6 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 - Program AR ada di `AR_GENIE_STEPS`; lampu, jin, dan gambar asap memakai modul scene (`lamp.js`, `genie.js`, `smoke.js`).
 - `genie.mouth` memakai koordinat dunia, jadi di AR harus diubah dengan `object.worldToLocal`; `hips` dan `spout` tetap dalam satuan cerita.
 - Bayangan lunak mengecil saat jin di dalam lampu (`setHeight(1 - grow)`).
-- `coloring.js`: halaman mewarnai dari halaman terakhir (user, 2026-12-28): Aladdin dengan lampu tua, 11 bagian.
-  Mainkan: pasar scene 1 bersama Ibu, pembeli, dan penjual rempah; bergantian melambai, menggosok lampu, bersorak.
+- `coloring.js`: halaman mewarnai dari halaman terakhir (user, 2026-12-28): jin di atas lampu tua (user, 2026-12-29: jin, bukan Aladdin), maks. 10 bagian (mata, mulut, permata warna asli).
+  Mainkan: pasar scene 1 bersama Ibu, pembeli, dan penjual rempah; bergantian melambai, tertawa, membungkuk, bersorak.
   Tes: `tests/aladdin-coloring.test.mjs`.

@@ -15,7 +15,7 @@ import { CLINIC, createClinic } from './clinic.js';
 import { addSky } from './sky.js';
 import { createTeddy, heartGeometry } from './teddy.js';
 
-export const COLORING_PARTS = Object.freeze(['ears', 'inner-ears', 'head', 'muzzle', 'nose', 'bow', 'body', 'tummy', 'bandage', 'arms', 'paws', 'legs', 'soles']);
+export const COLORING_PARTS = Object.freeze(['ears', 'head', 'muzzle', 'bow', 'body', 'tummy', 'bandage', 'arms', 'paws', 'legs']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 6; // seconds
 export const COLORING_SPOT = Object.freeze({ x: 1.6, y: CLINIC.bed.height + .015, z: .05 }); // on the examination bed
 export const COLORING_TURN = -.35; // a little aside, so that his legs show
@@ -30,11 +30,11 @@ export function partOf(name, _color, mesh) {
   if (hex === BLUE) return 'bow';
   switch (mesh.parent.name) {
     case 'Teddy body': return light ? 'tummy' : 'body';
-    case 'Teddy knee': case 'Teddy leg': return light ? 'soles' : 'legs';
+    case 'Teddy knee': case 'Teddy leg': return light ? 'paws' : 'legs';
     case 'Teddy arm': return light ? 'paws' : 'arms';
     case 'Teddy head':
-      if (hex === DARK) return mesh.position.y < .22 ? 'nose' : null; // his eyes stay his own
-      if (mesh.position.y > .35) return light ? 'inner-ears' : 'ears';
+      if (hex === DARK) return null; // his eyes and nose stay his own
+      if (mesh.position.y > .35) return light ? 'muzzle' : 'ears';
       return light ? 'muzzle' : hex === FUR ? 'head' : null;
     case 'Teddy mouth': return null;
   }

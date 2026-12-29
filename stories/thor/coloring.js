@@ -18,7 +18,7 @@ import { addAsgardSky, createThunder } from './sky.js';
 import { createThor } from './thor.js';
 import { FLIGHT_PATH, FLIGHT_TIME, STACK_AT, TRAINING_LAYOUT } from './training-scene.js';
 
-export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'tunic', 'gold', 'trousers', 'boots', 'fur', 'belt', 'gloves', 'gem', 'hammer', 'handle']);
+export const COLORING_PARTS = Object.freeze(['skin', 'hair', 'tunic', 'gold', 'trousers', 'boots', 'fur', 'belt', 'gloves', 'hammer']); // at most ten; the gems keep their color
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 7; // seconds
 const SPREAD = .22, HANG = 2.55; // arms a little out for the drawing; the hammer's angle in his fist (thor.js)
 const L = TRAINING_LAYOUT;
@@ -40,13 +40,14 @@ const NAMED = {
 const COLORS = {
   0xc4481c: 'hair', 0xdd6a2c: 'hair', 0x2b7d88: 'tunic', 0x1f5c66: 'tunic', 0xe8b23c: 'gold', 0xf3e4c4: 'gold',
   0x8c6a4a: 'fur', 0xb4926a: 'fur', 0x6a3d22: 'belt', 0x5a3420: 'belt', 0x8e99a6: 'gloves', 0x66717e: 'gloves',
-  0x58c0d8: 'gem', 0xb4c0cc: 'hammer', 0x7a4526: 'handle', 0x4e2a18: 'handle',
+  0x58c0d8: null, 0xb4c0cc: 'hammer', 0x7a4526: 'hammer', 0x4e2a18: 'hammer',
 };
 export function partOf(name, _color, mesh) {
   if (name === 'cream' && mesh.userData.humanoidPart === 'foot') return 'boots';
   if (Object.hasOwn(NAMED, name)) return NAMED[name];
-  const part = !name && COLORS[mesh.material.color.getHex()];
-  if (!part) throw new RangeError(`Unknown Thor coloring mesh: ${name} (${mesh.parent.name})`);
+  const hex = mesh.material.color.getHex();
+  const part = !name && COLORS[hex];
+  if (part === undefined || part === false) throw new RangeError(`Unknown Thor coloring mesh: ${name} (${mesh.parent.name})`);
   return part;
 }
 

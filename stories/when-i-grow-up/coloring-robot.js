@@ -15,7 +15,7 @@ import { createLab } from './lab.js';
 import { DANCES, createRobot } from './robot.js';
 import { addSky } from './sky.js';
 
-export const COLORING_PARTS = Object.freeze(['lamps', 'helmet', 'face', 'screen', 'ears', 'neck', 'body', 'belt', 'shoulders', 'arms', 'hands', 'base', 'wheels', 'hubs']);
+export const COLORING_PARTS = Object.freeze(['helmet', 'face', 'screen', 'ears', 'body', 'belt', 'arms', 'hands', 'base', 'wheels']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 7; // seconds
 export const COLORING_SPOT = Object.freeze({ x: 1.7, z: 1.2 });
 export const COLORING_TURN = -.45;
@@ -25,19 +25,19 @@ const ORDER = Object.freeze(['dance', 'spin', 'cheer']);
 const BLUE = 0x5ab8f8, DARK = 0x24305e, SUN = 0xffd24a, VIOLET = 0x7a68d0;
 /** Most of the robot's meshes have no names: the group they hang on, their color and place say what they are. */
 export function partOf(name, _color, mesh) {
-  if (name === 'Robot lamp' || name === 'Robot chest lamp') return 'lamps';
+  if (name === 'Robot lamp' || name === 'Robot chest lamp') return null; // small lamps keep their color
   if (name === 'Robot eye' || name === 'Robot mouth') return null;
   const hex = mesh.material.color.getHex(), { y } = mesh.position;
   switch (mesh.parent.name) {
     case 'Robot body':
       if (hex === DARK) return 'wheels';
-      if (hex === SUN) return 'hubs';
-      if (hex === VIOLET) return y > 1 ? 'neck' : 'base';
+      if (hex === SUN) return null;
+      if (hex === VIOLET) return 'base';
       return hex === BLUE ? 'belt' : 'body';
     case 'Robot head':
       if (hex === DARK) return y > .5 ? null : 'screen'; // (the thin stalk of its antenna)
       return hex === SUN ? 'ears' : hex === BLUE ? 'helmet' : 'face';
-    case 'Robot arm': return hex === SUN ? 'shoulders' : hex === VIOLET ? 'hands' : 'arms';
+    case 'Robot arm': return hex === SUN ? 'arms' : hex === VIOLET ? 'hands' : 'arms';
   }
   throw new RangeError(`Unknown robot coloring mesh: ${name} (${mesh.parent.name})`);
 }

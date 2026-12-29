@@ -520,19 +520,20 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #coloring-thumb, #coloring-thumb-x { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; border: 3px solid #fff; border-radius: 50%; background: #17785d8c; box-shadow: 0 1px 5px #06263d44; pointer-events: auto; cursor: grab; }
 #coloring-thumb::before, #coloring-thumb-x::before { content: "↕\fe0e"; color: #fff; font: 700 22px/1 system-ui, sans-serif; }
 #coloring-thumb-x::before { content: "↔\fe0e"; }
-#coloring-tools { grid-area: tools; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-#coloring-palette { display: grid; grid-template-columns: repeat(8, var(--swatch)); gap: clamp(4px, 1.6vw, 8px); --swatch: min(36px, calc((100vw - 52px) / 8)); }
+#coloring-tools { grid-area: tools; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#coloring-palette { display: grid; grid-template-columns: repeat(8, var(--swatch)); gap: clamp(4px, 1.6vw, 8px); --swatch: min(36px, calc((100vw - 76px) / 8));
+  padding: 8px; border-radius: 22px; background: #ffffff80; /* half see-through: the picture shows behind it */ }
 .coloring-swatch { width: var(--swatch); height: var(--swatch); padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px #06263d44; cursor: pointer; }
 .coloring-swatch[aria-pressed="true"] { outline: 4px solid var(--ink); transform: scale(1.06); }
 .coloring-eraser { display: grid; place-items: center; border-radius: 11px; color: var(--ink); background: #fff; }
 .coloring-eraser img { width: 22px; height: 22px; }
 #coloring-palette button:disabled { opacity: .45; cursor: default; }
 #coloring-clear[data-armed], #coloring-clear[data-armed]:hover { color: #fff; background: #b3323b; }
-/* Upright, the drawing takes the screen from edge to edge and up to its top, behind the buttons. */
+/* Upright, the drawing takes the whole screen, behind the buttons and the see-through palette. */
 @media (orientation: portrait) {
-  #coloring-view { grid-area: 1 / 1 / 3 / -1;
-    margin: calc(-10px - env(safe-area-inset-top)) calc(-12px - env(safe-area-inset-right)) 0 calc(-12px - env(safe-area-inset-left)); }
-  #coloring-scroll { top: calc(68px + env(safe-area-inset-top)); }
+  #coloring-view { grid-area: 1 / 1 / -1 / -1;
+    margin: calc(-10px - env(safe-area-inset-top)) calc(-12px - env(safe-area-inset-right))
+      calc(-12px - env(safe-area-inset-bottom)) calc(-12px - env(safe-area-inset-left)); }
 }
 @media (orientation: landscape) {
   #coloring { grid-template: "back models play" auto "back stage play" auto "back stage tools" minmax(0, 1fr) / auto minmax(0, 1fr) auto; }

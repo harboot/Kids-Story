@@ -15,7 +15,7 @@ import { createTractor } from './farm-life.js';
 import { createFarm } from './farm.js';
 import { addSky } from './sky.js';
 
-export const COLORING_PARTS = Object.freeze(['hood', 'hood-top', 'stripe', 'fenders', 'grille', 'lamps', 'frame', 'seat', 'exhaust', 'tires', 'hubs', 'spokes']);
+export const COLORING_PARTS = Object.freeze(['hood', 'stripe', 'fenders', 'grille', 'lamps', 'frame', 'seat', 'exhaust', 'tires', 'hubs']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 7; // seconds
 export const COLORING_SPOT = Object.freeze({ x: -1.5, z: 3.6 }); // on the grass before the field
 export const COLORING_TURN = Math.PI / 2 - .55; // the nose to the right and toward the viewer
@@ -27,10 +27,10 @@ const GREEN = 0x3f9a4a, LIGHT = 0x4fb05a, SUN = 0xffd23a, DARK = 0x343038, GREY 
 export function partOf(name, _color, mesh) {
   if (name === 'Tyre') return 'tires';
   if (name === 'Hub') return 'hubs';
-  if (name === 'Spokes') return 'spokes';
+  if (name === 'Spokes') return 'hubs';
   const hex = mesh.material.color.getHex(), { x, y, z } = mesh.position;
   if (hex === LAMP) return 'lamps';
-  if (hex === LIGHT) return 'hood-top';
+  if (hex === LIGHT) return 'hood';
   if (hex === GREEN) return Math.abs(x) > .5 ? 'fenders' : 'hood';
   if (hex === SUN) return 'stripe';
   if (hex === GREY) return 'exhaust';

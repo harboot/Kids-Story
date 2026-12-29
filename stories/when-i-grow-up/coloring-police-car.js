@@ -17,7 +17,7 @@ import { CROSSROADS, createCrossroads, createDucks, createTraffic } from './cros
 import { addSky } from './sky.js';
 import { createVehicle } from './vehicles.js';
 
-export const COLORING_PARTS = Object.freeze(['body', 'roof', 'hood', 'stripe', 'badge', 'windows', 'mirrors', 'grille', 'bumper', 'lamps', 'beacon', 'tires', 'hubs']);
+export const COLORING_PARTS = Object.freeze(['body', 'roof', 'hood', 'stripe', 'badge', 'windows', 'bumper', 'beacon', 'tires', 'hubs']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 7; // seconds
 export const COLORING_SPOT = Object.freeze({ x: 0, z: 6.6 }); // the south street, which has no traffic
 export const COLORING_TURN = -.65;
@@ -29,8 +29,8 @@ const PAINT = 0xf6f8fa, GLASS = 0xbfe4f4, BLUE = 0x2a5ab8, GOLD = 0xffd23a, DARK
 /** Most of the car's boxes have no names: their color and place say what they are. */
 export function partOf(name, _color, mesh) {
   if (name === 'Beacon') return 'beacon';
-  if (name === 'Mirror') return 'mirrors';
-  if (name === 'Grille') return 'grille';
+  if (name === 'Mirror') return 'body';
+  if (name === 'Grille') return 'bumper';
   if (name === 'Tire') return 'tires';
   if (name === 'Hub') return 'hubs';
   const hex = mesh.material.color.getHex();
@@ -39,7 +39,7 @@ export function partOf(name, _color, mesh) {
   if (hex === BLUE) return mesh.position.y > .8 ? 'hood' : 'stripe';
   if (hex === GOLD) return 'badge';
   if (hex === DARK || hex === SILVER) return 'bumper';
-  if (LAMPS.has(hex)) return 'lamps';
+  if (LAMPS.has(hex)) return null; // small lamps keep their color
   throw new RangeError(`Unknown police car coloring mesh: ${name} ${hex.toString(16)}`);
 }
 

@@ -18,7 +18,7 @@ import { addMonkeySky } from './sky.js';
 import { createMagicStone } from './stone.js';
 import { STONE_LAYOUT } from './stone-scene.js';
 
-export const COLORING_PARTS = Object.freeze(['fur', 'face', 'gold', 'coat', 'trim', 'scarf', 'skirt', 'trousers', 'boots', 'staff', 'staff-ends']);
+export const COLORING_PARTS = Object.freeze(['fur', 'face', 'gold', 'coat', 'trim', 'scarf', 'skirt', 'trousers', 'boots', 'staff']); // at most ten; the staff's ends are gold
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 6; // seconds
 export const COLORING_SPOT = Object.freeze({ x: -.8, z: 2.4 }); // on the grass before the opened stone
 const SPREAD = .24; // arms held out a little for the drawing
@@ -49,10 +49,10 @@ export function partOf(name, _color, mesh) {
       return 'face';
     case 'Golden headband': return hex === RUBY ? null : 'gold';
     case 'Tail link': case 'Staff fist': return 'fur';
-    case 'Staff shaft': return hex === 0x9e1f24 ? 'staff' : 'staff-ends';
-    case 'Scarf tail': case 'Scarf link': return hex === GOLD ? 'gold' : 'scarf';
+    case 'Staff shaft': return hex === 0x9e1f24 ? 'staff' : 'gold';
+    case 'Scarf tail': case 'Scarf link': return hex === GOLD ? null : 'scarf'; // small gold bits keep their color
     case 'neck': return 'scarf';
-    case 'Sash end': return hex === GOLD ? 'gold' : 'trim';
+    case 'Sash end': return hex === GOLD ? null : 'trim';
     case 'chest': case 'hips': case 'leftElbow': case 'rightElbow': case 'leftKnee': case 'rightKnee':
       if (group === 'hips' && shape === 'ConeGeometry') return null; // the tiger's stripes
       if (hex === RUBY) return null;
