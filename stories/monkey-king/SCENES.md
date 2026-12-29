@@ -1,6 +1,6 @@
 # The Monkey King: Sun Wukong: catatan kode
 
-Scene 1–6 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
+Scene 1–8 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`.
 

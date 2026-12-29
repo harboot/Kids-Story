@@ -84,10 +84,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'freed',
   title: 'A New Friend',
   text: 'One day a kind monk named Tang Sanzang came by. He set Wukong free, and Wukong promised to protect him on his long journey.',
+  narration: Object.freeze([
+    "A kind monk named Tang Sanzang rides along the valley path.",
+    "His white horse carries him across the wooden bridge.",
+    "Wukong waves and calls from under the mountain.",
+    "Tang hears him and puts his palms together in prayer.",
+    "The golden seal floats down and fades into sparks.",
+    "The rock slides back. Wukong leaps out at last!",
+    "Wukong bows and promises to protect Tang on his journey.",
+  ]),
 }), Object.freeze({
   id: 'west',
   title: 'Journey to the West',
   text: 'On the way they met hungry Zhu Bajie and strong Sha Wujing. Together the four friends set off on their great journey to the West!',
+  narration: Object.freeze([
+    "At the village market, hungry Zhu Bajie gobbles up the buns.",
+    "Bajie yawns just as Tang and Wukong arrive.",
+    "Bajie is happy to join them on their journey.",
+    "They cross the stone bridge together.",
+    "Strong Sha Wujing wades out of the river to meet them.",
+    "Sha lifts the luggage, and Wukong hops onto his magic cloud.",
+    "The four friends set out on their great journey to the West.",
+  ]),
 }), Object.freeze({
   id: 'trickster',
   title: 'The White Bone Trickster',
