@@ -6,8 +6,8 @@ import {plannedScenes} from '../stories/nezha/metadata.js';
 import {storyMetadata} from '../stories/catalog.js';
 import {BIRTH_TAP,estateGround} from '../stories/nezha/birth-scene.js';
 import {BASKET_TAP,townGround} from '../stories/nezha/child-scene.js';
-import {MASTER_INTRO,RING_TAP,templeGround} from '../stories/nezha/master-scene.js';
-import {SEA_INTRO,WHIRL_TAP,coastGround} from '../stories/nezha/sea-scene.js';
+import {RING_TAP,templeGround} from '../stories/nezha/master-scene.js';
+import {WHIRL_TAP,coastGround} from '../stories/nezha/sea-scene.js';
 import {PALACE_INTRO,TRANSFORM_TAP,SWIM_TAP,palaceGround} from '../stories/nezha/palace-scene.js';
 import {BATTLE_INTRO,BATTLE_TAPS,stormGround} from '../stories/nezha/battle-scene.js';
 import {WRATH_INTRO,WRATH_TAPS,floodGround} from '../stories/nezha/wrath-scene.js';
@@ -47,39 +47,26 @@ test('All scenes respond to taps and remain within budget',()=>{
     loader.unload();
   }
 });
-test('Master training ring launches and returns',()=>{
-  const {loader,scene}=buildScene(story.load().sceneFactories,2);
-  const ring=scene.scene.getObjectByName('Flying Universe Ring');
-  assert.ok(ring);scene.reset();assert.equal(ring.visible,false);
-  for(let i=0;i<330;i++)scene.update(1/60);
-  assert.equal(ring.visible,true);
-  for(let i=0;i<480;i++)scene.update(1/60);
-  assert.equal(ring.visible,false);
-  const target=scene.tapTargets.find(t=>t.id==='training-target');
-  target.onTap({});for(let i=0;i<150;i++)scene.update(1/60);
-  assert.equal(ring.visible,true);
-  scene.reset();assert.equal(ring.visible,false);
-  loader.unload();
-});
-test('Sea magic sash creates a whirlpool and returns to calm',()=>{
-  const {loader,scene}=buildScene(story.load().sceneFactories,3);
-  const vortex=scene.scene.getObjectByName('Magic whirlpool'),sash=scene.scene.getObjectByName('Extended magical red sash');
-  scene.reset();assert.equal(vortex.visible,false);assert.equal(sash.visible,false);
-  for(let i=0;i<460;i++)scene.update(1/60);
-  assert.equal(vortex.visible,true);assert.equal(sash.visible,true);
-  for(let i=0;i<410;i++)scene.update(1/60);
-  assert.equal(vortex.visible,false);assert.equal(sash.visible,false);
-  const ripple=scene.tapTargets.find(t=>t.id==='sea-ripple');ripple.onTap({});
-  for(let i=0;i<230;i++)scene.update(1/60);
-  assert.equal(vortex.visible,true);
-  scene.reset();assert.equal(vortex.visible,false);assert.equal(sash.visible,false);
-  loader.unload();
+test('Master and sea Watch films start on request and restore Play',()=>{
+  for(const index of [2,3]){
+    const {loader,scene}=buildScene(story.load().sceneFactories,index);
+    assert.equal(scene.config.intro,undefined);
+    assert.equal(scene.watch.playing,false);
+    assert.equal(scene.watch.duration,70);
+    assert.equal(scene.watch.captionTimes.length,7);
+    scene.watch.start();
+    assert.equal(scene.watch.playing,true);
+    scene.reset();
+    assert.equal(scene.watch.playing,false);
+    for(const target of scene.tapTargets)assert.doesNotThrow(()=>target.onTap({}));
+    loader.unload();
+  }
 });
 checkCameraClearance('nezha',[
   {name:'birth replay',plan:BIRTH_TAP,ground:estateGround},
   {name:'basket replay',plan:BASKET_TAP,ground:townGround},
-  {name:'master',plan:MASTER_INTRO,ground:templeGround},{name:'ring replay',plan:RING_TAP,ground:templeGround},
-  {name:'sea',plan:SEA_INTRO,ground:coastGround},{name:'whirl replay',plan:WHIRL_TAP,ground:coastGround},
+  {name:'ring replay',plan:RING_TAP,ground:templeGround},
+  {name:'whirl replay',plan:WHIRL_TAP,ground:coastGround},
   {name:'palace',plan:PALACE_INTRO,ground:palaceGround},{name:'prince transforms',plan:TRANSFORM_TAP,ground:palaceGround},{name:'dragon swims',plan:SWIM_TAP,ground:palaceGround},
   {name:'battle',plan:BATTLE_INTRO,ground:stormGround},...Object.entries(BATTLE_TAPS).map(([name,plan])=>({name:'battle '+name,plan,ground:stormGround})),
   {name:'wrath',plan:WRATH_INTRO,ground:floodGround},...Object.entries(WRATH_TAPS).map(([name,plan])=>({name:'wrath '+name,plan,ground:floodGround})),
