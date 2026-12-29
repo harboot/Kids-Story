@@ -14,7 +14,7 @@ import { DOUBLE_TAP } from '../tap-interactions.js';
 const CONFIRM_MS = 3000; // "clear all" asks for a second tap within this time
 const TAP = 10; // pixels a finger may move in Play and still be a tap
 const TALL = 2.2; // the picture fills the width, but is at most this many screens high (a story may allow more)
-const THUMB = 64; // the scroll bar's handle, in pixels: never smaller
+const THUMB = 44; // the scroll bar's round handle, in pixels (user, 2026-12-29)
 const SIDE_BAR = 46; // the scroll bar under a wide picture, with its gap
 export const MAX_ZOOM = 3; // how far two fingers can enlarge a picture (user, 2026-12-28)
 const SECOND_FINGER = 300; // ms: a second finger this soon makes the first one's mark a mistake
@@ -178,13 +178,13 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
     size.aside = Math.max(0, size.width - width); size.hidden = Math.max(0, size.height - height);
     drawLines(size.width, redraw);
     const scrolled = across ? sx : sy, spare = across ? size.aside : size.hidden, long = across ? bar.clientWidth : bar.clientHeight;
-    const handle = Math.max(THUMB, long * (across ? width / size.width : height / size.height));
+    const handle = THUMB;
     for (const canvas of [paper, lines]) Object.assign(canvas.style, { width: `${size.width}px`, height: `${size.height}px`,
       left: `${size.aside ? -size.aside * sx : (width - size.width) / 2}px`,
       top: `${size.hidden ? -size.hidden * sy : (height - size.height) / 2}px` });
     bar.style.visibility = spare ? '' : 'hidden';
     const at = `${(long - handle) * scrolled}px`;
-    Object.assign(thumb.style, across ? { width: `${handle}px`, left: at, height: '', top: '' } : { height: `${handle}px`, top: at, width: '', left: '' });
+    Object.assign(thumb.style, across ? { left: at, top: '' } : { top: at, left: '' });
     bar.setAttribute('aria-valuenow', String(Math.round(scrolled * 100)));
     return { ...size, spare, scrolled, travel: Math.max(1, long - handle), handle };
   }
