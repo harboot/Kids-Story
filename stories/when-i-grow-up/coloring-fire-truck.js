@@ -16,7 +16,7 @@ import { addSky } from './sky.js';
 import { createStreetLife } from './street-life.js';
 import { FLOWER_TUBS, TOWN, createTown } from './town.js';
 
-export const COLORING_PARTS = Object.freeze(['cab', 'door', 'body', 'stripe', 'shutters', 'bumper', 'tires', 'hubs', 'ladder', 'upper-ladder', 'basket', 'lamps', 'beacons']);
+export const COLORING_PARTS = Object.freeze(['cab', 'body', 'stripe', 'shutters', 'bumper', 'tires', 'hubs', 'ladder', 'basket', 'beacons']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 7; // seconds
 export const COLORING_SPOT = Object.freeze({ x: 1.4, z: -.4 }); // on the street before the station
 export const COLORING_TURN = -.7; // its door side and a bit of its front face the viewer
@@ -28,14 +28,14 @@ const ORDER = Object.freeze(['siren', 'ladder', 'drive']);
 const RED = new Set([0xd8362c, 0xa82620]), WHITE = 0xf4f2ec, SILVER = 0xc4ccd4, DARK = 0x2a2e38, YELLOW = 0xffd23a, TAIL_LAMP = 0xff6a5a, SEAT = 0x4a5060;
 /** The truck's boxes have no names: the group they hang on, their color and their place say what they are. */
 export function partOf(name, _color, mesh) {
-  if (name === 'Headlight') return 'lamps';
+  if (name === 'Headlight') return null; // small lamps keep their color
   if (name === 'Beacon') return 'beacons';
   const hex = mesh.material.color.getHex(), group = mesh.parent.name;
   switch (group) {
     case 'Wheel': return mesh.geometry.type === 'BoxGeometry' ? null : hex === DARK ? 'tires' : 'hubs';
-    case 'Cab door': return RED.has(hex) ? 'door' : hex === WHITE ? 'stripe' : 'shutters';
+    case 'Cab door': return RED.has(hex) ? 'cab' : hex === WHITE ? 'stripe' : 'shutters';
     case 'Ladder': return 'ladder';
-    case 'Upper ladder': return 'upper-ladder';
+    case 'Upper ladder': return 'ladder';
     case 'Rescue basket': return hex === DARK ? null : 'basket';
     case 'Ladder turntable': return 'ladder';
     case 'Beacon mirror': return 'beacons';
@@ -43,7 +43,7 @@ export function partOf(name, _color, mesh) {
       if (RED.has(hex)) return mesh.position.z > 0 ? 'cab' : 'body';
       if (hex === WHITE || hex === YELLOW) return 'stripe';
       if (hex === SILVER) return mesh.position.y < .9 ? 'bumper' : mesh.position.y > 1.6 ? 'ladder' : 'shutters';
-      if (hex === TAIL_LAMP) return 'lamps';
+      if (hex === TAIL_LAMP) return null;
       if (hex === DARK || hex === SEAT) return null;
   }
   throw new RangeError(`Unknown fire truck coloring mesh: ${name} (${group})`);

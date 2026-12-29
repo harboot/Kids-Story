@@ -135,27 +135,27 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
 - Setiap scene punya model AR sendiri (`ar-*.js`, lihat `docs/AR.md`).
 - Tidak ada halaman penutup.
 - `coloring-fire-truck.js`: halaman mewarnai scene 1 (`coloring.firefighter`, user 2026-12-27: "mobil damkar dulu").
-  Hanya mobil yang diwarnai, serong dengan tangga terangkat supaya gambarnya cukup tinggi; 13 bagian. Mainkan: jalan
+  Hanya mobil yang diwarnai, serong dengan tangga terangkat supaya gambarnya cukup tinggi; 10 bagian. Mainkan: jalan
   scene 1 bersama petugas, anak-anak, kucing, anjing; sirene, tangga, dan maju-mundur bergantian (tanpa maju saat
   reduced motion). Gambar profesi berikutnya didaftarkan di bawah id scene-nya; tombol ‹ › muncul sendiri.
   Tes: `tests/when-i-grow-up-coloring.test.mjs`.
-- `coloring-teddy.js`: halaman mewarnai scene 2 (`coloring.doctor`, user 2026-12-27: "lanjut boneka beruang"). 13 bagian; mata tidak
+- `coloring-teddy.js`: halaman mewarnai scene 2 (`coloring.doctor`, user 2026-12-27: "lanjut boneka beruang"). 10 bagian; mata tidak
   diwarnai. Mainkan: di ranjang klinik scene 2 bersama dokter dan anak-anak (melambai, hati berdetak, melompat).
-- `coloring-police-car.js`: halaman mewarnai scene 3 (`coloring.police`, user 2026-12-27: "lanjut mobil polisi"). 13 bagian; roda
+- `coloring-police-car.js`: halaman mewarnai scene 3 (`coloring.police`, user 2026-12-27: "lanjut mobil polisi"). 10 bagian; roda
   dibuat sendiri karena roda `vehicles.js` instanced (tidak ikut tergambar). Mainkan: jalan selatan perempatan scene 3
   (tanpa lalu lintas); sirene, petugas menghentikan lalu lintas, maju-mundur.
-- `coloring-plane.js`: scene 4 (`coloring.pilot`, user 2026-12-27: "lanjut pesawat"). 14 bagian; dimiringkan ke penonton hanya di
+- `coloring-plane.js`: scene 4 (`coloring.pilot`, user 2026-12-27: "lanjut pesawat"). 10 bagian; dimiringkan ke penonton hanya di
   gambar (sayap terlihat), baling-baling buatan sendiri, kaca depan dilepas. Mainkan: bandara scene 4; mesin, lambaian, lompatan.
-- `coloring-digger.js`: scene 5 (`coloring.builder`, user 2026-12-27: "lalu eskavator"). 13 bagian; gundukan tanah tidak
+- `coloring-digger.js`: scene 5 (`coloring.builder`, user 2026-12-27: "lalu eskavator"). 10 bagian; gundukan tanah tidak
   digambar. Mainkan: lokasi proyek scene 5; menggali, lambaian, maju-mundur.
-- `coloring-robot.js`: scene 6 (`coloring['it-engineer']`, user 2026-12-27: "lanjut robot dan pizza"). 14 bagian; mata dan mulut
+- `coloring-robot.js`: scene 6 (`coloring['it-engineer']`, user 2026-12-27: "lanjut robot dan pizza"). 10 bagian; lampu, mata, dan mulut
   tidak diwarnai. Mainkan: lab scene 6; menari, berputar, disoraki.
 - `coloring-pizza.js`: scene 7 (`coloring.chef`). 9 bagian, dilihat dari atas; topping dibuat sendiri karena topping `pizza.js`
   instanced. Mainkan: di meja dapur scene 7; berputar, dilempar, disoraki.
 - `coloring-board.js`: scene 9 (`coloring.teacher`, user 2026-12-27 memilih ide A). Papan tulis dengan burung, kupu-kupu,
-  ikan (model datar sendiri), 15 bagian; papan hijau tidak diwarnai. Mainkan: kelas scene 9 (papan kelas asli dilepas);
+  ikan (model datar sendiri), 10 bagian; papan hijau, kapur, dan bintik sayap tidak diwarnai. Mainkan: kelas scene 9 (papan kelas asli dilepas);
   bergantian terbang keluar lalu kembali, ketuk satu untuk menerbangkannya; reduced motion hanya membesar.
-- `coloring-tractor.js`: scene 8 (`coloring.farmer`, user 2026-12-27: "lanjut traktor dan roket"). 12 bagian, tanpa gerobak.
+- `coloring-tractor.js`: scene 8 (`coloring.farmer`, user 2026-12-27: "lanjut traktor dan roket"). 10 bagian, tanpa gerobak.
   Mainkan: ladang scene 8; maju-mundur, lambaian, mesin menderu.
-- `coloring-rocket.js`: scene 10 (`coloring.astronaut`). Roket mainan sendiri, 12 bagian. Mainkan: luar angkasa scene 10
+- `coloring-rocket.js`: scene 10 (`coloring.astronaut`). Roket mainan sendiri, 10 bagian. Mainkan: luar angkasa scene 10
   bersama astronot; meluncur, berputar, hujan bintang (melayang, tanpa bayangan).

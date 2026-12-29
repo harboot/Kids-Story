@@ -13,7 +13,7 @@ import { createWorker } from './cast.js';
 import { createSpace } from './space.js';
 import { starGeometry } from './teddy.js';
 
-export const COLORING_PARTS = Object.freeze(['nose', 'body', 'stripes', 'window-frame', 'window', 'star', 'fins', 'boosters', 'booster-noses', 'nozzles', 'flame', 'inner-flame']);
+export const COLORING_PARTS = Object.freeze(['nose', 'body', 'stripes', 'window-frame', 'window', 'star', 'fins', 'boosters', 'nozzles', 'flame']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 7; // seconds
 export const COLORING_SPOT = Object.freeze({ x: .7, y: .3, z: 0 }); // where its flame ends when it floats
 const MOVES = Object.freeze({ blast: 4.4, spin: 3.6, stars: 4.4 });
@@ -46,7 +46,7 @@ function buildRocket(THREE, parent) {
   tube('nozzles', grey, .78, .26, .36, .26);
   for (const s of [-1, 1]) {
     tube('boosters', 0x4a9ae0, 1.35, .2, .2, 1.1, s * .68);
-    tube('booster-noses', red, 2.12, 0, .2, .44, s * .68);
+    tube('nose', red, 2.12, 0, .2, .44, s * .68);
     tube('stripes', gold, 1.72, .215, .215, .09, s * .68);
     tube('nozzles', grey, .72, .11, .16, .16, s * .68);
     piece('boosters', box, white, s * .5, 1.45, 0).scale.set(.2, .14, .14);
@@ -58,7 +58,7 @@ function buildRocket(THREE, parent) {
   front.scale.set(.13, .6, .2);
   const fire = addGroup(THREE, rocket, 'Toy rocket flame', 0, .66, 0);
   piece('flame', new THREE.ConeGeometry(.34, .66, 20).rotateX(Math.PI), 0xff8a2a, 0, -.33, 0, fire);
-  piece('inner-flame', new THREE.ConeGeometry(.17, .42, 16).rotateX(Math.PI), 0xffd84a, 0, -.2, .26, fire);
+  piece('flame', new THREE.ConeGeometry(.17, .42, 16).rotateX(Math.PI), 0xffd84a, 0, -.2, .26, fire);
   for (const s of [-1, 1]) piece('flame', new THREE.ConeGeometry(.13, .34, 12).rotateX(Math.PI), 0xff8a2a, s * .68, -.02, 0, fire);
   return { rocket, fire };
 }

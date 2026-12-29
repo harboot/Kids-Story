@@ -15,7 +15,7 @@ import { createChild, createWorker } from './cast.js';
 import { createDigger } from './machines.js';
 import { addSky } from './sky.js';
 
-export const COLORING_PARTS = Object.freeze(['deck', 'engine', 'exhaust', 'seat', 'frame', 'roof', 'boom', 'stick', 'piston', 'bucket', 'teeth', 'tracks', 'track-wheels']);
+export const COLORING_PARTS = Object.freeze(['deck', 'engine', 'seat', 'frame', 'roof', 'boom', 'stick', 'bucket', 'tracks', 'track-wheels']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 7; // seconds
 export const COLORING_SPOT = Object.freeze({ x: -9, z: 1 }); // on the earth road, left of the river
 export const COLORING_TURN = Math.PI / 2 - .35; // the arm to the right and a little toward the viewer
@@ -31,11 +31,11 @@ export function partOf(name, _color, mesh) {
   switch (group) {
     case 'Digger': return hex === GREY ? 'track-wheels' : 'tracks';
     case 'Digger boom': return 'boom';
-    case 'Digger stick': return hex === GREY ? 'piston' : 'stick';
-    case 'Digger bucket': return name === 'Soil' ? null : hex === GREY ? 'teeth' : 'bucket';
+    case 'Digger stick': return 'stick';
+    case 'Digger bucket': return name === 'Soil' ? null : 'bucket';
     case 'Digger cab':
       if (hex === YELLOW) return y > 2 ? 'roof' : y > 1.2 ? 'frame' : z < -.5 && x > 0 ? 'engine' : 'deck';
-      if (hex === DARK) return y > 1.2 ? 'exhaust' : y > .5 && z > -.5 ? 'seat' : y > .5 ? 'engine' : 'tracks';
+      if (hex === DARK) return y > 1.2 ? 'engine' : y > .5 && z > -.5 ? 'seat' : y > .5 ? 'engine' : 'tracks';
   }
   throw new RangeError(`Unknown digger coloring mesh: ${name} (${group})`);
 }
