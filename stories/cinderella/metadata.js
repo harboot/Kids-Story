@@ -84,10 +84,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'midnight',
   title: 'Midnight!',
   text: '“It is midnight, the magic is ending!” cried Cinderella, and she ran out of the palace. One glass slipper slipped off on the stairs, but there was no time to go back. The prince found only the little shoe, shining on a step.',
+  narration: Object.freeze([
+    "The clock strikes midnight. The magic is ending!",
+    "Cinderella rushes out of the palace.",
+    "She hurries down the palace stairs.",
+    "Oh! One glass slipper slips off and lands on a step.",
+    "She looks back. There’s no time to fetch it!",
+    "The prince follows, but finds only a little shoe.",
+    "He picks up the glass slipper. It still shines.",
+  ]),
 }), Object.freeze({
   id: 'pumpkin',
   title: 'Only a Pumpkin',
   text: 'On the forest road, the golden coach turned back into a pumpkin, the horses into mice, and the gown into her old dress. Only the little glass slipper still shone. Cinderella held it close and walked home with a smile, for it had been the loveliest night of her life.',
+  narration: Object.freeze([
+    "The golden coach races along the dark forest road.",
+    "The horses slow down as the magic begins to fade.",
+    "The coach shrinks into a pumpkin, and the horses turn back into mice.",
+    "Cinderella lands softly. She’s wearing her old dress again.",
+    "One glass slipper still shines. Cinderella picks it up.",
+    "She holds it close and walks toward home.",
+    "Cinderella smiles. What a lovely night it was!",
+  ]),
 }), Object.freeze({
   id: 'slipper',
   title: 'The Slipper Fits',

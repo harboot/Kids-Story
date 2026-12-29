@@ -1,3 +1,5 @@
+import { MIDNIGHT_TIME as midnightTime } from '../stories/cinderella/midnight-watch.js';
+import { PUMPKIN_TIME as pumpkinTime } from '../stories/cinderella/pumpkin-watch.js';
 import { GOWN_TIME as gownTime } from '../stories/cinderella/gown-watch.js';
 import { BALL_TIME as ballTime } from '../stories/cinderella/ball-watch.js';
 import { GOODBYE_TIME as goodbyeTime } from '../stories/cinderella/goodbye-watch.js';
@@ -55,10 +57,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`ball: the cameras clear the hall 
   for (const plan of Object.values(BL.WONDER_CINEMATICS)) assertCameraClear(plan, BL.ballGround, 30, scale, BL.BALL_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`midnight: the cameras clear the palace stairs (scale ${scale})`, () => {
-  for (const plan of [MN.MIDNIGHT_INTRO, ...Object.values(MN.WONDER_CINEMATICS)]) assertCameraClear(plan, MN.midnightGround, 30, scale, MN.MIDNIGHT_POSE);
+  for (const plan of Object.values(MN.WONDER_CINEMATICS)) assertCameraClear(plan, MN.midnightGround, 30, scale, MN.MIDNIGHT_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`pumpkin: the cameras clear the forest (scale ${scale})`, () => {
-  for (const plan of [PK.PUMPKIN_INTRO, ...Object.values(PK.WONDER_CINEMATICS)]) assertCameraClear(plan, PK.pumpkinGround, 30, scale, PK.PUMPKIN_POSE);
+  for (const plan of Object.values(PK.WONDER_CINEMATICS)) assertCameraClear(plan, PK.pumpkinGround, 30, scale, PK.PUMPKIN_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`slipper: the cameras clear the parlour (scale ${scale})`, () => {
   for (const plan of [SL.SLIPPER_INTRO, ...Object.values(SL.WONDER_CINEMATICS)]) assertCameraClear(plan, SL.slipperGround, 30, scale, SL.SLIPPER_POSE);
@@ -348,13 +350,14 @@ test('midnight: twelve strokes, she loses one slipper on the stairs, and the pri
   const cues = [], built = buildScene(FACTORIES, 6, { playCue: cue => { cues.push(cue); return true; } }), { scene } = built, { MIDNIGHT_STEPS: T, MIDNIGHT_LAYOUT: P } = MN;
   const her = scene.tapTargets.find(({ id }) => id === 'cinderella').object, lost = scene.scene.getObjectByName('Lost slipper'), wrist = scene.tapTargets.find(({ id }) => id === 'prince').object.getObjectByName('rightWrist') ?? null;
   for (let play = 0; play < 2; play++) {
-    let frame = 0; const to = time => { for (; frame < time * 60; frame++) scene.update(1 / 60); };
+    const to = filmTo(scene, midnightTime);
     to(T.out[1]); assert.ok(her.position.y > 3.2 && !lost.visible, 'at the palace door');
     to(T.lose + 1); assert.ok(lost.visible && lost.position.distanceTo(new THREE.Vector3(P.slipper.x, P.slipper.y, P.slipper.z)) < .02, 'the slipper stays on the step');
     to(T.flee[1] + .1); assert.ok(her.position.y < .01 && Math.abs(her.position.z - .3) < .05, 'down in the courtyard');
     to(T.settle + .4); assert.ok(lost.position.y > P.slipper.y + .7, 'in the hand of the prince');
     if (wrist) assert.ok(lost.position.distanceTo(wrist.getWorldPosition(new THREE.Vector3())) < .3);
     scene.reset();
+    assert.ok(!scene.watch.playing && scene.tapTargets.find(target => target.id === 'cinderella').cinematic(), 'Play tap is ready after Watch');
   }
   assert.equal(cues.filter(cue => JSON.stringify(cue).includes(JSON.stringify(SOUNDS.strike).slice(1, -1))).length, 24, 'twelve strokes each time');
   built.loader.unload();
@@ -381,12 +384,13 @@ test('midnight: reduced motion starts with the slipper in the hand of the prince
 test('pumpkin: coach, horses and gown lose their magic, and one slipper stays in her hands; twice', () => {
   const b = open(7), { PUMPKIN_STEPS: T } = PK, ragged = b.target('cinderella').object, ball = b.find('Cinderella at the ball'), slipper = b.find('Last slipper');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, pumpkinTime);
     to(1); assert.ok(ball.visible && !ragged.visible && ball.position.y > .3, 'on the seat of the coach'); assert.ok(b.find('Coach trimmings').visible && !b.mice()[0].visible);
     to(T.shrink[1] + .2); assert.ok(!ball.visible && ragged.visible && !b.find('Coach trimmings').visible && b.mice().every(mouse => mouse.visible));
     to(T.settle + .4); assert.ok(ragged.position.distanceTo(new THREE.Vector3(0, 0, .3)) < .01);
     assert.ok(slipper.position.distanceTo(wrist(b, 'cinderella', 'right')) < .25, 'in her hands'); assert.ok(slipper.position.distanceTo(wrist(b, 'cinderella', 'left')) < .25);
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('cinderella').cinematic(), 'Play tap is ready after Watch');
   }
   b.loader.unload();
 });
