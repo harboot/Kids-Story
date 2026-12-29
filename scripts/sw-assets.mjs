@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 export const root = new URL('..', import.meta.url).pathname;
-const RUNTIME_ROOTS = ['index.html', 'style.css', 'story.js', 'manifest.webmanifest', 'assets', 'core', 'stories', 'vendor'];
+const RUNTIME_ROOTS = ['index.html', 'racing-duck.html', 'style.css', 'story.js', 'manifest.webmanifest', 'assets', 'core', 'models', 'stories', 'vendor'];
 const RUNTIME_EXTENSIONS = /\.(html|css|js|webmanifest|png|jpg|jpeg|webp|svg|json)$/;
 
 function walk(path) {

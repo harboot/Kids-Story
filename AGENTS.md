@@ -179,6 +179,12 @@ Balance quality with mobile performance. Measure before optimizing and follow th
 Kids-World
 [CORE performance standards](https://github.com/harboot/Kids-World/blob/main/docs/core-performance.md).
 
+## Model pages
+
+`racing-duck.html` shows one model from `models/racing-duck/` on an empty ground, without menu, text or scenery
+(user, 2026-12-29); no story links to it. Its page module is a bundle entry and its files are kept offline. Turning is
+limited to above the ground (`turntable.js`).
+
 ## New stories
 
 Follow [docs/NEW-STORY.md](docs/NEW-STORY.md): files, registration, a scene built on the

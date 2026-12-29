@@ -12,6 +12,8 @@ changed since the last release:
 - one or more stories: a quick test of those stories;
 - CORE or the app shell: the full test.
 
+Model page: `racing-duck.html` (no link from the app) shows the racing duck alone, turned by dragging.
+
 Status page: `status.html` on the live site (no link from the app, not kept offline) shows the
 totals and, per story, scenes, AR scenes, files, sizes and the last update. Its Music
 button plays the first five seconds or so of every scene's music, one after another. Its figures

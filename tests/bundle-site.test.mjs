@@ -11,7 +11,7 @@ import { stories as sourceStories } from '../story.js';
 import { collectStatus } from '../scripts/build-status.mjs';
 import { createSceneLoader, disposeObjectTree } from '../core/scene-loader.js';
 
-const sourceRoots = ['index.html', 'style.css', 'story.js', 'manifest.webmanifest', 'package.json', 'status.html', 'assets', 'core', 'stories', 'vendor'];
+const sourceRoots = ['index.html', 'style.css', 'story.js', 'manifest.webmanifest', 'package.json', 'status.html', 'racing-duck.html', 'assets', 'core', 'models', 'stories', 'vendor'];
 const bytes = (site, assets) => assets.reduce((sum, path) => sum + statSync(join(site, path)).size, 0);
 const load = (site, path) => import(pathToFileURL(join(site, path)));
 
