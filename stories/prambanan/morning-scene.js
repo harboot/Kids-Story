@@ -5,22 +5,23 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
-import { createBackgroundVillager, createPalacePerson } from './characters.js';
+import { createPalacePerson } from './characters.js';
 import { createDeer } from './deer.js';
 import { createGamelan } from './gamelan.js';
 import { createGarden, gardenAir, gardenGround, moveGarden } from './garden.js';
 import { morningTint } from './ground.js';
 import { addMountainFlanks } from './landscape.js';
+import { createMorningFilm } from './morning-watch.js';
 import { metadata } from './metadata.js';
 import { createPendopo } from './temple.js';
 
 // Scene 1: the palace garden on a bright morning. Rara feeds a deer from her hand (her
 // face), then dances with her two attendants while the gamelan plays. Drums sound:
 // beyond the open gate Prince Bandung's procession is coming, and Rara looks round.
-// The camera stands on one spot and turns in place.
+// The Play camera stands on one spot and turns in place.
 export const MORNING_STEPS = Object.freeze({ feed: [.1, 3], cross: [3, 4.3], dance: [4.2, 7.9], arrive: [6.4, 10.4], notice: [8, 10.7], settle: 11.2 });
 const S = MORNING_STEPS;
 export const MORNING_GARDEN = Object.freeze({
@@ -48,20 +49,6 @@ export const MORNING_POSE = {
   position: [.1, 1.65, 5], target: [-.1, 1.2, 0],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const MORNING_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Rara feeds the deer from her hand.
-    { t: 0, look: [-2.1, 1.2, .5], angle: .4, distance: 3.4, height: .4 },
-    { t: 2.6, look: [-1.8, 1.32, .5], angle: .2, distance: 2.6, height: .15 },
-    // She dances with her attendants; the gamelan plays behind them.
-    { t: 4.9, look: [-.4, 1.15, 0], angle: .15, distance: 4.4, height: .45 },
-    { t: 7.2, look: [-.45, 1.3, .2], angle: -.2, distance: 3.5, height: .2 },
-    // Over Rara's shoulder: the procession comes to the gate.
-    { t: 9, look: [1, 1.5, -5.6], angle: .02, distance: 8.6, height: .95 },
-    { t: 10.2, look: [1, 1.5, -5.8], angle: .02, distance: 8.2, height: .8 },
-  ],
-});
 // Rara's story tap: everyone dances again.
 export const DANCE_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -81,7 +68,7 @@ function createProcession(THREE, scene, kit, sound) {
   const { mesh, matte, round } = kit;
   const root = addGroup(THREE, scene, 'Royal procession', L.procession.x, 0, L.procession.from);
   const prince = createPalacePerson(THREE, root, kit, 'bandung', 0, .35, 0, sound);
-  const bearers = [['guard', -.72, -.5], ['porter', .72, -.5]].map(([id, x, z]) => createBackgroundVillager(THREE, root, kit, id, x, z, 0, sound));
+  const bearers = [['guard', -.72, -.5], ['porter', .72, -.5]].map(([id, x, z]) => createPalacePerson(THREE, root, kit, id, x, z, 0, sound));
   const pole = matte(0x6d4a36), gold = matte(0xe0b050);
   const poleShape = new THREE.CylinderGeometry(.025, .03, 1, 6);
   const banners = bearers.map(({ object }, i) => {
@@ -115,7 +102,7 @@ function addFlowerBeds(THREE, scene, kit) {
 
 export function createMorningScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'garden'),
-    renderScene: scene, ...MORNING_POSE, intro: MORNING_INTRO });
+    renderScene: scene, ...MORNING_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, facet } = kit;
   setupSceneLighting(THREE, scene, {
@@ -146,12 +133,13 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
   for (let i = 0; i < 11; i++) mesh(facet, leaf[i % 2], .2 * Math.cos(i * 2.4), .3 + .025 * (i % 6), .2 * Math.sin(i * 2.4), .17, .1, .15, pile);
   mesh(new THREE.CylinderGeometry(.36, .27, .3, 10), matte(0xc49a5c), 0, .15, 0, 1, 1, 1, pile);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  let storyTime = 0, passed = () => false;
+  const film = createMorningFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const danceAgain = createActionClock(DANCE_REPLAY.duration), playing = createActionClock(2.6), salute = createActionClock(2.4);
   const leap = createActionClock(2.2), flutter = createActionClock(2.4), fan = createActionClock(2.6);
   const storyTap = createStoryTap({
     plan: DANCE_REPLAY,
-    ready: () => clock.settled && !danceAgain.active,
+    ready: () => !film.playing && !danceAgain.active,
     playing: () => danceAgain.active,
     start() { danceAgain.start(); sound('gamelan'); },
     react() { rara.onTap(); },
@@ -161,12 +149,13 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), again = danceAgain.update(dt), settled = clock.settled;
+    const t = storyTime, again = danceAgain.update(dt), settled = !film.playing;
     if (!reducedMotion()) {
-      if (clock.passed(S.feed[0] + .5)) sound('deer');
-      if (clock.passed(S.dance[0])) sound('gamelan');
-      if (clock.passed(S.notice[0] - .4)) sound('procession');
+      if (passed(S.feed[0] + .5)) sound('deer');
+      if (passed(S.dance[0])) sound('gamelan');
+      if (passed(S.notice[0] - .4)) sound('procession');
     }
+    passed = () => false;
     // Rara feeds the stag, crosses to the dance floor and dances once round.
     const feeding = settled ? 0 : hold(t, [S.feed[0] - .8, S.feed[1] - .3], .5);
     const dancing = Math.max(settled ? 0 : hold(t, S.dance, .6), again < 0 ? 0 : hold(again, [.5, 4.2], .6));
@@ -176,6 +165,9 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
     const turn = again >= 0 ? smooth(span(again, [1, 4.2])) : settled ? 0 : smooth(span(t, [S.dance[0] + .5, S.dance[1] - .2]));
     const facing = t < S.cross[0] - .1 && !settled ? -Math.PI / 2 : noticing > .05 && t < S.notice[1] - .3 ? 2.2 : L.rara.yaw;
     heading = turnToward(heading, facing, dt, 2.8);
+    const stepRound = settled ? 0 : turn * Math.PI * 2;
+    rara.object.position.x += .56 * Math.sin(stepRound);
+    rara.object.position.z += .56 * (1 - Math.cos(stepRound));
     rara.object.rotation.y = heading + Math.PI * 2 * turn;
     rara.pose(dt, { feed: feeding, bow: .3 * feeding, walk: settled ? 0 : .7 * hold(t, [S.cross[0], S.cross[1] - .25], .25), dance: dancing,
       lookUp: .15 * noticing, expression: noticing > .4 ? 'surprised' : 'smile', talking: feeding > .8 && t > 1.2 });
@@ -195,7 +187,7 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
     procession.root.position.z = L.procession.from + (L.procession.to - L.procession.from) * coming;
     procession.prince.pose(dt, { walk: marching, gesture: greeting });
     procession.bearers.forEach((bearer, i) => {
-      bearer.pose(dt);
+      bearer.pose(dt, { walk: marching });
       bearer.object.position.y = .035 * marching * Math.abs(Math.sin(idle * 6 + i * 1.5));
     });
     procession.banners.forEach((flag, i) => { flag.rotation.y = (.18 + .3 * greeting) * Math.sin(idle * 2.4 + i); });
@@ -204,18 +196,20 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
     moveGarden(garden, air, dt, { jump: leap.update(dt), burst: flutter.update(dt), show: fan.update(dt) }, G);
   }
 
-  function reset() {
+  function resetPose() {
+    storyTime = 0; passed = () => false;
     idle = 0;
-    heading = -Math.PI / 2;
+    heading = film.playing ? -Math.PI / 2 : L.rara.yaw;
     Object.assign(air, gardenAir());
-    for (const action of [clock, danceAgain, playing, salute, leap, flutter, fan, storyTap, gamelan]) action.reset();
+    for (const action of [danceAgain, playing, salute, leap, flutter, fan, storyTap, gamelan]) action.reset();
     for (const actor of [rara, attendant, dancer, musician, stag, doe, procession.prince, ...procession.bearers]) actor.reset();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const play = () => { if (!playing.active) playing.start(); sound('gamelan'); };
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.garden,
     tapTargets: [
       { ...rara, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -231,5 +225,5 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
       { id: 'garden-peacock', object: garden.peacock.root, hit: createHitBox(THREE, garden.peacock.root, { radius: .7, y: .8 }),
         onTap() { if (!fan.active) fan.start(); sound('roosterStrut'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

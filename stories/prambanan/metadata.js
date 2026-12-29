@@ -4,10 +4,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'garden',
   title: 'Rara’s Garden',
   text: 'Long ago in Java, there lived a kind and clever princess named Rara Jonggrang. She loved her garden and her home.',
+  narration: Object.freeze([
+    "Long ago in Java, Princess Rara Jonggrang loved her garden.",
+    "She holds out fresh leaves for a hungry deer.",
+    "The deer finishes its leaves. Rara joins her friends.",
+    "The gamelan begins, and Rara’s friends get ready to dance.",
+    "They dance together in the morning sun.",
+    "Outside the gate, a royal procession draws near.",
+    "Rara turns to see who has come to her home.",
+  ]),
 }), Object.freeze({
   id: 'proposal',
   title: 'The Prince’s Proposal',
   text: 'One day, a mighty prince named Bandung Bondowoso came to the palace. He asked Rara to marry him. But Rara did not want to.',
+  narration: Object.freeze([
+    "Prince Bandung Bondowoso arrives at the palace.",
+    "He bows to Princess Rara Jonggrang.",
+    "The prince has something he wants to ask her.",
+    "“Rara, will you marry me?” asks Bandung.",
+    "Rara listens, and her smile fades.",
+    "She looks down and gently turns away.",
+    "Rara walks away. She doesn’t want to marry him.",
+  ]),
 }), Object.freeze({
   id: 'condition',
   title: 'A Thousand Temples',

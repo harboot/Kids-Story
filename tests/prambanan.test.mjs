@@ -1,3 +1,5 @@
+import { MORNING_TIME as morningTime } from '../stories/prambanan/morning-watch.js';
+import { PROPOSAL_TIME as proposalTime } from '../stories/prambanan/proposal-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/prambanan/index.js';
@@ -5,20 +7,34 @@ import { SOUNDS } from '../stories/prambanan/audio.js';
 import { COUNT_REPLAY, FINALE_INTRO, FINALE_POSE, STATUE_STEPS, finaleGround } from '../stories/prambanan/finale-scene.js';
 import { DAWN_INTRO, DAWN_POSE, DAWN_STEPS, GLOW_REPLAY, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_INTRO, MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightGround } from '../stories/prambanan/midnight-scene.js';
-import { DOUBT_REPLAY, PROPOSAL_INTRO, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
+import { DOUBT_REPLAY, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
 import { CALL_REPLAY, SUMMON_INTRO, SUMMON_POSE, SUMMON_STEPS, summonGround } from '../stories/prambanan/summon-scene.js';
 import { IDEA_REPLAY, WORRY_INTRO, WORRY_POSE, WORRY_STEPS, worryGround } from '../stories/prambanan/worry-scene.js';
 import { FLEE_INTRO, FLEE_LAYOUT, FLEE_POSE, FLEE_STEPS, STONE_CINEMATIC, fleeGround } from '../stories/prambanan/flee-scene.js';
 import { CONDITION_INTRO, CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
-import { DANCE_REPLAY, MORNING_INTRO, MORNING_LAYOUT, MORNING_POSE, MORNING_STEPS, morningGround } from '../stories/prambanan/morning-scene.js';
+import { DANCE_REPLAY, MORNING_LAYOUT, MORNING_POSE, MORNING_STEPS, morningGround } from '../stories/prambanan/morning-scene.js';
 import { GLOW_AGAIN, TODAY_INTRO, TODAY_LAYOUT, TODAY_POSE, TODAY_STEPS, todayGround } from '../stories/prambanan/today-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Proposal cameras clear the palace courtyard at scale ${scale}`, () => {
-  for (const plan of [PROPOSAL_INTRO, DOUBT_REPLAY]) assertCameraClear(plan, proposalGround, 36, scale, PROPOSAL_POSE);
+  for (const plan of [DOUBT_REPLAY]) assertCameraClear(plan, proposalGround, 36, scale, PROPOSAL_POSE);
 });
+
+function watchTo(scene, toFilm) {
+  assert.equal(scene.watch.playing, false);
+  scene.watch.start();
+  scene.update(0);
+  let frame = 0;
+  return time => {
+    const end = Math.ceil(toFilm(time) * 60);
+    for (; frame < end; frame++) {
+      scene.watch.update(1 / 60);
+      scene.update(1 / 60);
+    }
+  };
+}
 
 test('Bandung bows and asks, Rara looks down, and her story tap replays the doubt', () => {
   const cues = [];
@@ -29,10 +45,11 @@ test('Bandung bows and asks, Rara looks down, and her story tap replays the doub
   assert.equal(scene.scene.getObjectByName('Wooden lesung'), undefined);
   const yaw = rara.rotation.y;
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  advance(PROPOSAL_STEPS.doubt[0] + 1.5);
+  const to = watchTo(scene, proposalTime);
+  to(PROPOSAL_STEPS.doubt[0] + 1.5);
   assert.ok(cues.includes(SOUNDS.greet) && cues.includes(SOUNDS.condition));
   assert.ok(rara.rotation.y < yaw - .3, 'Rara turns a little away');
-  advance(PROPOSAL_STEPS.settle + 3);
+  scene.reset();
   assert.ok(Math.abs(rara.rotation.y - yaw) < 1e-6, 'she is back on her spot when play starts');
   const target = scene.tapTargets.find(entry => entry.id === 'rara');
   assert.ok(target.cinematic());
@@ -362,7 +379,7 @@ test('Prambanan has ten scenes and a reading page, from her garden to today', ()
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Morning garden cameras clear the gate, trees and gamelan at scale ${scale}`, () => {
-  for (const plan of [MORNING_INTRO, DANCE_REPLAY]) assertCameraClear(plan, morningGround, 36, scale, MORNING_POSE);
+  for (const plan of [DANCE_REPLAY]) assertCameraClear(plan, morningGround, 36, scale, MORNING_POSE);
 });
 
 test('Rara feeds the stag from her hand, dances, and the procession comes to the gate', () => {
@@ -371,17 +388,19 @@ test('Rara feeds the stag from her hand, dances, and the procession comes to the
   const advance = runner(scene), named = name => scene.scene.getObjectByName(name);
   const rara = named('Rara Jonggrang'), procession = named('Royal procession'), treat = named('Leaves in her hand');
   const start = rara.position.clone();
-  advance(1);
+  const to = watchTo(scene, morningTime);
+  to(1);
   scene.scene.updateMatrixWorld(true);
   const hand = treat.getWorldPosition(start.clone()), muzzle = named('Garden stag').getObjectByName('Deer head').localToWorld(start.clone().set(0, -.02, .27));
   assert.ok(hand.distanceTo(muzzle) < .2, `the stag reaches her hand (${hand.distanceTo(muzzle).toFixed(2)} away)`);
-  advance(MORNING_STEPS.dance[0] + 1 - 1);
-  assert.ok(Math.abs(rara.position.x - MORNING_LAYOUT.rara.dance[0]) < .01, 'she is on the dance floor');
+  to(MORNING_STEPS.dance[0] + 1);
+  assert.ok(Math.abs(rara.position.x - MORNING_LAYOUT.rara.dance[0]) < .6, 'she is on the dance floor');
   assert.ok(cues.includes(SOUNDS.gamelan));
   assert.ok(procession.position.z < -18, 'the procession is still far away');
-  advance(MORNING_STEPS.settle + 2 - MORNING_STEPS.dance[0] - 1);
+  to(MORNING_STEPS.settle);
   assert.ok(Math.abs(procession.position.z - MORNING_LAYOUT.procession.to) < 1e-6);
   assert.ok(cues.includes(SOUNDS.procession));
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'rara');
   assert.ok(target.cinematic());
   target.onTap();
@@ -391,7 +410,7 @@ test('Rara feeds the stag from her hand, dances, and the procession comes to the
   assert.equal(target.cinematic(), null);
   scene.reset();
   assert.deepEqual(rara.position.toArray(), start.toArray());
-  assert.equal(procession.position.z, MORNING_LAYOUT.procession.from);
+  assert.ok(Math.abs(procession.position.z - MORNING_LAYOUT.procession.to) < 1e-6);
   loader.unload();
 });
 
