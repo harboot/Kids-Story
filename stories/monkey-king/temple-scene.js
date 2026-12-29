@@ -3,7 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -11,6 +11,7 @@ import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createCrane } from './critters.js';
 import { createMagicCloud, createMagicPuff, createShapeShift, leapArc } from './magic.js';
+import { createTempleFilm } from './temple-watch.js';
 import { metadata } from './metadata.js';
 import { createStudents, createSubodhi } from './people.js';
 import { addMonkeySky } from './sky.js';
@@ -38,23 +39,6 @@ export const templeSceneGround = templeGround;
 export const TEMPLE_STEPS = Object.freeze({ climb: [.2, 4.8], bow: [4.9, 6.4], kungfu: [6.5, 8.3], kick: [7.2, 8], bird: [8.5, 9.9],
   leap: [10.1, 11], cloud: 10.8, on: [11.2, 11.7], fly: [11.7, 12.8], off: [12.8, 13.4], settle: 13.6 });
 const S = TEMPLE_STEPS;
-export const TEMPLE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // From the courtyard down the stairs: Wukong bounds up through the gate.
-    { t: 0, look: [0, -1.2, 19], angle: Math.PI, distance: 6, height: 3.4 },
-    { t: 2.6, look: [0, .4, 11], angle: Math.PI + .5, distance: 5, height: 1.8 },
-    // He bows to the master (seen from the side).
-    { t: 4.9, look: [0, 1.2, -1.4], angle: 1.45, distance: 5.2, height: .5 },
-    // Kung fu, the bird, the leap (looking up), the cloud.
-    { t: 6.6, look: [1.2, 1, .6], angle: .2, distance: 4, height: .5 },
-    { t: 8.6, look: [1.2, 1.8, .6], angle: -.4, distance: 4.6, height: .5 },
-    { t: 10.3, look: [1.2, 3, .6], angle: .05, distance: 6, height: -.4 },
-    { t: 12.1, look: [.2, 2.4, 1.2], angle: .6, distance: 6.2, height: .3 },
-    // Up and back over the courtyard, to the usual view.
-    { t: 13.1, look: [0, 1.6, 0], angle: .15, distance: 9, height: 4 },
-  ],
-});
 // Wukong's tap: he changes into the next shape (bird, rabbit, little pine) and back.
 export const SHIFT = Object.freeze({ on: .1, off: 2.1, end: 2.4 });
 export const SHAPE_ORDER = Object.freeze(['bird', 'rabbit', 'pine']);
@@ -89,8 +73,8 @@ function climbAt(u) {
 // The camera orbits freely through 360° around the main character.
 export const TEMPLE_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { orbitGround: templeSceneGround });
 
-export function createTempleScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'temple'), ...TEMPLE_POSE, renderScene: scene, intro: TEMPLE_INTRO });
+export function createTempleScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'temple'), ...TEMPLE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xd6e8ee, fog: [26, 90], fogColor: 0xe2eef0,
@@ -110,9 +94,8 @@ export function createTempleScene({ THREE, scene, audio, reducedMotion = () => f
   const crane = createCrane(THREE, scene, kit, { x: L.crane[0], z: L.crane[1], yaw: L.crane[2], sound });
 
   const bowYaw = Math.atan2(L.master[0] - L.wukong[0], L.master[1] - L.wukong[1]);
-  const clock = createStoryClock({ settle: S.settle, reducedMotion,
-    ready: () => !wukong.busy,
-    onSettle() { resetTravel(wukong.travel); wukong.object.position.y = 0; shapes.shift(null); } });
+  let storyTime = 0, passed = () => false;
+  const film = createTempleFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const point = { x: 0, y: 0, z: 0 };
   const burst = (x, y, z, options) => { point.x = x; point.y = y; point.z = z; sparkles.emit(point, options); };
   // Wukong's shape changes.
@@ -126,7 +109,7 @@ export function createTempleScene({ THREE, scene, audio, reducedMotion = () => f
   // The cloud ride (story tap).
   const ride = createActionClock(RIDE.end, { onEnd() { resetTravel(wukong.travel); wukong.object.position.y = 0; } });
   const storyTap = createStoryTap({ plan: RIDE_CINEMATIC,
-    ready: () => clock.settled && !ride.active && !shift.active && !wukong.busy,
+    ready: () => !film.playing && !ride.active && !shift.active && !wukong.busy,
     playing: () => ride.active,
     start() { rideYaw = L.wukong[2] + cloudYaw; ride.start(); sound('flip'); },
     react() { cloud.spin(); sound('sparkle'); } });
@@ -155,10 +138,10 @@ export function createTempleScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const t = clock.update(dt), settled = clock.settled;
+    const t = film.playing ? storyTime : S.settle, settled = !film.playing;
     // The opening.
     if (!settled) {
-      if (clock.passed(.2)) sound('bell');
+      if (passed(.2)) sound('bell');
       const c = climbAt(smooth(span(t, S.climb)));
       const walking = hold(t, [S.climb[0], S.climb[1] - .2], .3);
       // His heading: up the path, toward the master for the bow, then to his spot's facing.
@@ -172,18 +155,18 @@ export function createTempleScene({ THREE, scene, audio, reducedMotion = () => f
         cheer: hold(t, [S.leap[0] - .1, S.leap[1] + .1], .3), lookUp: .5 * hold(t, [S.on[0], S.off[1]], .5), surf: 0,
       });
       wukong.object.position.y = templeTerrain(c.x, c.z) * (t < S.climb[1] ? 1 : 0) + (t > S.leap[0] && t < S.leap[1] ? leapArc(span(t, S.leap), 2.6) : 0);
-      if (clock.passed(S.bow[0])) sound('bow');
-      if (clock.passed(S.kick[0])) sound('hiya');
-      if (clock.passed(S.bird[0])) shapes.shift('bird');
-      if (clock.passed(S.bird[1])) shapes.shift(null);
-      if (clock.passed(S.leap[0])) sound('leap');
-      if (clock.passed(S.cloud)) {
+      if (passed(S.bow[0])) sound('bow');
+      if (passed(S.kick[0])) sound('hiya');
+      if (passed(S.bird[0])) shapes.shift('bird');
+      if (passed(S.bird[1])) shapes.shift(null);
+      if (passed(S.leap[0])) sound('leap');
+      if (passed(S.cloud)) {
         sound('puff');
         burst(L.cloud[0], L.cloud[1] + .3, L.cloud[2], { amount: 16, spread: 1.2, tint: 0xffd64a });
       }
       cloud.object.visible = t >= S.cloud;
       if (t >= S.on[0]) flight(t, dt, { on: S.on, fly: S.fly, off: S.off, radius: 2.4, height: 2.4, turns: .5 });
-      if (clock.passed(S.fly[0])) sound('whoosh');
+      if (passed(S.fly[0])) sound('whoosh');
       // The master greets him with a bow, nods at his kung fu, looks up at the flight and strokes his beard.
       Object.assign(master.act, { palms: hold(t, S.bow, .5), nod: hold(t, S.kungfu, .5),
         lookUp: .6 * hold(t, [S.leap[0], S.off[0]], .5), stroke: hold(t, [S.fly[0], S.settle - .2], .4) });
@@ -191,6 +174,7 @@ export function createTempleScene({ THREE, scene, audio, reducedMotion = () => f
       cloud.object.visible = true;
       for (const key of Object.keys(master.act)) master.act[key] = 0;
     }
+    passed = () => false;
     // Shape changes (his tap).
     const s = shift.update(dt);
     if (s >= 0 && shift.passed(SHIFT.off)) shapes.shift(null);
@@ -218,8 +202,9 @@ export function createTempleScene({ THREE, scene, audio, reducedMotion = () => f
     sparkles.update(dt);
   }
 
-  function reset() {
-    for (const action of [clock, shift, ride, storyTap]) action.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const action of [shift, ride, storyTap]) action.reset();
     shapeIndex = 0; heading = 0; yaw = L.wukong[2]; rideYaw = L.wukong[2]; cloudYaw = 0;
     wukong.reset();
     wukong.object.position.y = 0;
@@ -229,15 +214,16 @@ export function createTempleScene({ THREE, scene, audio, reducedMotion = () => f
     puff.clear(); sparkles.clear();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
 
   const D = set.dummies;
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.temple,
     tapTargets: [
       { ...wukong, onTap() {
-        if (!clock.settled || ride.active) { wukong.onTap(); return; }
+        if (film.playing || ride.active) { wukong.onTap(); return; }
         changeShape();
         burst(L.wukong[0], 1.2, L.wukong[1], { amount: 10, spread: 1, tint: 0xffd64a });
       } },
@@ -248,5 +234,5 @@ export function createTempleScene({ THREE, scene, audio, reducedMotion = () => f
       ...D.map(dummy => ({ id: `training-dummy-${dummy.i + 1}`, object: dummy.object, hit: dummy.hit, onTap() { dummy.tap.trigger(); sound('wood'); } })),
       ...students, crane,
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

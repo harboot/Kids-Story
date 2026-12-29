@@ -32,10 +32,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'temple',
   title: 'Learning Magic',
   text: 'The Monkey King climbed to a mountain temple to learn from wise Master Subodhi. He learned to change shape, jump very high and fly on a magic cloud.',
+  narration: Object.freeze([
+    "Wukong climbs the steps to a temple high in the mountains.",
+    "At the top, he steps into the temple courtyard.",
+    "Wukong bows to wise Master Subodhi.",
+    "He practices his moves while the master watches.",
+    "Wukong learns to change shape. Look, he’s a bird!",
+    "Back in his own shape, he leaps high into the air.",
+    "He hops onto a magic cloud and flies over the courtyard.",
+  ]),
 }), Object.freeze({
   id: 'palace',
   title: 'The Golden Staff',
   text: 'Wukong dived down to the Dragon King\u2019s palace under the sea. There he found a magic golden staff that could grow as tall as a tower or as tiny as a needle.',
+  narration: Object.freeze([
+    "Wukong dives deep into the sea, past trails of bubbles.",
+    "The Dragon King welcomes him to his palace.",
+    "A guard offers a sword, but Wukong shakes his head.",
+    "Another guard brings a weapon. It won’t do either.",
+    "A pillar glows gold, as tall as a tower.",
+    "The pillar shrinks. Wukong twirls it like a staff.",
+    "His magic staff shrinks as small as a needle, then grows again.",
+  ]),
 }), Object.freeze({
   id: 'heaven',
   title: 'Trouble in Heaven',
