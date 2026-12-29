@@ -4,8 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/snow-white/index.js';
 import {GARDEN_POSE,GARDEN_CINEMATIC,gardenGround} from '../stories/snow-white/royal-garden-scene.js';
 import {MIRROR_POSE,MIRROR_REPLAY,mirrorGround} from '../stories/snow-white/magic-mirror-scene.js';
-import {FOREST_POSE,FOREST_INTRO,FOREST_REPLAY,forestGround} from '../stories/snow-white/huntsman-scene.js';
-import {COTTAGE_POSE,COTTAGE_INTRO,COTTAGE_REPLAY,cottageGround} from '../stories/snow-white/cottage-scene.js';
+import {FOREST_POSE,FOREST_REPLAY,forestGround} from '../stories/snow-white/huntsman-scene.js';
+import {COTTAGE_POSE,COTTAGE_REPLAY,cottageGround} from '../stories/snow-white/cottage-scene.js';
 import {MINE_POSE,MINE_INTRO,MINE_REPLAY,mineGround,MINE_CAST} from '../stories/snow-white/mine-scene.js';
 import {DINNER_POSE,DINNER_INTRO,DINNER_REPLAY,DINNER_CAST} from '../stories/snow-white/dinner-scene.js';
 import {WORKSHOP_POSE,WORKSHOP_INTRO,WORKSHOP_REPLAY,workshopGround} from '../stories/snow-white/workshop-scene.js';
@@ -21,7 +21,7 @@ checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
 checkColorMerge(story,'magic-mirror');
 checkColorMerge(story,'seven-dwarfs');
-checkCameraClearance(story.id,[{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest opening',plan:FOREST_INTRO,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'cottage opening',plan:COTTAGE_INTRO,ground:cottageGround,pose:COTTAGE_POSE,reach:24},{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18},{name:"mine opening",plan:MINE_INTRO,ground:mineGround,pose:MINE_POSE,reach:24},{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner opening",plan:DINNER_INTRO,ground:cottageGround,pose:DINNER_POSE,reach:20},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop opening',plan:WORKSHOP_INTRO,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple opening",plan:APPLE_INTRO,ground:cottageGardenGround,pose:APPLE_POSE,reach:24},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"sleeping opening",plan:SLEEPING_INTRO,ground:clearingGround,pose:SLEEPING_POSE,reach:24},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration opening",plan:CELEBRATION_INTRO,ground:gardenGround,pose:CELEBRATION_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
+checkCameraClearance(story.id,[{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18},{name:"mine opening",plan:MINE_INTRO,ground:mineGround,pose:MINE_POSE,reach:24},{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner opening",plan:DINNER_INTRO,ground:cottageGround,pose:DINNER_POSE,reach:20},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop opening',plan:WORKSHOP_INTRO,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple opening",plan:APPLE_INTRO,ground:cottageGardenGround,pose:APPLE_POSE,reach:24},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"sleeping opening",plan:SLEEPING_INTRO,ground:clearingGround,pose:SLEEPING_POSE,reach:24},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration opening",plan:CELEBRATION_INTRO,ground:gardenGround,pose:CELEBRATION_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
 test('the princess waits for Play, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
@@ -79,18 +79,15 @@ test('the mirror reveals Snow White, Queen reacts, replay and taps work',()=>{
   loader.unload();
 });
 
-test('the huntsman leads Snow White, points to safety and the princess walks away',()=>{
+test('the huntsman waits for Play and points to safety on tap',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,2),find=name=>scene.scene.getObjectByName(name);
   const hero=find('Snow White'),guide=find('The Huntsman'),shoulder=guide.getObjectByName('leftShoulder');
   const frame=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
-  for(let replay=0;replay<2;replay++){
-    scene.reset();assert.ok(hero.position.z<-7&&guide.position.z<-6);
-    frame(4.1);assert.ok(hero.position.z>-.7&&guide.position.z>-.9);
-    const idle=shoulder.quaternion.clone();frame(2.2);assert.ok(shoulder.quaternion.angleTo(idle)>.4,'huntsman gestures to safety');
-    frame(5.8);assert.ok(Math.abs(hero.position.x-1.25)<.01&&Math.abs(hero.position.z-1.6)<.01);assert.ok(Math.abs(guide.position.z+.65)<.01);
-  }
+  scene.reset();frame(2);
+  assert.ok(Math.abs(hero.position.z-1.6)<.01&&Math.abs(guide.position.z+.65)<.01);
+  const idle=shoulder.quaternion.clone();
   const target=scene.tapTargets.find(t=>t.id==='huntsman');assert.ok(target.cinematic());
-  target.onTap({});frame(2.3);assert.ok(!target.cinematic());frame(4);assert.equal(target.cinematic(),null);target.onTap({});frame(2.6);assert.ok(target.cinematic());
+  target.onTap({});frame(2.3);assert.ok(shoulder.quaternion.angleTo(idle)>.4);assert.ok(!target.cinematic());frame(4);assert.equal(target.cinematic(),null);target.onTap({});frame(2.6);assert.ok(target.cinematic());
   const butterfly=find('Forest butterfly 0'),before=butterfly.position.y;scene.tapTargets.find(t=>t.id==='forest-log').onTap({});frame(1);assert.ok(butterfly.position.y>before+.30);
   assert.ok(find('Tree trunks').count>=100);assert.ok(find('Forest grass').count>300);assert.ok(find('Broadleaf crowns').count>200);
   assert.ok(find('snow-white woodland shadow').material.transparent);
@@ -99,20 +96,17 @@ test('the huntsman leads Snow White, points to safety and the princess walks awa
   loader.unload();
 });
 
-test('Snow White enters the cottage, sweeps, then rests; seven beds and seven chairs',()=>{
+test('Snow White waits in the cottage and sweeps on tap; seven beds and seven chairs',()=>{
  const {scene,loader}=buildScene(story.load().sceneFactories,3),find=name=>scene.scene.getObjectByName(name);
  const hero=find('Snow White'),door=find('Cottage door hinge'),broom=find('Cottage broom'),dust=find('Swept dust motes');
  const frame=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
  assert.ok(find('Cottage front wall wireframe'));assert.ok(find('Seven Dwarfs cottage'));
  for(let i=1;i<=7;i++){assert.ok(find('Dwarf bed '+i));assert.ok(find('Dwarf chair '+i));assert.ok(scene.tapTargets.some(t=>t.id==='bed-'+i));}
- for(let i=0;i<2;i++){scene.reset();assert.ok(hero.position.z>6.8);assert.ok(Math.abs(door.rotation.y)<.01);assert.ok(!dust.visible);
-   frame(3.1);assert.ok(door.rotation.y>1.5);assert.ok(hero.position.z<4.5);
-   frame(3.5);assert.ok(hero.position.z<-.4);assert.ok(dust.visible);assert.ok(broom.position.distanceTo(hero.position)<2);
-   frame(6.7);assert.ok(!dust.visible);assert.ok(Math.abs(hero.position.z+.65)<.01);assert.ok(hero.position.y>=.15);
- }
+ scene.reset();assert.ok(door.rotation.y>1.5);frame(2);
+ assert.ok(!dust.visible);assert.ok(Math.abs(hero.position.z+.65)<.01);assert.ok(hero.position.y>=.15);
  const bed=scene.tapTargets.find(t=>t.id==='bed-7'),quilt=find('Bed quilt 7'),q=quilt.position.y;bed.onTap({});frame(1);assert.ok(quilt.position.y>q+.08);
  const table=scene.tapTargets.find(t=>t.id==='dining-table');table.onTap({});frame(.85);assert.ok(Array.from({length:7},(_,i)=>find('Dwarf mug '+(i+1))).some(cup=>cup.position.y>1.03));
- const target=scene.tapTargets.find(t=>t.id==='snow-white');assert.ok(target.cinematic());target.onTap({});frame(2);assert.ok(dust.visible);frame(4);assert.ok(!dust.visible);
+ const target=scene.tapTargets.find(t=>t.id==='snow-white');assert.ok(target.cinematic());target.onTap({});frame(2);assert.ok(dust.visible);assert.ok(broom.position.distanceTo(hero.position)<2);frame(4);assert.ok(!dust.visible);
  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));loader.unload();
 });
 

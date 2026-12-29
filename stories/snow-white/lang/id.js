@@ -32,10 +32,28 @@ export default {
     'huntsman': {
       title: 'Sang Pemburu',
       text: 'Ratu yang iri menyuruh seorang pemburu membawa Putri Salju jauh ke dalam hutan. Namun ia merasa kasihan dan meminta sang putri pergi menyelamatkan diri. Putri Salju berterima kasih lalu menyusuri jalan setapak.',
+      narration: [
+        "Ratu yang iri menyuruh pemburu membawa Putri Salju pergi.",
+        "Mereka berjalan makin jauh ke dalam hutan.",
+        "Putri Salju berhenti. “Kita mau ke mana?”",
+        "Melihat Putri Salju ketakutan, pemburu itu merasa iba.",
+        "“Larilah lewat jalan ini! Di sana kau akan aman.”",
+        "“Terima kasih!” Putri Salju membungkuk lalu melambaikan tangan.",
+        "Ia pun bergegas menyusuri jalan yang berliku.",
+      ],
     },
     'little-cottage': {
       title: 'Pondok Kecil',
       text: 'Menjelang malam, Putri Salju berjalan di hutan dan menemukan sebuah pondok kecil. Di dalamnya ada tujuh kursi kecil dan tujuh tempat tidur. Ia merapikan ruangan lalu beristirahat, bersyukur telah menemukan tempat berlindung.',
+      narration: [
+        "Saat senja, Putri Salju melihat pondok di antara pepohonan.",
+        "“Permisi, ada orang?” Pintu kecil itu terbuka.",
+        "Ia melangkah masuk dan melihat sekeliling.",
+        "Ada tujuh kursi mungil di sekeliling meja.",
+        "Dan di sebelah sini… tujuh tempat tidur kecil!",
+        "“Aku bisa membantu.” Ia menyapu lantai yang berdebu.",
+        "Akhirnya ia bisa beristirahat. Syukurlah, ia sudah aman!",
+      ],
     },
     'seven-dwarfs': {
       title: 'Tujuh Kurcaci',
