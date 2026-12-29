@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createEagles, createGoat, createRavens } from './animals.js';
 import { asgardGround, createAsgard, createStoneStack } from './asgard.js';
@@ -13,6 +13,7 @@ import { MUSIC } from './music.js';
 import { thorPose } from './camera.js';
 import { HAMMER_TIP, createHammerFlight } from './hammer.js';
 import { metadata } from './metadata.js';
+import { createTrainingFilm } from './training-watch.js';
 import { createFolk } from './people.js';
 import { addAsgardSky, createThunder } from './sky.js';
 import { createThor } from './thor.js';
@@ -53,19 +54,7 @@ const chase = release => [.24, .33, .42, .51, .6, .69, .78, .87, .97].map(u => {
   const dx = -Math.sin(yaw) * .7 - x / inward * .75, dz = -Math.cos(yaw) * .7 - (z + 2.2) / inward * .75;
   return { t: release + u * FLIGHT_TIME, look: [x, y, z], angle: Math.atan2(dx, dz), distance: 2.9, height: .85 };
 });
-export const TRAINING_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1.9, -4.6], angle: .5, distance: 7, height: 1.2 }, // he comes out of his golden hall
-    { t: 1.6, look: [0, 1.6, -1.9], angle: .35, distance: 4.4, height: .6 },
-    { t: 3, look: [0, 1.5, .8], angle: .3, distance: 3.2, height: .55 },
-    { t: 4.8, look: [.2, 1.55, .7], angle: .8, distance: 3.2, height: .75 }, // the throw
-    ...chase(S.release), // with the hammer round the ring
-    { t: 9.3, look: [0, 1.6, .8], angle: -.6, distance: 3.3, height: .6 }, // back in his hand
-    { t: 10.7, look: [0, 2, .8], angle: -.15, distance: 4.2, height: -.2 }, // thunder
-    { t: 12.2, look: [0, 1.5, .8], angle: .1, distance: 4, height: .9 },
-  ],
-});
+
 // His story tap: the hammer flies round the ring once more.
 export const THROW = Object.freeze({ release: 1.6, end: 1.6 + FLIGHT_TIME + 1.7 });
 export const THROW_CINEMATIC = Object.freeze({
@@ -81,7 +70,7 @@ export const THUNDER = Object.freeze({ cloud: [.1, 2], bolt: [.9, 1.7], end: 3.2
 const AIM = Math.atan2(L.stacks[0][0] - L.thor.x, L.stacks[0][1] - L.thor.z);
 
 export function createTrainingScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'training'), ...TRAINING_POSE, renderScene: scene, intro: TRAINING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'training'), ...TRAINING_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xbfe0f4, fog: [34, 105], fogColor: 0xe6eef2, hemisphere: [0xfff6e4, 0x7c8c66, 2.1], sun: { color: 0xffedc4, intensity: 2.2, position: [7, 11, 8] },
@@ -99,11 +88,12 @@ export function createTrainingScene({ THREE, scene, audio, reducedMotion = () =>
   const flight = createHammerFlight(THREE, thor.hammer, FLIGHT_PATH, { duration: FLIGHT_TIME, onCatch() { sound('clang'); thor.hammer.held.getWorldPosition(spot); sparkles.emit(spot, { amount: 12, spread: .5, speed: 1, tint: 0xffe08a }); } });
   const spot = new THREE.Vector3(), tip = new THREE.Vector3();
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !thor.busy && !flight.active, onSettle() { for (const one of [thor, ...children]) resetTravel(one.travel); } });
+  let storyTime = 0, passed = () => false;
+  const film = createTrainingFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const throwing = createActionClock(THROW.end, { onEnd() { resetTravel(thor.travel); for (const child of children) resetTravel(child.travel); } });
   const storm = createActionClock(THUNDER.end);
   const storyTap = createStoryTap({ plan: THROW_CINEMATIC,
-    ready: () => clock.settled && !throwing.active && !storm.active && !thor.busy, playing: () => throwing.active,
+    ready: () => !film.playing && !throwing.active && !storm.active && !thor.busy, playing: () => throwing.active,
     start() { throwing.start(); heading = L.thor.yaw; sound('swing'); },
     react() {
       if (throwing.active || flight.active) { sound('hello'); children.forEach(child => child.onTap()); return; } // his hand is empty: the children answer
@@ -134,12 +124,12 @@ export function createTrainingScene({ THREE, scene, audio, reducedMotion = () =>
       Object.assign(T, { weight: 1, x: L.from[0] + (L.thor.x - L.from[0]) * k, z: L.from[1] + (L.thor.z - L.from[1]) * k, yaw: 0, walk: hold(t, [S.walk[0], S.walk[1] - .4], .4) });
       stride = T.walk;
     } else pose(t - S.release, dt);
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(S.walk[0] + .1)) sound('steps');
-    if (clock.passed(S.release - 1.3)) sound('swing');
-    if (clock.passed(S.release)) release();
+    if (passed(.1)) sound('morning');
+    if (passed(S.walk[0] + .1)) sound('steps');
+    if (passed(S.release - 1.3)) sound('swing');
+    if (passed(S.release)) release();
     T.raise = hold(t, S.raise, .8);
-    if (clock.passed(S.strike[0])) strike();
+    if (passed(S.strike[0])) strike();
     thunder.cloud = hold(t, [S.raise[0] - .5, S.strike[1] + .3], .8);
     thunder.bolt = hold(t, S.strike, .25);
     cheerAll(hold(t, S.cheer, .7));
@@ -149,8 +139,8 @@ export function createTrainingScene({ THREE, scene, audio, reducedMotion = () =>
   function strike() { sound('thunder'); sound('spark'); sparkles.emit(tip, { amount: 16, sphere: 1.5, size: .1, life: .9, tint: 0xbfe8ff }); }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else {
       const e = throwing.update(step), s = storm.update(step);
       if (e >= 0 && throwing.active) {
@@ -163,6 +153,7 @@ export function createTrainingScene({ THREE, scene, audio, reducedMotion = () =>
       for (const child of children) child.travel.lift = s < 0 ? 0 : hold(s, [.7, 2], .6);
       if (storm.passed(THUNDER.bolt[0])) strike();
     }
+    passed = () => false;
     thor.update(step);
     flight.update(step);
     STACK_AT.forEach((at, i) => { if (flight.passed(at)) { stacks[i].knock(); spot.set(stacks[i].x, 1.6, stacks[i].z); sparkles.emit(spot, { amount: 10, spread: .6, speed: 1.1, tint: 0xffd87a }); } });
@@ -178,16 +169,18 @@ export function createTrainingScene({ THREE, scene, audio, reducedMotion = () =>
     goats.forEach(goat => { const p = flight.position; goat.look = flight.active ? Math.max(-1, Math.min(1, Math.sin(Math.atan2(p.x - goat.object.position.x, p.z - goat.object.position.z) - goat.object.rotation.y))) : 0; });
     for (const thing of [...children, ...goats, ...stacks, ravens, eagles, asgard, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, throwing, storm, storyTap, flight, thunder, thor, ...children, ...goats, ...stacks, ravens, eagles, asgard, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ throwing, storm, storyTap, flight, thunder, thor, ...children, ...goats, ...stacks, ravens, eagles, asgard, sky]) thing.reset();
     sparkles.clear(); heading = L.thor.yaw; stride = spark = 0;
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.training, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.training, tapTargets: [
     { ...targetOf(thor), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
     ...[...children, ...goats, ...stacks, ravens, ...asgard.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

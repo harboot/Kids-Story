@@ -6,10 +6,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'training',
   title: 'Thor and His Hammer',
   text: 'High in golden Asgard lived Thor, the god of thunder. Every morning he threw his magic hammer, Mjolnir, and it always flew back to his hand!',
+  narration: ["High in golden Asgard lives Thor, the god of thunder.","Each morning Thor walks out to practice with his magic hammer.","His children watch as he prepares to throw Mjolnir.","The hammer flies around the training ring.","It knocks down the practice stones and returns to Thor's hand!","Thor lifts Mjolnir high, and a bolt of lightning answers.","His children cheer as the stones stand up again."],
 }), Object.freeze({
   id: 'missing',
   title: 'The Missing Hammer',
   text: 'One morning Thor woke up and reached for his hammer. It was gone! He looked under the bed, and even in his big red beard.',
+  narration: ["One morning Thor is fast asleep in his great bed.","He wakes up and sits on the edge of the bed.","Thor stretches and reaches for his hammer.","His hand finds only the empty stand. Mjolnir is gone!","Thor gets up and looks around the room.","He peers under the bed, but finds only a pair of blinking eyes.","He even searches his big red beard. Where could the hammer be?"],
 }), Object.freeze({
   id: 'search',
   title: 'Searching with Loki',
