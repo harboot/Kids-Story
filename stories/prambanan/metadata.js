@@ -108,10 +108,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'statue',
   title: 'The Thousandth Temple',
   text: 'Bandung counted only 999 temples. In the legend, Rara became a stone statue, the thousandth one.',
+  narration: Object.freeze([
+    "At daybreak, Bandung begins to count the temples.",
+    "“Nine hundred and ninety-eight… nine hundred and ninety-nine.”",
+    "One temple is missing. Bandung turns to Rara.",
+    "Rara lowers her head and gently closes her eyes.",
+    "In the legend, Rara slowly turns to stone.",
+    "The people remember her as the thousandth temple.",
+    "The sun rises over the temples of Prambanan.",
+  ]),
 }), Object.freeze({
   id: 'today',
   title: 'Prambanan Today',
   text: 'Today, people from all over the world visit Prambanan. They look up at the temples and remember the clever princess.',
+  narration: Object.freeze([
+    "Today, people from around the world visit Prambanan.",
+    "Two children hurry up the path to meet their guide.",
+    "The guide welcomes them to the temple grounds.",
+    "He tells them the legend of the clever princess.",
+    "The children look up at Rara’s statue.",
+    "The statue glows softly as they remember her story.",
+    "Lanterns glow and doves fly over the tall temples.",
+  ]),
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
