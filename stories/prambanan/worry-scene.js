@@ -5,11 +5,12 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createSetGround, worryTint } from './ground.js';
 import { createPalacePerson } from './characters.js';
+import { createWorryFilm } from './worry-watch.js';
 import { metadata } from './metadata.js';
 import { createDistantTemples } from './midnight-scene.js';
 import { addForest, createWoodenHouse } from './village.js';
@@ -39,19 +40,6 @@ export const WORRY_POSE = {
   position: [3.6, 1.75, 2.9], target: [.6, 1.6, -.4],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const WORRY_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Rara steps out onto the porch.
-    { t: 0, look: [.3, 1.6, -.4], angle: .7, distance: 3.8, height: .35 },
-    // Over her shoulder: the temples appear across the fields, one after another.
-    { t: 2.4, look: [4, 1.9, -.2], angle: -1.45, distance: 4.8, height: .15 },
-    { t: 5, look: [4.4, 2, -.2], angle: -1.47, distance: 5.4, height: .15 },
-    // Her face: worried, then the idea.
-    { t: 6.2, look: [.95, 1.88, -.05], angle: 1.25, distance: 2.2, height: .05 },
-    { t: 9.8, look: [.95, 1.9, -.05], angle: 1.15, distance: 2.4, height: .08 },
-  ],
-});
 // Rara's story tap: worried, then the idea again, close on her face.
 export const IDEA_REPLAY = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -130,7 +118,7 @@ function createDrum(THREE, scene, kit) {
 
 export function createWorryScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'worry'),
-    renderScene: scene, ...WORRY_POSE, intro: WORRY_INTRO });
+    renderScene: scene, ...WORRY_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box, round } = kit;
   setupSceneLighting(THREE, scene, {
@@ -174,12 +162,13 @@ export function createWorryScene({ THREE, scene, audio, reducedMotion = () => fa
   const rara = createPalacePerson(THREE, scene, kit, 'rara', start.position[0], start.position[2], start.yaw, sound, { animateFace: true });
   rara.object.position.y = L.porch.top;
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  let storyTime = 0, passed = () => false;
+  const film = createWorryFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(IDEA_REPLAY.duration);
   const flare = createActionClock(2.2), stretch = createActionClock(2.4), knock = createActionClock(2), loop = createActionClock(2.6);
   const storyTap = createStoryTap({
     plan: IDEA_REPLAY,
-    ready: () => clock.settled && !again.active,
+    ready: () => !film.playing && !again.active,
     playing: () => again.active,
     start() { again.start(); sound('dusk'); },
     react() { rara.onTap(); },
@@ -188,24 +177,25 @@ export function createWorryScene({ THREE, scene, audio, reducedMotion = () => fa
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), replay = again.update(dt);
+    const t = film.playing ? storyTime : S.settle, replay = again.update(dt);
     if (!reducedMotion()) {
-      if (clock.passed(S.watch[0] + .4)) sound('stoneLift');
-      if (clock.passed(S.worry[0])) sound('dusk');
-      if (clock.passed(S.idea[0])) sound('condition');
+      if (passed(S.watch[0] + .4)) sound('stoneLift');
+      if (passed(S.worry[0])) sound('dusk');
+      if (passed(S.idea[0])) sound('condition');
     }
+    passed = () => false;
     // Rara steps out and turns to the fields.
     const place = step.progress(smooth(span(t, S.out)));
     rara.object.position.set(place.position[0], L.porch.top, place.position[2]);
-    const facing = clock.settled || t > S.out[1] - .3 ? L.rara.watch : place.yaw;
-    heading = clock.settled ? facing : turnToward(heading, facing, dt, 2.6);
+    const facing = !film.playing || t > S.out[1] - .3 ? L.rara.watch : place.yaw;
+    heading = !film.playing ? facing : turnToward(heading, facing, dt, 2.6);
     rara.object.rotation.y = heading;
-    const worry = Math.max(clock.settled ? 0 : hold(t, [S.worry[0], S.idea[0] + .2], .6), replay < 0 ? 0 : hold(replay, [.4, 2.4], .5));
-    const idea = Math.max(clock.settled ? 0 : hold(t, [S.idea[0], S.settle - .3], .45), replay < 0 ? 0 : hold(replay, [2.6, 4.4], .45));
+    const worry = Math.max(!film.playing ? 0 : hold(t, [S.worry[0], S.idea[0] + .2], .6), replay < 0 ? 0 : hold(replay, [.4, 2.4], .5));
+    const idea = Math.max(!film.playing ? 0 : hold(t, [S.idea[0], S.settle - .3], .45), replay < 0 ? 0 : hold(replay, [2.6, 4.4], .45));
     rara.pose(dt, { walk: hold(t, [S.out[0], S.out[1] - .2], .3), cheek: worry, bow: .2 * worry, think: idea, lookUp: .4 * idea,
       expression: idea > .3 ? 'smile' : worry > .3 ? 'sad' : undefined });
     // The far temples appear one by one while she watches.
-    const shown = clock.settled ? 1 : .15 + .85 * smooth(span(t, S.watch));
+    const shown = !film.playing ? 1 : .15 + .85 * smooth(span(t, S.watch));
     for (const { node, total } of batches) node.count = Math.max(1, Math.round(total * shown));
     // The lamp flickers; a tap makes it flare.
     const big = flare.update(dt);
@@ -234,16 +224,18 @@ export function createWorryScene({ THREE, scene, audio, reducedMotion = () => fa
     });
   }
 
-  function reset() {
+  function resetPose() {
+    storyTime = 0; passed = () => false;
     idle = 0; flicker = 0; flap = 0; circle = 0;
     heading = start.yaw;
-    for (const action of [clock, again, flare, stretch, knock, loop, storyTap]) action.reset();
+    for (const action of [again, flare, stretch, knock, loop, storyTap]) action.reset();
     rara.reset();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.worry,
     tapTargets: [
       { ...rara, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -252,5 +244,5 @@ export function createWorryScene({ THREE, scene, audio, reducedMotion = () => fa
       { id: 'kentongan', object: kentongan.stand, hit: createHitBox(THREE, kentongan.stand, { y: 1.2, radius: .45 }), onTap() { if (!knock.active) knock.start(); sound('guardCount'); } },
       { id: 'night-bats', object: bats, hit: createHitBox(THREE, bats, { radius: 1.6 }), onTap() { if (!loop.active) loop.start(); sound('owl'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

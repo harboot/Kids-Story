@@ -56,10 +56,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'builders',
   title: 'The Midnight Builders',
   text: 'The spirits lifted heavy stones through the air. Temple after temple rose in the moonlight.',
+  narration: Object.freeze([
+    "Under the full moon, the spirits gather at the building site.",
+    "They lift heavy stones right off the ground.",
+    "The stones fly through the air toward the temple.",
+    "Stone by stone, the first temple begins to rise.",
+    "Higher and higher it rises in the moonlight.",
+    "More temples appear across the field.",
+    "The spirits have built row after row, and it’s still night.",
+  ]),
 }), Object.freeze({
   id: 'worry',
   title: 'Rara Is Worried',
   text: 'Rara watched from a village porch. So many temples, soon there would be a thousand! Then she had an idea.',
+  narration: Object.freeze([
+    "Rara steps out onto the porch of a village house.",
+    "She looks across the dark fields toward the temples.",
+    "One temple after another comes into view.",
+    "Rara watches in surprise. There are so many already!",
+    "Soon there will be a thousand. What can she do?",
+    "She thinks hard. Then her face lights up with an idea.",
+    "Rara has a plan, and there’s still time before dawn.",
+  ]),
 }), Object.freeze({
   id: 'false-dawn',
   title: 'The False Dawn',
