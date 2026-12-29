@@ -238,7 +238,13 @@ test('godmother: she appears, a pumpkin becomes a coach and two mice become hors
     const to = filmTo(b.scene, godmotherTime);
     to(1); assert.ok(!b.find('Fairy godmother').visible && !b.find('Coach trimmings').visible && horses().every(horse => !horse.visible)); assert.equal(shown(), 6); assert.ok(b.find('Skirt').scale.y < .7, 'she kneels');
     to(T.appear[1] + .1); assert.ok(b.find('Fairy godmother').visible && Math.abs(b.at('Fairy godmother').y) < .02, 'the godmother has landed');
-    to(T.cast[0] + 1); assert.ok(b.at('Wand star').y > 1.6, 'the wand is up');
+    to(T.cast[0]); const readyTip = b.at('Wand star').y;
+    let highestTip = readyTip;
+    for (let beat = .24; beat <= 1.4; beat += .06) {
+      to(T.cast[0] + beat);
+      highestTip = Math.max(highestTip, b.at('Wand star').y);
+    }
+    assert.ok(highestTip > readyTip + .8, `the wand rises during the stroke (${readyTip.toFixed(2)} to ${highestTip.toFixed(2)})`);
     to(T.grow[1] + .1); assert.ok(b.find('Coach trimmings').scale.x > .99, 'a coach');
     to(T.horses[0]); b.mice().slice(0, 2).forEach((mouse, i) => { const at = horses()[i].getWorldPosition(new THREE.Vector3()); assert.ok(Math.hypot(mouse.position.x - at.x, mouse.position.z - at.z) < .1, `mouse ${i} is in the harness`); });
     to(T.settle + .3); assert.ok(horses().every(horse => horse.visible && horse.scale.x > .99)); assert.equal(shown(), 4);

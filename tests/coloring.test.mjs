@@ -7,7 +7,7 @@ import { COLORING_PARTS, createLittleMermaidColoring } from '../stories/little-m
 import { drawPage, LINE, FEATURE, readFigure } from '../core/coloring/drawing.js';
 import { BRUSH, brushWidth, createPaint, ERASER, PALETTE, paintColor, UNDO_STEPS, writePixels } from '../core/coloring/paint.js';
 import { createPaintedFigure, spreadPart } from '../core/coloring/paint-texture.js';
-import { createColoringScreen, fitPage, MAX_ZOOM, pagePoint, sideways } from '../core/coloring/coloring-screen.js';
+import { createColoringScreen, fitPage, MAX_ZOOM, pagePoint } from '../core/coloring/coloring-screen.js';
 
 const content = createLittleMermaidColoring({ THREE }), figure = readFigure(THREE, content.figure, content), page = drawPage(figure);
 const number = id => COLORING_PARTS.indexOf(id) + 1;
@@ -100,9 +100,7 @@ test('the picture fills the width of a phone and scrolls; it never gets endlessl
 test('a wide drawing takes the full height of a phone and scrolls sideways', () => {
   const car = { width: 600, height: 400 }, size = fitPage({ width: 360, height: 500 }, car);
   assert.deepEqual(size, { width: 750, height: 500, hidden: 0, aside: 390 });
-  assert.equal(sideways({ width: 360, height: 500 }, car), true);
-  assert.equal(sideways({ width: 800, height: 300 }, car), false, 'on a wide screen it already fills the height');
-  assert.equal(sideways({ width: 360, height: 500 }, page), false, 'a tall drawing keeps the bar on the right');
+  assert.equal(fitPage({ width: 800, height: 300 }, car).aside, 0, 'on a wide screen it already fills the height');
 });
 
 test('Play has the sea and the creatures of scene 1, and what is tapped acts', () => {
@@ -264,6 +262,16 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   bar.fire('pointermove', { clientY: 0 });
   assert.ok(top() < 0, 'let go');
 
+  assert.equal($('#coloring-scroll-x').style.visibility, 'hidden', 'no wider than the screen: no bar at the bottom');
+  // Where the stage reaches behind the buttons, the picture first sits below them.
+  const back = $('#coloring-back');
+  back.getBoundingClientRect = () => ({ left: 0, top: 0, bottom: 60 });
+  bar.fire('keydown', { key: 'Home' });
+  assert.ok(Math.abs(top() - 60) < .01);
+  bar.fire('keydown', { key: 'End' });
+  assert.ok(Math.abs(top() + parseFloat($('#coloring-paint').style.height) - 800) < .01, 'and its end reaches the bottom');
+  back.getBoundingClientRect = () => ({ left: 0, top: 0, bottom: 0 });
+  bar.fire('keydown', { key: 'Home' });
   // Two fingers enlarge and move the picture; the first one's mark is taken back.
   $('#coloring-palette').children[3].fire('click');
   const paint = $('#coloring-paint'), width = () => parseFloat(paint.style.width), before = screen.paint.paint.slice();
@@ -276,6 +284,8 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   assert.ok(Math.abs(screen.paint.radius - radius / 2) < .01, 'the brush stays as wide on the screen');
   finger('pointermove', 2, clientX + 900, clientY);
   assert.ok(Math.abs(width() - fitted * MAX_ZOOM) < .01);
+  assert.equal($('#coloring-scroll-x').style.visibility, '');
+  assert.equal($('#coloring-scroll').style.visibility, '', 'enlarged, both bars show');
   finger('pointerup', 2, 0, 0);
   finger('pointermove', 1, clientX + 5, clientY);
   assert.deepEqual(screen.paint.paint, before, 'the finger left behind does not paint');
