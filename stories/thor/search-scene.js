@@ -3,7 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createEagles, createGoat } from './animals.js';
 import { createStorySound } from './audio.js';
@@ -11,6 +11,7 @@ import { MUSIC } from './music.js';
 import { thorPose } from './camera.js';
 import { createLoki } from './loki.js';
 import { metadata } from './metadata.js';
+import { createSearchFilm } from './search-watch.js';
 import { addAsgardSky } from './sky.js';
 import { createThor } from './thor.js';
 import { createYard, yardGround } from './yard.js';
@@ -36,20 +37,7 @@ function roundAt(k) {
 }
 export const searchGround = (x, z) => (L.goats.some(goat => Math.hypot(x - goat.x, z - goat.z) < 1) ? 1.9 : yardGround(x, z));
 export const SEARCH_POSE = thorPose([L.thor.x, L.thor.z], { orbitGround: searchGround });
-export const SEARCH_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-.4, 1.5, -4.6], angle: .1, distance: 5.2, height: 1.4 }, // from the stable
-    { t: 1.8, look: [1, 1.4, -1.4], angle: -.35, distance: 3.9, height: 1 },
-    { t: 3.2, look: [1.2, 1.4, -1.3], angle: -.25, distance: 3.3, height: .9 }, // a hen!
-    { t: 4.7, look: [0, 1.4, .2], angle: .1, distance: 3.8, height: 1 },
-    { t: 6.1, look: [-1.3, 1.2, 1.5], angle: .5, distance: 3.4, height: 1.1 }, // only hay
-    { t: 7.6, look: [-.6, 1.5, 1.1], angle: .35, distance: 3.6, height: .9 },
-    { t: 9, look: [.35, 1.7, .5], angle: .1, distance: 4.4, height: .5 }, // the feather cloak
-    { t: 11, look: [0, 2, .6], angle: .05, distance: 4.9, height: .3 },
-    { t: 13, look: [0, 1.5, .8], angle: .12, distance: 4.4, height: .9 },
-  ],
-});
+
 // His story tap: he lifts the big boat with his bare hands. Only a hen with her chicks!
 export const LIFT = Object.freeze({ go: [.1, 1.2], grip: [1.2, 1.9], up: [1.9, 2.8], stroll: [2.6, 4.9], down: [4.9, 5.7], back: [5.8, 6.9], end: 7.2 });
 export const LIFT_CINEMATIC = Object.freeze({
@@ -63,7 +51,7 @@ export const LIFT_CINEMATIC = Object.freeze({
 });
 
 export function createSearchScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'search'), ...SEARCH_POSE, renderScene: scene, intro: SEARCH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'search'), ...SEARCH_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xc8e4f0, fog: [34, 105], fogColor: 0xf2ead8, hemisphere: [0xfff2dc, 0x86885c, 2.1], sun: { color: 0xffe2ac, intensity: 2.2, position: [-7, 10, 8] } });
   const sound = createStorySound(audio);
@@ -73,11 +61,12 @@ export function createSearchScene({ THREE, scene, audio, reducedMotion = () => f
   const goats = L.goats.map(({ id, ...spot }) => createGoat(THREE, scene, kit, id, { ...spot, sound })), eagles = createEagles(THREE, scene);
   const sparkles = createSparkles(THREE, scene, { count: 40, name: 'Feather sparkles' }), above = new THREE.Vector3();
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !thor.busy && !loki.busy, onSettle() { calm(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createSearchFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const lifting = createActionClock(LIFT.end, { onEnd() { calm(); yard.boat.lift = 0; yard.boat.stroll = -1; } });
   function calm() { for (const one of [thor, loki]) { resetTravel(one.travel); one.gaze.yaw = one.gaze.pitch = 0; one.expression = 'smile'; } loki.travel.y = 0; }
   const storyTap = createStoryTap({ plan: LIFT_CINEMATIC,
-    ready: () => clock.settled && !lifting.active && !thor.busy, playing: () => lifting.active,
+    ready: () => !film.playing && !lifting.active && !thor.busy, playing: () => lifting.active,
     start() { lifting.start(); heading = L.thor.yaw; sound('steps'); },
     react() { if (lifting.active) loki.onTap(); else thor.onTap(); } });
   let heading = 0, lokiYaw = 0, trail = 0;
@@ -122,16 +111,16 @@ export function createSearchScene({ THREE, scene, audio, reducedMotion = () => f
   function opening(t, dt) {
     lokiSearches(t, dt); thorSearches(t, dt);
     yard.barrel.pop = hold(t, S.hen, .35); yard.hay.dig = hold(t, S.dig, .4);
-    if (clock.passed(.1)) { sound('morning'); sound('steps'); }
-    if (clock.passed(S.hen[0])) sound('hen');
-    if (clock.passed(S.hen[0] + .3)) sound('gasp');
-    if (clock.passed(S.shields[0] + .3)) sound('shield');
-    if (clock.passed(S.toHay[0])) sound('steps');
-    if (clock.passed(S.dig[0] + .1)) sound('rustle');
-    if (clock.passed(S.dig[1] - .5)) goats[0].onTap();
-    if (clock.passed(S.dig[1] + .3)) sound('huh');
-    if (clock.passed(S.spread[0] + .1)) sound('wings');
-    if (clock.passed(S.round[0] + .3)) sound('soar');
+    if (passed(.1)) { sound('morning'); sound('steps'); }
+    if (passed(S.hen[0])) sound('hen');
+    if (passed(S.hen[0] + .3)) sound('gasp');
+    if (passed(S.shields[0] + .3)) sound('shield');
+    if (passed(S.toHay[0])) sound('steps');
+    if (passed(S.dig[0] + .1)) sound('rustle');
+    if (passed(S.dig[1] - .5)) goats[0].onTap();
+    if (passed(S.dig[1] + .3)) sound('huh');
+    if (passed(S.spread[0] + .1)) sound('wings');
+    if (passed(S.round[0] + .3)) sound('soar');
     if (loki.travel.fly > .4) { trail += dt; if (trail > .12) { trail = 0; sparkles.emit(above.set(loki.travel.x, loki.travel.y + .9, loki.travel.z), { amount: 1, spread: .5, speed: .2, size: .09, life: 1, tint: 0xffe6b0 }); } }
   }
   function lift(e, dt) {
@@ -157,27 +146,31 @@ export function createSearchScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else {
       yard.barrel.pop = yard.hay.dig = yard.shields.swing = 0;
       const e = lifting.update(step);
       if (lifting.active) lift(e, step);
     }
+    passed = () => false;
     thor.update(step); loki.update(step);
     goats.forEach(goat => { const T = thor.object.position; goat.look = Math.max(-1, Math.min(1, Math.sin(Math.atan2(T.x - goat.object.position.x, T.z - goat.object.position.z) - goat.object.rotation.y))); });
     for (const thing of [yard, ...goats, eagles, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, lifting, storyTap, thor, loki, yard, ...goats, eagles, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ lifting, storyTap, thor, loki, yard, ...goats, eagles, sky]) thing.reset();
+    if (!film.playing) calm();
     sparkles.clear(); heading = Math.atan2(BARREL_SPOT[0] - START[0], BARREL_SPOT[1] - START[1]); lokiYaw = Math.atan2(4, 2); trail = 0;
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.search, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.search, tapTargets: [
     { ...targetOf(thor), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
     ...[loki, ...goats, ...yard.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

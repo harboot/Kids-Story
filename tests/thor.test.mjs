@@ -5,8 +5,10 @@ import story from '../stories/thor/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { FLIGHT_TIME, THROW, THROW_CINEMATIC, THUNDER, TRAINING_LAYOUT as L, TRAINING_POSE, TRAINING_STEPS as S, trainingGround } from '../stories/thor/training-scene.js';
 import { BEARD, BEARD_CINEMATIC, MISSING_LAYOUT, MISSING_POSE, MISSING_STEPS as M, missingGround } from '../stories/thor/missing-scene.js';
-import { LIFT, LIFT_CINEMATIC, SEARCH_INTRO, SEARCH_LAYOUT, SEARCH_POSE, SEARCH_STEPS as Q, searchGround } from '../stories/thor/search-scene.js';
-import { GIANT_INTRO, GIANT_LAYOUT, GIANT_POSE, GIANT_STEPS as G, SNOWBALL, SNOWBALL_CINEMATIC } from '../stories/thor/giant-scene.js';
+import { SEARCH_TIME } from '../stories/thor/search-watch.js';
+import { GIANT_TIME } from '../stories/thor/giant-watch.js';
+import { LIFT, LIFT_CINEMATIC, SEARCH_LAYOUT, SEARCH_POSE, SEARCH_STEPS as Q, searchGround } from '../stories/thor/search-scene.js';
+import { GIANT_LAYOUT, GIANT_POSE, GIANT_STEPS as G, SNOWBALL, SNOWBALL_CINEMATIC } from '../stories/thor/giant-scene.js';
 import { snowGround } from '../stories/thor/snowland.js';
 import { CAT_CINEMATIC, CAT_LIFT, FREYA_INTRO, FREYA_LAYOUT, FREYA_POSE, FREYA_STEPS as F, freyaGround } from '../stories/thor/freya-scene.js';
 import { BRIDE_INTRO, BRIDE_LAYOUT, BRIDE_POSE, BRIDE_STEPS as D, TWIRL, TWIRL_CINEMATIC, brideGround } from '../stories/thor/bride-scene.js';
@@ -27,8 +29,8 @@ checkMergeSafety(story);
 for (const scale of [1, PORTRAIT_SCALE]) test(`Thor cameras clear Asgard (scale ${scale})`, () => {
   assertCameraClear(THROW_CINEMATIC, trainingGround, 30, scale, TRAINING_POSE);
   assertCameraClear(BEARD_CINEMATIC, missingGround, 30, scale, MISSING_POSE);
-  for (const plan of [SEARCH_INTRO, LIFT_CINEMATIC]) assertCameraClear(plan, searchGround, 30, scale, SEARCH_POSE);
-  for (const plan of [GIANT_INTRO, SNOWBALL_CINEMATIC]) assertCameraClear(plan, snowGround, 30, scale, GIANT_POSE);
+  assertCameraClear(LIFT_CINEMATIC, searchGround, 30, scale, SEARCH_POSE);
+  assertCameraClear(SNOWBALL_CINEMATIC, snowGround, 30, scale, GIANT_POSE);
   for (const plan of [FREYA_INTRO, CAT_CINEMATIC]) assertCameraClear(plan, freyaGround, 30, scale, FREYA_POSE);
   for (const plan of [BRIDE_INTRO, TWIRL_CINEMATIC]) assertCameraClear(plan, brideGround, 30, scale, BRIDE_POSE);
   for (const plan of [CHARIOT_INTRO, GALLOP_CINEMATIC]) assertCameraClear(plan, chariotGround, 30, scale, CHARIOT_POSE);
@@ -141,10 +143,30 @@ test('missing: nothing jumps between frames, and reduced motion opens on the set
 });
 
 
+test('Thor search and giant Watch films start on request and restore Play', () => {
+  for (const index of [2, 3]) {
+    const b = open(index);
+    assert.equal(b.scene.config.intro, undefined);
+    assert.equal(b.scene.watch.playing, false);
+    assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.captionTimes.length, 7);
+    b.scene.watch.start();
+    assert.equal(b.scene.watch.playing, true);
+    b.scene.reset();
+    assert.equal(b.scene.watch.playing, false);
+    for (const target of b.scene.tapTargets) assert.doesNotThrow(() => target.onTap({}));
+    b.loader.unload();
+  }
+});
+
 test('search: a hen in the barrel, nothing in the hay, then Loki flies a round over Thor; twice', () => {
   const b = open(2);
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(SEARCH_TIME(time) * 60));
+      for (; frame < end; frame++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); }
+    };
     to((Q.hen[0] + Q.hen[1]) / 2); assert.ok(b.at('Hen').y > 1.2, 'the hen pops out'); assert.ok(b.at('Thor').distanceTo(b.at('Big barrel')) < 1.1);
     to((Q.dig[0] + Q.dig[1]) / 2); assert.ok(b.at('Thor').distanceTo(b.at('Hay pile')) < 1.3 && b.at('head').y < 1.6, 'he bends over the hay');
     to((Q.round[0] + Q.round[1]) / 2); assert.ok(b.at('Loki').y > 1.8 && b.at('Loki').z < b.at('Thor').z, 'Loki flies behind him');
@@ -156,7 +178,7 @@ test('search: a hen in the barrel, nothing in the hay, then Loki flies a round o
 
 test('search: his story tap lifts the boat, with his hands on its keel, and the hens come out', () => {
   const b = open(2), thor = b.target('thor'), chicks = () => b.find('Chick').visible;
-  assert.equal(thor.cinematic(), null, 'not during the opening');
+  assert.ok(thor.cinematic(), 'story tap is ready in Play');
   b.run(Q.settle + 1);
   for (let i = 0; i < 2; i++) {
     assert.equal(thor.cinematic(), LIFT_CINEMATIC); assert.ok(!chicks());
@@ -198,7 +220,11 @@ test('search: nothing jumps between frames, and reduced motion opens on the sett
 test('giant: Thrym towers over Thor, thinks of the hammer, then of Freya; twice', () => {
   const b = open(3), shown = name => b.find('Thought cloud').visible && b.find(name).visible;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(GIANT_TIME(time) * 60));
+      for (; frame < end; frame++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); }
+    };
     to(.1); assert.ok(b.at('Thor').z > 5 && !b.find('Thought cloud').visible);
     to((G.hammer[0] + G.hammer[1]) / 2); assert.ok(shown('Thought of the hammer') && !shown('Thought of Freya')); assert.ok(b.at('Giant nose').y > 3.3);
     to((G.freya[0] + G.freya[1]) / 2 + .3); assert.ok(!shown('Thought of the hammer') && shown('Thought of Freya'));
@@ -210,7 +236,7 @@ test('giant: Thrym towers over Thor, thinks of the hammer, then of Freya; twice'
 
 test('giant: his story tap throws a snowball at the giant’s nose; the sneeze makes Thor a snowman for a moment', () => {
   const b = open(3), thor = b.target('thor'), seen = name => b.find(name).visible;
-  assert.equal(thor.cinematic(), null, 'not during the opening');
+  assert.ok(thor.cinematic(), 'story tap is ready in Play');
   b.run(G.settle + 1);
   for (let i = 0; i < 2; i++) {
     assert.equal(thor.cinematic(), SNOWBALL_CINEMATIC); assert.ok(!seen('Snowball') && !seen('Coat of snow'));

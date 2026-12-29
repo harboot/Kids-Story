@@ -3,13 +3,14 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { thorPose } from './camera.js';
 import { createLoki } from './loki.js';
 import { metadata } from './metadata.js';
+import { createGiantFilm } from './giant-watch.js';
 import { arc } from './props.js';
 import { addAsgardSky } from './sky.js';
 import { createGust, createSnowCoat, createSnowland, snowGround } from './snowland.js';
@@ -27,18 +28,7 @@ const L = GIANT_LAYOUT;
 export const GIANT_STEPS = Object.freeze({ walk: [0, 2.6], laugh: [2.9, 4.5], point: [4.8, 7], hammer: [5.1, 7.1], dream: [7.6, 9.9], freya: [7.7, 9.9], turn: 10, shock: [10.4, 12], settle: 13.4 });
 const S = GIANT_STEPS;
 export const GIANT_POSE = thorPose([L.thor.x, L.thor.z], { orbitGround: snowGround });
-export const GIANT_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1.4, 5.3], angle: -2.45, distance: 4.2, height: .7 }, // two friends in the snow
-    { t: 1.7, look: [0, 1.5, 2.4], angle: -1.6, distance: 3.9, height: .8 },
-    { t: 3.2, look: [.1, 1.9, .4], angle: -.5, distance: 4.2, height: .9 }, // the giant!
-    { t: 5.4, look: [.3, 2.1, .3], angle: -.35, distance: 4.6, height: .5 }, // "I hid your hammer"
-    { t: 8.6, look: [.3, 2.1, .3], angle: -.28, distance: 4.8, height: .5 }, // "I want Freya"
-    { t: 10.7, look: [0, 1.65, .8], angle: .05, distance: 3.3, height: .4 }, // Thor's face
-    { t: 12.2, look: [0, 1.6, .8], angle: .1, distance: 3.7, height: .7 },
-  ],
-});
+
 // His story tap: a snowball on the giant's nose. Atchoo! And Thor is a snowman.
 export const SNOWBALL = Object.freeze({ turn: .1, scoop: [.7, 1.4], wind: [1.5, 2.3], release: 2.5, hit: 3.4, back: 3.7, tickle: [3.6, 4.6], sneeze: [4.7, 5.2], gust: [4.75, 5.75], coat: 5.2, shake: [5.9, 6.9], burst: 6.7, end: 7.8 });
 const B = SNOWBALL;
@@ -53,7 +43,7 @@ export const SNOWBALL_CINEMATIC = Object.freeze({
 });
 
 export function createGiantScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'giant'), ...GIANT_POSE, renderScene: scene, intro: GIANT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'giant'), ...GIANT_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xb8c4ec, fog: [30, 110], fogColor: 0xd8d4ee, hemisphere: [0xf0f0ff, 0x8088b8, 2], sun: { color: 0xffe0cc, intensity: 1.9, position: [-6, 9, 9] } });
   const sound = createStorySound(audio);
@@ -65,11 +55,12 @@ export function createGiantScene({ THREE, scene, audio, reducedMotion = () => fa
   const ball = kit.mesh(kit.round, kit.matte(0xf8fbff), 0, 0, 0, .01, .01, .01); ball.name = 'Snowball';
   const hand = new THREE.Vector3(), from = new THREE.Vector3(), nose = new THREE.Vector3(), spot = new THREE.Vector3();
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !thor.busy && !loki.busy, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createGiantFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const throwing = createActionClock(B.end, { onEnd() { calm(); ball.visible = false; coat.cover(0); gust.play(0); } });
   function calm() { for (const one of [thor, loki]) { resetTravel(one.travel); one.gaze.yaw = one.gaze.pitch = 0; one.expression = 'smile'; } for (const name of Object.keys(thrym.travel)) thrym.travel[name] = 0; thrym.talking = false; thrym.gaze.yaw = 0; thought.show(null); }
   const storyTap = createStoryTap({ plan: SNOWBALL_CINEMATIC,
-    ready: () => clock.settled && !throwing.active && !thor.busy, playing: () => throwing.active,
+    ready: () => !film.playing && !throwing.active && !thor.busy, playing: () => throwing.active,
     start() { throwing.start(); heading = L.thor.yaw; sound('hmm'); },
     react() { if (throwing.active) loki.onTap(); else thor.onTap(); } });
   let heading = Math.PI;
@@ -82,12 +73,12 @@ export function createGiantScene({ THREE, scene, audio, reducedMotion = () => fa
     loki.gaze.pitch = -.3 * up; thor.expression = up > .4 || t > S.turn ? 'surprised' : 'smile';
     const G = thrym.travel; G.laugh = hold(t, S.laugh, .7); G.point = hold(t, S.point, .7); G.dream = hold(t, S.dream, .7); thrym.talking = t > S.point[0] && t < S.dream[1]; thrym.gaze.pitch = .1 * up;
     thought.show(t > S.hammer[0] && t < S.hammer[1] ? 'hammer' : t > S.freya[0] && t < S.freya[1] ? 'freya' : null);
-    if (clock.passed(.1)) sound('snowSteps');
-    if (clock.passed(S.laugh[0])) sound('giantLaugh');
-    if (clock.passed(S.point[0] + .3)) { sound('rumble'); puffs.emit(spot.set(-1.2, .3, -7), { amount: 12, spread: 1.2, speed: .7, size: .16, tint: 0xffffff }); }
-    if (clock.passed(S.dream[0])) sound('dream');
-    if (clock.passed(S.turn)) sound('gasp');
-    if (clock.passed(S.shock[0] + .3)) sound('huh');
+    if (passed(.1)) sound('snowSteps');
+    if (passed(S.laugh[0])) sound('giantLaugh');
+    if (passed(S.point[0] + .3)) { sound('rumble'); puffs.emit(spot.set(-1.2, .3, -7), { amount: 12, spread: 1.2, speed: .7, size: .16, tint: 0xffffff }); }
+    if (passed(S.dream[0])) sound('dream');
+    if (passed(S.turn)) sound('gasp');
+    if (passed(S.shock[0] + .3)) sound('huh');
   }
   function snowball(e, dt) {
     const T = thor.travel, G = thrym.travel;
@@ -118,22 +109,25 @@ export function createGiantScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step); else throwing.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step); else throwing.update(step);
     if (throwing.active) snowball(throwing.t, step);
+    passed = () => false;
     thor.update(step); loki.update(step); thrym.update(step); thought.update(step);
     for (const thing of [land, sky, puffs]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, throwing, storyTap, thor, loki, thrym, thought, land, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ throwing, storyTap, thor, loki, thrym, thought, land, sky]) thing.reset();
     puffs.clear(); calm(); ball.visible = false; coat.cover(0); gust.play(0); heading = Math.PI; loki.travel.yaw = Math.PI;
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.giant, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.giant, tapTargets: [
     { ...targetOf(thor), cinematic: storyTap.cinematic, onTap: storyTap.onTap },
     ...[loki, thrym, ...land.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
