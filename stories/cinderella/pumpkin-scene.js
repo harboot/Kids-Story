@@ -4,13 +4,14 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createMice } from './animals.js';
 import { createStorySound } from './audio.js';
 import { cinderellaPose } from './camera.js';
 import { FOREST, createFawn, createForest, forestGround } from './forest.js';
 import { HARNESS, createGoldenCoach } from './golden-coach.js';
+import { createPumpkinFilm } from './pumpkin-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -25,22 +26,10 @@ import { createSlipper } from './slipper.js';
 // a fawn and three rabbits come to see her.
 export const PUMPKIN_LAYOUT = Object.freeze({ cinderella: Object.freeze({ x: 0, z: .3, yaw: .12 }), landing: Object.freeze([1.35, -1.5]), slipper: Object.freeze([1.05, -.75]) });
 const L = PUMPKIN_LAYOUT, K = FOREST.coach, DIR = [Math.sin(K.yaw), Math.cos(K.yaw)];
-export const PUMPKIN_STEPS = Object.freeze({ ride: [-1.2, 3.8], fading: [3.2, 4.8], shrink: [4.6, 5.9], change: 5, fall: [4.7, 6], sad: [6, 7.9], look: [6.2, 7.6], lift: [8, 8.9], walk: [9.3, 11.3], sun: [7.4, 13], joy: [11.6, 13], settle: 13.8 });
+export const PUMPKIN_STEPS = Object.freeze({ ride: [-1.2, 3.8], fading: [3.2, 4.8], shrink: [4.6, 5.9], change: 5.85, fall: [4.7, 6], sad: [6, 7.9], look: [6.2, 7.6], lift: [8, 8.9], walk: [9.3, 11.3], sun: [7.4, 13], joy: [11.6, 13], settle: 13.8 });
 const S = PUMPKIN_STEPS;
 export const pumpkinGround = forestGround;
 export const PUMPKIN_POSE = cinderellaPose([L.cinderella.x, L.cinderella.z], { orbitGround: pumpkinGround });
-export const PUMPKIN_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [8, 2, -11.4], angle: -.35, distance: 8.4, height: .6 }, // the coach races home
-    { t: 2.2, look: [4.4, 1.9, -6.2], angle: -.4, distance: 8.6, height: .8 },
-    { t: 4.2, look: [2.5, 2, -2.9], angle: -.1, distance: 6.2, height: .9 }, // the magic fades
-    { t: 6, look: [2, 1, -2.4], angle: -.05, distance: 5.4, height: 1.4 }, // only a pumpkin
-    { t: 8.1, look: [1.2, .8, -1], angle: .1, distance: 3.6, height: 1 }, // but the slipper stays
-    { t: 9.3, look: [1.1, 1.2, -1.2], angle: .15, distance: 4, height: .9 },
-    { t: 11.8, look: [-.5, 1.7, -.4], angle: .3, distance: 5.6, height: .4 }, // the sun comes up
-  ],
-});
 /** Her wonders, in the order the taps play them. */
 export const WONDERS = Object.freeze({ order: Object.freeze(['rainbow', 'roll', 'friends']),
   rainbow: Object.freeze({ end: 9, up: [.4, 1.9], arch: [1.7, 7], down: [6.9, 8.4] }),
@@ -55,8 +44,8 @@ export const WONDER_CINEMATICS = Object.freeze({
 });
 const BANDS = [0xf07a7a, 0xf6a860, 0xf8e07a, 0x8cd88c, 0x7ab8f0, 0xb894ec];
 
-export function createPumpkinScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'pumpkin'), ...PUMPKIN_POSE, renderScene: scene, intro: PUMPKIN_INTRO });
+export function createPumpkinScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'pumpkin'), ...PUMPKIN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x9a90c8, fog: [34, 110], fogColor: 0xc4a4b8, hemisphere: [0xffe8e0, 0x84708c, 2.1], sun: { color: 0xffd8b0, intensity: 1.7, position: [-6, 9, 8] } });
   const sky = addSky(THREE, scene, { top: 0x3c4c94, mid: 0x9a8cc4, horizon: 0xffc49a, sun: { direction: [FOREST.sun[0], .1, FOREST.sun[1]], color: 0xfff0b8, size: 6.5 }, cloud: 0xf4b8b8, shade: 0x7a5478 }), disc = scene.getObjectByName('Sun'), risen = disc.position.y;
@@ -71,10 +60,11 @@ export function createPumpkinScene({ THREE, scene, audio, reducedMotion = () => 
   const hand = new THREE.Vector3(), other = new THREE.Vector3(), point = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, options) => sparkles.emit(Object.assign(point, { x, y, z }), options);
   /** From the coach's own space to the world; `back` is how far it still has to go. */
   const aboard = (x, z, back = 0) => [K.x + x * DIR[1] + (z - back) * DIR[0], K.z - x * DIR[0] + (z - back) * DIR[1]];
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !ragged.busy || reducedMotion(), onSettle() { rest(); } });
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end)), wonder = createActionClock(longest, { onEnd() { rest(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createPumpkinFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   let next = 0, now = WONDERS.order[0], heading = home.yaw, trail = 0, time = 0, held = 1, loft = 0, spin = 0;
-  const ready = () => clock.settled && !wonder.active && !ragged.busy;
+  const ready = () => !film.playing && !wonder.active && !ragged.busy;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() {
@@ -92,7 +82,7 @@ export function createPumpkinScene({ THREE, scene, audio, reducedMotion = () => 
     mice.eat = mice.dance = mice.cheer = 0; mice.speed = 3.4; mice.go(atFeet); mice.crew.forEach(({ mouse }) => { mouse.visible = true; });
   }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const ride = 1 - (1 - Math.min(1, span(t, S.ride))) ** 2, back = 15 * (1 - ride), rolling = 1 - smooth(span(t, [2.6, 3.8])), fall = smooth(span(t, S.fall)), walked = smooth(span(t, S.walk)), [sx, sz] = aboard(0, 1.62, back), [lx, lz] = L.landing;
     coach.object.position.set(K.x - DIR[0] * back, 0, K.z - DIR[1] * back); for (const horse of coach.pair) horse.walk = rolling; for (const wheel of coach.wheels) wheel.rotation.x = -back / 1.4;
     const gone = Math.max(0, Math.min(1, span(t, S.shrink))); coach.grow = 1 - gone; coach.awake = 1 - gone;
@@ -106,16 +96,16 @@ export function createPumpkinScene({ THREE, scene, audio, reducedMotion = () => 
     mice.speed = 9; if (t < S.shrink[0] + .4) mice.go(i => { if (i < 2) { const [mx, mz] = aboard(...HARNESS[i], back); return { x: mx, z: mz, yaw: K.yaw }; } const a = i / 4 * TAU, [mx, mz] = aboard(Math.sin(a) * .42, Math.cos(a) * .42, back); return { x: mx, y: 2.95, z: mz, yaw: K.yaw }; }); else if (t < S.walk[0]) { mice.speed = 2.6; mice.go(i => { const a = -2.4 + i * .5; return { x: lx + Math.sin(a) * 1.25, z: lz + Math.cos(a) * 1.25, yaw: a + Math.PI }; }); } else { mice.speed = 3.2; mice.go(atFeet); }
     if (t < .05) mice.place(); mice.crew.forEach(({ mouse }, i) => { mouse.visible = i > 1 || t > S.shrink[1] - .5; }); mice.cheer = hold(t, S.joy, .4); dawn(smooth(span(t, S.sun)));
     if (t < 6) { trail += dt * (t > S.fading[0] ? 60 : 24); while (trail >= 1) { trail -= 1; const a = t * 9 + trail * 5, [cx, cz] = aboard(Math.sin(a) * 1.2, Math.cos(a) * 1.4 - .4, back); sparkle(cx, .6 + 2.2 * Math.abs(Math.sin(a * 1.7)), cz, { amount: 1, spread: .5, speed: .5, size: .15, life: 1.1, tint: 0xffe08a }); } }
-    if (clock.passed(.05) || clock.passed(1.7)) sound('trot');
-    if (clock.passed(S.fading[0])) sound('neigh');
-    if (clock.passed(S.fading[0] + .7)) sound('fade');
-    if (clock.passed(S.change)) sparkle(x, up + 1.1, z, { amount: 44, sphere: 2, size: .17, tint: 0xfff0b0 });
-    if (clock.passed(S.shrink[1] - .4)) { sound('poof'); sparkle(K.x, .8, K.z, { amount: 34, sphere: 2, size: .17, tint: 0xffc070 }); for (const spot of HARNESS) { const [hx, hz] = aboard(...spot); sparkle(hx, .5, hz, { amount: 14, sphere: 1.4, size: .14, tint: 0xf4d8ff }); } }
-    if (clock.passed(S.sad[0] + .4)) sound('sigh');
-    if (clock.passed(S.lift[0] - .5)) { sound('glass'); sparkle(L.slipper[0], .2, L.slipper[1], { amount: 20, spread: .5, size: .11, tint: 0xc8f0ff }); }
-    if (clock.passed(S.walk[0] + .1)) sound('steps');
-    if (clock.passed(10.4)) sound('robin');
-    if (clock.passed(S.joy[0])) sound('kind');
+    if (passed(.05) || passed(1.7)) sound('trot');
+    if (passed(S.fading[0])) sound('neigh');
+    if (passed(S.fading[0] + .7)) sound('fade');
+    if (passed(S.change)) sparkle(x, up + 1.1, z, { amount: 44, sphere: 2, size: .17, tint: 0xfff0b0 });
+    if (passed(S.shrink[1] - .4)) { sound('poof'); sparkle(K.x, .8, K.z, { amount: 34, sphere: 2, size: .17, tint: 0xffc070 }); for (const spot of HARNESS) { const [hx, hz] = aboard(...spot); sparkle(hx, .5, hz, { amount: 14, sphere: 1.4, size: .14, tint: 0xf4d8ff }); } }
+    if (passed(S.sad[0] + .4)) sound('sigh');
+    if (passed(S.lift[0] - .5)) { sound('glass'); sparkle(L.slipper[0], .2, L.slipper[1], { amount: 20, spread: .5, size: .11, tint: 0xc8f0ff }); }
+    if (passed(S.walk[0] + .1)) sound('steps');
+    if (passed(10.4)) sound('robin');
+    if (passed(S.joy[0])) sound('kind');
   }
 
   function work(n, dt) {
@@ -153,21 +143,23 @@ export function createPumpkinScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0; time += step;
+    if (film.playing) { act(storyTime, step); passed = () => false; }
     else { const n = wonder.update(step); if (wonder.active) work(n, step); }
     for (const thing of [ragged, ball, coach, fawn, mice, forest, sky, sparkles]) thing.update(step);
     carry();
   }
-  function reset() {
-    for (const thing of [clock, wonder, ...both, coach, fawn, forest, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [wonder, ...both, coach, fawn, forest, sky]) thing.reset();
     sparkles.clear(); next = trail = time = spin = 0; heading = K.yaw; now = WONDERS.order[0]; rest(); mice.reset(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.pumpkin, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.pumpkin, tapTargets: [
     { ...targetOf(ragged), id: 'cinderella', cinematic: story.cinematic, onTap: story.onTap },
     ...[{ ...coach, id: 'pumpkin' }, mice, fawn, ...forest.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
