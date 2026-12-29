@@ -6,10 +6,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'stone',
   title: 'Born from a Stone',
   text: 'High on Flower Fruit Mountain sat a magic stone. One sunny morning it cracked open, and out jumped a little stone monkey!',
+  narration: Object.freeze([
+    "High on Flower Fruit Mountain, a magic stone greets the morning sun.",
+    "Little by little, the stone begins to glow.",
+    "Golden cracks spread across the stone.",
+    "The stone opens. A little monkey peeks out!",
+    "He stretches, and his eyes flash gold.",
+    "The little monkey leaps down into the meadow.",
+    "The mountain monkeys come out to meet him. His name is Sun Wukong.",
+  ]),
 }), Object.freeze({
   id: 'cave',
   title: 'King of the Monkeys',
   text: 'The monkey leaped through the big waterfall and found a cave behind it. All the happy monkeys made him their king!',
+  narration: Object.freeze([
+    "Water pours over the mouth of a hidden cave.",
+    "Wukong leaps through the waterfall and lands on a stone bridge.",
+    "He looks around in wonder. There’s a whole cave behind the falls!",
+    "Wukong turns back and calls to the other monkeys.",
+    "One by one, the monkeys follow him into the cave.",
+    "Wukong walks over and hops onto the stone throne.",
+    "They crown him with flowers. The monkeys have a king!",
+  ]),
 }), Object.freeze({
   id: 'temple',
   title: 'Learning Magic',

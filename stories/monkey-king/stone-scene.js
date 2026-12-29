@@ -3,8 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
-import { resetTravel } from '../../core/story-travel.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
@@ -14,6 +13,7 @@ import { addMountainDecor } from './decor.js';
 import { createEyeBeams, createMagicPuff, leapArc } from './magic.js';
 import { createMonkeyGroup } from './monkeys.js';
 import { createFlowerFruitMountain, createRainbow, MOUNTAIN_LAYOUT, mountainGround, waterfallTarget } from './mountain.js';
+import { createStoneFilm } from './stone-watch.js';
 import { metadata } from './metadata.js';
 import { addMonkeySky } from './sky.js';
 import { createMagicStone, STONE_HEIGHT } from './stone.js';
@@ -41,20 +41,6 @@ export const stoneGround = (x, z) => {
 };
 export const STONE_STEPS = Object.freeze({ glow: [0, 3], crack: [2.6, 5], open: [5, 6], rise: [5.8, 7.2], blink: 7.2, stretch: [7.6, 9.2], shine: [8, 9.4], leap: [9.6, 10.8], meet: [9.4, 11.8], settle: 12.6 });
 const S = STONE_STEPS;
-export const STONE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // From the foot of the great waterfall, to the stone glowing in the sunrise.
-    { t: 0, look: [-3.5, 6, -16], angle: .5, distance: 9.5, height: -1.2 },
-    { t: 2.6, look: [0, 1.8, -.6], angle: .65, distance: 5.6, height: 1.4 },
-    // Close on the cracks, then on the newborn monkey's face.
-    { t: 5, look: [0, 1.9, -.6], angle: .15, distance: 3.6, height: .4 },
-    { t: 7.4, look: [0, 2.05, -.6], angle: .08, distance: 2.5, height: .1 },
-    // He leaps down; the monkeys come out to meet him.
-    { t: 9.8, look: [.4, 1.3, 1.4], angle: -.5, distance: 4.8, height: 1 },
-    { t: 11.2, look: [0, 1.2, 1], angle: .15, distance: 6.4, height: 1.9 },
-  ],
-});
 // Wukong's story tap: his eyes flash gold again, close up.
 export const SHINE = Object.freeze({ shine: [.6, 3.2], end: 4.2 });
 export const SHINE_CINEMATIC = Object.freeze({
@@ -68,8 +54,8 @@ export const SHINE_CINEMATIC = Object.freeze({
 // The camera orbits freely through 360° around the main character.
 export const STONE_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { orbitGround: stoneGround });
 
-export function createStoneScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'stone'), ...STONE_POSE, renderScene: scene, intro: STONE_INTRO });
+export function createStoneScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'stone'), ...STONE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xcfe8f0, fog: [24, 80], fogColor: 0xdcecee,
@@ -91,11 +77,11 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   const puff = createMagicPuff(THREE, scene, { count: 24 });
   const sparkles = createSparkles(THREE, scene, { count: 40, name: 'Stone sparkles' });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion,
-    ready: () => !wukong.busy, onSettle() { resetTravel(wukong.travel); wukong.object.position.y = 0; } });
+  let storyTime = 0, passed = () => false;
+  const film = createStoneFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const shine = createActionClock(SHINE.end);
   const storyTap = createStoryTap({ plan: SHINE_CINEMATIC,
-    ready: () => clock.settled && !shine.active && !wukong.busy,
+    ready: () => !film.playing && !shine.active && !wukong.busy,
     playing: () => shine.active,
     start() { shine.start(); sound('shine'); },
     react() { wukong.onTap(); } });
@@ -103,23 +89,24 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
   const burst = (x, y, z, options) => { point.x = x; point.y = y; point.z = z; sparkles.emit(point, options); };
 
   function update(dt) {
-    const t = clock.update(dt), settled = clock.settled;
+    const t = film.playing ? storyTime : S.settle, settled = !film.playing;
     const e = shine.update(dt);
     // The stone: glow, cracks, open (it stays open once he is born).
     const open = settled ? 1 : smooth(span(t, S.open));
     stone.pose({ glow: settled ? .15 : Math.max(smooth(span(t, S.glow)) * (1 - .8 * open), .15 * open), crack: settled ? 1 : smooth(span(t, S.crack)), open });
     if (!settled) {
-      if (clock.passed(.3)) sound('morning');
-      if (clock.passed(S.crack[0])) sound('crack');
-      if (clock.passed(S.open[0])) {
+      if (passed(.3)) sound('morning');
+      if (passed(S.crack[0])) sound('crack');
+      if (passed(S.open[0])) {
         sound('pop');
         point.x = L.stone[0]; point.y = L.ledge + 1.6; point.z = L.stone[1];
         puff.emit(point, { amount: 16, size: .5, spread: 1.4 });
         burst(L.stone[0], L.ledge + 1.8, L.stone[1], { amount: 18, spread: 1.6, tint: 0xffd23a });
       }
-      if (clock.passed(S.shine[0])) sound('shine');
-      if (clock.passed(S.meet[0])) sound('chatter');
+      if (passed(S.shine[0])) sound('shine');
+      if (passed(S.meet[0])) sound('chatter');
     }
+    passed = () => false;
     // Wukong: hidden inside the stone, rises from a crouch, stretches, leaps down.
     const born = settled || t >= S.open[0] + .2;
     wukong.object.visible = born;
@@ -157,19 +144,21 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
     sparkles.update(dt);
   }
 
-  function reset() {
-    for (const action of [clock, shine, storyTap]) action.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const action of [shine, storyTap]) action.reset();
     wukong.reset();
     wukong.object.position.y = 0;
     for (const thing of [stone, crane, deer, rainbow, set, decor, ...groups]) thing.reset();
     puff.clear(); sparkles.clear();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
 
   const fall = set.waterfall;
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.stone,
     tapTargets: [
       { ...wukong, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -182,5 +171,5 @@ export function createStoneScene({ THREE, scene, audio, reducedMotion = () => fa
       }),
       ...set.peaches.map((tree, i) => ({ id: `peach-tree-${i + 1}`, object: tree.object, hit: tree.hit, onTap() { tree.onTap(); sound('peach'); } })),
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
