@@ -4,8 +4,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { resetTravel } from '../../core/story-travel.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -15,6 +14,7 @@ import { createHero } from './characters.js';
 import { createMagicPuff, leapArc } from './magic.js';
 import { createMonkey, createMonkeyGroup } from './monkeys.js';
 import { addCaveDecor, CAVE_DECOR_LAYOUT } from './decor.js';
+import { createCaveFilm } from './cave-watch.js';
 import { metadata } from './metadata.js';
 
 // Scene 2, "King of the Monkeys": inside the Water Curtain Cave. Daylight shines
@@ -44,24 +44,6 @@ export const caveSceneGround = (x, z) => {
 };
 export const CAVE_STEPS = Object.freeze({ leap: [2.2, 3.4], wonder: [3.6, 6.2], call: [6.2, 7.8], monkeys: [7.2, 10.4], walk: [8.6, 10.4], hop: [10.4, 11.2], crown: [11.2, 12.4], cheer: [11.4, 12.8], settle: 13.4 });
 const S = CAVE_STEPS;
-export const CAVE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Inside the cave, facing the shining curtain of water.
-    { t: 0, look: [0, 3.2, -11], angle: .5, distance: 6.2, height: -.7 },
-    // He bursts through it onto the stone bridge…
-    { t: 2.6, look: [1.8, 1.5, -8.4], angle: .3, distance: 4.6, height: .5 },
-    { t: 4.6, look: [1.8, 1.9, -8.4], angle: .9, distance: 3.2, height: .2 },
-    // …and looks round the cave in wonder.
-    { t: 5.6, look: [1, 1.6, -5], angle: 1.3, distance: 5, height: 2.2 },
-    { t: 6.8, look: [-3, 1.5, -2], angle: -.5, distance: 6, height: 2.8 },
-    // The monkeys hop in through the curtain.
-    { t: 8.6, look: [1, 1.1, -8.6], angle: .45, distance: 6, height: 2 },
-    // Up onto the stone throne, crowned with flowers.
-    { t: 10.6, look: [0, 2, -3.6], angle: .1, distance: 5.2, height: 1 },
-    { t: 12, look: [0, 2.7, -3.3], angle: .05, distance: 3.4, height: .2 },
-  ],
-});
 // Wukong's story tap: the monkeys cheer their king again, and his crown sparkles.
 export const CROWN = Object.freeze({ cheer: [.3, 2.8], end: 3.8 });
 export const CROWN_CINEMATIC = Object.freeze({
@@ -75,8 +57,8 @@ export const CROWN_CINEMATIC = Object.freeze({
 // The camera orbits freely through 360° around the main character.
 export const CAVE_POSE = wukongPose([L.seat[0], L.seatHeight + 1, L.seat[1]], { distance: 5, height: 2.2, orbitGround: caveSceneGround });
 
-export function createCaveScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cave'), ...CAVE_POSE, renderScene: scene, intro: CAVE_INTRO });
+export function createCaveScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cave'), ...CAVE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0x4a5a5a, fog: [16, 42], fogColor: 0x5a6a66,
@@ -112,11 +94,11 @@ export function createCaveScene({ THREE, scene, audio, reducedMotion = () => fal
   const puff = createMagicPuff(THREE, scene, { count: 30 });
   const sparkles = createSparkles(THREE, scene, { count: 36, name: 'Crown sparkles' });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion,
-    ready: () => !wukong.busy, onSettle() { resetTravel(wukong.travel); wukong.object.position.y = L.seatHeight; } });
+  let storyTime = 0, passed = () => false;
+  const film = createCaveFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const cheer = createActionClock(CROWN.end);
   const storyTap = createStoryTap({ plan: CROWN_CINEMATIC,
-    ready: () => clock.settled && !cheer.active && !wukong.busy,
+    ready: () => !film.playing && !cheer.active && !wukong.busy,
     playing: () => cheer.active,
     start() { cheer.start(); sound('crown'); },
     react() { wukong.onTap(); } });
@@ -125,16 +107,16 @@ export function createCaveScene({ THREE, scene, audio, reducedMotion = () => fal
 
   function update(dt) {
     clockTime += dt;
-    const t = clock.update(dt), settled = clock.settled, c = cheer.update(dt);
+    const t = film.playing ? storyTime : S.settle, settled = !film.playing, c = cheer.update(dt);
     if (!settled) {
-      if (clock.passed(S.leap[0])) sound('leap');
-      if (clock.passed(S.leap[1] - .2)) {
+      if (passed(S.leap[0])) sound('leap');
+      if (passed(S.leap[1] - .2)) {
         point.x = L.bridge[0]; point.y = 1; point.z = L.bridge[1] - 1.2;
         puff.emit(point, { amount: 12, size: .4, spread: 1.2, tint: 0xe8f6ff });
       }
-      if (clock.passed(S.call[0] + .3)) sound('echo');
-      if (clock.passed(S.monkeys[0])) sound('chatter');
-      if (clock.passed(S.crown[0])) { sound('crown'); sound('cheer'); }
+      if (passed(S.call[0] + .3)) sound('echo');
+      if (passed(S.monkeys[0])) sound('chatter');
+      if (passed(S.crown[0])) { sound('crown'); sound('cheer'); }
     }
     // Wukong's path: through the curtain to the bridge, a look round, a call back to
     // the curtain, a walk to the throne, a hop up onto its seat.
@@ -177,10 +159,11 @@ export function createCaveScene({ THREE, scene, audio, reducedMotion = () => fal
     const crowned = settled ? 1 : smooth(span(t, S.crown));
     crown.visible = crowned > .01;
     crown.scale.setScalar(Math.max(.01, crowned * (1 + .15 * (c < 0 ? 0 : pulse(c / CROWN.end)))));
-    if (clock.passed(S.crown[0] + .4) || cheer.passed(.4)) {
+    if (passed(S.crown[0] + .4) || cheer.passed(.4)) {
       point.x = L.seat[0]; point.y = L.seatHeight + 2; point.z = L.seat[1];
       sparkles.emit(point, { amount: 16, spread: 1.2, tint: 0xffd23a });
     }
+    passed = () => false;
     wukong.update(dt);
     // The monkeys hop in through the curtain one group after another, to their places.
     groups.forEach((group, i) => {
@@ -200,8 +183,9 @@ export function createCaveScene({ THREE, scene, audio, reducedMotion = () => fal
     sparkles.update(dt);
   }
 
-  function reset() {
-    for (const action of [clock, cheer, storyTap, swingTap]) action.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const action of [cheer, storyTap, swingTap]) action.reset();
     heading = 0; clockTime = 0; swing = 0;
     wukong.reset();
     wukong.object.position.y = L.seatHeight;
@@ -209,12 +193,13 @@ export function createCaveScene({ THREE, scene, audio, reducedMotion = () => fal
     puff.clear(); sparkles.clear();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
 
   const curtainHit = createHitBox(THREE, set.curtain.object, { y: C.curtain.top * .45, radius: 2.4, name: 'Curtain hit area' });
   curtainHit.position.z = .5;
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.cave,
     tapTargets: [
       { ...wukong, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -226,5 +211,5 @@ export function createCaveScene({ THREE, scene, audio, reducedMotion = () => fal
       } },
       set.targets.fruit, set.targets.drum, set.targets.tablet, set.targets.crystals,
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
