@@ -154,19 +154,25 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   // any way (a computer's wheel enlarges too).
   let sx = null, sy = null, held = null, zoom = 1; // sx, sy: 0 left/top .. 1 right/bottom
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  // Upright, the stage reaches behind the top buttons: the whole picture first sits below them,
+  // and an enlarged one can be moved up behind them.
+  const under = () => Math.max(0, ...['#coloring-back', '#coloring-models', '#coloring-play'].map(id =>
+    ($(id).getBoundingClientRect?.().bottom || 0) - (stage.getBoundingClientRect?.().top || 0)));
+  /** The picture's size in the room below the buttons, before any zoom. */
+  const fitted = inset => fitPage({ width: stage.clientWidth, height: stage.clientHeight - inset }, current.page, current.content.page?.tall);
   /** `redraw` false leaves the lines as they are until the fingers are lifted. */
   function layout({ redraw = true } = {}) {
     if (mode !== 'draw') return;
     if (sx === null) { sx = .5; sy = 0; } // a wide picture starts at its middle, a tall one at its top
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height) return;
-    const fit = fitPage({ width, height }, current.page, current.content.page?.tall);
+    const inset = under(), room = height - inset, fit = fitted(inset);
     const size = { width: fit.width * zoom, height: fit.height * zoom };
-    size.aside = Math.max(0, size.width - width); size.hidden = Math.max(0, size.height - height);
+    size.aside = Math.max(0, size.width - width); size.hidden = Math.max(0, size.height - room);
     drawLines(size.width, redraw);
     for (const canvas of [paper, lines]) Object.assign(canvas.style, { width: `${size.width}px`, height: `${size.height}px`,
       left: `${size.aside ? -size.aside * sx : (width - size.width) / 2}px`,
-      top: `${size.hidden ? -size.hidden * sy : (height - size.height) / 2}px` });
+      top: `${inset + (size.hidden ? -size.hidden * sy : (room - size.height) / 2)}px` });
     for (const { axis, bar, thumb } of bars) {
       const side = axis === 'x', spare = side ? size.aside : size.hidden, scrolled = side ? sx : sy;
       bar.style.visibility = spare ? '' : 'hidden';
@@ -189,10 +195,10 @@ export function createColoringScreen({ THREE, root, view, reducedMotion = () => 
   /** Zooms to `next` keeping the point of the picture at (fx, fy, as shares of it) under (x, y) of the stage. */
   function zoomAt(next, x, y, fx, fy, options) {
     zoom = clamp(next, 1, MAX_ZOOM);
-    const fit = fitPage({ width: stage.clientWidth, height: stage.clientHeight }, current.page, current.content.page?.tall);
-    const aside = fit.width * zoom - stage.clientWidth, hidden = fit.height * zoom - stage.clientHeight;
+    const inset = under(), fit = fitted(inset);
+    const aside = fit.width * zoom - stage.clientWidth, hidden = fit.height * zoom - (stage.clientHeight - inset);
     sx = aside > 0 ? clamp((fx * fit.width * zoom - x) / aside, 0, 1) : .5;
-    sy = hidden > 0 ? clamp((fy * fit.height * zoom - y) / hidden, 0, 1) : .5;
+    sy = hidden > 0 ? clamp((inset + fy * fit.height * zoom - y) / hidden, 0, 1) : .5;
     layout(options);
   }
   /** A point of the screen, in the stage and as shares of the picture shown there. */

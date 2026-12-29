@@ -263,6 +263,15 @@ test('the screen paints, erases, clears on a second tap, plays, and goes back wi
   assert.ok(top() < 0, 'let go');
 
   assert.equal($('#coloring-scroll-x').style.visibility, 'hidden', 'no wider than the screen: no bar at the bottom');
+  // Where the stage reaches behind the buttons, the picture first sits below them.
+  const back = $('#coloring-back');
+  back.getBoundingClientRect = () => ({ left: 0, top: 0, bottom: 60 });
+  bar.fire('keydown', { key: 'Home' });
+  assert.ok(Math.abs(top() - 60) < .01);
+  bar.fire('keydown', { key: 'End' });
+  assert.ok(Math.abs(top() + parseFloat($('#coloring-paint').style.height) - 800) < .01, 'and its end reaches the bottom');
+  back.getBoundingClientRect = () => ({ left: 0, top: 0, bottom: 0 });
+  bar.fire('keydown', { key: 'Home' });
   // Two fingers enlarge and move the picture; the first one's mark is taken back.
   $('#coloring-palette').children[3].fire('click');
   const paint = $('#coloring-paint'), width = () => parseFloat(paint.style.width), before = screen.paint.paint.slice();
