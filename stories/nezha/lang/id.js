@@ -6,9 +6,11 @@ export default Object.freeze({
   ar: { character: 'Nezha', place: 'Taruh Nezha' },
   scenes: {
     birth: { title: 'Kelahiran Ajaib',
-      text: 'Cahaya keemasan memenuhi rumah Li Jing dan Nyonya Yin. Anak ajaib mereka, Nezha, telah lahir!' },
+      text: 'Cahaya keemasan memenuhi rumah Li Jing dan Nyonya Yin. Anak ajaib mereka, Nezha, telah lahir!',
+      narration: ["Di Chentang, cahaya emas bersinar di rumah Li Jing dan Nyonya Yin.","Sebutir mutiara ajaib bercahaya di halaman.","Mutiara itu mulai terbuka seperti bunga.","Kelopak emasnya mekar perlahan-lahan.","Di dalamnya ada bayi laki-laki. Namanya Nezha!","Ayah dan ibunya menyambut anak ajaib mereka.","Mereka tersenyum bersama saat Nezha beristirahat dalam mutiara."] },
     child: { title: 'Si Kecil yang Usil',
-      text: 'Nezha tumbuh menjadi anak yang suka bermain dan luar biasa kuat. Ia belajar menolong tetangganya.' },
+      text: 'Nezha tumbuh menjadi anak yang suka bermain dan luar biasa kuat. Ia belajar menolong tetangganya.',
+      narration: ["Nezha tumbuh menjadi anak yang suka bermain di Chentang.","Ia melompat gembira di pasar yang ramai.","Aduh! Tenaganya yang besar membuat keranjang terjatuh.","Nezha mendekat untuk melihat barang yang berserakan.","Ia membungkuk dan membantu merapikannya kembali.","Penjual buah dan Nezha saling menyapa.","Nezha belajar menolong para tetangganya."] },
     master: { title: 'Guru Abadi',
       text: 'Taiyi Zhenren mengajari Nezha cara mengendalikan kesaktiannya.' },
     sea: { title: 'Gaduh di Laut Timur',
