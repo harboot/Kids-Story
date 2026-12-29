@@ -1,3 +1,5 @@
+import { DAWN_TIME as dawnTime } from '../stories/prambanan/dawn-watch.js';
+import { FLEE_TIME as fleeTime } from '../stories/prambanan/flee-watch.js';
 import { MIDNIGHT_TIME as midnightTime } from '../stories/prambanan/midnight-watch.js';
 import { WORRY_TIME as worryTime } from '../stories/prambanan/worry-watch.js';
 import { CONDITION_TIME as conditionTime } from '../stories/prambanan/condition-watch.js';
@@ -9,12 +11,12 @@ import { test } from 'node:test';
 import story from '../stories/prambanan/index.js';
 import { SOUNDS } from '../stories/prambanan/audio.js';
 import { COUNT_REPLAY, FINALE_INTRO, FINALE_POSE, STATUE_STEPS, finaleGround } from '../stories/prambanan/finale-scene.js';
-import { DAWN_INTRO, DAWN_POSE, DAWN_STEPS, GLOW_REPLAY, dawnGround } from '../stories/prambanan/dawn-scene.js';
+import { DAWN_POSE, DAWN_STEPS, GLOW_REPLAY, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { DOUBT_REPLAY, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
 import { CALL_REPLAY, SUMMON_POSE, SUMMON_STEPS, summonGround } from '../stories/prambanan/summon-scene.js';
 import { IDEA_REPLAY, WORRY_POSE, WORRY_STEPS, worryGround } from '../stories/prambanan/worry-scene.js';
-import { FLEE_INTRO, FLEE_LAYOUT, FLEE_POSE, FLEE_STEPS, STONE_CINEMATIC, fleeGround } from '../stories/prambanan/flee-scene.js';
+import { FLEE_LAYOUT, FLEE_POSE, FLEE_STEPS, STONE_CINEMATIC, fleeGround } from '../stories/prambanan/flee-scene.js';
 import { CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
 import { DANCE_REPLAY, MORNING_LAYOUT, MORNING_POSE, MORNING_STEPS, morningGround } from '../stories/prambanan/morning-scene.js';
 import { GLOW_AGAIN, TODAY_INTRO, TODAY_LAYOUT, TODAY_POSE, TODAY_STEPS, todayGround } from '../stories/prambanan/today-scene.js';
@@ -202,7 +204,7 @@ test('Rara steps onto the porch, the far temples appear one by one, and she worr
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`False dawn camera clears the village houses at scale ${scale}`, () => {
-  for (const plan of [DAWN_INTRO, GLOW_REPLAY]) assertCameraClear(plan, dawnGround, 36, scale, DAWN_POSE);
+  for (const plan of [GLOW_REPLAY]) assertCameraClear(plan, dawnGround, 36, scale, DAWN_POSE);
 });
 
 test('the women pound rice, the straw fires make the sky glow, and the rooster crows on his basket', () => {
@@ -211,20 +213,23 @@ test('the women pound rice, the straw fires make the sky glow, and the rooster c
   assert.equal(at('false-dawn'), 6);
   assert.equal(scene.scene.getObjectByName('Prambanan-inspired temple'), undefined);
   assert.equal(scene.scene.getObjectByName('Night builder'), undefined);
+  const playSky = scene.scene.background.getHex();
+  const to = watchTo(scene, dawnTime);
   const sky = scene.scene.background.getHex();
   const rooster = scene.scene.getObjectByName('Dawn rooster');
   const pestle = scene.scene.getObjectByName('Rice pestle');
   const flame = scene.scene.getObjectByName('Straw flame');
   assert.equal(flame.visible, false);
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  advance(2);
+  to(2);
   assert.ok(pestle.position.y > .9 || cues.includes(SOUNDS.lesung));
-  advance(DAWN_STEPS.fire[1] - 2);
+  to(DAWN_STEPS.fire[1]);
   assert.ok(flame.visible);
   assert.notEqual(scene.scene.background.getHex(), sky);
-  advance(DAWN_STEPS.settle + 3 - DAWN_STEPS.fire[1]);
+  to(DAWN_STEPS.settle);
   assert.ok(rooster.position.y > .5, 'the rooster is on his basket');
   assert.ok(cues.includes(SOUNDS.roosterDawn));
+  scene.reset();
   const rara = scene.tapTargets.find(entry => entry.id === 'rara');
   assert.ok(rara.cinematic());
   rara.onTap();
@@ -232,14 +237,14 @@ test('the women pound rice, the straw fires make the sky glow, and the rooster c
   advance(.6);
   assert.ok(Math.abs(pestle.position.y - .86) > .01);
   scene.reset();
-  assert.equal(scene.scene.background.getHex(), sky);
-  assert.equal(flame.visible, false);
-  assert.ok(rooster.position.y < .01);
+  assert.equal(scene.scene.background.getHex(), playSky);
+  assert.equal(flame.visible, true);
+  assert.ok(rooster.position.y > .5);
   loader.unload();
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Flee cameras clear the half-built temple at scale ${scale}`, () => {
-  for (const plan of [FLEE_INTRO, STONE_CINEMATIC]) assertCameraClear(plan, fleeGround, 36, scale, FLEE_POSE);
+  for (const plan of [STONE_CINEMATIC]) assertCameraClear(plan, fleeGround, 36, scale, FLEE_POSE);
 });
 
 test('the spirits look up at the glow, drop the last stone and fly away from the unfinished temple', () => {
@@ -249,23 +254,25 @@ test('the spirits look up at the glow, drop the last stone and fly away from the
   const spirits = scene.scene.getObjectsByProperty('name', 'Night builder');
   const stone = scene.scene.getObjectByName('Unfinished temple stone');
   const half = scene.scene.getObjectByName('Unfinished last temple');
+  const to = watchTo(scene, fleeTime);
   assert.ok(spirits.every(spirit => spirit.visible));
   assert.ok(stone.position.y > 1.5, 'a spirit holds the last stone');
   assert.ok(half.children.every(part => part.position.y < 4));
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  advance(FLEE_STEPS.drop[1] + .1);
+  to(FLEE_STEPS.drop[1] + .1);
   assert.ok(Math.abs(stone.position.x - FLEE_LAYOUT.stone.x) < .01 && stone.position.y < .2);
-  advance(FLEE_STEPS.settle + 3 - FLEE_STEPS.drop[1] - .1);
+  to(FLEE_STEPS.settle);
   assert.ok(spirits.every(spirit => !spirit.visible));
   assert.ok(cues.includes(SOUNDS.spiritsLeave));
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'unfinished-stone');
   assert.ok(target.cinematic());
   target.onTap();
   advance(1.5);
   assert.ok(stone.position.y > .6);
   scene.reset();
-  assert.ok(spirits.every(spirit => spirit.visible));
-  assert.ok(stone.position.y > 1.5);
+  assert.ok(spirits.every(spirit => !spirit.visible));
+  assert.ok(stone.position.y < .2);
   loader.unload();
 });
 

@@ -82,10 +82,28 @@ const scenes = Object.freeze([Object.freeze({
   id: 'false-dawn',
   title: 'The False Dawn',
   text: 'Rara woke the village. They pounded rice and burned straw until the sky glowed. Then the roosters crowed, “Cock-a-doodle-doo!”',
+  narration: Object.freeze([
+    "Rara hurries to the village to wake her neighbors.",
+    "The women pound rice in the wooden trough.",
+    "Thump, thump! The sound carries through the village.",
+    "Straw is set alight at the edge of the fields.",
+    "The fires grow brighter, and smoke rises.",
+    "The sky glows orange, like the first light of day.",
+    "The rooster hops onto its basket. “Cock-a-doodle-doo!”",
+  ]),
 }), Object.freeze({
   id: 'flee',
   title: 'The Spirits Flee',
   text: 'The spirits thought morning had come. They dropped their stones and flew away. The last temple was not finished.',
+  narration: Object.freeze([
+    "An orange glow spreads across the sky above the work site.",
+    "The spirits look up. They think morning has come!",
+    "The stones slip from their hands and tumble to the ground.",
+    "One by one, the startled spirits take off.",
+    "They fly away, leaving their work behind.",
+    "The work site is quiet now. The torches still flicker.",
+    "The last temple is still unfinished.",
+  ]),
 }), Object.freeze({
   id: 'statue',
   title: 'The Thousandth Temple',

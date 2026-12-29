@@ -4,12 +4,13 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createSetGround, dawnTint } from './ground.js';
 import { createPalacePerson } from './characters.js';
 import { addMountainFlanks } from './landscape.js';
+import { createDawnFilm } from './dawn-watch.js';
 import { metadata } from './metadata.js';
 import { addForest, createRiceYard, createWoodenHouse, riceYard, riceYardHouse } from './village.js';
 
@@ -31,20 +32,6 @@ export const DAWN_POSE = {
   position: [rx + 1.1, 1.7, rz + 4.6], target: [rx + .2, 1.15, rz - .2],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const DAWN_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // The women pound rice: thump, thump.
-    { t: 0, look: [rx, 1.1, rz - .6], angle: .3, distance: 4, height: .45 },
-    { t: 2.8, look: [rx, 1.05, rz - .6], angle: .15, distance: 3.6, height: .4 },
-    // Past the yard to the straw fires and the glowing sky.
-    { t: 4.6, look: [L.fire.x, 1.6, L.fire.z], angle: -1.03, distance: 8.6, height: .3 },
-    { t: 6.8, look: [L.fire.x, 2.4, L.fire.z], angle: -1.0, distance: 8.8, height: .1 },
-    // The rooster crows on his basket.
-    { t: 8, look: [L.coop.x, 1.25, L.coop.z], angle: .55, distance: 2.3, height: .25 },
-    { t: 9.8, look: [L.coop.x, 1.25, L.coop.z], angle: .5, distance: 2.5, height: .25 },
-  ],
-});
 // Rara's story tap: the fires flare again and the rooster crows.
 export const GLOW_REPLAY = Object.freeze({
   duration: 5.4, fromPose: true, absolute: true,
@@ -114,7 +101,7 @@ function createRooster(THREE, scene, kit) {
 
 export function createDawnScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'false-dawn'),
-    renderScene: scene, ...DAWN_POSE, intro: DAWN_INTRO });
+    renderScene: scene, ...DAWN_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box } = kit;
   const lights = setupSceneLighting(THREE, scene, {
@@ -137,28 +124,30 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
   const pounders = L.pounders.map(([id, x, z, yaw]) => createPalacePerson(THREE, scene, kit, id, x, z, yaw, sound, { animateFace: true }));
   const rara = createPalacePerson(THREE, scene, kit, 'rara', L.rara.x, L.rara.z, L.rara.yaw, sound, { animateFace: true });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  let storyTime = 0, passed = () => false;
+  const film = createDawnFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(GLOW_REPLAY.duration), pound = createActionClock(3.25), crow = createActionClock(2.25);
   const storyTap = createStoryTap({
     plan: GLOW_REPLAY,
-    ready: () => clock.settled && !again.active,
+    ready: () => !film.playing && !again.active,
     playing: () => again.active,
     start() { again.start(); sound('spiritsLeave'); },
     react() { rara.onTap(); },
   });
-  let idle = 0, flicker = 0, beatPhase = 0, crowPhase = 0;
+  let idle = 0, flicker = 0, beatPhase = 0, crowPhase = 0, heading = L.rara.yaw;
 
   function update(dt) {
     idle += dt;
-    const t = clock.update(dt), replay = again.update(dt), banging = pound.update(dt), calling = crow.update(dt);
+    const t = film.playing ? storyTime : S.settle, replay = again.update(dt), banging = pound.update(dt), calling = crow.update(dt);
     if (!reducedMotion()) {
-      if (clock.passed(S.pound[0])) sound('lesung');
-      if (clock.passed(S.fire[0] + .4)) sound('spiritsLeave');
-      if (clock.passed(S.crow[0] + .5)) sound('roosterDawn');
+      if (passed(S.pound[0])) sound('lesung');
+      if (passed(S.fire[0] + .4)) sound('spiritsLeave');
+      if (passed(S.crow[0] + .5)) sound('roosterDawn');
     }
+    passed = () => false;
     if (again.passed(3.8)) sound('roosterDawn');
     // Thump, thump: the pestles rise and fall in turn.
-    const beat = Math.max(clock.settled ? 0 : hold(t, S.pound, .5), banging < 0 ? 0 : hold(banging, [0, 2.8], .42));
+    const beat = Math.max(!film.playing ? 0 : hold(t, S.pound, .5), banging < 0 ? 0 : hold(banging, [0, 2.8], .42));
     beatPhase += dt * 9.8;
     pestles.forEach((pestle, i) => {
       const thrust = beat * (.5 + .5 * Math.sin(beatPhase + i * Math.PI));
@@ -166,9 +155,13 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
       pounders[i].pose(dt, { gesture: beat * (.43 + .39 * thrust), bow: .24 * beat * (1 - thrust), expression: 'smile' });
     });
     // Rara points to the fields; the straw fires blaze and the sky glows.
-    rara.pose(dt, { point: .9 * hold(t, [S.fire[0] - .8, S.fire[1] - 1.5], .6), gesture: .5 * hold(t, [.6, 2.6], .5),
+    const arrived = smooth(span(t, [.04, .96]));
+    rara.object.position.set(L.rara.x + 2.08 * (1 - arrived), 0, L.rara.z + 1.1 * (1 - arrived));
+    heading = turnToward(heading, t < .72 ? Math.atan2(-2.08, -1.1) : L.rara.yaw, dt, 3);
+    rara.object.rotation.y = heading;
+    rara.pose(dt, { walk: hold(t, [.04, .96], .2), point: .9 * hold(t, [S.fire[0] - .8, S.fire[1] - 1.5], .6), gesture: .5 * hold(t, [.6, 2.6], .5),
       talking: t > .8 && t < 2.4, expression: 'smile' });
-    const blaze = Math.max(clock.settled ? 1 : smooth(span(t, S.fire)), 0) + (replay < 0 ? 0 : .5 * hold(replay, [.6, 3.2], .6));
+    const blaze = Math.max(!film.playing ? 1 : smooth(span(t, S.fire)), 0) + (replay < 0 ? 0 : .5 * hold(replay, [.6, 3.2], .6));
     flicker += dt * 8;
     fires.piles.forEach((flame, i) => {
       flame.visible = blaze > .02;
@@ -187,24 +180,27 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
     lights.sun.intensity = 1.15 + .6 * glow;
     lights.hemisphere.intensity = 1.6 + .15 * glow;
     // The rooster hops onto the basket and crows.
-    const hop = clock.settled ? 1 : smooth(span(t, [S.crow[0], S.crow[0] + .6]));
+    const hop = !film.playing ? 1 : smooth(span(t, [S.crow[0], S.crow[0] + .6]));
     rooster.bird.position.set(L.coop.x + .75 * (1 - hop), .62 * hop + .25 * Math.sin(Math.PI * Math.min(1, hop)), L.coop.z + .2 * (1 - hop));
-    const call = Math.max(clock.settled ? 0 : hold(t, [S.crow[0] + .5, S.crow[1]], .35), calling < 0 ? 0 : hold(calling, [0, 1.62], .31),
+    const call = Math.max(!film.playing ? 0 : hold(t, [S.crow[0] + .5, S.crow[1]], .35), calling < 0 ? 0 : hold(calling, [0, 1.62], .31),
       replay < 0 ? 0 : hold(replay, [3.8, 5.2], .35));
     crowPhase += dt * 7;
     rooster.body.position.y = .12 * call * Math.sin(crowPhase) ** 2;
     rooster.body.rotation.x = -.43 * call;
   }
 
-  function reset() {
+  function resetPose() {
+    storyTime = 0; passed = () => false;
     idle = 0; flicker = 0; beatPhase = 0; crowPhase = 0;
-    for (const action of [clock, again, pound, crow, storyTap]) action.reset();
+    heading = film.playing ? Math.atan2(-2.08, -1.1) : L.rara.yaw;
+    for (const action of [again, pound, crow, storyTap]) action.reset();
     for (const actor of [rara, ...pounders]) actor.reset();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.falseDawn,
     tapTargets: [
       { ...rara, cinematic: storyTap.cinematic, onTap: storyTap.onTap }, ...pounders,
@@ -213,5 +209,5 @@ export function createDawnScene({ THREE, scene, audio, reducedMotion = () => fal
       { id: 'dawn-rooster', object: rooster.bird, hit: createHitBox(THREE, rooster.bird, { y: .5, radius: .55 }),
         onTap() { if (!crow.active) crow.start(); sound('roosterDawn'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
