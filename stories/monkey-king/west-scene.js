@@ -4,14 +4,14 @@ import { addGroup } from '../../core/geometry.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { resetTravel } from '../../core/story-travel.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createWhiteHorse, seatRider } from './horse.js';
 import { createMagicCloud, createMagicPuff, leapArc } from './magic.js';
+import { createWestFilm } from './west-watch.js';
 import { metadata } from './metadata.js';
 import { addMonkeySky } from './sky.js';
 import { VILLAGE_LAYOUT, bridgeDeck, createVillage, villageGround } from './village.js';
@@ -42,24 +42,6 @@ export const WEST_STEPS = Object.freeze({ arrive: [0, 3.6], eat: [.3, 2.6], buns
   walk: [5, 8.6], bajieWalk: [5.6, 9], shaRise: [8.2, 9.4], heave: 9.6, hop: [10.1, 10.7], ending: [10.6, 13.6],
   bajieEnd: [10.9, 13.8], shaEnd: [10.8, 13.8], settle: 14 });
 const S = WEST_STEPS;
-export const WEST_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Bajie gobbles the buns at the market, and yawns.
-    { t: 0, look: [-5.6, 1.3, 2.6], angle: .9, distance: 4.4, height: .6 },
-    { t: 2.6, look: [-5.4, 1.3, 2.8], angle: .6, distance: 5, height: .7 },
-    // Tang and Wukong come up the road; Bajie joins them.
-    { t: 4.3, look: [-4.4, 1.4, 4.4], angle: .3, distance: 7, height: 1.2 },
-    // Over the stone bridge.
-    { t: 6.6, look: [.8, 1.4, 2.6], angle: .9, distance: 8, height: 1.4 },
-    // Sha wades out of the river and lifts the luggage.
-    { t: 8.8, look: [5.6, 1, 4], angle: 1.7, distance: 6, height: 1.8 },
-    { t: 10.4, look: [5.6, 1.4, 1.6], angle: 1.6, distance: 6.4, height: 1.6 },
-    // The four set off toward the mountains (from behind, to one side).
-    { t: 11.8, look: [5, 1.4, -2], angle: .55, distance: 6.6, height: 1.6 },
-    { t: 12.9, look: [5, 2.4, -6], angle: .35, distance: 9, height: 1.4 },
-  ],
-});
 // Bajie's story tap: a bun, a big yawn, a little nap.
 export const NAP = Object.freeze({ munch: [.1, 1.3], yawn: [1.4, 2.4], nap: [2.5, 4.2], end: 4.7 });
 export const NAP_CINEMATIC = Object.freeze({
@@ -102,8 +84,8 @@ const lastOf = legs => legs[legs.length - 1][legs[legs.length - 1].length - 1];
 // The camera orbits freely through 360° around the main character.
 export const WEST_POSE = wukongPose([L.cloud[2][0], L.cloudHeight + 1.2, L.cloud[2][1]], { orbitGround: westGround });
 
-export function createWestScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'west'), ...WEST_POSE, renderScene: scene, intro: WEST_INTRO });
+export function createWestScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'west'), ...WEST_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0xf0d8b0, fog: [28, 85], fogColor: 0xf4dcb8,
@@ -133,14 +115,13 @@ export function createWestScene({ THREE, scene, audio, reducedMotion = () => fal
   const bajieBun = addGroup(THREE, bajie.rig.joints.get('leftWrist'), 'Bajie bun', 0, -.1, .06);
   kit.mesh(kit.round, kit.matte(0xfaf4e8), 0, 0, 0, .1, .08, .1, bajieBun);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion,
-    ready: () => !bajie.busy && !sha.busy && !wukong.busy,
-    onSettle() { for (const hero of [wukong, bajie, sha]) resetTravel(hero.travel); } });
+  let storyTime = 0, passed = () => false;
+  const film = createWestFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const point = { x: 0, y: 0, z: 0 };
   const burst = (x, y, z, options) => { point.x = x; point.y = y; point.z = z; sparkles.emit(point, options); };
   const nap = createActionClock(NAP.end, { onEnd() { bajie.expression = 'smile'; } });
   const storyTap = createStoryTap({ plan: NAP_CINEMATIC,
-    ready: () => clock.settled && !nap.active && !bajie.busy,
+    ready: () => !film.playing && !nap.active && !bajie.busy,
     playing: () => nap.active,
     start() { nap.start(); sound('munch'); },
     react() { bajie.onTap(); } });
@@ -158,10 +139,10 @@ export function createWestScene({ THREE, scene, audio, reducedMotion = () => fal
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     idle += step;
-    const t = clock.update(dt), settled = clock.settled;
+    const t = film.playing ? storyTime : S.settle, settled = !film.playing;
     let bunShown = false;
     if (!settled) {
-      if (clock.passed(.1)) sound('munch');
+      if (passed(.1)) sound('munch');
       // Tang on the horse: up the road, over the bridge, then north.
       const h = route(L.horse, [S.arrive, S.walk, S.ending], t);
       if (t < .05) yaws.horse = h.yaw;
@@ -183,7 +164,7 @@ export function createWestScene({ THREE, scene, audio, reducedMotion = () => fal
       Object.assign(wukong.travel, { weight: 1, x: wxNow, z: wzNow, yaw: yaws.wukong, walk: onCloud ? 0 : w.moving,
         surf: smooth(span(t, [S.hop[1] - .2, S.hop[1] + .2])), cheer: hold(t, [S.join, S.join + 1.4], .7) });
       wukong.object.position.y = (t < S.hop[0] ? bridgeDeck(w.x, w.z) : 0) + (onCloud ? (t < S.hop[1] ? leapArc(hk, 1.2) + (L.cloudHeight + .26) * hk : L.cloudHeight + .26) : 0);
-      if (clock.passed(S.hop[0] - .2)) { puff.emit({ x: L.cloud[0][0], y: 1, z: L.cloud[0][1] }, { amount: 14, size: .4, spread: 1 }); sound('whoosh'); }
+      if (passed(S.hop[0] - .2)) { puff.emit({ x: L.cloud[0][0], y: 1, z: L.cloud[0][1] }, { amount: 14, size: .4, spread: 1 }); sound('whoosh'); }
       // Bajie: buns, a yawn, a happy wobble, then he follows along.
       const b = route(L.bajie, [[0, 0], S.bajieWalk, S.bajieEnd], t);
       if (b.moving > .05) yaws.bajie = turnToward(yaws.bajie, b.yaw, step, 3);
@@ -192,9 +173,9 @@ export function createWestScene({ THREE, scene, audio, reducedMotion = () => fal
       bajie.object.position.y = bridgeDeck(b.x, b.z);
       bunShown = t > S.eat[0] && t < S.eat[1];
       set.buns.forEach((bun, i) => { bun.visible = t < S.buns[0] + i * (S.buns[1] - S.buns[0]) / set.buns.length; });
-      if (clock.passed(1.2) || clock.passed(2)) sound('munch');
-      if (clock.passed(S.yawn[0])) sound('yawn');
-      if (clock.passed(S.join)) { bajie.onTap(); burst(-5.4, 1.8, 2.8, { amount: 10, spread: .8, tint: 0xffd64a }); }
+      if (passed(1.2) || passed(2)) sound('munch');
+      if (passed(S.yawn[0])) sound('yawn');
+      if (passed(S.join)) { bajie.onTap(); burst(-5.4, 1.8, 2.8, { amount: 10, spread: .8, tint: 0xffd64a }); }
       // Sha wades up out of the river and lifts the luggage; then follows.
       const rise = smooth(span(t, S.shaRise));
       const s = route(L.sha, [S.shaRise, S.shaEnd], t);
@@ -202,10 +183,10 @@ export function createWestScene({ THREE, scene, audio, reducedMotion = () => fal
       Object.assign(sha.travel, { weight: 1, x: s.x, z: s.z, yaw: yaws.sha, walk: s.moving });
       sha.object.position.y = -1.5 * (1 - rise);
       sha.object.visible = t > S.shaRise[0] - .05;
-      if (clock.passed(S.shaRise[0])) { sound('splash'); puff.emit({ x: 4.4, y: 0, z: 5.2 }, { amount: 16, size: .35, spread: 1.2 }); }
-      if (clock.passed(S.heave)) sha.onTap();
-      if (clock.passed(S.arrive[0] + 1.6)) sound('hooves');
-      if (clock.passed(S.ending[0])) sound('cheer');
+      if (passed(S.shaRise[0])) { sound('splash'); puff.emit({ x: 4.4, y: 0, z: 5.2 }, { amount: 16, size: .35, spread: 1.2 }); }
+      if (passed(S.heave)) sha.onTap();
+      if (passed(S.arrive[0] + 1.6)) sound('hooves');
+      if (passed(S.ending[0])) sound('cheer');
       vendor.act.offer = hold(t, [S.join - .6, S.walk[0] + .4], .5);
     } else {
       horse.object.position.set(hx, 0, hz);
@@ -224,6 +205,7 @@ export function createWestScene({ THREE, scene, audio, reducedMotion = () => fal
       for (const b of set.buns) b.visible = false;
       vendor.act.offer = 0;
     }
+    passed = () => false;
     // Bajie's story tap: a bun, a big yawn, a little nap (with sleepy sparkles).
     const n = nap.update(dt);
     if (n >= 0) {
@@ -242,9 +224,10 @@ export function createWestScene({ THREE, scene, audio, reducedMotion = () => fal
     sparkles.update(dt);
   }
 
-  function reset() {
-    for (const action of [clock, nap, spin, storyTap]) action.reset();
-    yaws.horse = 0; yaws.wukong = 0; yaws.bajie = -Math.PI / 2; yaws.sha = -1.4; idle = 0; zz = 0;
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const action of [nap, spin, storyTap]) action.reset();
+    yaws.horse = film.playing ? 0 : Math.PI; yaws.wukong = 0; yaws.bajie = -Math.PI / 2; yaws.sha = -1.4; idle = 0; zz = 0;
     for (const hero of [wukong, bajie, sha]) hero.reset();
     bajie.expression = 'smile';
     tang.reset(); tang.travel.ride = 1;
@@ -252,20 +235,21 @@ export function createWestScene({ THREE, scene, audio, reducedMotion = () => fal
     puff.clear(); sparkles.clear();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene); // many characters: fewer draw calls on phones
 
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.west,
     tapTargets: [
       { ...wukong, onTap() {
-        if (!clock.settled || spin.active) { wukong.onTap(); return; }
+        if (film.playing || spin.active) { wukong.onTap(); return; }
         spin.start(); cloud.spin(); sound('whoosh');
       } },
       tang, { ...bajie, cinematic: storyTap.cinematic, onTap: storyTap.onTap }, sha, horse, vendor, farmer, buffalo, kids,
-      { id: 'magic-cloud', object: cloud.object, hit: cloud.hit, onTap() { if (clock.settled && !spin.active) { spin.start(); cloud.spin(); } sound('whoosh'); } },
+      { id: 'magic-cloud', object: cloud.object, hit: cloud.hit, onTap() { if (!film.playing && !spin.active) { spin.start(); cloud.spin(); } sound('whoosh'); } },
       { id: 'ducks', object: set.ducks.object, hit: set.ducks.hit, onTap() { set.ducks.tap.trigger(); sound('chatter'); } },
       { id: 'lanterns', object: set.lanterns.object, hit: set.lanterns.hit, onTap() { set.lanterns.tap.trigger(); sound('chime'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

@@ -4,8 +4,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { resetTravel } from '../../core/story-travel.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -16,6 +15,7 @@ import { addButterflies } from './decor.js';
 import { FIVE_LAYOUT, createFiveElementsMountain, fiveGround } from './fivepeaks.js';
 import { createWhiteHorse, seatRider } from './horse.js';
 import { createMagicPuff, leapArc } from './magic.js';
+import { createFreedFilm } from './freed-watch.js';
 import { metadata } from './metadata.js';
 import { PINNED_DEPTH } from './mountain-scene.js';
 import { addMonkeySky } from './sky.js';
@@ -40,25 +40,6 @@ export const freedGround = fiveGround;
 export const FREED_STEPS = Object.freeze({ ride: [0, 4], call: [3, 4.6], pray: [4.6, 7], seal: [5.2, 7], vanish: 7, rumble: [6.8, 8.3],
   slab: [7.6, 8.4], leap: [8.2, 9.1], salto: 9.2, staff: 9.15, bow: [11.3, 12.3], turn: [12.2, 13.6], depart: [12.6, 13.6], settle: 14 });
 const S = FREED_STEPS;
-export const FREED_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Tang rides up the path and over the bridge.
-    { t: 0, look: [-2.2, 1.6, 11.6], angle: Math.PI, distance: 6, height: .8 },
-    { t: 2.4, look: [-2, 1.6, 5.2], angle: 2.2, distance: 6, height: 1 },
-    // Wukong waves and calls out to him.
-    { t: 3.8, look: [.4, .7, -4.4], angle: .4, distance: 4.2, height: .7 },
-    // Tang prays; the golden seal floats down from the peak.
-    { t: 5.2, look: [-1, 2, -1], angle: -1.2, distance: 5.6, height: .8 },
-    { t: 6.6, look: [-.6, 5.6, -6], angle: .1, distance: 10, height: -1 },
-    // The mountain rumbles, the rock slides back, Wukong leaps out with a somersault.
-    { t: 7.8, look: [.5, 1, -4.4], angle: .5, distance: 6, height: 1 },
-    { t: 9.4, look: [.6, 1.6, -3], angle: .6, distance: 5.6, height: .8 },
-    // He bows his thanks; they turn and set off together.
-    { t: 11.4, look: [-.2, 1.4, -1.4], angle: 1.4, distance: 6, height: 1 },
-    { t: 12.9, look: [-.2, 1.4, -.4], angle: 0, distance: 6.4, height: 1.2 },
-  ],
-});
 // Tang's story tap: he rings his staff and Wukong bows to his new master.
 export const RING = Object.freeze({ raise: [.1, 1.6], bow: [.9, 2.3], end: 2.8 });
 export const RING_CINEMATIC = Object.freeze({
@@ -85,8 +66,8 @@ function pathAt(k) {
 // The camera orbits freely through 360° around the main character.
 export const FREED_POSE = wukongPose([L.wukongEnd[0], 1, L.wukongEnd[1]], { orbitGround: freedGround });
 
-export function createFreedScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'freed'), ...FREED_POSE, renderScene: scene, intro: FREED_INTRO });
+export function createFreedScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'freed'), ...FREED_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, {
     sky: 0xcfe6f2, fog: [26, 80], fogColor: 0xf6eadc,
@@ -124,14 +105,13 @@ export function createFreedScene({ THREE, scene, audio, reducedMotion = () => fa
   const sealTap = createTapReaction({ duration: 2, apply(p) { sealSpin = smooth(p) * Math.PI * 2; }, rest() { sealSpin = 0; } });
   const sealHit = createHitBox(THREE, seal, { y: 0, radius: .8, name: 'Seal hit area' });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion,
-    ready: () => !wukong.busy && !tang.busy,
-    onSettle() { resetTravel(wukong.travel); } });
+  let storyTime = 0, passed = () => false;
+  const film = createFreedFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const point = { x: 0, y: 0, z: 0 };
   const burst = (x, y, z, options) => { point.x = x; point.y = y; point.z = z; sparkles.emit(point, options); };
   const ring = createActionClock(RING.end);
   const storyTap = createStoryTap({ plan: RING_CINEMATIC,
-    ready: () => clock.settled && !ring.active && !tang.busy && !wukong.busy,
+    ready: () => !film.playing && !ring.active && !tang.busy && !wukong.busy,
     playing: () => ring.active,
     start() { ring.start(); sound('ring'); },
     react() { tang.onTap(); } });
@@ -141,9 +121,9 @@ export function createFreedScene({ THREE, scene, audio, reducedMotion = () => fa
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     idle += step;
-    const t = clock.update(dt), settled = clock.settled;
+    const t = film.playing ? storyTime : S.settle, settled = !film.playing;
     if (!settled) {
-      if (clock.passed(.1)) sound('hooves');
+      if (passed(.1)) sound('hooves');
       // Tang rides up the path; then the two of them turn to set off together.
       const p = pathAt(smooth(span(t, S.ride)));
       const [ex, ez, ey] = L.horseEnd, dep = smooth(span(t, S.depart));
@@ -171,10 +151,10 @@ export function createFreedScene({ THREE, scene, audio, reducedMotion = () => fa
       });
       wukong.object.position.y = t < S.leap[0] ? -PINNED_DEPTH : t < S.leap[1] ? -PINNED_DEPTH * (1 - lk) + leapArc(lk, 2.2) : 0;
       staff.object.visible = t >= S.staff;
-      if (clock.passed(S.call[0])) sound('giggle');
-      if (clock.passed(S.pray[0])) sound('bow');
+      if (passed(S.call[0])) sound('giggle');
+      if (passed(S.pray[0])) sound('bow');
       // The golden seal floats down from the peak toward Tang's hands, then fades into sparkles.
-      if (clock.passed(S.seal[0])) {
+      if (passed(S.seal[0])) {
         seal.getWorldPosition(sealFrom);
         scene.attach(seal);
         sound('shine');
@@ -185,13 +165,13 @@ export function createFreedScene({ THREE, scene, audio, reducedMotion = () => fa
         seal.position.lerpVectors(sealFrom, sealWorld, k);
         seal.position.y += 1.5 * Math.sin(Math.PI * k);
         seal.rotation.set(0, k * Math.PI * 2, .2 * Math.sin(k * 9));
-        if (clock.passed(S.seal[0] + .6) || clock.passed(S.seal[0] + 1.2)) burst(seal.position.x, seal.position.y, seal.position.z, { amount: 8, spread: .6, tint: 0xffd64a });
+        if (passed(S.seal[0] + .6) || passed(S.seal[0] + 1.2)) burst(seal.position.x, seal.position.y, seal.position.z, { amount: 8, spread: .6, tint: 0xffd64a });
       }
       if (t >= S.vanish) { seal.position.set(...L.sealRest); seal.rotation.set(0, 0, 0); }
       set.sealGlow.visible = t < S.vanish;
       seal.visible = t < S.vanish || t > S.settle - .8;
-      if (clock.passed(S.settle - .8)) burst(L.sealRest[0], L.sealRest[1], L.sealRest[2], { amount: 10, spread: .7, tint: 0xffd64a });
-      if (clock.passed(S.vanish)) { burst(hx, 2.9, hz - .6, { amount: 22, spread: 1.4, tint: 0xffd64a }); sound('sparkle'); }
+      if (passed(S.settle - .8)) burst(L.sealRest[0], L.sealRest[1], L.sealRest[2], { amount: 10, spread: .7, tint: 0xffd64a });
+      if (passed(S.vanish)) { burst(hx, 2.9, hz - .6, { amount: 22, spread: 1.4, tint: 0xffd64a }); sound('sparkle'); }
       // The mountain rumbles gently and the pinning rock slides back.
       const rumble = hold(t, S.rumble, .4);
       rumbleClock += step * 26;
@@ -199,12 +179,12 @@ export function createFreedScene({ THREE, scene, audio, reducedMotion = () => fa
       const sk = smooth(span(t, S.slab));
       slab.position.set(FIVE_LAYOUT.slab[0] + .5 * sk, 0, FIVE_LAYOUT.slab[1] - 1.1 * sk);
       slab.rotation.set(-.35 * sk, 0, -.1 * sk);
-      if (clock.passed(S.rumble[0])) sound('stone');
-      if (clock.passed(S.slab[0])) puff.emit({ x: FIVE_LAYOUT.slab[0], y: .4, z: FIVE_LAYOUT.slab[1] }, { amount: 20, size: .45, spread: 1.6 });
-      if (clock.passed(S.leap[0])) sound('leap');
-      if (clock.passed(S.staff)) burst(lx, 1.2, lz, { amount: 12, spread: .8, tint: 0xffd64a });
-      if (clock.passed(S.salto)) wukong.onTap();
-      if (clock.passed(S.bow[0])) sound('cheer');
+      if (passed(S.rumble[0])) sound('stone');
+      if (passed(S.slab[0])) puff.emit({ x: FIVE_LAYOUT.slab[0], y: .4, z: FIVE_LAYOUT.slab[1] }, { amount: 20, size: .45, spread: 1.6 });
+      if (passed(S.leap[0])) sound('leap');
+      if (passed(S.staff)) burst(lx, 1.2, lz, { amount: 12, spread: .8, tint: 0xffd64a });
+      if (passed(S.salto)) wukong.onTap();
+      if (passed(S.bow[0])) sound('cheer');
     } else {
       horse.object.position.set(L.horseEnd[0], 0, L.horseEnd[1]);
       horseYaw = turnToward(horseYaw, L.horseEnd[2], step, 2.4);
@@ -219,6 +199,7 @@ export function createFreedScene({ THREE, scene, audio, reducedMotion = () => fa
       seal.position.set(L.sealRest[0], L.sealRest[1] + .12 * Math.sin(idle * 1.6), L.sealRest[2]);
       seal.rotation.set(0, sealSpin + .3 * Math.sin(idle * .7), 0);
     }
+    passed = () => false;
     // Tang's story tap: he lifts his ringed staff, Wukong bows.
     const r = ring.update(dt);
     if (r >= 0) {
@@ -240,26 +221,30 @@ export function createFreedScene({ THREE, scene, audio, reducedMotion = () => fa
     sparkles.update(dt);
   }
 
-  function reset() {
-    for (const action of [clock, ring, storyTap]) action.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const action of [ring, storyTap]) action.reset();
     rollTap.reset(); sealTap.reset(); roll = 0; sealSpin = 0;
-    horseYaw = pathAt(0).yaw; wukongYaw = 0; rumbleClock = 0; idle = 0;
+    horseYaw = film.playing ? pathAt(0).yaw : L.horseEnd[2]; wukongYaw = 0; rumbleClock = 0; idle = 0;
     wukong.reset();
-    wukong.object.position.set(L.wukongStart[0], -PINNED_DEPTH, L.wukongStart[1]);
+    if (film.playing) wukong.object.position.set(L.wukongStart[0], -PINNED_DEPTH, L.wukongStart[1]);
+    else wukong.object.position.set(L.wukongEnd[0], 0, L.wukongEnd[1]);
     staff.object.visible = false;
     tang.reset(); tang.travel.ride = 1;
     horse.reset();
     for (const thing of [pheasant, deer, rabbits, set]) thing.reset();
     set.setSeason(0);
-    sealParent.add(seal); seal.position.copy(sealHome); seal.rotation.set(0, 0, 0); seal.visible = true;
+    (film.playing ? sealParent : scene).add(seal);
+    seal.position.copy(sealHome); seal.rotation.set(0, 0, 0); seal.visible = true;
     slab.position.set(FIVE_LAYOUT.slab[0], 0, FIVE_LAYOUT.slab[1]); slab.rotation.set(0, 0, 0);
     puff.clear(); sparkles.clear();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
 
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.freed,
     tapTargets: [
       { ...tang, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -267,5 +252,5 @@ export function createFreedScene({ THREE, scene, audio, reducedMotion = () => fa
       { id: 'golden-seal', object: seal, hit: sealHit, onTap() { sealTap.trigger(); sound('chime'); burst(L.sealRest[0], L.sealRest[1], L.sealRest[2], { amount: 12, spread: .8, tint: 0xffd64a }); } },
       { id: 'rolling-rock', object: rollRock, hit: createHitBox(THREE, rollRock, { y: rs, radius: rs + .2, name: 'Rolling rock hit area' }), onTap() { rollTap.trigger(); sound('stone'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
