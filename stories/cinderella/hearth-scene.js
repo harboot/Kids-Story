@@ -123,7 +123,7 @@ export function createHearthScene({ THREE, scene, audio }) {
     }
     marigold.travel.point = hold(t, [S.call[0] + .3, S.call[1]], .5); prunella.travel.point = hold(t, [S.toss[0] - .55, S.toss[0] + .15], .4);
     prunella.travel.fan = hold(t, [S.walk[0], 12.6], .7); marigold.travel.laugh = hold(t, [S.toss[1], S.toss[1] + 1.4], .6);
-    drop(span(t, S.toss));
+    drop(Math.min(1, Math.max(0, span(t, S.toss))));
     if (t >= S.scurry) mice.go(atFeet); mice.eat = hold(t, S.eat, .4); mice.cheer = hold(t, [S.kneel[0], S.eat[0]], .4);
     if (passed(.05)) sound('morning');
     if (passed(.2)) sound('broom');
