@@ -16,7 +16,7 @@ Do not copy the screen or renderer.
   another tiny one keeps the model's color; a part that is small everywhere stays paintable.
   Keep the face features readable and the limbs separated. Multiple characters are stacked
   vertically on the page, not squeezed across the phone.
-- Upright, the drawing area is the whole screen; the buttons and the palette (no background) float
+- Upright, the drawing area is the whole screen; the buttons and the palette (on a half see-through white panel) float
   over it, and the whole picture first sits between them.
 - Top row: Back, the ‹ name (i/n) › switch when there is more than one drawing, then Play (▶ icon only).
 - Same twenty-one colors (rows of eight small buttons with eraser, Undo, Clear All), one brush, on every drawing 24 CSS px wide on a phone and wider in proportion to a larger screen's short side, constrained to the part of the figure, eraser instead of white,
