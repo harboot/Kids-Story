@@ -1,6 +1,7 @@
 import story from '../stories/cinderella/index.js';
 import { hearthGround } from '../stories/cinderella/hearth-scene.js';
 import { invitationGround } from '../stories/cinderella/invitation-scene.js';
+import { ATTIC } from '../stories/cinderella/attic.js';
 import { goodbyeGround } from '../stories/cinderella/goodbye-scene.js';
 import { godmotherGround } from '../stories/cinderella/godmother-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
@@ -8,6 +9,6 @@ import { checkFilms } from './helpers/watch-checks.mjs';
 checkFilms(story, {
   hearth: { ground: hearthGround },
   invitation: { ground: invitationGround },
-  goodbye: { ground: goodbyeGround, travel: 1.2 },
+  goodbye: { ground: (x, z) => z < ATTIC.back - .5 ? ATTIC.outside : goodbyeGround(x, z), travel: 1.2 },
   godmother: { ground: godmotherGround },
 }, { hero: 'Cinderella', characters: ['Cinderella', 'Prunella', 'Marigold', 'Stepmother', 'Palace horse', 'Fairy godmother'] });
