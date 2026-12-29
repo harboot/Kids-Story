@@ -1,3 +1,5 @@
+import { TEMPLE_TIME as templeTime } from '../stories/monkey-king/temple-watch.js';
+import { PALACE_TIME as palaceTime } from '../stories/monkey-king/palace-watch.js';
 import { STONE_TIME as stoneTime } from '../stories/monkey-king/stone-watch.js';
 import { CAVE_TIME as caveTime } from '../stories/monkey-king/cave-watch.js';
 import assert from 'node:assert/strict';
@@ -11,8 +13,8 @@ import { SOUNDS } from '../stories/monkey-king/audio.js';
 import { CAST, POSE_CHANNELS, createHero } from '../stories/monkey-king/characters.js';
 import { SHINE, SHINE_CINEMATIC, STONE_LAYOUT, STONE_STEPS, stoneGround, STONE_POSE } from '../stories/monkey-king/stone-scene.js';
 import { CAVE_SCENE_LAYOUT, CAVE_STEPS, CROWN, CROWN_CINEMATIC, caveSceneGround, CAVE_POSE } from '../stories/monkey-king/cave-scene.js';
-import { RIDE, RIDE_CINEMATIC, SHAPE_ORDER, TEMPLE_INTRO, TEMPLE_SCENE_LAYOUT, TEMPLE_STEPS, templeSceneGround, TEMPLE_POSE } from '../stories/monkey-king/temple-scene.js';
-import { GROW, GROW_CINEMATIC, PALACE_INTRO, PALACE_SCENE_LAYOUT, PALACE_STEPS, palaceSceneGround, PALACE_POSE } from '../stories/monkey-king/palace-scene.js';
+import { RIDE, RIDE_CINEMATIC, SHAPE_ORDER, TEMPLE_SCENE_LAYOUT, TEMPLE_STEPS, templeSceneGround, TEMPLE_POSE } from '../stories/monkey-king/temple-scene.js';
+import { GROW, GROW_CINEMATIC, PALACE_SCENE_LAYOUT, PALACE_STEPS, palaceSceneGround, PALACE_POSE } from '../stories/monkey-king/palace-scene.js';
 import { CATCH, CLONE, CLONE_CINEMATIC, HEAVEN_INTRO, HEAVEN_SCENE_LAYOUT, HEAVEN_STEPS, heavenSceneGround, HEAVEN_POSE } from '../stories/monkey-king/heaven-scene.js';
 import { MOUNTAIN_INTRO, MOUNTAIN_SCENE_LAYOUT, MOUNTAIN_STEPS, PINNED_DEPTH, SEASONS, SEASONS_CINEMATIC, mountainSceneGround, MOUNTAIN_POSE } from '../stories/monkey-king/mountain-scene.js';
 import { FREED_INTRO, FREED_LAYOUT, FREED_STEPS, RING, RING_CINEMATIC, freedGround, FREED_POSE } from '../stories/monkey-king/freed-scene.js';
@@ -33,8 +35,8 @@ for (const id of ['heaven', 'west']) checkColorMerge(story, id); // many charact
 for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mountain, the stone, the cave, the temple, the sea palace, heaven, the five peaks, Wukong set free, the road west, the autumn pass and the golden temple (scale ${scale})`, () => {
   for (const plan of [SHINE_CINEMATIC]) assertCameraClear(plan, stoneGround, 30, scale, STONE_POSE);
   for (const plan of [CROWN_CINEMATIC]) assertCameraClear(plan, caveSceneGround, 30, scale, CAVE_POSE);
-  for (const plan of [TEMPLE_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, templeSceneGround, 30, scale, TEMPLE_POSE);
-  for (const plan of [PALACE_INTRO, GROW_CINEMATIC]) assertCameraClear(plan, palaceSceneGround, 30, scale, PALACE_POSE);
+  for (const plan of [RIDE_CINEMATIC]) assertCameraClear(plan, templeSceneGround, 30, scale, TEMPLE_POSE);
+  for (const plan of [GROW_CINEMATIC]) assertCameraClear(plan, palaceSceneGround, 30, scale, PALACE_POSE);
   for (const plan of [HEAVEN_INTRO, CLONE_CINEMATIC]) assertCameraClear(plan, heavenSceneGround, 30, scale, HEAVEN_POSE);
   for (const plan of [MOUNTAIN_INTRO, SEASONS_CINEMATIC]) assertCameraClear(plan, mountainSceneGround, 30, scale, MOUNTAIN_POSE);
   for (const plan of [FREED_INTRO, RING_CINEMATIC]) assertCameraClear(plan, freedGround, 30, scale, FREED_POSE);
@@ -314,19 +316,21 @@ test('Learning Magic: Wukong climbs to the temple, bows, practises, turns into a
   const L = TEMPLE_SCENE_LAYOUT, S = TEMPLE_STEPS;
   assert.ok(hero.getObjectByName('Golden headband'), 'from scene 3 on he wears the golden headband');
   assert.equal(hero.getObjectByName('Golden staff'), undefined, 'the staff comes in scene 4');
+  const to = watchTo(scene, templeTime);
   assert.ok(hero.position.z > 18.5 && hero.position.y < -1, 'he starts down on the stairs');
   assert.equal(cloud.visible, false);
-  run(scene, (S.bird[0] + S.bird[1]) / 2);
+  to((S.bird[0] + S.bird[1]) / 2);
   assert.equal(scene.scene.getObjectByName('Sun Wukong shapes').children.find(form => form.visible)?.name, 'Bird form');
   assert.ok(Math.hypot(hero.position.x - L.wukong[0], hero.position.z - L.wukong[1]) < 1e-6, 'up in the courtyard by the master');
-  run(scene, (S.leap[0] + S.leap[1]) / 2 - (S.bird[0] + S.bird[1]) / 2);
+  to((S.leap[0] + S.leap[1]) / 2);
   assert.ok(hero.position.y > 2, 'a leap high into the air');
-  run(scene, (S.fly[0] + S.fly[1]) / 2 - (S.leap[0] + S.leap[1]) / 2);
+  to((S.fly[0] + S.fly[1]) / 2);
   assert.equal(cloud.visible, true);
   assert.ok(cloud.position.y > 1.5 && hero.position.y > cloud.position.y, 'riding his cloud');
-  run(scene, S.settle + 1 - (S.fly[0] + S.fly[1]) / 2);
+  to(S.settle);
   assert.ok(Math.hypot(hero.position.x - L.wukong[0], hero.position.z - L.wukong[1]) < 1e-6 && Math.abs(hero.position.y) < 1e-6, 'back on his spot');
   for (const cue of ['bell', 'bow', 'hiya', 'puff', 'leap', 'whoosh']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  scene.reset();
   // His tap: a new shape each time (bird, rabbit, little pine), then himself again.
   const wukong = scene.tapTargets.find(target => target.id === 'wukong'), forms = scene.scene.getObjectByName('Sun Wukong shapes');
   for (const shape of SHAPE_ORDER) {
@@ -347,7 +351,8 @@ test('Learning Magic: Wukong climbs to the temple, bows, practises, turns into a
   for (const id of ['master-subodhi', 'bell', 'incense-burner', 'training-dummy-1', 'training-dummy-2', 'students-left', 'students-right', 'crane'])
     assert.ok(scene.tapTargets.some(target => target.id === id), id);
   scene.reset();
-  assert.ok(hero.position.z > 18.5);
+  assert.equal(hero.position.z, L.wukong[1]);
+  assert.ok(cloud.visible);
   loader.unload();
 });
 
@@ -356,20 +361,22 @@ test('The Golden Staff: Wukong dives to the sea palace, refuses the guards\u2019
   const { loader, scene } = buildScene(story.load().sceneFactories, at('palace'), { playCue: cue => { cues.push(cue); return true; } });
   const hero = scene.scene.getObjectByName('Sun Wukong'), pillar = scene.scene.getObjectByName('Iron pillar'), staff = hero.getObjectByName('Golden staff');
   const L = PALACE_SCENE_LAYOUT, S = PALACE_STEPS;
+  const to = watchTo(scene, palaceTime);
   assert.ok(hero.position.y > 5, 'he starts high in the water');
   assert.ok(pillar.visible && pillar.getObjectByName('Staff shaft').scale.y > 5, 'the iron pillar stands tall in the hall');
   assert.equal(staff.visible, false);
-  run(scene, (S.offer1[0] + S.offer1[1]) / 2);
+  to((S.offer1[0] + S.offer1[1]) / 2);
   assert.ok(Math.abs(hero.position.y) < 1e-6, 'down on the palace floor');
-  run(scene, S.shrink[1] + .2 - (S.offer1[0] + S.offer1[1]) / 2);
+  to(S.shrink[1] + .2);
   assert.equal(pillar.visible, false);
   assert.equal(staff.visible, true, 'the pillar is now the staff in his hand');
-  run(scene, S.back - .3 - S.shrink[1] - .2);
+  to(S.back - .3);
   assert.ok(staff.getObjectByName('Staff shaft').scale.y < .3, 'as tiny as a needle');
-  run(scene, S.settle + 1.5 - S.back + .3);
+  to(S.settle);
   assert.ok(Math.abs(staff.getObjectByName('Staff shaft').scale.y - 1) < .05);
   assert.ok(Math.hypot(hero.position.x - L.wukong[0], hero.position.z - L.wukong[1]) < 1e-6);
   for (const cue of ['bubble', 'splash', 'bow', 'shine', 'shrink', 'twirl', 'laugh']) assert.ok(cues.includes(SOUNDS[cue]), cue);
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'golden-staff');
   assert.equal(target.cinematic(), GROW_CINEMATIC);
   target.onTap({});
@@ -380,7 +387,7 @@ test('The Golden Staff: Wukong dives to the sea palace, refuses the guards\u2019
   for (const id of ['dragon-king', 'shrimp-guard-1', 'shrimp-guard-2', 'crab-guard-1', 'crab-guard-2', 'treasure-chest', 'giant-pearl', 'sea-turtle', 'fish-school'])
     assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
   scene.reset();
-  assert.ok(pillar.visible && hero.position.y > 5);
+  assert.ok(!pillar.visible && staff.visible && hero.position.y === 0);
   loader.unload();
 });
 
