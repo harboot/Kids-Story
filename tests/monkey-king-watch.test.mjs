@@ -5,6 +5,8 @@ import { templeSceneGround } from '../stories/monkey-king/temple-scene.js';
 import { palaceSceneGround } from '../stories/monkey-king/palace-scene.js';
 import { heavenSceneGround } from '../stories/monkey-king/heaven-scene.js';
 import { mountainSceneGround } from '../stories/monkey-king/mountain-scene.js';
+import { freedGround } from '../stories/monkey-king/freed-scene.js';
+import { westGround } from '../stories/monkey-king/west-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 
 checkFilms(story, {
@@ -14,4 +16,6 @@ checkFilms(story, {
   palace: { ground: palaceSceneGround },
   heaven: { ground: heavenSceneGround },
   mountain: { ground: mountainSceneGround, travel: .8 },
-}, { hero: 'Sun Wukong', characters: ['Sun Wukong', 'Heavenly soldier'] });
+  freed: { ground: freedGround },
+  west: { ground: westGround },
+}, { hero: 'Sun Wukong', characters: ['Sun Wukong', 'Heavenly soldier', 'Zhu Bajie', 'Sha Wujing', 'White horse'] });
