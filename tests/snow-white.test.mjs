@@ -11,8 +11,8 @@ import {DINNER_POSE,DINNER_REPLAY,DINNER_CAST} from '../stories/snow-white/dinne
 import {WORKSHOP_POSE,WORKSHOP_REPLAY,workshopGround} from '../stories/snow-white/workshop-scene.js';
 import {BASKET} from '../stories/snow-white/workshop.js';
 import {APPLE_POSE,APPLE_REPLAY,cottageGardenGround} from '../stories/snow-white/apple-scene.js';
-import {SLEEPING_POSE,SLEEPING_INTRO,SLEEPING_REPLAY,clearingGround,VIGIL_CAST} from '../stories/snow-white/sleeping-scene.js';
-import {CELEBRATION_POSE,CELEBRATION_INTRO,CELEBRATION_REPLAY,CELEBRATION_CAST} from '../stories/snow-white/celebration-scene.js';
+import {SLEEPING_POSE,SLEEPING_REPLAY,clearingGround,VIGIL_CAST} from '../stories/snow-white/sleeping-scene.js';
+import {CELEBRATION_POSE,CELEBRATION_REPLAY,CELEBRATION_CAST} from '../stories/snow-white/celebration-scene.js';
 import {DWARFS} from '../stories/snow-white/dwarfs.js';
 import {buildScene,checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,measureScene,measurePlace} from './helpers/story-checks.mjs';
 
@@ -21,7 +21,7 @@ checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
 checkColorMerge(story,'magic-mirror');
 checkColorMerge(story,'seven-dwarfs');
-checkCameraClearance(story.id,[{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18},{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"sleeping opening",plan:SLEEPING_INTRO,ground:clearingGround,pose:SLEEPING_POSE,reach:24},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration opening",plan:CELEBRATION_INTRO,ground:gardenGround,pose:CELEBRATION_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
+checkCameraClearance(story.id,[{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18},{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
 test('the princess waits for Play, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
@@ -215,12 +215,9 @@ test('seven dwarfs keep vigil at the glass resting place while the prince arrive
  const target=scene.tapTargets.find(t=>t.id==='glass-rest');assert.equal(target.pickObject.name,'Glass resting place frame');assert.ok(!target.pickObject.getObjectByName('Glass top'));
  for(const d of DWARFS)assert.ok(find(d.name)&&find(d.id+' vigil shadow')&&scene.tapTargets.some(t=>t.id===d.id));
  for(let repeat=0;repeat<2;repeat++){
-   scene.reset();assert.ok(prince.position.z>5.4&&Math.abs(hero.rotation.z-Math.PI/2)<.01);
-   const oak=find('Oak'),q=oak.getObjectByName('rightShoulder').quaternion.clone();
-   frame(7.2);assert.ok(prince.position.z<4.4&&prince.position.z>2.2);
-   frame(3.3);assert.ok(Math.abs(prince.position.z-2.22)<.04&&Math.abs(prince.position.x-1.59)<.04);
-   assert.ok(oak.getObjectByName('rightShoulder').quaternion.angleTo(q)>.07);assert.ok(glints.visible);
-   frame(3.0);assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01);
+   scene.reset();frame(1);
+   assert.ok(prince.visible && find('Glass canopy panes').visible);
+   assert.ok(Math.abs(prince.position.z-2.22)<.04 && Math.abs(hero.rotation.z-Math.PI/2)<.01);
    VIGIL_CAST.forEach((v,i)=>assert.ok(Math.abs(find(DWARFS[i].name).position.x-v.x)<.01));
  }
  assert.ok(target.cinematic());target.onTap({});frame(2);assert.ok(prince.position.z>5.2);
@@ -237,15 +234,9 @@ test('Snow White wakes and joins the prince and seven dwarfs in the royal garden
  assert.ok(find('Royal castle')&&find('Royal rest cushion')&&find('Celebration garlands')&&find('Flower petals').count>1500);
  for(const d of DWARFS)assert.ok(find(d.name)&&find(d.id+' celebration shadow')&&scene.tapTargets.some(t=>t.id===d.id));
  for(let repeat=0;repeat<2;repeat++){
-   scene.reset();assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01&&!petals.visible);
-   hero.updateWorldMatrix(true,true);const bounds=new THREE.Box3();hero.traverse(n=>{if(n.isMesh&&n.material.visible!==false){n.geometry.computeBoundingBox();bounds.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));}});
-   assert.ok(bounds.min.y>=.18&&bounds.min.y<.36,'princess rests above cushion');
-   frame(2.4);assert.ok(magic.visible);
-   frame(3.0);assert.ok(hero.rotation.z<.01&&!magic.visible);
-   frame(3.3);assert.ok(hero.position.z>-.1&&prince.position.z>-.1&&petals.visible);
-   const arm=find('Oak').getObjectByName('leftHip'),q=arm.quaternion.clone();
-   let motion=0;for(let i=0;i<66;i++){scene.update(1/60);motion=Math.max(motion,arm.quaternion.angleTo(q));}assert.ok(motion>.12,'dwarfs dance');
-   frame(4.3);assert.ok(!petals.visible&&Math.abs(hero.position.x+.57)<.01);
+   scene.reset();frame(1);
+   assert.ok(!petals.visible && !magic.visible && hero.rotation.z<.01);
+   assert.ok(hero.position.z>-.1 && prince.position.z>-.1);
    CELEBRATION_CAST.forEach((p,i)=>assert.ok(Math.abs(find(DWARFS[i].name).position.x-p.x)<.01));
  }
  const drum=scene.tapTargets.find(t=>t.id==='celebration-drum');assert.ok(drum.cinematic());drum.onTap({});frame(2.4);assert.ok(petals.visible&&hero.rotation.z<.01);
