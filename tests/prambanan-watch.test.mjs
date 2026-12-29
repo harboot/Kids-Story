@@ -7,6 +7,8 @@ import { midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { worryGround } from '../stories/prambanan/worry-scene.js';
 import { dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { fleeGround } from '../stories/prambanan/flee-scene.js';
+import { finaleGround } from '../stories/prambanan/finale-scene.js';
+import { todayGround } from '../stories/prambanan/today-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 
 checkFilms(story, {
@@ -18,4 +20,6 @@ checkFilms(story, {
   worry: { ground: worryGround, travel: 1.1 },
   'false-dawn': { ground: dawnGround },
   flee: { ground: fleeGround, hero: 'Night builder' },
-}, { hero: 'Rara Jonggrang', characters: ['Rara Jonggrang', 'Bandung Bondowoso', 'Garden stag', 'Night builder'] });
+  statue: { ground: finaleGround, hero: 'Courtyard dove' },
+  today: { ground: todayGround, hero: 'Visiting girl' },
+}, { hero: 'Rara Jonggrang', characters: ['Rara Jonggrang', 'Bandung Bondowoso', 'Garden stag', 'Night builder', 'Visiting girl', 'Visiting boy'] });
