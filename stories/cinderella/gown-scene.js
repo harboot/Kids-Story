@@ -4,12 +4,13 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createMice } from './animals.js';
 import { createStorySound } from './audio.js';
 import { cinderellaPose } from './camera.js';
 import { createGoldenCoach } from './golden-coach.js';
+import { createGownFilm } from './gown-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -29,19 +30,6 @@ export const GOWN_STEPS = Object.freeze({ sad: [-1, 1.7], cast: [1.7, 3.3], spin
 const S = GOWN_STEPS;
 export const gownGround = (x, z) => (Math.hypot(x - L.godmother.x, z - L.godmother.z) < .8 ? 2 : pondGround(x, z));
 export const GOWN_POSE = cinderellaPose([L.cinderella.x, L.cinderella.z], { orbitGround: gownGround });
-export const GOWN_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-.5, 1.3, .1], angle: .35, distance: 4.6, height: 1.1 }, // what about my dress?
-    { t: 2.2, look: [-.7, 1.4, .1], angle: .2, distance: 4.6, height: .9 },
-    { t: 4.7, look: [0, 1.3, .3], angle: -.15, distance: 4.5, height: .9 }, // round and round
-    { t: 6.8, look: [0, 1.25, .3], angle: .1, distance: 3.7, height: .8 }, // the gown
-    { t: 8.3, look: [.5, 1.2, 1], angle: .15, distance: 2.5, height: .6 }, // two slippers of glass
-    { t: 9.7, look: [.1, .7, .4], angle: .15, distance: 3.3, height: 1 },
-    { t: 11.2, look: [-.4, 2.9, -4], angle: .05, distance: 9, height: .1 }, // home before midnight
-    { t: 12.7, look: [-.2, 1.6, 0], angle: .1, distance: 5, height: 1 },
-  ],
-});
 /** Her wonders, in the order the taps play them. */
 export const WONDERS = Object.freeze({ order: Object.freeze(['steps', 'moths', 'swans']),
   steps: Object.freeze({ end: 9, way: [.4, 6.8], fade: [7, 8.7], radius: 1.25 }),
@@ -56,8 +44,8 @@ export const WONDER_CINEMATICS = Object.freeze({
 });
 const PRINTS = 16, MOTHS = 34, DOTS = 60;
 
-export function createGownScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'gown'), ...GOWN_POSE, renderScene: scene, intro: GOWN_INTRO });
+export function createGownScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'gown'), ...GOWN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x26386e, fog: [42, 125], fogColor: 0x4a5c94, hemisphere: [0xc8d4ff, 0x64688c, 2.1], sun: { color: 0xe8ecff, intensity: 1.6, position: [-5, 11, 9] } });
   const sky = addSky(THREE, scene, { top: 0x142058, mid: 0x30488e, horizon: 0x7484b8, sun: { direction: [-.3, .42, -.86], color: 0xfff6d4, size: 7.5 }, cloud: 0x7084bc, shade: 0x1a2a54 });
@@ -70,10 +58,11 @@ export function createGownScene({ THREE, scene, audio, reducedMotion = () => fal
 
   const atFeet = i => { const a = .3 + i * .28, r = 1.3 + .16 * (i % 2); return { x: home.x + Math.sin(a) * r, z: home.z + Math.cos(a) * r, yaw: a + Math.PI }; };
   const point = { x: 0, y: 0, z: 0 }, foot = new THREE.Vector3(), sparkle = (x, y, z, options) => sparkles.emit(Object.assign(point, { x, y, z }), options);
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !ball.busy || reducedMotion(), onSettle() { rest(); } });
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end)), wonder = createActionClock(longest, { onEnd() { rest(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createGownFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   let next = 0, now = WONDERS.order[0], heading = 0, trail = 0, time = 0;
-  const ready = () => clock.settled && !wonder.active && !ball.busy;
+  const ready = () => !film.playing && !wonder.active && !ball.busy;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() {
@@ -108,31 +97,32 @@ export function createGownScene({ THREE, scene, audio, reducedMotion = () => fal
     for (let i = 0; i < DOTS; i++) { let a, r, s = .07; if (i < 36) { a = i / 36 * TAU; r = 1; } else if (i < 48) { a = (i - 36) / 12 * TAU; r = .8; s = i % 3 ? .08 : .14; } else { const minute = i < 55; a = minute ? -.5 : -.05; r = ((minute ? i - 47 : i - 54) / (minute ? 8 : 6)) * (minute ? .72 : .5); s = .1; } const k = smooth(amount * 1.6 - i / DOTS * .6); dial.put(i, [x + Math.sin(a) * r * size, y + Math.cos(a) * r * size + 1.2 * (1 - k), z], s * k * (1 + .25 * Math.sin(time * 5 + i * 1.7)) + .001); }
   }
   /** Drops of starlight in a ring that climbs round her. */
-  function whirl(dt, rate, height, turn) { trail += dt * rate; while (trail >= 1) { trail -= 1; const a = turn + trail * 2; sparkle(home.x + Math.sin(a) * 1.05, height, home.z + Math.cos(a) * 1.05, { amount: 2, spread: .25, speed: .3, size: .14, life: 1, tint: trail < .5 ? 0xffe08a : 0xe8f0ff }); } }
+  function whirl(dt, rate, height, turn, x, z) { trail += dt * rate; while (trail >= 1) { trail -= 1; const a = turn + trail * 2; sparkle(x + Math.sin(a) * 1.05, height, z + Math.cos(a) * 1.05, { amount: 2, spread: .25, speed: .3, size: .14, life: 1, tint: trail < .5 ? 0xffe08a : 0xe8f0ff }); } }
 
-  function opening(t, dt) {
+  function act(t, dt) {
     const F = godmother.travel, turned = smooth(span(t, S.spin)), spinning = t > S.spin[0] && t < S.spin[1];
     heading = t < .05 ? -.6 : spinning ? -.6 + (TAU * 2 + .9) * turned : t <= S.spin[0] ? -.6 : turnToward(heading, t > S.clock[0] && t < S.clock[1] - .4 ? 2.6 : t < S.clock[0] ? .3 : -.5 * hold(t, S.curtsy, .3) + home.yaw, dt, 2.8);
-    const pose = { weight: 1, x: home.x, z: home.z, yaw: heading, droop: .8 * hold(t, S.sad, .6), gasp: hold(t, [S.joy[0] + .1, S.joy[1]], .6), curtsy: hold(t, S.curtsy, .45), gaze: .5 * hold(t, S.clock, .7) };
-    Object.assign(ragged.travel, pose); Object.assign(ball.travel, pose, { waltz: hold(t, [S.change - .6, S.spin[1]], .6) }); dressed(t >= S.change);
+    const round = turned * TAU, x = home.x + .56 * Math.sin(round), z = home.z + .56 * (1 - Math.cos(round));
+    const pose = { weight: 1, x, z, yaw: heading, waltz: .7 * hold(t, S.spin, .45), droop: .8 * hold(t, S.sad, .6), gasp: hold(t, [S.joy[0] + .1, S.joy[1]], .6), curtsy: hold(t, S.curtsy, .45), bow: .27 * hold(t, [S.wear[0], S.clock[0]], .4), gaze: .5 * hold(t, S.clock, .7) };
+    Object.assign(ragged.travel, pose); Object.assign(ball.travel, pose); dressed(t >= S.change);
     Object.assign(F, { cast: Math.max(.3, hold(t, S.cast, .5), hold(t, [S.slippers[0] - .3, S.slippers[0] + 1], .5)), laugh: hold(t, [S.joy[0], S.joy[1] + .3], .6), point: hold(t, [S.clock[0], S.clock[1] - .3], .7), weight: 1, x: fairy.x, z: fairy.z, yaw: fairy.yaw + .5 * hold(t, S.clock, .8) });
-    if (t > 2.4 && t < 6) whirl(dt, 46, .2 + 2 * Math.min(1, span(t, [2.4, 5.4])), t * 6);
+    if (t > 2.4 && t < 6) whirl(dt, 46, .2 + 2 * Math.min(1, span(t, [2.4, 5.4])), t * 6, x, z);
     // The slippers come out of the light, turn before our eyes, and fly to her feet.
     const shown = smooth(span(t, [S.slippers[0], S.slippers[0] + .5])), away = smooth(span(t, S.wear)); pair.forEach((hang, i) => {
       const s = i ? 1 : -1, joint = ball.joint(`${i ? 'right' : 'left'}Ankle`); hang.visible = t > S.slippers[0] && t < S.wear[1]; if (!hang.visible) return; joint.updateWorldMatrix(true, false); joint.getWorldPosition(foot);
       hang.position.set(lerp(.55 + s * .17, foot.x, away), lerp(1.22 + .04 * Math.sin(t * 3 + i), foot.y, away) + arc(away, .3), lerp(1.15, foot.z + .05, away)); hang.rotation.set(.25 * (1 - away), lerp((t - S.slippers[0]) * 1.7 - .8, heading, away), 0); hang.scale.setScalar(Math.max(.02, shown * lerp(1, .55, away)));
     });
     showClock(hold(t, S.clock, .8)); pond.lilies.glow = hold(t, [S.change, 13], .8); mice.cheer = Math.max(hold(t, [S.change, S.joy[1]], .4), hold(t, S.slippers, .4));
-    if (clock.passed(.05)) sound('night');
-    if (clock.passed(.5)) sound('sigh');
-    if (clock.passed(S.cast[0] + .4) || clock.passed(S.slippers[0] - .1)) sound('wand');
-    if (clock.passed(S.spin[0])) sound('spin');
-    if (clock.passed(S.change)) { sound('gown'); sparkle(home.x, 1.1, home.z, { amount: 60, sphere: 2, size: .18, tint: 0xfff0b0 }); }
-    if (clock.passed(S.joy[0] + .2)) sound('kind');
-    if (clock.passed(S.slippers[0] + .3)) { sound('glass'); sparkle(.55, 1.25, 1.1, { amount: 18, spread: .5, size: .1, tint: 0xc8f0ff }); }
-    if (clock.passed(S.wear[1])) { sound('curtsy'); sparkle(home.x, .15, home.z + .3, { amount: 22, ring: .9, size: .12, tint: 0xc8f0ff }); }
-    if (clock.passed(S.clock[0] + .3)) sound('twelve');
-    if (clock.passed(S.curtsy[0])) sound('merry');
+    if (passed(.05)) sound('night');
+    if (passed(.5)) sound('sigh');
+    if (passed(S.cast[0] + .4) || passed(S.slippers[0] - .1)) sound('wand');
+    if (passed(S.spin[0])) sound('spin');
+    if (passed(S.change)) { sound('gown'); sparkle(x, 1.1, z, { amount: 60, sphere: 2, size: .18, tint: 0xfff0b0 }); }
+    if (passed(S.joy[0] + .2)) sound('kind');
+    if (passed(S.slippers[0] + .3)) { sound('glass'); sparkle(.55, 1.25, 1.1, { amount: 18, spread: .5, size: .1, tint: 0xc8f0ff }); }
+    if (passed(S.wear[1])) { sound('curtsy'); sparkle(home.x, .15, home.z + .3, { amount: 22, ring: .9, size: .12, tint: 0xc8f0ff }); }
+    if (passed(S.clock[0] + .3)) sound('twelve');
+    if (passed(S.curtsy[0])) sound('merry');
   }
 
   function work(n, dt) {
@@ -156,21 +146,23 @@ export function createGownScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step; let n = -1;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0; time += step; let n = -1;
+    if (film.playing) { act(storyTime, step); passed = () => false; }
     else { n = wonder.update(step); if (wonder.active) work(n, step); }
     for (const thing of [ragged, ball, godmother, coach, mice, pond, sky, sparkles]) thing.update(step);
     if (wonder.active && now === 'moths') showMoths(Math.max(0, Math.min(1, span(n, WONDERS.moths.come))), Math.max(0, Math.min(1, span(n, WONDERS.moths.leave))));
   }
-  function reset() {
-    for (const thing of [clock, wonder, ...both, godmother, coach, pond, sky]) thing.reset();
-    sparkles.clear(); next = heading = trail = time = 0; now = WONDERS.order[0]; rest(); mice.reset(); mice.crew.forEach(({ mouse }, i) => { mouse.visible = i > 1; }); dressed(false); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [wonder, ...both, godmother, coach, pond, sky]) thing.reset();
+    sparkles.clear(); next = heading = trail = time = 0; now = WONDERS.order[0]; rest(); mice.reset(); mice.crew.forEach(({ mouse }, i) => { mouse.visible = i > 1; }); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.gown, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.gown, tapTargets: [
     { ...targetOf(ball), id: 'cinderella', cinematic: story.cinematic, onTap: story.onTap },
     ...[godmother, coach, coach.horses, mice, ...pond.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

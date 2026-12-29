@@ -4,6 +4,8 @@ import { invitationGround } from '../stories/cinderella/invitation-scene.js';
 import { ATTIC } from '../stories/cinderella/attic.js';
 import { goodbyeGround } from '../stories/cinderella/goodbye-scene.js';
 import { godmotherGround } from '../stories/cinderella/godmother-scene.js';
+import { gownGround } from '../stories/cinderella/gown-scene.js';
+import { ballGround } from '../stories/cinderella/ball-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 
 checkFilms(story, {
@@ -11,4 +13,6 @@ checkFilms(story, {
   invitation: { ground: invitationGround },
   goodbye: { ground: (x, z) => z < ATTIC.back - .5 ? ATTIC.outside : goodbyeGround(x, z), travel: 1.2 },
   godmother: { ground: godmotherGround },
-}, { hero: 'Cinderella', characters: ['Cinderella', 'Prunella', 'Marigold', 'Stepmother', 'Palace horse', 'Fairy godmother'] });
+  gown: { ground: gownGround, hero: 'Cinderella at the ball' },
+  ball: { ground: ballGround, hero: 'Cinderella at the ball' },
+}, { hero: 'Cinderella', characters: ['Cinderella', 'Prunella', 'Marigold', 'Stepmother', 'Palace horse', 'Fairy godmother', 'Cinderella at the ball', 'Prince'] });
