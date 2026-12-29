@@ -58,10 +58,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'seven-dwarfs',
   title: 'The Seven Dwarfs',
   text: 'The little cottage belonged to seven dwarfs who worked together in a beautiful crystal mine. They dug, sorted sparkling gems, and filled their mining cart. When the workday ended, they prepared to go home, unaware of the surprise awaiting them.',
+  narration: [
+    "The cottage belonged to seven dwarfs who worked in a crystal mine.",
+    "Clink, clink! Oak dug for bright blue crystals.",
+    "Flint tapped the rock while Moss dug beside him.",
+    "“A shiny one!” Berry and Pebble sorted the gems.",
+    "Down the tracks rolled a cart full of crystals.",
+    "Spark raised his lantern. “Time to go home!”",
+    "Off they went. What a surprise awaited them!",
+  ],
 }), Object.freeze({
   id: 'cottage-dinner',
   title: 'Dinner at the Cottage',
   text: 'The seven dwarfs welcomed Snow White into their home. They shared a warm supper of soup and bread, and soon the little cottage was filled with laughter and dancing. Snow White was happy to have seven new friends.',
+  narration: [
+    "“Welcome, Snow White!” Seven little friends waved hello.",
+    "“Come and share our supper!” They settled around the table.",
+    "Up went the spoons. The soup was still steaming!",
+    "“And there’s warm bread for you, too!”",
+    "Moss and Berry began to dance. What fun!",
+    "Snow White joined in, laughing as she danced.",
+    "How happy she was to have seven new friends!",
+  ],
 }), Object.freeze({
   id: 'secret-workshop',
   title: "The Queen's Secret Workshop",
