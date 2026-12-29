@@ -342,16 +342,16 @@ test('the rocket: every part can be painted, and in Play it blasts up and comes 
   run(5);
 });
 
-test('the blackboard: every part can be painted, and in Play the creatures fly off it and back', () => {
+test('the teacher drawing: every part can be painted, and in Play the creatures fly round and back', () => {
   const { content, scene, run } = check(createBoardColoring, BOARD_PARTS, { id: 'bird', set: 'Coloring classroom', smallest: 1500, sides: [-.6, 0, .6], heights: [1, 2, 2.9], hit: 'bird coloring hit area' });
-  assert.equal(scene.getObjectByName('Blackboard'), undefined, 'the room keeps only this board');
+  assert.equal(scene.getObjectByName('Blackboard'), undefined, 'no board behind them');
   const [bird, butterfly, fish] = ['Coloring bird', 'Coloring butterfly', 'Coloring fish'].map(name => scene.getObjectByName(name));
   const home = [bird, butterfly, fish].map(one => one.position.clone());
   const away = (one, i) => one.position.distanceTo(home[i]);
   run(1.5 + COLORING_FLIGHT / 2);
   assert.ok(away(bird, 0) > 3 && away(butterfly, 1) === 0, `the bird first: ${away(bird, 0)}`);
   run(COLORING_FLIGHT);
-  assert.equal(away(bird, 0), 0, 'and back on the board');
+  assert.equal(away(bird, 0), 0, 'and back in its place');
   const at = scene.getObjectByName('fish coloring hit area').getWorldPosition(new THREE.Vector3());
   const ray = new THREE.Raycaster(at.clone().add(new THREE.Vector3(.01, .013, 12)), new THREE.Vector3(0, 0, -1));
   assert.equal(content.tap(ray), 'fish', 'a tap sends that one');
