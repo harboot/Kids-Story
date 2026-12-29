@@ -4,13 +4,13 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { resetTravel } from '../../core/story-travel.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { wukongPose } from './camera.js';
 import { createHero } from './characters.js';
 import { createGoldenStaff, createMagicPuff } from './magic.js';
+import { createPalaceFilm } from './palace-watch.js';
 import { metadata } from './metadata.js';
 import { PALACE_LAYOUT, createSeaPalace, palaceGround } from './seapalace.js';
 import { createCrab, createDragonKing, createShrimpGuard } from './sea-people.js';
@@ -35,23 +35,6 @@ export const PALACE_STEPS = Object.freeze({ dive: [0, 2.6], walk: [2.8, 4.4], we
   offer1: [5.6, 7.1], shake1: [6.3, 7.1], offer2: [7.1, 8.6], shake2: [7.8, 8.6], glow: [8.4, 9.6], toPillar: [8.8, 9.5],
   shrink: [9.5, 10.8], twirl: [10.9, 12], needle: 12, gape: [12.2, 13.4], back: 13, settle: 13.8 });
 const S = PALACE_STEPS;
-export const PALACE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // Wukong comes down through the water in a stream of bubbles.
-    { t: 0, look: [2.6, 4.6, 5.4], angle: .3, distance: 6, height: .6 },
-    { t: 2.4, look: [2.2, 1.2, 3], angle: .6, distance: 5, height: .6 },
-    // The Dragon King welcomes him; the shrimp guards bring their weapons.
-    { t: 4.2, look: [-.2, 1.4, -2.8], angle: 1.2, distance: 5.4, height: .5 },
-    { t: 6.2, look: [-1.4, 1.2, -1.6], angle: -.5, distance: 5.2, height: .6 },
-    { t: 7.8, look: [2.8, 1.2, -1.6], angle: .7, distance: 5, height: .6 },
-    // The iron pillar glows (looking up), shrinks in his hands, he twirls it.
-    { t: 9.2, look: [1.8, 3.4, -3.4], angle: .3, distance: 7, height: -.6 },
-    { t: 11, look: [1.8, 1.4, -2.8], angle: .25, distance: 3.8, height: .3 },
-    // A needle! The Dragon King's jaw drops.
-    { t: 12.6, look: [.2, 1.5, -3.4], angle: .25, distance: 5.6, height: .5 },
-  ],
-});
 // The staff's story tap: it grows as tall as a tower, shrinks to a needle, comes back.
 export const GROW = Object.freeze({ hold: [.2, 4.9], up: .4, needle: 2.8, back: 4, end: 5.6, tall: 5 });
 export const GROW_CINEMATIC = Object.freeze({
@@ -68,8 +51,8 @@ export const TWIRL = Object.freeze({ spin: [.05, 1.8], end: 2.4 });
 // The camera orbits freely through 360° around the main character.
 export const PALACE_POSE = wukongPose([L.wukong[0], 1, L.wukong[1]], { orbitGround: palaceSceneGround });
 
-export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'palace'), ...PALACE_POSE, renderScene: scene, intro: PALACE_INTRO });
+export function createPalaceScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'palace'), ...PALACE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: 0x2a6a8e, fog: [14, 52], fogColor: 0x2f7896,
@@ -95,14 +78,13 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
   pillarSpot.add(glowRing);
   const staffHit = createHitBox(THREE, staff.object, { y: 0, radius: .45, name: 'Staff hit area' });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion,
-    ready: () => !wukong.busy,
-    onSettle() { resetTravel(wukong.travel); wukong.object.position.y = 0; } });
+  let storyTime = 0, passed = () => false;
+  const film = createPalaceFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const point = { x: 0, y: 0, z: 0 };
   const burst = (x, y, z, options) => { point.x = x; point.y = y; point.z = z; sparkles.emit(point, options); };
   const grow = createActionClock(GROW.end, { onEnd() { staff.grow(1); } });
   const storyTap = createStoryTap({ plan: GROW_CINEMATIC,
-    ready: () => clock.settled && !grow.active && !twirl.active && !wukong.busy,
+    ready: () => !film.playing && !grow.active && !twirl.active && !wukong.busy,
     playing: () => grow.active,
     start() { grow.start(); },
     react() { wukong.onTap(); } });
@@ -112,9 +94,9 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
 
   function update(dt) {
     const step = dt > 0 ? dt : 0;
-    const t = clock.update(dt), settled = clock.settled;
+    const t = film.playing ? storyTime : S.settle, settled = !film.playing;
     if (!settled) {
-      if (clock.passed(.1)) sound('bubble');
+      if (passed(.1)) sound('bubble');
       // Down through the water, then over to the king, to the pillar, and to his spot.
       const walk = smooth(span(t, S.walk)), toPillar = smooth(span(t, S.toPillar));
       const [dx, dz] = L.dive, [mx, mz] = L.meet, [wx, wz] = L.wukong;
@@ -132,24 +114,24 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
         hold: hold(t, [S.shrink[0], S.settle + 1], .4),
       });
       wukong.object.position.y = 7 * (1 - smooth(span(t, S.dive)));
-      if (clock.passed(1) || clock.passed(2)) set.bubbleBurst(dx, wukong.object.position.y + 1.2, dz, 8);
-      if (clock.passed(S.dive[1] - .2)) sound('splash');
+      if (passed(1) || passed(2)) set.bubbleBurst(dx, wukong.object.position.y + 1.2, dz, 8);
+      if (passed(S.dive[1] - .2)) sound('splash');
       Object.assign(king.act, { welcome: hold(t, S.welcome, .5), point: hold(t, S.glow, .4), gape: hold(t, S.gape, .3) });
       // The shrimp guards step up and hold out their weapons, one after the other.
       shrimps.forEach((shrimp, i) => {
         const w = i ? S.offer2 : S.offer1, k = hold(t, w, .4), [hx, hz] = shrimpHome[i];
         shrimp.object.position.set(hx + (mx - hx) * .4 * k, 0, hz + (mz - hz) * .4 * k);
         shrimp.pose.offer = k;
-        if (clock.passed(w[0])) sound('bow');
+        if (passed(w[0])) sound('bow');
       });
-      if (clock.passed(S.glow[0])) { sound('shine'); burst(L.pillar[0], 3, L.pillar[1], { amount: 18, spread: 2.4, tint: 0xffd64a }); }
-      if (clock.passed(S.shrink[0])) { pillar.grow(1); sound('shrink'); }
-      if (clock.passed(S.shrink[1])) burst(wx, 1.2, wz - .4, { amount: 12, spread: 1, tint: 0xffd64a });
-      if (clock.passed(S.twirl[0])) { staff.twirl(1); sound('twirl'); }
-      if (clock.passed(S.twirl[1])) staff.twirl(0);
-      if (clock.passed(S.needle)) { staff.grow(.08); sound('shrink'); }
-      if (clock.passed(S.gape[0])) sound('laugh');
-      if (clock.passed(S.back)) { staff.grow(1); burst(wx, 1.4, wz, { amount: 10, spread: .8, tint: 0xffd64a }); }
+      if (passed(S.glow[0])) { sound('shine'); burst(L.pillar[0], 3, L.pillar[1], { amount: 18, spread: 2.4, tint: 0xffd64a }); }
+      if (passed(S.shrink[0])) { pillar.grow(1); sound('shrink'); }
+      if (passed(S.shrink[1])) burst(wx, 1.2, wz - .4, { amount: 12, spread: 1, tint: 0xffd64a });
+      if (passed(S.twirl[0])) { staff.twirl(1); sound('twirl'); }
+      if (passed(S.twirl[1])) staff.twirl(0);
+      if (passed(S.needle)) { staff.grow(.08); sound('shrink'); }
+      if (passed(S.gape[0])) sound('laugh');
+      if (passed(S.back)) { staff.grow(1); burst(wx, 1.4, wz, { amount: 10, spread: .8, tint: 0xffd64a }); }
       // The pillar until he takes hold of it, then the staff in his hand.
       const held = t >= S.shrink[1];
       pillarSpot.visible = !held;
@@ -163,6 +145,7 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
       for (const key of Object.keys(king.act)) king.act[key] = 0;
       shrimps.forEach((shrimp, i) => { shrimp.object.position.set(shrimpHome[i][0], 0, shrimpHome[i][1]); shrimp.pose.offer = 0; });
     }
+    passed = () => false;
     // The pillar stands on the floor while tall and floats up to his hand as it shrinks.
     pillar.update(step);
     pillar.object.position.y = Math.max(pillar.reach / 2, 1.05);
@@ -189,8 +172,9 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
     sparkles.update(dt);
   }
 
-  function reset() {
-    for (const action of [clock, grow, twirl, storyTap]) action.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const action of [grow, twirl, storyTap]) action.reset();
     yaw = 0;
     wukong.reset();
     wukong.object.position.y = 0;
@@ -199,14 +183,15 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
     puff.clear(); sparkles.clear();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
 
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.palace,
     tapTargets: [
       { ...wukong, onTap() {
-        if (!clock.settled || grow.active || twirl.active) { wukong.onTap(); return; }
+        if (film.playing || grow.active || twirl.active) { wukong.onTap(); return; }
         twirl.start(); staff.twirl(1); sound('twirl');
       } },
       { id: 'golden-staff', object: staff.object, hit: staffHit, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -216,5 +201,5 @@ export function createPalaceScene({ THREE, scene, audio, reducedMotion = () => f
       { id: 'sea-turtle', object: set.turtle.object, hit: set.turtle.hit, onTap() { set.turtle.tap.trigger(); sound('bubble'); } },
       { id: 'fish-school', object: set.fish.object, hit: set.fish.hit, onTap() { set.fish.tap.trigger(); sound('splash'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
