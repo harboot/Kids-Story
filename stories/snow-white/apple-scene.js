@@ -1,7 +1,8 @@
+import { createEnchantedAppleFilm } from './enchanted-apple-watch.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene,toTapTarget,createHitBox } from '../../core/story-scene.js';
-import { createStoryClock,createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
+import { createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
@@ -16,14 +17,6 @@ import { metadata } from './metadata.js';
 
 export {cottageGardenGround};
 export const APPLE_POSE={position:[.2,3.30,7.3],target:[-.65,.95,.25]};
-export const APPLE_INTRO={duration:13,absolute:true,keys:[
-  {t:0,look:[.20,1.95,-4.3],angle:.11,distance:10.5,height:3.7},
-  {t:2.65,look:[.4,1.20,1.35],angle:.22,distance:4.8,height:1.25},
-  {t:5.2,look:[-.40,1.36,.38],angle:.15,distance:3.85,height:.98},
-  {t:6.85,look:[-1.25,1.56,.22],angle:.08,distance:3.8,height:.90},
-  {t:9.6,look:[-2.18,.84,.29],angle:-.18,distance:4.3,height:1.58},
-  {t:11.7,look:[-1.38,.87,.48],angle:.22,distance:5.7,height:1.95},
-]};
 export const APPLE_REPLAY={duration:13.6,absolute:true,fromPose:true,keys:[
   {t:2.2,look:[.20,1.18,1.2],angle:.16,distance:5.2,height:1.40},
   {t:5.55,look:[-.40,1.36,.38],angle:.15,distance:3.85,height:1.0},
@@ -55,19 +48,20 @@ export function createAppleScene({THREE,scene,audio,reducedMotion=()=>false}){
   const rabbitShadow=createSoftShadow(THREE,scene,{radius:[.43,.36],opacity:.36,y:.012,name:'Garden rabbit shadow'});
   rabbitShadow.mesh.position.set(-3.55,.012,1.74);
   const ball=new THREE.Object3D(),basketPos=new THREE.Vector3(),oldHand=new THREE.Vector3(),heroHand=new THREE.Vector3(),position=new THREE.Vector3(),landing=new THREE.Vector3(...groundApple),offset=new THREE.Vector3(.06,.49,.035);
-  const clock=createStoryClock({settle:APPLE_INTRO.duration,reducedMotion}),replay=createActionClock(APPLE_REPLAY.duration);
+  const replay=createActionClock(APPLE_REPLAY.duration);
   let time=0,react=4,sleepTap=4,magicBlend=0,appleBite=false;
-  const tap=createStoryTap({plan:APPLE_REPLAY,ready:()=>clock.settled&&!replay.active&&!reducedMotion(),playing:()=>replay.active,start(){replay.start();sound('mirror');},react:()=>{react=0;sound('gem');}});
-  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='enchanted-apple'),renderScene:scene,...APPLE_POSE,intro:APPLE_INTRO,lookUpLimit:55,orbitGround:cottageGardenGround});
+  const tap=createStoryTap({plan:APPLE_REPLAY,ready:()=>!film.playing&&!replay.active&&!reducedMotion(),playing:()=>replay.active,start(){replay.start();sound('mirror');},react:()=>{react=0;sound('gem');}});
+  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='enchanted-apple'),renderScene:scene,...APPLE_POSE,lookUpLimit:55,orbitGround:cottageGardenGround});
   mergeColoredParts(THREE,scene);
   function update(dt){
-    time+=dt;react+=dt;sleepTap+=dt;const t=clock.update(dt),u=replay.update(dt),opening=!clock.settled,undo=u>=0&&u<2.1;
-    const story=opening?t:u>=2.1?13*(u-2.1)/(APPLE_REPLAY.duration-2.1):13;
+    time+=dt;react+=dt;sleepTap+=dt;const u=replay.update(dt),watching=film.playing,undo=u>=0&&u<2.1;
+    const story=watching?pose.story:u>=2.1?13*(u-2.1)/(APPLE_REPLAY.duration-2.1):13;
     const rewind=undo?smooth(u/2.1):0;
     let sleep=smooth((story-7.75)/2.55),wave=hold(story,[1.8,3.5],.75)*.60;
     let receive=hold(story,[4.5,5.85],.75)*(1-smooth((story-5.65)/.9)),taste=hold(story,[5.65,7.05],.8);
     let heroYaw=angle(HERO.yaw,1.15,smooth((story-1.15)/1.65));
     heroYaw=angle(heroYaw,.12,sleep);
+    if(watching){sleep=pose.sleep;wave=pose.wave;receive=pose.receive;taste=pose.taste;}
     if(undo){sleep=1-rewind;heroYaw=angle(.12,HERO.yaw,rewind);receive=taste=wave=0;}
     Object.assign(hero.travel,{weight:1,x:HERO.x,z:HERO.z,yaw:heroYaw,walk:0,wave,receive,taste,sleep,relief:0,rest:0});
     hero.update(dt);
@@ -80,6 +74,7 @@ export function createAppleScene({THREE,scene,audio,reducedMotion=()=>false}){
     if(story<3.7){yaw=angle(yaw,ARRIVAL.yaw,smooth((story-2.95)/.75));}
     else if(story<10.15){x=ARRIVAL.x;z=ARRIVAL.z;yaw=ARRIVAL.yaw;walk=0;}
     else{yaw=angle(ARRIVAL.yaw,p.yaw,smooth((story-10.15)/.85));walk=hold(story,[10.15,12.3],.7);}
+    if(watching)walk=pose.walk;
     if(undo){x=mix(EXIT.x,START.x,rewind);z=mix(EXIT.z,START.z,rewind);yaw=angle(departure.progress(1).yaw,approach.progress(0).yaw,rewind);walk=0;offer=0;}
     Object.assign(traveller.travel,{weight:1,x,z,yaw,walk,offer,wave:0});
     traveller.update(dt);
@@ -106,13 +101,18 @@ export function createAppleScene({THREE,scene,audio,reducedMotion=()=>false}){
     shadow.mesh.position.set(HERO.x-1.01*sleep,.079,HERO.z+.10*sleep);shadow.mesh.scale.set(.62+.94*sleep,1,.43+.03*sleep);shadow.mesh.rotation.y=heroYaw*(1-sleep);
     travellerShadow.mesh.position.set(x,cottageGardenGround(x,z)+.012,z);travellerShadow.mesh.rotation.y=yaw;
     rabbit.update(dt);bird.update(dt);garden.watering.update(dt);
-    if(opening){if(clock.passed(2.2))sound('hello');if(clock.passed(5.45))sound('gem');if(clock.passed(7.15))sound('reveal');if(clock.passed(9.5))rabbit.onTap();}
     if(u>=0){if(replay.passed(6.9))sound('gem');if(replay.passed(8.5))sound('reveal');}
   }
-  function reset(){time=magicBlend=0;react=sleepTap=4;appleBite=false;clock.reset();replay.reset();tap.reset();hero.reset();traveller.reset();rabbit.reset();bird.reset();garden.watering.reset();update(0);}
+  const pose={};
+  const film=createEnchantedAppleFilm({pose,sound,bird,rabbit,reset:restore});
+  function reset(){film.reset();}
+  function restore(){
+    Object.assign(pose,{story:0,walk:0,wave:0,receive:0,taste:0,sleep:0});
+    time=magicBlend=0;react=sleepTap=4;appleBite=false;replay.reset();tap.reset();hero.reset();traveller.reset();rabbit.reset();bird.reset();garden.watering.reset();update(0);
+  }
   reset();
   // After the spell Snow White breathes quietly, but the apple can replay the
   // scene whenever the child wants; tapping the sleeping princess never wakes her.
-  const heroTarget={...hero,onTap(){if(!clock.settled||replay.active)hero.onTap();else{sleepTap=0;sound('relief');}}};
-  return template.complete({music:GARDEN_MUSIC,update,reset,tapTargets:[heroTarget,traveller,{id:'enchanted-apple',object,hit,onTap:tap.onTap,cinematic:tap.cinematic},rabbit,bird,garden.watering].map(toTapTarget)});
+  const heroTarget={...hero,onTap(){if(film.playing||replay.active)hero.onTap();else{sleepTap=0;sound('relief');}}};
+  return Object.assign(template.complete({music:GARDEN_MUSIC,update,reset,tapTargets:[heroTarget,traveller,{id:'enchanted-apple',object,hit,onTap:tap.onTap,cinematic:tap.cinematic},rabbit,bird,garden.watering].map(toTapTarget)}),{watch:film});
 }
