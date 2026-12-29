@@ -110,10 +110,28 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'sleeping-princess',
   title: 'The Sleeping Princess',
   text: 'The seven dwarfs found Snow White sleeping under the spell. They made a beautiful glass resting place and watched over their dear friend. One day, a prince came through the forest and offered to help her.',
+  narration: [
+    "The seven dwarfs found Snow White fast asleep.",
+    "They made her a resting place of shining glass.",
+    "“We’ll stay with you,” her friends whispered.",
+    "One day, a prince came through the forest.",
+    "He stopped beside the glass and looked at Snow White.",
+    "“Please let me help,” he said with a bow.",
+    "For the first time in days, her friends felt hopeful.",
+  ],
 }), Object.freeze({
   id: 'happily-ever-after',
   title: 'Happily Ever After',
   text: 'The prince helped bring Snow White to the royal garden, where the magic spell finally faded. She opened her eyes and thanked her seven dear friends. Together they celebrated with flowers and dancing, living happily ever after.',
+  narration: [
+    "The prince helped bring Snow White to the royal garden.",
+    "Little by little, the spell began to fade.",
+    "Snow White opened her eyes and rose!",
+    "“Thank you for staying with me, dear friends!”",
+    "She stepped down to join the prince.",
+    "Flower petals danced in the air as everyone danced below.",
+    "And they all lived happily ever after.",
+  ],
 }), closing]);
 export const metadata = Object.freeze({ id: 'snow-white', title: 'Snow White and the Seven Dwarfs',
   canvasLabel: 'Snow White and the Seven Dwarfs interactive 3D fairy tale', scenes });

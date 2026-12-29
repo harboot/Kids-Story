@@ -3,7 +3,7 @@
 - Adaptasi dongeng Grimm versi domain publik, bukan desain adaptasi film. Rancangan disetujui pengguna 2026-12-27: 10 scene dan satu penutup; hanya penutup memiliki AR.
 - Tambahkan scene ke metadata, terjemahan dan daftar factory hanya setelah selesai agar tidak ada placeholder yang dapat dibuka.
 ## Kamera
-- Scene 1–8 memakai film Tonton 70 detik dari tombol sinematik. Caption EN dan ID mengikuti tujuh shot per film. Stop dan akhir film mengembalikan pose Play.
+- Scene 1–10 memakai film Tonton 70 detik dari tombol sinematik. Caption EN dan ID mengikuti tujuh shot per film. Stop dan akhir film mengembalikan pose Play.
 - Taman dapat diputar 360 derajat. Kastil berada di luar orbit; jangan menambah benda tinggi dalam jalur kamera.
 ## Tokoh
 - `characters.js`: Snow White memakai rig Universal Humanoid, gaun merah anggur dengan bordir emas, mahkota kecil, rambut panjang hitam; dipakai ulang di scene berikutnya.
@@ -55,7 +55,7 @@
 ### Scene 10: Happily Ever After (`happily-ever-after`)
 - `celebration-garden.js` menggunakan istana, parterre dan air mancur Scene 1; dekorasi perayaan di belakang orbit, alas istirahat rendah, drum dan kelopak instanced.
 - Putri Salju bangun dari sihir di atas bantalan, bergerak ke pusat taman dan menari bersama pangeran serta tujuh kurcaci. Dua tokoh utama seukuran (pengecualian skala). Kanal `dance` untuk Snow White dan opsi `celebrating:true` untuk kurcaci tanpa perlengkapan makan/tambang.
-- Kamera dekat pada kebangkitan, kemudian membuka untuk seluruh pemeran. Drum mengulang tarian tanpa membawa Putri Salju kembali tidur; cinematic pembuka mengulang seluruh adegan.
+- Kamera dekat pada kebangkitan, kemudian membuka untuk seluruh pemeran. Drum mengulang tarian tanpa membawa Putri Salju kembali tidur; tombol Tonton memutar seluruh adegan.
 ## Penutup dan AR
 - `reading.js` dan `lang/id.js` memuat cerita lengkap dan fakta tentang sumber Grimm, dengan 6 bagian yang sesuai dengan 10 scene.
 - `coloring.js`: halaman mewarnai dari penutup (user, 2026-12-28): halaman hanya menggambar bagian depan istana, maks. 10 bagian

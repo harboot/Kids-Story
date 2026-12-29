@@ -143,3 +143,48 @@ test('enchanted-apple reaches the lips before the bite and the traveller leaves'
     to(65); assert.ok(visitor.position.z>3.8 && !find('Sleeping spell stars').visible);
   });
 });
+
+import * as THREE from '../vendor/three.module.min.js';
+import { clearingGround } from '../stories/snow-white/sleeping-scene.js';
+
+checkFilms(story, {
+  'sleeping-princess': { ground:clearingGround, hero:'The Prince' },
+  'happily-ever-after': { ground:gardenGround },
+}, { hero:'Snow White', characters:['Snow White','The Prince',...DWARFS.map(d=>d.name)] });
+
+test('sleeping-princess stays asleep as the canopy appears and the prince bows',()=>{
+  film(8,(find,to)=>{
+    const prince=find('The Prince'), glass=find('Glass canopy panes'), hero=find('Snow White');
+    to(5); assert.ok(!prince.visible && !glass.visible);
+    to(15); assert.ok(glass.visible && find('Glass resting place glints').visible);
+    to(31); assert.ok(prince.visible && prince.position.z>5.4);
+    to(36); assert.ok(prince.position.z<5 && prince.position.z>2.22);
+    const arm=find('Oak').getObjectByName('rightShoulder'), q=arm.quaternion.clone();
+    to(54); assert.ok(Math.abs(prince.position.z-2.22)<.04);
+    assert.ok(prince.getObjectByName('chest').rotation.x>.1);
+    to(66); assert.ok(arm.quaternion.angleTo(q)>.07 && Math.abs(hero.rotation.z-Math.PI/2)<.01);
+  });
+});
+
+test('happily-ever-after lifts the spell before the princess walks and the dwarfs dance',()=>{
+  film(9,(find,to)=>{
+    const hero=find('Snow White'), petals=find('Celebration falling petals'), magic=find('Fading enchantment stars');
+    to(5); assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01 && !petals.visible);
+    hero.updateWorldMatrix(true,true);
+    const bounds=new THREE.Box3();
+    hero.traverse(n=>{
+      if(n.isMesh && n.material.visible!==false){
+        n.geometry.computeBoundingBox();
+        bounds.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));
+      }
+    });
+    assert.ok(bounds.min.y>=.18 && bounds.min.y<.36,'princess rests above cushion');
+    to(15); assert.ok(magic.visible);
+    to(27); assert.ok(hero.rotation.z<.01 && !magic.visible && hero.position.z<-2);
+    to(46); assert.ok(hero.position.z>-.1 && find('The Prince').position.z>-.1 && petals.visible);
+    const leg=find('Oak').getObjectByName('leftHip'), q=leg.quaternion.clone();
+    let motion=0;
+    for(let i=1;i<=30;i++){to(46+i/15);motion=Math.max(motion,leg.quaternion.angleTo(q));}
+    assert.ok(motion>.12);
+  });
+});

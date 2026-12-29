@@ -110,10 +110,28 @@ export default {
     'sleeping-princess': {
       title: 'Putri yang Tertidur',
       text: 'Ketujuh kurcaci menemukan Putri Salju tertidur karena sihir. Mereka membuat tempat beristirahat dari kaca yang indah dan menjaga sahabat mereka. Suatu hari, seorang pangeran datang melalui hutan dan menawarkan bantuan.',
+      narration: [
+        "Tujuh kurcaci menemukan Putri Salju tertidur lelap.",
+        "Mereka membuatkan tempat tidur dari kaca berkilau.",
+        "“Kami akan menemanimu,” bisik para sahabatnya.",
+        "Suatu hari, seorang pangeran melintasi hutan.",
+        "Ia berhenti di sisi tempat tidur dan memandang Putri Salju.",
+        "“Izinkan aku membantu,” katanya sambil membungkuk.",
+        "Akhirnya, para sahabat Putri Salju mulai berharap lagi.",
+      ],
     },
     'happily-ever-after': {
       title: 'Bahagia Selamanya',
       text: 'Pangeran membantu membawa Putri Salju ke taman kerajaan, tempat sihir itu akhirnya menghilang. Ia membuka mata dan berterima kasih kepada tujuh sahabatnya. Mereka merayakan kebahagiaan dengan bunga dan tarian, lalu hidup bahagia selamanya.',
+      narration: [
+        "Pangeran membantu membawa Putri Salju ke taman kerajaan.",
+        "Sedikit demi sedikit, sihir itu mulai pudar.",
+        "Putri Salju membuka mata lalu bangkit!",
+        "“Terima kasih sudah menemaniku, sahabat-sahabatku!”",
+        "Ia melangkah turun untuk bergabung dengan Pangeran.",
+        "Kelopak bunga beterbangan saat mereka semua menari.",
+        "Mereka pun hidup bahagia selamanya.",
+      ],
     },
   },
   reading: {
