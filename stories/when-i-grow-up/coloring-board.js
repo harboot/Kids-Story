@@ -1,7 +1,7 @@
-// Scene 9's coloring page (user, 2026-12-27: idea A): the teacher's blackboard with a bird, a
-// butterfly and a fish on it. The slate stays its own dark green, so unpainted creatures look
-// drawn in chalk. In Play the board stands in the classroom of scene 9 and the creatures come
-// off it in the child's colors, fly round and go back; a tap on one sends that one flying.
+// Scene 9's coloring page (user, 2026-12-27: idea A): the bird, the butterfly and the fish of
+// the teacher's blackboard, drawn without the board (user, 2026-12-29). In Play they float in
+// the classroom of scene 9 in the child's colors, fly round and come back; a tap on one sends
+// that one flying.
 import { pickStageTap } from '../../core/coloring/stage-taps.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
@@ -14,7 +14,7 @@ import { createChild, createWorker } from './cast.js';
 import { CLASSROOM, createClassroom } from './classroom.js';
 import { addSky } from './sky.js';
 
-export const COLORING_PARTS = Object.freeze(['frame', 'bird-body', 'bird-wing', 'beak', 'butterfly-body', 'upper-wings', 'lower-wings', 'fish-body', 'fish-stripes', 'fish-fins']); // at most ten
+export const COLORING_PARTS = Object.freeze(['bird-body', 'bird-wing', 'beak', 'butterfly-body', 'upper-wings', 'lower-wings', 'fish-body', 'fish-stripes', 'fish-fins']); // at most ten
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 7; // seconds
 export const COLORING_FLIGHT = 5; // seconds out, round and back
 export const CREATURES = Object.freeze(['bird', 'butterfly', 'fish']);
@@ -25,12 +25,12 @@ export const COLORING_SPOT = Object.freeze({ x: BOARD_X, z: BOARD_Z });
 
 export function partOf(name, _color, mesh) {
   const { part } = mesh.userData;
-  if (part === null) return null; // the slate and the eyes keep their own colors
+  if (part === null) return null; // the eyes and wing spots keep their own colors
   if (COLORING_PARTS.includes(part)) return part;
   throw new RangeError(`Unknown blackboard coloring mesh: ${name}`);
 }
 
-/** The board on its legs and the three creatures lying flat on it, all facing +z. */
+/** The three creatures, one above the other, flat and facing +z. */
 function buildBoard(THREE, parent) {
   const kit = createSceneKit(THREE, parent, { flatShading: true }), { mesh, box, round, matte } = kit;
   const piece = (part, geometry, color, x, y, z, a, b, c, into = parent) => {
@@ -38,16 +38,7 @@ function buildBoard(THREE, parent) {
     one.userData.part = part;
     return one;
   };
-  const wood = 0xc8935a, white = 0xf6f8f4, dark = 0x22222a, sun = 0xffd23a, sky = 0x8ac8f8, pink = 0xff8ab8;
-  piece(null, box, 0x2f5a4c, 0, 2.65, -.05, 2.2, 3.3, .06);
-  for (const s of [-1, 1]) {
-    piece('frame', box, wood, 0, 2.65 + s * 1.73, 0, 2.5, .17, .16);
-    piece('frame', box, wood, s * 1.17, 2.65, 0, .16, 3.4, .16);
-    piece('frame', box, wood, s * 1.17, .5, -.05, .13, 1, .12);
-    piece('frame', box, wood, s * 1.17, .06, 0, .2, .12, .8);
-  }
-  piece('frame', box, wood, 0, .83, .14, 2.3, .09, .24);
-  [[-.7, white], [-.3, sun], [.1, pink], [.5, sky]].forEach(([x, color]) => piece(null, box, color, x, .92, .18, .24, .085, .08));
+  const white = 0xf6f8f4, dark = 0x22222a, sun = 0xffd23a, sky = 0x8ac8f8, pink = 0xff8ab8;
 
   const eye = (into, x, y, z) => {
     piece(null, round, dark, x, y, z, .05, .06, .03, into);
@@ -130,13 +121,13 @@ export function createBoardColoring({ THREE, reducedMotion = () => false }) {
       if (at === null) return;
       if (calm) { one.scale.setScalar(1 + .15 * out); return; } // no flight: it only swells a little
       const side = i === 1 ? -1 : 1, turn = smooth(u) * Math.PI * 2;
-      // Forward off the board, a round in the room and back, in the board's own units.
+      // Forward, a round in the room and back.
       one.position.set(home.x + side * 1.5 * Math.sin(turn), home.y + .45 * Math.sin(Math.PI * u) + .1 * out * Math.sin(at * 5), home.z + 2 * (1 - Math.cos(turn)));
       // The bird and the fish turn their noses (+x) the way they go; the butterfly only sways.
       const heading = Math.atan2(side * 1.5 * Math.cos(turn), 2 * Math.sin(turn)) - Math.PI / 2;
       one.rotation.y = key === 'butterfly' ? .5 * Math.sin(turn) : Math.atan2(Math.sin(heading), Math.cos(heading)) * out;
     });
-    // Flat on the board they lie still; flying they flap and swim.
+    // At rest they keep still; flying they flap and swim.
     const beat = key => (flying[key] === null || calm ? 0 : hold(flying[key], [0, COLORING_FLIGHT - .6], .5));
     for (const { wing, s } of birdWings) wing.rotation.x = s * beat('bird') * (.5 + .7 * Math.sin(time * 9));
     for (const { wing, s } of butterflyWings) wing.rotation.y = s * beat('butterfly') * (.4 + .6 * Math.sin(time * 8));
@@ -151,7 +142,7 @@ export function createBoardColoring({ THREE, reducedMotion = () => false }) {
   return {
     object, figure, parts: COLORING_PARTS, partOf,
     page: { height: 1536 },
-    /** The classroom of scene 9, with this board in place of its own. */
+    /** The classroom of scene 9, its blackboard taken down. */
     stage(scene) {
       const place = addGroup(THREE, scene, 'Coloring classroom'), set = createSceneKit(THREE, place, { flatShading: true });
       setupSceneLighting(THREE, scene, { sky: 0xd8f0fa, fog: [36, 98], fogColor: 0xe6f4f2, hemisphere: [0xffffff, 0xb8ac98, 2.2], sun: { color: 0xfff2d4, intensity: 2, position: [-5, 9, 9] } });
