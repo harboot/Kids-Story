@@ -135,5 +135,5 @@ Scene 1–4 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 - Program AR ada di `AR_CINDERELLA_STEPS`. Dua figur (`cinderella` tanpa sapu, `ball`) berdiri di tempat yang sama dan bertukar pada `AR_CHANGE_SWAP`, saat cahaya menutupi keduanya sepenuhnya.
 - Hanya Cinderella dan sepatu kacanya; jangan menambah lantai, ibu peri, atau benda lain.
 - `coloring.js`: halaman mewarnai dari halaman terakhir (user, 2026-12-28): Cinderella bergaun pesta dan sepatu kaca,
-  11 bagian. Mainkan: aula dansa scene 6 bersama pangeran dan tamu; bergantian memberi hormat, melambai, berputar.
+  maks. 10 bagian (kerah ikut korset, kancing emas warna asli). Mainkan: aula dansa scene 6 bersama pangeran dan tamu; bergantian memberi hormat, melambai, berputar.
   Tes: `tests/cinderella-coloring.test.mjs`.
