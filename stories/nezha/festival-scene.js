@@ -3,7 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
-import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
+import { createActionClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { glide } from './ao-bing.js';
 import { createFlyingDragon } from './ao-guang.js';
@@ -16,6 +16,7 @@ import { createDragonTrack } from './dragon.js';
 import { CROWD_SPOTS,FESTIVAL_LAYOUT,createDancingLion,createFestivalDecor,createFestivalDrum,createFestivalSky,createFireworks,createGarlands,createSkyLanterns,festivalGround,stageSpot } from './festival-town.js';
 import { createDais } from './flood-town.js';
 import { metadata } from './metadata.js';
+import { createFestivalFilm } from './festival-watch.js';
 import { createVillager } from './villagers.js';
 
 // Scene 10, "The Guardian of Chentang": the night festival for Nezha. In play he flies round
@@ -35,13 +36,7 @@ export const CALL_BEAT=Object.freeze({raise:[.15,2.4],come:[.7,5.0],end:5.8});
 export const SUNRISE_BEAT=Object.freeze({wave:[.2,1.4],hero:[1.0,8.6],friend:[.8,8.6],dawn:[1.6,6.2],night:[9.6,13.2],home:[9.7,13.0],end:14.0});
 export const FESTIVAL_STEPS=Object.freeze({hero:[.9,5.0],lanterns:5.2,dance:[5.4,13.4],fireworks:[7.4,9.6],settle:14.0});
 const S=FESTIVAL_STEPS;
-export const FESTIVAL_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  {t:0,look:[0,2.6,-6.0],angle:.36,distance:17.0,height:6.6},
-  {t:3.0,look:[-.6,2.6,-3.0],angle:.12,distance:12.6,height:2.8},
-  {t:5.6,look:[0,2.1,-.6],angle:-.10,distance:9.0,height:1.3},
-  {t:8.2,look:[.2,4.8,-4.0],angle:.05,distance:13.4,height:-.2},
-  {t:11.4,look:[0,5.0,-4.0],angle:-.08,distance:13.8,height:-.3},
-]});
+
 const tapPlan=(duration,keys)=>Object.freeze({duration,fromPose:true,absolute:true,keys});
 export const FESTIVAL_TAPS=Object.freeze({
   fly:tapPlan(9.3,[{t:1.8,look:[1.6,3.4,-.6],angle:-.10,distance:15.4,height:2.4},{t:4.5,look:[0,5.6,-4.4],angle:.0,distance:18.0,height:.6},{t:7.2,look:[-1.6,3.4,-.6],angle:.10,distance:15.4,height:2.4}]),
@@ -119,25 +114,30 @@ export function createFestivalScene({THREE,scene,audio,reducedMotion=()=>false})
   }
   const play={fly:playFly,call:playCall,sunrise:playSunrise};
   function settle(){resetTravel(hero.travel);rest();}
-  const clock=createStoryClock({settle:S.settle,reducedMotion,onSettle:settle});
+  let storyTime=0,passed=()=>false,filmMode='opening';
+  const film=createFestivalFilm({resetPose,render(t,cues,mode){storyTime=t;passed=cues;filmMode=mode;}});
   function opening(t){
     const k=span(t,S.hero);if(k<1)ride(arrival,k,.30);
     ask.dance=.25+.75*hold(t,S.dance,.8);
     hero.travel.wave=.9*hold(t,[5.4,7.2],.6);hero.travel.throw=hold(t,[8.0,10.4],.6);
-    if(clock.passed(.3))drum.onTap();
-    if(clock.passed(S.hero[0]+.4))sound('fire');
-    if(clock.passed(S.lanterns)){lanterns.release();sound('lantern');}
-    if(clock.passed(S.hero[1]-.4)){crowd.shout();sound('cheer');}
-    if(clock.passed(S.dance[0]))sound('greet');
-    for(const from of S.fireworks)if(clock.passed(from)){fireworks.volley(5);sound('firework');crowd.shout();}
-    if(clock.passed(11.0)){lion.onTap();}
+    if(passed(.3))drum.onTap();
+    if(passed(S.hero[0]+.4))sound('fire');
+    if(passed(S.lanterns)){lanterns.release();sound('lantern');}
+    if(passed(S.hero[1]-.4)){crowd.shout();sound('cheer');}
+    if(passed(S.dance[0]))sound('greet');
+    for(const from of S.fireworks)if(passed(from)){fireworks.volley(5);sound('firework');crowd.shout();}
+    if(passed(11.0)){lion.onTap();}
   }
-  const template=createStoryScene({...metadata.scenes[9],renderScene:scene,position:[0,2.85,5.75],target:[0,2.0,-.2],intro:FESTIVAL_INTRO,lookUpLimit:60,orbitGround:festivalGround});
+  const template=createStoryScene({...metadata.scenes[9],renderScene:scene,position:[0,2.85,5.75],target:[0,2.0,-.2],lookUpLimit:60,orbitGround:festivalGround});
   mergeRigidParts(THREE,scene);
   function update(dt){
-    time+=dt;const t=clock.update(dt);Object.assign(ask,{path:null,k:0,rush:0,yaw:YAW,dawn:0,dance:.25,far:false});
+    time+=dt;const t=storyTime;Object.assign(ask,{path:null,k:0,rush:0,yaw:YAW,dawn:0,dance:.25,far:false});
     if(!here)friend.lead(away);
-    if(!clock.settled)opening(t);
+    if(film.playing){
+      if(filmMode==='opening')opening(t);
+      else if(filmMode==='call')playCall(t,passed);
+      else playSunrise(t,passed);
+    }
     else{
       for(const [name,action] of Object.entries(clocks)){const u=action.update(dt);if(action.active)play[name](u,action.passed);}
       // Small far fireworks keep the feast going.
@@ -145,6 +145,7 @@ export function createFestivalScene({THREE,scene,audio,reducedMotion=()=>false})
     }
     party=Math.max(0,party-dt);const mood=party>0?1:ask.dance;for(const dancer of dancers)dancer.dance(mood);crowd.cheer(.42+.58*mood);
     sky.setDawn(ask.dawn);for(const {lamp,power} of glow)lamp.intensity=power*(1-.75*ask.dawn)*(1+.05*Math.sin(time*3.1+power));
+    passed=()=>false;
     for(const thing of things)thing.update(dt);
     let y=0;hero.travel.x=hero.travel.z=0;
     if(ask.path){
@@ -157,7 +158,7 @@ export function createFestivalScene({THREE,scene,audio,reducedMotion=()=>false})
     if(ask.rush>.3&&dt>0){trail+=1;if(trail%2===0)sparkles.emit(point.set(hero.object.position.x,hero.object.position.y+.25,hero.object.position.z),{amount:2,spread:.5,speed:.25,size:.17,life:.8,tint:[0xff6a2a,0xffa02e,0xffdf66][trail%3]});}
     friend.object.visible=here;friend.update(dt);sparkles.update(dt);bursts.update(dt);
   }
-  const free=()=>clock.settled&&!running()&&!friend.flying,skills=['fly','call','sunrise'];
+  const free=()=>!film.playing&&!running()&&!friend.flying,skills=['fly','call','sunrise'];
   const skill=()=>skills[turn]==='call'&&here?'sunrise':skills[turn]==='sunrise'&&!here?'call':skills[turn];
   const plan=name=>free()&&!reducedMotion()?FESTIVAL_TAPS[name]:null;
   let circled=false;
@@ -167,10 +168,13 @@ export function createFestivalScene({THREE,scene,audio,reducedMotion=()=>false})
   const friendTap={id:friend.id,object:friend.object,hit:friend.hit,cinematic:()=>plan(!here?'call':circled?'sunrise':'fly'),
     onTap(){if(!free()){sound('dragon');return;}if(!here)start('call');else if(circled)start('sunrise');else{circled=true;friend.fly();sound('dragon');}}};
   const show=(thing,name)=>({...thing,cinematic:()=>plan(name)});
-  return template.complete({music: MUSIC.festival,update,tapTargets:[nezhaTap,friendTap,show(lanterns,'lanterns'),show(fireworks,'fireworks'),drum,lion,...dancers,...spots,stall].map(toTapTarget),
-    reset(){
-      time=turn=trail=party=round=0;quiet=4;here=circled=false;heading=YAW;clock.reset();for(const action of Object.values(clocks))action.reset();
-      for(const thing of things)thing.reset();
-      hero.reset();friend.reset();rest();sparkles.clear();bursts.clear();update(0);
-    }});
+  const result=template.complete({music: MUSIC.festival,update,tapTargets:[nezhaTap,friendTap,show(lanterns,'lanterns'),show(fireworks,'fireworks'),drum,lion,...dancers,...spots,stall].map(toTapTarget),
+    reset(){film.reset();resetPose();}});
+  function resetPose(){
+    storyTime=0;passed=()=>false;filmMode='opening';time=turn=trail=party=round=0;quiet=4;here=circled=false;heading=YAW;for(const action of Object.values(clocks))action.reset();
+    for(const thing of things)thing.reset();
+    hero.reset();friend.reset();rest();sparkles.clear();bursts.clear();if(!film.playing)settle();update(0);
+  }
+  resetPose();
+  return Object.assign(result,{watch:film});
 }
