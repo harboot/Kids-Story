@@ -2,6 +2,8 @@
 
 Dongeng Charles Perrault (Fairy Tales). Judul dan teks kartu ada di `metadata.js`.
 
+Scene 1–2 memakai Watch sesuai `docs/WATCH.md` lewat `hearth-watch.js` dan `invitation-watch.js`.
+
 ## Aturan
 
 - Desain asli, bukan tampilan film: rambut cokelat berkepang, rok merah bata bertambal; tikus tidak berbaju dan tidak bicara. Gaun pesta
