@@ -3,13 +3,14 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createMice } from './animals.js';
 import { createStorySound } from './audio.js';
 import { cinderellaPose } from './camera.js';
 import { GARDEN, createGarden, createScarecrow, gardenGround } from './garden.js';
 import { HARNESS, createGoldenCoach } from './golden-coach.js';
+import { createGodmotherFilm } from './godmother-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -23,23 +24,10 @@ import { addSky } from './sky.js';
 const [CX, CZ] = GARDEN.coach;
 export const GODMOTHER_LAYOUT = Object.freeze({ cinderella: Object.freeze({ x: 0, z: .3, yaw: .12 }), godmother: Object.freeze({ x: -1.85, z: -.35, yaw: 1.05 }), coach: Object.freeze({ x: CX, z: CZ, yaw: Math.PI / 2 }), scarecrow: Object.freeze({ x: GARDEN.scarecrow[0], z: GARDEN.scarecrow[1], yaw: -.7 }) });
 const L = GODMOTHER_LAYOUT;
-export const GODMOTHER_STEPS = Object.freeze({ kneel: [-1, 2.3], appear: [1.5, 3.1], greet: [3.4, 5], cast: [5, 6.6], fly: [5.9, 6.6], grow: [6.6, 8.6], run: 6.9, again: [8.9, 10.3], horses: [10.1, 11.3], joy: [11.5, 12.9], settle: 13.8 });
+export const GODMOTHER_STEPS = Object.freeze({ kneel: [-1, 2.3], appear: [1.5, 3.1], greet: [3.4, 5], cast: [5, 6.6], fly: [5.9, 6.6], grow: [6.6, 8.6], run: 8.65, again: [8.9, 10.3], horses: [10.1, 11.3], joy: [11.5, 12.9], settle: 13.8 });
 const S = GODMOTHER_STEPS;
 export const godmotherGround = (x, z) => (Math.hypot(x - L.godmother.x, z - L.godmother.z) < .8 ? 2 : gardenGround(x, z));
 export const GODMOTHER_POSE = cinderellaPose([L.cinderella.x, L.cinderella.z], { orbitGround: godmotherGround });
-export const GODMOTHER_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, .9, .3], angle: .35, distance: 4, height: 1.5 }, // all alone
-    { t: 1.9, look: [-.9, 1.6, 0], angle: .25, distance: 4.6, height: .9 }, // a shower of stars
-    { t: 4, look: [-1, 1.45, -.1], angle: .2, distance: 4, height: .7 },
-    { t: 5.6, look: [-.6, 1.6, -1.2], angle: .2, distance: 5, height: 1 }, // the wand
-    { t: 7.2, look: [1.1, 1.3, CZ], angle: .1, distance: 6.6, height: 1.4 }, // the pumpkin grows
-    { t: 8.8, look: [2.2, 1.2, CZ], angle: -.06, distance: 6.6, height: 1.4 },
-    { t: 10.8, look: [3.2, 1.3, CZ], angle: -.18, distance: 6.4, height: 1.3 }, // two mice, two horses
-    { t: 12.5, look: [.7, 1.4, -1.8], angle: .08, distance: 6.6, height: 1.4 },
-  ],
-});
 /** Her wonders, in the order the taps play them. */
 export const WONDERS = Object.freeze({ order: Object.freeze(['lanterns', 'float', 'scarecrow']),
   lanterns: Object.freeze({ end: 9.2, cast: [.1, 1.5], fly: [.8, 2.6], back: [6.8, 8.8], gaze: [1, 6.8] }),
@@ -53,8 +41,8 @@ export const WONDER_CINEMATICS = Object.freeze({
   scarecrow: view(10.2, { t: 1.8, look: [1.4, 1.3, -.6], angle: -.1, distance: 5.8, height: 1.2 }, { t: 4.8, look: [.6, 1.3, .3], angle: -.2, distance: 4.8, height: 1 }, { t: 7.8, look: [.9, 1.3, -.1], angle: 0, distance: 5.2, height: 1.2 }),
 });
 
-export function createGodmotherScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'godmother'), ...GODMOTHER_POSE, renderScene: scene, intro: GODMOTHER_INTRO });
+export function createGodmotherScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'godmother'), ...GODMOTHER_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x2a3474, fog: [40, 125], fogColor: 0x4a5490, hemisphere: [0xc4ccff, 0x6a6488, 2.1], sun: { color: 0xe4e8ff, intensity: 1.5, position: [6, 11, 9] } });
   const sky = addSky(THREE, scene, { top: 0x18205a, mid: 0x36438c, horizon: 0x7a74b0, sun: { direction: [.42, .5, -.76], color: 0xfff6d4, size: 6 }, cloud: 0x7480b8, shade: 0x1c2450 });
@@ -69,10 +57,11 @@ export function createGodmotherScene({ THREE, scene, audio, reducedMotion = () =
   const point = { x: 0, y: 0, z: 0 }, tip = new THREE.Vector3(), sparkle = (x, y, z, options) => sparkles.emit(Object.assign(point, { x, y, z }), options);
   const wandTip = () => { godmother.gear.tip.updateWorldMatrix(true, false); return godmother.gear.tip.getWorldPosition(tip); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !heroine.busy || reducedMotion(), onSettle() { resetTravel(heroine.travel); rest(); } });
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end)), wonder = createActionClock(longest, { onEnd() { resetTravel(heroine.travel); rest(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createGodmotherFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   let next = 0, now = WONDERS.order[0], heading = 0, trail = 0;
-  const ready = () => clock.settled && !wonder.active && !heroine.busy;
+  const ready = () => !film.playing && !wonder.active && !heroine.busy;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() {
@@ -93,10 +82,11 @@ export function createGodmotherScene({ THREE, scene, audio, reducedMotion = () =
     trail += dt * 60; const from = wandTip(), at = smooth(k); while (trail >= 1) { trail -= 1; sparkle(lerp(from.x, x, at), lerp(from.y, y, at) + arc(at, height), lerp(from.z, z, at), { amount: 2, spread: .3, speed: .3, size: .12, life: .8, tint: trail < .5 ? 0xffe08a : 0xf4c4ff }); }
   }
 
-  function opening(t, dt) {
-    const T = heroine.travel, F = godmother.travel, shown = smooth(span(t, S.appear)), want = t < 1.9 ? .5 : t < S.fly[1] ? -1.35 : t < S.joy[0] ? 2.75 : home.yaw;
+  function act(t, dt) {
+    const T = heroine.travel, F = godmother.travel, shown = smooth(span(t, S.appear)), want = t < 1.9 ? .5 : t < S.fly[1] ? -1.35 : t < 8.65 ? 2.75 : t < 9.65 ? Math.atan2(.55, -2.8) : t < S.joy[0] ? 2.73 : .72;
     heading = t < .05 ? .5 : turnToward(heading, want, dt, 2.8);
-    Object.assign(T, { weight: 1, x: home.x, z: home.z, yaw: heading, kneel: hold(t, S.kneel, .7), droop: hold(t, [-1, 1.7], .6), gasp: Math.max(hold(t, [2.3, 3.9], .7), hold(t, [7, 9], .7)), curtsy: hold(t, [4.2, 5], .45), hop: hold(t, S.joy, .4) });
+    const stepOut = smooth(span(t, [8.65, 9.65]));
+    Object.assign(T, { weight: 1, x: home.x + .55 * stepOut, z: home.z - 2.8 * stepOut, yaw: heading, walk: hold(t, [8.65, 9.45], .2), kneel: hold(t, S.kneel, .7), droop: hold(t, [-1, 1.7], .6), gasp: Math.max(hold(t, [2.3, 3.9], .7), hold(t, [7, 9], .7)), curtsy: hold(t, [4.2, 5], .45), hop: hold(t, S.joy, .4) });
     // Her godmother floats down out of the stars.
     godmother.object.visible = t > S.appear[0]; godmother.object.scale.setScalar(t > S.appear[0] ? Math.max(.05, smooth(span(t, [S.appear[0], S.appear[0] + .8]))) : 1); godmother.object.position.y = 1.3 * (1 - shown);
     Object.assign(F, { weight: 1, x: fairy.x, z: fairy.z, yaw: fairy.yaw + 1.45 * hold(t, [S.cast[0] - .3, S.joy[0]], .8), wave: hold(t, [2.5, 4.2], .8), cast: Math.max(.3, hold(t, S.cast, .5), hold(t, S.again, .5)), laugh: hold(t, [S.joy[0], 12.8], .6) });
@@ -106,17 +96,17 @@ export function createGodmotherScene({ THREE, scene, audio, reducedMotion = () =
     if (t > .9 && t < S.appear[1]) { trail += dt * 26; while (trail >= 1) { trail -= 1; const a = t * 5 + trail * 3; sparkle(fairy.x + Math.sin(a) * .7, 2.8 - 1.9 * Math.min(1, span(t, [.9, S.appear[1]])), fairy.z + Math.cos(a) * .7, { amount: 2, spread: .3, speed: .3, size: .13, life: 1.1, tint: 0xffe08a }); } }
     if (t > S.fly[0] && t < S.fly[1]) stream(span(t, S.fly), dt, [CX, 1, CZ]);
     if (t > S.horses[0] - .7 && t < S.horses[0]) stream(span(t, [S.horses[0] - .7, S.horses[0]]), dt, [CX + HARNESS[0][1], .6, CZ]);
-    if (clock.passed(.05)) sound('night');
-    if (clock.passed(.4)) sound('weep');
-    if (clock.passed(S.appear[0] - .3)) sound('appear');
-    if (clock.passed(S.greet[0])) sound('merry');
-    if (clock.passed(S.cast[0] + .5) || clock.passed(S.again[0] + .4)) sound('wand');
-    if (clock.passed(S.grow[0])) { sound('grow'); sparkle(CX, .9, CZ, { amount: 30, sphere: 1.6, size: .16, tint: 0xffe08a }); }
-    if (clock.passed(S.grow[1] - .3)) sparkle(CX, 1.9, CZ + 1, { amount: 34, sphere: 2.2, size: .18, tint: 0xfff0b0 });
-    if (clock.passed(S.run)) sound('scurry');
-    if (clock.passed(S.horses[0])) { sound('poof'); for (const [hx, hz] of HARNESS) sparkle(CX + hz, .8, CZ - hx, { amount: 24, sphere: 1.8, size: .16, tint: 0xf4d8ff }); }
-    if (clock.passed(S.horses[1])) sound('neigh');
-    if (clock.passed(S.joy[0] + .1)) sound('hooray');
+    if (passed(.05)) sound('night');
+    if (passed(.4)) sound('weep');
+    if (passed(S.appear[0] - .3)) sound('appear');
+    if (passed(S.greet[0])) sound('merry');
+    if (passed(S.cast[0] + .5) || passed(S.again[0] + .4)) sound('wand');
+    if (passed(S.grow[0])) { sound('grow'); sparkle(CX, .9, CZ, { amount: 30, sphere: 1.6, size: .16, tint: 0xffe08a }); }
+    if (passed(S.grow[1] - .3)) sparkle(CX, 1.9, CZ + 1, { amount: 34, sphere: 2.2, size: .18, tint: 0xfff0b0 });
+    if (passed(S.run)) sound('scurry');
+    if (passed(S.horses[0])) { sound('poof'); for (const [hx, hz] of HARNESS) sparkle(CX + hz, .8, CZ - hx, { amount: 24, sphere: 1.8, size: .16, tint: 0xf4d8ff }); }
+    if (passed(S.horses[1])) sound('neigh');
+    if (passed(S.joy[0] + .1)) sound('hooray');
   }
 
   function work(n, dt) {
@@ -151,20 +141,22 @@ export function createGodmotherScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0;
+    if (film.playing) { act(storyTime, step); passed = () => false; }
     else { const n = wonder.update(step); if (wonder.active) work(n, step); }
     for (const thing of [heroine, godmother, coach, scarecrow, mice, garden, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, wonder, heroine, godmother, coach, scarecrow, garden, sky]) thing.reset();
-    sparkles.clear(); next = heading = trail = 0; now = WONDERS.order[0]; rest(); hide(false); mice.go(atFeet); mice.reset(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [wonder, heroine, godmother, coach, scarecrow, garden, sky]) thing.reset();
+    sparkles.clear(); next = heading = trail = 0; now = WONDERS.order[0]; rest(); if (film.playing) { hide(false); mice.go(atFeet); } mice.reset(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.godmother, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.godmother, tapTargets: [
     { ...targetOf(heroine), cinematic: story.cinematic, onTap: story.onTap },
     ...[godmother, scarecrow, coach, coach.horses, mice, ...garden.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

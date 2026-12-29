@@ -1,3 +1,5 @@
+import { GOODBYE_TIME as goodbyeTime } from '../stories/cinderella/goodbye-watch.js';
+import { GODMOTHER_TIME as godmotherTime } from '../stories/cinderella/godmother-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
@@ -35,14 +37,14 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`invitation: the cameras clear the
   for (const plan of [...Object.values(INV.WONDER_CINEMATICS)]) assertCameraClear(plan, INV.invitationGround, 30, scale, INV.INVITATION_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`goodbye: the cameras clear the furniture and the roof (scale ${scale})`, () => {
-  for (const plan of [BYE.GOODBYE_INTRO, ...Object.values(BYE.WONDER_CINEMATICS)]) {
+  for (const plan of Object.values(BYE.WONDER_CINEMATICS)) {
     assertCameraClear(plan, BYE.goodbyeGround, 30, scale, BYE.GOODBYE_POSE);
     const orbit = createSceneOrbit(BYE.GOODBYE_POSE); orbit.setDistanceScale(scale); const intro = createStoryIntro(plan); intro.play();
     for (let frame = 0; frame <= plan.duration * 60; frame++) { const [x, y] = intro.apply(orbit.pose(), scale).position; assert.ok(y < roofAt(x) - .4, `under the roof at frame ${frame}`); intro.update(1 / 60); }
   }
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`godmother: the cameras clear the garden (scale ${scale})`, () => {
-  for (const plan of [GM.GODMOTHER_INTRO, ...Object.values(GM.WONDER_CINEMATICS)]) assertCameraClear(plan, GM.godmotherGround, 30, scale, GM.GODMOTHER_POSE);
+  for (const plan of Object.values(GM.WONDER_CINEMATICS)) assertCameraClear(plan, GM.godmotherGround, 30, scale, GM.GODMOTHER_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`gown: the cameras clear the pond (scale ${scale})`, () => {
   for (const plan of [GW.GOWN_INTRO, ...Object.values(GW.WONDER_CINEMATICS)]) assertCameraClear(plan, GW.gownGround, 30, scale, GW.GOWN_POSE);
@@ -199,13 +201,14 @@ test('invitation: reduced motion starts with everybody in place', () => {
 test('goodbye: the coach stands ready, she waves, and the mice give her a ribbon; twice', () => {
   const b = open(2), { GOODBYE_LAYOUT: P, GOODBYE_STEPS: T } = BYE, coach = b.at('Family coach');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, goodbyeTime);
     to(1); assert.ok(Math.hypot(b.at('Cinderella').x - P.lookout[0], b.at('Cinderella').z - P.lookout[1]) < .05, 'at the window'); assert.ok(!b.find('First star').visible && !b.find('Ribbon').visible);
     for (const [id, seat] of [['prunella', 'left'], ['marigold', 'right'], ['stepmother', 'front'], ['coachman', 'box']]) assert.ok(wrist(b, id, 'left', 'Hip').distanceTo(b.at(`Coach seat ${seat}`)) < .35, `${id} sits`);
     to(T.wave[0] + 1.2); assert.ok(wrist(b, 'cinderella', 'left').y > 1.7, 'she waves');
     to(T.give[1] + .1); assert.ok(b.at('Ribbon').distanceTo(wrist(b, 'cinderella', 'left')) < .15 && b.find('Skirt'), 'the ribbon is hers');
     to(T.settle + .3); assert.ok(b.find('First star').visible); assert.ok(b.at('Family coach').distanceTo(coach) < 1e-6, 'the coach has not left');
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('cinderella').cinematic(), 'Play tap is ready after Watch');
   }
   b.loader.unload();
 });
@@ -232,7 +235,7 @@ test('goodbye: reduced motion starts with everybody in place', () => {
 test('godmother: she appears, a pumpkin becomes a coach and two mice become horses; twice', () => {
   const b = open(3), { GODMOTHER_STEPS: T } = GM, horses = () => b.target('coach').object.children.filter(node => node.name === 'Mouse horse'), shown = () => b.mice().filter(mouse => mouse.visible).length;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, godmotherTime);
     to(1); assert.ok(!b.find('Fairy godmother').visible && !b.find('Coach trimmings').visible && horses().every(horse => !horse.visible)); assert.equal(shown(), 6); assert.ok(b.find('Skirt').scale.y < .7, 'she kneels');
     to(T.appear[1] + .1); assert.ok(b.find('Fairy godmother').visible && Math.abs(b.at('Fairy godmother').y) < .02, 'the godmother has landed');
     to(T.cast[0] + 1); assert.ok(b.at('Wand star').y > 1.6, 'the wand is up');
@@ -240,6 +243,7 @@ test('godmother: she appears, a pumpkin becomes a coach and two mice become hors
     to(T.horses[0]); b.mice().slice(0, 2).forEach((mouse, i) => { const at = horses()[i].getWorldPosition(new THREE.Vector3()); assert.ok(Math.hypot(mouse.position.x - at.x, mouse.position.z - at.z) < .1, `mouse ${i} is in the harness`); });
     to(T.settle + .3); assert.ok(horses().every(horse => horse.visible && horse.scale.x > .99)); assert.equal(shown(), 4);
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('cinderella').cinematic(), 'Play tap is ready after Watch');
   }
   b.loader.unload();
 });
