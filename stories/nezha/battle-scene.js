@@ -4,7 +4,7 @@ import { createHitBox,createStoryScene,toTapTarget } from '../../core/story-scen
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
-import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
+import { createActionClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createAoBing,glide } from './ao-bing.js';
 import { createStorySound } from './audio.js';
@@ -15,6 +15,7 @@ import { createDragonTrack } from './dragon.js';
 import { createBeachCrab,createSeagull } from './east-sea.js';
 import { createUniverseRing } from './magic.js';
 import { metadata } from './metadata.js';
+import { createBattleFilm } from './battle-watch.js';
 import { STORM_LAYOUT,createDolphins,createLighthouse,createStormIslands,createStormSea,createStormSky,createThunderCloud,createWaterspout,stormGround } from './storm-sea.js';
 
 // Scene 6, "Battle of the Dragon Prince": a misunderstanding on two rocks in a stormy
@@ -38,15 +39,7 @@ export const LEAP_BEAT=Object.freeze({roll:[.15,2.35],jump:[1.0,2.25],end:2.9});
 export const SHIELD_BEAT=Object.freeze({shield:[.2,2.1],end:2.9});
 export const BATTLE_STEPS=Object.freeze({ring:1.6,change:[4.2,5.7],spout:5.7,leap:8.4,farewell:[9.8,13.8],splash:11.95,salute:[11.5,13.1],settle:14});
 const S=BATTLE_STEPS;
-export const BATTLE_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  {t:0,look:[.8,1.6,-5],angle:-.42,distance:19,height:5.6},
-  {t:2.0,look:[1.6,1.5,-.2],angle:-.12,distance:9.4,height:1.9},
-  {t:4.1,look:[2.2,1.7,-.6],angle:.05,distance:8.4,height:1.7},
-  {t:5.7,look:[2.3,2.0,-1.4],angle:.08,distance:11.2,height:2.5},
-  {t:7.4,look:[1.4,1.7,.1],angle:-.05,distance:9.4,height:1.7},
-  {t:9.8,look:[-1.4,1.8,.4],angle:.22,distance:9.4,height:2.3},
-  {t:12.1,look:[-2.4,2.0,-1.8],angle:.10,distance:11.4,height:2.5},
-]});
+
 const tapPlan=(duration,keys)=>Object.freeze({duration,fromPose:true,absolute:true,keys});
 export const BATTLE_TAPS=Object.freeze({
   ring:tapPlan(3.6,[{t:.9,look:[1.5,1.5,-.2],angle:-.02,distance:8.6,height:1.8},{t:2.3,look:[1.2,1.5,0],angle:-.10,distance:8.8,height:2.0}]),
@@ -130,9 +123,10 @@ export function createBattleScene({THREE,scene,audio,reducedMotion=()=>false}){
   const play={ring:playRing,spout:playSpout,leap:playLeap,shield:playShield};
 
   function settle(){resetTravel(hero.travel);resetTravel(prince.human.travel);rest();prince.lead(null);prince.setMorph(0);if(!reducedMotion())prince.arrive();sea.setLevel(.82);}
-  const clock=createStoryClock({settle:S.settle,reducedMotion,onSettle:settle});
+  let storyTime=0,passed=()=>false;
+  const film=createBattleFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}});
   function opening(t,dt){
-    const beat=(name,from)=>{const u=t-from;if(u>=0&&u<=beats[name].end)play[name](u,step=>clock.passed(from+step));};
+    const beat=(name,from)=>{const u=t-from;if(u>=0&&u<=beats[name].end)play[name](u,step=>passed(from+step));};
     Object.assign(hero.travel,{weight:1,x:NX,z:NZ,throw:0,tuck:0,wave:hold(t,S.salute,.8)});
     prince.lead(lead);prince.setMorph(span(t,S.change));
     Object.assign(prince.human.travel,{cast:smooth(span(t,[S.change[0]-.5,S.change[0]+.4])),bow:0,wave:0});
@@ -143,27 +137,28 @@ export function createBattleScene({THREE,scene,audio,reducedMotion=()=>false}){
     if(t<S.farewell[0]){lead.track=prince.track;lead.distance=prince.rest;lead.swim=0;}
     else{const k=span(t,S.farewell);lead.track=farewell;lead.distance=leave+(farewell.length-leave)*glide(k,.3);lead.swim=smooth(k*4);if(k>.98)prince.dragon.object.visible=false;}
     if(t>S.leap+LEAP_BEAT.end)ask.size=.62*smooth((t-S.leap-LEAP_BEAT.end-1.4)/1.2);
-    if(clock.passed(.5)){sky.strike();sound('thunder');}
-    if(clock.passed(S.change[0])){sound('transform');magic([PX,1.4,PZ],true);}
-    if(clock.passed(S.farewell[0]+.2))sound('dragon');
-    if(clock.passed(S.splash)){sound('splash');splash.emit(at([-5.4,L.water+.2,-4.9]),{amount:34,speed:4.4,spread:1.3,size:.13});}
-    if(clock.passed(S.salute[0]))sound('greet');
+    if(passed(.5)){sky.strike();sound('thunder');}
+    if(passed(S.change[0])){sound('transform');magic([PX,1.4,PZ],true);}
+    if(passed(S.farewell[0]+.2))sound('dragon');
+    if(passed(S.splash)){sound('splash');splash.emit(at([-5.4,L.water+.2,-4.9]),{amount:34,speed:4.4,spread:1.3,size:.13});}
+    if(passed(S.salute[0]))sound('greet');
     if(t>S.farewell[0]+1.5)sea.setLevel(.82);
   }
-  const template=createStoryScene({...metadata.scenes[5],renderScene:scene,position:[-.28,2.9,6.2],target:[-.28,1.45,.8],intro:BATTLE_INTRO,lookUpLimit:60,orbitGround:stormGround});
+  const template=createStoryScene({...metadata.scenes[5],renderScene:scene,position:[-.28,2.9,6.2],target:[-.28,1.45,.8],lookUpLimit:60,orbitGround:stormGround});
   mergeRigidParts(THREE,scene);
   let regrow=1;
   function update(dt){
-    time+=dt;const t=clock.update(dt);clear();
-    if(!clock.settled)opening(t,dt);
+    time+=dt;const t=storyTime;clear();
+    if(film.playing)opening(t,dt);
     else{
       regrow=Math.min(1,regrow+dt/1.6);ask.size*=smooth(regrow);
       for(const [name,action] of Object.entries(clocks)){const u=action.update(dt);if(action.active)play[name](u,action.passed);else if(u>=0&&name==='leap')regrow=0;}
       if(regrow===0)ask.size=0;
     }
+    passed=()=>false;
     for(const thing of things)thing.update(dt);
     hero.update(dt);prince.update(dt);
-    if(!clock.settled&&t>S.farewell[1]-.08){prince.dragon.object.visible=false;}
+    if(film.playing&&t>S.farewell[1]-.08){prince.dragon.object.visible=false;}
     rise=ask.jump;hero.object.position.y=rise;
     projectile.update(dt,.9);wave.pose(dt,ask.run,ask.size);
     chest.set(NX,1.35+rise,NZ);shield.update(dt,chest,facing,ask.weave);
@@ -174,7 +169,7 @@ export function createBattleScene({THREE,scene,audio,reducedMotion=()=>false}){
     sparkles.update(dt);splash.update(dt);
   }
   // Nezha's taps go through his three skills; the wave always asks for a leap.
-  const free=()=>clock.settled&&!running();
+  const free=()=>!film.playing&&!running();
   const skills=['ring','leap','shield'];
   const nezhaTap={...hero,cinematic:()=>free()&&!reducedMotion()?BATTLE_TAPS[skills[turn]]:null,
     onTap(){if(!free()){hero.onTap();return;}start(skills[turn]);turn=(turn+1)%skills.length;}};
@@ -182,11 +177,16 @@ export function createBattleScene({THREE,scene,audio,reducedMotion=()=>false}){
     onTap(){if(free())start('leap');else{sound('wave');splash.emit(at([wave.object.position.x,1,wave.object.position.z]),{amount:16,speed:2.6,spread:1.2,size:.1});}}};
   const princeTap={id:prince.id,object:prince.object,hit:prince.hit,
     cinematic:()=>free()&&!reducedMotion()?BATTLE_TAPS[prince.next]??null:null,
-    onTap(){if(clock.settled&&running())prince.poke();else prince.onTap();}};
-  return template.complete({music: MUSIC.prince,update,tapTargets:[nezhaTap,princeTap,waveTap,cloud,spout,lighthouse,dolphins,crab,gull].map(toTapTarget),
-    reset(){
-      time=turn=rise=0;regrow=1;heading=NYAW;clock.reset();for(const action of Object.values(clocks))action.reset();
-      for(const thing of [...things,stream,shield,guard,wave])thing.reset();
-      hero.reset();prince.reset();rest();sparkles.clear();splash.clear();update(0);
-    }});
+    onTap(){if(!film.playing&&running())prince.poke();else prince.onTap();}};
+  const result=template.complete({music: MUSIC.prince,update,tapTargets:[nezhaTap,princeTap,waveTap,cloud,spout,lighthouse,dolphins,crab,gull].map(toTapTarget),
+    reset(){film.reset();resetPose();}});
+  function resetPose(){
+    storyTime=0;passed=()=>false;time=turn=rise=0;regrow=1;heading=NYAW;for(const action of Object.values(clocks))action.reset();
+    for(const thing of [...things,stream,shield,guard,wave])thing.reset();
+    hero.reset();prince.reset();rest();sparkles.clear();splash.clear();
+    if(!film.playing){resetTravel(hero.travel);resetTravel(prince.human.travel);prince.lead(null);prince.setMorph(0);sea.setLevel(.82);}
+    update(0);
+  }
+  resetPose();
+  return Object.assign(result,{watch:film});
 }
