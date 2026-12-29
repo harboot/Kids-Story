@@ -12,8 +12,8 @@ import {TRANSFORM_TAP,SWIM_TAP,palaceGround} from '../stories/nezha/palace-scene
 import {BATTLE_TAPS,stormGround} from '../stories/nezha/battle-scene.js';
 import {WRATH_TAPS,floodGround} from '../stories/nezha/wrath-scene.js';
 import {LOTUS_TAPS,lakeGround} from '../stories/nezha/lotus-scene.js';
-import {FESTIVAL_INTRO,FESTIVAL_TAPS,festivalGround} from '../stories/nezha/festival-scene.js';
-import {PEACE_INTRO,PEACE_TAPS,realmGround} from '../stories/nezha/peace-scene.js';
+import {FESTIVAL_TAPS,festivalGround} from '../stories/nezha/festival-scene.js';
+import {PEACE_TAPS,realmGround} from '../stories/nezha/peace-scene.js';
 import {buildScene,measureScene,checkCameraClearance} from './helpers/story-checks.mjs';
 test('Nezha registered in Legends; ten scenes and the closing page exposed',()=>{
   assert.equal(storyMetadata.nezha.category,'legends');
@@ -92,6 +92,21 @@ test('Storm and lotus Watch films start on request and restore Play',()=>{
     loader.unload();
   }
 });
+test('Hero and festival Watch films start on request and restore Play',()=>{
+  for(const index of [8,9]){
+    const {loader,scene}=buildScene(story.load().sceneFactories,index);
+    assert.equal(scene.config.intro,undefined);
+    assert.equal(scene.watch.playing,false);
+    assert.equal(scene.watch.duration,70);
+    assert.equal(scene.watch.captionTimes.length,7);
+    scene.watch.start();
+    assert.equal(scene.watch.playing,true);
+    scene.reset();
+    assert.equal(scene.watch.playing,false);
+    for(const target of scene.tapTargets)assert.doesNotThrow(()=>target.onTap({}));
+    loader.unload();
+  }
+});
 checkCameraClearance('nezha',[
   {name:'birth replay',plan:BIRTH_TAP,ground:estateGround},
   {name:'basket replay',plan:BASKET_TAP,ground:townGround},
@@ -101,8 +116,8 @@ checkCameraClearance('nezha',[
   ...Object.entries(BATTLE_TAPS).map(([name,plan])=>({name:'battle '+name,plan,ground:stormGround})),
   ...Object.entries(WRATH_TAPS).map(([name,plan])=>({name:'wrath '+name,plan,ground:floodGround})),
   ...Object.entries(LOTUS_TAPS).map(([name,plan])=>({name:'lotus '+name,plan,ground:lakeGround})),
-  {name:'hero',plan:PEACE_INTRO,ground:realmGround},...Object.entries(PEACE_TAPS).map(([name,plan])=>({name:'hero '+name,plan,ground:realmGround})),
-  {name:'festival',plan:FESTIVAL_INTRO,ground:festivalGround},...Object.entries(FESTIVAL_TAPS).map(([name,plan])=>({name:'festival '+name,plan,ground:festivalGround}))
+  ...Object.entries(PEACE_TAPS).map(([name,plan])=>({name:'hero '+name,plan,ground:realmGround})),
+  ...Object.entries(FESTIVAL_TAPS).map(([name,plan])=>({name:'festival '+name,plan,ground:festivalGround}))
 ]);
 test('The play camera stays close to Nezha in all scenes',()=>{
   for(let i=0;i<plannedScenes.length;i++){

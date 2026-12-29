@@ -30,9 +30,11 @@ export default Object.freeze({
       text: 'Di sebuah danau di langit, Taiyi membangunkan Nezha di dalam teratai ajaib. Nezha mendapat tombak api dan roda terbang!',
       narration: ["Di atas awan ada danau yang tenang dan sebuah teratai tertutup.","Taiyi mengingat Nezha dan mengirim kelopak cahaya ke bunga itu.","Kelopak bercahaya berkumpul di sekitar teratai.","Perlahan-lahan teratai itu mekar.","Nezha bangkit dengan baju zirah teratai dan tombak api.","Roda Api Angin muncul di bawah kakinya.","Nezha terbang mengelilingi danau lalu kembali ke teratai."] },
     hero: { title: 'Pahlawan Api dan Angin',
-      text: 'Nezha menemui Raja Naga tinggi di atas awan. Kali ini ia hanya menangkis dan meniup badai menjauh, dan mereka semua pun berteman.' },
+      text: 'Nezha menemui Raja Naga tinggi di atas awan. Kali ini ia hanya menangkis dan meniup badai menjauh, dan mereka semua pun berteman.',
+      narration: ["Tinggi di atas awan, Nezha terbang menemui Raja Naga.","Raja Naga datang menembus awan badai.","Nezha mengangkat selendangnya untuk menangkis semburan air.","Ia memutar tombaknya dan meniup badai dengan api dan angin.","Ao Bing berputar mengelilingi mereka saat awan mulai cerah.","Nezha dan Raja Naga saling membungkuk.","Akhirnya mereka semua menjadi teman."] },
     festival: { title: 'Penjaga Chentang',
-      text: 'Kota Chentang berterima kasih kepada penjaga mudanya dengan lampion, tarian, dan kembang api. Lalu Nezha dan Ao Bing terbang menuju matahari terbit, siap untuk petualangan baru!' },
+      text: 'Kota Chentang berterima kasih kepada penjaga mudanya dengan lampion, tarian, dan kembang api. Lalu Nezha dan Ao Bing terbang menuju matahari terbit, siap untuk petualangan baru!',
+      narration: ["Chentang mengadakan pesta untuk berterima kasih kepada penjaga mudanya.","Nezha terbang turun untuk ikut merayakan.","Warga menari dan melepas lampion bercahaya.","Kembang api menerangi langit di atas Chentang.","Perayaan gembira berlanjut hingga malam.","Nezha memanggil Ao Bing yang terbang datang menemuinya.","Saat langit merona merah muda, mereka terbang bersama menuju matahari terbit."] },
   },
   reading: {
     title: 'Nezha: Pahlawan Api Kecil',

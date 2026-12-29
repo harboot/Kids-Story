@@ -3,7 +3,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
-import { createActionClock,createStoryClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
+import { createActionClock,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { glide } from './ao-bing.js';
 import { createDragonKing,createFlyingDragon } from './ao-guang.js';
@@ -16,6 +16,7 @@ import { REALM_LAYOUT,createCloudRealm,createFlyingCranes,createStormClouds,crea
 import { createDragonTrack } from './dragon.js';
 import { createRainbow } from './lotus-lake.js';
 import { metadata } from './metadata.js';
+import { createPeaceFilm } from './peace-watch.js';
 import { createStormSky } from './storm-sea.js';
 import { KING_ENTRANCE,KING_HOME,KING_LOOP } from './wrath-scene.js';
 
@@ -38,14 +39,7 @@ export const WIND_BEAT=Object.freeze({raise:[.15,3.0],twirl:[.45,3.05],gust:[1.0
 export const CALL_BEAT=Object.freeze({roar:[.2,2.2],end:3.4});
 export const PEACE_STEPS=Object.freeze({hero:[.2,3.2],king:[.8,4.4],shield:4.2,wind:7.2,round:8.9,bow:[10.6,12.0],settle:14.0});
 const S=PEACE_STEPS;
-export const PEACE_INTRO=Object.freeze({duration:S.settle,absolute:true,keys:[
-  {t:0,look:[1.0,2.6,-3.5],angle:-.34,distance:16.5,height:4.6},
-  {t:2.6,look:[.6,2.5,-2.0],angle:-.18,distance:12.0,height:1.9},
-  {t:4.6,look:[1.0,3.0,-3.4],angle:-.06,distance:12.8,height:1.0},
-  {t:7.0,look:[.2,2.2,-.2],angle:.14,distance:8.4,height:1.4},
-  {t:9.4,look:[.2,2.5,-1.0],angle:.05,distance:12.2,height:2.6},
-  {t:12.0,look:[.5,2.7,-1.8],angle:-.12,distance:12.6,height:1.8},
-]});
+
 const tapPlan=(duration,keys)=>Object.freeze({duration,fromPose:true,absolute:true,keys});
 export const PEACE_TAPS=Object.freeze({
   fly:tapPlan(9.1,[{t:1.8,look:[.6,2.8,-.4],angle:.10,distance:13.0,height:2.2},{t:4.6,look:[0,4.0,-1.6],angle:.02,distance:13.8,height:1.6},{t:7.2,look:[-.5,2.8,-.2],angle:-.10,distance:12.6,height:2.2}]),
@@ -118,32 +112,34 @@ export function createPeaceScene({THREE,scene,audio,reducedMotion=()=>false}){
   }
   const play={fly:playFly,spear:playSpear,shield:playShield,wind:playWind,call:playCall};
   function settle(){resetTravel(hero.travel);rest();king.lead(null);stormy=false;}
-  const clock=createStoryClock({settle:S.settle,reducedMotion,onSettle:settle});
+  let storyTime=0,passed=()=>false;
+  const film=createPeaceFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}});
   function opening(t){
     const a=span(t,S.hero);if(a<1){ask.path=arrival;ask.k=a<=0?0:glide(a,.3);ask.rush=1-smooth((a-.70)/.28);}
     const k=span(t,S.king);king.lead(lead);lead.distance=k<=0?-8:kingEnd*glide(k,.32);lead.swim=1-.85*smooth((t-S.king[1]+.9)/.9);
     if(t>=S.hero[1]-.3)ask.yaw=t<S.wind-.4?TO_KING:t<S.bow[0]-.8?YAW:t<S.settle-1.6?TO_KING:YAW;
-    const beat=(name,from,who)=>{const u=t-from;if(u>=0&&u<=beats[name].end)play[name](u,step=>clock.passed(from+step),who);};
+    const beat=(name,from,who)=>{const u=t-from;if(u>=0&&u<=beats[name].end)play[name](u,step=>passed(from+step),who);};
     beat('shield',S.shield,king);beat('wind',S.wind);
     // Peace: Nezha and the king bow to each other while Ao Bing dances round them.
     const bow=hold(t,S.bow,.7);if(t>S.round){hero.travel.bow=.95*bow;king.motion.nod=.42*bow;king.motion.look=-.10*bow;}
     hero.travel.wave=.9*hold(t,[12.7,13.2],.7);
-    if(clock.passed(.6)){sky.strike();sound('thunder');}
-    if(clock.passed(S.hero[0]+.3))sound('fire');
-    if(clock.passed(S.king[0]+1.6))sound('king');
-    if(clock.passed(S.round)){friend.fly();sound('dragon');}
-    if(clock.passed(S.bow[0])){sound('peace');}
-    if(clock.passed(S.bow[0]+.7)){king.pearlAt(point);glint(point,0xaef3ff,20,2.4);}
-    if(clock.passed(12.7))sound('greet');
+    if(passed(.6)){sky.strike();sound('thunder');}
+    if(passed(S.hero[0]+.3))sound('fire');
+    if(passed(S.king[0]+1.6))sound('king');
+    if(passed(S.round)){friend.fly();sound('dragon');}
+    if(passed(S.bow[0])){sound('peace');}
+    if(passed(S.bow[0]+.7)){king.pearlAt(point);glint(point,0xaef3ff,20,2.4);}
+    if(passed(12.7))sound('greet');
   }
-  const template=createStoryScene({...metadata.scenes[8],renderScene:scene,position:[0,2.7,5.7],target:[.1,1.8,-.2],intro:PEACE_INTRO,lookUpLimit:60,orbitGround:realmGround});
+  const template=createStoryScene({...metadata.scenes[8],renderScene:scene,position:[0,2.7,5.7],target:[.1,1.8,-.2],lookUpLimit:60,orbitGround:realmGround});
   mergeRigidParts(THREE,scene);
   function update(dt){
-    time+=dt;const t=clock.update(dt);Object.assign(ask,{path:null,k:0,rush:0,yaw:YAW,weave:0,reach:0,power:0,from:null,gust:-1});
-    if(!clock.settled)opening(t);
+    time+=dt;const t=storyTime;Object.assign(ask,{path:null,k:0,rush:0,yaw:YAW,weave:0,reach:0,power:0,from:null,gust:-1});
+    if(film.playing)opening(t);
     else for(const [name,action] of Object.entries(clocks)){const u=action.update(dt);if(action.active)play[name](u,action.passed);}
     const want=stormy?0:1;calm+=(want-calm)*Math.min(1,dt*(want?1.15:1.5));blow+=Math.sign(want-blow)*Math.min(Math.abs(want-blow),dt/(want?2.6:2.2));
     realm.setCalm(calm);sky.setCalm(calm);rainbow.show(.55*smooth((calm-.6)/.4));clouds.pose(dt,blow);rings.pose(ask.gust);
+    passed=()=>false;
     for(const thing of things)thing.update(dt);
     let y=0;hero.travel.x=hero.travel.z=0;
     if(ask.path){
@@ -159,7 +155,7 @@ export function createPeaceScene({THREE,scene,audio,reducedMotion=()=>false}){
     if(ask.from){ask.from.object.updateWorldMatrix(true,true);ask.from.mouthAt(mouth);facing.copy(mouth).sub(chest).normalize();}
     wall.copy(chest).addScaledVector(facing,2.12);shield.update(dt,chest,facing,ask.weave);stream.update(dt,mouth,wall,ask.reach,ask.power);sparkles.update(dt);
   }
-  const free=()=>clock.settled&&!running()&&!king.flying&&!friend.flying,skills=['fly','spear','shield'];
+  const free=()=>!film.playing&&!running()&&!king.flying&&!friend.flying,skills=['fly','spear','shield'];
   const plan=name=>free()&&!reducedMotion()?PEACE_TAPS[name]:null;
   const skill=()=>stormy?'wind':skills[turn];
   const nezhaTap={...hero,cinematic:()=>plan(skill()),onTap(){if(!free()){hero.onTap();return;}clocks[skill()].start();if(skill()!=='wind')turn=(turn+1)%skills.length;}};
@@ -168,10 +164,13 @@ export function createPeaceScene({THREE,scene,audio,reducedMotion=()=>false}){
   const friendTap={id:friend.id,object:friend.object,hit:friend.hit,cinematic:()=>plan(game?'shield':'round'),
     onTap(){if(!free()){sound('dragon');return;}if(game)clocks.shield.start();else{friend.fly();sound('dragon');}game=1-game;}};
   const cloudTap={...clouds,cinematic:()=>stormy?plan('wind'):null};
-  return template.complete({music: MUSIC.hero,update,tapTargets:[nezhaTap,friendTap,kingTap,cloudTap,cranes,lantern].map(toTapTarget),
-    reset(){
-      time=turn=mood=game=trail=calm=blow=0;stormy=true;heading=YAW;clock.reset();for(const action of Object.values(clocks))action.reset();
-      for(const thing of [...things,clouds,rings,shield,stream,king,friend])thing.reset();
-      hero.reset();rest();sparkles.clear();update(0);
-    }});
+  const result=template.complete({music: MUSIC.hero,update,tapTargets:[nezhaTap,friendTap,kingTap,cloudTap,cranes,lantern].map(toTapTarget),
+    reset(){film.reset();resetPose();}});
+  function resetPose(){
+    storyTime=0;passed=()=>false;time=turn=mood=game=trail=calm=blow=0;stormy=film.playing;heading=YAW;for(const action of Object.values(clocks))action.reset();
+    for(const thing of [...things,clouds,rings,shield,stream,king,friend])thing.reset();
+    hero.reset();rest();sparkles.clear();if(!film.playing)settle();update(0);
+  }
+  resetPose();
+  return Object.assign(result,{watch:film});
 }
