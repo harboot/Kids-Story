@@ -1,3 +1,5 @@
+import { SLIPPER_TIME as slipperTime } from '../stories/cinderella/slipper-watch.js';
+import { WEDDING_TIME as weddingTime } from '../stories/cinderella/wedding-watch.js';
 import { MIDNIGHT_TIME as midnightTime } from '../stories/cinderella/midnight-watch.js';
 import { PUMPKIN_TIME as pumpkinTime } from '../stories/cinderella/pumpkin-watch.js';
 import { GOWN_TIME as gownTime } from '../stories/cinderella/gown-watch.js';
@@ -63,10 +65,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`pumpkin: the cameras clear the fo
   for (const plan of Object.values(PK.WONDER_CINEMATICS)) assertCameraClear(plan, PK.pumpkinGround, 30, scale, PK.PUMPKIN_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`slipper: the cameras clear the parlour (scale ${scale})`, () => {
-  for (const plan of [SL.SLIPPER_INTRO, ...Object.values(SL.WONDER_CINEMATICS)]) assertCameraClear(plan, SL.slipperGround, 30, scale, SL.SLIPPER_POSE);
+  for (const plan of Object.values(SL.WONDER_CINEMATICS)) assertCameraClear(plan, SL.slipperGround, 30, scale, SL.SLIPPER_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`wedding: the cameras clear the garden (scale ${scale})`, () => {
-  for (const plan of [WD.WEDDING_INTRO, ...Object.values(WD.WONDER_CINEMATICS)]) assertCameraClear(plan, WD.weddingGround, 30, scale, WD.WEDDING_POSE);
+  for (const plan of Object.values(WD.WONDER_CINEMATICS)) assertCameraClear(plan, WD.weddingGround, 30, scale, WD.WEDDING_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -418,7 +420,7 @@ test('slipper: it pops off both stepsisters and fits Cinderella, who has the oth
   const b = open(8), { SLIPPER_STEPS: T, SLIPPER_LAYOUT: P } = SL, found = b.find('Glass slipper from the stairs'), kept = b.find('Slipper from her pocket'), worn = [];
   b.target('cinderella').object.traverse(node => { if (node.name === 'Worn slipper') worn.push(node); });
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; }, tried = who => found.position.distanceTo(wrist(b, who, 'left', 'Ankle'));
+    const to = filmTo(b.scene, slipperTime), tried = who => found.position.distanceTo(wrist(b, who, 'left', 'Ankle'));
     to(T.first[0] + 1.2); assert.ok(tried('prunella') < .35, 'at the foot of Prunella'); to(T.first[1] + .35); assert.ok(found.position.y > 1.2, 'pop!');
     to(T.second[0] + 1.2); assert.ok(tried('marigold') < .35, 'at the foot of Marigold');
     to(T.fit[1] - .05); assert.ok(tried('cinderella') < .2, 'it fits'); assert.ok(b.target('cinderella').object.position.y < -.2, 'she sits');
@@ -426,6 +428,7 @@ test('slipper: it pops off both stepsisters and fits Cinderella, who has the oth
     to(T.settle + .4); assert.ok(worn.length === 2 && worn.every(one => one.visible) && !found.visible && !kept.visible);
     for (const who of ['prunella', 'marigold', 'stepmother', 'prince', 'cinderella']) assert.ok(Math.hypot(b.target(who).object.position.x - P[who].x, b.target(who).object.position.z - P[who].z) < .01, who);
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('cinderella').cinematic(), 'Play tap is ready after Watch');
   }
   b.loader.unload();
 });
@@ -451,13 +454,14 @@ test('slipper: reduced motion starts with both slippers on her feet', () => {
 test('wedding: down the aisle, the stepfamily says sorry, and the godmother floats down; twice', () => {
   const b = open(9), { WEDDING_STEPS: T, WEDDING_LAYOUT: P } = WD, her = b.target('cinderella').object, fairy = b.target('godmother').object;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    const to = filmTo(b.scene, weddingTime);
     to(1); assert.ok(her.position.z < -7.9 && !fairy.visible, 'under the arch');
     to(T.sorry[0] + .6); for (const who of ['stepmother', 'prunella', 'marigold']) assert.ok(b.target(who).object.position.distanceTo(her.position) < 3.1, who);
     to(T.float[0] + .3); assert.ok(fairy.visible && fairy.position.y > 2.5, 'in the air');
     to(T.settle + .4); for (const who of ['stepmother', 'prunella', 'marigold', 'king', 'godmother', 'prince', 'cinderella']) assert.ok(b.target(who).object.position.distanceTo(new THREE.Vector3(P[who].x, 0, P[who].z)) < .01, who);
     assert.ok(b.find('Bridal bouquet').position.distanceTo(wrist(b, 'cinderella', 'right')) < .2, 'the bouquet in her hand');
     b.scene.reset();
+    assert.ok(!b.scene.watch.playing && b.target('cinderella').cinematic(), 'Play tap is ready after Watch');
   }
   b.loader.unload();
 });
