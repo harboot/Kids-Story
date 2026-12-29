@@ -45,7 +45,7 @@ function buildBoard(THREE, parent) {
     piece(null, round, white, x + .015, y + .02, z + .03, .015, .018, .01, into);
   };
   // The bird, seen from its side and flying to the right.
-  const bird = addGroup(THREE, parent, 'Coloring bird', -.02, 3.68, .12);
+  const bird = addGroup(THREE, parent, 'Coloring bird', -.02, 3.94, .12);
   piece('bird-body', round, white, -.05, 0, 0, .5, .32, .13, bird);
   piece('bird-body', round, white, .42, .2, 0, .26, .25, .12, bird);
   piece('bird-body', round, white, .02, -.14, .07, .34, .17, .09, bird);
@@ -77,7 +77,7 @@ function buildBoard(THREE, parent) {
     return { wing, s };
   });
   // The fish, seen from its side and swimming to the right.
-  const fish = addGroup(THREE, parent, 'Coloring fish', .08, 1.5, .12);
+  const fish = addGroup(THREE, parent, 'Coloring fish', .08, 1.28, .12);
   piece('fish-body', round, sky, 0, 0, 0, .6, .38, .14, fish);
   for (const [x, tall] of [[-.22, .3], [.03, .34]]) piece('fish-stripes', round, pink, x, 0, .1, .065, tall, .07, fish);
   piece('fish-fins', round, pink, -.08, .4, -.02, .27, .15, .045, fish).rotation.z = .3;
