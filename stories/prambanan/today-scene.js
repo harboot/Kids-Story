@@ -7,13 +7,14 @@ import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createCueSound } from '../../core/story-sound.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { SOUNDS } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBackgroundVillager, createPalacePerson } from './characters.js';
 import { createBird } from './finale-scene.js';
 import { createSetGround, todayTint } from './ground.js';
 import { addFinaleAtmosphere, addTropicalForestRing } from './landscape.js';
+import { createTodayFilm } from './today-watch.js';
 import { metadata } from './metadata.js';
 import { createDistantTemples } from './midnight-scene.js';
 import { createRaraStatue } from './statue.js';
@@ -48,22 +49,6 @@ export const TODAY_POSE = {
   position: [0, 1.7, 5.6], target: [.25, 1.65, -.6],
   framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
 };
-export const TODAY_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    // The children run up the path, the temples tall behind them.
-    { t: 0, look: [-3.7, 1.3, 1.8], angle: .4, distance: 4.6, height: .3 },
-    { t: 2.2, look: [-1.2, 1.35, .3], angle: -.2, distance: 4, height: .25 },
-    // The guide tells the old story: his face.
-    { t: 3.9, look: [.45, 1.58, -.8], angle: -.5, distance: 2.6, height: .06 },
-    { t: 5.2, look: [.45, 1.58, -.8], angle: -.42, distance: 2.6, height: .06 },
-    // Rara's statue shines softly.
-    { t: 6.8, look: [2.05, 1.85, -1.8], angle: -.3, distance: 3.6, height: .1 },
-    { t: 8.4, look: [2.05, 1.9, -1.8], angle: -.24, distance: 3.2, height: .05 },
-    // Doves fly over the tall temples and the lanterns light.
-    { t: 10.2, look: [.2, 3.9, -8], angle: .02, distance: 12.6, height: -.9 },
-  ],
-});
 // The statue's story tap: it shines again and the children look up.
 export const GLOW_AGAIN = Object.freeze({
   duration: 5, fromPose: true, absolute: true,
@@ -83,7 +68,7 @@ export function todayGround(x, z) {
 
 export function createTodayScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'today'),
-    renderScene: scene, ...TODAY_POSE, intro: TODAY_INTRO });
+    renderScene: scene, ...TODAY_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, box, round } = kit;
   const lights = setupSceneLighting(THREE, scene, {
@@ -147,12 +132,13 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
   for (const { root } of passing) root.scale.setScalar(2);
   const sparks = createSparkles(THREE, scene, { count: 60, name: 'Soft statue light' });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
+  let storyTime = 0, passed = () => false;
+  const film = createTodayFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const shine = createActionClock(GLOW_AGAIN.duration), flare = createActionClock(2.6), takeoff = createActionClock(3.4), chime = createActionClock(2.4);
   const twinkle = createActionClock(2.4);
   const storyTap = createStoryTap({
     plan: GLOW_AGAIN,
-    ready: () => clock.settled && !shine.active,
+    ready: () => !film.playing && !shine.active,
     playing: () => shine.active,
     start() { shine.start(); sound('statueGlow'); },
     react() { twinkle.start(); sound('statueGlow'); },
@@ -163,15 +149,16 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
   function update(dt) {
     idle += dt;
     atmosphere.update(dt);
-    const t = clock.update(dt), again = shine.update(dt), settled = clock.settled;
+    const t = film.playing ? storyTime : S.settle, again = shine.update(dt), settled = !film.playing;
     if (!reducedMotion()) {
-      if (clock.passed(.4)) sound('children');
-      if (clock.passed(S.tell[0] + .3)) sound('greet');
-      if (clock.passed(S.glow[0])) sound('statueGlow');
-      if (clock.passed(S.lanterns[0])) sound('lanternGlow');
-      if (clock.passed(S.birds[0] + .3)) sound('doves');
-      if ([.2, 1, 1.8].some(step => clock.passed(S.glow[0] + step))) shimmer();
+      if (passed(.4)) sound('children');
+      if (passed(S.tell[0] + .3)) sound('greet');
+      if (passed(S.glow[0])) sound('statueGlow');
+      if (passed(S.lanterns[0])) sound('lanternGlow');
+      if (passed(S.birds[0] + .3)) sound('doves');
+      if ([.2, 1, 1.8].some(step => passed(S.glow[0] + step))) shimmer();
     }
+    passed = () => false;
     if ([1.1, 1.9, 2.7].some(step => shine.passed(step))) shimmer();
     // The children run to the guide, listen, then look up at the statue.
     const looking = Math.max(settled ? 0 : hold(t, S.look, .6), again < 0 ? 0 : hold(again, [.6, 3.9], .6));
@@ -227,19 +214,21 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
     });
   }
 
-  function reset() {
+  function resetPose() {
+    storyTime = 0; passed = () => false;
     idle = 0;
     guideYaw = L.guide.toChildren;
     atmosphere.reset();
     sparks.clear();
-    for (const action of [clock, shine, flare, takeoff, chime, twinkle, storyTap]) action.reset();
-    for (const kid of kids) { kid.heading = kid.start.yaw; kid.person.reset(); }
+    for (const action of [shine, flare, takeoff, chime, twinkle, storyTap]) action.reset();
+    for (const kid of kids) { kid.heading = film.playing ? kid.start.yaw : L[kid.id].rest; kid.person.reset(); }
     for (const actor of [guide, ...visitors]) actor.reset();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({
+  return Object.assign(template.complete({
     update, reset, music: MUSIC.today,
     tapTargets: [
       { ...statue, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
@@ -251,5 +240,5 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
       { id: 'courtyard-doves', object: birds, hit: createHitBox(THREE, birds, { y: .31, radius: .66 }),
         onTap() { if (!takeoff.active) takeoff.start(); sound('doves'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }

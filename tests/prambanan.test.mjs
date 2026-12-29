@@ -1,3 +1,5 @@
+import { FINALE_TIME as finaleTime } from '../stories/prambanan/finale-watch.js';
+import { TODAY_TIME as todayTime } from '../stories/prambanan/today-watch.js';
 import { DAWN_TIME as dawnTime } from '../stories/prambanan/dawn-watch.js';
 import { FLEE_TIME as fleeTime } from '../stories/prambanan/flee-watch.js';
 import { MIDNIGHT_TIME as midnightTime } from '../stories/prambanan/midnight-watch.js';
@@ -10,7 +12,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/prambanan/index.js';
 import { SOUNDS } from '../stories/prambanan/audio.js';
-import { COUNT_REPLAY, FINALE_INTRO, FINALE_POSE, STATUE_STEPS, finaleGround } from '../stories/prambanan/finale-scene.js';
+import { COUNT_REPLAY, FINALE_POSE, STATUE_STEPS, finaleGround } from '../stories/prambanan/finale-scene.js';
 import { DAWN_POSE, DAWN_STEPS, GLOW_REPLAY, dawnGround } from '../stories/prambanan/dawn-scene.js';
 import { MIDNIGHT_POSE, MIDNIGHT_STEPS, STONES_REPLAY, midnightGround } from '../stories/prambanan/midnight-scene.js';
 import { DOUBT_REPLAY, PROPOSAL_POSE, PROPOSAL_STEPS, proposalGround } from '../stories/prambanan/proposal-scene.js';
@@ -19,7 +21,7 @@ import { IDEA_REPLAY, WORRY_POSE, WORRY_STEPS, worryGround } from '../stories/pr
 import { FLEE_LAYOUT, FLEE_POSE, FLEE_STEPS, STONE_CINEMATIC, fleeGround } from '../stories/prambanan/flee-scene.js';
 import { CONDITION_POSE, CONDITION_STEPS, THOUSAND_REPLAY, conditionGround } from '../stories/prambanan/condition-scene.js';
 import { DANCE_REPLAY, MORNING_LAYOUT, MORNING_POSE, MORNING_STEPS, morningGround } from '../stories/prambanan/morning-scene.js';
-import { GLOW_AGAIN, TODAY_INTRO, TODAY_LAYOUT, TODAY_POSE, TODAY_STEPS, todayGround } from '../stories/prambanan/today-scene.js';
+import { GLOW_AGAIN, TODAY_LAYOUT, TODAY_POSE, TODAY_STEPS, todayGround } from '../stories/prambanan/today-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -277,7 +279,7 @@ test('the spirits look up at the glow, drop the last stone and fly away from the
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Prambanan finale camera clears the complex at scale ${scale}`, () => {
-  for (const plan of [FINALE_INTRO, COUNT_REPLAY]) assertCameraClear(plan, finaleGround, 36, scale, FINALE_POSE);
+  for (const plan of [COUNT_REPLAY]) assertCameraClear(plan, finaleGround, 36, scale, FINALE_POSE);
 });
 
 test('Bandung counts the temples, turns to Rara, she gently turns to stone and the sun rises', () => {
@@ -300,26 +302,29 @@ test('Bandung counts the temples, turns to Rara, she gently turns to stone and t
     rara.traverse(node => { if (node.isMesh && node.material.visible && node.material.color) out.push(node.material.color.getHex()); });
     return out;
   };
+  const settled = color();
+  const to = watchTo(scene, finaleTime);
   const start = color();
   const bandung = scene.scene.getObjectByName('Bandung Bondowoso');
   const yaw = bandung.rotation.y;
   assert.equal(stone.position.y, .18, 'the last stone lies on the ground');
   const advance = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  advance(STATUE_STEPS.count[1] - .3);
+  to(STATUE_STEPS.count[1] - .3);
   assert.ok(Math.abs(bandung.rotation.y - yaw) > .8, 'he sweeps across the temples as he counts');
   assert.ok(cues.includes(SOUNDS.guardCount));
-  advance(STATUE_STEPS.stone[0] + 1.2 - STATUE_STEPS.count[1] + .3);
+  to(STATUE_STEPS.stone[0] + 1.2);
   assert.ok(Math.abs(bandung.rotation.y + 1.74) < .05, 'he faces Rara');
   const changing = color();
   assert.ok(changing.some((value,i) => value !== start[i]));
   assert.ok(changing.some((value,i) => value === start[i]));
-  advance(9.4 - STATUE_STEPS.stone[0] - 1.2);
+  to(9.4);
   assert.ok(flock.visible);
   assert.ok(cues.includes(SOUNDS.sunriseGong));
-  advance(STATUE_STEPS.settle + 3 - 9.4);
+  to(STATUE_STEPS.settle);
   assert.equal(flock.visible, false);
   assert.ok(sun.position.y > 6);
   assert.ok(color().every((value,i) => value !== start[i]));
+  scene.reset();
   const counter = scene.tapTargets.find(target => target.id === 'bandung');
   assert.ok(counter.cinematic());
   counter.onTap();
@@ -330,8 +335,11 @@ test('Bandung counts the temples, turns to Rara, she gently turns to stone and t
   advance(3);
   assert.equal(stone.position.y, .18);
   scene.reset();
-  assert.deepEqual(color(),start);
-  assert.ok(sun.position.y < 0);
+  assert.deepEqual(color(), settled);
+  assert.ok(sun.position.y > 6);
+  const replay = watchTo(scene, finaleTime);
+  replay(STATUE_STEPS.stone[0] + 1.2);
+  assert.deepEqual(color(), changing);
   loader.unload();
 });
 
@@ -436,29 +444,31 @@ test('Rara feeds the stag from her hand, dances, and the procession comes to the
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Today cameras clear the statue, lanterns and temples at scale ${scale}`, () => {
-  for (const plan of [TODAY_INTRO, GLOW_AGAIN]) assertCameraClear(plan, todayGround, 36, scale, TODAY_POSE);
+  for (const plan of [GLOW_AGAIN]) assertCameraClear(plan, todayGround, 36, scale, TODAY_POSE);
 });
 
 test('the children run to the guide, the statue shines softly and the lanterns light', () => {
   const cues = [];
   const { loader, scene } = buildScene(story.load().sceneFactories, at('today'), { playCue: cue => cues.push(cue) });
   const advance = runner(scene), named = name => scene.scene.getObjectByName(name);
-  const girl = named('Visiting girl'), start = girl.position.clone();
+  const girl = named('Visiting girl'), home = girl.position.clone();
+  const to = watchTo(scene, todayTime);
   let stone, glass;
   named('Stone Rara').traverse(node => { if (node.isMesh && node.material.emissive?.getHex()) stone = node.material; });
   named('Evening lanterns').traverse(node => { if (node.isMesh && node.material.emissive?.getHex()) glass = node.material; });
   assert.equal(stone.emissiveIntensity, 0);
   assert.equal(glass.emissiveIntensity, 0);
-  advance(TODAY_STEPS.tell[0] + .5);
+  to(TODAY_STEPS.tell[0] + .5);
   const [x, , z] = TODAY_LAYOUT.girl.path.at(-1);
   assert.ok(Math.hypot(girl.position.x - x, girl.position.z - z) < .01, 'she has reached the guide');
-  advance(TODAY_STEPS.glow[0] + 1.4 - TODAY_STEPS.tell[0] - .5);
+  to(TODAY_STEPS.glow[0] + 1.4);
   assert.ok(stone.emissiveIntensity > .4);
   assert.ok(cues.includes(SOUNDS.statueGlow));
-  advance(TODAY_STEPS.settle + 2 - TODAY_STEPS.glow[0] - 1.4);
+  to(TODAY_STEPS.settle);
   assert.equal(stone.emissiveIntensity, 0);
   assert.ok(glass.emissiveIntensity > .6);
   assert.equal(named('Doves over the temples').visible, false);
+  scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'rara-statue');
   assert.ok(target.cinematic());
   target.onTap();
@@ -466,7 +476,7 @@ test('the children run to the guide, the statue shines softly and the lanterns l
   assert.ok(stone.emissiveIntensity > .4);
   scene.reset();
   assert.equal(stone.emissiveIntensity, 0);
-  assert.equal(glass.emissiveIntensity, 0);
-  assert.deepEqual(girl.position.toArray(), start.toArray());
+  assert.ok(glass.emissiveIntensity > .6);
+  assert.deepEqual(girl.position.toArray(), home.toArray());
   loader.unload();
 });
