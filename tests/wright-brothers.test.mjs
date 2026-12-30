@@ -6,8 +6,10 @@ import { storyMetadata } from '../stories/catalog.js';
 import { FLIGHT, TOY_HEIGHT, flightAt } from '../stories/wright-brothers/flying-toy.js';
 import { MUSIC } from '../stories/wright-brothers/music.js';
 import { PARLOUR } from '../stories/wright-brothers/parlour.js';
-import { FLIGHT_CINEMATIC, FLIGHT_STORY, TOY_INTRO, TOY_LAYOUT as L, TOY_POSE, TOY_STEPS as S, toyGround } from '../stories/wright-brothers/toy-scene.js';
-import { KITES, KITES_INTRO, KITES_LAYOUT as KL, KITES_POSE, KITES_STEPS as KS, LOOPS, LOOPS_CINEMATIC, kitesGround } from '../stories/wright-brothers/kites-scene.js';
+import { TOY_TIME } from '../stories/wright-brothers/toy-watch.js';
+import { KITES_TIME } from '../stories/wright-brothers/kites-watch.js';
+import { FLIGHT_CINEMATIC, FLIGHT_STORY, TOY_LAYOUT as L, TOY_POSE, TOY_STEPS as S, toyGround } from '../stories/wright-brothers/toy-scene.js';
+import { KITES, KITES_LAYOUT as KL, KITES_POSE, KITES_STEPS as KS, LOOPS, LOOPS_CINEMATIC, kitesGround } from '../stories/wright-brothers/kites-scene.js';
 import { BIKE } from '../stories/wright-brothers/bicycle.js';
 import { BICYCLES_INTRO, BICYCLES_LAYOUT as BL, BICYCLES_POSE, BICYCLES_STEPS as BS, RIDE, RIDE_CINEMATIC, RIDE_STORY, bicyclesGround } from '../stories/wright-brothers/bicycles-scene.js';
 import { BOX_INTRO, BOX_LAYOUT as XL, BOX_POSE, BOX_STEPS as XS, KITE_LOW, KITE_SKY, SWOOP, SWOOP_CINEMATIC, boxGround } from '../stories/wright-brothers/box-scene.js';
@@ -33,7 +35,7 @@ test('every scene has its own music for several instruments, with changing secti
 test('a true life, in its own category', () => assert.equal(storyMetadata['wright-brothers'].category, 'people'));
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`toy: the cameras clear the walls, the family and the furniture (scale ${scale})`, () => {
-  for (const plan of [TOY_INTRO, FLIGHT_CINEMATIC]) assertCameraClear(plan, toyGround, 14, scale, TOY_POSE);
+  for (const plan of [FLIGHT_CINEMATIC]) assertCameraClear(plan, toyGround, 14, scale, TOY_POSE);
 });
 
 test('toy: a flight is smooth, starts in his hands, touches the ceiling and ends on the table', () => {
@@ -47,9 +49,11 @@ test('toy: a flight is smooth, starts in his hands, touches the ceiling and ends
 test('toy: Father hides it, lets it fly to the ceiling, and it lands between the brothers; then taps take turns', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 0), find = name => scene.scene.getObjectByName(name);
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const film = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   const toy = find('Flying toy'), father = find('Father'), resting = () => Math.hypot(toy.position.x - L.rest[0], toy.position.y - L.rest[1], toy.position.z - L.rest[2]) < .01;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start();
+    let t = 0; const to = time => { film(TOY_TIME(time) - TOY_TIME(t)); t = time; };
     to(.5); assert.ok(!toy.visible && father.position.z < PARLOUR.back, 'he is still in the hall');
     to(S.walk[1] + .1); assert.ok(!toy.visible && Math.abs(father.position.z - L.father.z) < .05, 'he hides it');
     to(S.launch - .1); assert.ok(toy.visible && toy.scale.x > .99);
@@ -89,17 +93,19 @@ test('toy: the family fits the room: feet on the floor, seated ones on their sea
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`kites: the cameras clear the hill, the stall and the people (scale ${scale})`, () => {
-  for (const plan of [KITES_INTRO, LOOPS_CINEMATIC]) assertCameraClear(plan, kitesGround, 16, scale, KITES_POSE);
+  for (const plan of [LOOPS_CINEMATIC]) assertCameraClear(plan, kitesGround, 16, scale, KITES_POSE);
 });
 
 test('kites: friends pay and take their kites, all five fly on strings from their hands; then taps take turns', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 1), find = name => scene.scene.getObjectByName(name);
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const film = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   const kites = KITES.map((entry, i) => find(i ? `Kite of ${entry.who}` : 'Kite')), rose = find('Rose'), sam = find('Sam');
   const strings = []; scene.scene.traverse(node => { if (node.name === 'Kite string') strings.push(node); });
   const up = () => kites.every((kite, i) => Math.hypot(...['x', 'y', 'z'].map((axis, k) => kite.position[axis] - KITES[i].sky[k])) < .5);
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start();
+    let t = 0; const to = time => { film(KITES_TIME(time) - KITES_TIME(t)); t = time; };
     to(1); assert.ok(kites[0].position.y < 1.5 && kites[1].position.y < 1.5 && kites[3].position.y > 5, 'two friends already fly theirs');
     assert.deepEqual(strings.map(string => string.visible), [false, false, false, true, true]);
     to(KS.pay[0][0] + .3); assert.ok(find('Paid penny').visible && Math.hypot(rose.position.x + 2.75, rose.position.z - 2.15) < .1);
@@ -405,4 +411,23 @@ test('higher: the Flyer is high over a village, a river and a railway with a tra
   for (const id of ['train', 'church', 'boat']) assert.ok(scene.tapTargets.some(entry => entry.id === id), id);
   assert.ok(HEIGHTS.higher > 9);
   loader.unload();
+});
+
+
+test('Wright brothers toy and kites Watch integration', () => {
+  for (const [index, id] of [[0, 'toy'], [1, 'orville']]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch, hero = scene.tapTargets.find(item => item.id === id);
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    loader.unload();
+  }
 });
