@@ -70,9 +70,9 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
         if(!n.isMesh)return;
         // EdgesGeometry suppresses the internal edges of coplanar triangles.
         const edges=new THREE.EdgesGeometry(n.geometry,35);
-        const line=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false}));
+        const line=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:config.outlineColor ?? 0xffffff,transparent:true,opacity:.95,depthTest:false}));
         line.renderOrder=20; n.add(line);
-        n.material=new THREE.MeshBasicMaterial({color:0x98f3ff,transparent:true,opacity:.08,depthTest:false,depthWrite:false});
+        n.material=new THREE.MeshBasicMaterial({color:0x98f3ff,transparent:true,opacity:.16,depthTest:false,depthWrite:false});
         n.renderOrder=19;
       });
       const holder=new THREE.Group(); holder.position.fromArray(piece.position); holder.rotation.y=piece.yaw ?? 0;
@@ -90,8 +90,12 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     const resize=()=>{
       const w=overlay.clientWidth,h=overlay.clientHeight,aspect=w/Math.max(h,1);
       camera.aspect=aspect;
-      const base=config.camera.fov ?? 45, reference=config.camera.referenceAspect ?? 1.3;
-      camera.fov=aspect<reference ? THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base)/2)*reference/aspect)) : base;
+      const portrait=aspect<1 && config.camera.portrait;
+      const pose=portrait || config.camera;
+      camera.position.fromArray(pose.position); camera.lookAt(...pose.target);
+      const base=pose.fov ?? 45, reference=config.camera.referenceAspect ?? 1.3;
+      camera.fov=portrait ? base : aspect<reference ? THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base)/2)*reference/aspect)) : base;
+      for(const item of items) item.holder.position.fromArray(portrait && item.piece.portraitPosition ? item.piece.portraitPosition : item.piece.position);
       camera.updateProjectionMatrix(); view.renderer.setSize(w,h,false);
     };
     observer=new ResizeObserver(resize); observer.observe(overlay); resize();
@@ -117,14 +121,14 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       ray.setFromCamera(ndc,camera); camera.getWorldDirection(normal); plane.setFromNormalAndCoplanarPoint(normal,p3);
       const point=ray.ray.intersectPlane(plane,new THREE.Vector3());
       if(point) item.model.position.copy(drag.near ? new THREE.Vector3() : item.holder.worldToLocal(point));
-      item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(drag.near?0xffdf42:0xffffff);});
+      item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(drag.near?0xffdf42:(config.outlineColor ?? 0xffffff));});
     }
     tray.addEventListener('pointerdown',e=>{if(index>=items.length||drag)return;e.preventDefault();tray.setPointerCapture(e.pointerId);drag={id:e.pointerId,near:false};items[index].model.visible=true;dragTo(e);});
     tray.addEventListener('pointermove',dragTo);
     function finish(e,accept) {
       if(!drag||drag.id!==e.pointerId)return;
       const item=items[index],placed=accept&&drag.near; drag=null; item.model.position.set(0,0,0);
-      item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(0xffffff);});
+      item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(config.outlineColor ?? 0xffffff);});
       if(placed) {item.outline.visible=false;index++;if(index===items.length){tray.hidden=true;finishedAt=performance.now();celebration=config.celebrate?.(scene) ?? null;}}
       else item.model.visible=false;
       label();
