@@ -19,8 +19,10 @@ import { RAINBOW_TIME } from '../stories/newton/rainbow-watch.js';
 import { TELESCOPE_TIME } from '../stories/newton/telescope-watch.js';
 import { LENS_CINEMATIC, LENS_STORY, RAINBOW_LAYOUT as RL, RAINBOW_POSE, RAINBOW_STEPS as RS, rainbowGround } from '../stories/newton/rainbow-scene.js';
 import { PEEK, TELESCOPE_LAYOUT as TL, TELESCOPE_POSE, TELESCOPE_STEPS as TS, VENUS_CINEMATIC, VENUS_STORY, telescopeGround } from '../stories/newton/telescope-scene.js';
-import { ORBIT_CINEMATIC, ORBIT_STORY, QUESTION_INTRO, QUESTION_LAYOUT as QL, QUESTION_POSE, QUESTION_STEPS as QS, questionGround } from '../stories/newton/question-scene.js';
-import { MEMORY_SIZE, MEMORIES_INTRO, MEMORIES_LAYOUT as ML, MEMORIES_POSE, MEMORIES_STEPS as MS, REMEMBER_CINEMATIC, REMEMBER_STORY, memoriesGround } from '../stories/newton/memories-scene.js';
+import { QUESTION_TIME } from '../stories/newton/question-watch.js';
+import { MEMORIES_TIME } from '../stories/newton/memories-watch.js';
+import { ORBIT_CINEMATIC, ORBIT_STORY, QUESTION_LAYOUT as QL, QUESTION_POSE, QUESTION_STEPS as QS, questionGround } from '../stories/newton/question-scene.js';
+import { MEMORY_SIZE, MEMORIES_LAYOUT as ML, MEMORIES_POSE, MEMORIES_STEPS as MS, REMEMBER_CINEMATIC, REMEMBER_STORY, memoriesGround } from '../stories/newton/memories-scene.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { AR_APPLE, AR_EARTH, AR_WORLD_HEIGHT, createNewtonAR } from '../stories/newton/ar-adapter.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
@@ -328,7 +330,21 @@ test('telescope: Jupiter swells into view; a tap swings the tube to Venus and ba
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`question: the cameras stay inside the study (scale ${scale})`, () => {
-  for (const plan of [QUESTION_INTRO, ORBIT_CINEMATIC]) assertCameraClear(plan, questionGround, 16, scale, QUESTION_POSE);
+  assertCameraClear(ORBIT_CINEMATIC, questionGround, 16, scale, QUESTION_POSE);
+});
+
+test('Newton question and memories Watch films start on request and restore Play', () => {
+  for (const index of [8, 9]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    assert.equal(scene.config.intro, undefined);
+    assert.equal(scene.watch.playing, false);
+    assert.equal(scene.watch.duration, 70);
+    assert.equal(scene.watch.captionTimes.length, 7);
+    scene.watch.start(); assert.equal(scene.watch.playing, true);
+    scene.reset(); assert.equal(scene.watch.playing, false);
+    for (const target of scene.tapTargets) assert.doesNotThrow(() => target.onTap({}));
+    loader.unload();
+  }
 });
 
 test('question: Halley calls, the planets circle, the book comes off the press; a tap whirls them again', () => {
@@ -337,8 +353,13 @@ test('question: Halley calls, the planets circle, the book comes off the press; 
   const halley = find('Halley'), book = find('Great book'), planets = find('Planet paths'), page = find('Flying page');
   const at = (node, [x, y, z]) => Math.hypot(node.position.x - x, node.position.y - y, node.position.z - z) < .1;
   for (let play = 0; play < 2; play++) {
+    scene.watch.start(); scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(QUESTION_TIME(time) * 60));
+      for (; frame < end; frame++) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+    };
     assert.ok(!book.visible && !planets.visible && Math.hypot(halley.position.x - QL.door[0], halley.position.z - QL.door[1]) < .1);
-    run(QS.settle + .5);
+    to(QS.settle - .05);
     assert.ok(book.visible && at(book, QL.book) && planets.visible && Math.hypot(halley.position.x - QL.halley[0], halley.position.z - QL.halley[1]) < .1);
     scene.reset();
   }
@@ -352,7 +373,7 @@ test('question: Halley calls, the planets circle, the book comes off the press; 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`memories: the cameras clear the orchard trees (scale ${scale})`, () => {
-  for (const plan of [MEMORIES_INTRO, REMEMBER_CINEMATIC]) assertCameraClear(plan, memoriesGround, 16, scale, MEMORIES_POSE);
+  assertCameraClear(REMEMBER_CINEMATIC, memoriesGround, 16, scale, MEMORIES_POSE);
 });
 
 test('memories: the apple falls and the memories fill the sky; a tap brings them round again', () => {
@@ -361,8 +382,13 @@ test('memories: the apple falls and the memories fill the sky; a tap brings them
   const views = ['Windmill', 'Kite', 'Rainbow', 'Planet'].map(kind => find(`${kind} memory view`)), apple = find('Fallen apple');
   const all = () => views.every(view => view.visible && view.scale.x > .99 * MEMORY_SIZE);
   for (let play = 0; play < 2; play++) {
+    scene.watch.start(); scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(MEMORIES_TIME(time) * 60));
+      for (; frame < end; frame++) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+    };
     assert.ok(views.every(view => !view.visible) && apple.position.y > 3 && !find('Moon'));
-    run(MS.settle + .5);
+    to(MS.settle - .05);
     assert.ok(find('Question bubbles').count >= 20 && find('Question hooks'));
     assert.ok(all() && Math.hypot(apple.position.x - ML.ground[0], apple.position.z - ML.ground[2]) < .1);
     scene.reset();

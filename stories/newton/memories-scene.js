@@ -3,12 +3,13 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { createBubbles } from './bubbles.js';
 import { isaacPose } from './camera.js';
 import { metadata } from './metadata.js';
+import { createMemoriesFilm } from './memories-watch.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createOrchard, orchardGround } from './orchard.js';
@@ -32,22 +33,13 @@ export const MEMORIES_STEPS = Object.freeze({ tell: [.6, 3], fall: [3.2, 3.95], 
 const S = MEMORIES_STEPS, KINDS = Object.freeze(['mill', 'kite', 'rainbow', 'planets']);
 export const memoriesGround = orchardGround;
 export const MEMORIES_POSE = isaacPose([.7, 1.15, L.isaac.z], { orbitGround: memoriesGround });
-export const MEMORIES_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [1, 1.2, 0], angle: .06, distance: 5.2, height: 1.2 }, // tea under the tree
-    { t: 3.6, look: [0, 1, .4], angle: .16, distance: 4.6, height: 1.6 }, // plop
-    { t: 6.4, look: [0, 4.6, 0], angle: .1, distance: 9, height: -2.2 }, // the memories
-    { t: 9.8, look: [1.4, 4.6, -.2], angle: -.1, distance: 9, height: -2.2 },
-    { t: 12.8, look: [.7, 1.8, -1], angle: .02, distance: 6.6, height: 1 },
-  ],
-});
+
 export const REMEMBER_STORY = Object.freeze({ end: 8.5, away: [.3, 1.2], back: [1.6, 2.6, 3.6, 4.6], wave: [5.4, 7] });
 export const REMEMBER_CINEMATIC = Object.freeze({ duration: 8.5, fromPose: true, absolute: true,
   keys: [{ t: 1.6, look: [0, 4.6, 0], angle: .1, distance: 9, height: -2.2 }, { t: 5, look: [1.4, 4.6, -.2], angle: -.1, distance: 9, height: -2.2 }, { t: 7.4, look: [.8, 1.6, -.6], angle: .02, distance: 6, height: 1 }] });
 
 export function createMemoriesScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'memories'), ...MEMORIES_POSE, renderScene: scene, intro: MEMORIES_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'memories'), ...MEMORIES_POSE, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xbfe0fa, fog: [46, 112], fogColor: 0xf4ecd0, hemisphere: [0xfffaf0, 0x8a9a5a, 2.1], sun: { color: 0xffe0b0, intensity: 2.1, position: [6, 9, 8] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x5fa6e8, mid: 0xbcdef8, horizon: 0xfff0c8, sun: { direction: [.75, .4, -.55], color: 0xffeca0, size: 6 }, cloud: 0xffffff, shade: 0xa0a8b0 });
@@ -113,9 +105,10 @@ export function createMemoriesScene({ THREE, scene, audio, reducedMotion = () =>
   const sparkles = createSparkles(THREE, scene, { count: 70 }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, color, amount = 10) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint: color });
   const pop = (t, at) => { const u = Math.max(0, Math.min(1, (t - at) / .8)); return smooth(u) + .18 * Math.sin(Math.PI * u); };
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !isaac.busy && !friend.busy || reducedMotion(), onSettle() { rest(); finished(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createMemoriesFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(REMEMBER_STORY.end, { onEnd() { rest(); finished(); } });
-  const story = createStoryTap({ plan: REMEMBER_CINEMATIC, ready: () => clock.settled && !again.active && !isaac.busy, playing: () => again.active,
+  const story = createStoryTap({ plan: REMEMBER_CINEMATIC, ready: () => !film.playing && !again.active && !isaac.busy, playing: () => again.active,
     start: () => { again.start(); why.burst(); }, react: () => { isaac.onTap(); why.burst(); } });
 
   /** As play goes on: tea, the apple on the grass and every memory in the sky. */
@@ -136,12 +129,12 @@ export function createMemoriesScene({ THREE, scene, audio, reducedMotion = () =>
     for (const [i, each] of memories.entries()) each.size(pop(t, S[KINDS[i]]));
     miller.cheer = hold(t, [4.2, 5.6], .5) + hold(t, [9.6, 12.4], .7);
     asking = smooth(Math.max(0, Math.min(1, span(t, S.why))));
-    if (clock.passed(S.why[0])) sound('wonder');
-    if (clock.passed(S.tell[0])) sound('hello');
-    if (clock.passed(S.fall[1])) { sound('plop'); sparkle(L.ground[0], .3, L.ground[2], 0xffe07a); }
-    if (clock.passed(S.clap[0])) sound('giggle');
-    for (const kind of KINDS) if (clock.passed(S[kind])) remember(L.sky[kind], 0xfff0b0);
-    if (clock.passed(S.wave[0])) sound('cheer');
+    if (passed(S.why[0])) sound('wonder');
+    if (passed(S.tell[0])) sound('hello');
+    if (passed(S.fall[1])) { sound('plop'); sparkle(L.ground[0], .3, L.ground[2], 0xffe07a); }
+    if (passed(S.clap[0])) sound('giggle');
+    for (const kind of KINDS) if (passed(S[kind])) remember(L.sky[kind], 0xfff0b0);
+    if (passed(S.wave[0])) sound('cheer');
   }
 
   function work(n) {
@@ -156,24 +149,27 @@ export function createMemoriesScene({ THREE, scene, audio, reducedMotion = () =>
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t);
     else { const n = again.update(step); if (again.active) work(n); else { rest(); finished(); } }
+    passed = () => false;
     const tapped = bite.step(step);
     appleBody.position.y = .3 * tapped * Math.abs(Math.sin(tapped * 10)); appleBody.rotation.z = .5 * tapped;
     for (const each of [isaac, friend, miller, orchard, sky, sparkles, ...memories]) each.update(step);
     why.update(step, asking);
   }
-  function reset() {
-    for (const each of [clock, again, story, isaac, friend, miller, orchard, sky, ...memories]) each.reset();
-    bite.reset(); why.reset(); asking = 0; sparkles.clear(); rest(); apple.position.set(...L.branch);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const each of [ again, story, isaac, friend, miller, orchard, sky, ...memories]) each.reset();
+    bite.reset(); why.reset(); asking = 0; sparkles.clear(); rest(); if (film.playing) apple.position.set(...L.branch); else finished();
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.memories, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.memories, tapTargets: [
     { ...targetOf(isaac), id: 'isaac', cinematic: story.cinematic, onTap: story.onTap },
     ...[friend, miller, appleTarget, ...memories, ...orchard.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
