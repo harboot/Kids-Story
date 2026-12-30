@@ -1,3 +1,5 @@
+import { MOVIES_TIME } from '../stories/edison/movies-watch.js';
+import { JUBILEE_TIME } from '../stories/edison/jubilee-watch.js';
 import { BULB_TIME } from '../stories/edison/bulb-watch.js';
 import { CITY_TIME } from '../stories/edison/city-watch.js';
 import { MENLO_TIME } from '../stories/edison/menlo-watch.js';
@@ -237,7 +239,7 @@ test('movies: the roof opens, the camera rolls and the peep box shows the sneeze
   const lid = find('Studio roof'), reel = find('Film reel'), picture = find('Moving picture'), target = scene.tapTargets.find(entry => entry.id === 'inventor');
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); let t = 0; const to = time => { const end = MOVIES_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } t = end; };
     to(.3); assert.ok(Math.abs(lid.rotation.x) < .05 && !picture.visible);
     to(5); assert.ok(lid.rotation.x < -.9 && reel.rotation.x > 3);
     to(9); assert.ok(picture.visible);
@@ -261,7 +263,7 @@ test('jubilee: the lamp is lit, the memories float out and all the lamps shine; 
   const hot = find('Glowing thread'), boy = find('Memory boy'), nest = find('Memory nest'), target = scene.tapTargets.find(entry => entry.id === 'elder');
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); let t = 0; const to = time => { const end = JUBILEE_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } t = end; };
     to(.5); assert.ok(!hot.visible && !boy.visible);
     to(2.5); assert.ok(boy.visible && !nest.visible, 'one after another');
     to(7); assert.ok(hot.visible && nest.visible);
@@ -316,6 +318,18 @@ test('jubilee: the lamp is lit, the memories float out and all the lamps shine; 
   for (const index of [6, 7]) {
     const { loader, scene } = buildScene(story.load().sceneFactories, index);
     const hero = scene.tapTargets.find(entry => entry.id === 'inventor');
+    assert.equal(scene.intro, undefined); assert.equal(scene.watch.duration, 70);
+    assert.equal(scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    scene.watch.start(); assert.equal(hero.cinematic(), null);
+    scene.reset(); assert.ok(hero.cinematic());
+    loader.unload();
+  }
+});
+
+ test('Edison movies and jubilee Watch integration', () => {
+  for (const [index, id] of [[8, 'inventor'], [9, 'elder']]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    const hero = scene.tapTargets.find(entry => entry.id === id);
     assert.equal(scene.intro, undefined); assert.equal(scene.watch.duration, 70);
     assert.equal(scene.watch.shots.length, 7); assert.ok(hero.cinematic());
     scene.watch.start(); assert.equal(hero.cinematic(), null);
