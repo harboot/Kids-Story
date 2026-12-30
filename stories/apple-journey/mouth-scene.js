@@ -3,7 +3,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createMouthFilm } from './mouth-watch.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { pipoPose } from './camera.js';
 import { metadata } from './metadata.js';
@@ -49,15 +50,16 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 export const crunchAt = (t, at) => smooth((t - at + .45) / .45) * (1 - smooth((t - at - .08) / .5));
 
 export function createMouthScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mouth'), ...MOUTH_POSE, renderScene: scene, intro: MOUTH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mouth'), ...MOUTH_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, { sky: 0xd8effa, fog: [40, 120], hemisphere: [0xfff4ee, 0xe08a90, 2.1], sun: { color: 0xfff2d8, intensity: 1.5, position: [3, 7, 9] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene), mouth = createMouth(THREE, scene, kit, { own: Object.values(OWN_TEETH) }), friends = createMouthFriends(THREE, scene, kit, mouth, { sound });
   const pipo = createPipo(THREE, scene, kit, { sound }), saliva = createSaliva(THREE, scene, { floor: TOP }), crumbs = createCrumbs(THREE, scene), sparkles = createSparkles(THREE, scene, { count: 60 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createMouthFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -82,13 +84,13 @@ export function createMouthScene({ THREE, scene, audio, reducedMotion = () => fa
     else if (u < 1) { const pz = lerp(L.lips[2], 0, k), floor = mouth.at(0, pz); pipo.set({ x: 0, z: pz, y: lerp(L.lips[1], floor, smooth((k - .3) / .5)), yaw: Math.PI * (1 - smooth(part(t, [2.6, 3.6]))) + .1 * k, left: .8 * sliding, right: .8 * sliding, open: sliding, lean: -.25 * sliding }); }
     else stand({ x, z, soft, yaw: Math.PI * (1 - smooth(part(t, [2.6, 3.6]))) + .1 + TAU * smooth(part(t, S.roll)), roll: .28 * rolling * Math.sin(a * 2), hop: S.chomps.reduce((sum, at) => sum + arc(part(t, [at, at + .8]), .7), 0),
       squash: .2 * crunch, left: Math.max(cheer, .5 * rolling, .6 * crunch), right: Math.max(cheer, .5 * rolling, .6 * crunch), open: Math.max(cheer, rolling, .8 * hold(t, [S.chomps[0] - .3, S.chomps[2] + .4], .3)) });
-    if (clock.passed(S.gape[0])) sound('gape');
-    if (clock.passed(S.slide[0] + .2)) sound('flutter');
-    if (clock.passed(S.slide[1])) { sound('land'); sparkle(0, TOP + .3, .4, 0xffe07a); }
-    for (const at of S.chomps) if (clock.passed(at)) sound('chomp');
-    if (clock.passed(S.rain[0])) sound('drip');
-    if (clock.passed(S.roll[0])) sound('roll');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffa8a0); }
+    if (passed(S.gape[0])) sound('gape');
+    if (passed(S.slide[0] + .2)) sound('flutter');
+    if (passed(S.slide[1])) { sound('land'); sparkle(0, TOP + .3, .4, 0xffe07a); }
+    for (const at of S.chomps) if (passed(at)) sound('chomp');
+    if (passed(S.rain[0])) sound('drip');
+    if (passed(S.roll[0])) sound('roll');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffa8a0); }
   }
 
   function work(n) {
@@ -117,21 +119,24 @@ export function createMouthScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
     mouth.update(step);
-    if (!clock.settled) opening(t);
+    if (film.playing) opening(t);
     else { mouth.swell.height = 0; stand(); if (trick.update(step) >= 0 && trick.active) work(trick.t); }
+    passed = () => false;
     for (const thing of [pipo, friends, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, mouth, pipo, friends, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, mouth, pipo, friends, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.mouth, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.mouth, tapTargets: [
     { ...targetOf(pipo), cinematic: story.cinematic, onTap: story.onTap },
     ...friends.targets.map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
