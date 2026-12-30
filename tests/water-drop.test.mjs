@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/water-drop/index.js';
 import { storyMetadata } from '../stories/catalog.js';
+import { RIVER_TIME } from '../stories/water-drop/river-watch.js';
+import { VILLAGE_TIME } from '../stories/water-drop/village-watch.js';
 import { RAIN_TIME } from '../stories/water-drop/rain-watch.js';
 import { ROOTS_TIME } from '../stories/water-drop/roots-watch.js';
 import { CLOUD_TIME } from '../stories/water-drop/cloud-watch.js';
@@ -449,7 +451,8 @@ test('river: from the spring down the river and over the waterfall into the pool
   let last = courseAt(0); for (let t = 0; t < VS.settle; t += 1 / 60) { const at = courseAt(t); assert.ok(at[2] >= last[2] - 1e-9 && at[1] <= last[1] + 1e-9, 'always down'); assert.ok(Math.hypot(...at.map((v, i) => v - last[i])) < .5, `no jump at ${t.toFixed(2)}`); last = at; }
   const b = open(6), world = b.find('River valley'), plip = b.find('Plip'), friends = b.find('Little drops');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = RIVER_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(.3); assert.ok(plip.position.y < -2 && !friends.visible, 'still in the spring'); to(VS.rise[1] + .1); assert.ok(plip.position.y > -.1);
     to(VS.teeter[0] + .4); assert.ok(Math.abs(world.position.y + TOP) < .1, 'at the edge'); to(VS.settle + .2); assert.ok(world.position.length() < 1e-9 && friends.visible && plip.position.y > -.1);
     b.run(1); b.scene.reset();
@@ -463,7 +466,7 @@ test('river: land and water face up, the cliff and the waterfall face the pool',
 });
 
 test('river: the boat, the fountain and the leaps take turns', () => {
-  const b = open(6), plip = b.target('plip'), body = b.find('Plip'); assert.equal(plip.cinematic(), null); b.run(VS.settle + 1);
+  const b = open(6), plip = b.target('plip'), body = b.find('Plip'); assert.ok(plip.cinematic(), 'Play is ready immediately'); b.run(VS.settle + 1);
   for (const name of [...RIVER_TRICKS.order, 'boat']) {
     const I = RIVER_TRICKS[name]; assert.equal(plip.cinematic(), RIVER_CINEMATICS[name]); plip.onTap({}); let high = 0, low = 0, boat = false, jet = false;
     for (let f = 0; f < I.end * 60 + 30; f++) { b.scene.update(1 / 60); high = Math.max(high, body.position.y); low = Math.min(low, body.position.y); boat ||= b.find('Leaf boat').visible; jet ||= b.find('Fountain').visible; }
@@ -489,15 +492,16 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`village: the cameras clear the po
 test('village: the canal brings water, the rice turns green and the wheel turns; twice', () => {
   const b = open(7), land = b.find('Village land'), rice = b.find('Rice'), skin = b.find('Rice plants').material.color, wheel = b.find('Turning wheel'), friends = b.find('Little drops');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
-    to(.1); assert.ok(Math.abs(land.position.x - GL.way) < .1 && !friends.visible); to(GS.drift[1] + .1); assert.equal(land.position.x, 0); assert.ok(skin.r > skin.g && rice.scale.y === .5, 'dry'); const still = wheel.rotation.z; b.run(.5); t += .5; assert.equal(wheel.rotation.z, still, 'no water, no turning');
-    to(GS.wet[1] + .2); assert.ok(skin.g > skin.r && rice.scale.y === 1, 'green'); const angle = wheel.rotation.z; b.run(1); t += 1; assert.ok(Math.abs(wheel.rotation.z - angle) > .5, 'it turns'); to(GS.settle + .2); assert.ok(friends.visible); b.run(1); b.scene.reset();
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = VILLAGE_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
+    to(.1); assert.ok(Math.abs(land.position.x - GL.way) < .1 && !friends.visible); to(GS.drift[1] + .1); assert.equal(land.position.x, 0); assert.ok(skin.r > skin.g && rice.scale.y === .5, 'dry'); const still = wheel.rotation.z; to(t + .5); assert.equal(wheel.rotation.z, still, 'no water, no turning');
+    to(GS.wet[1] + .2); assert.ok(skin.g > skin.r && rice.scale.y === 1, 'green'); const angle = wheel.rotation.z; to(t + 1); assert.ok(Math.abs(wheel.rotation.z - angle) > .5, 'it turns'); to(GS.settle + .2); assert.ok(friends.visible); b.run(1); b.scene.reset();
   }
   b.loader.unload();
 });
 
 test('village: the bucket, the flowers and the bubble take turns', () => {
-  const b = open(7), plip = b.target('plip'), body = b.find('Plip'), petals = b.find('Pond flowers'); assert.equal(plip.cinematic(), null); b.run(GS.settle + 1); const bud = instance(petals, 0).s.x;
+  const b = open(7), plip = b.target('plip'), body = b.find('Plip'), petals = b.find('Pond flowers'); assert.ok(plip.cinematic(), 'Play is ready immediately'); b.run(GS.settle + 1); const bud = instance(petals, 0).s.x;
   for (const name of [...VILLAGE_TRICKS.order, 'bucket']) {
     const I = VILLAGE_TRICKS[name]; assert.equal(plip.cinematic(), VILLAGE_CINEMATICS[name]); plip.onTap({}); b.run(4.5);
     if (name === 'bucket') { const { x, y, z } = b.find('Bucket').position; assert.ok(b.find('Bucket').visible && body.position.y > 3 && Math.hypot(body.position.x - x, body.position.z - z) < .05 && body.position.y - y < .5, 'in the bucket'); } if (name === 'bloom') assert.ok(!body.visible && instance(petals, 0).s.x > bud * 3, 'in flower'); if (name === 'bubble') assert.ok(b.find('Big bubble').visible && body.position.y > 2.4);
@@ -612,6 +616,19 @@ test('Water cloud and wind Watch integration', () => {
 
 test('Water rain and roots Watch integration', () => {
   for (const index of [4, 5]) {
+    const b = open(index), film = b.scene.watch, plip = b.target('plip');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(plip.cinematic(), 'Play is ready');
+    film.start(); assert.equal(plip.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(plip.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Water river and village Watch integration', () => {
+  for (const index of [6, 7]) {
     const b = open(index), film = b.scene.watch, plip = b.target('plip');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
