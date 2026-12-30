@@ -29,10 +29,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'menlo',
   title: 'The Invention Factory',
   text: 'Grown-up Thomas builds a place just for inventing. His team works with him, sometimes all night long.',
+  narration: ["In 1876, Thomas opened a laboratory at Menlo Park.","It was a place for trying out ideas.","Thomas came to the table and began to draw.","An idea! His teammates gathered around.","The team worked together on their inventions.","In our story, his family brings supper.","Sometimes their work went on late into the night."],
 }), Object.freeze({
   id: 'phonograph',
   title: 'The Talking Machine',
   text: 'Thomas turns the handle and says, “Mary had a little lamb.” And the machine says it back!',
+  narration: ["In 1877, Thomas and his team made a phonograph.","They gathered around their talking machine.","Thomas turned the handle and spoke into it.","“Mary had a little lamb,” he said.","He turned the handle again: the machine played it back!","In our story, a little lamb skips in.","The team is delighted by what they have heard."],
 }), Object.freeze({
   id: 'bulb',
   title: 'Try and Try Again',

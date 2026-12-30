@@ -1,3 +1,5 @@
+import { MENLO_TIME } from '../stories/edison/menlo-watch.js';
+import { PHONOGRAPH_TIME } from '../stories/edison/phonograph-watch.js';
 import { TRAIN_TIME } from '../stories/edison/train-watch.js';
 import { RESCUE_TIME } from '../stories/edison/rescue-watch.js';
 import { EGGS_TIME } from '../stories/edison/eggs-watch.js';
@@ -136,7 +138,7 @@ test('menlo: Thomas walks in, his family brings supper; then taps take turns', (
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const at = (who, spot) => Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); let t = 0; const to = time => { const end = MENLO_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } t = end; };
     to(.5); assert.ok(at(thomas, ML.start) && at(mary, ML.maryStart) && !drawing.visible);
     to(MS.idea[0] + 1.2); assert.ok(at(thomas, ML.thomas) && drawing.visible);
     to(MS.settle + .5); assert.ok(at(thomas, ML.thomas) && at(mary, ML.mary) && at(dot, ML.dot) && !drawing.visible);
@@ -160,7 +162,7 @@ test('phonograph: he speaks, the machine gives it back and the lamb skips in; th
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const at = spot => Math.hypot(lamb.position.x - spot.x, lamb.position.z - spot.z) < .05;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); let t = 0; const to = time => { const end = PHONOGRAPH_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } t = end; };
     to(1); assert.ok(at(PL.lambStart) && Math.abs(crank.rotation.x) < .01);
     to(PS.record[1]); assert.ok(crank.rotation.x > 5, 'the handle has turned');
     to(PS.settle + .5); assert.ok(at(PL.lamb));
@@ -288,6 +290,18 @@ test('jubilee: the lamp is lit, the memories float out and all the lamps shine; 
   for (const [index, id] of [[2, 'newsboy'], [3, 'rescuer']]) {
     const { loader, scene } = buildScene(story.load().sceneFactories, index);
     const hero = scene.tapTargets.find(entry => entry.id === id);
+    assert.equal(scene.intro, undefined); assert.equal(scene.watch.duration, 70);
+    assert.equal(scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    scene.watch.start(); assert.equal(hero.cinematic(), null);
+    scene.reset(); assert.ok(hero.cinematic());
+    loader.unload();
+  }
+});
+
+ test('Edison Menlo and phonograph Watch integration', () => {
+  for (const index of [4, 5]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    const hero = scene.tapTargets.find(entry => entry.id === 'inventor');
     assert.equal(scene.intro, undefined); assert.equal(scene.watch.duration, 70);
     assert.equal(scene.watch.shots.length, 7); assert.ok(hero.cinematic());
     scene.watch.start(); assert.equal(hero.cinematic(), null);
