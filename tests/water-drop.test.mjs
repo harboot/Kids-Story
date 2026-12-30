@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/water-drop/index.js';
 import { storyMetadata } from '../stories/catalog.js';
+import { CLOUD_TIME } from '../stories/water-drop/cloud-watch.js';
+import { WIND_TIME } from '../stories/water-drop/wind-watch.js';
 import { SEA_TIME } from '../stories/water-drop/sea-watch.js';
 import { RISING_TIME } from '../stories/water-drop/rising-watch.js';
 import { MUSIC } from '../stories/water-drop/music.js';
@@ -243,7 +245,8 @@ const instance = (mesh, i) => { const m = new THREE.Matrix4(), p = new THREE.Vec
 test('cloud: Plip becomes a drop in the cold, Plop comes, and many friends hold hands on a cloud; twice', () => {
   const b = open(2), plip = b.find('Plip'), plop = b.find('Plop'), foot = b.find('Foot'), floor = b.find('Cloud floor'), little = b.find('Little drops'), hands = b.find('Little hands'), away = (x, z) => Math.hypot(plop.position.x - x, plop.position.z - z);
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = CLOUD_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(.6); assert.ok(!foot.visible && !floor.visible && !little.visible && away(CL.from[0], CL.from[2]) < .1, 'vapour, alone');
     to(CS.drop[1] + .1); assert.ok(foot.visible && !b.find('Vapour').visible, 'a drop again');
     to(CS.come[1] + .1); assert.ok(away(CL.plop.x, CL.plop.z) < .01, 'Plop is here');
@@ -267,7 +270,7 @@ test('cloud: arms are as long as the way to the hand they hold', () => {
 
 test('cloud: bouncing, growing and the round dance take turns; the little drops do not jump back', () => {
   const b = open(2), plip = b.target('plip'), body = b.find('Plip'), little = b.find('Little drops');
-  assert.equal(plip.cinematic(), null); b.run(CS.settle + 1);
+  assert.ok(plip.cinematic(), 'Play is ready immediately'); b.run(CS.settle + 1);
   for (const name of [...CLOUD_TRICKS.order, ...CLOUD_TRICKS.order]) {
     const I = CLOUD_TRICKS[name]; assert.equal(plip.cinematic(), CLOUD_CINEMATICS[name]); plip.onTap({}); let high = 0, big = 0, last = instance(little, 0).p;
     for (let f = 0; f < I.end * 60 + 30; f++) { b.scene.update(1 / 60); high = Math.max(high, body.position.y); big = Math.max(big, body.scale.x); const { p } = instance(little, 0); assert.ok(p.distanceTo(last) < .12, `${name}: a little drop moves ${p.distanceTo(last).toFixed(2)}`); last = p; }
@@ -305,19 +308,20 @@ test('wind: the strips always cover the land without a gap, and only change ends
 test('wind: the Wind blows the cloud from the sea over beach, fields and town towards the mountains; twice', () => {
   const b = open(3), town = b.find('Strip town'), wind = b.find('Wind body'), hills = b.find('Mountains');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; }, seen = new Set();
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = WIND_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; }, seen = new Set();
     to(.1); assert.ok(wind.position.z < -10 && !hills.visible, 'before the Wind comes'); const start = town.position.x;
     to(WS.travel[0]); assert.ok(Math.abs(wind.position.z) < .01 && Math.abs(town.position.x - start) < 1e-6, 'the cloud waits');
     while (t < WS.travel[1]) { to(t + .1); seen.add(['beach', 'fields', 'town', 'windmills'].find(kind => Math.abs(b.find(`Strip ${kind}`).position.x) <= WIDTH / 2)); }
     for (const kind of ['beach', 'fields', 'town', 'windmills']) assert.ok(seen.has(kind), `over the ${kind}`);
     to(WS.settle + .2); assert.ok(hills.visible && hills.position.y === 0); assert.equal(stripBelow(WL.end), 'windmills'); assert.ok(town.position.y === LAND);
-    const x = town.position.x; b.run(1); assert.ok(town.position.x < x - 1, 'it drifts on'); b.scene.reset();
+    b.scene.reset(); const x = town.position.x; b.run(1); assert.ok(town.position.x < x - 1, 'it drifts on'); b.scene.reset();
   }
   b.loader.unload();
 });
 
 test('wind: the race, the leaf and the whale take turns', () => {
-  const b = open(3), plip = b.target('plip'), body = b.find('Plip'); assert.equal(plip.cinematic(), null); b.run(WS.settle + 1);
+  const b = open(3), plip = b.target('plip'), body = b.find('Plip'); assert.ok(plip.cinematic(), 'Play is ready immediately'); b.run(WS.settle + 1);
   assert.ok(!b.find('Leaf sail').visible && !b.find('Leaf parachute').visible && !b.find('Cloud whale').visible);
   for (const name of [...WIND_TRICKS.order, 'race']) {
     const I = WIND_TRICKS[name]; assert.equal(plip.cinematic(), WIND_CINEMATICS[name]); plip.onTap({}); b.run(4);
@@ -578,6 +582,19 @@ test('home: with reduced motion the scene opens at the sea', () => {
 
 test('Water sea and rising Watch integration', () => {
   for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, plip = b.target('plip');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(plip.cinematic(), 'Play is ready');
+    film.start(); assert.equal(plip.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(plip.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Water cloud and wind Watch integration', () => {
+  for (const index of [2, 3]) {
     const b = open(index), film = b.scene.watch, plip = b.target('plip');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
