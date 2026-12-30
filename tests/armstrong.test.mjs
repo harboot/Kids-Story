@@ -4,10 +4,12 @@ import story from '../stories/armstrong/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/armstrong/music.js';
 import { STRIP, flightAt } from '../stories/armstrong/flight.js';
-import { FLIGHT_INTRO, FLIGHT_LAYOUT, FLIGHT_POSE, FLIGHT_STEPS as S, TRICKS, TRICK_CINEMATICS, airfieldGround, openGround } from '../stories/armstrong/first-flight-scene.js';
+import { FIRST_FLIGHT_TIME } from '../stories/armstrong/first-flight-watch.js';
+import { MODEL_PLANES_TIME } from '../stories/armstrong/model-planes-watch.js';
+import { FLIGHT_LAYOUT, FLIGHT_POSE, FLIGHT_STEPS as S, TRICKS, TRICK_CINEMATICS, airfieldGround, openGround } from '../stories/armstrong/first-flight-scene.js';
 import { FLEET } from '../stories/armstrong/bedroom-friends.js';
 import { ROOM } from '../stories/armstrong/bedroom.js';
-import { MODEL_INTRO, MODEL_POSE, MODEL_STEPS as MS, TRICKS as MODEL_TRICKS, TRICK_CINEMATICS as MODEL_CINEMATICS, roomGround } from '../stories/armstrong/model-planes-scene.js';
+import { MODEL_POSE, MODEL_STEPS as MS, TRICKS as MODEL_TRICKS, TRICK_CINEMATICS as MODEL_CINEMATICS, roomGround } from '../stories/armstrong/model-planes-scene.js';
 import { TRICKS as WING_TRICKS, TRICK_CINEMATICS as WING_CINEMATICS, WINGS_INTRO, WINGS_POSE, WINGS_STEPS as WS, champAt, openTownGround, townGround } from '../stories/armstrong/wings-scene.js';
 import { ROCKET_INTRO, ROCKET_POSE, ROCKET_STEPS as RS, TRICKS as ROCKET_TRICKS, TRICK_CINEMATICS as ROCKET_CINEMATICS, dryGround, openDryGround, rocketAt } from '../stories/armstrong/rocket-scene.js';
 import { GEMINI_INTRO, GEMINI_POSE, GEMINI_STEPS as GS, TRICKS as GEMINI_TRICKS, TRICK_CINEMATICS as GEMINI_CINEMATICS, spinAt } from '../stories/armstrong/gemini-scene.js';
@@ -24,13 +26,12 @@ checkMergeSafety(story);
 for (const id of ['first-flight', 'model-planes', 'airfield', 'rocket-plane', 'gemini', 'moon-trainer', 'launch', 'eagle', 'first-step', 'farm']) checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`first-flight: the cameras clear the plane, the hangar and everybody else (scale ${scale})`, () => {
-  assertCameraClear(FLIGHT_INTRO, openGround, 48, scale, FLIGHT_POSE);
   for (const plan of Object.values(TRICK_CINEMATICS)) assertCameraClear(plan, airfieldGround, 30, scale, FLIGHT_POSE);
 });
 
 function open(index = 0) {
   const { loader, scene } = buildScene(story.load().sceneFactories, index), find = name => scene.scene.getObjectByName(name);
-  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); } };
+  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); }, film(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } } };
 }
 
 test('first-flight: the plane leaves the strip, makes one round and lands where it began, smoothly', () => {
@@ -48,8 +49,8 @@ test('first-flight: the plane leaves the strip, makes one round and lands where 
 test('first-flight: Neil and Dad ride at the windows, then come out to us; twice', () => {
   const b = open(), neil = b.find('Neil'), dad = b.find('Dad'), rider = b.find('Neil at the window'), plane = b.find('Tin Goose');
   for (let play = 0; play < 2; play++) {
-    b.run(5); assert.ok(rider.visible && !neil.visible && !dad.visible && plane.position.y > 5, 'both are up in the air');
-    b.run(S.settle - 5 + .2);
+    b.scene.watch.start(); b.film(FIRST_FLIGHT_TIME(5)); assert.ok(rider.visible && !neil.visible && !dad.visible && plane.position.y > 5, 'both are up in the air');
+    b.film(70 - FIRST_FLIGHT_TIME(5)); b.scene.reset();
     assert.ok(!rider.visible && neil.visible && dad.visible && plane.position.y === 0);
     assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && Math.hypot(dad.position.x - FLIGHT_LAYOUT.dad.x, dad.position.z - FLIGHT_LAYOUT.dad.z) < .02);
     b.scene.reset();
@@ -59,8 +60,8 @@ test('first-flight: Neil and Dad ride at the windows, then come out to us; twice
 
 test('first-flight: playing airplane, greeting the Moon and asking Dad take turns, and Neil ends in the middle', () => {
   const b = open(), hero = b.target('neil'), neil = b.find('Neil'), dad = b.find('Dad');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
-  b.run(S.settle + 1);
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film');
+  b.scene.reset();
   for (const name of [...TRICKS.order, TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), TRICK_CINEMATICS[name]); hero.onTap({});
     let far = 0; for (let i = 0; i < 40; i++) { b.run(.1); far = Math.max(far, Math.hypot(neil.position.x, neil.position.z)); assert.ok(Math.hypot(neil.position.x - dad.position.x, neil.position.z - dad.position.z) > .9, `${name}: beside Dad, not inside him`); }
@@ -72,17 +73,17 @@ test('first-flight: playing airplane, greeting the Moon and asking Dad take turn
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`model-planes: the cameras stay inside the room (scale ${scale})`, () => {
-  for (const plan of [MODEL_INTRO, ...Object.values(MODEL_CINEMATICS)]) assertCameraClear(plan, roomGround, ROOM.front + 5, scale, MODEL_POSE);
+  for (const plan of Object.values(MODEL_CINEMATICS)) assertCameraClear(plan, roomGround, ROOM.front + 5, scale, MODEL_POSE);
 });
 
 test('model-planes: Neil works at his bench, then the room fills with planes one after another; twice', () => {
   const b = open(1), neil = b.find('Neil'), hanging = () => b.scene.tapTargets.filter(entry => /^plane-/.test(entry.id) && entry.object.visible).length;
   for (let play = 0; play < 2; play++) {
-    b.run(2.6); const part = name => b.find(`Model part ${name}`).visible;
+    b.scene.watch.start(); b.film(MODEL_PLANES_TIME(2.6)); const part = name => b.find(`Model part ${name}`).visible;
     assert.ok(b.find('Newest plane').visible && part('body') && !part('propeller'), 'half of it is glued'); assert.ok(neil.position.x < -4, 'at the bench');
-    b.run(MS.show[0] - 2.6); assert.ok(part('propeller')); assert.equal(hanging(), 0, 'nothing hangs before his plane is ready');
-    b.run(9 - MS.show[0]); assert.ok(hanging() > 3 && hanging() < FLEET.length);
-    b.run(MS.settle - 9 + .2); assert.equal(hanging(), FLEET.length); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && !b.find('Newest plane').visible);
+    b.film(MODEL_PLANES_TIME(MS.show[0]) - MODEL_PLANES_TIME(2.6)); assert.ok(part('propeller')); assert.equal(hanging(), 0, 'nothing hangs before his plane is ready');
+    b.film(MODEL_PLANES_TIME(9) - MODEL_PLANES_TIME(MS.show[0])); assert.ok(hanging() > 3 && hanging() < FLEET.length);
+    b.film(70 - MODEL_PLANES_TIME(9)); b.scene.reset(); assert.equal(hanging(), FLEET.length); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && !b.find('Newest plane').visible);
     b.scene.reset();
   }
   b.loader.unload();
@@ -90,8 +91,8 @@ test('model-planes: Neil works at his bench, then the room fills with planes one
 
 test('model-planes: the flight round the room, the fan and the Moon take turns, and the plane is put away', () => {
   const b = open(1), hero = b.target('neil'), toy = b.find('Newest plane');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
-  b.run(MS.settle + 1);
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film');
+  b.scene.reset();
   for (const name of [...MODEL_TRICKS.order, MODEL_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), MODEL_CINEMATICS[name]); hero.onTap({});
     let far = 0, step = 0, last = null; for (let i = 0; i < 240; i++) { b.scene.update(1 / 60); if (last && toy.visible && i > 72) step = Math.max(step, toy.position.distanceTo(last)); last = toy.position.clone(); if (toy.visible) far = Math.max(far, Math.hypot(toy.position.x, toy.position.z)); }
@@ -338,4 +339,23 @@ test('farm: the plane, the story and the fireflies take turns', () => {
     b.run(FARM_TRICKS[name].end);
   }
   b.loader.unload();
+});
+
+
+test('Armstrong first flight and model planes Watch integration', () => {
+  for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('neil');
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
 });
