@@ -1,3 +1,5 @@
+import { KITCHEN_TIME } from '../stories/seed-to-rice/kitchen-watch.js';
+import { DINNER_TIME } from '../stories/seed-to-rice/dinner-watch.js';
 import { HARBOUR_TIME } from '../stories/seed-to-rice/harbour-watch.js';
 import { MARKET_TIME } from '../stories/seed-to-rice/market-watch.js';
 import { WAREHOUSE_TIME } from '../stories/seed-to-rice/warehouse-watch.js';
@@ -514,7 +516,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`kitchen: the cameras come in belo
 test('kitchen: the rice is washed, goes into the pot, gets its water, and the lid dances and jumps off; twice', () => {
   const b = open(8), wrist = name => b.scene.tapTargets.find(entry => entry.id === name).object.getObjectByName('rightWrist').getWorldPosition(new THREE.Vector3()), lid = () => b.find('Pot lid').position, [px, pz] = KITCHEN.stove;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { while (t < time - 1e-6) { const next = Math.min(time, t + 1 / 60), dt = KITCHEN_TIME(next) - KITCHEN_TIME(t); b.scene.watch.update(dt); b.scene.update(dt); t = next; } };
     to(2.5); b.scene.scene.updateMatrixWorld(true); for (const name of ['mum', 'shania']) { const hand = wrist(name); assert.ok(Math.hypot(hand.x - KITCHEN.basin[0], hand.z - KITCHEN.basin[1]) < .6 && hand.y > KITCHEN.top, `${name}'s hand is at the basin (${hand.toArray().map(n => n.toFixed(2))})`); }
     to(TS.rice[0] + .4); const basket = b.find('Rice basket'); assert.ok(b.find('Golden seeds').visible && Math.hypot(basket.position.x - px, basket.position.z - pz) < .6 && basket.position.y > KITCHEN.rim, 'the basket is over the pot');
     to(TS.pour[0] + .5); b.scene.scene.updateMatrixWorld(true); const mouth = new THREE.Vector3(0, .54, 0).applyMatrix4(b.find('Water jug').matrixWorld); assert.ok(b.find('Poured water').visible && Math.hypot(mouth.x - px, mouth.z - pz) < .45 && mouth.y > KITCHEN.rim, `the jug is over the pot (${mouth.toArray().map(n => n.toFixed(2))})`);
@@ -526,7 +528,7 @@ test('kitchen: the rice is washed, goes into the pot, gets its water, and the li
 });
 
 test('kitchen: the steam pictures, the fried rice and the bubble ride take turns', () => {
-  const b = open(8), hero = b.target('pak-tani'); assert.equal(hero.cinematic(), null); b.run(TS.settle + 1);
+  const b = open(8), hero = b.target('pak-tani'); b.scene.watch.start(); assert.equal(hero.cinematic(), null); b.scene.reset(); b.run(TS.settle + 1);
   for (const name of [...KITCHEN_TRICKS.order, ...KITCHEN_TRICKS.order]) {
     assert.equal(hero.cinematic(), KITCHEN_CINEMATICS[name]); hero.onTap({}); const I = KITCHEN_TRICKS[name];
     if (name === 'steam') { b.run(I.out[1] + .4); for (const n of [0, 60, 129]) { const { at } = hill(b, n, 'Steam picture'); assert.ok(Math.abs(at.x) < 1.6 && at.y > 2.4 && at.y < 5.4, `puff ${n} at ${at.toArray().map(v => v.toFixed(2))}`); } b.run(I.end - I.out[1]); assert.ok(!b.find('Steam picture').visible); }
@@ -538,7 +540,7 @@ test('kitchen: the steam pictures, the fried rice and the bubble ride take turns
 });
 
 test('kitchen: a tap on the pot cooks once more, and the tricks go on where they were', () => {
-  const b = open(8), pot = b.target('cooker'), lid = b.find('Pot lid'); assert.equal(pot.cinematic(), null, 'not during the opening'); b.run(TS.settle + 1);
+  const b = open(8), pot = b.target('cooker'), lid = b.find('Pot lid'); b.scene.watch.start(); assert.equal(pot.cinematic(), null, 'not during the film'); b.scene.reset(); b.run(TS.settle + 1);
   for (let round = 0; round < 2; round++) { assert.equal(pot.cinematic(), POT_CINEMATIC); pot.onTap({}); let last = lid.position.clone(); for (let i = 0; i < POT_WORK.end * 60 + 40; i++) { b.scene.update(1 / 60); const step = lid.position.distanceTo(last); assert.ok(step < .13, `the lid moves ${step.toFixed(2)} at ${(i / 60).toFixed(2)} s`); last.copy(lid.position); if (i === 120) assert.ok(Math.abs(lid.position.x - KITCHEN.stove[0]) < .02 && b.find('Cooked rice').position.y < .6); } assert.ok(Math.abs(lid.position.x - KITCHEN.lid[0]) < .01 && b.find('Cooked rice').position.y > .95); }
   assert.equal(b.target('pak-tani').cinematic(), KITCHEN_CINEMATICS.steam); b.loader.unload();
 });
@@ -556,7 +558,7 @@ const onTable = (b, name, n, [x, z], local = false) => { const { at, size } = hi
 test('dinner: the lanterns light up, the guests sit down, and rice reaches every plate; twice', () => {
   const b = open(9), color = new THREE.Color(), light = () => { b.find('Lanterns').getColorAt(0, color); return color.r; };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { while (t < time - 1e-6) { const next = Math.min(time, t + 1 / 60), dt = DINNER_TIME(next) - DINNER_TIME(t); b.scene.watch.update(dt); b.scene.update(dt); t = next; } };
     to(.1); const dark = light(); assert.ok(b.at('Miller').x < -7 && b.at('Sailor').x > 7); to(NS.light[1] + .1); assert.ok(light() > dark + .3, 'lit');
     to(NS.put[0]); const bowl = b.find('Big rice bowl'), hero = b.at('Pak Tani'); assert.ok(Math.hypot(bowl.position.x - hero.x, bowl.position.z - hero.z) < .7 && bowl.position.y > .95, 'the bowl is in his arms');
     for (const [name, seat] of [['Miller', NL.miller], ['Sailor', NL.sailor]]) { const at = b.at(name); assert.ok(Math.hypot(at.x - seat.x, at.z - seat.z) < .03 && Math.abs(at.y - NL.sit) < .01, `${name} sits`); }
@@ -568,7 +570,7 @@ test('dinner: the lanterns light up, the guests sit down, and rice reaches every
 });
 
 test('dinner: the fireworks, the mountain of rice and the shadow play take turns', () => {
-  const b = open(9), hero = b.target('pak-tani'); assert.equal(hero.cinematic(), null); b.run(NS.settle + 1);
+  const b = open(9), hero = b.target('pak-tani'); b.scene.watch.start(); assert.equal(hero.cinematic(), null); b.scene.reset(); b.run(NS.settle + 1);
   for (const name of [...DINNER_TRICKS.order, ...DINNER_TRICKS.order]) {
     assert.equal(hero.cinematic(), DINNER_CINEMATICS[name]); hero.onTap({}); const I = DINNER_TRICKS[name];
     if (name === 'fireworks') { b.run(I.first + 1.6); assert.ok(b.find('Fireworks').visible && hill(b, 10, 'Fireworks').size > .5 && hill(b, 10, 'Fireworks').at.y > 4); b.run(I.end - I.first - 1.5); assert.ok(!b.find('Fireworks').visible); }
@@ -580,7 +582,7 @@ test('dinner: the fireworks, the mountain of rice and the shadow play take turns
 });
 
 test('dinner: a tap on the rice stall sends three bowls, and the tricks go on where they were', () => {
-  const b = open(9), stall = b.target('rice-stall'); assert.equal(stall.cinematic(), null, 'not during the opening'); b.run(NS.settle + 1);
+  const b = open(9), stall = b.target('rice-stall'); b.scene.watch.start(); assert.equal(stall.cinematic(), null, 'not during the film'); b.scene.reset(); b.run(NS.settle + 1);
   for (let round = 0; round < 2; round++) { assert.equal(stall.cinematic(), STALL_CINEMATIC); stall.onTap({}); b.run(STALL_WORK.out + 1.2); assert.ok(b.find('Steamer lid').rotation.x < -1 && !onTable(b, 'Stall bowls', 0, BOWLS[0])); b.run(STALL_WORK.end - STALL_WORK.out - 1.1); BOWLS.forEach((spot, i) => assert.ok(onTable(b, 'Stall bowls', i, spot))); b.run(.8); }
   assert.equal(b.target('pak-tani').cinematic(), DINNER_CINEMATICS.fireworks); b.loader.unload();
 });
@@ -629,6 +631,18 @@ test('dinner: with reduced motion everybody has rice', () => {
  test('Rice harbour and market Watch integration', () => {
   for (const index of [6, 7]) {
     const b = open(index), hero = b.target('pak-tani'), machine = b.target(index === 6 ? 'crane' : 'popper');
+    assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic()); assert.ok(machine.cinematic());
+    assert.deepEqual(b.scene.humanView.targetIds, ['shania']);
+    b.scene.watch.start(); assert.equal(hero.cinematic(), null); assert.equal(machine.cinematic(), null);
+    b.scene.reset(); assert.ok(hero.cinematic()); assert.ok(machine.cinematic());
+    b.loader.unload();
+  }
+});
+
+ test('Rice kitchen and dinner Watch integration', () => {
+  for (const index of [8, 9]) {
+    const b = open(index), hero = b.target('pak-tani'), machine = b.target(index === 8 ? 'cooker' : 'rice-stall');
     assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
     assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic()); assert.ok(machine.cinematic());
     assert.deepEqual(b.scene.humanView.targetIds, ['shania']);

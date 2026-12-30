@@ -30,9 +30,11 @@ export default Object.freeze({
       text: 'Beras sudah sampai di kota. Orang-orang memilih yang mereka suka, dan Ibu membawa pulang sekarung.',
       narration: ["Truk membawa beras ke pasar kota.","Sebuah karung turun dari truk.","Pak Tani membawa karung ke kios.","Ia menuangkan beras putih ke dalam kotak.","Ibu datang ke kios beras.","Ia memilih beras yang diinginkan.","Sekantong beras masuk ke troli, siap dibawa pulang."] },
     kitchen: { title: 'Memasak Nasi',
-      text: 'Cuci berasnya, tambah air, lalu tunggu. Blubuk, blubuk, puff! Harumnya enak sekali.' },
+      text: 'Cuci berasnya, tambah air, lalu tunggu. Blubuk, blubuk, puff! Harumnya enak sekali.',
+      narration: ["Di rumah, saatnya memasak beras.","Ibu dan Shania mencuci beras bersama.","Beras yang sudah dicuci dibawa ke panci.","Beras pun masuk ke dalam panci.","Pak Tani menambahkan air.","Nasi dimasak saat panci berbunyi blubuk.","Puff! Nasinya matang dan harum sekali."] },
     dinner: { title: 'Nasi untuk Semua',
-      text: 'Terima kasih, Pak Tani! Dari satu benih kecil jadilah makan malam untuk semua.' },
+      text: 'Terima kasih, Pak Tani! Dari satu benih kecil jadilah makan malam untuk semua.',
+      narration: ["Lampion bersinar saat teman-teman berkumpul untuk makan.","Orang-orang dari perjalanan beras datang ke meja.","Pak Tani membawa semangkuk besar nasi.","Ia meletakkannya di atas meja.","Nasi dibagikan ke piring-piring.","Semua menikmati makanan bersama.","Dari benih kecil sampai ke meja: terima kasih semuanya!"] },
   },
   reading: {
     title: 'Proses Padi Menjadi Nasi',
