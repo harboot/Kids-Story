@@ -1,9 +1,10 @@
+import { createHarbourFilm } from './harbour-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -59,7 +60,7 @@ export const MACHINE_CINEMATIC = view(8.8, { t: 1.6, look: [5.6, 3, .4], angle: 
 const lerp = (a, b, k) => a + (b - a) * k, part = (t, window) => Math.max(0, Math.min(1, span(t, window))), blend = (a, b, k) => ({ yaw: lerp(a.yaw, b.yaw, k), reach: lerp(a.reach, b.reach, k), hook: lerp(a.hook, b.hook, k) });
 
 export function createHarbourScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'harbour'), ...HARBOUR_POSE, renderScene: scene, intro: HARBOUR_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'harbour'), ...HARBOUR_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xf8c08c, fog: [40, 104], fogColor: 0xfac898, hemisphere: [0xffe4c4, 0x907888, 2.1], sun: { color: 0xffc078, intensity: 2.2, position: [5, 8, 8] } });
   const sky = addSky(THREE, scene, { top: 0x6a78c0, mid: 0xf4a878, horizon: 0xffd07a, sun: { direction: [-.26, .13, -.95], color: 0xfff0a8, size: 8 }, clouds: { color: 0xffe0cc, emissive: 0xa06058 } });
@@ -73,9 +74,10 @@ export function createHarbourScene({ THREE, scene, audio, reducedMotion = () => 
   const REST = crane.over([1.5, -6.5], 6.4), ON_QUAY = crane.over(QUAY.pickup, SLING), ON_SHIP = crane.over(L.hold, HOLD + SLING), bed = [QUAY.truck[0] - .65, QUAY.truck[1]], ON_TRUCK = crane.over(bed, BED + SLING, -1); // the way round over the sea
   const BEHIND = crane.over([0, -2.2], .94 + SEAT), HERE = crane.over([L.hero.x, L.hero.z], .94 + SEAT), OUT = crane.over([1.7, -5.4], 3.6 + SEAT);
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, shania]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createHarbourFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(MACHINE.end, ...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); rest(); } });
-  const ready = () => clock.settled && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
+  const ready = () => !film.playing && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
   let next = 0, now = TRICKS.order[0], heading = 0, girlHeading = 0, high = 0, onTruck = true;
   function rest() { crane.set(REST); high = 0; swing.visible = false; dolphins.hide(); lanterns.hide(); second.show(...parked()); }
   const parked = () => (onTruck ? [[bed[0], BED, bed[1]]] : [[QUAY.pickup[0], 0, QUAY.pickup[1]]]), hanging = drop => { const [x, y, z] = crane.at; return [x, y - drop, z]; };
@@ -96,13 +98,13 @@ export function createHarbourScene({ THREE, scene, audio, reducedMotion = () => 
     else { const u = part(t, S.free); crane.set(haul(ON_SHIP, REST, u, 7.4)); first.show([L.hold[0], HOLD, L.hold[1]], 1 - smooth(part(t, S.stow))); }
     ship.stowed = part(t, S.stow); const go = part(t, S.sail), k = go * go * (3 - 2 * go); [ship.x, ship.z, ship.yaw] = [0, -7.7, 0].map((from, i) => lerp(from, L.sailed[i], k)); ship.steam = Math.max(hold(t, [S.horn, S.horn + 2.4], .4), .2 + .6 * hold(t, S.sail, .6)); ship.moving = hold(t, S.sail, 1);
     ask(shania, 'clap', hold(t, [2.4, 4.4], .6)); ask(docker, 'wave', hold(t, [1.2, 3], .7)); ask(sailor, 'wave', hold(t, [4.6, 6.6], .7)); ask(shania, 'cheer', hold(t, [7.2, 8.2], .6)); ask(shania, 'wave', hold(t, [8.8, 11.4], .7)); ask(sailor, 'wave', hold(t, [9, 12.4], .7)); ask(docker, 'cheer', hold(t, [8, 9.4], .6)); ask(grandpa, 'wave', hold(t, [9, 11], .7)); ask(shania, 'cheer', hold(t, S.cheer, .6));
-    if (clock.passed(.1)) sound('waves');
-    if (clock.passed(S.lift[0]) || clock.passed(5)) sound('winch');
-    if (clock.passed(3)) sound('gull');
-    if (clock.passed(S.stow[0])) { sound('thump'); sparkle(L.hold[0], HOLD + 1, L.hold[1], 0xffe07a); }
-    if (clock.passed(S.horn)) sound('shiphorn');
-    if (clock.passed(S.sail[0] + 1.2)) sound('waves');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.2, .2, 0xffd84a); }
+    if (passed(.1)) sound('waves');
+    if (passed(S.lift[0]) || passed(5)) sound('winch');
+    if (passed(3)) sound('gull');
+    if (passed(S.stow[0])) { sound('thump'); sparkle(L.hold[0], HOLD + 1, L.hold[1], 0xffe07a); }
+    if (passed(S.horn)) sound('shiphorn');
+    if (passed(S.sail[0] + 1.2)) sound('waves');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.2, .2, 0xffd84a); }
   }
 
   function work(n, dt) {
@@ -139,20 +141,23 @@ export function createHarbourScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const frame = dt > 0 ? dt : 0, t = clock.update(frame);
-    if (!clock.settled) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    const frame = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    passed = () => false;
     join(frame); grandpa.travel.sit = 1;
     for (const thing of [hero, ...crowd, harbour, truck, traffic, gulls, sky, sparkles]) thing.update(frame);
     hero.object.position.y = high; grandpa.object.position.y = SIT;
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, ...crowd, together, harbour, truck, traffic, gulls, sky]) thing.reset();
-    sparkles.clear(); next = heading = girlHeading = high = 0; onTruck = true; now = TRICKS.order[0]; rest(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, hero, ...crowd, together, harbour, truck, traffic, gulls, sky]) thing.reset();
+    sparkles.clear(); next = heading = girlHeading = high = 0; onTruck = true; now = TRICKS.order[0]; rest(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.harbour, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, { id: 'crane', object: crane.object, hit: craneHit, ...machine }, ...[...crowd, truck, ...harbour.targets, ...traffic.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
