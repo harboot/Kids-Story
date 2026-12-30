@@ -1,10 +1,11 @@
+import { createMenloFilm } from './menlo-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -52,7 +53,7 @@ export const IDEA_CINEMATIC = Object.freeze({ duration: 5.4, fromPose: true, abs
   keys: [{ t: 1.6, look: [-.5, 1.9, .2], angle: .16, distance: 4.3, height: .9 }, { t: 3.6, look: [0, 1.7, 0], angle: -.14, distance: 5.2, height: 1.1 }] });
 
 export function createMenloScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'menlo'), ...MENLO_POSE, framing: { far: FAR }, renderScene: scene, intro: MENLO_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'menlo'), ...MENLO_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x2a2c5a, fog: [42, 110], fogColor: 0x4a4a80, hemisphere: [0xfff2e0, 0x8a6a5a, 2], sun: { color: 0xffe0b8, intensity: 1.4, position: [3, 7, 9] } });
   const room = createLab(THREE, scene, kit, { sound }), table = createPlanTable(THREE, scene, kit, { sound }), lathe = createLathe(THREE, scene, kit, { sound });
@@ -66,9 +67,10 @@ export function createMenloScene({ THREE, scene, audio, reducedMotion = () => fa
   const thomasWay = createPathMover([spot(L.start), [-2.3, 0, -1.6], spot(L.thomas)]);
   const maryWay = createPathMover([spot(L.maryStart), [-3.6, 0, 2.3], spot(L.mary)]), dotWay = createPathMover([spot(L.dotStart), [-3, 0, 3.3], spot(L.dot)]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => family.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createMenloFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const idea = createActionClock(IDEA.end, { onEnd: calm });
-  const story = createStoryTap({ plan: IDEA_CINEMATIC, ready: () => clock.settled && !idea.active && !thomas.busy, playing: () => idea.active, start: () => idea.start(), react: () => thomas.onTap() });
+  const story = createStoryTap({ plan: IDEA_CINEMATIC, ready: () => !film.playing && !idea.active && !thomas.busy, playing: () => idea.active, start: () => idea.start(), react: () => thomas.onTap() });
   const heading = { thomas: 1.5, mary: 1.8, dot: 1.8 };
 
   /** Where play starts: everybody at their place, the lamps up, the lathe turning slowly. */
@@ -89,15 +91,15 @@ export function createMenloScene({ THREE, scene, audio, reducedMotion = () => fa
     Object.assign(kruesi.travel, { mix: hold(t, S.work, .7) });
     table.draw = hold(t, S.idea, .7); lathe.turn = hold(t, S.work, .8); glim.bright = hold(t, [3.6, 5.6], .5);
     room.light = smooth(span(t, [4.4, 11.6]));
-    if (clock.passed(.2)) sound('night');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(1.8)) sound('scratch');
-    if (clock.passed(S.idea[0] + .2)) { sound('glow'); sparkle(LAB.table[0], TABLE_TOP + 1.3, LAB.table[1], 0xfff27a, 14); }
-    if (clock.passed(4.6)) { sound('lamp'); sparkle(LAB.lamp[0], 1.9, LAB.lamp[1], 0xffd884, 10); }
-    if (clock.passed(S.work[0] + .4)) sound('crank');
-    if (clock.passed(S.family[0])) sound('steps');
-    if (clock.passed(S.family[1])) { sound('giggle'); sparkle(LAB.basket[0], 1.2, LAB.basket[1], 0xffc0e8, 10); }
-    if (clock.passed(11.4)) sound('chime');
+    if (passed(.2)) sound('night');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(1.8)) sound('scratch');
+    if (passed(S.idea[0] + .2)) { sound('glow'); sparkle(LAB.table[0], TABLE_TOP + 1.3, LAB.table[1], 0xfff27a, 14); }
+    if (passed(4.6)) { sound('lamp'); sparkle(LAB.lamp[0], 1.9, LAB.lamp[1], 0xffd884, 10); }
+    if (passed(S.work[0] + .4)) sound('crank');
+    if (passed(S.family[0])) sound('steps');
+    if (passed(S.family[1])) { sound('giggle'); sparkle(LAB.basket[0], 1.2, LAB.basket[1], 0xffc0e8, 10); }
+    if (passed(11.4)) sound('chime');
   }
   /** Thomas draws the next idea and the whole lab joins in. */
   function thinking(n) {
@@ -111,21 +113,24 @@ export function createMenloScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else { const n = idea.update(step); if (idea.active) thinking(n); }
+    passed = () => false;
     for (const thing of [...family, dash, glim, table, lathe, room, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, idea, story, ...family, dash, glim, table, lathe, room]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ idea, story, ...family, dash, glim, table, lathe, room]) thing.reset();
     heading.thomas = 1.5; heading.mary = heading.dot = 1.8; sparkles.clear(); calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.menlo, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.menlo, tapTargets: [
     { ...targetOf(thomas), cinematic: story.cinematic, onTap: story.onTap },
     ...[batchelor, kruesi, mary, dot, dash, table, lathe, glim, ...room.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
 

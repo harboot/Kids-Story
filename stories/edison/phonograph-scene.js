@@ -1,9 +1,10 @@
+import { createPhonographFilm } from './phonograph-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -49,7 +50,7 @@ export const AGAIN_CINEMATIC = Object.freeze({ duration: 5.2, fromPose: true, ab
   keys: [{ t: 1.5, look: [-.2, 1.5, .5], angle: -.16, distance: 3.8, height: .9 }, { t: 3.4, look: [.4, 1.7, .7], angle: .16, distance: 4.6, height: 1 }] });
 
 export function createPhonographScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'phonograph'), ...PHONOGRAPH_POSE, framing: { far: FAR }, renderScene: scene, intro: PHONOGRAPH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'phonograph'), ...PHONOGRAPH_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9ac4e8, fog: [42, 100], fogColor: 0xe4ecf6, hemisphere: [0xfff6ee, 0x9a8a84, 2.15], sun: { color: 0xfff0dc, intensity: 1.55, position: [3, 8, 9] } });
   const room = createLab(THREE, scene, kit, { sound, day: true }), lathe = createLathe(THREE, scene, kit, { sound });
@@ -62,9 +63,10 @@ export function createPhonographScene({ THREE, scene, audio, reducedMotion = () 
   const sparkle = (x, y, z, tint, amount = 10) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint });
   const way = createPathMover([[L.lambStart.x, 0, L.lambStart.z], [3.3, 0, 2.5], [L.lamb.x, 0, L.lamb.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => family.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createPhonographFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(AGAIN.end, { onEnd: calm });
-  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => clock.settled && !again.active && !thomas.busy, playing: () => again.active, start: () => again.start(), react: () => thomas.onTap() });
+  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => !film.playing && !again.active && !thomas.busy, playing: () => again.active, start: () => again.start(), react: () => thomas.onTap() });
   let heading = -2.2;
 
   /** Where play starts: the machine quiet, the lamb beside the table. */
@@ -82,14 +84,14 @@ export function createPhonographScene({ THREE, scene, audio, reducedMotion = () 
     const skip = way.progress(smooth(span(t, S.lamb))), want = t < S.lamb[1] - .5 ? skip.yaw : L.lamb.yaw;
     heading = t < .05 ? skip.yaw : turnToward(heading, want, dt, 3.5);
     lamb.object.position.set(skip.position[0], 0, skip.position[2]); lamb.object.rotation.y = heading; lamb.hop = hold(t, [S.lamb[0], S.lamb[1] + .6], .4);
-    if (clock.passed(.2)) sound('chime');
-    if (clock.passed(S.record[0])) sound('crank');
-    if (clock.passed(S.record[0] + .5)) sound('lamb');
-    if (clock.passed(S.play[0])) sound('crank');
-    if (clock.passed(S.play[0] + .4)) { sound('playback'); sparkle(L.machine.x, TABLE_TOP + .7, L.machine.z + .9, 0xffe07a, 14); }
-    if (clock.passed(S.lamb[0] + 1.6)) sound('baa');
-    if (clock.passed(8.8)) sound('gasp');
-    if (clock.passed(10.2)) sound('giggle');
+    if (passed(.2)) sound('chime');
+    if (passed(S.record[0])) sound('crank');
+    if (passed(S.record[0] + .5)) sound('lamb');
+    if (passed(S.play[0])) sound('crank');
+    if (passed(S.play[0] + .4)) { sound('playback'); sparkle(L.machine.x, TABLE_TOP + .7, L.machine.z + .9, 0xffe07a, 14); }
+    if (passed(S.lamb[0] + 1.6)) sound('baa');
+    if (passed(8.8)) sound('gasp');
+    if (passed(10.2)) sound('giggle');
   }
   /** Thomas turns the handle again: the machine repeats the rhyme and the lamb skips. */
   function playing(n) {
@@ -104,20 +106,23 @@ export function createPhonographScene({ THREE, scene, audio, reducedMotion = () 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else { const n = again.update(step); if (again.active) playing(n); }
+    passed = () => false;
     for (const thing of [...family, machine, lamb, glim, lathe, room, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, again, story, ...family, machine, lamb, glim, lathe, room]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ again, story, ...family, machine, lamb, glim, lathe, room]) thing.reset();
     heading = -2.2; sparkles.clear(); calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.phonograph, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.phonograph, tapTargets: [
     { ...targetOf(thomas), cinematic: story.cinematic, onTap: story.onTap },
     ...[kruesi, batchelor, machine, lamb, lathe, glim, ...room.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
