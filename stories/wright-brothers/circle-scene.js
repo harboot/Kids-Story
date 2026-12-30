@@ -3,7 +3,8 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createCircleFilm } from './circle-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { createDot } from './dot.js';
@@ -32,17 +33,6 @@ export const CIRCLE_STEPS = Object.freeze({ cows: [.6, 4.4], run: [4.6, 12], che
 const S = CIRCLE_STEPS;
 export const circleGround = (x, z) => Math.max(prairieGround(x, z), ...Object.values(L).map(spot => (Math.hypot(x - spot.x, z - spot.z) < .6 ? 2.4 : 0)), ...COWS.map(({ to }) => (Math.hypot(x - to[0], z - to[1]) < 1.2 ? 2 : 0)));
 export const CIRCLE_POSE = Object.freeze({ position: Object.freeze([.6, 4.4, 13]), target: Object.freeze([0, 2.2, -2.4]), lookUpLimit: 55, orbitGround: circleGround });
-export const CIRCLE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1.1, 1], angle: .2, distance: 10, height: .8 }, // please move over, cows
-    { t: 3.6, look: [0, 1.3, .6], angle: .05, distance: 10, height: .4 },
-    { t: 6.6, look: [3.4, 3.4, -3], angle: -.05, distance: 13, height: -.2 },
-    { t: 8.4, look: [0, 3.8, -8], angle: 0, distance: 15, height: -.4 }, // the far side
-    { t: 10.4, look: [-3.4, 3.2, -3.5], angle: .05, distance: 13, height: 0 },
-    { t: 12.6, look: [0, 2, -1.6], angle: 0, distance: 13.4, height: 1.4 },
-  ],
-});
 export const LAP = Object.freeze({ run: [.6, 8], cheer: [7.4, 9.4], end: 10.6 });
 export const LAP_CINEMATIC = Object.freeze({ duration: 10.8, fromPose: true, absolute: true,
   keys: [{ t: 2.4, look: [3.2, 3, -2], angle: -.05, distance: 13, height: 0 }, { t: 4.4, look: [0, 3.8, -8], angle: 0, distance: 15, height: -.4 }, { t: 6.4, look: [-3.4, 3.2, -3.5], angle: .05, distance: 13, height: 0 }, { t: 8.6, look: [0, 2, -1.6], angle: 0, distance: 13.4, height: 1.4 }] });
@@ -79,7 +69,7 @@ function createCow(THREE, scene, kit, i, sound) {
 }
 
 export function createCircleScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'circle'), ...CIRCLE_POSE, renderScene: scene, intro: CIRCLE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'circle'), ...CIRCLE_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio), { mesh, box, matte } = kit;
   setupSceneLighting(THREE, scene, { sky: 0x9ab8dc, fog: [60, 130], fogColor: 0xf8d8b0, hemisphere: [0xfff0dc, 0xa89a60, 2], sun: { color: 0xffd090, intensity: 2.3, position: [9, 6, 6] } });
   const prairie = createPrairie(THREE, scene, kit, { sound });
@@ -98,14 +88,15 @@ export function createCircleScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkles = createSparkles(THREE, scene, { count: 80, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.4, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createCircleFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const lap = createActionClock(LAP.end, { onEnd: calm });
-  const story = createStoryTap({ plan: LAP_CINEMATIC, ready: () => clock.settled && !lap.active, playing: () => lap.active, start: () => lap.start(), react: () => flyer.onTap() });
+  const story = createStoryTap({ plan: LAP_CINEMATIC, ready: () => !film.playing && !lap.active, playing: () => lap.active, start: () => lap.start(), react: () => flyer.onTap() });
   let time = 0, round = 0, spin = 0, led = 0, walking = 0, flap = 0;
 
   function calm() {
     for (const who of everyone) resetTravel(who.travel);
-    led = clock.settled ? 1 : 0; round = spin = walking = 0;
+    led = film.playing ? 0 : 1; round = spin = walking = 0;
   }
   function cheers(t, window) {
     orville.travel.cheer = hold(t, window, .8); root.travel.wave = hold(t, [window[0] + .2, window[1]], .8); ben.travel.hop = hold(t, window, .7); joe.travel.hop = hold(t, [window[0] + .3, window[1]], .7); charlie.travel.wave = hold(t, window, .8); farmer.travel.wave = hold(t, [window[0] + .3, window[1]], .8);
@@ -117,15 +108,15 @@ export function createCircleScene({ THREE, scene, audio, reducedMotion = () => f
     spin = smooth(span(t, [3.4, 4.4])) * (1 - smooth(span(t, [12, 13])));
     round = smooth(span(t, S.run));
     watch(t, [5.4, 11.4]); cheers(t, S.cheer);
-    if (clock.passed(.3)) sound('moo');
-    if (clock.passed(1.6)) sound('hello');
-    if (clock.passed(2.6)) sound('moo');
-    if (clock.passed(3.4)) sound('engine');
-    if (clock.passed(S.run[0])) { sound('rope'); sparkle(start[0], 1.2, start[1], 0xf0e8c0, 10); }
-    if (clock.passed(S.run[0] + 1.4)) sound('engine');
-    if (clock.passed(7.6)) sound('whoosh');
-    if (clock.passed(S.run[1] - .2)) sound('land');
-    if (clock.passed(S.cheer[0] + .2)) { sound('cheer'); sparkle(start[0], 3, start[1], 0xfff0a0, 22); }
+    if (passed(.3)) sound('moo');
+    if (passed(1.6)) sound('hello');
+    if (passed(2.6)) sound('moo');
+    if (passed(3.4)) sound('engine');
+    if (passed(S.run[0])) { sound('rope'); sparkle(start[0], 1.2, start[1], 0xf0e8c0, 10); }
+    if (passed(S.run[0] + 1.4)) sound('engine');
+    if (passed(7.6)) sound('whoosh');
+    if (passed(S.run[1] - .2)) sound('land');
+    if (passed(S.cheer[0] + .2)) { sound('cheer'); sparkle(start[0], 3, start[1], 0xfff0a0, 22); }
   }
   function play(n) {
     if (!lap.active) return;
@@ -139,9 +130,10 @@ export function createCircleScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
-    if (!clock.settled) opening(t); else play(lap.update(step));
+    if (film.playing) opening(t); else play(lap.update(step));
+    passed = () => false;
     // Where the Flyer is on its circle: it starts and ends on the truck.
     const a = round * Math.PI * 2, up = smooth(Math.min(1, a / 1.5)) * smooth(Math.min(1, (Math.PI * 2 - a) / 1.5));
     flyer.object.position.set(CIRCLE.x + CIRCLE.r * Math.sin(a), FLYER.onDolly + 3 * up + .1 * up * Math.sin(time * 1.8), CIRCLE.z + CIRCLE.r * Math.cos(a));
@@ -155,16 +147,18 @@ export function createCircleScene({ THREE, scene, audio, reducedMotion = () => f
     dot.object.position.set(perch[0] + (CIRCLE.x + reach * Math.sin(behind) - perch[0]) * ease, perch[1] + (flyer.object.position.y + .9 + .2 * Math.sin(time * 2.2) - perch[1]) * ease, perch[2] + (CIRCLE.z + reach * Math.cos(behind) - perch[2]) * ease);
     dot.object.rotation.y = .6 + (Math.PI / 2 + behind - .6 - (a > Math.PI ? Math.PI * 2 : 0)) * ease; dot.update(step); sparkles.update(step);
   }
-  function reset() {
-    for (const thing of [clock, lap, story, ...everyone, prairie, flyer, dot, ...cows]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ lap, story, ...everyone, prairie, flyer, dot, ...cows]) thing.reset();
     sparkles.clear(); time = round = spin = led = walking = flap = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const who of everyone) mergeColoredParts(THREE, who.object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.circle, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.circle, tapTargets: [
     { ...targetOf(flyer), cinematic: story.cinematic, onTap: story.onTap },
     ...[...everyone, ...cows, dot, ...prairie.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
