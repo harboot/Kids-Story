@@ -1,9 +1,10 @@
+import { createMoviesFilm } from './movies-watch.js';
 import { FAR } from '../../core/outside.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { thomasPose } from './camera.js';
@@ -48,7 +49,7 @@ export const AGAIN_CINEMATIC = Object.freeze({ duration: 5.4, fromPose: true, ab
   keys: [{ t: 1.4, look: [0, 1.9, -.9], angle: .1, distance: 3.8, height: .6 }, { t: 3.6, look: [-1.4, 1.8, .2], angle: -.12, distance: 6, height: 1.1 }] });
 
 export function createMoviesScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'movies'), ...MOVIES_POSE, framing: { far: FAR }, renderScene: scene, intro: MOVIES_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'movies'), ...MOVIES_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x5aa8e0, fog: [42, 100], fogColor: 0xdff0fa, hemisphere: [0xfff6ee, 0x8aa070, 2.2], sun: { color: 0xfff0c8, intensity: 1.9, position: [5, 9, 7] } });
   const studio = createStudio(THREE, scene, kit, { sound });
@@ -60,9 +61,10 @@ export function createMoviesScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkle = (x, y, z, tint, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.2, tint });
   const achoo = () => sparkle(L.fred.x, 1.8, L.fred.z + .8, 0xbfe8ff, 24);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => family.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const watchFilm = createMoviesFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(AGAIN.end, { onEnd: calm });
-  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => clock.settled && !again.active && !thomas.busy, playing: () => again.active, start: () => again.start(), react: () => thomas.onTap() });
+  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => !watchFilm.playing && !again.active && !thomas.busy, playing: () => again.active, start: () => again.start(), react: () => thomas.onTap() });
 
   /** Where play starts: the roof open and the camera quiet. */
   function calm() {
@@ -80,13 +82,13 @@ export function createMoviesScene({ THREE, scene, audio, reducedMotion = () => f
     dancer.travel.cheer = hold(t, S.dance, .7);
     dancer.object.rotation.y = L.dancer.yaw + Math.PI * 4 * smooth(span(t, S.dance));
     glim.bright = hold(t, [8, 11], .6);
-    if (clock.passed(S.open[0])) sound('crank');
-    if (clock.passed(S.roll[0])) sound('reel');
-    if (clock.passed(S.sneeze - .68)) sound('achoo');
-    if (clock.passed(S.sneeze + .15)) achoo();
-    if (clock.passed(6.9)) sound('giggle');
-    if (clock.passed(S.show[0])) { sound('reel'); sparkle(L.peep.x, 2.3, L.peep.z + .4, 0xffe07a); }
-    if (clock.passed(S.dance[0])) sound('chime');
+    if (passed(S.open[0])) sound('crank');
+    if (passed(S.roll[0])) sound('reel');
+    if (passed(S.sneeze - .68)) sound('achoo');
+    if (passed(S.sneeze + .15)) achoo();
+    if (passed(6.9)) sound('giggle');
+    if (passed(S.show[0])) { sound('reel'); sparkle(L.peep.x, 2.3, L.peep.z + .4, 0xffe07a); }
+    if (passed(S.dance[0])) sound('chime');
   }
   /** Thomas asks for one more: Fred sneezes again and the peep box plays it. */
   function playing(n) {
@@ -100,20 +102,23 @@ export function createMoviesScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (watchFilm.playing) opening(t);
     else { const n = again.update(step); if (again.active) playing(n); }
+    passed = () => false;
     for (const thing of [...family, studio, film, peep, glim, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, again, story, ...family, studio, film, peep, glim]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ again, story, ...family, studio, film, peep, glim]) thing.reset();
     sparkles.clear(); calm(); update(0);
   }
+  function reset() { watchFilm.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.movies, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.movies, tapTargets: [
     { ...targetOf(thomas), cinematic: story.cinematic, onTap: story.onTap },
     ...[fred, batchelor, dancer, studio, film, peep, glim].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: watchFilm });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

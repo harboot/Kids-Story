@@ -49,10 +49,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'movies',
   title: 'Achoo! Pictures That Move',
   text: 'Now Thomas’s team makes pictures move. Fred sneezes for the camera. Achoo!',
+  narration: ["In 1894, Thomas's team worked with moving pictures.","At the studio, they prepared the camera.","Fred Ott stood ready to be filmed.","Ah... achoo! Fred sneezed for the camera.","A viewer could see the moving picture.","Other pictures showed performers moving too.","The team enjoyed seeing pictures come to life."],
 }), Object.freeze({
   id: 'jubilee',
   title: 'One More Glow',
   text: 'Fifty years later, old Thomas lights his lamp once more. All around, the lights shine. It all began with a curious boy.',
+  narration: ["In 1929, people gathered to celebrate the lamp.","Thomas remembered ideas from long ago.","His friends Francis Jehl and Henry Ford stood nearby.","Thomas reached toward the lamp once more.","The little lamp glowed again.","Lights shone all around the celebration.","It began with a curious boy who loved to try."],
 }), closing]);
 export const metadata = Object.freeze({ id: 'edison', title: 'Thomas Edison and the Bright Idea',
   canvasLabel: 'Thomas Edison and the Bright Idea interactive 3D story', scenes });
