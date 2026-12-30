@@ -4,8 +4,9 @@ import { addGroup } from '../../core/geometry.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createCloudFilm } from './cloud-watch.js';
 import { dropPose } from './camera.js';
 import { CLOUD, createCloudFloor, createCrystals, createManyDrops, createRings } from './cloud-friends.js';
 import { addCloudSea, createHighLife } from './cloud-land.js';
@@ -54,7 +55,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createCloudScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cloud'), ...CLOUD_POSE, renderScene: scene, intro: CLOUD_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cloud'), ...CLOUD_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xdcecfc, fog: [44, 104], hemisphere: [0xf4faff, 0xa8c0e0, 2.1], sun: { color: 0xfff6e0, intensity: 2, position: [5, 9, 8] } });
   const back = new THREE.DirectionalLight(0xffe0a8, 1); back.position.set(L.sun[0], 20, L.sun[1]); scene.add(back);
@@ -65,8 +66,10 @@ export function createCloudScene({ THREE, scene, audio, reducedMotion = () => fa
   // A tap on the little drops sends a wave of hops round both rings. Plip and Plop stand in front of this wide, low hit area.
   const crowd = addGroup(THREE, scene, 'Little friends'), crowdHit = createHitBox(THREE, crowd, { radius: 1, name: 'Little friends hit area' }), cheerleader = createReaction(() => sound('friends'), { duration: 3 }); crowdHit.scale.set(CLOUD.outer.radius + .4, .65, CLOUD.outer.radius + .4);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, turned = 0; // half turns the rings have danced
+  let storyTime = 0, passed = () => false;
+  const film = createCloudFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, turned = 0; // half turns the rings have danced
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; if (now === 'dance') turned += 1; trick.start(); },
@@ -85,15 +88,15 @@ export function createCloudScene({ THREE, scene, audio, reducedMotion = () => fa
     place(plip, L.plip, air, { vapour: dry, left: Math.max(.12 * dry, .3 * cold, reach, cheer), right: Math.max(.12 * dry, .3 * cold, reach, cheer), wave: hello, turn: -.55 * hold(t, S.alone, .6) - .5 * hold(t, [4.6, 6], .6), squash: .08 * cold + .025 * cold * Math.sin(t * 16), open: Math.max(hold(t, [3, 3.6], .3), hold(t, [5, 6.4], .3), cheer), y: arc(part(t, [11.6, 12.4]), .7) });
     const [fx, fy, fz] = L.from, x = lerp(fx, L.plop.x, come), z = lerp(fz, L.plop.z, come);
     place(plop, { x, z, yaw: lerp(1.2, L.plop.yaw, come) }, air, { y: (fy - HOVER) * (1 - come) + arc(come, .8), lean: .22 * hold(t, [S.come[0], S.come[1] - .6], .6), left: Math.max(.6 * hold(t, [3.6, 5.4], .7), reach, cheer), right: Math.max(.6 * hold(t, [3.6, 5.4], .7), reach, cheer), wave: .9 * hold(t, [5.8, 6.8], .7), open: Math.max(hold(t, [4, 6.6], .4), cheer) });
-    if (clock.passed(.1)) sound('breeze');
-    if (clock.passed(S.shiver[0])) sound('shiver');
-    if (clock.passed(S.drop[1])) { sound('plop'); sparkle(0, 1.4, 0, 0x9adcff); }
-    if (clock.passed(S.come[0] + .3)) sound('whoosh');
-    if (clock.passed(S.greet[0])) sound('hello');
-    if (clock.passed(S.rings[0] + .4)) sound('friends');
-    if (clock.passed(S.gather[0] + .4)) sound('gather');
-    if (clock.passed(S.join[1])) { sound('shine'); sparkle(0, 1.2, 1, 0xffffff, 20); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffe07a); }
+    if (passed(.1)) sound('breeze');
+    if (passed(S.shiver[0])) sound('shiver');
+    if (passed(S.drop[1])) { sound('plop'); sparkle(0, 1.4, 0, 0x9adcff); }
+    if (passed(S.come[0] + .3)) sound('whoosh');
+    if (passed(S.greet[0])) sound('hello');
+    if (passed(S.rings[0] + .4)) sound('friends');
+    if (passed(S.gather[0] + .4)) sound('gather');
+    if (passed(S.join[1])) { sound('shine'); sparkle(0, 1.2, 1, 0xffffff, 20); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffe07a); }
   }
 
   function work(n) {
@@ -131,23 +134,26 @@ export function createCloudScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), k = cheerleader.step(step); time += step; friend.step(step);
-    if (!clock.settled) opening(t); else { rings.jump = 0; if (!(trick.update(step) >= 0 && trick.active && work(trick.t))) { place(plip, L.plip); place(plop, L.plop); } }
+    const step = dt > 0 ? dt : 0, t = storyTime, k = cheerleader.step(step); time += step; friend.step(step);
+    if (film.playing) opening(t); else { rings.jump = 0; if (!(trick.update(step) >= 0 && trick.active && work(trick.t))) { place(plip, L.plip); place(plop, L.plop); } }
+    passed = () => false;
     if (k > rings.jump) { rings.jump = k; rings.beat = time * 4; }
     friend.apply(); vapour.y = plip.pose.y; sun.lit[1] = plip.pose.y + 1;
     for (const thing of [plip, plop, floor, rings, many, crystals, vapour, breeze, sun, sky, below, life, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, friend, cheerleader, plip, plop, floor, rings, many, crystals, vapour, breeze, sun, sky, below, life]) thing.reset();
-    sparkles.clear(); next = time = turned = 0; now = TRICKS.order[0]; guests.hide(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, friend, cheerleader, plip, plop, floor, rings, many, crystals, vapour, breeze, sun, sky, below, life]) thing.reset();
+    sparkles.clear(); next = time = turned = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.cloud, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.cloud, tapTargets: [
     { ...targetOf(plip), cinematic: story.cinematic, onTap: story.onTap },
     { ...targetOf(plop), onTap: friend.onTap },
     { id: 'friends', object: crowd, hit: crowdHit, onTap: cheerleader.onTap },
     ...[sun, ...life.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
