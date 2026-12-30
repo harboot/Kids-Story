@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/water-drop/index.js';
 import { storyMetadata } from '../stories/catalog.js';
+import { SEA_TIME } from '../stories/water-drop/sea-watch.js';
+import { RISING_TIME } from '../stories/water-drop/rising-watch.js';
 import { MUSIC } from '../stories/water-drop/music.js';
 import { dropGeometry } from '../stories/water-drop/drop.js';
 import { PLACES } from '../stories/water-drop/sea-life.js';
@@ -113,7 +115,8 @@ test('sea: the surface is closed and faces up, also over the big wave', () => {
 test('sea: Plip sleeps at dawn, wakes in the sunlight, rides the big wave and glows; twice', () => {
   const b = open(), plip = b.find('Plip'), eye = () => plip.getObjectByName('Eye').visible, sun = b.find('Sun');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = SEA_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(1); assert.ok(!eye(), 'asleep'); assert.ok(sun.position.y < 0, 'before sunrise');
     to(S.stretch[0]); assert.ok(eye(), 'awake'); assert.ok(b.find('Sunbeam').visible);
     to(S.lift[1] + .2); assert.ok(plip.position.y > 1.3 && b.find('Plop').position.y > 1, 'both are up on the wave');
@@ -156,7 +159,7 @@ test('a tap on Plop plays hops, a pirouette and a somersault by turns, and Plop 
 
 test('sea: surfing, the rainbow and the eight little drops take turns', () => {
   const b = open(), plip = b.target('plip'), body = b.find('Plip');
-  assert.equal(plip.cinematic(), null, 'not during the opening');
+  assert.ok(plip.cinematic(), 'Play is ready immediately');
   b.run(S.settle + 1); assert.ok(!b.find('Rainbow').visible && !b.find('Little drops').visible);
   for (const name of [...TRICKS.order, TRICKS.order[0]]) {
     const I = TRICKS[name]; assert.equal(plip.cinematic(), TRICK_CINEMATICS[name]); plip.onTap({});
@@ -195,7 +198,8 @@ test('rising: everything that flies keeps off the ring where the camera turns', 
 test('rising: Plip turns into vapour on the sea and the world sinks far below; twice', () => {
   const b = open(1), world = b.find('World below'), water = b.find('Plip water').material, foot = b.find('Foot');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = RISING_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(1.5); assert.ok(world.position.y === 0 && water.opacity > .9 && foot.visible && !b.find('Vapour').visible && b.find('Sunbeam').visible, 'a warm drop on the sea');
     to(4); assert.ok(water.opacity < .65 && !foot.visible && b.find('Vapour').visible, 'vapour');
     to(RS.settle + .2); assert.equal(world.position.y, -ALTITUDE); assert.ok(Math.hypot(b.find('Plip').position.x, b.find('Plip').position.z) < 1e-6);
@@ -206,7 +210,7 @@ test('rising: Plip turns into vapour on the sea and the world sinks far below; t
 
 test('rising: the whirl, the cool breeze and the pictures take turns', () => {
   const b = open(1), plip = b.target('plip'), body = b.find('Plip'), foot = b.find('Foot');
-  assert.equal(plip.cinematic(), null); b.run(RS.settle + 1);
+  assert.ok(plip.cinematic(), 'Play is ready immediately'); b.run(RS.settle + 1);
   for (const name of [...RISING_TRICKS.order, 'whirl']) {
     const I = RISING_TRICKS[name]; assert.equal(plip.cinematic(), RISING_CINEMATICS[name]); plip.onTap({});
     if (name === 'whirl') { b.run(3); assert.ok(body.position.y > 1.4); b.run(I.end - 3); }
@@ -570,4 +574,17 @@ test('home: the little journey, the dolphin and the fireworks take turns', () =>
 test('home: with reduced motion the scene opens at the sea', () => {
   const scene = FACTORIES[9].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); const find = name => scene.scene.getObjectByName(name); assert.ok(find('Evening world').position.length() < 1e-9 && !find('Kitchen').visible && find('Little shell').visible && find('Plip').visible);
+});
+
+test('Water sea and rising Watch integration', () => {
+  for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, plip = b.target('plip');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(plip.cinematic(), 'Play is ready');
+    film.start(); assert.equal(plip.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(plip.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
 });

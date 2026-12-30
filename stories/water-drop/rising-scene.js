@@ -4,8 +4,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createRisingFilm } from './rising-watch.js';
 import { dropPose } from './camera.js';
 import { createDrop, createLittleDrops } from './drop.js';
 import { createFriend } from './friend.js';
@@ -56,7 +57,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createRisingScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rising'), ...RISING_POSE, renderScene: scene, intro: RISING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rising'), ...RISING_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xd8f0fa, fog: [40, 98], hemisphere: [0xf8fdff, 0x78b0cc, 2.2], sun: { color: 0xfff4d8, intensity: 2, position: [5, 9, 8] } });
   const back = new THREE.DirectionalLight(0xffd890, 1); back.position.set(L.sun[0], 18, L.sun[1]); scene.add(back);
@@ -66,8 +67,10 @@ export function createRisingScene({ THREE, scene, audio, reducedMotion = () => f
   const plip = createDrop(THREE, scene, kit, 'plip', { sound }), plop = createDrop(THREE, scene, kit, 'plop', { sound }), friend = createFriend(plop, sound), others = createLittleDrops(THREE, scene, { count: 9, misty: true });
   const vapour = createVapour(THREE, scene), breeze = createBreeze(THREE, scene), sparkles = createSparkles(THREE, scene, { count: 48 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active; let next = 0, now = TRICKS.order[0], time = 0;
+  let storyTime = 0, passed = () => false;
+  const film = createRisingFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active; let next = 0, now = TRICKS.order[0], time = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; trick.start(); },
@@ -85,14 +88,14 @@ export function createRisingScene({ THREE, scene, audio, reducedMotion = () => f
     world.position.y = -ALTITUDE * up; sun.beam = hold(t, S.beam, .8); breeze.amount = .6 * hold(t, S.cool, .8); vapour.amount = light; vapour.whirl = .6 * hold(t, S.spin, 1);
     place(plip, L.plip, light, { warm, turn: TAU * smooth(part(t, S.spin)), left: arms, right: arms, wave: hold(t, [S.look[0] + .6, S.look[1] - .2], .7) * .6, open: Math.max(hold(t, [2.2, 5.4], .4), cheer), squash: -.08 * hold(t, S.turn, .5) });
     place(plop, L.plop, pal, { warm: .7 * hold(t, [1.2, 3], .8), left: Math.max(.5 * hold(t, [4.4, 7.6], .8), cheer), right: Math.max(.5 * hold(t, [4.4, 7.6], .8), cheer), open: Math.max(hold(t, [3, 6], .4), cheer), wave: .8 * hold(t, [.4, 1.4], .7) });
-    if (clock.passed(.1)) sound('waves');
-    if (clock.passed(S.warm[0])) sound('warm');
-    if (clock.passed(S.turn[0])) { sound('vapour'); sparkle(0, 1.4, 0, 0xffe07a); }
-    if (clock.passed(S.follow[0])) { sound('giggle'); sparkle(L.plop.x, 1.2, L.plop.z, 0xc8fff0); }
-    if (clock.passed(S.rise[0] + .4)) sound('whoosh');
-    if (clock.passed(7)) sound('gull');
-    if (clock.passed(S.cool[0])) sound('breeze');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffffff); }
+    if (passed(.1)) sound('waves');
+    if (passed(S.warm[0])) sound('warm');
+    if (passed(S.turn[0])) { sound('vapour'); sparkle(0, 1.4, 0, 0xffe07a); }
+    if (passed(S.follow[0])) { sound('giggle'); sparkle(L.plop.x, 1.2, L.plop.z, 0xc8fff0); }
+    if (passed(S.rise[0] + .4)) sound('whoosh');
+    if (passed(7)) sound('gull');
+    if (passed(S.cool[0])) sound('breeze');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffffff); }
   }
 
   function work(n) {
@@ -135,23 +138,26 @@ export function createRisingScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step; friend.step(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime; time += step; friend.step(step);
+    if (film.playing) opening(t);
     else { world.position.y = -ALTITUDE; if (!(trick.update(step) >= 0 && trick.active && work(trick.t))) { place(plip, L.plip, 1); place(plop, L.plop, 1); } }
-    crowd(clock.settled ? 1 : smooth(part(t, [5, 7]))); friend.apply();
+    passed = () => false;
+    crowd(!film.playing ? 1 : smooth(part(t, [5, 7]))); friend.apply();
     vapour.y = plip.pose.y; sun.lit[1] = plip.pose.y + 1;
     for (const thing of [plip, plop, vapour, breeze, sun, sky, sea, far, life, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, friend, plip, plop, vapour, breeze, sun, sky, sea, far, life]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, friend, plip, plop, vapour, breeze, sun, sky, sea, far, life]) thing.reset();
     sparkles.clear(); next = time = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.rising, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.rising, tapTargets: [
     { ...targetOf(plip), cinematic: story.cinematic, onTap: story.onTap },
     { ...targetOf(plop), onTap: friend.onTap },
     ...[sun, ...life.targets, ...far.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

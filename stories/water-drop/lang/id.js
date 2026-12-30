@@ -6,9 +6,11 @@ export default Object.freeze({
   ar: { character: 'awan hujan', place: 'Taruh Awan' },
   scenes: {
     sea: { title: 'Laut Biru yang Luas',
-      text: 'Plip adalah setetes air kecil di laut biru yang luas. Selamat pagi, Matahari! Sinarnya yang hangat menggelitik, dan Plip merasa makin lama makin ringan.' },
+      text: 'Plip adalah setetes air kecil di laut biru yang luas. Selamat pagi, Matahari! Sinarnya yang hangat menggelitik, dan Plip merasa makin lama makin ringan.',
+      narration: ['Saat fajar, Plip mengapung di laut biru yang luas.','Matahari terbit dan menyinari air.','Cahaya hangatnya membangunkan Plip kecil.','Plip dan Plop menyambut pagi.','Ombak besar mengangkat kedua sahabat itu.','Sinar matahari menghangatkan laut di sekitar mereka.','Plip merasa lebih ringan, siap memulai perjalanan baru.'] },
     rising: { title: 'Naik, Naik, Melayang',
-      text: 'Wuss! Matahari mengubah Plip menjadi uap, seringan udara. Naik, naik, melayang!' },
+      text: 'Wuss! Matahari mengubah Plip menjadi uap, seringan udara. Naik, naik, melayang!',
+      narration: ['Matahari menghangatkan Plip dan laut.','Sebagian air berubah menjadi uap air: ini disebut penguapan.','Plip dan Plop memulai perjalanan ke udara.','Uap air sebenarnya tidak terlihat; Plip tampak karena ini cerita.','Kedua sahabat naik bersama udara yang bergerak.','Jauh di bawah, laut tampak semakin kecil.','Garam tetap tertinggal di laut ketika air menguap.'] },
     cloud: { title: 'Awan Penuh Teman',
       text: 'Brr, dingin sekali di atas sini! Plip kembali menjadi tetesan dan bergandengan dengan banyak teman. Bersama-sama mereka menjadi awan.' },
     wind: { title: 'Dibawa Angin',
