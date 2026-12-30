@@ -20,10 +20,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'harvest',
   title: 'Harvest Time',
   text: 'Weeks go by, and the green field turns to gold. Time to cut the rice and fill the sacks!',
+  narration: ["Weeks pass as the rice grows in the field.","The green rice ripens and turns golden.","Pak Tani cuts the ripe rice.","Shania helps gather the cut stalks.","Pak Tani carries a bundle to the thresher.","The thresher separates the grains for a sack.","The rice is ready for the next part of its journey."],
 }), Object.freeze({
   id: 'mill',
   title: 'The Rice Mill',
   text: 'Rumble, rumble! The mill takes off the brown husks. Out comes shiny white rice.',
+  narration: ["Pak Tani brings a sack of rice grains to the mill.","Shania follows as he carries the sack inside.","He pours the grains into the hopper.","The miller starts the machine.","The grains travel through the mill.","The mill removes the tough outer husks.","After milling and polishing, white rice collects in the tub."],
 }), Object.freeze({
   id: 'warehouse',
   title: 'Into the Sacks',
