@@ -1,8 +1,9 @@
+import { createJubileeFilm } from './jubilee-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -50,7 +51,7 @@ export const AGAIN_CINEMATIC = Object.freeze({ duration: 5.6, fromPose: true, ab
   keys: [{ t: 1.4, look: [0, 1.7, .4], angle: -.14, distance: 3.4, height: .7 }, { t: 3.6, look: [0, 2.8, -.6], angle: .12, distance: 7.4, height: .8 }] });
 
 export function createJubileeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'jubilee'), ...JUBILEE_POSE, framing: { far: FAR }, renderScene: scene, intro: JUBILEE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'jubilee'), ...JUBILEE_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x10163a, fog: [42, 100], fogColor: 0x2a2c54, hemisphere: [0xc8c4e8, 0x5a4a48, 1.7], sun: { color: 0xffe0b8, intensity: .9, position: [3, 8, 9] } });
   const room = createLab(THREE, scene, kit, { sound, supper: false });
@@ -61,9 +62,10 @@ export function createJubileeScene({ THREE, scene, audio, reducedMotion = () => 
   const sparkles = createSparkles(THREE, scene, { count: 50 }), point = { x: 0, y: 0, z: 0 };
   const sparkle = amount => sparkles.emit(Object.assign(point, { x: L.bulb.x, y: BENCH_TOP + .75, z: L.bulb.z + .3 }), { amount, spread: 1.4, tint: 0xffe07a });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => family.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const watchFilm = createJubileeFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(AGAIN.end, { onEnd: calm });
-  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => clock.settled && !again.active && !thomas.busy, playing: () => again.active, start: () => again.start(), react: () => thomas.onTap() });
+  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => !watchFilm.playing && !again.active && !thomas.busy, playing: () => again.active, start: () => again.start(), react: () => thomas.onTap() });
 
   /** Where play starts: every lamp lit and the memories floating. */
   function calm() {
@@ -77,13 +79,13 @@ export function createJubileeScene({ THREE, scene, audio, reducedMotion = () => 
     Object.assign(jehl.travel, { point: hold(t, [3.6, 4.8], .7), clap: hold(t, [6.8, 9], .7), cheer: hold(t, [10.4, 11.8], .7) });
     Object.assign(ford.travel, { think: hold(t, [4, 5.2], .7), clap: hold(t, [7, 11], .7) });
     glim.bright = hold(t, [6, 11.4], .7);
-    if (clock.passed(S.show[0])) sound('chime');
-    if (clock.passed(S.press[1] - .3)) sound('tik');
-    if (clock.passed(S.light[0])) { sound('lamp'); sparkle(20); }
-    if (clock.passed(S.all[0])) sound('glow');
-    if (clock.passed(S.all[0] + 1.6)) sound('gasp');
-    if (clock.passed(S.boy[0] + .4)) sound('chime');
-    if (clock.passed(11.2)) sound('giggle');
+    if (passed(S.show[0])) sound('chime');
+    if (passed(S.press[1] - .3)) sound('tik');
+    if (passed(S.light[0])) { sound('lamp'); sparkle(20); }
+    if (passed(S.all[0])) sound('glow');
+    if (passed(S.all[0] + 1.6)) sound('gasp');
+    if (passed(S.boy[0] + .4)) sound('chime');
+    if (passed(11.2)) sound('giggle');
   }
   /** Thomas lights it once more. */
   function playing(n) {
@@ -98,20 +100,23 @@ export function createJubileeScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (watchFilm.playing) opening(t);
     else { const n = again.update(step); if (again.active) playing(n); }
+    passed = () => false;
     for (const thing of [...family, bulb, memories, festival, glim, room, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, again, story, ...family, bulb, memories, festival, glim, room]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ again, story, ...family, bulb, memories, festival, glim, room]) thing.reset();
     sparkles.clear(); calm(); update(0);
   }
+  function reset() { watchFilm.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.jubilee, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.jubilee, tapTargets: [
     { ...targetOf(thomas), cinematic: story.cinematic, onTap: story.onTap },
     ...[jehl, ford, bulb, memories, festival, glim, ...room.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: watchFilm });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

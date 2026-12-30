@@ -29,9 +29,11 @@ export default Object.freeze({
       text: 'Kabel berjalan di bawah jalan. Klik, sakelar dinyalakan! Jendela demi jendela pun terang!',
       narration: ["Pada 1882, sistem listrik baru melayani sebagian kota New York.","Sebuah dinamo besar mulai berputar.","Thomas berdiri di dekat sakelar bersama timnya.","Klik! Sakelar pun dinyalakan.","Listrik mengalir melalui kabel di bawah jalan.","Jendela demi jendela menjadi terang.","Orang-orang melihat jalan mereka bersinar."] },
     movies: { title: 'Hatsyi! Gambar yang Bergerak',
-      text: 'Kini tim Thomas membuat gambar bergerak. Fred bersin di depan kamera. Hatsyi!' },
+      text: 'Kini tim Thomas membuat gambar bergerak. Fred bersin di depan kamera. Hatsyi!',
+      narration: ["Pada 1894, tim Thomas bekerja dengan gambar bergerak.","Di studio, mereka menyiapkan kamera.","Fred Ott bersiap untuk direkam.","Ah... hatsyi! Fred bersin di depan kamera.","Orang bisa melihat gambar bergerak itu.","Gambar lain juga menampilkan para penampil bergerak.","Tim itu senang melihat gambar menjadi hidup."] },
     jubilee: { title: 'Satu Nyala Lagi',
-      text: 'Lima puluh tahun kemudian, Thomas yang sudah tua menyalakan lampunya sekali lagi. Lampu-lampu pun bersinar. Semua berawal dari seorang anak yang ingin tahu.' },
+      text: 'Lima puluh tahun kemudian, Thomas yang sudah tua menyalakan lampunya sekali lagi. Lampu-lampu pun bersinar. Semua berawal dari seorang anak yang ingin tahu.',
+      narration: ["Pada 1929, orang-orang berkumpul merayakan lampu itu.","Thomas mengingat ide-ide dari masa lalu.","Sahabatnya Francis Jehl dan Henry Ford berdiri di dekatnya.","Thomas kembali meraih lampu itu.","Lampu kecil itu menyala lagi.","Cahaya bersinar di seluruh perayaan.","Semua berawal dari anak yang suka mencoba."] },
   },
   reading: {
     cardText: 'Baca kisah Thomas Edison selengkapnya dan temukan fakta tentangnya.',
