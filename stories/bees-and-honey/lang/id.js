@@ -5,9 +5,11 @@ export default Object.freeze({
   ar: { character: 'sarang lebah', place: 'Taruh Sarang' },
   scenes: {
     morning: { title: 'Selamat Pagi, Sarang!',
-      text: 'Bzz, bzz! Matahari mengintip ke dalam sarang dan Bibi si lebah kecil pun bangun. Selamat pagi, Ratu Lebah!' },
+      text: 'Bzz, bzz! Matahari mengintip ke dalam sarang dan Bibi si lebah kecil pun bangun. Selamat pagi, Ratu Lebah!',
+      narration: ['Cahaya pagi mulai masuk ke dalam sarang.','Bibi kecil bangun di kamar lilinnya.','Ia meregangkan tubuh lalu merangkak keluar.','Bibi membuka sayap dan mulai terbang.','Ia terbang berputar kecil di dalam sarang.','Titi sudah bangun, dan Ratu mendekat bersama para pembantunya.','Selamat pagi, Ratu Lebah! Bibi membungkuk dan melambai.'] },
     flight: { title: 'Terbang Pertama',
-      text: 'Satu, dua, tiga, terbang! Untuk pertama kalinya Bibi keluar dari sarang. Wah, dunia ini luas sekali!' },
+      text: 'Satu, dua, tiga, terbang! Untuk pertama kalinya Bibi keluar dari sarang. Wah, dunia ini luas sekali!',
+      narration: ['Bibi berjalan keluar sarang menuju tepian.','Ia melihat dunia yang luas di bawahnya.','Satu, dua, tiga: Bibi bersiap terbang!','Ia melompat dari tepian dan membuka sayap.','Bibi terbang ke atas kebun.','Ia berputar di atas lembah sementara Titi mengikuti.','Wah, dunia yang luas untuk dijelajahi Bibi!'] },
     nectar: { title: 'Nektar yang Manis',
       text: 'Di dalam bunga ada minuman manis bernama nektar. Sluurp! Bibi membawanya pulang di dalam perut madunya.' },
     pollen: { title: 'Debu Emas',

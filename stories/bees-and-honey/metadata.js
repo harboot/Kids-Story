@@ -9,10 +9,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'morning',
   title: 'Good Morning, Hive!',
   text: 'Buzz, buzz! The sun peeks into the hive and little Bibi wakes up. Good morning, Queen Bee!',
+  narration: ['Morning light begins to enter the hive.','Little Bibi wakes up in her wax cell.','She stretches and crawls out.','Bibi spreads her wings and takes off.','She flies a little loop through the hive.','Titi is awake, and the queen approaches with her helpers.','Good morning, Queen Bee! Bibi bows and waves.'],
 }), Object.freeze({
   id: 'flight',
   title: 'The First Flight',
   text: 'One, two, three, fly! Bibi leaves the hive for the very first time. The world is so big!',
+  narration: ['Bibi walks out of the hive onto the ledge.','She looks down at the big world below.','One, two, three: Bibi gets ready to fly!','She leaps from the ledge and opens her wings.','Bibi flies out over the garden.','She circles above the valley as Titi follows.','What a big world for Bibi to explore!'],
 }), Object.freeze({
   id: 'nectar',
   title: 'Sweet Nectar',
