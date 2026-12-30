@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/bees-and-honey/index.js';
 import { storyMetadata } from '../stories/catalog.js';
+import { SHARING_TIME } from '../stories/bees-and-honey/sharing-watch.js';
+import { FANNING_TIME } from '../stories/bees-and-honey/fanning-watch.js';
 import { DANCE_TIME } from '../stories/bees-and-honey/dance-watch.js';
 import { RAIN_TIME } from '../stories/bees-and-honey/rain-watch.js';
 import { NECTAR_TIME } from '../stories/bees-and-honey/nectar-watch.js';
@@ -562,7 +564,7 @@ test('sharing: Bibi comes home full, the drops go from bee to bee, and the great
   const b = open(6), stand = new THREE.Vector3(...SL.stand), honey = b.find('Honey in the room'), tummy = b.find('Bibi').getObjectByName('Honey tummy'), matrix = new THREE.Matrix4(), spot = new THREE.Vector3();
   STOPS.forEach((stop, i) => { if (i < STOPS.length - 1) assert.ok(new THREE.Vector3(...passAt(i + .05)).distanceTo(spot.set(...stop)) < .01, `a drop rests at stop ${i}`); });
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, SHARING_TIME(Math.min(time, SS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(SS.fly[1] + .1); assert.ok(b.at('Bibi').distanceTo(stand) < .05, 'home'); to(SS.give[0] - .6); const full = tummy.scale.x, low = honey.scale.y;
     to(SS.give[0] + 2.05 * SS.pace); b.find('Nectar drops').getMatrixAt(0, matrix); spot.setFromMatrixPosition(matrix); assert.ok(spot.distanceTo(new THREE.Vector3(...STOPS[2])) < .2, 'over the second sister');
     to(SS.settle + .2); assert.ok(tummy.scale.x < full - .08, 'she gave her nectar away'); assert.ok(honey.scale.y > low + .8, 'more honey in the room'); assert.ok(b.at('Bibi').distanceTo(stand) < .02); b.run(1); b.scene.reset();
@@ -572,7 +574,7 @@ test('sharing: Bibi comes home full, the drops go from bee to bee, and the great
 
 test('sharing: juggling, the tower and the honey heart take turns', () => {
   const b = open(6), bibi = b.target('bibi'), stand = new THREE.Vector3(...SL.stand), sisters = b.find('Line of sisters').children;
-  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(SS.settle + 1); const homes = sisters.map(sister => sister.position.clone());
+  assert.ok(bibi.cinematic(), 'Play is ready immediately'); b.run(SS.settle + 1); const homes = sisters.map(sister => sister.position.clone());
   for (const name of [...SHARING_WONDERS.order, 'juggle']) {
     assert.equal(bibi.cinematic(), SHARING_CINEMATICS[name]); bibi.onTap({}); b.run(4.4); assert.equal(bibi.cinematic(), null);
     assert.equal(b.find('Rainbow drops').visible, name === 'juggle'); assert.equal(b.find('Honey heart').visible, name === 'heart');
@@ -633,7 +635,7 @@ test('fanning: Bibi and Titi keep apart, and nothing jumps between frames', () =
 test('fanning: the nectar is watery, the bees fan, and it turns thick and golden; twice', () => {
   const b = open(7), stand = new THREE.Vector3(...WL.stand), pool = b.find('Pool surface').material, thread = b.find('Honey thread'), dipper = b.find('Honey dipper'), wing = b.find('Bibi').getObjectByName('Bee wing'), sisters = b.find('Fanning sisters').children;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, FANNING_TIME(Math.min(time, WS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(4); const pale = pool.color.b, thin = thread.scale.x; assert.ok(dipper.position.y > 1.6, 'the dipper is up'); assert.ok(pale > .4, 'watery nectar'); assert.ok(b.find('Bibi').position.distanceTo(stand) < .01);
     to(8); assert.ok(Math.abs(wing.rotation.y) < .5, 'her wings are open and beat'); assert.equal(sisters.length, 6);
     to(11.6); assert.ok(dipper.position.y > 1.6, 'the dipper is up again'); assert.ok(thread.scale.x > thin * 3, 'thick honey'); assert.ok(pool.color.b < .05 && pool.color.r > .8, 'golden');
@@ -644,7 +646,7 @@ test('fanning: the nectar is watery, the bees fan, and it turns thick and golden
 
 test('fanning: the steam cloud, the galaxy and the honey crown take turns', () => {
   const b = open(7), bibi = b.target('bibi'), stand = new THREE.Vector3(...WL.stand), things = { cloud: ['Steam cloud'], galaxy: ['Firefly lights'], crown: ['Honey columns', 'Honey beads'] };
-  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(WS.settle + 1);
+  assert.ok(bibi.cinematic(), 'Play is ready immediately'); b.run(WS.settle + 1);
   for (const name of [...FANNING_WONDERS.order, 'cloud']) {
     assert.equal(bibi.cinematic(), FANNING_CINEMATICS[name]); bibi.onTap({}); b.run(4); assert.equal(bibi.cinematic(), null);
     for (const [key, nodes] of Object.entries(things)) for (const node of nodes) assert.equal(b.find(node).visible, key === name, `${name}: ${node}`);
@@ -840,6 +842,18 @@ test('Bees dance and rain Watch integration', () => {
     const b = open(index), film = b.scene.watch, bibi = b.target('bibi');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(bibi.cinematic(), 'Play is ready');
+    film.start(); assert.equal(bibi.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(bibi.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Bees sharing and fanning Watch integration', () => {
+  for (const index of [6, 7]) {
+    const b = open(index), film = b.scene.watch, bibi = b.target('bibi');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
     assert.ok(bibi.cinematic(), 'Play is ready');
     film.start(); assert.equal(bibi.cinematic(), null);
     b.scene.update(0); film.update(1); b.scene.update(1);
