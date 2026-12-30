@@ -8,9 +8,9 @@ import { IDEA_POSE, IDEA_STEPS as IS, TRICKS as IDEA_TRICKS, TRICK_CINEMATICS as
 import { ROOM } from '../stories/columbus/chartroom.js';
 import { COURT_POSE, COURT_STEPS as CS, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/columbus/court-scene.js';
 import { HALL } from '../stories/columbus/court.js';
-import { SAIL_INTRO, SAIL_POSE, SAIL_STEPS as PS, TRICKS as SAIL_TRICKS, TRICK_CINEMATICS as SAIL_CINEMATICS, sailGround } from '../stories/columbus/sail-scene.js';
+import { SAIL_POSE, SAIL_STEPS as PS, TRICKS as SAIL_TRICKS, TRICK_CINEMATICS as SAIL_CINEMATICS, sailGround } from '../stories/columbus/sail-scene.js';
 import { PALOS_PLACES } from '../stories/columbus/sail-friends.js';
-import { DECK_INTRO, DECK_POSE, DECK_STEPS as DS, TRICKS as DECK_TRICKS, TRICK_CINEMATICS as DECK_CINEMATICS, deckGround } from '../stories/columbus/deck-scene.js';
+import { DECK_POSE, DECK_STEPS as DS, TRICKS as DECK_TRICKS, TRICK_CINEMATICS as DECK_CINEMATICS, deckGround } from '../stories/columbus/deck-scene.js';
 import { ISLAND_INTRO, ISLAND_POSE, ISLAND_STEPS as ISL, ISLAND_LAYOUT, TRICKS as ISLAND_TRICKS, TRICK_CINEMATICS as ISLAND_CINEMATICS, islandGround } from '../stories/columbus/island-scene.js';
 import { REEF_INTRO, REEF_POSE, REEF_STEPS as RS, TRICKS as REEF_TRICKS, TRICK_CINEMATICS as REEF_CINEMATICS, reefGround } from '../stories/columbus/reef-scene.js';
 import { UNFAIR_INTRO, UNFAIR_POSE, UNFAIR_STEPS as US, TRICKS as UNFAIR_TRICKS, TRICK_CINEMATICS as UNFAIR_CINEMATICS, unfairGround } from '../stories/columbus/unfair-scene.js';
@@ -144,13 +144,13 @@ test('court: no, then yes; the bow, the agreement and the fanfare take turns', (
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`sail: the cameras clear the ships, the town and everybody (scale ${scale})`, () => {
-  for (const plan of [SAIL_INTRO, ...Object.values(SAIL_CINEMATICS)]) assertCameraClear(plan, sailGround, 30, scale, SAIL_POSE);
+  for (const plan of Object.values(SAIL_CINEMATICS)) assertCameraClear(plan, sailGround, 30, scale, SAIL_POSE);
 });
 
 test('sail: the sails open and three ships set out; the sign, the compass and the farewell take turns', () => {
   const b = open(4), hero = b.target('christopher'), sails = () => b.scene.scene.getObjectByName('Santa Maria').getObjectByName('Sails'), ship = () => b.find('Santa Maria');
-  b.run(.1); assert.ok(sails().scale.y < .2 && Math.abs(ship().position.z - PALOS_PLACES['santa-maria'][1]) < .01, 'furled, at anchor');
-  b.run(PS.settle + 1);
+  b.scene.watch.start(); b.film(.1); assert.ok(sails().scale.y < .2 && Math.abs(ship().position.z - PALOS_PLACES['santa-maria'][1]) < .01, 'furled, at anchor');
+  b.film(69.8); b.scene.reset();
   assert.ok(sails().scale.y > .99 && ship().position.z < PALOS_PLACES['santa-maria'][1] - 3.9 && Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
   for (const name of SAIL_TRICKS.order) {
     assert.equal(hero.cinematic(), SAIL_CINEMATICS[name]); hero.onTap({}); b.run(3);
@@ -163,13 +163,13 @@ test('sail: the sails open and three ships set out; the sign, the compass and th
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`deck: the cameras clear the masts and the crew (scale ${scale})`, () => {
-  for (const plan of [DECK_INTRO, ...Object.values(DECK_CINEMATICS)]) assertCameraClear(plan, deckGround, 30, scale, DECK_POSE);
+  for (const plan of Object.values(DECK_CINEMATICS)) assertCameraClear(plan, deckGround, 30, scale, DECK_POSE);
 });
 
 test('deck: evening turns to night and land is sighted; the crew, the star and the log take turns', () => {
   const b = open(5), hero = b.target('christopher'), stars = () => b.find('Stars'), land = () => b.find('Far shore');
-  b.run(1); assert.ok(!stars().visible && !land().visible, 'evening, only sea');
-  b.run(DS.settle);
+  b.scene.watch.start(); b.film(1); assert.ok(!stars().visible && !land().visible, 'evening, only sea');
+  b.film(68.9); b.scene.reset();
   assert.ok(stars().visible && land().visible && Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
   for (const name of DECK_TRICKS.order) {
     assert.equal(hero.cinematic(), DECK_CINEMATICS[name]); hero.onTap({}); b.run(3);
@@ -276,6 +276,25 @@ test('Columbus harbour and shore Watch integration', () => {
 
 test('Columbus idea and court Watch integration', () => {
   for (const index of [2, 3]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('christopher');
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+
+test('Columbus sail and deck Watch integration', () => {
+  for (const index of [4, 5]) {
     const b = open(index), film = b.scene.watch, hero = b.target('christopher');
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);

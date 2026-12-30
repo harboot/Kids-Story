@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createDeckFilm } from './deck-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
@@ -29,17 +30,6 @@ const S = DECK_STEPS;
 const folkGround = crowdGround(DECK_FOLK);
 export const deckGround = (x, z) => Math.max(friendsGround(x, z), folkGround(x, z));
 export const DECK_POSE = christopherPose([0, 0, 0], { orbitGround: deckGround });
-export const DECK_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 3, -10], angle: -.3, distance: 13, height: 2 }, // only sea
-    { t: 3, look: [-2.6, 1.3, .6], angle: .6, distance: 5.6, height: 1.3 }, // the unhappy sailors
-    { t: 6, look: [0, 1.6, 0], angle: .15, distance: 5, height: .9 }, // hold on
-    { t: 8.6, look: [5, 6, -14], angle: -.1, distance: 9, height: .6 }, // birds, and the night
-    { t: 10.6, look: [-4.4, 5, -5], angle: .5, distance: 7, height: 1 }, // Rodrigo
-    { t: 12.4, look: [0, 1.6, 0], angle: .1, distance: 5.6, height: 1.4 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['crew', 'star', 'log']),
   crew: Object.freeze({ end: 7.6, wave: [.5, 3.4], cheer: [2.6, 5.6] }),
   star: Object.freeze({ end: 8, lift: [.6, 5.4], twinkle: [2, 5.6], cheer: [6.2, 7.2] }),
@@ -53,7 +43,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createDeckScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'deck'), ...DECK_POSE, renderScene: scene, intro: DECK_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'deck'), ...DECK_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, { sky: 0xffc890, fog: [50, 130], hemisphere: [0xffe8d0, 0x8a6a58, 2.1], sun: { color: 0xffb070, intensity: 2.1, position: [6, 8, 4] } });
   const sound = createStorySound(audio), deck = createDeck(THREE, scene, kit, lights);
@@ -70,9 +60,10 @@ export function createDeckScene({ THREE, scene, audio, reducedMotion = () => fal
   const walk = createPathMover([[L.start.x, 0, L.start.z], [1, 0, 2.2], [0, 0, 0]]);
   const unhappy = crowd.targets.filter(person => person.id === 'grumbler' || person.id === 'grumpy'), crew = crowd.targets;
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createDeckFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = Math.PI;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -83,7 +74,7 @@ export function createDeckScene({ THREE, scene, audio, reducedMotion = () => fal
     resetTravel(man.travel); man.update(0);
     for (const person of [...unhappy, rodrigo]) Object.assign(person.travel, { no: 0, cheer: 0, wave: 0 });
     for (const person of crew) person.travel.cheer = 0;
-    const done = clock.settled ? 1 : 0;
+    const done = film.playing ? 0 : 1;
     deck.setNight(done); deck.setLand(done); friends.state.flock = done; north.visible = false;
   }
 
@@ -98,13 +89,13 @@ export function createDeckScene({ THREE, scene, audio, reducedMotion = () => fal
     rodrigo.travel.wave = hold(t, S.shout, .6);
     friends.state.flock = smooth(part(t, S.birds));
     deck.setNight(smooth(part(t, S.night))); deck.setLand(smooth(part(t, S.land)));
-    if (clock.passed(.1)) sound('swell');
-    if (clock.passed(S.grumble[0] + .4)) sound('grumble');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.birds[0] + .6)) sound('birds');
-    if (clock.passed(S.night[0] + 1)) sound('stars');
-    if (clock.passed(S.shout[0])) { sound('land'); sparkle(MASTS.lookout[0], MASTS.top + 2.4, MASTS.lookout[1], 0xffe07a, 22); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) sound('swell');
+    if (passed(S.grumble[0] + .4)) sound('grumble');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.birds[0] + .6)) sound('birds');
+    if (passed(S.night[0] + 1)) sound('stars');
+    if (passed(S.shout[0])) { sound('land'); sparkle(MASTS.lookout[0], MASTS.top + 2.4, MASTS.lookout[1], 0xffe07a, 22); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(time) {
@@ -133,20 +124,23 @@ export function createDeckScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [man, rodrigo, crowd, friends, deck.sea, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, man, rodrigo, crowd, friends, deck.sea]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, man, rodrigo, crowd, friends, deck.sea]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = Math.PI; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const plain = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
-  return template.complete({ update, reset, music: MUSIC.deck, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.deck, tapTargets: [
     { id: 'christopher', object: man.object, hit: man.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[rodrigo, ...crowd.targets, ...friends.targets].map(plain),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
