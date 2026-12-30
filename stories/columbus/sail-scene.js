@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createSailFilm } from './sail-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
@@ -29,17 +30,6 @@ const S = SAIL_STEPS;
 const folkGround = crowdGround(PALOS_FOLK);
 export const sailGround = (x, z) => Math.max(friendsGround(x, z), folkGround(x, z));
 export const SAIL_POSE = christopherPose([0, .15, 0], { orbitGround: sailGround });
-export const SAIL_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [6, 4, -8], angle: -.3, distance: 14, height: 1.6 }, // the sun comes up
-    { t: 2.4, look: [-6, 2, -10], angle: .1, distance: 9, height: 2.6 }, // the last barrels
-    { t: 5.4, look: [-2.6, 1.3, 1.6], angle: .3, distance: 5.4, height: 1.4 }, // the captain comes
-    { t: 7.8, look: [0, 1.6, -2], angle: .2, distance: 6, height: 1.2 }, // the sign
-    { t: 10.2, look: [0, 4, -16], angle: .1, distance: 11, height: 2 }, // the sails open
-    { t: 12.2, look: [0, 1.5, 0], angle: .1, distance: 5.2, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['signal', 'compass', 'farewell']),
   signal: Object.freeze({ end: 8, turn: [0, 6], wave: [.6, 3], furl: [1.4, 3.4], salute: [3.8, 6], cheer: [5, 6.4] }),
   compass: Object.freeze({ end: 7.8, lift: [.5, 5.4], point: [1.4, 5.2], cheer: [6.1, 7] }),
@@ -64,7 +54,7 @@ function createCompass(THREE, scene, kit) {
 }
 
 export function createSailScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'sail'), ...SAIL_POSE, renderScene: scene, intro: SAIL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'sail'), ...SAIL_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xffd8b4, fog: [42, 118], hemisphere: [0xfff0e0, 0x9a7a60, 2.1], sun: { color: 0xffd6a0, intensity: 2.1, position: [7, 8, -5] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene), sea = createSea(THREE, scene);
@@ -75,9 +65,10 @@ export function createSailScene({ THREE, scene, audio, reducedMotion = () => fal
   const tools = createCompass(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 60 });
   const walk = createPathMover([[L.start.x, 0, L.start.z], [-2.4, 0, 2.4], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createSailFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = 2;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -86,7 +77,7 @@ export function createSailScene({ THREE, scene, audio, reducedMotion = () => fal
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
   function calm() {
     tools.hide(); resetTravel(man.travel); man.update(0);
-    Object.assign(friends.state, { sails: 1, away: clock.settled ? 1 : 0, salute: 0 });
+    Object.assign(friends.state, { sails: 1, away: film.playing ? 0 : 1, salute: 0 });
   }
 
   function opening(t, dt) {
@@ -96,13 +87,13 @@ export function createSailScene({ THREE, scene, audio, reducedMotion = () => fal
     Object.assign(man.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, walk: hold(t, [S.walk[0], S.walk[1] - .3], .3),
       wave: hold(t, S.signal, .7), cheer: hold(t, S.cheer, .7) });
     Object.assign(friends.state, { sails: smooth(part(t, S.sails)), away: smooth(part(t, S.out)), salute: hold(t, [S.sails[1], S.sails[1] + 1], .6) });
-    if (clock.passed(.1)) sound('dawn');
-    if (clock.passed(1.6)) sound('rope');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.signal[0])) sound('bells');
-    if (clock.passed(S.sails[0])) sound('sails');
-    if (clock.passed(S.sails[1])) { sound('horn'); sparkle(PALOS_PLACES['santa-maria'][0], 8, PALOS_PLACES['santa-maria'][1], 0xffe07a, 22); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) sound('dawn');
+    if (passed(1.6)) sound('rope');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.signal[0])) sound('bells');
+    if (passed(S.sails[0])) sound('sails');
+    if (passed(S.sails[1])) { sound('horn'); sparkle(PALOS_PLACES['santa-maria'][0], 8, PALOS_PLACES['santa-maria'][1], 0xffe07a, 22); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(n) {
@@ -134,20 +125,23 @@ export function createSailScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [man, crowd, friends, sea, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, man, crowd, friends, sea, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, man, crowd, friends, sea, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = 2; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const plain = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
-  return template.complete({ update, reset, music: MUSIC.sail, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.sail, tapTargets: [
     { id: 'christopher', object: man.object, hit: man.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[...crowd.targets, ...friends.targets].map(plain),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
