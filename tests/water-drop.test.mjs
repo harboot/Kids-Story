@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/water-drop/index.js';
 import { storyMetadata } from '../stories/catalog.js';
+import { RAIN_TIME } from '../stories/water-drop/rain-watch.js';
+import { ROOTS_TIME } from '../stories/water-drop/roots-watch.js';
 import { CLOUD_TIME } from '../stories/water-drop/cloud-watch.js';
 import { WIND_TIME } from '../stories/water-drop/wind-watch.js';
 import { SEA_TIME } from '../stories/water-drop/sea-watch.js';
@@ -347,7 +349,8 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`rain: the cameras clear the cloud
 test('rain: a dark cloud, a jump, a splash in the meadow and a rainbow opposite the Sun; twice', () => {
   const b = open(4), world = b.find('Mountain meadow'), cloud = b.find('Rain cloud'), plip = b.find('Plip'), bow = b.find('Big rainbow').children[0], sun = b.find('Sun'), friends = b.find('Puddle friends').getObjectByName('Little drops');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = RAIN_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(1.5); assert.ok(world.position.y === -NL.depth && cloud.position.y === 0 && !bow.visible && !friends.visible && !b.find('Lightning').visible, 'on the cloud'); assert.ok(sun.position.y < 0);
     to(NS.flash + .3); assert.ok(b.find('Lightning').visible, 'a flash');
     to(NS.jump[1]); assert.ok(plip.position.y > 1.2, 'Plip is over the cloud before it leaves');
@@ -372,7 +375,7 @@ test('rain: a flash is soft: it rises once and fades slowly', () => {
 });
 
 test('rain: the splash, the rainbow slide and the thunder game take turns', () => {
-  const b = open(4), plip = b.target('plip'), body = b.find('Plip'), slide = b.find('Rainbow slide').children[0]; assert.equal(plip.cinematic(), null); b.run(NS.settle + 1.5);
+  const b = open(4), plip = b.target('plip'), body = b.find('Plip'), slide = b.find('Rainbow slide').children[0]; assert.ok(plip.cinematic(), 'Play is ready immediately'); b.run(NS.settle + 1.5);
   for (const name of [...RAIN_TRICKS.order, 'splash']) {
     const I = RAIN_TRICKS[name]; assert.equal(plip.cinematic(), RAIN_CINEMATICS[name]); plip.onTap({}); let high = 0, right = 0, flashes = 0, lit = false;
     for (let f = 0; f < I.end * 60 + 30; f++) { b.scene.update(1 / 60); high = Math.max(high, body.position.y); right = Math.max(right, body.position.x); const on = b.find('Lightning').visible; if (on && !lit) flashes++; lit = on; if (name === 'slide' && f === 240) assert.ok(slide.visible); }
@@ -395,7 +398,8 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`roots: the cameras clear the grou
 test('roots: Plip lands on a leaf, soaks into the forest floor, and the tree and the acorn drink; twice', () => {
   const b = open(5), world = b.find('Soil and forest'), forest = b.find('Forest'), plip = b.find('Plip'), water = b.find('Plip water').material, beads = b.find('Climbing water'), shoot = b.find('Shoot'), friends = b.find('Little drops');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = ROOTS_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(TS.drop[1] + .3); assert.ok(plip.position.y > 1.2 && plip.position.x > 1.8 && forest.visible && world.position.y === -DEPTH, 'on the leaf');
     to(TS.hop[1] + .1); assert.ok(plip.position.y < .2 && Math.abs(plip.position.x) < 1e-6, 'on the ground');
     to(4.6); assert.ok(water.opacity < .65 && world.position.y > -DEPTH && !friends.visible, 'soaking in');
@@ -412,7 +416,7 @@ test('roots: the walls and the floor are seen from inside, the ceiling from belo
 });
 
 test('roots: the sip, the soaking and the glow take turns', () => {
-  const b = open(5), plip = b.target('plip'), body = b.find('Plip'); assert.equal(plip.cinematic(), null); b.run(TS.settle + 1);
+  const b = open(5), plip = b.target('plip'), body = b.find('Plip'); assert.ok(plip.cinematic(), 'Play is ready immediately'); b.run(TS.settle + 1);
   for (const name of [...ROOTS_TRICKS.order, 'sip']) {
     const I = ROOTS_TRICKS[name]; assert.equal(plip.cinematic(), ROOTS_CINEMATICS[name]); plip.onTap({}); b.run(3.9 + (name === 'soak' ? .7 : 0));
     if (name === 'sip') assert.ok(!body.visible && b.find('Lump').visible && b.find('Sip root').visible, 'inside the root'); if (name === 'soak') assert.ok(body.position.y < -2.3, 'under the ground'); if (name === 'glow') assert.ok(b.find('Glow stars').visible && b.find('Plip water').material.emissive.r > .05);
@@ -595,6 +599,19 @@ test('Water sea and rising Watch integration', () => {
 
 test('Water cloud and wind Watch integration', () => {
   for (const index of [2, 3]) {
+    const b = open(index), film = b.scene.watch, plip = b.target('plip');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(plip.cinematic(), 'Play is ready');
+    film.start(); assert.equal(plip.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(plip.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Water rain and roots Watch integration', () => {
+  for (const index of [4, 5]) {
     const b = open(index), film = b.scene.watch, plip = b.target('plip');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
