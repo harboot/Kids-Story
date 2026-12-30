@@ -40,10 +40,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'first-flight',
   title: 'Twelve Seconds!',
   text: 'Orville lies down on the Flyer and the engine roars. It lifts off the ground! Twelve seconds, and the world is changed.',
+  narration: ["On 17 December 1903, the brothers prepared the Flyer on the sand.","The engine started and the propellers turned.","Orville lay on the Flyer, ready to steer.","Wilbur ran beside the wing as the machine moved forward.","The Flyer lifted into the air with its engine running.","After twelve seconds, it landed on the sand.","The brothers and their helpers celebrated the flight."],
 }), Object.freeze({
   id: 'circle',
   title: 'Around the Cow Field',
   text: 'Please move over, cows! Now the brothers learn to turn. Round they go, in one big circle in the sky.',
+  narration: ["In 1904, the brothers practiced at Huffman Prairie.","First, the cows had to move out of the way.","The field cleared as the Flyer waited to start.","Wilbur took off and began to turn.","The airplane flew around the field in a great circle.","It returned and landed near where it began.","The brothers and the people watching celebrated."],
 }), Object.freeze({
   id: 'france',
   title: 'Hello, France!',

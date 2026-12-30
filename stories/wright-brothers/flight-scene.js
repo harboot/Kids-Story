@@ -3,7 +3,8 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFlightFilm } from './flight-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { createDot } from './dot.js';
@@ -31,23 +32,12 @@ export const FLIGHT_STEPS = Object.freeze({ engine: 2.6, run: [4.6, 9.8], cheer:
 const S = FLIGHT_STEPS;
 export const flightGround = (x, z) => Math.max(flatsGround(x, z), Math.hypot(x - TRIPOD[0], z - TRIPOD[1]) < .6 ? 2 : 0, ...Object.values(L).map(spot => (Math.hypot(x - spot.x, z - spot.z) < .6 ? 2.4 : 0)));
 export const FLIGHT_POSE = Object.freeze({ position: Object.freeze([2.1, 3.2, 9.8]), target: Object.freeze([1.3, 1.5, -.3]), lookUpLimit: 55, orbitGround: flightGround });
-export const FLIGHT_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-3.6, 2, -5], angle: .35, distance: 8.6, height: .6 }, // the sheet calls the men
-    { t: 2.6, look: [-4, 1.3, -3], angle: .15, distance: 7, height: .4 }, // the engine roars
-    { t: 5.4, look: [-3, 1.4, -2.6], angle: .05, distance: 8, height: .1 },
-    { t: 7.8, look: [.2, 2, -1.2], angle: -.05, distance: 9, height: -.5 }, // it flies!
-    { t: 10.4, look: [2.7, 1.2, 0], angle: -.1, distance: 9, height: .5 },
-    { t: 12.4, look: [1.8, 1.4, -.1], angle: 0, distance: 9.8, height: .7 },
-  ],
-});
 export const AGAIN = Object.freeze({ back: [.4, 4.2], run: [5, 9], cheer: [8.4, 10.6], end: 11.4 });
 export const AGAIN_CINEMATIC = Object.freeze({ duration: 11.6, fromPose: true, absolute: true,
   keys: [{ t: 2.2, look: [.2, 1.3, -.8], angle: .05, distance: 9.6, height: .6 }, { t: 4.8, look: [-3, 1.4, -2.6], angle: .1, distance: 8.4, height: .2 }, { t: 7.4, look: [.2, 2, -1.2], angle: -.08, distance: 9, height: -.4 }, { t: 9.6, look: [2, 1.3, -.2], angle: -.1, distance: 9, height: .4 }] });
 
 export function createFlightScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'first-flight'), ...FLIGHT_POSE, renderScene: scene, intro: FLIGHT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'first-flight'), ...FLIGHT_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio), { mesh, box, round, matte } = kit;
   setupSceneLighting(THREE, scene, { sky: 0x8aa8c8, fog: [55, 130], fogColor: 0xe8dcd4, hemisphere: [0xf4f6ff, 0xb0a084, 2.1], sun: { color: 0xfff0d8, intensity: 2, position: [-6, 8, 8] } });
   const flats = createFlats(THREE, scene, kit, { sound });
@@ -69,14 +59,15 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkle = (x, y, z, tint, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.2, tint });
   const shutter = createReaction(() => sound('clink'), { duration: 1.6 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createFlightFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(AGAIN.end, { onEnd: calm });
-  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => clock.settled && !again.active, playing: () => again.active, start: () => again.start(), react: () => flyer.onTap() });
+  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => !film.playing && !again.active, playing: () => again.active, start: () => again.start(), react: () => flyer.onTap() });
   let time = 0, along = 0, lift = 0, carried = 0, spin = 0, flap = 0;
 
   function calm() {
     for (const who of everyone) resetTravel(who.travel);
-    along = clock.settled ? LANDING : 0; lift = carried = spin = flap = 0;
+    along = film.playing ? 0 : LANDING; lift = carried = spin = flap = 0;
   }
   /** Wilbur beside the wing tip, `n` along the line; `going` swings his legs. */
   function follow(n, going) { const [x, z] = railSpot(Math.min(n, RUN), -3.45); Object.assign(wilbur.travel, { weight: 1, x, z, yaw: RAIL.yaw, walk: going }); }
@@ -95,15 +86,15 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
     follow(along, hold(t, [S.run[0] + .1, 8], .5));
     daniels.travel.reach = hold(t, [3.4, 8.8], .9);
     watch(t, [5.4, 9.6]); cheers(t, S.cheer);
-    if (clock.passed(.1)) sound('whoosh');
-    if (clock.passed(.8)) sound('canvas');
-    if (clock.passed(S.engine)) { sound('engine'); sparkle(...railSpot(0).flatMap((v, i) => (i ? [1.2, v] : [v])), 0xd8d4d0, 10); }
-    if (clock.passed(4)) sound('engine');
-    if (clock.passed(S.run[0])) sound('rope');
-    if (clock.passed(S.run[0] + .8)) sound('run');
-    if (clock.passed(7.3)) { sound('clink'); shutter.onTap(); sparkle(TRIPOD[0], 1.5, TRIPOD[1], 0xffffff, 14); }
-    if (clock.passed(S.run[1] - .1)) sound('land');
-    if (clock.passed(S.cheer[0] + .4)) { sound('cheer'); sparkle(...railSpot(LANDING).flatMap((v, i) => (i ? [2.4, v] : [v])), 0xfff0a0, 20); }
+    if (passed(.1)) sound('whoosh');
+    if (passed(.8)) sound('canvas');
+    if (passed(S.engine)) { sound('engine'); sparkle(...railSpot(0).flatMap((v, i) => (i ? [1.2, v] : [v])), 0xd8d4d0, 10); }
+    if (passed(4)) sound('engine');
+    if (passed(S.run[0])) sound('rope');
+    if (passed(S.run[0] + .8)) sound('run');
+    if (passed(7.3)) { sound('clink'); shutter.onTap(); sparkle(TRIPOD[0], 1.5, TRIPOD[1], 0xffffff, 14); }
+    if (passed(S.run[1] - .1)) sound('land');
+    if (passed(S.cheer[0] + .4)) { sound('cheer'); sparkle(...railSpot(LANDING).flatMap((v, i) => (i ? [2.4, v] : [v])), 0xfff0a0, 20); }
   }
   function play(n) {
     if (!again.active) return;
@@ -121,9 +112,10 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
-    if (!clock.settled) opening(t); else play(again.update(step));
+    if (film.playing) opening(t); else play(again.update(step));
+    passed = () => false;
     // Where the Flyer is: on its truck, in the air, or resting on its skids.
     const [x, z] = railSpot(along), down = Math.max(0, Math.min(1, (along - RAIL.length) / .6)), air = Math.sin(Math.PI * lift);
     const rest = FLYER.onDolly + (FLYER.onSand - FLYER.onDolly) * smooth(down);
@@ -134,22 +126,24 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
     for (const thing of [wilbur, daniels, adam, will, brinkley, johnny, flats]) thing.update(step);
     bulb.scale.setScalar(1 - .45 * shutter.step(step));
     // Dot leaves the flagpole and flies along beside the Flyer.
-    flap += (((along > 1 && along < LANDING - .1) || (clock.settled && !again.active) ? 1 : 0) - flap) * Math.min(1, step * 1.2);
+    flap += (((along > 1 && along < LANDING - .1) || (!film.playing && !again.active) ? 1 : 0) - flap) * Math.min(1, step * 1.2);
     const [ax, az] = railSpot(along + .4, 2.2), a = time * 1.1; dot.fly = flap > .05 ? 1 : 0;
     dot.object.position.set(perch[0] + (ax + .5 * Math.sin(a) - perch[0]) * flap, perch[1] + (flyer.object.position.y + 1.1 + .15 * Math.sin(time * 2) - perch[1]) * flap, perch[2] + (az + .3 * Math.cos(a) - perch[2]) * flap);
     dot.object.rotation.y = .3 + (RAIL.yaw - .3) * flap; dot.update(step); sparkles.update(step);
   }
-  function reset() {
-    for (const thing of [clock, again, story, shutter, ...everyone, flats, flyer, dot]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ again, story, shutter, ...everyone, flats, flyer, dot]) thing.reset();
     sparkles.clear(); time = along = lift = carried = spin = flap = 0; calm(); follow(0, 0); wilbur.travel.walk = 0; update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const who of everyone) mergeColoredParts(THREE, who.object);
   mergeRigidParts(THREE, scene);
   const cameraTarget = { id: 'camera', object: tripod, hit: createHitBox(THREE, tripod, { y: 1.2, radius: .7, name: 'Camera hit area' }), onTap: () => { shutter.onTap(); sparkle(TRIPOD[0], 1.5, TRIPOD[1], 0xffffff, 14); } };
-  return template.complete({ update, reset, music: MUSIC['first-flight'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['first-flight'], tapTargets: [
     { ...targetOf(flyer), cinematic: story.cinematic, onTap: story.onTap },
     ...[...everyone, cameraTarget, dot, ...flats.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

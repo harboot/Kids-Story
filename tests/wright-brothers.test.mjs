@@ -6,6 +6,8 @@ import { storyMetadata } from '../stories/catalog.js';
 import { FLIGHT, TOY_HEIGHT, flightAt } from '../stories/wright-brothers/flying-toy.js';
 import { MUSIC } from '../stories/wright-brothers/music.js';
 import { PARLOUR } from '../stories/wright-brothers/parlour.js';
+import { FLIGHT_TIME } from '../stories/wright-brothers/flight-watch.js';
+import { CIRCLE_TIME } from '../stories/wright-brothers/circle-watch.js';
 import { CAMP_TIME } from '../stories/wright-brothers/camp-watch.js';
 import { WIND_TIME } from '../stories/wright-brothers/wind-watch.js';
 import { BICYCLES_TIME } from '../stories/wright-brothers/bicycles-watch.js';
@@ -18,10 +20,10 @@ import { BIKE } from '../stories/wright-brothers/bicycle.js';
 import { BICYCLES_LAYOUT as BL, BICYCLES_POSE, BICYCLES_STEPS as BS, RIDE, RIDE_CINEMATIC, RIDE_STORY, bicyclesGround } from '../stories/wright-brothers/bicycles-scene.js';
 import { BOX_LAYOUT as XL, BOX_POSE, BOX_STEPS as XS, KITE_LOW, KITE_SKY, SWOOP, SWOOP_CINEMATIC, boxGround } from '../stories/wright-brothers/box-scene.js';
 import { CAMP_LAYOUT as CL, CAMP_POSE, CAMP_STEPS as CS, GLIDER_SPOTS, GUST, GUST_CINEMATIC, campGround } from '../stories/wright-brothers/camp-scene.js';
-import { AGAIN, AGAIN_CINEMATIC, FLIGHT_INTRO, FLIGHT_POSE, FLIGHT_STEPS as FS, LANDING, flightGround } from '../stories/wright-brothers/flight-scene.js';
+import { AGAIN, AGAIN_CINEMATIC, FLIGHT_POSE, FLIGHT_STEPS as FS, LANDING, flightGround } from '../stories/wright-brothers/flight-scene.js';
 import { FLYER } from '../stories/wright-brothers/flyer.js';
 import { RAIL, railSpot } from '../stories/wright-brothers/flats.js';
-import { CIRCLE_INTRO, CIRCLE_POSE, CIRCLE_STEPS as RS, COWS, LAP, LAP_CINEMATIC, circleGround } from '../stories/wright-brothers/circle-scene.js';
+import { CIRCLE_POSE, CIRCLE_STEPS as RS, COWS, LAP, LAP_CINEMATIC, circleGround } from '../stories/wright-brothers/circle-scene.js';
 import { CIRCLE } from '../stories/wright-brothers/prairie.js';
 import { HEIGHTS, HIGHER, HIGHER_CINEMATIC, HIGHER_INTRO, HIGHER_POSE, HIGHER_STEPS as GS, higherGround } from '../stories/wright-brothers/higher-scene.js';
 import { CIRCUIT, DOG, ENCORE, ENCORE_CINEMATIC, FRANCE_INTRO, FRANCE_POSE, FRANCE_STEPS as FR, franceGround } from '../stories/wright-brothers/france-scene.js';
@@ -267,7 +269,7 @@ test('wind: three wings are tried in turn and the long one lifts best; then ever
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`first-flight: the cameras clear the sheds, the men and the camera (scale ${scale})`, () => {
-  for (const plan of [FLIGHT_INTRO, AGAIN_CINEMATIC]) assertCameraClear(plan, flightGround, 15, scale, FLIGHT_POSE);
+  for (const plan of [AGAIN_CINEMATIC]) assertCameraClear(plan, flightGround, 15, scale, FLIGHT_POSE);
 });
 
 test('first-flight: the Flyer leaves the rail, flies and lands; every other tap carries it back to fly again', () => {
@@ -275,7 +277,8 @@ test('first-flight: the Flyer leaves the rail, flies and lands; every other tap 
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const stands = (s, y) => Math.hypot(flyer.position.x - railSpot(s)[0], flyer.position.z - railSpot(s)[1]) < .05 && Math.abs(flyer.position.y - y) < .08;
   for (let play = 0; play < 2; play++) {
-    let t = 0, high = 0; const to = time => { for (let i = Math.round(t * 60); i < Math.round(time * 60); i++) { scene.update(1 / 60); high = Math.max(high, flyer.position.y); } t = time; };
+    scene.watch.start();
+    let t = 0, high = 0; const to = time => { for (let i = Math.round(FLIGHT_TIME(t) * 60); i < Math.round(FLIGHT_TIME(time) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); high = Math.max(high, flyer.position.y); } t = time; };
     to(FS.run[0] - .2); assert.ok(stands(0, FLYER.onDolly), 'waits on the rail');
     to(FS.settle + .5); assert.ok(high > FLYER.onDolly + .9, 'it flew'); assert.ok(stands(LANDING, FLYER.onSand));
     assert.ok(Math.hypot(truck.position.x - railSpot(RAIL.length)[0], truck.position.z - railSpot(RAIL.length)[1]) < .05, 'the truck stays at the end of the rail');
@@ -291,16 +294,18 @@ test('first-flight: the Flyer leaves the rail, flies and lands; every other tap 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`circle: the cameras clear the tower, the people and the cows (scale ${scale})`, () => {
-  for (const plan of [CIRCLE_INTRO, LAP_CINEMATIC]) assertCameraClear(plan, circleGround, 22, scale, CIRCLE_POSE);
+  for (const plan of [LAP_CINEMATIC]) assertCameraClear(plan, circleGround, 22, scale, CIRCLE_POSE);
 });
 
 test('circle: the cows are led aside, the Flyer goes once round and lands where it began; every other tap flies again', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 7), flyer = scene.scene.getObjectByName('Flyer'), cow = scene.scene.getObjectByName('Cow');
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const film = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   const home = () => Math.hypot(flyer.position.x - CIRCLE.x, flyer.position.z - CIRCLE.z - CIRCLE.r) < .05 && flyer.position.y < 1.4;
   const at = spot => Math.hypot(cow.position.x - spot[0], cow.position.z - spot[1]) < .05;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start();
+    let t = 0; const to = time => { film(CIRCLE_TIME(time) - CIRCLE_TIME(t)); t = time; };
     to(.5); assert.ok(home() && at(COWS[0].from));
     to(RS.cows[1] + .1); assert.ok(at(COWS[0].to), 'out of the way');
     to((RS.run[0] + RS.run[1]) / 2); assert.ok(flyer.position.z < CIRCLE.z - CIRCLE.r + .5 && flyer.position.y > 4, 'the far side');
@@ -467,6 +472,25 @@ test('Wright brothers bicycles and box Watch integration', () => {
 test('Wright brothers camp and wind Watch integration', () => {
   for (const [index, id] of [[4, 'wilbur'], [5, 'tunnel']]) {
     const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch, hero = scene.tapTargets.find(item => item.id === id);
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    loader.unload();
+  }
+});
+
+
+test('Wright brothers flight and circle Watch integration', () => {
+  for (const index of [6, 7]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch, hero = scene.tapTargets.find(item => item.id === 'flyer');
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);
     assert.equal(film.shots.length, 7);
