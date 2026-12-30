@@ -19,10 +19,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'cloud',
   title: 'A Cloud of Friends',
   text: 'Brr, it is cold up here! Plip becomes a drop again and holds hands with many friends. Together they are a cloud.',
+  narration: ['High in the sky, the air cools.','Water vapour can condense into tiny droplets.','In our story, Plip becomes a drop again.','Here comes Plop to say hello.','More and more little drops gather.','Many tiny droplets together make a cloud.','Plip and friends are part of the cloud!'],
 }), Object.freeze({
   id: 'wind',
   title: 'The Wind Takes Us',
   text: 'Hold on tight! The wind blows the cloud over beaches and towns, all the way to the mountains.',
+  narration: ['Plip and friends float in their cloud above the sea.','The wind begins to blow.','Hold on tight as the cloud moves towards the beach!','Fields pass below the friends.','They look down at a little town.','Mountains appear ahead.','The wind carries their cloud onwards.'],
 }), Object.freeze({
   id: 'rain',
   title: 'Rain, Rain!',

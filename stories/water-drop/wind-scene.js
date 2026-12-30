@@ -4,8 +4,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createWindFilm } from './wind-watch.js';
 import { CLOUD, createCloudFloor, createManyDrops, createRings } from './cloud-friends.js';
 import { createDrop } from './drop.js';
 import { createFriend } from './friend.js';
@@ -58,7 +59,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createWindScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wind'), ...WIND_POSE, renderScene: scene, intro: WIND_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wind'), ...WIND_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xdff1f8, fog: [36, 94], hemisphere: [0xf8fdff, 0x9cb890, 2.1], sun: { color: 0xfff2d0, intensity: 2.1, position: [5, 9, 8] } });
   const back = new THREE.DirectionalLight(0xffd890, .9); back.position.set(L.sun[0], 18, L.sun[1]); scene.add(back);
@@ -70,8 +71,10 @@ export function createWindScene({ THREE, scene, audio, reducedMotion = () => fal
   const crowd = addGroup(THREE, craft, 'Little friends'), crowdHit = createHitBox(THREE, crowd, { radius: 1, name: 'Little friends hit area' }), cheerleader = createReaction(() => sound('friends'), { duration: 3 }); crowdHit.scale.set(CLOUD.outer.radius + .4, .65, CLOUD.outer.radius + .4);
   const shade = new THREE.Mesh(new THREE.CircleGeometry(4.6, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x20405c, transparent: true, opacity: .2, depthWrite: false })); shade.name = 'Cloud shadow'; shade.position.set(0, LAND + .12, 0); scene.add(shade); // the cloud's shadow travels over the land
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, drifted = 0, speed = BREEZE;
+  let storyTime = 0, passed = () => false;
+  const film = createWindFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, drifted = 0, speed = BREEZE;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; trick.start(); },
@@ -89,15 +92,15 @@ export function createWindScene({ THREE, scene, audio, reducedMotion = () => fal
     rings.jump = hold(t, S.cheer, .6); rings.beat = Math.max(0, t - S.cheer[0]) * 4; ride(fast);
     place(plip, L.plip, { lean: .1 * tight, roll: -.18 * fast * (1 - cheer), turn: -.75 * hold(t, [.5, 1.9], .6) - .5 * look + .9 * point, left: Math.max(.6 * tight, cheer), right: Math.max(.6 * tight, .62 * point, cheer), wave: look, open: Math.max(hold(t, [2.3, 5.2], .3), hold(t, [9.2, 10.8], .4), cheer), y: arc(part(t, [11.8, 12.6]), .7), squash: .05 * tight });
     place(plop, L.plop, { roll: -.2 * fast * (1 - cheer), turn: -.9 * hold(t, [.6, 1.9], .6) + .5 * hold(t, [9.4, 11], .6), left: Math.max(.7 * hold(t, [2.6, 5.6], .7), cheer), right: Math.max(.7 * hold(t, [2.6, 5.6], .7), cheer), wave: hold(t, [6.8, 8.4], .7), open: Math.max(hold(t, [2.6, 6], .4), cheer) });
-    if (clock.passed(.1)) sound('waves');
-    if (clock.passed(S.breathe[0])) sound('breathe');
-    if (clock.passed(S.blow[0])) sound('blow');
-    if (clock.passed(S.hold[0] + .3)) sound('giggle');
-    if (clock.passed(4.6) || clock.passed(8.6)) sound('whoosh');
-    if (clock.passed(S.look[0])) sound('hello');
-    if (clock.passed(7)) sound('clock');
-    if (clock.passed(S.point[0])) sound('shine');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffe07a); }
+    if (passed(.1)) sound('waves');
+    if (passed(S.breathe[0])) sound('breathe');
+    if (passed(S.blow[0])) sound('blow');
+    if (passed(S.hold[0] + .3)) sound('giggle');
+    if (passed(4.6) || passed(8.6)) sound('whoosh');
+    if (passed(S.look[0])) sound('hello');
+    if (passed(7)) sound('clock');
+    if (passed(S.point[0])) sound('shine');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffe07a); }
   }
 
   function work(n) {
@@ -136,24 +139,27 @@ export function createWindScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), k = cheerleader.step(step); time += step; friend.step(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime, k = cheerleader.step(step); time += step; friend.step(step);
+    if (film.playing) opening(t);
     else { rings.jump = 0; ride(0); if (trick.update(step) >= 0 && trick.active) { const fast = work(trick.t); if (fast > 0) ride(fast); } if (!trick.active) { place(plip, L.plip); place(plop, L.plop); } drifted += step * speed; land.gone = L.end + drifted; }
+    passed = () => false;
     if (k > rings.jump) { rings.jump = k; rings.beat = time * 4; }
     friend.apply(); sun.lit[1] = plip.pose.y + 1;
     for (const thing of [plip, plop, floor, rings, many, whale, leaf, breeze, leaves, land, mountains, company, flyers, sun, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, friend, cheerleader, plip, plop, floor, rings, many, whale, leaf, breeze, leaves, land, mountains, company, flyers, sun, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, friend, cheerleader, plip, plop, floor, rings, many, whale, leaf, breeze, leaves, land, mountains, company, flyers, sun, sky]) thing.reset();
     sparkles.clear(); next = time = drifted = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.wind, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.wind, tapTargets: [
     { ...targetOf(plip), cinematic: story.cinematic, onTap: story.onTap },
     { ...targetOf(plop), onTap: friend.onTap },
     { id: 'friends', object: crowd, hit: crowdHit, onTap: cheerleader.onTap },
     ...[sun, ...company.targets, ...flyers.targets, ...land.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
