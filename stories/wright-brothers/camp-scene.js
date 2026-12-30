@@ -3,7 +3,8 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createCampFilm } from './camp-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { BEACH, beachGround, createBeach } from './beach.js';
@@ -30,22 +31,12 @@ export const GLIDER_SPOTS = Object.freeze({ sand: Object.freeze([0, .72, -1.5]),
 const G = GLIDER_SPOTS;
 export const campGround = (x, z) => Math.max(beachGround(x, z), ...Object.entries(L).map(([id, spot]) => (Math.hypot(x - spot.x, z - spot.z) < .6 ? ['irene', 'pauline'].includes(id) ? 1.6 : 2.4 : 0)));
 export const CAMP_POSE = Object.freeze({ position: Object.freeze([.5, 2.9, 7.4]), target: Object.freeze([0, 2.3, -.3]), lookUpLimit: 55, orbitGround: campGround });
-export const CAMP_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-3.6, 1.7, -3], angle: .5, distance: 6.2, height: 1 }, // the tent by the sea
-    { t: 2.8, look: [0, 1.1, -1.2], angle: -.12, distance: 5.4, height: .9 }, // Tom lies ready
-    { t: 5.2, look: [0, 2.1, -1.2], angle: .1, distance: 7.6, height: -.3 }, // up...
-    { t: 8.4, look: [0, 3.3, -1.7], angle: -.1, distance: 8.2, height: -1.3 }, // hold on tight!
-    { t: 11.4, look: [0, 2.3, -.5], angle: .05, distance: 7.6, height: .4 },
-  ],
-});
 export const GUST = Object.freeze({ blow: [.6, 4], cheer: [2.4, 4.8], end: 6.4 });
 export const GUST_CINEMATIC = Object.freeze({ duration: 6.6, fromPose: true, absolute: true,
   keys: [{ t: 1.6, look: [0, 3.2, -1.7], angle: -.1, distance: 8.2, height: -1.2 }, { t: 4.2, look: [0, 3.1, -1.6], angle: .1, distance: 8.1, height: -1 }] });
 
 export function createCampScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'camp'), ...CAMP_POSE, renderScene: scene, intro: CAMP_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'camp'), ...CAMP_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9cd0ec, fog: [55, 130], fogColor: 0xf6dccc, hemisphere: [0xfff6ee, 0xc0a878, 2.1], sun: { color: 0xffe6c4, intensity: 2.1, position: [7, 9, 8] } });
   const beach = createBeach(THREE, scene, kit, { sound });
@@ -61,16 +52,17 @@ export function createCampScene({ THREE, scene, audio, reducedMotion = () => fal
   const sparkles = createSparkles(THREE, scene, { count: 70, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = ([x, y, z], tint, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createCampFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const gust = createActionClock(GUST.end, { onEnd: calm });
-  const story = createStoryTap({ plan: GUST_CINEMATIC, ready: () => clock.settled && !gust.active && !wilbur.busy, playing: () => gust.active, start: () => gust.start(), react: () => wilbur.onTap() });
+  const story = createStoryTap({ plan: GUST_CINEMATIC, ready: () => !film.playing && !gust.active && !wilbur.busy, playing: () => gust.active, start: () => gust.start(), react: () => wilbur.onTap() });
   let time = 0, up = 0, high = 0, soar = 0;
 
   function calm() {
     for (const who of everyone) resetTravel(who.travel);
     for (const who of haulers) who.travel.haul = .55;
     addie.travel.carry = .5; high = beach.air.gust = 0;
-    if (clock.settled) up = soar = 1;
+    if (!film.playing) up = soar = 1;
   }
   /** The gust: the glider climbs, the brothers lean back and slide a little over the sand. */
   function blow(n, window, cheer) {
@@ -84,15 +76,15 @@ export function createCampScene({ THREE, scene, audio, reducedMotion = () => fal
     up = smooth(span(t, S.launch)); soar = smooth(span(t, [4, 6]));
     for (const who of haulers) { who.travel.haul = Math.max(who.travel.haul * smooth(span(t, [1.6, 3])), .25); who.travel.gaze = hold(t, [4.6, 11.8], .9) * .6; }
     for (const who of [bill, irene, pauline]) who.travel.gaze = hold(t, [4.2, 9], .8);
-    if (clock.passed(.1)) sound('surf');
-    if (clock.passed(.7)) sound('gull');
-    if (clock.passed(1.6)) sound('canvas');
-    if (clock.passed(2.7)) sound('hello');
-    if (clock.passed(S.launch[0])) { sound('rope'); sparkle([0, .4, -1.2], 0xfff0c0, 12); }
-    if (clock.passed(S.launch[0] + .7)) sound('kite');
-    if (clock.passed(S.gust[0] - .2)) sound('whoosh');
-    if (clock.passed(S.gust[0] + 1)) sound('rope');
-    if (clock.passed(S.cheer[0] + .2)) { sound('giggle'); sparkle(G.gust, 0xfff0a0, 14); }
+    if (passed(.1)) sound('surf');
+    if (passed(.7)) sound('gull');
+    if (passed(1.6)) sound('canvas');
+    if (passed(2.7)) sound('hello');
+    if (passed(S.launch[0])) { sound('rope'); sparkle([0, .4, -1.2], 0xfff0c0, 12); }
+    if (passed(S.launch[0] + .7)) sound('kite');
+    if (passed(S.gust[0] - .2)) sound('whoosh');
+    if (passed(S.gust[0] + 1)) sound('rope');
+    if (passed(S.cheer[0] + .2)) { sound('giggle'); sparkle(G.gust, 0xfff0a0, 14); }
   }
   function play(n) {
     if (!gust.active) return;
@@ -103,9 +95,10 @@ export function createCampScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
-    if (!clock.settled) opening(t); else play(gust.update(step));
+    if (film.playing) opening(t); else play(gust.update(step));
+    passed = () => false;
     for (const thing of [wilbur, orville, bill, addie, irene, pauline, surfman, beach]) thing.update(step);
     // Two ropes run from each brother's hands to his end of the wings.
     haulers.forEach((who, i) => { who.object.updateWorldMatrix(true, true); who.joint('leftWrist').getWorldPosition(left); who.joint('rightWrist').getWorldPosition(right); ends[i * 2].copy(left).add(right).multiplyScalar(.5); ends[i * 2 + 1].copy(ends[i * 2]); ends[i * 2].y += .05; ends[i * 2 + 1].y -= .05; });
@@ -115,16 +108,18 @@ export function createCampScene({ THREE, scene, audio, reducedMotion = () => fal
     const k = soar, a = time * .8; dot.fly = k > .02 ? 1 : 0;
     dot.object.position.set(perch[0] + (spot[0] + 1.5 * Math.sin(a) - perch[0]) * k, perch[1] + (spot[1] + 1.25 + .15 * Math.sin(time * 1.9) - perch[1]) * k, perch[2] + (spot[2] + .9 + .3 * Math.cos(a) - perch[2]) * k); dot.object.rotation.y = .4 * (1 - k) + .5 * k * Math.cos(a); dot.update(step); sparkles.update(step);
   }
-  function reset() {
-    for (const thing of [clock, gust, story, ...everyone, beach, glider, dot]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ gust, story, ...everyone, beach, glider, dot]) thing.reset();
     sparkles.clear(); time = up = high = soar = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const who of everyone) mergeColoredParts(THREE, who.object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.camp, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.camp, tapTargets: [
     { ...targetOf(wilbur), cinematic: story.cinematic, onTap: story.onTap },
     ...[...everyone.slice(1), glider, dot, ...beach.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

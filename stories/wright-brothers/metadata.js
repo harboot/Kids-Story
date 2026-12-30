@@ -30,10 +30,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'camp',
   title: 'Camp in the Sand',
   text: 'They camp by the sea, where the wind is strong. Their glider flies like a giant kite. Hold on tight!',
+  narration: ["In 1900, the Wright brothers camped near Kitty Hawk by the sea.","The wind was strong as they prepared their glider.","They held the ropes while young Tom lay on the glider.","The glider rose like a giant kite.","A gust lifted it higher. Hold on tight!","The brothers kept hold as the wind eased.","Everyone watched the glider in the sea breeze."],
 }), Object.freeze({
   id: 'wind',
   title: 'Wind in a Box',
   text: 'The glider does not fly well enough. So they make wind in a box and test many tiny wings. Which one is best?',
+  narration: ["The brothers wanted their glider to fly better.","In 1901, they made a box that blew wind over tiny wings.","They watched a needle measure the first wing.","Then they tried another shape.","They changed wings and watched the needle again.","The long, narrow wing lifted best.","Their tests helped them learn how to make better wings."],
 }), Object.freeze({
   id: 'first-flight',
   title: 'Twelve Seconds!',
