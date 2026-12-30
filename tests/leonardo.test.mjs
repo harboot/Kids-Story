@@ -5,8 +5,8 @@ import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/leonardo/music.js';
 import { HILLS_POSE, HILLS_STEPS as S, TRICKS, TRICK_CINEMATICS, hillsGround } from '../stories/leonardo/hills-scene.js';
 import { SHIELD_POSE, SHIELD_STEPS as SS, TRICKS as SHIELD_TRICKS, TRICK_CINEMATICS as SHIELD_CINEMATICS, shieldGround } from '../stories/leonardo/shield-scene.js';
-import { ANGEL_INTRO, ANGEL_POSE, ANGEL_STEPS as AS, TRICKS as ANGEL_TRICKS, TRICK_CINEMATICS as ANGEL_CINEMATICS, angelGround } from '../stories/leonardo/angel-scene.js';
-import { BALL_INTRO, BALL_POSE, BALL_STEPS as BS, TRICKS as BALL_TRICKS, TRICK_CINEMATICS as BALL_CINEMATICS, ballGround } from '../stories/leonardo/ball-scene.js';
+import { ANGEL_POSE, ANGEL_STEPS as AS, TRICKS as ANGEL_TRICKS, TRICK_CINEMATICS as ANGEL_CINEMATICS, angelGround } from '../stories/leonardo/angel-scene.js';
+import { BALL_POSE, BALL_STEPS as BS, TRICKS as BALL_TRICKS, TRICK_CINEMATICS as BALL_CINEMATICS, ballGround } from '../stories/leonardo/ball-scene.js';
 import { HORSE_INTRO, HORSE_POSE, HORSE_STEPS as GS, TRICKS as HORSE_TRICKS, TRICK_CINEMATICS as HORSE_CINEMATICS, horseGround } from '../stories/leonardo/horse-scene.js';
 import { SUPPER_INTRO, SUPPER_POSE, SUPPER_STEPS as LS, TRICKS as SUPPER_TRICKS, TRICK_CINEMATICS as SUPPER_CINEMATICS, supperGround } from '../stories/leonardo/supper-scene.js';
 import { NOTEBOOKS_INTRO, NOTEBOOKS_POSE, NOTEBOOKS_STEPS as NS, TRICKS as NOTE_TRICKS, TRICK_CINEMATICS as NOTE_CINEMATICS, notebooksGround } from '../stories/leonardo/notebooks-scene.js';
@@ -110,14 +110,14 @@ test('shield: within the phone budget', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`angel: the cameras clear the walls, the easel and everybody (scale ${scale})`, () => {
-  for (const plan of [ANGEL_INTRO, ...Object.values(ANGEL_CINEMATICS)]) assertCameraClear(plan, angelGround, 20, scale, ANGEL_POSE);
+  for (const plan of Object.values(ANGEL_CINEMATICS)) assertCameraClear(plan, angelGround, 20, scale, ANGEL_POSE);
 });
 
 test('angel: the angel is painted and the others come to look; twice', () => {
   const b = open(2), boy = b.find('Leonardo'), master = b.find('Master Verrocchio'), head = b.find('Angel head');
   for (let play = 0; play < 2; play++) {
-    b.run(.5); assert.ok(head.scale.x < .1 && master.position.x < -6, 'the angel is not painted yet, the master is at work');
-    b.run(AS.settle + .2);
+    b.scene.watch.start(); b.film(.5); assert.ok(head.scale.x < .1 && master.position.x < -6, 'the angel is not painted yet, the master is at work');
+    b.film(69.4); b.scene.reset();
     assert.ok(head.scale.x > .99 && master.position.x > -3 && Math.hypot(boy.position.x, boy.position.z) < .02 && !b.find('Paint brush').visible);
     b.scene.reset();
   }
@@ -126,7 +126,7 @@ test('angel: the angel is painted and the others come to look; twice', () => {
 
 test('angel: the shining angel, painting and the feathers take turns, and everything is put away', () => {
   const b = open(2), hero = b.target('apprentice');
-  b.run(AS.settle + 1);
+  b.scene.watch.start(); b.scene.reset();
   for (const name of [...ANGEL_TRICKS.order, ANGEL_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), ANGEL_CINEMATICS[name]); hero.onTap({}); b.run(3);
     assert.equal(b.find('Feather').visible, name === 'feathers', name);
@@ -143,15 +143,15 @@ test('angel: within the phone budget', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`ball: the cameras clear the cathedral, the houses and everybody (scale ${scale})`, () => {
-  for (const plan of [BALL_INTRO, ...Object.values(BALL_CINEMATICS)]) assertCameraClear(plan, ballGround, 30, scale, BALL_POSE);
+  for (const plan of Object.values(BALL_CINEMATICS)) assertCameraClear(plan, ballGround, 30, scale, BALL_POSE);
 });
 
 test('ball: the golden ball goes up onto the dome and everybody is back in place; twice', () => {
   const b = open(3), ball = b.find('Golden ball'), marco = b.find('Marco');
   for (let play = 0; play < 2; play++) {
-    b.run(.5); assert.ok(ball.position.y < 2, 'it starts in the square');
+    b.scene.watch.start(); b.film(.5); assert.ok(ball.position.y < 2, 'it starts in the square');
     const x = marco.position.x, z = marco.position.z;
-    b.run(BS.settle + .2);
+    b.film(69.4); b.scene.reset();
     assert.ok(ball.position.y > 10.5 && ball.position.z < -13 && !b.find('Ball rope').visible, 'it sits on the lantern');
     assert.ok(Math.hypot(marco.position.x - x, marco.position.z - z) < .05 && !b.find('Sketch book').visible && !b.find('Machine drawing').visible);
     b.scene.reset();
@@ -161,7 +161,7 @@ test('ball: the golden ball goes up onto the dome and everybody is back in place
 
 test('ball: hoisting, the drawing and the bell take turns, and everything is put away', () => {
   const b = open(3), hero = b.target('apprentice'), ball = b.find('Golden ball');
-  b.run(BS.settle + 1);
+  b.scene.watch.start(); b.scene.reset();
   for (const name of [...BALL_TRICKS.order, BALL_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), BALL_CINEMATICS[name]); hero.onTap({}); b.run(3.2);
     assert.equal(ball.position.y < 9, name === 'hoist', name);
@@ -438,6 +438,25 @@ test('AR: Leonardo sits and paints at his easel, waves, and she smiles; nothing 
 test('Leonardo hills and shield Watch integration', () => {
   for (const [index, id] of [[0, 'leonardo'], [1, 'painter']]) {
     const b = open(index), film = b.scene.watch, hero = b.target(id);
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+
+test('Leonardo angel and ball Watch integration', () => {
+  for (const index of [2, 3]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('apprentice');
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);
     assert.equal(film.shots.length, 7);

@@ -19,10 +19,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'angel',
   title: 'The Angel',
   text: 'Leonardo learns in a busy workshop. He paints one little angel, so softly that everyone stops to look.',
+  narration: ["In Florence, Leonardo learned in Verrocchio's busy workshop.","Artists and apprentices worked together on many things.","Leonardo carefully painted a little angel.","Little by little, the angel appeared on the panel.","His master and another apprentice came to look.","They paused to see Leonardo's gentle painting.","Leonardo and his friends admired the angel together."],
 }), Object.freeze({
   id: 'ball',
   title: 'The Golden Ball',
   text: 'Heave ho! A giant golden ball goes up to the top of the dome. Leonardo draws the machines that lift things.',
+  narration: ["In 1471, a great dome rose above Florence.","Workers turned a winch to lift a giant golden ball.","Slowly, the ball began to rise.","Up it went in front of the dome.","Leonardo watched the hoisting machine at work.","The ball reached the lantern at the top.","Leonardo drew the machines that lifted it."],
 }), Object.freeze({
   id: 'horse',
   title: 'The Giant Horse',

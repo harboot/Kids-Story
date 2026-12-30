@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createAngelFilm } from './angel-watch.js';
 import { FAR } from '../../core/outside.js';
 import { createAngel } from './angel.js';
 import { createStorySound } from './audio.js';
@@ -36,18 +37,6 @@ export const angelGround = (x, z) => Math.max(workshopFriendsGround(x, z),
   Math.abs(x) > WORKSHOP.half - .5 || z < WORKSHOP.back + 1 ? WORKSHOP.height : 0,
   Math.hypot(x - L.painting.x, z - L.painting.z) < 1.2 ? 3.1 : 0, Math.hypot(x - L.master.x, z - L.master.z) < .9 ? 2.5 : 0, Math.hypot(x - L.lorenzo.x, z - L.lorenzo.z) < .8 ? 2 : 0);
 export const ANGEL_POSE = leonardoPose([0, .1, 0], { orbitGround: angelGround, turnLimit: .75 });
-export const ANGEL_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 3, -7], angle: .1, distance: 8.2, height: .6 }, // Florence through the arches
-    { t: 2.2, look: [-3.6, 1.4, -2], angle: .45, distance: 5.6, height: 1.6 }, // the busy workshop
-    { t: 4.2, look: [1.5, 1.7, -.8], angle: -.3, distance: 4.2, height: .8 }, // stroke by stroke
-    { t: 6.6, look: [1.7, 1.7, -.9], angle: -.2, distance: 3.6, height: .5 }, // the angel shines
-    { t: 8.8, look: [-.6, 1.7, -1.2], angle: .15, distance: 6, height: 1.2 }, // everyone stops
-    { t: 10.8, look: [.6, 1.7, -.8], angle: -.1, distance: 5.4, height: 1 },
-    { t: 12.6, look: [0, 1.4, 0], angle: .1, distance: 4.8, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['shine', 'paint', 'feathers']),
   shine: Object.freeze({ end: 7.6, glow: [.6, 5.4], point: [.2, 3], wonder: [1.4, 5], cheer: [5.4, 6.6] }),
   paint: Object.freeze({ end: 8, go: [0, 1.6], paint: [1.4, 5.2], back: [4.8, 6.4], cheer: [6.4, 7.2] }),
@@ -71,7 +60,7 @@ function createBits(THREE, scene, kit, painter) {
 }
 
 export function createAngelScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'angel'), ...ANGEL_POSE, framing: { far: FAR }, renderScene: scene, intro: ANGEL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'angel'), ...ANGEL_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe0f4, fog: [42, 105], fogColor: 0xd8e4ec, hemisphere: [0xfff6e8, 0x9a6a52, 2], sun: { color: 0xffedc4, intensity: 1.7, position: [-4, 8, 8] } });
   const sound = createStorySound(audio);
@@ -89,9 +78,10 @@ export function createAngelScene({ THREE, scene, audio, reducedMotion = () => fa
   const fromWork = createPathMover([[L.masterFrom.x, 0, L.masterFrom.z], [-4.4, 0, -3.4], [L.master.x, 0, L.master.z]]);
   const fromStone = createPathMover([[L.lorenzoWork.x, 0, L.lorenzoWork.z], [-3, 0, -3.3], [L.lorenzo.x, 0, L.lorenzo.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createAngelFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = PAINT.yaw, turns = [0, 0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -127,13 +117,13 @@ export function createAngelScene({ THREE, scene, audio, reducedMotion = () => fa
     });
     friends.state.grinding = hold(t, [0, S.come[0]], .4);
     rico.look = hold(t, [3, 11], .7); rico.copy = hold(t, S.cheer, .6); rico.hop = hold(t, [8.6, 9.8], .5);
-    if (clock.passed(.1)) { sound('morning'); sound('grind'); }
-    if (clock.passed(1)) sound('chisel');
-    if (clock.passed(S.paint[0])) sound('dab');
-    if (clock.passed(S.glow[0])) { sound('angel'); shine(); }
-    if (clock.passed(S.come[0])) sound('steps');
-    if (clock.passed(8.6)) { sound('magic'); shine(); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.7, 0, 0xffd23a); }
+    if (passed(.1)) { sound('morning'); sound('grind'); }
+    if (passed(1)) sound('chisel');
+    if (passed(S.paint[0])) sound('dab');
+    if (passed(S.glow[0])) { sound('angel'); shine(); }
+    if (passed(S.come[0])) sound('steps');
+    if (passed(8.6)) { sound('magic'); shine(); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.7, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -174,20 +164,23 @@ export function createAngelScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
+    passed = () => false;
     for (const thing of [boy, master, lorenzo, painting, friends, rico, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, boy, master, lorenzo, painting, friends, rico]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, boy, master, lorenzo, painting, friends, rico]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = PAINT.yaw; turns = [0, 0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.angel, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.angel, tapTargets: [
     { ...targetOf(boy), cinematic: story.cinematic, onTap: story.onTap },
     ...[master, lorenzo, painting, rico, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
