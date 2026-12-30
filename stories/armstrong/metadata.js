@@ -28,10 +28,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'gemini',
   title: 'The Spinning Spaceship',
   text: 'Two spaceships join together in space. Then they start to spin! Neil stays calm and stops the spin.',
+  narration: ["In 1966, Neil and David Scott flew together in space.","Their spacecraft approached another craft in orbit.","The two spacecraft joined together.","Suddenly, they began to spin!","Neil stayed calm as the spacecraft separated.","He worked to stop the spinning.","At last, the spacecraft was steady again."],
 }), Object.freeze({
   id: 'moon-trainer',
   title: 'The Flying Bedstead',
   text: 'Neil practises landing on the Moon. The machine tips over! He floats down safely, then goes back to work.',
+  narration: ["Neil practised for future Moon landings.","His training machine began to rise.","Up he went above the practice field.","But the machine began to tip!","Neil escaped, and his parachute opened.","He floated down safely as help arrived.","Neil was safe and ready to keep learning."],
 }), Object.freeze({
   id: 'launch',
   title: 'Three, Two, One!',
