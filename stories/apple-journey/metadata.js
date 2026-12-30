@@ -19,10 +19,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'slide',
   title: 'The Long Slide (Food Pipe)',
   text: 'Gulp! Down the long slide goes Pipo. Soft rings squeeze and push him all the way to the tummy.',
+  narration: ["Pipo is ready to be swallowed.","A flap helps protect the airway as he swallows.","Gulp! Pipo enters the food pipe.","He travels down the long passage.","Soft muscles squeeze behind the food.","The squeezes push Pipo towards the tummy.","The way into the stomach opens ahead."],
 }), Object.freeze({
   id: 'stomach',
   title: 'The Tummy Pool (Stomach)',
   text: 'Splash! The tummy is a warm, wobbly pool. It churns and churns until everything is as soft as soup.',
+  narration: ["The food pipe leads to the stomach.","Pipo approaches the warm, wobbly tummy.","Splash! Pipo lands in the stomach.","The stomach's muscles begin to churn.","They mix the food with digestive juices.","Churn and churn: the food becomes soft like soup.","Pipo is ready for the next part of the journey."],
 }), Object.freeze({
   id: 'small-intestine',
   title: 'The Vitamin Maze (Small Intestine)',

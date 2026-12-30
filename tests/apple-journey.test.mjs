@@ -1,3 +1,5 @@
+import { SLIDE_TIME } from '../stories/apple-journey/slide-watch.js';
+import { STOMACH_TIME } from '../stories/apple-journey/stomach-watch.js';
 import { BITE_TIME } from '../stories/apple-journey/bite-watch.js';
 import { MOUTH_TIME } from '../stories/apple-journey/mouth-watch.js';
 import assert from 'node:assert/strict';
@@ -199,12 +201,12 @@ test('mouth: no sky shows through the corners of the throat or of the lips', () 
 test('slide: the flap shuts, Pipo slides in, the gate opens, and the three tricks take turns; twice', () => {
   const b = open(2), pipo = b.find('Pipo'), flap = b.find('Flap hinge'), petal = b.find('Gate petal');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, SLIDE_TIME(Math.min(time, SS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(.3); assert.ok(flap.rotation.x < -1 && !pipo.visible, 'the windpipe is open');
     to(SS.slide[0] + .3); assert.ok(flap.rotation.x > -.1 && pipo.visible && pipo.position.z > 12, 'shut, and Pipo comes');
     to(SS.gate[1]); assert.ok(petal.position.x > 2, 'the gate is open');
     to(SS.settle + .3); assert.ok(Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y) < .02 && petal.position.x < .5);
-    const hero = b.target('pipo');
+    b.scene.reset(); const hero = b.target('pipo');
     for (const name of SLIDE_TRICKS.order) { assert.equal(hero.cinematic(), SLIDE_CINEMATICS[name]); hero.onTap({}); b.run(2); assert.equal(b.find('Saliva wave').visible, name === 'surf'); b.run(SLIDE_TRICKS[name].end - 1.5); assert.ok(!b.find('Saliva wave').visible, name); }
     b.scene.reset();
   }
@@ -224,12 +226,12 @@ test('slide: nothing shows through the walls of the food pipe', () => {
 test('stomach: Pipo drops into the pool, the tummy churns, and the three tricks take turns; twice', () => {
   const b = open(3), pipo = b.find('Pipo'), petal = b.find('Way out petal');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, STOMACH_TIME(Math.min(time, TS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(1); assert.ok(!pipo.visible);
     to(TS.drop[0] + .3); assert.ok(pipo.visible && pipo.position.z > 8 && pipo.position.y > 4, 'he comes out of the food pipe');
     to(TS.drop[1] + .2); assert.ok(b.find('Splash').visible && Math.hypot(pipo.position.x, pipo.position.z) < .1);
     to(TS.settle + .3); assert.ok(!b.find('Splash').visible && Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y + STOMACH_LAYOUT.sink) < .1 && petal.position.x < .5);
-    const hero = b.target('pipo');
+    b.scene.reset(); const hero = b.target('pipo');
     for (const name of STOMACH_TRICKS.order) { assert.equal(hero.cinematic(), STOMACH_CINEMATICS[name]); hero.onTap({}); b.run(3); assert.equal(b.find('Big bubble').visible, name === 'bubble'); b.run(STOMACH_TRICKS[name].end - 2.5); assert.ok(!b.find('Splash').visible && !b.find('Big bubble').visible, name); }
     b.scene.reset();
   }
@@ -386,6 +388,18 @@ test('play: Raka runs in and jumps, golden Pipo shines out of him, and the three
 
 test('Apple journey bite and mouth Watch integration', () => {
   for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('pipo');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Apple journey slide and stomach Watch integration', () => {
+  for (const index of [2, 3]) {
     const b = open(index), film = b.scene.watch, hero = b.target('pipo');
     assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
     assert.ok(hero.cinematic(), 'Play is ready');
