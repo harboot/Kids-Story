@@ -149,5 +149,5 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
       for (const thing of things) thing.reset();
       film.reset();
     },
-  }), { watch: film });
+  }), { watch: film, puzzlePieces: Object.fromEntries([['hero', hero.root], ...things.map(item => [item.id, item.id === 'clownfish' || item.id === 'blue-tang' ? item.object : item.root])]) });
 }
