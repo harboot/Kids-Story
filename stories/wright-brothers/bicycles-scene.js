@@ -4,7 +4,8 @@ import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createBicyclesFilm } from './bicycles-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { BIKE, createBicycle } from './bicycle.js';
@@ -30,23 +31,12 @@ const S = BICYCLES_STEPS;
 export const RIDE = Object.freeze([[0, 0, 1.6], [1.6, 0, 1.95], [3.5, 0, 1.6], [4.7, 0, -.6], [4.6, 0, -3.8], [3.7, 0, -4.8], [3, 0, -3.6], [2.4, 0, -1.1], [1.1, 0, -.25], [-1.1, 0, -.2], [-1.85, 0, .7], [-1.35, 0, 1.5]].map(Object.freeze));
 export const bicyclesGround = (x, z) => Math.max(streetGround(x, z), ...['bike', 'wilbur', 'orville', 'postman', 'katharine', 'girl', 'newsboy'].map(id => (Math.hypot(x - L[id].x, z - L[id].z) < .6 ? { bike: 1.4, girl: 1.7, newsboy: 1.8 }[id] ?? 2.3 : 0)));
 export const BICYCLES_POSE = Object.freeze({ position: Object.freeze([.9, 3, 6.7]), target: Object.freeze([.1, 1.4, .8]), lookUpLimit: 55, orbitGround: bicyclesGround, turnRange: Object.freeze([-.85, 1]) });
-export const BICYCLES_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-1.6, 3.4, -.9], angle: .22, distance: 7.2, height: .2 }, // the shop and its sign
-    { t: 3, look: [.8, 1.3, 1.2], angle: .06, distance: 5.2, height: 1.2 }, // a flat tyre
-    { t: 5.8, look: [.1, 1.1, 1.1], angle: -.16, distance: 4.3, height: 1 }, // pump, turn, pump
-    { t: 8.4, look: [1.2, 1.4, .8], angle: -.1, distance: 5.8, height: 1.4 }, // ring, ring!
-    { t: 10.4, look: [2.2, 1.3, -1.2], angle: -.06, distance: 7.6, height: 1.9 },
-    { t: 12.6, look: [.3, 1.4, .9], angle: .08, distance: 5.8, height: 1.5 },
-  ],
-});
 export const RIDE_STORY = Object.freeze({ mount: [.3, 1], ride: [.9, 5.6], down: [5.5, 6.3], end: 7.1 });
 export const RIDE_CINEMATIC = Object.freeze({ duration: 7.3, fromPose: true, absolute: true,
   keys: [{ t: 1.5, look: [1.1, 1.4, .8], angle: -.12, distance: 5.8, height: 1.5 }, { t: 3.6, look: [2.2, 1.3, -1.2], angle: -.06, distance: 7.6, height: 1.9 }, { t: 5.6, look: [.2, 1.4, .9], angle: .1, distance: 5.8, height: 1.5 }] });
 
 export function createBicyclesScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bicycles'), ...BICYCLES_POSE, renderScene: scene, intro: BICYCLES_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bicycles'), ...BICYCLES_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0xb8dcee, fog: [45, 110], fogColor: 0xf0e0cc, hemisphere: [0xfff6e6, 0x9a8468, 2.2], sun: { color: 0xffe6bc, intensity: 2.1, position: [7, 9, 10] } });
   const street = createStreet(THREE, scene, kit, { sound });
@@ -65,16 +55,17 @@ export function createBicyclesScene({ THREE, scene, audio, reducedMotion = () =>
   const sparkle = (x, y, z, tint, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint });
   const pushed = createPathMover([[-5.6, 0, 3.5], [-3, 0, 3.3], [-1.4, 0, 1.9], [0, 0, 1.6]]), aside = createPathMover([[0, 0, 2.22], [1.5, 0, 2.3], [2.4, 0, 1.3], [L.postman.x, 0, L.postman.z]]), loop = createPathMover(RIDE.map(spot => [...spot]), { closed: true, smoothing: .55 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => people.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createBicyclesFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const outing = createActionClock(RIDE_STORY.end, { onEnd: calm });
-  const story = createStoryTap({ plan: RIDE_CINEMATIC, ready: () => clock.settled && !outing.active && !orville.busy, playing: () => outing.active, start: () => outing.start(), react: () => orville.onTap() });
+  const story = createStoryTap({ plan: RIDE_CINEMATIC, ready: () => !film.playing && !outing.active && !orville.busy, playing: () => outing.active, start: () => outing.start(), react: () => orville.onTap() });
   let bikeYaw = L.bike.yaw, postYaw = 0, last = 0, soar = 0, time = 0;
   const lineUp = [0, 0, 0];
 
   function calm() {
     for (const who of people) resetTravel(who.travel);
     newsboy.travel.carry = 1; soar = 0;
-    if (clock.settled) { bike.flat = 0; bikeYaw = L.bike.yaw; bike.object.position.set(L.bike.x, 0, L.bike.z); bike.object.rotation.y = bikeYaw; }
+    if (!film.playing) { bike.flat = 0; bikeYaw = L.bike.yaw; bike.object.position.set(L.bike.x, 0, L.bike.z); bike.object.rotation.y = bikeYaw; }
   }
   /** Orville rides once round: `n` seconds, with the windows of `W`. */
   function ride(n, W, dt) {
@@ -107,15 +98,15 @@ export function createBicyclesScene({ THREE, scene, audio, reducedMotion = () =>
     bike.flat = 1 - smooth(span(t, [S.work[0] + .4, S.work[1] - .4]));
     if (t < S.mount[0]) arrive(t, dt); else ride(t, S, dt);
     orville.travel.pump = hold(t, S.work, .5); wilbur.travel.work = hold(t, S.work, .5); orville.travel.wave = hold(t, [1.6, 3.2], .7); wilbur.travel.think = hold(t, [2.6, 4], .6);
-    if (clock.passed(.1)) sound('street');
-    if (clock.passed(1)) sound('steps');
-    if (clock.passed(3.9)) sound('sigh');
-    for (const n of [4.7, 5.6, 6.5]) if (clock.passed(n)) sound('pump');
-    if (clock.passed(5.1)) sound('clink');
-    if (clock.passed(7.1)) { sound('up'); sparkle(L.bike.x + BIKE.base, .7, L.bike.z, 0xfff0a0, 12); }
-    if (clock.passed(S.ride[0] + .3) || clock.passed(S.ride[1] - .8)) sound('ring');
-    if (clock.passed(S.ride[0] + 2)) sound('giggle');
-    if (clock.passed(S.down[0] + .4)) { sound('cheer'); sparkle(0, 1.6, 1.4, 0xffe08a, 12); }
+    if (passed(.1)) sound('street');
+    if (passed(1)) sound('steps');
+    if (passed(3.9)) sound('sigh');
+    for (const n of [4.7, 5.6, 6.5]) if (passed(n)) sound('pump');
+    if (passed(5.1)) sound('clink');
+    if (passed(7.1)) { sound('up'); sparkle(L.bike.x + BIKE.base, .7, L.bike.z, 0xfff0a0, 12); }
+    if (passed(S.ride[0] + .3) || passed(S.ride[1] - .8)) sound('ring');
+    if (passed(S.ride[0] + 2)) sound('giggle');
+    if (passed(S.down[0] + .4)) { sound('cheer'); sparkle(0, 1.6, 1.4, 0xffe08a, 12); }
   }
   function play(n, dt) {
     if (!outing.active) return;
@@ -126,9 +117,10 @@ export function createBicyclesScene({ THREE, scene, audio, reducedMotion = () =>
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
-    if (!clock.settled) opening(t, step); else play(outing.update(step), step);
+    if (film.playing) opening(t, step); else play(outing.update(step), step);
+    passed = () => false;
     // Dot flies along over the rider.
     const k = smooth(soar), [px, py, pz] = STREET.perch, { x, z } = bike.object.position; dot.fly = soar;
     dot.object.position.set(px + (x + .5 * Math.sin(time * 1.7) - px) * k, py + (2.95 + .15 * Math.sin(time * 2.3) - py) * k, pz + (z + .4 * Math.cos(time * 1.7) - pz) * k); dot.object.rotation.y = .1 * (1 - k) + Math.sin(bikeYaw) * k;
@@ -136,17 +128,19 @@ export function createBicyclesScene({ THREE, scene, audio, reducedMotion = () =>
     for (const thing of [...everyone, street, bike, dot, sparkles]) thing.update(step);
     pump.hold(orville); tricycle.update(step, girl.travel.hop);
   }
-  function reset() {
-    for (const thing of [clock, outing, story, ...everyone, ...strollers, street, bike, dot, tricycle]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ outing, story, ...everyone, ...strollers, street, bike, dot, tricycle]) thing.reset();
     sparkles.clear(); postYaw = last = soar = time = 0; bikeYaw = L.bike.yaw; lineUp[0] = lineUp[2] = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const who of everyone) mergeColoredParts(THREE, who.object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.bicycles, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.bicycles, tapTargets: [
     { ...targetOf(orville), cinematic: story.cinematic, onTap: story.onTap },
     ...[...everyone.slice(1), bike, dot, ...street.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
 
