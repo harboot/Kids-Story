@@ -39,10 +39,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'island',
   title: 'The Island of Guanahani',
   text: 'This island already had a name and a people: the Taíno of Guanahani. They brought parrots and cotton. Columbus thought he had reached Asia.',
+  narration: ["The Taíno people already lived on an island they called Guanahani.","A child looks out from the village, where parrots live too.","On 12 October 1492, three unfamiliar ships appeared offshore.","Columbus and a sailor came ashore.","They met the Taíno people who lived there.","The visitors offered beads; Taíno people brought cotton and parrots.","Columbus thought he had reached Asia."],
 }), Object.freeze({
   id: 'reef',
   title: 'Help from Guacanagarí',
   text: 'The Santa María ran onto a reef. The Taíno leader Guacanagarí sent his people to save everything on board.',
+  narration: ["On Christmas night in 1492, the Santa María sailed near Hispaniola.","The ship ran onto a reef and began to lean.","Columbus came ashore and approached Guacanagarí.","He asked the Taíno leader for help.","Guacanagarí sent his people to help the sailors.","Canoes carried people and cargo from the stranded ship.","The people of Guacanagarí helped save what was aboard."],
 }), Object.freeze({
   id: 'unfair',
   title: 'What Was Not Fair',

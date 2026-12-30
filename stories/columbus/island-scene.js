@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createIslandFilm } from './island-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
@@ -30,17 +31,6 @@ const S = ISLAND_STEPS;
 const folkGround = crowdGround(ISLAND_FOLK);
 export const islandGround = (x, z) => Math.max(friendsGround(x, z), folkGround(x, z), Math.hypot(x - L.meet.x, z - L.meet.z) < .8 || Math.hypot(x - 3.3, z + 2.6) < .8 ? 2.3 : -1);
 export const ISLAND_POSE = christopherPose([0, 0, 0], { orbitGround: islandGround });
-export const ISLAND_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 2, 3], angle: .2, distance: 9, height: 3.6 }, // the village
-    { t: 2.6, look: [-1.4, 1.2, -1], angle: .3, distance: 5.4, height: 2 }, // the child and the parrot
-    { t: 5, look: [-4, 2, -18], angle: .1, distance: 12, height: 1.6 }, // strange ships
-    { t: 7.6, look: [.4, 1.3, -2], angle: -.6, distance: 6, height: 1.6 }, // the strangers come
-    { t: 10, look: [.6, 1.3, -.6], angle: .1, distance: 4.8, height: 1.8 }, // the presents
-    { t: 12.4, look: [0, 1.4, 0], angle: .1, distance: 5.6, height: 1.2 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['parrot', 'cotton', 'beads']),
   parrot: Object.freeze({ end: 7.6, fly: [.5, 6.2], wave: [2.2, 4.6], cheer: [5.6, 6.8] }),
   cotton: Object.freeze({ end: 7.4, lift: [.6, 4.4], cheer: [5.2, 6.4] }),
@@ -67,7 +57,7 @@ function createGifts(THREE, scene, kit) {
 }
 
 export function createIslandScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'island'), ...ISLAND_POSE, renderScene: scene, intro: ISLAND_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'island'), ...ISLAND_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe8ff, fog: [46, 125], hemisphere: [0xffffff, 0xc8a878, 2.2], sun: { color: 0xfff0d0, intensity: 2.2, position: [5, 9, 3] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene), { sea } = createIsland(THREE, scene, kit);
@@ -82,9 +72,10 @@ export function createIslandScene({ THREE, scene, audio, reducedMotion = () => f
   const follow = createPathMover([[L.landing.x + 1.4, 0, L.landing.z], [2.8, 0, -5.4], [3.3, 0, -2.6]]);
   const face = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createIslandFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = -2;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -97,7 +88,7 @@ export function createIslandScene({ THREE, scene, audio, reducedMotion = () => f
   }
   function calm() {
     gifts.hide(); resetTravel(child.travel); resetTravel(columbus.travel); resetTravel(sailor.travel);
-    if (clock.settled) ashore();
+    if (!film.playing) ashore();
     for (const person of [child, columbus, sailor]) person.update(0);
   }
 
@@ -115,13 +106,13 @@ export function createIslandScene({ THREE, scene, audio, reducedMotion = () => f
     gifts.beads.position.set((L.meet.x + L.child.x) / 2, 1.55, (L.meet.z + L.child.z) / 2); gifts.beads.rotation.y = face(L.child, L.meet);
     gifts.cotton.visible = t > S.bring[0] && t < S.bring[1];
     gifts.cotton.position.set(.3, 1.5 + .1 * Math.sin(t * 3), -.25);
-    if (clock.passed(.1)) sound('surf');
-    if (clock.passed(1)) sound('drum');
-    if (clock.passed(S.look[0])) sound('parrot');
-    if (clock.passed(S.come[0])) sound('conch');
-    if (clock.passed(S.give[0])) { sound('beads'); sparkle(.8, 1.8, -.7, 0xffe07a); }
-    if (clock.passed(S.bring[0])) sound('parrot');
-    if (clock.passed(S.wave[0])) sound('hello');
+    if (passed(.1)) sound('surf');
+    if (passed(1)) sound('drum');
+    if (passed(S.look[0])) sound('parrot');
+    if (passed(S.come[0])) sound('conch');
+    if (passed(S.give[0])) { sound('beads'); sparkle(.8, 1.8, -.7, 0xffe07a); }
+    if (passed(S.bring[0])) sound('parrot');
+    if (passed(S.wave[0])) sound('hello');
   }
 
   function work(time) {
@@ -155,20 +146,23 @@ export function createIslandScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [child, columbus, sailor, crowd, friends, sea, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, child, columbus, sailor, crowd, friends, sea, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, child, columbus, sailor, crowd, friends, sea, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = -2; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const plain = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
-  return template.complete({ update, reset, music: MUSIC.island, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.island, tapTargets: [
     { id: 'child', object: child.object, hit: child.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[{ ...columbus, id: 'stranger', onTap: () => columbus.onTap() }, ...crowd.targets, ...friends.targets].map(plain),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
