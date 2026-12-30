@@ -5,8 +5,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createRootsFilm } from './roots-watch.js';
 import { dropPose } from './camera.js';
 import { createDrop, createLittleDrops } from './drop.js';
 import { createFriend } from './friend.js';
@@ -55,7 +56,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createRootsScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'roots'), ...ROOTS_POSE, renderScene: scene, intro: ROOTS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'roots'), ...ROOTS_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true }), AIR = new THREE.Color(0xd4ecc4), EARTH = new THREE.Color(0x8c6242), NIGHT = new THREE.Color(0x2c2440);
   const lights = setupSceneLighting(THREE, scene, { sky: 0xd4ecc4, fog: [26, 80], hemisphere: [0xfff6e4, 0xb08860, 2.1], sun: { color: 0xfff0c8, intensity: 1.8, position: [4, 9, 8] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene, { top: 0x5cb0e0, mid: 0xa8dcf0, horizon: 0xd4ecc4 });
@@ -65,8 +66,10 @@ export function createRootsScene({ THREE, scene, audio, reducedMotion = () => fa
   const splash = createSplash(THREE, scene, { count: 90 }), crumbs = createSplash(THREE, scene, { count: 60, color: 0x9c6c44, name: 'Soil crumbs' }), sparkles = createSparkles(THREE, scene, { count: 48 });
   const bump = new THREE.Mesh(new THREE.SphereGeometry(.7, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .35, 1), new THREE.MeshPhongMaterial({ color: 0x64c4e4, emissive: 0x0c3448, specular: 0xe0f6ff, shininess: 90 })); bump.name = 'Moving bump'; scene.add(bump);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, hop = 0, dark = 0;
+  let storyTime = 0, passed = () => false;
+  const film = createRootsFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, hop = 0, dark = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; trick.start(); },
@@ -86,17 +89,17 @@ export function createRootsScene({ THREE, scene, audio, reducedMotion = () => fa
     world.position.y = lerp(-DEPTH, 0, smooth(part(t, S.sink))); forest.bend = .8 * hold(t, [.95, 1.2], .3) + .4 * hold(t, [1.6, 1.8], .25); Object.assign(state, { wake: smooth(part(t, S.worm)), drink: hold(t, S.drink, .8), sprout: smooth(part(t, S.sprout)) }); hop = cheer; if (t > 6.6) gather(i => part(t, [6.7 + i * .12, 7.4 + i * .12])); else little.hide();
     const rideY = (L.leaf[1] - .3 * forest.bend) * onLeaf; place(plip, { ...L.plip, x: L.leaf[0] * onLeaf, z: L.leaf[2] * onLeaf }, { y: lerp(4, 0, fall * fall) + rideY + arc(jump, .9) + air + .1 * air * Math.sin(t * 4) + arc(part(t, [12, 12.8]), .7), clear: .85 * soak, squash: .2 * hold(t, [1, 1.15], .22) + .16 * hold(t, [2.5, 2.6], .2) + .14 * hold(t, [S.soak[0], 3.5], .5) - .1 * air + .18 * thud, roll: .1 * soak * Math.sin(t * 2.6), turn: 2.2 * look, left: Math.max(hold(t, [.05, .8], .7), .6 * hold(t, [4, 5.8], .7), cheer), right: Math.max(hold(t, [.05, .8], .7), .6 * hold(t, [4, 5.8], .7), cheer), wave: hold(t, [6.9, 7.5], .7), open: Math.max(hold(t, [.1, 1], .3), hold(t, [3, 4.2], .3), hold(t, [8.6, 9.6], .4), cheer) });
     place(plop, L.plop, { y: lerp(4.4, 0, part(t, [.5, 1.6]) ** 2) + .95 * air - .1 * air * Math.sin(t * 4) + arc(part(t, [12.2, 13]), .6), clear: .85 * soak, squash: .18 * hold(t, [1.6, 1.75], .2) + .14 * hold(t, [S.soak[0], 3.5], .5) - .1 * air + .16 * thud, roll: -.1 * soak * Math.sin(t * 2.3), turn: 1.8 * look, left: Math.max(.6 * hold(t, [4, 5.8], .7), cheer), right: Math.max(.6 * hold(t, [4, 5.8], .7), cheer), open: Math.max(hold(t, [.6, 1.6], .3), hold(t, [8.4, 9.6], .4), cheer) });
-    if (clock.passed(.1)) sound('drizzle');
-    if (clock.passed(S.drop[1])) sound('boing');
-    if (clock.passed(1.6) || clock.passed(S.hop[1])) { sound('plop'); }
-    if (clock.passed(S.soak[0])) sound('soak');
-    if (clock.passed(3.4)) { spray(0, 0, 16, 2, crumbs); spray(L.plop.x, L.plop.z, 12, 1.8, crumbs); }
-    if (clock.passed(4.6)) sound('leafy');
-    if (clock.passed(S.land[1])) { sound('splash'); spray(0, 0); spray(L.plop.x, L.plop.z, 12); }
-    if (clock.passed(7)) sound('worm');
-    if (clock.passed(S.drink[0])) sound('drink');
-    if (clock.passed(S.sprout[0])) sound('sprout');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffe07a); }
+    if (passed(.1)) sound('drizzle');
+    if (passed(S.drop[1])) sound('boing');
+    if (passed(1.6) || passed(S.hop[1])) { sound('plop'); }
+    if (passed(S.soak[0])) sound('soak');
+    if (passed(3.4)) { spray(0, 0, 16, 2, crumbs); spray(L.plop.x, L.plop.z, 12, 1.8, crumbs); }
+    if (passed(4.6)) sound('leafy');
+    if (passed(S.land[1])) { sound('splash'); spray(0, 0); spray(L.plop.x, L.plop.z, 12); }
+    if (passed(7)) sound('worm');
+    if (passed(S.drink[0])) sound('drink');
+    if (passed(S.sprout[0])) sound('sprout');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffe07a); }
   }
 
   function work(n) {
@@ -132,23 +135,26 @@ export function createRootsScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), cheer = hoppers.step(step); time += step; friend.step(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime, cheer = hoppers.step(step); time += step; friend.step(step);
+    if (film.playing) opening(t);
     else { hop = 0; if (trick.update(step) >= 0 && trick.active) work(trick.t); if (!trick.active) { place(plip, L.plip); place(plop, L.plop); } hop = Math.max(hop, cheer); gather(() => 1); }
+    passed = () => false;
     friend.apply(); weather();
     for (const thing of [plip, plop, soil, forest, company, sip, sky, splash, crumbs, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, friend, hoppers, plip, plop, soil, forest, company, sip, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, friend, hoppers, plip, plop, soil, forest, company, sip, sky]) thing.reset();
     for (const pool of [splash, crumbs, sparkles]) pool.clear(); next = time = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.roots, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.roots, tapTargets: [
     { ...targetOf(plip), cinematic: story.cinematic, onTap: story.onTap },
     { ...targetOf(plop), onTap: friend.onTap },
     { id: 'friends', object: crowd, hit: crowdHit, onTap: hoppers.onTap },
     ...company.targets.map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

@@ -5,8 +5,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createRainFilm } from './rain-watch.js';
 import { dropPose } from './camera.js';
 import { CLOUD, createCloudFloor, createManyDrops, createRings } from './cloud-friends.js';
 import { createDrop, createLittleDrops } from './drop.js';
@@ -59,7 +60,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createRainScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rain'), ...RAIN_POSE, renderScene: scene, intro: RAIN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rain'), ...RAIN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true }), DARK = new THREE.Color(0x74809a), DAY = new THREE.Color(0xdcecf2), tint = new THREE.Color(), white = new THREE.Color(0xffffff), wash = new THREE.Color(0x8c98b4);
   const lights = setupSceneLighting(THREE, scene, { sky: 0xdcecf2, fog: [40, 112], hemisphere: [0xf4faff, 0x88a878, 2], sun: { color: 0xfff0c8, intensity: 2, position: [-4, 9, 9] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene, { top: 0x3f8fd8, mid: 0x94ccee, horizon: 0xdcecf2 }), sun = createSun(THREE, scene, { at: L.sun, height: L.sunHeight, sound });
@@ -71,8 +72,10 @@ export function createRainScene({ THREE, scene, audio, reducedMotion = () => fal
   const crowd = addGroup(THREE, scene, 'Puddle friends'), little = createLittleDrops(THREE, crowd, { count: L.friends.length, tints: [0xffffff, 0xffdcec, 0xdcffe8, 0xfff0cc, 0xe4e0ff] }), crowdHit = createHitBox(THREE, crowd, { radius: 1, name: 'Puddle friends hit area' }), hoppers = createReaction(() => sound('friends'), { duration: 3 }); crowdHit.scale.set(L.ring + .5, .6, L.ring + .5);
   const splash = createSplash(THREE, scene, { count: 110 }), sparkles = createSparkles(THREE, scene, { count: 48 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, storm = 0, hop = 0, drawn = -1;
+  let storyTime = 0, passed = () => false;
+  const film = createRainFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, storm = 0, hop = 0, drawn = -1;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; trick.start(); },
@@ -99,17 +102,17 @@ export function createRainScene({ THREE, scene, audio, reducedMotion = () => fal
     const bob = .12 * air * Math.sin(t * 4), thud = hold(t, [S.land[1], S.land[1] + .1], .22);
     place(plip, L.plip, { y: 1.5 * air + bob + arc(part(t, [12.2, 13]), .7), squash: .1 * full * (1 - smooth(part(t, [3.8, 4.4]))) + .1 * hold(t, [3.9, 4.1], .2) - .12 * falling + .2 * thud, turn: -.6 * hold(t, [1.6, 3.2], .7) + 2.3 * look, left: Math.max(arms, cheer, .6 * startle), right: Math.max(arms, cheer, .6 * startle, .7 * look), open: Math.max(startle, hold(t, [4.3, 8.2], .3), hold(t, [10.2, 11.2], .4), cheer), roll: .1 * falling * Math.sin(t * 2.4) });
     place(plop, L.plop, { y: 1.4 * air - bob + arc(part(t, [12.4, 13.2]), .6), squash: .08 * full * (1 - smooth(part(t, [3.8, 4.4]))) - .1 * falling + .18 * thud, turn: -.5 * hold(t, [1.7, 3.2], .7) + 1.9 * look, left: Math.max(arms, cheer), right: Math.max(arms, cheer), open: Math.max(startle, hold(t, [4.4, 8.2], .3), cheer), roll: -.1 * falling * Math.sin(t * 2.1) });
-    if (clock.passed(.2)) sound('breathe');
-    if (clock.passed(S.flash)) { rumble.strike(); sound('flash'); }
-    if (clock.passed(S.flash + .7)) sound('thunder');
-    if (clock.passed(3.7)) sound('giggle');
-    if (clock.passed(S.jump[0])) sound('flip');
-    if (clock.passed(5)) sound('rainfall');
-    if (clock.passed(S.fall[0] + .6)) sound('whoosh');
-    if (clock.passed(S.land[1])) { sound('splash'); spray(0, 0, 30, 3.4, .9); spray(L.plop.x, L.plop.z, 18, 2.6, .6); }
-    if (clock.passed(8.9)) sound('drizzle');
-    if (clock.passed(S.bow[0])) sound('rainbow');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffe07a); }
+    if (passed(.2)) sound('breathe');
+    if (passed(S.flash)) { rumble.strike(); sound('flash'); }
+    if (passed(S.flash + .7)) sound('thunder');
+    if (passed(3.7)) sound('giggle');
+    if (passed(S.jump[0])) sound('flip');
+    if (passed(5)) sound('rainfall');
+    if (passed(S.fall[0] + .6)) sound('whoosh');
+    if (passed(S.land[1])) { sound('splash'); spray(0, 0, 30, 3.4, .9); spray(L.plop.x, L.plop.z, 18, 2.6, .6); }
+    if (passed(8.9)) sound('drizzle');
+    if (passed(S.bow[0])) sound('rainbow');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffe07a); }
   }
 
   function work(n) {
@@ -149,24 +152,27 @@ export function createRainScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), cheer = hoppers.step(step), glow = shimmer.step(step); time += step; friend.step(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime, cheer = hoppers.step(step), glow = shimmer.step(step); time += step; friend.step(step);
+    if (film.playing) opening(t);
     else { storm = .12; hop = 0; if (trick.update(step) >= 0 && trick.active) work(trick.t); if (!trick.active) { place(plip, L.plip); place(plop, L.plop); } hop = Math.max(hop, cheer); gather(() => 1); }
+    passed = () => false;
     friend.apply(); arch.scale.setScalar(L.bow.size * (1 + .035 * glow * Math.sin(time * 6))); sun.lit[1] = plip.pose.y + 1; weather();
     for (const thing of [plip, plop, rain, company, rumble, floor, rings, many, sun, sky, splash, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, friend, hoppers, shimmer, plip, plop, rain, company, rumble, floor, rings, many, sun, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, friend, hoppers, shimmer, plip, plop, rain, company, rumble, floor, rings, many, sun, sky]) thing.reset();
     splash.clear(); sparkles.clear(); next = time = 0; now = TRICKS.order[0]; drawn = -1; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.rain, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.rain, tapTargets: [
     { ...targetOf(plip), cinematic: story.cinematic, onTap: story.onTap },
     { ...targetOf(plop), onTap: friend.onTap },
     { id: 'friends', object: crowd, hit: crowdHit, onTap: hoppers.onTap },
     { id: 'rainbow', object: crown, hit: crownHit, onTap: shimmer.onTap },
     ...[sun, ...rumble.targets, ...company.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

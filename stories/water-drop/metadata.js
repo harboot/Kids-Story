@@ -29,10 +29,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'rain',
   title: 'Rain, Rain!',
   text: 'The cloud is full. Rumble, flash, jump! Down come the raindrops, and a rainbow says hello.',
+  narration: ['The cloud darkens as water droplets gather.','A flash of lightning lights the sky.','Plip and Plop leap from the cloud.','Raindrops fall towards the meadow.','The ground comes closer and closer.','Splash! The drops land in the meadow.','Sunlight returns, and a rainbow appears.'],
 }), Object.freeze({
   id: 'roots',
   title: 'Under the Forest',
   text: 'Plop! Plip sinks into the soft ground. The thirsty tree roots take a big drink.',
+  narration: ['A raindrop lands on a forest leaf.','Plip hops down to the ground.','Water begins to soak into the soil.','Plip and Plop travel down through the earth.','They meet their friends in the water below.','Tree roots absorb water from the soil.','Water helps the little acorn grow.'],
 }), Object.freeze({
   id: 'river',
   title: 'The River Slide',
