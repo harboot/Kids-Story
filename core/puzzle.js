@@ -9,10 +9,10 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   overlay.setAttribute('aria-label','Puzzle');
   Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'10000',touchAction:'none',background:'#123'});
   const panSurface=document.createElement('div');
-  panSurface.setAttribute('aria-label','Geser area permainan');
+  panSurface.setAttribute('aria-label','Putar pandangan ke kiri dan kanan');
   Object.assign(panSurface.style,{position:'absolute',inset:'0',touchAction:'none'});
   const panHint=document.createElement('div');
-  panHint.textContent='↔'; panHint.hidden=!config.camera.panLimit;
+  panHint.textContent='↔'; panHint.hidden=!config.camera.yawLimit;
   Object.assign(panHint.style,{position:'absolute',top:'15px',left:'50%',transform:'translateX(-50%)',background:'#ffffffcc',color:'#174a55',borderRadius:'14px',padding:'2px 16px',font:'bold 24px sans-serif',pointerEvents:'none'});
   const tray = document.createElement('button');
   tray.setAttribute('aria-label','Drag the next object');
@@ -64,6 +64,13 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     camera.position.fromArray(config.camera.position); camera.lookAt(...config.camera.target);
     items=config.pieces.map(piece=>{
       const clone=piece.object.clone(true); ownedClones.push(clone); clone.visible=true;
+      // Hit areas and hidden effects are not part of the visible object.
+      const hidden=[];
+      clone.traverse(node=>{
+        const materials=[node.material].flat().filter(Boolean);
+        if(node!==clone && (!node.visible || (node.isMesh && materials.length && materials.every(m=>m.visible===false)))) hidden.push(node);
+      });
+      for(const node of hidden) node.removeFromParent();
       clone.position.set(0,0,0); clone.rotation.set(0,0,0); clone.updateMatrixWorld(true);
       const box=new THREE.Box3().setFromObject(clone), size=new THREE.Vector3(),center=new THREE.Vector3();
       box.getSize(size); box.getCenter(center);
@@ -72,15 +79,25 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       clone.position.sub(center);
       const model=new THREE.Group(); model.add(clone); model.scale.setScalar(piece.size/extent);
       const outline=model.clone(true); ownedClones.push(outline);
+      // Keep a translucent silhouette and outline only the three largest visible parts.
+      outline.updateMatrixWorld(true);
+      const parts=[];
       outline.traverse(n=>{
         if(!n.isMesh)return;
-        // EdgesGeometry suppresses the internal edges of coplanar triangles.
-        const edges=new THREE.EdgesGeometry(n.geometry,35);
-        const line=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:config.outlineColor ?? 0xffffff,transparent:true,opacity:.95,depthTest:false}));
-        line.renderOrder=20; n.add(line);
-        n.material=new THREE.MeshBasicMaterial({color:0x98f3ff,transparent:true,opacity:.16,depthTest:false,depthWrite:false});
-        n.renderOrder=19;
+        const dimensions=new THREE.Box3().setFromObject(n).getSize(new THREE.Vector3()).toArray().sort((a,b)=>b-a);
+        parts.push({mesh:n,area:dimensions[0]*dimensions[1]});
       });
+      parts.sort((a,b)=>b.area-a.area);
+      const outlined=new Set(parts.filter(({mesh})=>!mesh.isInstancedMesh).slice(0,3).map(({mesh})=>mesh));
+      for(const {mesh:n} of parts) {
+        if(outlined.has(n)) {
+          const edges=new THREE.EdgesGeometry(n.geometry,75);
+          const line=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:config.outlineColor ?? 0xffffff,transparent:true,opacity:.9,depthTest:false}));
+          line.renderOrder=20; n.add(line);
+        }
+        n.material=new THREE.MeshBasicMaterial({color:config.outlineColor ?? 0x135767,transparent:true,opacity:.22,depthTest:false,depthWrite:false});
+        n.renderOrder=19;
+      }
       const holder=new THREE.Group(); holder.position.fromArray(piece.position); holder.rotation.y=piece.yaw ?? 0;
       holder.add(model,outline); scene.add(holder);
       model.visible=false;
@@ -97,7 +114,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       const w=overlay.clientWidth,h=overlay.clientHeight,aspect=w/Math.max(h,1);
       camera.aspect=aspect;
       const base=config.camera.fov ?? 45, reference=config.camera.referenceAspect ?? 1.3;
-      camera.fov=config.camera.panLimit ? base : aspect<reference ? THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base)/2)*reference/aspect)) : base;
+      camera.fov=config.camera.yawLimit ? base : aspect<reference ? THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base)/2)*reference/aspect)) : base;
       camera.updateProjectionMatrix(); view.renderer.setSize(w,h,false);
     };
     observer=new ResizeObserver(resize); observer.observe(overlay); resize();
@@ -126,23 +143,22 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(drag.near?0xffdf42:(config.outlineColor ?? 0xffffff));});
     }
     function applyPan() {
-      const position=config.camera.position, target=config.camera.target;
-      camera.position.set(position[0]+pan,position[1],position[2]);
-      camera.lookAt(target[0]+pan,target[1],target[2]);
+      const position=new THREE.Vector3(...config.camera.position);
+      const direction=new THREE.Vector3(...config.camera.target).sub(position);
+      direction.applyAxisAngle(new THREE.Vector3(0,1,0),pan);
+      camera.position.copy(position);
+      camera.lookAt(position.add(direction));
       camera.updateMatrixWorld();
     }
     panSurface.addEventListener('pointerdown',e=>{
-      if(!config.camera.panLimit || drag || panGesture) return;
+      if(!config.camera.yawLimit || drag || panGesture) return;
       e.preventDefault(); panSurface.setPointerCapture(e.pointerId);
       panGesture={id:e.pointerId,x:e.clientX,start:pan};
     });
     panSurface.addEventListener('pointermove',e=>{
       if(!panGesture || panGesture.id!==e.pointerId) return;
-      const width=Math.max(canvas.clientWidth,1);
-      const distance=camera.position.distanceTo(new THREE.Vector3(...config.camera.target));
-      const worldWidth=2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*camera.aspect;
-      const limit=config.camera.panLimit;
-      pan=Math.max(-limit,Math.min(limit,panGesture.start-(e.clientX-panGesture.x)*worldWidth/width));
+      const width=Math.max(canvas.clientWidth,1), limit=config.camera.yawLimit;
+      pan=Math.max(-limit,Math.min(limit,panGesture.start-(e.clientX-panGesture.x)*1.6/width));
       applyPan();
     });
     for(const type of ['pointerup','pointercancel','lostpointercapture']) panSurface.addEventListener(type,e=>{if(panGesture?.id===e.pointerId)panGesture=null;});
