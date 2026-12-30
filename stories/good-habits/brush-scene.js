@@ -3,7 +3,8 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createBrushFilm } from './brush-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -55,7 +56,7 @@ const TEETH = [[0, .66, 1.17], [1, .66, .5]], HAIR = [[.1, 1.72, .3], [1, 1.24, 
 const MOUTH = { up: .07, ahead: .24 }; // Kirana's mouth: above her neck joint, in front of her
 
 export function createBrushScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'brush'), ...BRUSH_POSE, framing: { far: FAR }, renderScene: scene, intro: BRUSH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'brush'), ...BRUSH_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xc4ecf6, hemisphere: [0xf8feff, 0xa8ccd4, 2.25], sun: { color: 0xfff4dc, intensity: 1.9, position: [-4, 8, 7] } });
   const sound = createStorySound(audio);
@@ -65,8 +66,10 @@ export function createBrushScene({ THREE, scene, audio, reducedMotion = () => fa
   const brush = createToothbrush(THREE, momo.object, kit, 'Momo toothbrush', 0xf2705a), hers = createToothbrush(THREE, scene, kit, 'Kirana toothbrush', 0x58b4d8);
   const enter = createPathMover([[L.door[0], 0, L.door[1]], [4, 0, -1.4], [L.kirana.x, 0, L.kirana.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createBrushFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = -1.4, turned = .5, foamy = 0, hand = 0; // hand: how big her brush is
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -108,18 +111,18 @@ export function createBrushScene({ THREE, scene, audio, reducedMotion = () => fa
     const sip = hold(t, [S.rinse[0], S.rinse[1] - .25], .25); tool(tools.cup, [.42, .55 + .26 * sip, 1.28], sip, [0, 0, .7 * sip]);
     friends.state.shine = shine;
 
-    if (clock.passed(.1) || clock.passed(1.7)) sound('comb');
-    if (clock.passed(S.enter[0])) sound('steps');
-    if (clock.passed(2.9)) sound('giggle');
-    if (clock.passed(S.no[0])) sound('uhoh');
-    if (clock.passed(S.come[0]) || clock.passed(4.8)) sound('hop');
-    if (clock.passed(S.paste[0] + .5)) sound('squeeze');
-    if (clock.passed(S.scrub[0]) || clock.passed(8.7)) sound('scrub');
-    if (clock.passed(8)) sound('bubble');
-    if (clock.passed(S.rinse[0])) sound('gargle');
-    if (clock.passed(S.shine[0] + .3)) { sound('shine'); glint(); }
-    if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xa98af0, 22); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1) || passed(1.7)) sound('comb');
+    if (passed(S.enter[0])) sound('steps');
+    if (passed(2.9)) sound('giggle');
+    if (passed(S.no[0])) sound('uhoh');
+    if (passed(S.come[0]) || passed(4.8)) sound('hop');
+    if (passed(S.paste[0] + .5)) sound('squeeze');
+    if (passed(S.scrub[0]) || passed(8.7)) sound('scrub');
+    if (passed(8)) sound('bubble');
+    if (passed(S.rinse[0])) sound('gargle');
+    if (passed(S.shine[0] + .3)) { sound('shine'); glint(); }
+    if (passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xa98af0, 22); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
   const glint = () => { sparkle(.1, .8, 1.35, 0xffffff, 12, { spread: .5, size: .16 }); sparkle(.25, .85, 1.35, 0xfff2a0, 6, { spread: .4, size: .22 }); };
 
@@ -150,21 +153,24 @@ export function createBrushScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [momo, kirana, friends, sparkles]) thing.update(step);
     follow(); bubbles.show(Math.min(1, foamy * 1.9), step);
   }
-  function reset() {
-    for (const thing of [clock, trick, momo, kirana, friends, bubbles]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, momo, kirana, friends, bubbles]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = -1.4; turned = .5; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); momo.set({ ...L.momo, flowers: 10, wrap: 1, foam: 1, grin: 1 }); momo.update(0); brushAt(1, 0, 1, 1); hers.hold([0, 0, 0], [1, 0, 0], 1, 1); for (const object of Object.values(tools)) object.visible = true; friends.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC.brush, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.brush, tapTargets: [
     { id: 'momo', object: momo.object, hit: momo.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[kirana, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

@@ -17,10 +17,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'brush',
   title: 'Brush, Brush, Brush',
   text: 'No, Momo, not your hair! Round and round go the brushes, until every tooth shines.',
+  narration: ["Momo has a toothbrush. Is it for his hair?","Kirana comes into the bathroom.","She smiles: the brush is for teeth!","Momo hops over to brush with her.","They get toothpaste ready.","Round and round go their brushes.","After rinsing, their teeth shine!"],
 }), Object.freeze({
   id: 'magic-words',
   title: 'The Magic Words',
   text: 'Oops, the bread rolls away! "Sorry," says Momo. "Please" and "thank you" are magic words too.',
+  narration: ["Momo and Kirana walk by the bakery.","Oops! The bread rolls away.","I'm sorry, says Momo.","Kirana and the baker gather the fallen buns.","Together they put them in the bird crate.","Please, says Momo, asking for a fresh bun.","Thank you! Kind words make everyone smile."],
 }), Object.freeze({
   id: 'my-turn',
   title: 'My Turn, Your Turn',
