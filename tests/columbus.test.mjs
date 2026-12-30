@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import story from '../stories/columbus/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/columbus/music.js';
-import { HARBOUR_INTRO, HARBOUR_POSE, HARBOUR_STEPS as S, TRICKS, TRICK_CINEMATICS, harbourGround } from '../stories/columbus/harbour-scene.js';
+import { HARBOUR_POSE, HARBOUR_STEPS as S, TRICKS, TRICK_CINEMATICS, harbourGround } from '../stories/columbus/harbour-scene.js';
 import { IDEA_INTRO, IDEA_POSE, IDEA_STEPS as IS, TRICKS as IDEA_TRICKS, TRICK_CINEMATICS as IDEA_CINEMATICS, ideaGround } from '../stories/columbus/idea-scene.js';
 import { ROOM } from '../stories/columbus/chartroom.js';
 import { COURT_INTRO, COURT_POSE, COURT_STEPS as CS, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/columbus/court-scene.js';
@@ -17,7 +17,7 @@ import { UNFAIR_INTRO, UNFAIR_POSE, UNFAIR_STEPS as US, TRICKS as UNFAIR_TRICKS,
 import { TODAY_INTRO, TODAY_POSE, TODAY_STEPS as TS, TRICKS as TODAY_TRICKS, TRICK_CINEMATICS as TODAY_CINEMATICS, todayGround } from '../stories/columbus/today-scene.js';
 import { CHART_FOLK, COURT_FOLK, HARBOUR_FOLK, SHORE_FOLK } from '../stories/columbus/townsfolk.js';
 import { HARBOUR_PLACES } from '../stories/columbus/harbour-friends.js';
-import { SHORE_INTRO, SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHORE_TRICKS, TRICK_CINEMATICS as SHORE_CINEMATICS, shoreGround } from '../stories/columbus/shore-scene.js';
+import { SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHORE_TRICKS, TRICK_CINEMATICS as SHORE_CINEMATICS, shoreGround } from '../stories/columbus/shore-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Christopher Columbus: Across the Ocean" (stories/columbus/SCENES.md).
@@ -25,20 +25,20 @@ checkScaleAndTempo(story, { retap: true, main: { harbour: 'christopher', shore: 
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`harbour: the cameras clear the houses, the ship and everybody else (scale ${scale})`, () => {
-  for (const plan of [HARBOUR_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, harbourGround, 30, scale, HARBOUR_POSE);
+  for (const plan of Object.values(TRICK_CINEMATICS)) assertCameraClear(plan, harbourGround, 30, scale, HARBOUR_POSE);
 });
 
 function open(index = 0) {
   const { loader, scene } = buildScene(story.load().sceneFactories, index), find = name => scene.scene.getObjectByName(name);
-  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); } };
+  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); }, film(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } } };
 }
 
 test('harbour: a story about a great person; the ship sails in and Christopher runs to see it; twice', () => {
   assert.equal(storyMetadata.columbus.category, 'people');
   const b = open(), boy = b.find('Christopher'), ship = b.find('Sailing ship');
   for (let play = 0; play < 2; play++) {
-    b.run(.1); assert.ok(ship.position.x < -14 && boy.position.x < -6, 'the ship is far off and he is at home');
-    b.run(S.settle + .2);
+    b.scene.watch.start(); b.film(.1); assert.ok(ship.position.x < -14 && boy.position.x < -6, 'the ship is far off and he is at home');
+    b.film(69.8);
     assert.ok(Math.abs(ship.position.x - HARBOUR_PLACES.ship[0]) < .01 && Math.hypot(boy.position.x, boy.position.z) < .02);
     b.scene.reset();
   }
@@ -47,8 +47,8 @@ test('harbour: a story about a great person; the ship sails in and Christopher r
 
 test('harbour: the toy boat, the gulls and the call to the ship take turns, and all are put away', () => {
   const b = open(), hero = b.target('christopher'), shown = { boat: 'Toy boat', gulls: 'Hungry gull 1' };
-  assert.equal(hero.cinematic(), null, 'not during the opening');
-  b.run(S.settle + 1);
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film');
+  b.scene.reset();
   for (const name of [...TRICKS.order, TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), TRICK_CINEMATICS[name]); hero.onTap({}); b.run(3.5);
     for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
@@ -60,16 +60,16 @@ test('harbour: the toy boat, the gulls and the call to the ship take turns, and 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`shore: the cameras clear the sea, the village and everybody else (scale ${scale})`, () => {
-  for (const plan of [SHORE_INTRO, ...Object.values(SHORE_CINEMATICS)]) assertCameraClear(plan, shoreGround, 30, scale, SHORE_POSE);
+  for (const plan of Object.values(SHORE_CINEMATICS)) assertCameraClear(plan, shoreGround, 30, scale, SHORE_POSE);
 });
 
 test('shore: the ship goes down, he swims to the sand with his plank, and stands in the middle; twice', () => {
   const b = open(1), man = b.find('Christopher'), plank = b.find('Plank'), wreck = b.find('Wreck hull');
   for (let play = 0; play < 2; play++) {
-    b.run(.1); const high = wreck.position.y;
-    b.run(3); assert.ok(man.position.z < -9 && man.position.y < -1, 'he is far out, deep in the water');
+    b.scene.watch.start(); b.film(.1); const high = wreck.position.y;
+    b.film(17); assert.ok(man.position.z < -9 && man.position.y < -1, 'he is far out, deep in the water');
     assert.ok(plank.position.distanceTo(man.position) < 2.5, 'holding on to the plank');
-    b.run(SS.settle);
+    b.film(52.8);
     assert.ok(wreck.position.y < high - 1, 'the ship has gone down');
     assert.ok(Math.hypot(man.position.x, man.position.z) < .02 && Math.abs(man.position.y) < .01 && man.rotation.x === 0);
     assert.ok(Math.hypot(plank.position.x - SHORE_LAYOUT.plank.x, plank.position.z - SHORE_LAYOUT.plank.z) < .01);
@@ -80,8 +80,8 @@ test('shore: the ship goes down, he swims to the sand with his plank, and stands
 
 test('shore: shaking dry, the dolphin and the plank take turns', () => {
   const b = open(1), hero = b.target('columbus');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
-  b.run(SS.settle + 1);
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film');
+  b.scene.reset();
   for (const name of [...SHORE_TRICKS.order, SHORE_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), SHORE_CINEMATICS[name]); hero.onTap({}); b.run(3);
     assert.equal(b.find('Plank').position.y > 1.5, name === 'plank', name);
@@ -255,4 +255,21 @@ test('today: the dancers go round the drum; the dance, the old words and the map
     assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02, name);
   }
   b.loader.unload();
+});
+
+
+test('Columbus harbour and shore Watch integration', () => {
+  for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch;
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    film.start();
+    assert.equal(film.playing, true);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(b.scene.tapTargets.length > 0);
+    b.loader.unload();
+  }
 });

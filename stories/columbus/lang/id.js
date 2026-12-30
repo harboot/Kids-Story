@@ -5,9 +5,11 @@ export default Object.freeze({
   ar: { character: 'kapal', place: 'Taruh Kapal' },
   scenes: {
     harbour: { title: 'Anak Pelabuhan',
-      text: 'Di kota Genoa, Christopher kecil tinggal bersama keluarga penenun wol. Ia paling suka melihat kapal datang dan pergi.' },
+      text: 'Di kota Genoa, Christopher kecil tinggal bersama keluarga penenun wol. Ia paling suka melihat kapal datang dan pergi.',
+      narration: ["Di Genoa, kapal-kapal datang dan pergi dari pelabuhan.","Christopher kecil senang sekali melihatnya.","Keluarganya bekerja dengan wol di rumah.","Ketika sebuah kapal datang, Christopher berlari ke dermaga.","Ia melambai kepada para pelaut dari tepi laut.","Kapal itu menyahut saat memasuki pelabuhan.","Christopher menatap laut yang ramai dengan gembira."] },
     shore: { title: 'Berenang ke Pantai',
-      text: 'Suatu hari kapalnya tenggelam! Christopher berpegangan pada sepotong kayu dan berenang sampai ke pantai Portugal.' },
+      text: 'Suatu hari kapalnya tenggelam! Christopher berpegangan pada sepotong kayu dan berenang sampai ke pantai Portugal.',
+      narration: ["Bertahun-tahun kemudian, Christopher berlayar di laut.","Pada tahun 1476, kapalnya tenggelam di lepas pantai Portugal.","Ia berpegangan pada sepotong kayu.","Dengan bantuan kayu itu, ia berenang menuju pantai.","Akhirnya ia sampai di air yang dangkal.","Ia berjalan naik ke pantai Portugal.","Setelah selamat sampai di darat, Christopher dapat beristirahat."] },
     idea: { title: 'Ide Besar',
       text: 'Columbus ingin mencapai Asia dengan berlayar ke barat. Ia benar bahwa Bumi bulat, tetapi ia mengira Bumi jauh lebih kecil.' },
     court: { title: 'Tidak, Tidak, Ya!',
