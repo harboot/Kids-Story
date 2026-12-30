@@ -1,10 +1,11 @@
+import { createShopFilm } from './shop-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -67,7 +68,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const SEAT = -.36; // Grandpa's hips come down onto the bench
 
 export function createShopScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'seed-shop'), ...SHOP_POSE, renderScene: scene, intro: SHOP_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'seed-shop'), ...SHOP_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe4f6, fog: [38, 112], fogColor: 0xe4f0ee, hemisphere: [0xfff8e8, 0x8a9c64, 2.15], sun: { color: 0xfff0c4, intensity: 2.1, position: [6, 10, 8] } });
   const sky = addSky(THREE, scene, { top: 0x3f96e0, mid: 0x9ed6f4, horizon: 0xfff0cc, sun: { direction: [.55, .34, -.75], color: 0xfff2b8, size: 4.6 } });
@@ -86,9 +87,10 @@ export function createShopScene({ THREE, scene, audio, reducedMotion = () => fal
   const hand = () => { hero.joint('rightWrist').getWorldPosition(point); return [point.x + Math.sin(hero.object.rotation.y) * .1, point.y - .02, point.z + Math.cos(hero.object.rotation.y) * .1]; };
   const sparkle = (x, y, z, tint, amount = 14) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1, tint }); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createShopFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); hero.gear.toss(0, 0); seeds.hide(); shop.pot.grow = shop.pot.ripe = 0; } });
-  const ready = () => clock.settled && !trick.active && !hero.busy;
+  const ready = () => !film.playing && !trick.active && !hero.busy;
   let next = 0, now = TRICKS.order[0], heading = 0, time = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -119,15 +121,15 @@ export function createShopScene({ THREE, scene, audio, reducedMotion = () => fal
     girlHeading = t < .05 ? way.yaw : turnToward(girlHeading, gone ? (t < S.go[1] + LATE - .9 ? run.yaw : L.shania.yaw) : t < S.walk[1] + LATE - .4 ? way.yaw : watch, dt, 4);
     Object.assign(shania.travel, { weight: 1, x: sx, z: sz, yaw: girlHeading, walk: Math.max(hold(t, [S.walk[0] + LATE, S.walk[1] + LATE - .4], .3), hold(t, [S.go[0] + LATE, S.go[1] + LATE - .8], .3)) });
     ask(shopkeeper, 'wave', hold(t, S.greet, .7)); ask(shania, 'clap', hold(t, [S.pour[0], S.pour[1] + .5], .6)); ask(grandpa, 'wave', hold(t, [9, 10.4], .7)); everybody(hold(t, [S.cheer[0] - .2, S.cheer[1]], .6));
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(S.walk[0] + .1) || clock.passed(S.go[0] + .1)) sound('steps');
-    if (clock.passed(S.greet[0] + .3)) sound('hello');
-    if (clock.passed(S.scoop[0] + .3)) sound('scoop');
-    if (clock.passed(S.pour[0])) sound('seeds');
-    if (clock.passed(S.give[0]) || clock.passed(S.put[1])) sound('tray');
-    if (clock.passed(S.pay[0])) sound('coins');
-    if (clock.passed(S.put[1])) sparkle(CX - .2, 1.3, CZ, 0xc8ff7a);
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1)) sound('morning');
+    if (passed(S.walk[0] + .1) || passed(S.go[0] + .1)) sound('steps');
+    if (passed(S.greet[0] + .3)) sound('hello');
+    if (passed(S.scoop[0] + .3)) sound('scoop');
+    if (passed(S.pour[0])) sound('seeds');
+    if (passed(S.give[0]) || passed(S.put[1])) sound('tray');
+    if (passed(S.pay[0])) sound('coins');
+    if (passed(S.put[1])) sparkle(CX - .2, 1.3, CZ, 0xc8ff7a);
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n, dt) {
@@ -153,7 +155,7 @@ export function createShopScene({ THREE, scene, audio, reducedMotion = () => fal
 
   /** The seeds follow his real hand, so they are placed after he has moved. */
   function fly(t, n) {
-    if (!clock.settled) { const amount = hold(t, S.pour, .25); if (amount > 0) { const from = hand(); seeds.pour(amount, from, [SHOP.sack[0], SHOP.sackTop, SHOP.sack[1]], time); } else seeds.hide(); return; }
+    if (film.playing) { const amount = hold(t, S.pour, .25); if (amount > 0) { const from = hand(); seeds.pour(amount, from, [SHOP.sack[0], SHOP.sackTop, SHOP.sack[1]], time); } else seeds.hide(); return; }
     if (!trick.active) return;
     const I = TRICKS[now];
     if (now === 'ribbon') seeds.swirl(part(n, I.out) * (1 - part(n, I.back)), hand(), [L.hero.x, 0, L.hero.z], n);
@@ -161,28 +163,31 @@ export function createShopScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); let n = -1; time += step;
-    if (!clock.settled) opening(t, step); else { n = trick.update(step); if (trick.active) work(n, step); }
+    const step = dt > 0 ? dt : 0, t = storyTime; let n = -1; time += step;
+    if (film.playing) opening(t, step); else { n = trick.update(step); if (trick.active) work(n, step); }
+    passed = () => false;
     join(step); grandpa.travel.sit = 1;
     const grown = potTap.step(step), pot = shop.pot, told = [pot.grow, pot.ripe];
     pot.grow = Math.max(told[0], grown); pot.ripe = Math.max(told[1], Math.max(0, grown * 2 - 1));
     for (const thing of [hero, ...crowd, shop, pot, traffic, hens, village, egrets, butterflies, sky, sparkles]) thing.update(step);
     [pot.grow, pot.ripe] = told;
-    if (clock.settled) layTray();
+    if (!film.playing) layTray();
     fly(t, n);
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, ...crowd, shop, potTap, traffic, hens, village, egrets, butterflies, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, hero, ...crowd, shop, potTap, traffic, hens, village, egrets, butterflies, sky]) thing.reset();
     together.reset();
     grandpa.object.position.y = SEAT; sparkles.clear(); next = heading = time = 0; now = TRICKS.order[0]; girlHeading = 0;
-    seeds.hide(); update(0);
+    seeds.hide(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.seedShop, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     { id: 'rice-pot', object: shop.pot.object, hit: potHit, onTap: potTap.onTap },
     ...[...crowd, ...shop.targets, hens, ...traffic.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
