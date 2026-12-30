@@ -64,8 +64,10 @@ export default Object.freeze({
       text: 'Di otak yang pintar, lampu-lampu kecil berkelip. Pipo membawa tenaga untuk berpikir, bermimpi, dan mengingat.',
       narration: ["Perjalanan Pipo membawanya ke otak.","Ia melayang menuju jalur-jalur sibuk di otak.","Makanan memberi energi yang dapat digunakan sel otak.","Lihat! Cahaya kecil menggambarkan pesan yang bergerak.","Sel-sel otak saling mengirim sinyal.","Otak membantu kita berpikir, bermimpi, dan mengingat.","Pipo bersorak untuk otak yang sibuk!"] },
     'large-intestine': { title: 'Dadah, Sisa Makanan (Usus Besar)',
-      text: 'Tubuh menyerap air terakhir. Yang tidak diperlukan menjadi gepeng dan cokelat, lalu melambai pamit. Siram!' },
+      text: 'Tubuh menyerap air terakhir. Yang tidak diperlukan menjadi gepeng dan cokelat, lalu melambai pamit. Siram!',
+      narration: ["Perjalanan sampai di usus besar.","Pipo datang menggambarkan apa yang terjadi pada sisa makanan.","Usus besar menyerap air dari sisa makanan.","Saat air diserap, sisanya menjadi lebih padat.","Sisa yang tidak dibutuhkan bersiap untuk keluar.","Pipo melambaikan tangan kepada sisa yang tidak dibutuhkan tubuh.","Sisa itu keluar dari tubuh. Siram!"] },
     play: { title: 'Tenaga Bermain',
-      text: 'Lari, lompat, hore! Sekarang Pipo menjadi tenaga di dalam tubuh Raka. Terima kasih, apel kecil!' },
+      text: 'Lari, lompat, hore! Sekarang Pipo menjadi tenaga di dalam tubuh Raka. Terima kasih, apel kecil!',
+      narration: ["Di kebun, Raka siap bermain.","Ia berlari melintasi rumput.","Raka melompat dengan gembira!","Makanan memberi tubuh energi untuk bergerak dan bermain.","Pipo yang keemasan menggambarkan energi itu.","Raka dan Pipo melompat bersama.","Hore! Terima kasih, apel kecil!"] },
   },
 });

@@ -49,10 +49,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'large-intestine',
   title: 'Bye-Bye, Leftovers (Large Intestine)',
   text: 'The body drinks up the last water. What it does not need turns flat and brown, and waves bye-bye. Flush!',
+  narration: ["The journey reaches the large intestine.","Pipo comes in to show what happens to leftovers.","The large intestine absorbs water from them.","As water is absorbed, the leftovers become firmer.","The remaining waste is getting ready to leave.","Pipo waves goodbye to what the body does not need.","The waste leaves the body. Flush!"],
 }), Object.freeze({
   id: 'play',
   title: 'Energy to Play',
   text: 'Run, jump, hooray! Now Pipo is energy inside Raka. Thank you, little apple!',
+  narration: ["Back in the orchard, Raka is ready to play.","He runs across the grass.","Raka jumps for joy!","Food gives the body energy for moving and playing.","Golden Pipo represents that energy.","Raka and Pipo jump together.","Hooray! Thank you, little apple!"],
 }), closing]);
 export const metadata = Object.freeze({ id: 'apple-journey', title: 'Exploring the Human Body',
   canvasLabel: 'Exploring the Human Body interactive 3D story', scenes });

@@ -3,7 +3,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createColonFilm } from './colon-watch.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { pipoPose } from './camera.js';
 import { colonGround, createColonFriends } from './colon-friends.js';
@@ -45,16 +46,17 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createColonScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'large-intestine'), ...COLON_POSE, renderScene: scene, intro: COLON_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'large-intestine'), ...COLON_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x6a3a58, fog: [30, 90], hemisphere: [0xfff4f0, 0xb87888, 2.1], sun: { color: 0xfff0dc, intensity: 1.25, position: [3, 9, 6] } });
   const sound = createStorySound(audio);
   const colon = createColon(THREE, scene, kit);
   const friends = createColonFriends(THREE, scene, kit, { sound }), pipo = createPipo(THREE, scene, kit, { sound }), water = createAbsorb(THREE, scene), sparkles = createSparkles(THREE, scene, { count: 70 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createColonFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -74,11 +76,11 @@ export function createColonScene({ THREE, scene, audio, reducedMotion = () => fa
     const flat = smooth(part(t, S.change));
     if (t < S.hop[0]) pipo.set({ size: 0 });
     else stand({ flat, squash: .08 * hold(t, S.change, .4) * Math.sin(t * 11), z: lerp(L.from, 0, k), yaw, hop: .45 * going * Math.abs(Math.sin(t * 4.2)), sway: going * Math.sin(t * 4.2), wave });
-    if (clock.passed(S.hop[0])) sound('flutter');
-    if (clock.passed(S.water[0])) sound('drip');
-    if (clock.passed(S.change[0])) { sound('wiggle'); sparkle(0, 1.2, .3, 0xffe07a, 12); }
-    if (clock.passed(S.bye[0])) sound('hello');
-    if (clock.passed(S.flush)) { sound('flush'); sparkle(0, 2.4, -2, 0xbfe8ff, 20); }
+    if (passed(S.hop[0])) sound('flutter');
+    if (passed(S.water[0])) sound('drip');
+    if (passed(S.change[0])) { sound('wiggle'); sparkle(0, 1.2, .3, 0xffe07a, 12); }
+    if (passed(S.bye[0])) sound('hello');
+    if (passed(S.flush)) { sound('flush'); sparkle(0, 2.4, -2, 0xbfe8ff, 20); }
   }
 
   function work(n) {
@@ -103,20 +105,23 @@ export function createColonScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t);
     else { calm(); stand(); if (trick.update(step) >= 0 && trick.active) work(trick.t); }
+    passed = () => false;
     for (const thing of [pipo, colon, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, pipo, colon, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, pipo, colon, friends]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC['large-intestine'], tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC['large-intestine'], tapTargets: [
     { ...targetOf(pipo), cinematic: story.cinematic, onTap: story.onTap },
     ...friends.targets.map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
