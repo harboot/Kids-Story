@@ -4,8 +4,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createHangingFilm } from './hanging-watch.js';
 import { milaPose } from './camera.js';
 import { createCaterpillar } from './caterpillar.js';
 import { addOtto } from './critters.js';
@@ -64,7 +65,7 @@ export function addSilkPad(THREE, parent, { mesh, round }) {
 }
 
 export function createHangingScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hanging'), ...HANGING_POSE, renderScene: scene, intro: HANGING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hanging'), ...HANGING_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, { sky: 0xf8b890, fog: [38, 125], fogColor: 0xffc8a0, hemisphere: [0xffe4d8, 0xa87a78, 2.1], sun: { color: 0xffb070, intensity: 2.4, position: [6, 6, 9] } });
   const sky = addSky(THREE, scene, { top: 0x6a6cc4, mid: 0xf49aa8, horizon: 0xffd08a, sun: { direction: [.34, .1, -1], color: 0xfff0b8, size: 10 }, clouds: { color: 0xffc4b8, emissive: 0x8a4a5c } });
@@ -92,12 +93,14 @@ export function createHangingScene({ THREE, scene, audio, reducedMotion = () => 
     const c = Math.cos(sway), s = Math.sin(sway), x = a.x * c - a.y * s, down = TWIG - UNDER - (a.x * s + a.y * c), out = a.z; // `down` from the middle of the twig
     return target.set(PAD_X + x, TWIG - down * Math.cos(turn) + out * Math.sin(turn), down * Math.sin(turn) + out * Math.cos(turn));
   };
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createHangingFilm({ y: Y, resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   function calm() {
     joy = dusk = turn = sway = glow = shape.s = shape.o = 0; spun(1);
     Object.assign(mila, { head: gone, long: LONG, chew: 0, bounce: null, look: 0, rear: 0, fat: 1.08, paint: null, sleep: 0 }); Object.assign(mila.curl, { weight: 1, turn: 0 });
   }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -113,14 +116,14 @@ export function createHangingScene({ THREE, scene, audio, reducedMotion = () => 
     spun(part(t, S.spin)); mila.curl.weight = part(t, S.drop); mila.curl.turn = 0;
     sway = .34 * Math.sin(hangs * 2.7) * smooth(hangs / .6) * (1 - smooth((t - S.swing) / (S.settle - S.swing - .2)));
     joy = hold(t, S.cheer, .6);
-    if (clock.passed(.2)) sound('evening');
-    if (clock.passed(.5)) sound('crawl');
-    if (clock.passed(S.round[0])) sound('crawl');
-    if (clock.passed(S.spin[0] + .1)) sound('spin');
-    if (clock.passed(S.spin[1])) sparkle([PAD_X, UNDER, .4], 0xffffff, 10);
-    if (clock.passed(S.on[0])) sound('crawl');
-    if (clock.passed(S.drop[0] + .1)) sound('letGo');
-    if (clock.passed(S.cheer[0])) { sound('proud'); sparkle([0, Y, .5], 0xffe48a, 18); }
+    if (passed(.2)) sound('evening');
+    if (passed(.5)) sound('crawl');
+    if (passed(S.round[0])) sound('crawl');
+    if (passed(S.spin[0] + .1)) sound('spin');
+    if (passed(S.spin[1])) sparkle([PAD_X, UNDER, .4], 0xffffff, 10);
+    if (passed(S.on[0])) sound('crawl');
+    if (passed(S.drop[0] + .1)) sound('letGo');
+    if (passed(S.cheer[0])) { sound('proud'); sparkle([0, Y, .5], 0xffe48a, 18); }
   }
 
   const amber = new THREE.Color(0xfffac0);
@@ -157,21 +160,24 @@ export function createHangingScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), touched = nudge.step(step); time += step;
-    if (!clock.settled) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else { if (n >= 0) calm(); sway = .045 * Math.sin(time * 1.3) * smooth((t - S.settle) / 2); } }
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), touched = nudge.step(step); time += step;
+    if (film.playing) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else { if (n >= 0) calm(); sway = .045 * Math.sin(time * 1.3) * smooth((t - S.settle) / 2); } }
+    passed = () => false;
     const { look } = mila, moved = sway; mila.look += .3 * touched * Math.sin(t * 2.5); sway += .12 * touched * Math.sin(t * 3);
     light(dusk); swarm(); pad.rotation.x = -turn;
     for (const thing of [tree, mila, sky, sparkles]) thing.update(step);
     mila.look = look; sway = moved; set.update(step, joy);
   }
-  function reset() {
-    time = 0; for (const thing of [clock, wonder, tree, mila, sky, nudge, set]) thing.reset();
-    sparkles.clear(); next = 0; now = WONDERS.order[0]; calm(); if (!clock.settled) opening(0); mila.update(0); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    time = 0; for (const thing of [ wonder, tree, mila, sky, nudge, set]) thing.reset();
+    sparkles.clear(); next = 0; now = WONDERS.order[0]; calm(); if (film.playing) opening(0); mila.update(0); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.hanging, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.hanging, tapTargets: [
     { id: 'mila', object: mila.object, hit: mila.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...set.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
