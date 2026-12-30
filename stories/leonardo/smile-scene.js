@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createSmileFilm } from './smile-watch.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
@@ -35,17 +36,6 @@ export const smileGround = (x, z) => Math.max(
   Math.hypot(x - L.painting.x, z - L.painting.z) < 1.2 ? 3.1 : 0, Math.hypot(x - L.lisa.x, z - L.lisa.z) < 1.1 ? 2.1 : 0,
   Math.hypot(x - L.musician.x, z - L.musician.z) < 1 ? 2.5 : 0, Math.hypot(x - L.jester.x, z - L.jester.z) < 1 ? 3 : 0);
 export const SMILE_POSE = leonardoPose([0, .1, 0], { orbitGround: smileGround, turnLimit: .75 });
-export const SMILE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 2, -12], angle: .12, distance: 14, height: 2.4 }, // the river and the hills
-    { t: 2.4, look: [-2.6, 1.5, -1.8], angle: .2, distance: 5.4, height: .8 }, // Lisa and the lute
-    { t: 5, look: [1.6, 1.8, -.9], angle: -.35, distance: 4.4, height: .7 }, // stroke by stroke
-    { t: 7.6, look: [2.6, 1.7, -2], angle: -.25, distance: 6, height: 1.1 }, // the jester
-    { t: 9.8, look: [1.85, 2, -1], angle: -.35, distance: 3, height: .2 }, // is her smile bigger?
-    { t: 12.2, look: [0, 1.6, -.6], angle: .05, distance: 6, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['smile', 'music', 'juggle']),
   smile: Object.freeze({ end: 8, smile: [.6, 5.4], point: [.4, 3.6], cheer: [5.8, 7.2] }),
   music: Object.freeze({ end: 8, play: [.3, 6], nod: [1, 5.4], turn: [1.2, 5.4], cheer: [6, 7.2] }),
@@ -73,7 +63,7 @@ function createBits(THREE, scene, kit, painter) {
 }
 
 export function createSmileScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'smile'), ...SMILE_POSE, framing: { far: FAR }, renderScene: scene, intro: SMILE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'smile'), ...SMILE_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe0ee, fog: [45, 110], fogColor: 0xd8e4dc, hemisphere: [0xfff4e0, 0x9a7458, 1.9], sun: { color: 0xffdca8, intensity: 1.8, position: [-6, 8, 8] } });
   const sound = createStorySound(audio);
@@ -96,9 +86,10 @@ export function createSmileScene({ THREE, scene, audio, reducedMotion = () => fa
   const bits = createBits(THREE, scene, kit, man), sparkles = createSparkles(THREE, scene, { count: 70 });
   const stepOut = createPathMover([[PAINT.x, 0, PAINT.z], [.4, 0, .35], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createSmileFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = PAINT.yaw;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -133,12 +124,12 @@ export function createSmileScene({ THREE, scene, audio, reducedMotion = () => fa
     lisa.travel.nod = hold(t, [3, 4.2], .6); jester.travel.cheer = musician.travel.cheer = 0;
     friends.state.pounce = hold(t, [S.juggle[0] + 1, S.juggle[1] - 1], .6);
     rico.look = hold(t, [1.6, 11], .7); rico.hop = hold(t, [9.8, 11], .5); rico.copy = hold(t, S.cheer, .6);
-    if (clock.passed(.1) || clock.passed(3.4) || clock.passed(6.8)) sound('lute');
-    if (clock.passed(S.paint[0]) || clock.passed(4)) sound('dab');
-    if (clock.passed(S.juggle[0]) || clock.passed(7.6)) sound('jingle');
-    if (clock.passed(5.8)) sound('meow');
-    if (clock.passed(S.smile[0])) { sound('angel'); onSmile(); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1) || passed(3.4) || passed(6.8)) sound('lute');
+    if (passed(S.paint[0]) || passed(4)) sound('dab');
+    if (passed(S.juggle[0]) || passed(7.6)) sound('jingle');
+    if (passed(5.8)) sound('meow');
+    if (passed(S.smile[0])) { sound('angel'); onSmile(); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -165,20 +156,23 @@ export function createSmileScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
+    passed = () => false;
     for (const thing of [...people, painting, friends, rico, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, ...people, painting, friends, rico]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, ...people, painting, friends, rico]) thing.reset();
     lisa.seated = true; sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = PAINT.yaw; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.smile, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.smile, tapTargets: [
     { ...targetOf(man), cinematic: story.cinematic, onTap: story.onTap },
     ...[lisa, musician, jester, painting, rico, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

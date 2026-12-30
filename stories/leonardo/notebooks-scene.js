@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createNotebooksFilm } from './notebooks-watch.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
@@ -35,17 +36,6 @@ export const notebooksGround = (x, z) => Math.max(
   Math.hypot(x - STUDY_PLACES.woodpecker[0], z - STUDY_PLACES.woodpecker[1]) < 1.2 ? 2.5 : 0, Math.hypot(x - STUDY_PLACES.basin[0], z - STUDY_PLACES.basin[1]) < 1 ? 1.8 : 0,
   Math.hypot(x - STUDY_PLACES.gears[0], z - STUDY_PLACES.gears[1]) < 1.1 ? 2 : 0);
 export const NOTEBOOKS_POSE = leonardoPose([0, .1, 0], { orbitGround: notebooksGround, turnLimit: .75 });
-export const NOTEBOOKS_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-2.2, 4, -7], angle: .15, distance: 8, height: -.4 }, // the moon in the window
-    { t: 2.2, look: [1.5, 1.8, -.9], angle: -.35, distance: 4.2, height: .7 }, // from right to left
-    { t: 5.6, look: [1.7, 1.8, -1], angle: -.25, distance: 3.6, height: .5 },
-    { t: 7.8, look: [-2.1, 1.8, -1.4], angle: .35, distance: 4.4, height: .5 }, // in the looking glass
-    { t: 10.4, look: [-.8, 2.6, -2.4], angle: .1, distance: 6.4, height: -.2 }, // why is the sky blue?
-    { t: 12.4, look: [0, 1.6, -.4], angle: .1, distance: 5.4, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['mirror', 'wheels', 'why']),
   mirror: Object.freeze({ end: 8, turn: [.2, 5.8], point: [1, 4.6], read: [1, 5.6], cheer: [6.2, 7.2] }),
   wheels: Object.freeze({ end: 8, write: [.4, 5.4], spin: [1, 5.8], cheer: [6.2, 7.2] }),
@@ -75,7 +65,7 @@ function createBits(THREE, scene, kit, writer) {
 }
 
 export function createNotebooksScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'notebooks'), ...NOTEBOOKS_POSE, framing: { far: FAR }, renderScene: scene, intro: NOTEBOOKS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'notebooks'), ...NOTEBOOKS_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x22305c, fog: [45, 110], fogColor: 0x22305c, hemisphere: [0xffe8c8, 0x5a4a6a, 1.6], sun: { color: 0xffc488, intensity: 1.4, position: [-4, 7, 8] } });
   const sound = createStorySound(audio);
@@ -90,9 +80,10 @@ export function createNotebooksScene({ THREE, scene, audio, reducedMotion = () =
   const bits = createBits(THREE, scene, kit, man), sparkles = createSparkles(THREE, scene, { count: 70 });
   const stepOut = createPathMover([[DESK.x, 0, DESK.z], [.4, 0, .3], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createNotebooksFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = DESK.yaw;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -123,12 +114,12 @@ export function createNotebooksScene({ THREE, scene, audio, reducedMotion = () =
     bits.ask(hold(t, [10.2, 12], .7), t);
     friends.state.turn = hold(t, [2, 6], .8);
     rico.look = hold(t, [2, 11.4], .7); rico.hop = hold(t, [9, 10.2], .5); rico.copy = hold(t, S.cheer, .6);
-    if (clock.passed(.1)) sound('evening');
-    if (clock.passed(S.write[0]) || clock.passed(2.6) || clock.passed(4.4)) sound('quill');
-    if (clock.passed(S.step[0])) sound('steps');
-    if (clock.passed(S.read[0] + 1)) { sound('magic'); onGlass(); }
-    if (clock.passed(S.wonder[0])) sound('angel');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) sound('evening');
+    if (passed(S.write[0]) || passed(2.6) || passed(4.4)) sound('quill');
+    if (passed(S.step[0])) sound('steps');
+    if (passed(S.read[0] + 1)) { sound('magic'); onGlass(); }
+    if (passed(S.wonder[0])) sound('angel');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -158,20 +149,23 @@ export function createNotebooksScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
+    passed = () => false;
     for (const thing of [man, notebook, friends, rico, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, man, notebook, friends, rico]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, man, notebook, friends, rico]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = DESK.yaw; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.notebooks, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.notebooks, tapTargets: [
     { ...targetOf(man), cinematic: story.cinematic, onTap: story.onTap },
     ...[...notebook.targets, rico, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
