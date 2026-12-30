@@ -1,3 +1,5 @@
+import { MORNING_TIME } from '../stories/good-habits/morning-watch.js';
+import { BREAKFAST_TIME } from '../stories/good-habits/breakfast-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/good-habits/index.js';
@@ -50,11 +52,12 @@ test('good-morning: Momo tumbles out rolled up, the blanket is folded, his first
   assert.equal(storyMetadata['good-habits'].category, 'learning');
   const b = open(), momo = b.find('Momo'), kirana = b.find('Kirana'), roll = b.find('Momo blanket'), quilt = b.find('Quilt'), flower = b.find('Momo flower 1');
   for (let play = 0; play < 2; play++) {
-    b.run(2.6); assert.ok(!momo.visible && b.find('Blanket lump').visible && quilt.visible, 'under the blanket');
-    b.run(2.6); assert.ok(momo.visible && roll.visible && !quilt.visible && !b.find('Blanket lump').visible, 'rolled up');
-    b.run(3.2); assert.ok(!roll.visible && quilt.visible && !flower.visible && Math.abs(b.find('Quilt right fold').rotation.z) < .01, 'free, and the blanket lies flat');
-    b.run(S.folds[1] - 8.4 + .1); for (const name of ['left', 'middle', 'right']) assert.ok(Math.abs(Math.abs(b.find(`Quilt ${name} fold`).rotation.z) - Math.PI) < .01, `${name} is folded`);
-    b.run(S.settle - S.folds[1] + .1); assert.ok(flower.visible && !b.find('Momo flower 2').visible);
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, MORNING_TIME(Math.min(time, S.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
+    to(2.6); assert.ok(!momo.visible && b.find('Blanket lump').visible && quilt.visible, 'under the blanket');
+    to(5.2); assert.ok(momo.visible && roll.visible && !quilt.visible && !b.find('Blanket lump').visible, 'rolled up');
+    to(8.4); assert.ok(!roll.visible && quilt.visible && !flower.visible && Math.abs(b.find('Quilt right fold').rotation.z) < .01, 'free, and the blanket lies flat');
+    to(S.folds[1] + .1); for (const name of ['left', 'middle', 'right']) assert.ok(Math.abs(Math.abs(b.find(`Quilt ${name} fold`).rotation.z) - Math.PI) < .01, `${name} is folded`);
+    to(S.settle); assert.ok(flower.visible && !b.find('Momo flower 2').visible);
     assert.ok(Math.hypot(momo.position.x, momo.position.z) < .02 && Math.hypot(kirana.position.x - ML.kirana.x, kirana.position.z - ML.kirana.z) < .02);
     b.scene.reset();
   }
@@ -75,7 +78,7 @@ for (const [index, { id }] of story.scenes.filter(scene => scene.kind !== 'readi
 
 test('good-morning: the roll, the jumping pillow and the stretch take turns, and all is tidy again', () => {
   const b = open(), hero = b.target('momo'), momo = b.find('Momo'), body = b.find('Momo body'), quilt = b.find('Quilt'), home = [];
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   b.run(S.settle + 1); home.push(quilt.position.clone());
   for (const name of [...TRICKS.order, TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), TRICK_CINEMATICS[name]); hero.onTap({});
@@ -93,11 +96,12 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`breakfast: the cameras stay insid
 test('breakfast: Momo hides, the rainbow is laid, one bite colours his wool, his second flower opens; twice', () => {
   const b = open(1), momo = b.find('Momo'), kirana = b.find('Kirana'), wool = b.find('Momo fur').material.color, mint = wool.getHex(), rows = () => [1, 2, 3, 4, 5, 6].filter(n => b.find(`Rainbow row ${n}`).visible).length;
   for (let play = 0; play < 2; play++) {
-    b.run(1.5); assert.ok(b.find('Big broccoli').visible && rows() === 0); assert.ok(Math.hypot(momo.position.x - BL.hide[0], momo.position.z - BL.hide[1]) < .01, 'behind the basket');
-    b.run(4.8); assert.ok(rows() > 1 && rows() < 6 && !b.find('Big broccoli').visible, 'row by row');
-    b.run(BS.come[1] - 6.3 + .1); assert.ok(rows() === 6 && Math.hypot(momo.position.x, momo.position.z) < .02 && wool.getHex() === mint && b.find('Pot hat').position.y < .01);
-    b.run(11 - BS.come[1]); assert.notEqual(wool.getHex(), mint, 'his wool changes colour');
-    b.run(BS.settle - 11); assert.equal(wool.getHex(), mint); assert.ok(b.find('Momo flower 2').visible && !b.find('Momo flower 3').visible);
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, BREAKFAST_TIME(Math.min(time, BS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
+    to(1.5); assert.ok(b.find('Big broccoli').visible && rows() === 0); assert.ok(Math.hypot(momo.position.x - BL.hide[0], momo.position.z - BL.hide[1]) < .01, 'behind the basket');
+    to(6.3); assert.ok(rows() > 1 && rows() < 6 && !b.find('Big broccoli').visible, 'row by row');
+    to(BS.come[1] + .1); assert.ok(rows() === 6 && Math.hypot(momo.position.x, momo.position.z) < .02 && wool.getHex() === mint && b.find('Pot hat').position.y < .01);
+    to(11.1); assert.notEqual(wool.getHex(), mint, 'his wool changes colour');
+    to(BS.settle); assert.equal(wool.getHex(), mint); assert.ok(b.find('Momo flower 2').visible && !b.find('Momo flower 3').visible);
     assert.ok(Math.hypot(kirana.position.x - BL.kirana.x, kirana.position.z - BL.kirana.z) < .02);
     b.scene.reset();
   }
@@ -106,7 +110,7 @@ test('breakfast: Momo hides, the rainbow is laid, one bite colours his wool, his
 
 test('breakfast: carrot, broccoli and dragon fruit take turns, and his wool is mint again', () => {
   const b = open(1), hero = b.target('momo'), momo = b.find('Momo'), wool = b.find('Momo fur').material.color, mint = wool.getHex(), sprout = b.find('Momo sprout');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   b.run(BS.settle + 1);
   for (const name of [...TASTES.order, TASTES.order[0]]) {
     assert.equal(hero.cinematic(), TASTE_CINEMATICS[name]); hero.onTap({});
@@ -136,7 +140,7 @@ test('brush: first his hair, then his teeth, foam, a rinse, a shining smile and 
 
 test('brush: the beard, the giant bubble and the shining smile take turns, and he is clean again', () => {
   const b = open(2), hero = b.target('momo'), momo = b.find('Momo'), foam = b.find('Momo foam'), bubble = b.find('Giant bubble');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   b.run(RS.settle + 1);
   for (const name of [...BRUSH_TRICKS.order, BRUSH_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), BRUSH_CINEMATICS[name]); hero.onTap({});
@@ -178,7 +182,7 @@ test('magic-words: no bun rolls through Momo or Kirana', () => {
 
 test('magic-words: please, sorry and thank you take turns, each with its own light', () => {
   const b = open(3), hero = b.target('momo'), momo = b.find('Momo');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   b.run(GS.settle + 1);
   for (const name of [...WORDS.order, WORDS.order[0]]) {
     assert.equal(hero.cinematic(), WORD_CINEMATICS[name]); hero.onTap({});
@@ -220,7 +224,7 @@ test('my-turn: once they are in line nobody bumps into another', () => { const b
 
 test('my-turn: the slide, the waiting dance and the slide train take turns, with room between them', () => {
   const b = open(4), hero = b.target('momo'), momo = b.find('Momo'), mates = MATES.map(b.find);
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   b.run(US.settle + 1);
   for (const name of [...GAMES.order, GAMES.order[0]]) {
     assert.equal(hero.cinematic(), GAME_CINEMATICS[name]); hero.onTap({}); b.run(.1); assert.equal(hero.cinematic(), null);
@@ -253,7 +257,7 @@ test('river: the wrapper flies off, is caught, goes into the bin, the fish leap,
 
 test('river: paper into the bin, sorting, and the leaping fish take turns', () => {
   const b = open(5), hero = b.target('momo'), momo = b.find('Momo'), lids = ['paper', 'bottle', 'leaf'].map(kind => b.find(`Bin lid ${kind}`)), kept = ['Litter paper 1', 'Litter bottle', 'Litter leaf'].map(b.find);
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   b.run(VS.settle + 1);
   for (const name of [...PLAYS.order, PLAYS.order[0]]) {
     assert.equal(hero.cinematic(), PLAY_CINEMATICS[name]); hero.onTap({});
@@ -281,7 +285,7 @@ test('wash: mud, water, soap, rinse, and only then the melon and the seventh flo
 
 test('wash: foam gloves, bubble animals and clapping with Kirana take turns', () => {
   const b = open(6), hero = b.target('momo'), momo = b.find('Momo'), suds = b.find('Momo suds'), kirana = b.find('Kirana'), animals = [1, 2, 3].map(n => b.find(`Bubble animal ${n}`));
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   b.run(HS.settle + 1);
   for (const name of [...WASH_GAMES.order, WASH_GAMES.order[0]]) {
     assert.equal(hero.cinematic(), WASH_GAME_CINEMATICS[name]); hero.onTap({});
@@ -317,7 +321,7 @@ test('share: nobody bumps into another at the picnic', () => {
 
 test('share: cake for all, the birds and a toast take turns, and the picnic is as before', () => {
   const b = open(7), hero = b.target('momo'), slices = [1, 2, 3, 4, 5, 6].map(n => b.find(`Cake slice ${n}`)), cups = [1, 2, 3, 4, 5].map(n => b.find(`Cup ${n}`)), birds = [1, 2, 3].map(n => b.find(`Guest bird ${n}`));
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   b.run(PS.settle + 1); const home = cups.map(cup => cup.position.clone());
   for (const name of [...SHARE_GAMES.order, SHARE_GAMES.order[0]]) {
     assert.equal(hero.cinematic(), SHARE_GAME_CINEMATICS[name]); hero.onTap({});
@@ -350,7 +354,7 @@ test('tidy: a floor full of toys, then everything at home and the ninth flower; 
 test('tidy: the train and the toys keep out of Momo and Kirana; the games take turns and tidy up again', () => {
   const b = open(8), hero = b.target('momo'), momo = b.find('Momo'), kirana = b.find('Kirana'), cars = [1, 2, 3, 4].map(n => b.find(`Train car ${n}`));
   const clear = label => { for (const car of cars) for (const [one, far] of [[momo, 1.1], [kirana, .6]]) assert.ok(Math.hypot(car.position.x - one.position.x, car.position.z - one.position.z) > far, `${car.name} ${one.name} ${label}`); };
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   for (let i = 0; i < (YS.settle + 1) * 20; i++) { b.run(.05); if (i * .05 > YS.drive[0]) clear(`opening ${i}`); }
   for (const name of [...TIDY_GAMES.order, TIDY_GAMES.order[0]]) {
     assert.equal(hero.cinematic(), TIDY_GAME_CINEMATICS[name]); hero.onTap({});
@@ -381,7 +385,7 @@ test('good-night: nine pictures float out and slip back, then the tenth flower s
 
 test('good-night: a page shows the next picture, the crown shines, Momo snores, and all is calm again', () => {
   const b = open(9), hero = b.target('momo');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   b.run(NS.settle + 1);
   const seen = [];
   for (const name of [...NIGHT_GAMES.order, NIGHT_GAMES.order[0]]) {
@@ -402,4 +406,16 @@ test('good-night: after the opening Momo is snug in his blanket with heavy eyes,
   for (let i = 0; i < 180; i++) { b.run(.1); assert.ok(blanket.visible && !arm.visible); yawned ||= mouth.visible; if (eye.visible) { shut = Math.min(shut, eye.scale.y); wide = Math.max(wide, eye.scale.y); } assert.ok(momo.position.length() < .02); }
   assert.ok(yawned && wide < .5 && shut < .2, `eyes ${shut} to ${wide}`);
   b.loader.unload();
+});
+
+test('Good habits morning and breakfast Watch integration', () => {
+  for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('momo');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
 });

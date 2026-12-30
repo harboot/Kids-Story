@@ -37,9 +37,11 @@ export default Object.freeze({
   },
   scenes: {
     'good-morning': { title: 'Selamat Pagi, Momo!',
-      text: 'Pagi-pagi, Kirana melipat selimutnya. Momo malah tergulung di dalamnya! Ups, ayo coba lagi.' },
+      text: 'Pagi-pagi, Kirana melipat selimutnya. Momo malah tergulung di dalamnya! Ups, ayo coba lagi.',
+      narration: ["Sinar pagi memenuhi kamar Kirana.","Apa yang bergerak di dalam selimut?","Momo muncul, tergulung di dalamnya!","Ups! Momo berputar hingga bebas dari selimut.","Kirana dan Momo mencoba melipatnya bersama.","Satu lipatan, lalu satu lagi. Selimutnya rapi!","Sekuntum bunga mekar. Selamat pagi, Momo!"] },
     breakfast: { title: 'Sarapan Pelangi',
-      text: 'Momo bersembunyi dari brokoli. Kirana membuat pelangi dari buah dan sayur! Satu gigitan kecil, kriuk, ternyata enak!' },
+      text: 'Momo bersembunyi dari brokoli. Kirana membuat pelangi dari buah dan sayur! Satu gigitan kecil, kriuk, ternyata enak!',
+      narration: ["Kirana menawarkan brokoli kepada Momo.","Oh! Momo bersembunyi di balik keranjang.","Ia mengintip untuk melihat apa yang Kirana lakukan.","Kirana menyusun buah dan sayuran.","Merah, jingga, kuning, hijau: pelangi!","Momo mendekat untuk mencoba sedikit.","Kriuk! Ternyata enak. Sekuntum bunga mekar!"] },
     brush: { title: 'Sikat, Sikat, Sikat',
       text: 'Bukan rambutmu, Momo! Sikat berputar pelan-pelan, sampai semua gigi berkilau.' },
     'magic-words': { title: 'Kata-Kata Ajaib',
