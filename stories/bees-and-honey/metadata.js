@@ -29,10 +29,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'dance',
   title: 'The Bee Dance',
   text: 'Wiggle, waggle! Bibi dances to show her sisters where the best flowers are.',
+  narration: ['Bibi returns to the hive at sunset.','She lands where her sisters can see her.','Bibi begins her waggle dance.','She wiggles straight ahead, then circles around.','Her dance tells the other bees about flowers.','Her sisters fly off to look for the flowers.','Bibi and Titi watch their friends leave.'],
 }), Object.freeze({
   id: 'rain',
   title: 'Here Comes the Rain',
   text: 'Drip, drop! Bees cannot fly well in heavy rain, so Bibi waits under a big leaf.',
+  narration: ['Bibi is flying home when clouds gather.','Rain begins to fall.','A big raindrop bumps Bibi as she flies.','She shelters beneath a broad leaf.','Bibi shakes the water from her body.','Titi hops over with a petal umbrella.','The friends wait together while the rain falls.'],
 }), Object.freeze({
   id: 'sharing',
   title: 'Pass It On',
