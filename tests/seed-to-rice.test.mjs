@@ -1,3 +1,5 @@
+import { SHOP_TIME } from '../stories/seed-to-rice/shop-watch.js';
+import { PLANTING_TIME } from '../stories/seed-to-rice/planting-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
@@ -68,7 +70,7 @@ test('the village road is clear of houses, trees and fields all the way', () => 
 test('seed shop: he scoops seeds, buys the tray, carries it to the cart; twice', () => {
   const b = open(), away = (p, x, z) => Math.hypot(p.x - x, p.z - z);
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = SHOP_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); } t = end; };
     to(.1); assert.ok(b.at('Pak Tani').x < -4.5, 'he comes from the road');
     to(S.scoop[0] + .6); assert.ok(away(b.at('Pak Tani'), ...L.visit) < .05);
     const hand = b.target('pak-tani').object.getObjectByName('rightWrist').getWorldPosition(new THREE.Vector3());
@@ -101,7 +103,7 @@ test('seed shop: nothing jumps between frames, from the opening through the thre
 
 test('seed shop: the ribbon of seeds, the growing rice and the tossed hat take turns', () => {
   const b = open(), hero = b.target('pak-tani');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film'); b.scene.reset();
   b.run(S.settle + 1);
   for (const name of [...TRICKS.order, TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), TRICK_CINEMATICS[name]); hero.onTap({});
@@ -158,7 +160,7 @@ const BLOCK = PADDY.rows * PADDY.columns;
 test('planting: Shania brings the tray, he sets the first row by hand, the other rows follow; twice', () => {
   const b = open(1), tray = b.scene.scene.children.find(node => node.name === 'Rice tray');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = PLANTING_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); } t = end; };
     to(FS.carry[1] - .4); assert.ok(tray.position.distanceTo(b.at('Shania')) < 1.3 && tray.position.y > 1, 'she carries the tray');
     to(FS.set[1] + .1); assert.ok(Math.abs(tray.position.y - PADDY.bank) < .05, 'it stands on the bank');
     assert.ok(hill(b, 0).size < .01, 'nothing is planted yet');
@@ -176,7 +178,7 @@ test('planting: Shania brings the tray, he sets the first row by hand, the other
 });
 
 test('planting: the thrown bundle plants a row, the buffalo goes round him, the shower makes the rice grow', () => {
-  const b = open(1), hero = b.target('pak-tani'); assert.equal(hero.cinematic(), null); b.run(FS.settle + 1);
+  const b = open(1), hero = b.target('pak-tani'); b.scene.watch.start(); assert.equal(hero.cinematic(), null); b.scene.reset(); b.run(FS.settle + 1);
   const extra = (row, i) => hill(b, BLOCK + row * PADDY.extra.hills + i);
   for (let round = 0; round < 4; round++) for (const name of FIELD_TRICKS.order) {
     assert.equal(hero.cinematic(), FIELD_CINEMATICS[name], `${name}, round ${round}`); hero.onTap({}); const I = FIELD_TRICKS[name];
@@ -580,4 +582,16 @@ test('dinner: a tap on the rice stall sends three bowls, and the tricks go on wh
 test('dinner: with reduced motion everybody has rice', () => {
   const scene = FACTORIES[9].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true }), b = { find: name => scene.scene.getObjectByName(name) };
   scene.update(1 / 60); PLATES.forEach((spot, i) => assert.ok(onTable(b, 'Served rice', i, spot, true)));
+});
+
+ test('Rice shop and planting Watch integration', () => {
+  for (const index of [0, 1]) {
+    const b = open(index), hero = b.target('pak-tani');
+    assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    assert.deepEqual(b.scene.humanView.targetIds, ['shania']);
+    b.scene.watch.start(); assert.equal(hero.cinematic(), null);
+    b.scene.reset(); assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
 });

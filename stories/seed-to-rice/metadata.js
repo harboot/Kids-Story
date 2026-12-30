@@ -10,10 +10,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'seed-shop',
   title: 'The Seed Shop',
   text: 'Good morning! Pak Tani the farmer and Shania are at the seed shop. He checks the golden seeds and buys a tray of young green rice plants.',
+  narration: ["Good morning! Pak Tani and Shania visit the seed shop.","They greet the shopkeeper.","Pak Tani scoops up some golden rice seeds.","He looks closely and lets the seeds fall back.","The shopkeeper offers a tray of young green rice plants.","Pak Tani pays for the seedlings.","He carries the tray to his cart, ready for the field."],
 }), Object.freeze({
   id: 'planting',
   title: 'Planting the Rice',
   text: 'Splash! Pak Tani plants the little green plants in rows. Rice loves to stand in warm, muddy water.',
+  narration: ["Shania carries the tray to the rice field.","She sets it down on the bank.","Pak Tani takes some young rice plants.","Splash! He wades into the warm, muddy water.","He plants the seedlings carefully in a row.","More rows of green seedlings fill the field.","Together they admire the newly planted rice."],
 }), Object.freeze({
   id: 'harvest',
   title: 'Harvest Time',

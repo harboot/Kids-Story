@@ -6,9 +6,11 @@ export default Object.freeze({
   ar: { character: 'truk beras', place: 'Taruh Truk' },
   scenes: {
     'seed-shop': { title: 'Toko Benih',
-      text: 'Selamat pagi! Pak Tani dan Shania ada di toko benih. Pak Tani memeriksa benih keemasan dan membeli senampan bibit padi yang hijau.' },
+      text: 'Selamat pagi! Pak Tani dan Shania ada di toko benih. Pak Tani memeriksa benih keemasan dan membeli senampan bibit padi yang hijau.',
+      narration: ["Selamat pagi! Pak Tani dan Shania pergi ke toko benih.","Mereka menyapa penjaga toko.","Pak Tani mengambil segenggam benih padi keemasan.","Ia memeriksanya, lalu menjatuhkan benih kembali.","Penjaga toko memberikan senampan bibit padi hijau.","Pak Tani membayar bibit itu.","Ia membawa nampan ke gerobak, siap menuju sawah."] },
     planting: { title: 'Menanam Padi',
-      text: 'Cipak! Pak Tani menanam bibit hijau berbaris-baris. Padi senang berdiri di air berlumpur yang hangat.' },
+      text: 'Cipak! Pak Tani menanam bibit hijau berbaris-baris. Padi senang berdiri di air berlumpur yang hangat.',
+      narration: ["Shania membawa nampan bibit ke sawah.","Ia meletakkannya di atas pematang.","Pak Tani mengambil beberapa bibit padi.","Cipak! Ia melangkah ke air berlumpur yang hangat.","Ia menanam bibit itu dengan hati-hati dalam satu baris.","Baris-baris bibit hijau memenuhi sawah.","Mereka melihat padi yang baru ditanam bersama."] },
     harvest: { title: 'Waktu Panen',
       text: 'Minggu demi minggu berlalu, dan sawah hijau menjadi keemasan. Saatnya memotong padi dan mengisi karung!' },
     mill: { title: 'Penggilingan Padi',

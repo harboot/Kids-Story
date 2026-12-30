@@ -1,3 +1,4 @@
+import { createPlantingFilm } from './planting-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createSplash } from '../../core/effects/splash.js';
 import { addGroup } from '../../core/geometry.js';
@@ -6,7 +7,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -65,7 +66,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const AT_ROWS = Math.atan2(3.5, 1.6), lerp = (a, b, k) => a + (b - a) * k, part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createPlantingScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'planting'), ...PLANTING_POSE, renderScene: scene, intro: PLANTING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'planting'), ...PLANTING_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { sun } = setupSceneLighting(THREE, scene, { sky: 0xc4e6f4, fog: [38, 112], fogColor: 0xf4ecdc, hemisphere: [0xfff4e0, 0x8a9c74, 2.15], sun: { color: 0xffe6b0, intensity: 2.2, position: [-7, 9, 7] } });
   const sky = addSky(THREE, scene, { top: 0x4a9ee4, mid: 0xaedcf2, horizon: 0xffe2b4, sun: { direction: [-.42, .2, -.85], color: 0xfff0b0, size: 6 } });
@@ -82,9 +83,10 @@ export function createPlantingScene({ THREE, scene, audio, reducedMotion = () =>
   const plop = (x, z, amount = 6) => { splash.emit(Object.assign(spot, { x, y: PADDY.water, z }), { amount, speed: 1.7, spread: .3, size: .05 }); ripples.emit(x, z, .45); };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, shania]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createPlantingFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); buffalo.lap = 0; shower.cloud = shower.rain = shower.bow = rice.wave = 0; } });
-  const ready = () => clock.settled && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together;
+  const ready = () => !film.playing && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together;
   const everybody = amount => { ask(shania, 'cheer', amount); ask(neighbour, 'cheer', amount); };
   let next = 0, now = TRICKS.order[0], heading = 0, girlHeading = 0, time = 0, planted = 0, row = 0, clearing = false, holding = 0, side = 'left', tall = 0, step = 0;
   const story = {
@@ -119,17 +121,17 @@ export function createPlantingScene({ THREE, scene, audio, reducedMotion = () =>
     const from = hand('right');
     rice.main.forEach((hill, n) => {
       const i = n % PADDY.columns, line = Math.floor(n / PADDY.columns);
-      if (!line) { const start = S.dips + Math.floor(i / 2) * S.dip + .08 + i % 2 * .2, f = part(t, [start, start + .3]); if (t >= start) { if (hill.grow === 0) hill.from = from; hill.grow = 1; hill.fly = f; } if (clock.passed(start + .3)) { plop(hill.x, hill.z); sound('plop'); } return; }
-      const start = lerp(S.rows[0], S.rows[1] - .4, (line - 1 + i / PADDY.columns) / (PADDY.rows - 1)); hill.grow = part(t, [start, start + .4]); if (clock.passed(start)) { ripples.emit(hill.x, hill.z, .35); if (i === 0) sound('sprout'); }
+      if (!line) { const start = S.dips + Math.floor(i / 2) * S.dip + .08 + i % 2 * .2, f = part(t, [start, start + .3]); if (t >= start) { if (hill.grow === 0) hill.from = from; hill.grow = 1; hill.fly = f; } if (passed(start + .3)) { plop(hill.x, hill.z); sound('plop'); } return; }
+      const start = lerp(S.rows[0], S.rows[1] - .4, (line - 1 + i / PADDY.columns) / (PADDY.rows - 1)); hill.grow = part(t, [start, start + .4]); if (passed(start)) { ripples.emit(hill.x, hill.z, .35); if (i === 0) sound('sprout'); }
     });
     rice.wave = hold(t, [S.rows[1], S.cheer[1]], .5);
     ask(shania, 'clap', hold(t, [S.rows[0], S.rows[1]], .6)); everybody(hold(t, [S.cheer[0] - .2, S.cheer[1]], .6));
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(.8)) sound('hello');
-    if (clock.passed(S.carry[0] + .2)) sound('steps');
-    if (clock.passed(S.set[1])) sound('tray');
-    if (clock.passed(S.wade[0] + .1) || clock.passed(S.leave[0] + .1) || clock.passed(S.home[0] + .2)) sound('splash');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); plop(-.3, .4, 12); plop(.4, .3, 12); sparkle(0, 2.2, .2, 0xc8ff7a); }
+    if (passed(.1)) sound('morning');
+    if (passed(.8)) sound('hello');
+    if (passed(S.carry[0] + .2)) sound('steps');
+    if (passed(S.set[1])) sound('tray');
+    if (passed(S.wade[0] + .1) || passed(S.leave[0] + .1) || passed(S.home[0] + .2)) sound('splash');
+    if (passed(S.cheer[0])) { sound('cheer'); plop(-.3, .4, 12); plop(.4, .3, 12); sparkle(0, 2.2, .2, 0xc8ff7a); }
   }
 
   function work(n, dt) {
@@ -164,8 +166,9 @@ export function createPlantingScene({ THREE, scene, audio, reducedMotion = () =>
   }
 
   function update(dt) {
-    const frame = dt > 0 ? dt : 0, t = clock.update(frame); time += frame;
-    if (!clock.settled) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    const frame = dt > 0 ? dt : 0, t = storyTime; time += frame;
+    if (film.playing) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    passed = () => false;
     join(frame);
     neighbour.travel.plant += Math.max(-1.6 * frame, Math.min(1.6 * frame, (neighbour.busy && neighbour.pose('wave') + neighbour.pose('cheer') > .02 || neighbour.travel.wave + neighbour.travel.cheer > .02 ? 0 : .78 + .22 * Math.sin(time * 1.5)) - neighbour.travel.plant));
     // The rice stays tall for a while after the rain, then settles again.
@@ -175,15 +178,17 @@ export function createPlantingScene({ THREE, scene, audio, reducedMotion = () =>
     shania.object.position.y = PADDY.bank * smooth((6 - shania.object.position.z) / 1.1) + .01;
     const [hx, hy, hz] = hand(side); bundle.visible = holding > .01; bundle.position.set(hx, hy, hz); bundle.scale.setScalar(Math.max(.001, holding)); // it follows his real hand
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, ...crowd, together, buffalo, shower, paddy, traffic, village, egrets, dragonflies, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, hero, ...crowd, together, buffalo, shower, paddy, traffic, village, egrets, dragonflies, sky]) thing.reset();
     splash.clear(); sparkles.clear(); next = heading = girlHeading = time = planted = row = holding = tall = step = 0; clearing = false; side = 'left'; now = TRICKS.order[0];
-    neighbour.travel.plant = .78; update(0);
+    neighbour.travel.plant = .78; if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.planting, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, ...[...crowd, buffalo, ...paddy.targets, ...traffic.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
