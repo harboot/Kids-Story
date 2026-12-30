@@ -30,7 +30,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   const onPageHide=()=>cleanup(true);
   const scene=config.scene;
   const ownedClones=[];
-  let index=0, drag=null, finishedAt=null, items=[], pan=0, panGesture=null;
+  let index=0, drag=null, finishedAt=null, items=[], pan=0, panGesture=null, styledIndex=-1;
   let camera, maskTarget, maskScene, edgeScene, edgeCamera, edgeGeometry, edgeMaterial, idleMask, activeMask;
   function disposeClones() {
     // Clones share geometry and materials with the source scene; only instance buffers are theirs.
@@ -199,12 +199,17 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     replay.addEventListener('click',reset); back.addEventListener('click',()=>cleanup(true));
     function animate(now) {
       if(closed)return;
-      for(let i=0;i<items.length;i++) {
-        if(!items[i].outline.visible) continue;
-        const active=i===index;
-        const opacity=active ? .68+.04*Math.sin(now*.004) : .58;
-        items[i].outline.traverse(n=>{if(n.isMesh && n.material){n.material.opacity=opacity;n.material.color.setHex(active?0x147f96:0x095569);}});
-        items[i].maskRoot.children[1].traverse(n=>{if(n.isMesh)n.material=active?activeMask:idleMask;});
+      if(styledIndex!==index) {
+        for(let i=0;i<items.length;i++) {
+          const active=i===index;
+          items[i].outline.traverse(n=>{if(n.isMesh && n.material){n.material.opacity=active ? .68 : .58;n.material.color.setHex(active?0x147f96:0x095569);}});
+          items[i].maskRoot.children[1].traverse(n=>{if(n.isMesh)n.material=active?activeMask:idleMask;});
+        }
+        styledIndex=index;
+      }
+      if(items[index]?.outline.visible) {
+        const opacity=.68+.04*Math.sin(now*.004);
+        items[index].outline.traverse(n=>{if(n.isMesh && n.material)n.material.opacity=opacity;});
       }
       if(finishedAt!==null) {
         const t=(now-finishedAt)/1000;
