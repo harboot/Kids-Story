@@ -1,3 +1,4 @@
+import { createMarketFilm } from './market-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
@@ -5,7 +6,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -65,7 +66,7 @@ export const MACHINE_CINEMATIC = view(7.8, { t: 1.3, look: [4, 1, -2], angle: -.
 const lerp = (a, b, k) => a + (b - a) * k, part = (t, window) => Math.max(0, Math.min(1, span(t, window))), mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 
 export function createMarketScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'market'), ...MARKET_POSE, renderScene: scene, intro: MARKET_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'market'), ...MARKET_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xc4e6fa, fog: [44, 110], fogColor: 0xdcecf4, hemisphere: [0xf4fbff, 0xb0a498, 2.2], sun: { color: 0xfff2d8, intensity: 2, position: [6, 10, 9] } });
   const sky = addSky(THREE, scene, { top: 0x3f98e8, mid: 0x9cd6f8, horizon: 0xf4f4e8, sun: { direction: [.5, .62, .5], color: 0xfff6d0, size: 5 } });
@@ -78,9 +79,10 @@ export function createMarketScene({ THREE, scene, audio, reducedMotion = () => f
 
   const mumIn = createPathMover([[L.from[0], 0, L.from[1]], [-4.4, 0, 1.2], [-3, 0, .1], [L.choose[0], 0, L.choose[1]]]), mumOut = createPathMover([[L.choose[0], 0, L.choose[1]], [L.mum.x, 0, L.mum.z]]);
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, mum]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createMarketFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(MACHINE.end, ...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); rest(); } });
-  const ready = () => clock.settled && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
+  const ready = () => !film.playing && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
   let next = 0, now = TRICKS.order[0], heading = 0, mumHeading = 0, time = 0, pouring = 0, inTrolley = false;
   function rest() { arcs.hide(); dishes.show(0, 0, [0, 0, 0]); for (const bag of thrown) bag.size = 0; Object.assign(popper, { heat: 0, spin: 0, burst: -1 }); }
   function settled() { stall.fill = 1; sack.size = pouring = 0; inTrolley = true; truck.object.position.set(MARKET.truck[0], 0, MARKET.truck[1]); rest(); }
@@ -107,15 +109,15 @@ export function createMarketScene({ THREE, scene, audio, reducedMotion = () => f
     // Her bag: from the box into the trolley.
     const u = part(t, S.bag), goal = basket(); bought.size = .46 * smooth(part(t, [S.scoop[0] + .5, S.bag[0]])); inTrolley = u >= 1; if (!inTrolley) place(bought, mix([MARKET.boxes[0][0], .9, MARKET.boxes[0][1]], goal, smooth(u)).map((v, i) => (i === 1 ? v + arc(u, 1.1) : v)), mum.object.rotation.y);
     ask(shania, 'wave', hold(t, [.6, 2], .7)); ask(shopkeeper, 'wave', hold(t, [1, 2.6], .7)); ask(shania, 'clap', hold(t, [5.6, 7], .6)); ask(shopkeeper, 'wave', hold(t, [5.4, 6.6], .7)); ask(mum, 'clap', hold(t, [9.8, 10.6], .5)); ask(shania, 'cheer', hold(t, [9.8, 10.8], .6)); ask(mum, 'wave', hold(t, [12, 13.1], .7)); for (const one of [shania, shopkeeper, grandpa]) ask(one, 'cheer', hold(t, S.cheer, .6));
-    if (clock.passed(.1)) sound('metro');
-    if (clock.passed(1.9)) sound('honk');
-    if (clock.passed(S.toss[0])) sound('whoosh');
-    if (clock.passed(S.toss[1])) sound('thump');
-    if (clock.passed(S.walk[0] + .1) || clock.passed(S.mum[0] + 1)) sound('steps');
-    if (clock.passed(S.pour[0])) sound('whitepour');
-    if (clock.passed(S.scoop[0] + .2)) sound('scoop');
-    if (clock.passed(S.bag[1])) { sound('coins'); sparkle(goal[0], goal[1] + .4, goal[2], 0xffe07a, 8); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.2, .2, 0xffffff); }
+    if (passed(.1)) sound('metro');
+    if (passed(1.9)) sound('honk');
+    if (passed(S.toss[0])) sound('whoosh');
+    if (passed(S.toss[1])) sound('thump');
+    if (passed(S.walk[0] + .1) || passed(S.mum[0] + 1)) sound('steps');
+    if (passed(S.pour[0])) sound('whitepour');
+    if (passed(S.scoop[0] + .2)) sound('scoop');
+    if (passed(S.bag[1])) { sound('coins'); sparkle(goal[0], goal[1] + .4, goal[2], 0xffe07a, 8); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.2, .2, 0xffffff); }
   }
   /** The inside of the trolley, wherever it is. */
   const basket = () => [trolley.position.x, .56, trolley.position.z];
@@ -151,23 +153,26 @@ export function createMarketScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const frame = dt > 0 ? dt : 0, t = clock.update(frame); time += frame;
+    const frame = dt > 0 ? dt : 0, t = storyTime; time += frame;
     for (const thing of [market, truck, traffic, birds, sky]) thing.update(frame);
-    if (!clock.settled) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    if (film.playing) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    passed = () => false;
     join(frame); for (const thing of [hero, ...crowd, sparkles]) thing.update(frame);
     const { position: { x, z }, rotation: { y } } = mum.object; trolley.position.set(x + Math.cos(y) * .62, 0, z - Math.sin(y) * .62); trolley.rotation.y = y; if (inTrolley) { bought.size = .46; place(bought, basket(), y); }
     for (const one of [sack, ...bags]) one.show(); stream.pour(pouring, pouring > .01 ? mouth() : [0, 0, 0], [MARKET.boxes[1][0], .72, MARKET.boxes[1][1]], time);
   }
   /** Where the rice leaves the tipped sack. */
   function mouth() { const { x: a, y: yaw } = sack.object.rotation, high = .72 * sack.size, { x, y, z } = sack.object.position; return [x + Math.sin(yaw) * Math.sin(a) * high, y + Math.cos(a) * high, z + Math.cos(yaw) * Math.sin(a) * high]; }
-  function reset() {
-    for (const thing of [clock, trick, hero, ...crowd, together, market, truck, traffic, birds, sky]) thing.reset();
-    sparkles.clear(); next = heading = mumHeading = time = pouring = 0; inTrolley = false; now = TRICKS.order[0]; for (const bag of bags) Object.assign(bag, { fill: 1, closed: true, size: 0, from: null }); rest(); stream.hide(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, hero, ...crowd, together, market, truck, traffic, birds, sky]) thing.reset();
+    sparkles.clear(); next = heading = mumHeading = time = pouring = 0; inTrolley = false; now = TRICKS.order[0]; for (const bag of bags) Object.assign(bag, { fill: 1, closed: true, size: 0, from: null }); rest(); stream.hide(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.market, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, { id: 'popper', object: popper.object, hit: popperHit, ...machine }, ...[...crowd, truck, ...market.targets, ...traffic.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

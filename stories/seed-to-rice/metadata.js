@@ -40,10 +40,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'harbour',
   title: 'The Harbour',
   text: 'Up go the sacks, high in the air! The big ship takes the rice across the sea.',
+  narration: ["The rice arrives at the harbour.","A crane lifts the net of rice sacks.","Up go the sacks, high above the quay!","The crane lowers them into the ship.","The sacks are safely aboard.","The ship sounds its horn and sails away.","The rice travels across the sea."],
 }), Object.freeze({
   id: 'market',
   title: 'The City Market',
   text: 'The rice is in the city now. People choose their favourite, and Mum takes a bag home.',
+  narration: ["The truck brings rice to the city market.","A sack comes off the truck.","Pak Tani carries the sack to the stall.","He pours white rice into the box.","Mum comes to the rice stall.","She chooses the rice she wants.","A bag goes into her trolley, ready to take home."],
 }), Object.freeze({
   id: 'kitchen',
   title: 'Cooking the Rice',
