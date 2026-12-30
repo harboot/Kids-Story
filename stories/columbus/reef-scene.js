@@ -4,7 +4,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createReefFilm } from './reef-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
@@ -27,17 +28,6 @@ const S = REEF_STEPS;
 const folkGround = crowdGround(REEF_FOLK);
 export const reefGround = (x, z) => Math.max(friendsGround(x, z), folkGround(x, z), Math.hypot(x - L.friend.x, z - L.friend.z) < .8 ? 2.3 : -1);
 export const REEF_POSE = christopherPose([0, 0, 0], { orbitGround: reefGround });
-export const REEF_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-3, 3, -14], angle: .2, distance: 13, height: 2.4 }, // the ship by moonlight
-    { t: 3, look: [-4, 2.4, -18], angle: -.2, distance: 12, height: 1.6 }, // it leans on the reef
-    { t: 6, look: [-1.4, 1.4, -1.6], angle: .4, distance: 5.8, height: 2.9 }, // help, please
-    { t: 8.4, look: [0, 1.5, 0], angle: .15, distance: 5, height: 2.2 }, // Guacanagarí sends his people
-    { t: 10.8, look: [3, 1, -9], angle: -.35, distance: 10, height: 4 }, // canoes and cargo
-    { t: 12.6, look: [-.4, 1.4, 0], angle: .1, distance: 5.6, height: 1.8 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['canoes', 'cargo', 'friends']),
   canoes: Object.freeze({ end: 7.6, wave: [.5, 3.6], hurry: [1, 6] }),
   cargo: Object.freeze({ end: 7.8, lift: [.6, 4.2], stack: [1, 5.6], cheer: [5.6, 6.8] }),
@@ -52,7 +42,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const face = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 
 export function createReefScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'reef'), ...REEF_POSE, renderScene: scene, intro: REEF_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'reef'), ...REEF_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x1c2c58, fog: [46, 125], fogColor: 0x25386a, hemisphere: [0xb8ccff, 0x6a5a58, 2], sun: { color: 0xd0dcff, intensity: 1.6, position: [6, 9, -4] } });
   const sound = createStorySound(audio), { sea } = createIsland(THREE, scene, kit, { dim: .82 });
@@ -65,9 +55,10 @@ export function createReefScene({ THREE, scene, audio, reducedMotion = () => fal
   const come = createPathMover([[L.ashore.x, 0, L.ashore.z], [-3.2, 0, -4], [L.friend.x, 0, L.friend.z]]);
   const walk = createPathMover([[L.start.x, 0, L.start.z], [1, 0, .6], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createReefFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = -1.6;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -78,8 +69,8 @@ export function createReefScene({ THREE, scene, audio, reducedMotion = () => fal
   const beside = () => place(columbus, come, 1, face(L.friend, L.cacique), 0);
   function calm() {
     resetTravel(chief.travel); resetTravel(columbus.travel);
-    Object.assign(friends.state, { tilt: 1, saved: clock.settled ? 1 : 0, hurry: 0 });
-    if (clock.settled) beside();
+    Object.assign(friends.state, { tilt: 1, saved: film.playing ? 0 : 1, hurry: 0 });
+    if (!film.playing) beside();
     chief.update(0); columbus.update(0);
   }
 
@@ -92,12 +83,12 @@ export function createReefScene({ THREE, scene, audio, reducedMotion = () => fal
     place(columbus, come, smooth(part(t, S.come)), face(L.friend, L.cacique), hold(t, [S.come[0], S.come[1] - .3], .5));
     Object.assign(columbus.travel, { wave: hold(t, S.ask, .8), bow: .5 * hold(t, S.thank, .8) });
     Object.assign(friends.state, { tilt: smooth(part(t, S.lean)), saved: part(t, S.save), hurry: hold(t, S.save, 1) });
-    if (clock.passed(.1)) sound('surf');
-    if (clock.passed(S.lean[0])) sound('creak');
-    if (clock.passed(S.come[0])) sound('steps');
-    if (clock.passed(S.send[0])) sound('conch');
-    if (clock.passed(S.save[0])) sound('paddle');
-    if (clock.passed(S.save[1])) { sound('drum'); sparkle(REEF_PLACES.cargo[0], 2.4, REEF_PLACES.cargo[1], 0xffe07a, 20); }
+    if (passed(.1)) sound('surf');
+    if (passed(S.lean[0])) sound('creak');
+    if (passed(S.come[0])) sound('steps');
+    if (passed(S.send[0])) sound('conch');
+    if (passed(S.save[0])) sound('paddle');
+    if (passed(S.save[1])) { sound('drum'); sparkle(REEF_PLACES.cargo[0], 2.4, REEF_PLACES.cargo[1], 0xffe07a, 20); }
   }
 
   function work(time) {
@@ -128,20 +119,23 @@ export function createReefScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [chief, columbus, crowd, friends, sea, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, chief, columbus, crowd, friends, sea]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, chief, columbus, crowd, friends, sea]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = -1.6; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const plain = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
-  return template.complete({ update, reset, music: MUSIC.reef, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.reef, tapTargets: [
     { id: 'guacanagari', object: chief.object, hit: chief.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[{ ...columbus, id: 'stranger', onTap: () => columbus.onTap() }, ...crowd.targets, ...friends.targets].map(plain),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }

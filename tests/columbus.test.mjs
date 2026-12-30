@@ -11,8 +11,8 @@ import { HALL } from '../stories/columbus/court.js';
 import { SAIL_POSE, SAIL_STEPS as PS, TRICKS as SAIL_TRICKS, TRICK_CINEMATICS as SAIL_CINEMATICS, sailGround } from '../stories/columbus/sail-scene.js';
 import { PALOS_PLACES } from '../stories/columbus/sail-friends.js';
 import { DECK_POSE, DECK_STEPS as DS, TRICKS as DECK_TRICKS, TRICK_CINEMATICS as DECK_CINEMATICS, deckGround } from '../stories/columbus/deck-scene.js';
-import { ISLAND_INTRO, ISLAND_POSE, ISLAND_STEPS as ISL, ISLAND_LAYOUT, TRICKS as ISLAND_TRICKS, TRICK_CINEMATICS as ISLAND_CINEMATICS, islandGround } from '../stories/columbus/island-scene.js';
-import { REEF_INTRO, REEF_POSE, REEF_STEPS as RS, TRICKS as REEF_TRICKS, TRICK_CINEMATICS as REEF_CINEMATICS, reefGround } from '../stories/columbus/reef-scene.js';
+import { ISLAND_POSE, ISLAND_STEPS as ISL, ISLAND_LAYOUT, TRICKS as ISLAND_TRICKS, TRICK_CINEMATICS as ISLAND_CINEMATICS, islandGround } from '../stories/columbus/island-scene.js';
+import { REEF_POSE, REEF_STEPS as RS, TRICKS as REEF_TRICKS, TRICK_CINEMATICS as REEF_CINEMATICS, reefGround } from '../stories/columbus/reef-scene.js';
 import { UNFAIR_INTRO, UNFAIR_POSE, UNFAIR_STEPS as US, TRICKS as UNFAIR_TRICKS, TRICK_CINEMATICS as UNFAIR_CINEMATICS, unfairGround } from '../stories/columbus/unfair-scene.js';
 import { TODAY_INTRO, TODAY_POSE, TODAY_STEPS as TS, TRICKS as TODAY_TRICKS, TRICK_CINEMATICS as TODAY_CINEMATICS, todayGround } from '../stories/columbus/today-scene.js';
 import { CHART_FOLK, COURT_FOLK, HARBOUR_FOLK, SHORE_FOLK } from '../stories/columbus/townsfolk.js';
@@ -181,13 +181,13 @@ test('deck: evening turns to night and land is sighted; the crew, the star and t
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`island: the cameras clear the village and the people (scale ${scale})`, () => {
-  for (const plan of [ISLAND_INTRO, ...Object.values(ISLAND_CINEMATICS)]) assertCameraClear(plan, islandGround, 30, scale, ISLAND_POSE);
+  for (const plan of Object.values(ISLAND_CINEMATICS)) assertCameraClear(plan, islandGround, 30, scale, ISLAND_POSE);
 });
 
 test('island: the child is the hero, the strangers come ashore; the parrot, the cotton and the beads take turns', () => {
   const b = open(6), hero = b.target('child'), stranger = b.target('stranger');
-  b.run(.1); assert.ok(stranger.object.position.z < -8, 'still at the water');
-  b.run(ISL.settle + 1);
+  b.scene.watch.start(); b.film(.1); assert.ok(stranger.object.position.z < -8, 'still at the water');
+  b.film(69.8); b.scene.reset();
   assert.ok(Math.hypot(stranger.object.position.x - ISLAND_LAYOUT.meet.x, stranger.object.position.z - ISLAND_LAYOUT.meet.z) < .05 && Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
   const gifts = { parrot: 'Flying parrot', cotton: 'Cotton ball', beads: 'Bead string' };
   for (const name of ISLAND_TRICKS.order) {
@@ -200,13 +200,13 @@ test('island: the child is the hero, the strangers come ashore; the parrot, the 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`reef: the cameras clear the beach, the cargo and the people (scale ${scale})`, () => {
-  for (const plan of [REEF_INTRO, ...Object.values(REEF_CINEMATICS)]) assertCameraClear(plan, reefGround, 30, scale, REEF_POSE);
+  for (const plan of Object.values(REEF_CINEMATICS)) assertCameraClear(plan, reefGround, 30, scale, REEF_POSE);
 });
 
 test('reef: the ship leans and the cargo is saved; the canoes, the cargo and the greeting take turns', () => {
   const b = open(7), hero = b.target('guacanagari'), hull = () => b.find('Wreck hull'), cargo = () => { let shown = 0; b.find('Saved cargo').traverse(part => { if (part.name === 'Cargo piece' && part.visible) shown++; }); return shown; };
-  b.run(.2); assert.ok(Math.abs(hull().rotation.z) < .03 && cargo() === 0, 'still upright, nothing ashore');
-  b.run(RS.settle + 1);
+  b.scene.watch.start(); b.film(.2); assert.ok(Math.abs(hull().rotation.z) < .03 && cargo() === 0, 'still upright, nothing ashore');
+  b.film(69.7); b.scene.reset();
   assert.ok(hull().rotation.z > .1 && cargo() === 6 && Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
   for (const name of REEF_TRICKS.order) {
     assert.equal(hero.cinematic(), REEF_CINEMATICS[name]); hero.onTap({}); b.run(2.4);
@@ -296,6 +296,25 @@ test('Columbus idea and court Watch integration', () => {
 test('Columbus sail and deck Watch integration', () => {
   for (const index of [4, 5]) {
     const b = open(index), film = b.scene.watch, hero = b.target('christopher');
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+
+test('Columbus island and reef Watch integration', () => {
+  for (const [index, id] of [[6, 'child'], [7, 'guacanagari']]) {
+    const b = open(index), film = b.scene.watch, hero = b.target(id);
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);
     assert.equal(film.shots.length, 7);
