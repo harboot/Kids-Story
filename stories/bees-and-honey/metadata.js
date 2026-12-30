@@ -49,10 +49,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'wax',
   title: 'A Lid of Wax',
   text: 'The honey is ready. Bibi closes the little six-sided room with a lid of wax.',
+  narration: ["The honey is ready in its little rooms.","Bibi looks at a room full of honey.","She goes down to the edge.","Bibi works around the room with wax.","Her sisters close their rooms too.","Bibi finishes the lid and marks it with a flower.","The bees have sealed their honey rooms!"],
 }), Object.freeze({
   id: 'breakfast',
   title: 'A Sweet Breakfast',
   text: 'The beekeeper takes some honey and leaves plenty for the bees. Bread and honey, yum! Thank you, Bibi!',
+  narration: ["The beekeeper has taken a little honey, leaving plenty for the bees.","Bibi flies over to the breakfast table.","The beekeeper gets the honey ready.","Honey runs onto the bread.","The child watches the golden honey spread.","The child lifts the bread and takes a bite.","Yum! Thank you, Bibi and the bees!"],
 }), closing]);
 export const metadata = Object.freeze({ id: 'bees-and-honey', title: 'How Bees Make Honey',
   canvasLabel: 'How Bees Make Honey interactive 3D story', scenes });

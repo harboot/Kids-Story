@@ -4,7 +4,8 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createBreakfastFilm } from './breakfast-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { BIBI, TITI, createBee, crowdBeeShape, footing } from './bee.js';
 import { addBreakfastFriends } from './breakfast-friends.js';
@@ -61,7 +62,7 @@ export const WONDER_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window))), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), BEES = 30, PETALS = 60, MEMORIES = 7;
 
 export function createBreakfastScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'breakfast'), ...BREAKFAST_POSE, renderScene: scene, intro: BREAKFAST_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'breakfast'), ...BREAKFAST_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true }), { mesh, round, box, matte } = kit;
   setupSceneLighting(THREE, scene, { sky: 0xa8dcfa, fog: [50, 170], hemisphere: [0xffffff, 0xa8b878, 2.2], sun: { color: 0xfff0cc, intensity: 2.2, position: [5, 12, 6] } });
   const sound = createStorySound(audio), garden = createGarden(THREE, scene, kit), set = createPropSet(THREE, scene, sound); addBreakfastFriends(THREE, set, kit);
@@ -92,7 +93,9 @@ export function createBreakfastScene({ THREE, scene, audio, reducedMotion = () =
   const sparkles = createSparkles(THREE, scene, { count: 80 }), spot = { x: 0, y: 0, z: 0 }, sparkle = ([x, y, z], tint, amount = 14) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1.4, tint }); };
 
   let heading = 0, next = 0, now = WONDERS.order[0], joy = 0, turn = 0, laugh = 0;
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createBreakfastFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   const still = Object.freeze({ rear: UPRIGHT, flap: 0, walk: 0, sleep: 0, open: 0, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
   function calm() { joy = turn = laugh = 0; heading = FRONT; Object.assign(bibi, still); bibi.object.position.set(...L.stand); for (const { bubble } of bubbles) bubble.visible = false; swarm.mesh.visible = petals.mesh.visible = false; }
   /** The bread: `lift` from the plate (0) to the mouth (1), `down` to where the child holds it, `run` of honey. */
@@ -102,7 +105,7 @@ export function createBreakfastScene({ THREE, scene, audio, reducedMotion = () =
     keeper.hands = [[-1.7, .42, 3.7], seenBy(KEEPER, [at[0], at[1] + 2.3, at[2]])];
   }
   function settled() { calm(); Object.assign(titi, still); }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { taps.nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -114,7 +117,7 @@ export function createBreakfastScene({ THREE, scene, audio, reducedMotion = () =
     Object.assign(titi, still, { wave: hold(t, [1.6, 3.4], .5), cheer: Math.max(thanks, hold(t, [S.bite, S.bite + 1.2], .4)) });
     serve({ pour: smooth(part(t, [S.pour[0], S.run[0]])) * (1 - smooth(part(t, [S.run[1] + .1, S.pour[1]]))), run: smooth(part(t, S.run)), grab: part(t, S.grab), lift: part(t, S.lift), down: part(t, S.lower), bitten: t >= S.bite }, t);
     const near = hold(t, [S.pour[0], S.lift[0]], .7); Object.assign(child, { look: .3 * near, nod: .2 * near, open: hold(t, [S.lift[1] - .5, S.bite], .25), chew: hold(t, S.chew, .3), joy: hold(t, [S.bite, S.settle - .3], .3) }); Object.assign(keeper, { look: -.35 * near - .3 * hold(t, [S.lift[0], S.thanks[0]], .6), nod: .22 * near, joy: hold(t, [S.bite + .6, S.settle - .3], .3) }); joy = .6 * thanks;
-    if (clock.passed(.2)) sound('takeoff'); if (clock.passed(S.fly[1])) { sound('land'); sparkle(L.stand, 0xffe07a); } if (clock.passed(S.run[0])) sound('spread'); if (clock.passed(S.bite)) { sound('crunch'); sparkle(beside(CHILD, EAT), 0xffd860, 20); } if (clock.passed(S.thanks[0])) sound('thanks');
+    if (passed(.2)) sound('takeoff'); if (passed(S.fly[1])) { sound('land'); sparkle(L.stand, 0xffe07a); } if (passed(S.run[0])) sound('spread'); if (passed(S.bite)) { sound('crunch'); sparkle(beside(CHILD, EAT), 0xffd860, 20); } if (passed(S.thanks[0])) sound('thanks');
   }
 
   function work(n, dt) {
@@ -139,28 +142,31 @@ export function createBreakfastScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), tickled = taps.child.step(step), pleased = taps.keeper.step(step), shaken = taps.jar.step(step), called = taps.hives.step(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), tickled = taps.child.step(step), pleased = taps.keeper.step(step), shaken = taps.jar.step(step), called = taps.hives.step(step);
+    if (film.playing) opening(t, step);
     else {
       const n = wonder.update(step); if (wonder.active) work(n, step); else if (n >= 0) calm();
       const fun = Math.max(tickled, laugh); serve({}, t); Object.assign(child, { open: .8 * fun * (.75 + .25 * Math.sin(t * 9)), joy: Math.max(fun, joy), chew: 0, look: .12 * Math.sin(t * .4) * (1 - fun), nod: -.12 * fun, lean: -.05 * fun }); Object.assign(keeper, { look: .15 * Math.sin(t * .35 + 1) * (1 - pleased), nod: .18 * pleased * Math.sin(t * 2.4), joy: Math.max(pleased, joy, laugh), open: .4 * pleased, lean: 0 }); keeper.hands[0] = mix(keeper.hands[0], [-2.6, 4.6 + .35 * Math.sin(t * 5), 2.6], smooth(pleased));
       titi.cheer = Math.max(cheerful, .8 * joy); titi.flap = cheerful;
     }
+    passed = () => false;
     bibi.object.rotation.y = heading + turn; const told = bibi.look; bibi.look += .3 * nudged * Math.sin(t * 5);
     jar.position.y = .4 * shaken * Math.sin(t * 3.4) ** 2; jar.rotation.z = .07 * shaken * Math.sin(t * 3.4); garden.swing(called, t);
     titi.object.position.set(L.titi[0], L.titi[1] + .5 * Math.max(cheerful, .6 * joy) * Math.sin(t * 3.2) ** 2, L.titi[2]); titi.object.rotation.y = .7 + .3 * cheerful * Math.sin(t * 2);
     for (const thing of [garden, child, keeper, bibi, titi, sparkles]) thing.update(step);
     bibi.look = told; set.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, garden, child, keeper, bibi, titi, set, ...Object.values(taps)]) thing.reset();
-    sparkles.clear(); next = heading = 0; now = WONDERS.order[0]; calm(); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [wonder, garden, child, keeper, bibi, titi, set, ...Object.values(taps)]) thing.reset();
+    sparkles.clear(); next = heading = 0; now = WONDERS.order[0]; calm(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.breakfast, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.breakfast, tapTargets: [
     { id: 'bibi', object: bibi.object, hit: hits.bibi, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'titi', object: titi.object, hit: hits.titi, onTap: taps.titi.onTap }, { id: 'child', object: child.object, hit: hits.child, onTap: taps.child.onTap }, { id: 'keeper', object: keeper.object, hit: hits.keeper, onTap: taps.keeper.onTap }, { id: 'jar', object: jar, hit: hits.jar, onTap: taps.jar.onTap }, { id: 'hives', object: garden.hives, onTap: taps.hives.onTap },
     ...set.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
