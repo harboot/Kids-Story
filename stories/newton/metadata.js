@@ -29,10 +29,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'cambridge',
   title: 'Off to Cambridge',
   text: 'Isaac goes to a big school in Cambridge. He works for his meals, and he reads and reads.',
+  narration: ["In 1661, Isaac goes to Trinity College in Cambridge.","He walks through the great gate carrying his books.","At college, Isaac works to help pay for his meals.","He sets his books down and goes to fetch a tray.","Isaac carries dinner to a master at the college.","After serving the meal, he returns to his books.","Isaac sits down to read and study."],
 }), Object.freeze({
   id: 'apple',
   title: 'The Falling Apple',
   text: 'Plop, an apple falls! Why does it always fall down, and never up?',
+  narration: ["Isaac is home in Woolsthorpe, sitting beneath an apple tree.","He reads quietly while an apple hangs above.","The apple loosens and falls beside him. Plop!","Isaac looks up from his book and notices the fallen apple.","He walks over and picks it up.","Isaac looks at the tree and wonders why the apple falls down.","The question stays with him as he returns to his seat."],
 }), Object.freeze({
   id: 'rainbow',
   title: 'A Rainbow in the Room',

@@ -11,8 +11,10 @@ import { LANTERN_TIME } from '../stories/newton/lantern-watch.js';
 import { SHEEP_TIME } from '../stories/newton/sheep-watch.js';
 import { LANTERN_LAYOUT as LL, LANTERN_POSE, LANTERN_STEPS as LS, LOOP_CINEMATIC, LOOP_STORY, lanternGround } from '../stories/newton/lantern-scene.js';
 import { HERD_CINEMATIC, HERD_STORY, SHEEP_LAYOUT as SL, SHEEP_POSE, SHEEP_STEPS as SS, sheepGround } from '../stories/newton/sheep-scene.js';
-import { CAMBRIDGE_INTRO, CAMBRIDGE_LAYOUT as CL, CAMBRIDGE_POSE, CAMBRIDGE_STEPS as CS, DINNER_CINEMATIC, DINNER_STORY, cambridgeGround } from '../stories/newton/cambridge-scene.js';
-import { APPLE_INTRO, APPLE_LAYOUT as AL, APPLE_POSE, APPLE_STEPS as AS, PLOP_CINEMATIC, PLOP_STORY, appleGround } from '../stories/newton/apple-scene.js';
+import { CAMBRIDGE_TIME } from '../stories/newton/cambridge-watch.js';
+import { APPLE_TIME } from '../stories/newton/apple-watch.js';
+import { CAMBRIDGE_LAYOUT as CL, CAMBRIDGE_POSE, CAMBRIDGE_STEPS as CS, DINNER_CINEMATIC, DINNER_STORY, cambridgeGround } from '../stories/newton/cambridge-scene.js';
+import { APPLE_LAYOUT as AL, APPLE_POSE, APPLE_STEPS as AS, PLOP_CINEMATIC, PLOP_STORY, appleGround } from '../stories/newton/apple-scene.js';
 import { LENS_CINEMATIC, LENS_STORY, RAINBOW_INTRO, RAINBOW_LAYOUT as RL, RAINBOW_POSE, RAINBOW_STEPS as RS, rainbowGround } from '../stories/newton/rainbow-scene.js';
 import { PEEK, TELESCOPE_INTRO, TELESCOPE_LAYOUT as TL, TELESCOPE_POSE, TELESCOPE_STEPS as TS, VENUS_CINEMATIC, VENUS_STORY, telescopeGround } from '../stories/newton/telescope-scene.js';
 import { ORBIT_CINEMATIC, ORBIT_STORY, QUESTION_INTRO, QUESTION_LAYOUT as QL, QUESTION_POSE, QUESTION_STEPS as QS, questionGround } from '../stories/newton/question-scene.js';
@@ -160,7 +162,21 @@ test('sheep: they slip out while he reads; a tap calls them home and off they go
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`cambridge: the cameras clear the court (scale ${scale})`, () => {
-  for (const plan of [CAMBRIDGE_INTRO, DINNER_CINEMATIC]) assertCameraClear(plan, cambridgeGround, 16, scale, CAMBRIDGE_POSE);
+  assertCameraClear(DINNER_CINEMATIC, cambridgeGround, 16, scale, CAMBRIDGE_POSE);
+});
+
+test('Newton Cambridge and apple Watch films start on request and restore Play', () => {
+  for (const index of [4, 5]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    assert.equal(scene.config.intro, undefined);
+    assert.equal(scene.watch.playing, false);
+    assert.equal(scene.watch.duration, 70);
+    assert.equal(scene.watch.captionTimes.length, 7);
+    scene.watch.start(); assert.equal(scene.watch.playing, true);
+    scene.reset(); assert.equal(scene.watch.playing, false);
+    for (const target of scene.tapTargets) assert.doesNotThrow(() => target.onTap({}));
+    loader.unload();
+  }
 });
 
 test('cambridge: books down, dinner served, then he reads; a tap sends him round once more', () => {
@@ -170,9 +186,14 @@ test('cambridge: books down, dinner served, then he reads; a tap sends him round
   const at = (node, [x, , z]) => Math.hypot(node.position.x - x, node.position.z - z) < .1;
   const seated = () => Math.hypot(isaac.position.x - CL.seat[0], isaac.position.z - CL.seat[1]) < .1 && book.visible;
   for (let play = 0; play < 2; play++) {
+    scene.watch.start(); scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(CAMBRIDGE_TIME(time) * 60));
+      for (; frame < end; frame++) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+    };
     assert.ok(isaac.position.z < -8 && at(tray, CL.trayOut) && !book.visible);
-    run(2); assert.ok(Math.hypot(books.position.x - isaac.position.x, books.position.z - isaac.position.z) < 1, 'carried');
-    run(CS.settle - 1.5);
+    to(2); assert.ok(Math.hypot(books.position.x - isaac.position.x, books.position.z - isaac.position.z) < 1, 'carried');
+    to(CS.settle - .05);
     assert.ok(seated() && at(books, CL.books) && at(tray, CL.trayIn) && food.visible);
     scene.reset();
   }
@@ -186,7 +207,7 @@ test('cambridge: books down, dinner served, then he reads; a tap sends him round
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`apple: the cameras clear the orchard trees (scale ${scale})`, () => {
-  for (const plan of [APPLE_INTRO, PLOP_CINEMATIC]) assertCameraClear(plan, appleGround, 16, scale, APPLE_POSE);
+  assertCameraClear(PLOP_CINEMATIC, appleGround, 16, scale, APPLE_POSE);
 });
 
 test('apple: it falls beside him, he picks it up; a tap drops one more and a new one grows', () => {
@@ -195,10 +216,15 @@ test('apple: it falls beside him, he picks it up; a tap drops one more and a new
   const isaac = find('Isaac'), apple = find('Fallen apple'), second = find('Second apple');
   const at = (node, [x, y, z]) => Math.hypot(node.position.x - x, node.position.y - y, node.position.z - z) < .1;
   for (let play = 0; play < 2; play++) {
+    scene.watch.start(); scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(APPLE_TIME(time) * 60));
+      for (; frame < end; frame++) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+    };
     assert.ok(at(apple, AL.branch) && at(second, AL.branch2) && find('Book').visible, JSON.stringify([play, apple.position, second.position, find('Book').visible]));
-    run(AS.fall[1] + .5); assert.ok(at(apple, AL.ground));
+    to(AS.fall[1] + .5); assert.ok(at(apple, AL.ground));
     assert.ok(Math.hypot(apple.position.x - isaac.position.x, apple.position.z - isaac.position.z) > 1, 'beside him, not on his head');
-    run(AS.settle - AS.fall[1]); assert.ok(at(apple, AL.onBench) && Math.hypot(isaac.position.x - AL.seat[0], isaac.position.z - AL.seat[1]) < .1);
+    to(AS.settle - .05); assert.ok(at(apple, AL.onBench) && Math.hypot(isaac.position.x - AL.seat[0], isaac.position.z - AL.seat[1]) < .1);
     scene.reset();
   }
   run(AS.settle + .5);
