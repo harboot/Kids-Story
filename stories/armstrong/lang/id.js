@@ -5,9 +5,11 @@ export default Object.freeze({
   ar: { character: 'roket', place: 'Taruh Roket' },
   scenes: {
     'first-flight': { title: 'Si Angsa Kaleng',
-      text: 'Neil kecil naik pesawat untuk pertama kalinya. Ayah takut, tetapi Neil senang sekali!' },
+      text: 'Neil kecil naik pesawat untuk pertama kalinya. Ayah takut, tetapi Neil senang sekali!',
+      narration: ["Pada tahun 1936, Neil kecil naik pesawat untuk pertama kali bersama ayahnya.","Pesawat logam besar itu naik di atas ladang.","Ayah merasa agak takut saat pesawat berbelok.","Neil senang melihat ke luar jendela.","Pesawat kembali menuju lapangan terbang.","Setelah mendarat, Neil dan ayahnya keluar dari pesawat.","Neil senang sekali bisa terbang!"] },
     'model-planes': { title: 'Kamar Penuh Pesawat',
-      text: 'Neil membuat pesawat model, satu demi satu. Tak lama kemudian, kamarnya penuh pesawat!' },
+      text: 'Neil membuat pesawat model, satu demi satu. Tak lama kemudian, kamarnya penuh pesawat!',
+      narration: ["Di rumah, Neil suka membuat pesawat model.","Ia mengerjakan sebuah model baru dengan hati-hati.","Sedikit demi sedikit, bagian-bagiannya terpasang.","Neil menyelesaikan model itu dan mengangkatnya.","Ia membawanya melintasi kamar.","Pesawat model lain muncul satu demi satu.","Tak lama kemudian, kamarnya penuh pesawat!"] },
     airfield: { title: 'Sayap Sebelum Roda',
       text: 'Neil bekerja di toko untuk membayar pelajaran terbang. Di usia enam belas ia bisa menerbangkan pesawat, tetapi belum bisa menyetir mobil!' },
     'rocket-plane': { title: 'Pesawat Roket',

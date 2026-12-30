@@ -4,7 +4,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createFirstFlightFilm } from './first-flight-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createAirShow, showGround } from './air-show.js';
 import { FIELD_PLACES, createAirfieldFriends, friendsGround } from './airfield-friends.js';
@@ -41,15 +42,6 @@ export const openGround = (x, z) => Math.max(friendsGround(x, z), showGround(x, 
 /** The same with the plane standing on the strip. */
 export const airfieldGround = (x, z) => Math.max(openGround(x, z), gooseGround(x - STRIP.x, Math.abs(z - STRIP.z)));
 export const FLIGHT_POSE = neilPose([0, 0, 0], { orbitGround: airfieldGround });
-export const FLIGHT_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    ...besideKeys(S.fly, 0, 9.3, { along: -.8 }), // beside the windows, all the way round
-    { t: 10.6, look: [-1.8, 1.5, -8.5], angle: .25, distance: 6.6, height: 1.9 }, // out of the door
-    { t: 11.6, look: [-.8, 1.3, -3.6], angle: .22, distance: 6.2, height: 1.4 },
-    { t: 12.7, look: [0, 1.3, 0], angle: .12, distance: 4.9, height: 1 }, // again, again!
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['plane', 'moon', 'again']),
   plane: Object.freeze({ end: 8, out: [.2, 1.2], round: [.5, 5.9], home: [5, 6.1], fly: [.1, 6.1], cheer: [6.5, 7.4] }),
   moon: Object.freeze({ end: 8, turn: [0, 6], wave: [.8, 3.4], wink: [2.4, 5.6], cheer: [4, 5.4] }),
@@ -64,7 +56,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const toDad = Math.atan2(L.dad.x, L.dad.z), toMoon = Math.atan2(...FIELD_PLACES.moon);
 
 export function createFirstFlightScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'first-flight'), ...FLIGHT_POSE, renderScene: scene, intro: FLIGHT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'first-flight'), ...FLIGHT_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xcdeafa, fog: [60, 150], hemisphere: [0xf8fcff, 0x8a9a62, 2.1], sun: { color: 0xffeec4, intensity: 2.1, position: [-7, 11, 8] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene);
@@ -74,16 +66,17 @@ export function createFirstFlightScene({ THREE, scene, audio, reducedMotion = ()
   const crowd = createCrowd(THREE, scene, kit, AIRFIELD_FOLK, { sound }), show = createAirShow(THREE, scene, kit, { sound }), sparkles = createSparkles(THREE, scene, { count: 60 });
   const [dx, dz] = L.door, run = createPathMover([[dx, 0, dz], [-2, 0, -6], [-.6, 0, -2.4], [0, 0, 0]]), totter = createPathMover([[dx, 0, dz], [-3.4, 0, -7], [-2.7, 0, -3.6], [L.dad.x, 0, L.dad.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createFirstFlightFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = 0, following = 0, ride = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.neil.yaw; trick.start(); },
   };
   // The plane itself: a tap starts its engines.
-  const plane = { id: 'plane', object: goose.object, hit: goose.hit, onTap() { sound('engine'); if (clock.settled) ride = 2.6; } };
+  const plane = { id: 'plane', object: goose.object, hit: goose.hit, onTap() { sound('engine'); if (!film.playing) ride = 2.6; } };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
   /** The plane at the part u (0..1) of its round trip. */
   function place(u) { const at = flightAt(u); goose.object.position.set(at.x, at.y, at.z); goose.object.rotation.set(-at.pitch, at.yaw, -at.lean); }
@@ -101,11 +94,11 @@ export function createFirstFlightScene({ THREE, scene, audio, reducedMotion = ()
     following = t < S.dad[0] ? slow.yaw : turnToward(following, t < S.dad[1] - .3 ? slow.yaw : L.dad.yaw, dt);
     Object.assign(neil.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, walk: hold(t, [S.neil[0], S.neil[1] - .2], .3), cheer: hold(t, S.cheer, .6) });
     Object.assign(dad.travel, { weight: 1, x: slow.position[0], z: slow.position[2], yaw: following, walk: walking * .8, shake: hold(t, [S.dad[0], S.settle], .5) });
-    if (clock.passed(.1)) sound('takeoff');
-    if (clock.passed(7.4)) sound('landing');
-    if (clock.passed(S.neil[0])) sound('steps');
-    if (clock.passed(S.dad[0] + 1)) sound('wobble');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffd23a); }
+    if (passed(.1)) sound('takeoff');
+    if (passed(7.4)) sound('landing');
+    if (passed(S.neil[0])) sound('steps');
+    if (passed(S.dad[0] + 1)) sound('wobble');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -144,24 +137,27 @@ export function createFirstFlightScene({ THREE, scene, audio, reducedMotion = ()
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else {
       goose.power = 0;
       if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
       ride = Math.max(0, ride - step); goose.power = Math.max(goose.power, hold(2.6 - ride, [0, 2.5], .7));
     }
+    passed = () => false;
     for (const thing of [neil, dad, goose, crowd, friends, show, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, neil, dad, goose, crowd, friends, show, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, neil, dad, goose, crowd, friends, show, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = following = ride = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene); // many visitors: fewer draw calls
-  return template.complete({ update, reset, music: MUSIC['first-flight'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['first-flight'], tapTargets: [
     { ...targetOf(neil), cinematic: story.cinematic, onTap: story.onTap },
     ...[dad, plane, ...crowd.targets, ...friends.targets, ...show.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
