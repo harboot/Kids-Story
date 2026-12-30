@@ -13,8 +13,8 @@ import { PALOS_PLACES } from '../stories/columbus/sail-friends.js';
 import { DECK_POSE, DECK_STEPS as DS, TRICKS as DECK_TRICKS, TRICK_CINEMATICS as DECK_CINEMATICS, deckGround } from '../stories/columbus/deck-scene.js';
 import { ISLAND_POSE, ISLAND_STEPS as ISL, ISLAND_LAYOUT, TRICKS as ISLAND_TRICKS, TRICK_CINEMATICS as ISLAND_CINEMATICS, islandGround } from '../stories/columbus/island-scene.js';
 import { REEF_POSE, REEF_STEPS as RS, TRICKS as REEF_TRICKS, TRICK_CINEMATICS as REEF_CINEMATICS, reefGround } from '../stories/columbus/reef-scene.js';
-import { UNFAIR_INTRO, UNFAIR_POSE, UNFAIR_STEPS as US, TRICKS as UNFAIR_TRICKS, TRICK_CINEMATICS as UNFAIR_CINEMATICS, unfairGround } from '../stories/columbus/unfair-scene.js';
-import { TODAY_INTRO, TODAY_POSE, TODAY_STEPS as TS, TRICKS as TODAY_TRICKS, TRICK_CINEMATICS as TODAY_CINEMATICS, todayGround } from '../stories/columbus/today-scene.js';
+import { UNFAIR_POSE, UNFAIR_STEPS as US, TRICKS as UNFAIR_TRICKS, TRICK_CINEMATICS as UNFAIR_CINEMATICS, unfairGround } from '../stories/columbus/unfair-scene.js';
+import { TODAY_POSE, TODAY_STEPS as TS, TRICKS as TODAY_TRICKS, TRICK_CINEMATICS as TODAY_CINEMATICS, todayGround } from '../stories/columbus/today-scene.js';
 import { CHART_FOLK, COURT_FOLK, HARBOUR_FOLK, SHORE_FOLK } from '../stories/columbus/townsfolk.js';
 import { HARBOUR_PLACES } from '../stories/columbus/harbour-friends.js';
 import { SHORE_LAYOUT, SHORE_POSE, SHORE_STEPS as SS, TRICKS as SHORE_TRICKS, TRICK_CINEMATICS as SHORE_CINEMATICS, shoreGround } from '../stories/columbus/shore-scene.js';
@@ -218,7 +218,7 @@ test('reef: the ship leans and the cargo is saved; the canoes, the cargo and the
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`unfair: the cameras clear the village in the rain (scale ${scale})`, () => {
-  for (const plan of [UNFAIR_INTRO, ...Object.values(UNFAIR_CINEMATICS)]) assertCameraClear(plan, unfairGround, 30, scale, UNFAIR_POSE);
+  for (const plan of Object.values(UNFAIR_CINEMATICS)) assertCameraClear(plan, unfairGround, 30, scale, UNFAIR_POSE);
 });
 
 test('unfair: quiet and without a cheer; the child and mother hold each other; three gentle moments take turns', () => {
@@ -226,7 +226,7 @@ test('unfair: quiet and without a cheer; the child and mother hold each other; t
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const target = id => scene.tapTargets.find(entry => entry.id === id), hero = target('child');
   assert.ok(!target('columbus') && !target('stranger'), 'no one from the ships is here');
-  run(US.settle + 1);
+  scene.watch.start(); scene.reset();
   assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
   for (const name of UNFAIR_TRICKS.order) {
     assert.equal(hero.cinematic(), UNFAIR_CINEMATICS[name]); hero.onTap({}); run(UNFAIR_TRICKS[name].end + 1);
@@ -238,12 +238,12 @@ test('unfair: quiet and without a cheer; the child and mother hold each other; t
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`today: the cameras clear the beach and the family (scale ${scale})`, () => {
-  for (const plan of [TODAY_INTRO, ...Object.values(TODAY_CINEMATICS)]) assertCameraClear(plan, todayGround, 30, scale, TODAY_POSE);
+  for (const plan of Object.values(TODAY_CINEMATICS)) assertCameraClear(plan, todayGround, 30, scale, TODAY_POSE);
 });
 
 test('today: the dancers go round the drum; the dance, the old words and the map take turns', () => {
   const b = open(9), hero = b.target('child'), dancer = () => b.target('dancer').object.position;
-  b.run(TS.settle + 1);
+  b.scene.watch.start(); b.scene.reset();
   assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
   const from = dancer().clone(); b.run(3);
   assert.ok(dancer().distanceTo(from) > 1, 'the dancers go round');
@@ -315,6 +315,25 @@ test('Columbus sail and deck Watch integration', () => {
 test('Columbus island and reef Watch integration', () => {
   for (const [index, id] of [[6, 'child'], [7, 'guacanagari']]) {
     const b = open(index), film = b.scene.watch, hero = b.target(id);
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+
+test('Columbus unfair and today Watch integration', () => {
+  for (const index of [8, 9]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('child');
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);
     assert.equal(film.shots.length, 7);

@@ -29,9 +29,11 @@ export default Object.freeze({
       text: 'Santa María kandas di karang. Pemimpin Taíno, Guacanagarí, mengirim orang-orangnya untuk menyelamatkan semua isi kapal.',
       narration: ["Pada malam Natal tahun 1492, Santa María berlayar dekat Hispaniola.","Kapal itu kandas di karang dan mulai miring.","Columbus datang ke darat dan mendekati Guacanagarí.","Ia meminta bantuan kepada pemimpin Taíno itu.","Guacanagarí mengirim orang-orangnya untuk membantu para pelaut.","Kano membawa orang dan muatan dari kapal yang kandas.","Orang-orang Guacanagarí membantu menyelamatkan isi kapal."] },
     unfair: { title: 'Yang Tidak Adil',
-      text: 'Columbus kembali membawa banyak pendatang. Mereka merampas kebebasan orang Taíno dan memaksa mereka bekerja, lalu banyak yang jatuh sakit dan meninggal. Itu salah.' },
+      text: 'Columbus kembali membawa banyak pendatang. Mereka merampas kebebasan orang Taíno dan memaksa mereka bekerja, lalu banyak yang jatuh sakit dan meninggal. Itu salah.',
+      narration: ["Columbus kembali dengan banyak pendatang.","Mereka merampas kebebasan orang Taíno.","Mereka memaksa orang Taíno untuk bekerja.","Banyak orang Taíno jatuh sakit dan meninggal.","Itu salah dan membawa kesedihan yang besar.","Di desa yang sunyi, seorang anak mendekati ibunya.","Mereka saling berpelukan erat."] },
     today: { title: 'Kami Masih Ada',
-      text: 'Pelayaran Columbus mengubah dunia. Keturunan Taíno masih hidup sampai sekarang. Kata “kano” dan “barbeku” berasal dari bahasa mereka!' },
+      text: 'Pelayaran Columbus mengubah dunia. Keturunan Taíno masih hidup sampai sekarang. Kata “kano” dan “barbeku” berasal dari bahasa mereka!',
+      narration: ["Kini, keturunan Taíno tinggal di berbagai tempat.","Sebuah keluarga dan para tetangga berkumpul di taman kota.","Mereka berbagi musik dan menari bersama.","Bahasa Taíno menyumbangkan kata-kata ke bahasa lain.","Kata “kano” dan “barbeku” berasal dari bahasa Taíno.","Pelayaran Columbus mengubah dunia.","Orang dan budaya Taíno masih ada hingga sekarang."] },
   },
   reading: {
     cardText: 'Baca kisah hidup Christopher Columbus selengkapnya dan temukan fakta tentang pelayarannya.',
