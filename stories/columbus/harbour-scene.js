@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createHarbourFilm } from './harbour-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
@@ -32,18 +33,6 @@ const folkGround = crowdGround(HARBOUR_FOLK);
 export const harbourGround = (x, z) => Math.max(friendsGround(x, z), folkGround(x, z),
   Math.hypot(x - L.susanna.x, z - L.susanna.z) < .9 ? 2 : 0, Math.hypot(x - L.domenico.x, z - L.domenico.z) < .9 ? 2.2 : 0);
 export const HARBOUR_POSE = christopherPose([0, 0, 0], { orbitGround: harbourGround });
-export const HARBOUR_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-9, 2.6, -16], angle: .25, distance: 10, height: 2.4 }, // a ship comes home
-    { t: 3, look: [-5, 2.4, -15], angle: -.1, distance: 9, height: 2 },
-    { t: 4.8, look: [-8.4, 1.1, 3.2], angle: .55, distance: 4.6, height: 1.7 }, // the weaver's house
-    { t: 6.6, look: [-4.6, 1.1, 2.6], angle: .7, distance: 5, height: 1.7 }, // off he runs
-    { t: 8.8, look: [0, 1.3, -.8], angle: .2, distance: 5.4, height: 1.8 }, // to see it from the quay
-    { t: 10.6, look: [-.6, 1.6, -4], angle: .12, distance: 8, height: 1.6 },
-    { t: 12, look: [0, 1.2, 0], angle: .1, distance: 4.4, height: .9 }, // hooray
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['boat', 'gulls', 'ship']),
   boat: Object.freeze({ end: 8, lift: [.3, 6.2], spin: [1.4, 5.6], cheer: [6.6, 7.2] }),
   gulls: Object.freeze({ end: 8.4, throw: [.3, 2.4], come: [1, 2.6], go: [5.8, 7.6], cheer: [6, 7.2] }),
@@ -67,7 +56,7 @@ function createToys(THREE, scene, kit) {
 }
 
 export function createHarbourScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'harbour'), ...HARBOUR_POSE, renderScene: scene, intro: HARBOUR_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'harbour'), ...HARBOUR_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xcfeafa, fog: [40, 115], hemisphere: [0xf6fbff, 0x8a7a62, 2.1], sun: { color: 0xffedc4, intensity: 2.1, position: [-6, 10, 8] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene), sea = createSea(THREE, scene);
@@ -80,9 +69,10 @@ export function createHarbourScene({ THREE, scene, audio, reducedMotion = () => 
   const toys = createToys(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 60 });
   const run = createPathMover([[L.start.x, 0, L.start.z], [-4.6, 0, 3.9], [-1.6, 0, 3.3], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createHarbourFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -103,12 +93,12 @@ export function createHarbourScene({ THREE, scene, audio, reducedMotion = () => 
     heading = t < S.run[0] ? facing : turnToward(heading, facing, dt);
     Object.assign(boy.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, walk: moving, wave: hold(t, S.wave, .7), cheer: hold(t, S.cheer, .7) });
     friends.state.salute = hold(t, [S.horn, S.horn + 1.4], .6);
-    if (clock.passed(.1)) sound('harbour');
-    if (clock.passed(3.9)) sound('loom');
-    if (clock.passed(S.run[0])) sound('steps');
-    if (clock.passed(S.wave[0])) sound('hello');
-    if (clock.passed(S.horn)) sound('horn');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffd23a); }
+    if (passed(.1)) sound('harbour');
+    if (passed(3.9)) sound('loom');
+    if (passed(S.run[0])) sound('steps');
+    if (passed(S.wave[0])) sound('hello');
+    if (passed(S.horn)) sound('horn');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffd23a); }
   }
 
   function work(n) {
@@ -148,20 +138,23 @@ export function createHarbourScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [boy, mother, father, crowd, friends, sea, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, boy, mother, father, crowd, friends, sea, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, boy, mother, father, crowd, friends, sea, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.harbour, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.harbour, tapTargets: [
     { ...targetOf(boy), cinematic: story.cinematic, onTap: story.onTap },
     ...[mother, father, ...crowd.targets, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

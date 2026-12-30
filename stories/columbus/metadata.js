@@ -9,10 +9,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'harbour',
   title: 'The Boy by the Harbour',
   text: 'In the city of Genoa, little Christopher lived with a family of wool weavers. What he loved most was watching the ships come and go.',
+  narration: ["In Genoa, ships sailed in and out of the harbour.","Young Christopher loved to watch them.","His family worked with wool in their home.","When a ship came by, Christopher ran to the quay.","He waved to the sailors from the shore.","The ship answered as it came into the harbour.","Christopher watched, delighted by the busy sea."],
 }), Object.freeze({
   id: 'shore',
   title: 'Swimming to Shore',
   text: 'One day his ship sank! Christopher held on to a piece of wood and swam to the shore of Portugal.',
+  narration: ["Years later, Christopher was sailing at sea.","In 1476, his ship sank off Portugal.","He held on to a piece of wood.","With the wood to support him, he swam toward shore.","At last he reached the shallow water.","He walked onto the shore of Portugal.","Safe on land, Christopher could rest."],
 }), Object.freeze({
   id: 'idea',
   title: 'The Big Idea',
