@@ -1,9 +1,10 @@
+import { createRoadFilm } from './road-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -64,7 +65,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const lerp = (a, b, k) => a + (b - a) * k, part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createRoadScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'road'), ...ROAD_POSE, renderScene: scene, intro: ROAD_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'road'), ...ROAD_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xc4e6f4, fog: [28, 61], fogColor: 0xdcecea, hemisphere: [0xf4fbff, 0x9ab070, 2.2], sun: { color: 0xfff2d4, intensity: 2.1, position: [5, 10, 8] } });
   const sky = addSky(THREE, scene, { top: 0x3f98e4, mid: 0x98d4f6, horizon: 0xf4f4e0, sun: { direction: [-.6, .5, -.6], color: 0xfff4c0, size: 6 } });
@@ -75,9 +76,10 @@ export function createRoadScene({ THREE, scene, audio, reducedMotion = () => fal
   scene.updateMatrixWorld(true); const seatOf = one => DECK.seat - DECK.y - (one.joint('hips').getWorldPosition(new THREE.Vector3()).y - one.object.getWorldPosition(new THREE.Vector3()).y) + .1 * one.height / 1.82, seats = new Map([[hero, seatOf(hero)], [shania, seatOf(shania)]]);
 
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, shania]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createRoadFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); rest(); } });
-  const ready = () => clock.settled && !trick.active && !hero.busy, together = createCrowd([shania]), { ask, join } = together;
+  const ready = () => !film.playing && !trick.active && !hero.busy, together = createCrowd([shania]), { ask, join } = together;
   let next = 0, now = TRICKS.order[0], heading = 0, time = 0, sitting = 0, begun = 0;
   const rest = () => { country.lift = truck.wave = truck.honk = life.dance = 0; bunch.show(0, 0); bloom.hide(); seeds.hide(); };
   function settled() { sitting = 1; country.driven = Math.max(country.driven, drivenAt(S.settle)); country.cross = 1; country.walking = 0; truck.flying.fill(null); rest(); }
@@ -95,18 +97,18 @@ export function createRoadScene({ THREE, scene, audio, reducedMotion = () => fal
     for (let i = LOADED; i < LOAD.length; i++) {
       const n = i - LOADED, start = S.load + n * S.gap, u = part(t, [start, start + S.hop]), from = [L.pile[0] + (n % 2 ? .5 : -.5), .02 - DECK.y + Math.floor(n / 2) * -.4 + .8, L.pile[2]], k = smooth(u);
       truck.flying[i] = u >= 1 ? null : [0, 1, 2].map(m => lerp(from[m], LOAD[i][m], k) + (m === 1 ? arc(u, 1.1) : 0));
-      if (clock.passed(start + S.hop)) sound('thump');
+      if (passed(start + S.hop)) sound('thump');
     }
     country.cross = smooth(part(t, S.ducks)); country.walking = hold(t, S.ducks, .4); truck.honk = Math.max(hold(t, [2.9, 3.9], .3), hold(t, [12.3, 13], .3));
     ask(shania, 'clap', hold(t, [1, 2.6], .6)); ask(shania, 'cheer', hold(t, [5, 5.8], .6)); ask(shania, 'cheer', hold(t, [7.2, 8.4], .6)); ask(shania, 'wave', hold(t, [10.4, 12], .7)); ask(shania, 'cheer', hold(t, S.cheer, .6));
-    if (clock.passed(.1)) sound('hops');
-    if (clock.passed(3)) sound('honk');
-    if (clock.passed(3.5) || clock.passed(6.6)) sound('drive');
-    if (clock.passed(7)) sound('cheer');
-    if (clock.passed(8.6)) sound('beep');
-    if (clock.passed(S.ducks[0] + .5) || clock.passed(S.ducks[0] + 1.8)) sound('quack');
-    if (clock.passed(S.onward)) sound('honk');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 4, .3, 0xffffff); }
+    if (passed(.1)) sound('hops');
+    if (passed(3)) sound('honk');
+    if (passed(3.5) || passed(6.6)) sound('drive');
+    if (passed(7)) sound('cheer');
+    if (passed(8.6)) sound('beep');
+    if (passed(S.ducks[0] + .5) || passed(S.ducks[0] + 1.8)) sound('quack');
+    if (passed(S.onward)) sound('honk');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 4, .3, 0xffffff); }
   }
 
   function work(n, dt) {
@@ -142,20 +144,23 @@ export function createRoadScene({ THREE, scene, audio, reducedMotion = () => fal
   /** Sits somebody down on the sacks, hopping along with the load. */
   function seat(one, k) { one.travel.sit = k; one.object.position.y = seats.get(one) * k + .02 + truck.hopAt(one.travel.x || one.object.position.x) * k; }
   function update(dt) {
-    const frame = dt > 0 ? dt : 0, t = clock.update(frame); time += frame;
-    if (!clock.settled) opening(t, frame); else { country.driven += DRIVE.cruise * frame; const n = trick.update(frame); if (trick.active) work(n, frame); }
+    const frame = dt > 0 ? dt : 0, t = storyTime; time += frame;
+    if (film.playing) opening(t, frame); else { country.driven += DRIVE.cruise * frame; const n = trick.update(frame); if (trick.active) work(n, frame); }
+    passed = () => false;
     join(frame); truck.driven = country.driven; truck.slope = slopeAt(country.driven) * (1 - Math.min(1, country.lift)); hero.travel.sit = sitting; shania.travel.sit = sitting;
     for (const thing of [country, truck, life, hero, shania, egrets, sky, sparkles]) thing.update(frame);
     seat(hero, sitting); seat(shania, sitting);
   }
-  function reset() {
-    for (const thing of [clock, trick, country, truck, hero, shania, together, life, egrets, sky]) thing.reset();
-    sparkles.clear(); next = heading = time = sitting = begun = 0; now = TRICKS.order[0]; rest(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, country, truck, hero, shania, together, life, egrets, sky]) thing.reset();
+    sparkles.clear(); next = heading = time = sitting = begun = 0; now = TRICKS.order[0]; rest(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.road, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, ...[shania, ...truck.targets, ...life.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

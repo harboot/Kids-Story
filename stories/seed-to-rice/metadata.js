@@ -30,10 +30,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'warehouse',
   title: 'Into the Sacks',
   text: 'Fill it, weigh it, sew it shut! The sacks of rice are ready to travel.',
+  narration: ["At the warehouse, Pak Tani holds a sack open.","White rice pours into the sack.","The dial shows when the sack is full.","Along the belt it goes, to be sewn shut.","A forklift comes to collect the sack.","It lifts and carries the full sack.","The sack joins the stack, ready to travel."],
 }), Object.freeze({
   id: 'road',
   title: 'On the Road',
   text: 'Beep, beep! The truck carries the rice past villages, over hills and across the big bridge.',
+  narration: ["The last sacks hop onto the truck.","Pak Tani and Shania set off with the rice.","The truck travels past villages.","Up and over the hills it goes.","Next comes a big bridge!","The truck pauses while a family of ducks crosses.","Then the journey continues."],
 }), Object.freeze({
   id: 'harbour',
   title: 'The Harbour',
