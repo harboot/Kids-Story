@@ -39,10 +39,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'notebooks',
   title: 'The Backwards Writing',
   text: 'Leonardo writes backwards, from right to left! He fills page after page with questions. Why is the sky blue?',
+  narration: ["At night in Milan, Leonardo worked in his study.","He wrote his thoughts and questions in a notebook.","Leonardo wrote from right to left, using his left hand.","He stepped back from the page.","In a mirror, the writing reads the other way round.","Leonardo looked up and wondered: why is the sky blue?","He kept asking questions about the world."],
 }), Object.freeze({
   id: 'smile',
   title: 'The Smiling Lady',
   text: 'Music plays while Leonardo paints Lisa. Look at her smile. Is it getting bigger?',
+  narration: ["In Florence, Leonardo worked on a portrait of Lisa.","Lisa sat while a musician played nearby.","Leonardo painted her picture carefully.","A jester entertained her as Leonardo worked.","Leonardo stepped back to look at his painting.","Look at her painted smile. Is it getting bigger?","Everyone admired the portrait together."],
 }), Object.freeze({
   id: 'great-bird',
   title: 'The Great Bird',
