@@ -1,3 +1,4 @@
+import { createLaunchFilm } from './launch-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
@@ -5,7 +6,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createSky } from './airfield.js';
 import { createStorySound } from './audio.js';
@@ -64,7 +65,7 @@ export const TRICK_CINEMATICS = Object.freeze({
   moon: view(8.4, watch(2, [0, 20, -74], HOME), watch(5.6, [0, 21, -74], HOME)),
 });
 export function createLaunchScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'launch'), ...LAUNCH_POSE, renderScene: scene, intro: LAUNCH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'launch'), ...LAUNCH_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe6ff, fog: [80, 200], fogColor: 0xfff0d8, hemisphere: [0xf8fcff, 0xb89a6a, 2.1], sun: { color: 0xfff0c4, intensity: 2.2, position: [-6, 11, 9] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene);
@@ -78,9 +79,10 @@ export function createLaunchScene({ THREE, scene, audio, reducedMotion = () => f
   const smoke = createInstances(THREE, scene, 'Launch smoke', new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x666666, fog: false }), 40);
   const walks = L.crew.map(([x, z], i) => createPathMover([[L.from[0] - i * 1.2, 0, L.from[1] - i * .5], [-4 + x * .3, 0, -.9 + z], [x, 0, z]]));
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = 0, passed = () => false;
+  const film = createLaunchFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], headings = [0, 0, 0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -94,10 +96,10 @@ export function createLaunchScene({ THREE, scene, audio, reducedMotion = () => f
     rocket.object.position.set(PX, 1.7 + up, PZ);
     for (let i = 0; i < 40; i++) {
       if (i < 22) { const a = i / 22 * TAU, r = 3 + 4 * go * (.6 + (i % 3) * .2); const s = go * (1.3 + (i % 4) * .5) || .001; smoke.put(i, [PX - 1.5 + Math.sin(a) * r, 1 + (i % 3) * .8 * go, PZ + Math.cos(a) * r * .7], s); }
-      else { const u = ((i - 22 + .5) / 18 + 1 - clock.t * .45 % 1) % 1, s = up > 1 ? go * (.5 + .9 * (1 - u)) : .001; smoke.put(i, [PX + .5 * Math.sin(i * 2.3) * (1 - u), 1 + up * u * .92, PZ + .5 * Math.cos(i * 1.7)], s); }
+      else { const u = ((i - 22 + .5) / 18 + 1 - elapsed * .45 % 1) % 1, s = up > 1 ? go * (.5 + .9 * (1 - u)) : .001; smoke.put(i, [PX + .5 * Math.sin(i * 2.3) * (1 - u), 1 + up * u * .92, PZ + .5 * Math.cos(i * 1.7)], s); }
     }
   }
-  function count(n) { cape.lamps.forEach((lamp, i) => lamp.scale.setScalar(i < n ? 1 + .18 * Math.sin(clock.t * 14) : .35)); }
+  function count(n) { cape.lamps.forEach((lamp, i) => lamp.scale.setScalar(i < n ? 1 + .18 * Math.sin(elapsed * 14) : .35)); }
   /** The three go aboard and are not seen again. */
   function board(gone) { for (const person of crew) person.object.visible = !gone; }
   function calm() {
@@ -117,19 +119,19 @@ export function createLaunchScene({ THREE, scene, audio, reducedMotion = () => f
       Object.assign(person.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: headings[i], walk: hold(t, [.1, S.walk[1] - .3 + i * .15], .3), wave: hold(t, S.wave, .4) });
     });
     friends.state.cheer = hold(t, [S.lift[0] + .8, S.lift[1] + .6], .6); friends.state.moon = hold(t, [12, 13.2], .5);
-    if (clock.passed(.1)) sound('steps');
-    for (let i = 0; i < 3; i++) if (clock.passed(S.count[0] + i * (S.count[1] - S.count[0]) / 3 + .1)) sound('count');
-    if (clock.passed(S.board)) { sound('pop'); sparkle(0, 1.6, 0, 0xffd23a, 24); }
-    if (clock.passed(S.lift[0])) sound('blast');
-    if (clock.passed(S.lift[0] + 1.6)) sound('cheer');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(1.5, 5, -4, 0xffd23a, 24); }
+    if (passed(.1)) sound('steps');
+    for (let i = 0; i < 3; i++) if (passed(S.count[0] + i * (S.count[1] - S.count[0]) / 3 + .1)) sound('count');
+    if (passed(S.board)) { sound('pop'); sparkle(0, 1.6, 0, 0xffd23a, 24); }
+    if (passed(S.lift[0])) sound('blast');
+    if (passed(S.lift[0] + 1.6)) sound('cheer');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(1.5, 5, -4, 0xffd23a, 24); }
   }
 
   function work(n) {
     if (n >= TRICKS[now].end) { trick.stop(); return; }
     const I = TRICKS[now];
     if (now === 'climb') { // up it goes, with a bigger flame
-      const more = hold(n, I.rise, 1.4); place(rocketHeight(S.settle) + 4 * more + .25 * Math.sin(clock.t * .8), 1); rocket.fire = .8 + .5 * more;
+      const more = hold(n, I.rise, 1.4); place(rocketHeight(S.settle) + 4 * more + .25 * Math.sin(elapsed * .8), 1); rocket.fire = .8 + .5 * more;
       if (trick.passed(I.rise[0])) sound('blast');
     } else if (now === 'cheer') { // look, there goes the rocket! everybody on the shore cheers
       friends.state.cheer = hold(n, I.crowd, .8);
@@ -142,23 +144,26 @@ export function createLaunchScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime; elapsed += step;
+    if (film.playing) opening(t, step);
     else {
-      place(rocketHeight(S.settle) + .25 * Math.sin(clock.t * .8), 1); rocket.fire = .8; count(3);
+      place(rocketHeight(S.settle) + .25 * Math.sin(elapsed * .8), 1); rocket.fire = .8; count(3);
       if (trick.update(step) >= 0 && trick.active) work(trick.t);
     }
+    passed = () => false;
     rocket.update(step);
     for (const thing of [...crew, crowd, friends, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, ...crew, rocket, crowd, friends, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = 0; passed = () => false;
+    for (const thing of [ trick, ...crew, rocket, crowd, friends, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; headings = [1.6, 1.6, 1.6]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); mergeColoredParts(THREE, scene);
   reset();
-  return template.complete({ update, reset, music: MUSIC.launch, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.launch, tapTargets: [
     { id: 'rocket', object: rocket.object, hit: ship.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[...crowd.targets, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }

@@ -1,3 +1,5 @@
+import { LAUNCH_TIME } from '../stories/armstrong/launch-watch.js';
+import { EAGLE_TIME } from '../stories/armstrong/eagle-watch.js';
 import { GEMINI_TIME } from '../stories/armstrong/gemini-watch.js';
 import { TRAINER_TIME } from '../stories/armstrong/trainer-watch.js';
 import { WINGS_TIME } from '../stories/armstrong/wings-watch.js';
@@ -245,16 +247,16 @@ test('launch: the crew goes aboard and stays out of sight, the rocket lifts off 
   const b = open(6), neil = b.find('Neil'), rocket = b.find('Moon rocket');
   for (let last = 0, t = 0; t < LS.settle; t += 1 / 60) { const up = rocketHeight(t); assert.ok(up - last < .1 && up >= last); last = up; }
   for (let play = 0; play < 2; play++) {
-    b.run(1); assert.ok(neil.visible && neil.position.x < -3 && rocket.position.y === 1.7, 'walking out, the rocket on its pad');
-    b.run(LS.board); assert.ok(!neil.visible && !b.find('Buzz').visible && !b.find('Michael').visible);
-    b.run(LS.settle); assert.ok(!neil.visible && rocket.visible && rocket.position.y > 9, 'still flying');
+    b.scene.watch.start(); b.film(LAUNCH_TIME(1)); assert.ok(neil.visible && neil.position.x < -3 && rocket.position.y === 1.7, 'walking out, the rocket on its pad');
+    b.film(LAUNCH_TIME(LS.board + .1) - LAUNCH_TIME(1)); assert.ok(!neil.visible && !b.find('Buzz').visible && !b.find('Michael').visible);
+    b.film(70 - LAUNCH_TIME(LS.board + .1)); assert.ok(!neil.visible && rocket.visible && rocket.position.y > 9, 'still flying');
     b.scene.reset();
   }
 });
 
 test('launch: climbing, the cheering shore and the Moon take turns, and the rocket is back in its place', () => {
   const b = open(6), hero = b.target('rocket'), rocket = b.find('Moon rocket');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film'); b.scene.reset();
   b.run(LS.settle + 1);
   for (const name of [...LAUNCH_TRICKS.order, LAUNCH_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), LAUNCH_CINEMATICS[name]); hero.onTap({});
@@ -272,8 +274,8 @@ test('eagle: the lander glides over the boulders and comes down on the smooth pl
   const b = open(7), eagle = b.find('Eagle');
   for (let last = eagleAt(0), t = 0; t < ES.settle; t += 1 / 60) { const at = eagleAt(t); assert.ok(Math.hypot(at.x - last.x, at.y - last.y, at.z - last.z) < .15 && at.y >= -.001); assert.ok(at.y > openEagleGround(at.x, at.z)  - .01 || Math.hypot(at.x, at.z) < 1); last = at; }
   for (let play = 0; play < 2; play++) {
-    b.run(1); assert.ok(eagle.position.x < -8 && eagle.position.y > 6);
-    b.run(ES.settle); assert.ok(Math.hypot(eagle.position.x, eagle.position.z) < .02 && Math.abs(eagle.position.y) < .02);
+    b.scene.watch.start(); b.film(EAGLE_TIME(1)); assert.ok(eagle.position.x < -8 && eagle.position.y > 6);
+    b.film(70 - EAGLE_TIME(1)); assert.ok(Math.hypot(eagle.position.x, eagle.position.z) < .02 && Math.abs(eagle.position.y) < .02);
     b.scene.reset();
   }
   b.loader.unload();
@@ -281,7 +283,7 @@ test('eagle: the lander glides over the boulders and comes down on the smooth pl
 
 test('eagle: a puff, Columbia and the Earth take turns', () => {
   const b = open(7), hero = b.target('eagle');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film'); b.scene.reset();
   b.run(ES.settle + 1);
   for (const name of [...EAGLE_TRICKS.order, EAGLE_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), EAGLE_CINEMATICS[name]); hero.onTap({});
@@ -378,6 +380,17 @@ test('Armstrong first flight and model planes Watch integration', () => {
  test('Armstrong Gemini and trainer Watch integration', () => {
   for (const index of [4, 5]) {
     const b = open(index), hero = b.target('neil');
+    assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    b.scene.watch.start(); assert.equal(hero.cinematic(), null);
+    b.scene.reset(); assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+ test('Armstrong launch and Eagle Watch integration', () => {
+  for (const [index, id] of [[6, 'rocket'], [7, 'eagle']]) {
+    const b = open(index), hero = b.target(id);
     assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
     assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());
     b.scene.watch.start(); assert.equal(hero.cinematic(), null);

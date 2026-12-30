@@ -38,10 +38,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'launch',
   title: 'Three, Two, One!',
   text: 'Three, two, one, lift-off! Neil, Buzz and Michael ride a giant rocket to the Moon.',
+  narration: ["On 16 July 1969, Neil, Buzz and Michael were ready for their journey.","The three astronauts waved before leaving.","Soon they were aboard Apollo 11.","Everyone waited as the countdown began.","Three, two, one: lift-off!","The rocket rose into the sky.","The journey to the Moon had begun."],
 }), Object.freeze({
   id: 'eagle',
   title: 'The Eagle Lands',
   text: 'Oh no, big rocks below! Neil steers the Eagle to a smooth place. The Eagle has landed!',
+  narration: ["On 20 July 1969, Eagle approached the Moon.","Neil and Buzz were inside the lunar lander.","Below them lay a field of large rocks.","Neil looked for a safer place to land.","Eagle moved toward smoother ground.","Slowly, it descended through the lunar dust.","The Eagle had landed on the Moon!"],
 }), Object.freeze({
   id: 'first-step',
   title: 'One Small Step',
