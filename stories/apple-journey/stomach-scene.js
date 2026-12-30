@@ -3,7 +3,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createStomachFilm } from './stomach-watch.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { pipoPose } from './camera.js';
 import { metadata } from './metadata.js';
@@ -45,7 +46,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createStomachScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'stomach'), ...STOMACH_POSE, renderScene: scene, intro: STOMACH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'stomach'), ...STOMACH_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x8a3a30, fog: [30, 90], hemisphere: [0xfff6e8, 0xd88a60, 2.1], sun: { color: 0xfff0cc, intensity: 1.3, position: [3, 9, 6] } });
   const sound = createStorySound(audio), tummy = createStomach(THREE, scene, kit), friends = createStomachFriends(THREE, scene, kit, tummy, { sound });
@@ -53,9 +54,10 @@ export function createStomachScene({ THREE, scene, audio, reducedMotion = () => 
   const bubble = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), new THREE.MeshPhongMaterial({ color: 0xfff8e0, specular: 0xffffff, shininess: 120, transparent: true, opacity: .42, depthWrite: false }));
   bubble.name = 'Big bubble'; scene.add(bubble);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createStomachFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -76,11 +78,11 @@ export function createStomachScene({ THREE, scene, audio, reducedMotion = () => 
     else if (u < 1) { const [, y, z] = L.inlet; pipo.set({ ...L.pipo, soft: 1, x: 0, z: lerp(z, 0, fall), y: lerp(y, -L.sink - .3, u * u) + arc(u, 1.6), yaw: Math.PI + L.pipo.yaw, lean: -.3 * hold(t, [S.drop[0], S.drop[1] - .3], .5), left: fall, right: fall, open: fall }); }
     else { const out = 1.3 * churn, back = 1 - smooth(part(t, [S.drop[1], S.drop[1] + .8])), x = out * Math.sin(a), z = out * (1 - Math.cos(a)) * .7;
       swim({ x, z, hop: -.3 * back, yaw, roll: .22 * churn * Math.sin(t * 3.1), lean: .12 * churn * Math.sin(t * 2.3), squash: .2 * hold(t, [S.drop[1], S.drop[1] + .7], .3), left: Math.max(cheer, back, .5 * churn), right: Math.max(cheer, back, .5 * churn), open: Math.max(cheer, back, churn) }); }
-    if (clock.passed(S.drop[0])) sound('flutter');
-    if (clock.passed(S.drop[1] - .25)) { sound('splash'); sparkle(0, .5, 0, 0xfff0a0); }
-    if (clock.passed(S.churn[0]) || clock.passed(7.4)) sound('churn');
-    if (clock.passed(S.gate[0])) sound('gate');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffe07a); }
+    if (passed(S.drop[0])) sound('flutter');
+    if (passed(S.drop[1] - .25)) { sound('splash'); sparkle(0, .5, 0, 0xfff0a0); }
+    if (passed(S.churn[0]) || passed(7.4)) sound('churn');
+    if (passed(S.gate[0])) sound('gate');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffe07a); }
   }
 
   function work(n) {
@@ -112,21 +114,24 @@ export function createStomachScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
     tummy.update(step);
-    if (!clock.settled) opening(t);
+    if (film.playing) opening(t);
     else { calm(); swim(); if (trick.update(step) >= 0 && trick.active) work(trick.t); }
+    passed = () => false;
     for (const thing of [pipo, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, tummy, pipo, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, tummy, pipo, friends]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.stomach, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.stomach, tapTargets: [
     { ...targetOf(pipo), cinematic: story.cinematic, onTap: story.onTap },
     ...friends.targets.map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
