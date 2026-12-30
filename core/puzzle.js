@@ -33,6 +33,19 @@ export function openPuzzle({ THREE, root, config, onClose }) {
     camera.updateProjectionMatrix(); renderer.setSize(w,h,false);
   };
   const observer = new ResizeObserver(resize); observer.observe(overlay); resize();
+  // A quiet seabed and sea plants frame the Little Mermaid objects.
+  const sand = new THREE.Mesh(new THREE.PlaneGeometry(40, 3), new THREE.MeshLambertMaterial({color:0xd7bc83}));
+  sand.position.set(0,-4,-3); scene.add(sand);
+  for (let i=0;i<9;i++) {
+    const plant=new THREE.Mesh(new THREE.ConeGeometry(.13,.9,6),new THREE.MeshLambertMaterial({color:i%2?0x368d80:0x4ca88c}));
+    plant.position.set((i-4)*1.55,-2.9,-2); scene.add(plant);
+  }
+  const bubbles = new THREE.Group(); scene.add(bubbles); bubbles.visible=false;
+  for (let i=0;i<22;i++) {
+    const bubble=new THREE.Mesh(new THREE.SphereGeometry(.07+(i%3)*.035,8,6),
+      new THREE.MeshBasicMaterial({color:0xe5ffff,transparent:true,opacity:.7}));
+    bubble.userData.phase=i*.31; bubbles.add(bubble);
+  }
   const items = config.pieces.map((piece,i) => {
     if (!piece.object) throw new Error('Missing puzzle object '+piece.id);
     const model = piece.object.clone(true);
@@ -53,7 +66,7 @@ export function openPuzzle({ THREE, root, config, onClose }) {
   });
   let index=0, drag=null, finishedAt=null, frame=0, closed=false;
   function reset() {
-    index=0; drag=null; finishedAt=null; replay.hidden=true; tray.hidden=false;
+    index=0; drag=null; finishedAt=null; replay.hidden=true; tray.hidden=false; bubbles.visible=false;
     for(const item of items) { item.model.visible=false; item.outline.visible=true; item.model.position.set(0,0,0); item.model.scale.setScalar(item.startScale); }
     label();
   }
@@ -96,8 +109,10 @@ export function openPuzzle({ THREE, root, config, onClose }) {
     if(closed)return;
     if(finishedAt!==null) {
       const t=(now-finishedAt)/1000;
+      bubbles.visible=t<2;
+      bubbles.children.forEach((bubble,i)=>{ bubble.position.set(Math.sin(i*7.3)*5, -3+((t*2+i*.37)%7), 3); });
       for(let i=0;i<items.length;i++) {
-        const item=items[i], pulse=t<2 ? 1+.12*Math.sin(t*5-i*.5) : 1+.10*Math.sin(t*4);
+        const item=items[i], pulse=t<2 ? 1+.16*Math.sin(Math.max(0,t-i*.12)*Math.PI)*Math.max(0,1-Math.abs(t-i*.12-0.5)) : 1+.10*Math.sin(t*4);
         item.model.scale.setScalar(item.startScale*pulse);
       }
       replay.hidden=t<2;
