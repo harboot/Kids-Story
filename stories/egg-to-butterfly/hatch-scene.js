@@ -4,8 +4,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createHatchFilm } from './hatch-watch.js';
 import { milaPose } from './camera.js';
 import { MILA, createCaterpillar } from './caterpillar.js';
 import { addCritters, addOtto } from './critters.js';
@@ -63,7 +64,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window))), NOTES = M
 const RAINBOW = Object.freeze([0xff6a6a, 0xff9a4a, 0xffc84a, 0xf4ec5a, 0xa8e45a, 0x5ad47a, 0x5ad4c8, 0x5ab4ff, 0x7a8cff, 0xa87aff, 0xff7ad0]);
 
 export function createHatchScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hatch'), ...HATCH_POSE, renderScene: scene, intro: HATCH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hatch'), ...HATCH_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xaee0fa, fog: [34, 115], fogColor: 0xdcf0f4, hemisphere: [0xffffff, 0xa4c078, 2.4], sun: { color: 0xfffae0, intensity: 2.2, position: [4, 13, 7] } });
   const sky = addSky(THREE, scene, { top: 0x2f8fe8, mid: 0x86ccf6, horizon: 0xe4f6fa, sun: { direction: [-.42, .72, -.55], color: 0xfffbe0, size: 5.4 } });
@@ -85,10 +86,12 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparkle = ([x, y, z], tint, amount = 12) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1, tint }); };
 
   let next = 0, now = WONDERS.order[0], joy = 0, rock = 0;
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = 0, passed = () => false;
+  const film = createHatchFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   function calm() { joy = 0; Object.assign(mila, { chew: 0, bulge: null, bounce: null, look: 0, rear: 1 }); Object.assign(mila.hang, { weight: 0, swing: 0 }); snack.visible = thread.visible = notes.mesh.visible = false; }
   function settled() { calm(); mila.object.visible = true; mila.head = full; mila.long = MILA.length; shell.eat(BITTEN.left); rocking.rotation.z = 0; }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -104,12 +107,12 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
     mila.chew = Math.max(hold(t, S.nibble, .4), hold(t, [S.feast[0], S.feast[1] - .3], .4)); mila.bulge = null;
     mila.look = .45 * hold(t, [4.8, 5.1], .4) - .45 * hold(t, [5.5, 5.8], .4) - .4 * hold(t, [S.creep[0], 9], .8) + .5 * hold(t, [9.6, 11], .8);
     mila.rear = smooth(part(t, S.rear)); joy = hold(t, S.cheer, .6);
-    if (clock.passed(.5) || clock.passed(2) || clock.passed(3)) sound('crack');
-    if (clock.passed(S.peek[0] + .3)) { sound('pop'); sparkle([0, HANG[1] + HOLE[1], .9], 0xffe89a, 16); }
-    if (clock.passed(S.hello[0] + .1)) sound('hello');
-    if (clock.passed(S.feast[0]) || clock.passed(S.feast[0] + 1.3)) sound('munch');
-    if (clock.passed(S.creep[0] + .5)) sound('crawl');
-    if (clock.passed(S.cheer[0])) { sound('giggle'); sparkle(MIDDLE, 0xb8ff8a, 16); }
+    if (passed(.5) || passed(2) || passed(3)) sound('crack');
+    if (passed(S.peek[0] + .3)) { sound('pop'); sparkle([0, HANG[1] + HOLE[1], .9], 0xffe89a, 16); }
+    if (passed(S.hello[0] + .1)) sound('hello');
+    if (passed(S.feast[0]) || passed(S.feast[0] + 1.3)) sound('munch');
+    if (passed(S.creep[0] + .5)) sound('crawl');
+    if (passed(S.cheer[0])) { sound('giggle'); sparkle(MIDDLE, 0xb8ff8a, 16); }
   }
 
   function work(n) {
@@ -140,24 +143,25 @@ export function createHatchScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), touched = nudge.step(step);
-    if (!clock.settled) opening(t, step); else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), touched = nudge.step(step);
+    if (film.playing) opening(t, step); else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    passed = () => false;
     const look = mila.look; mila.look += .3 * touched * Math.sin(t * 2.5);
     for (const thing of [plant, mila, garden, sky, sparkles]) thing.update(step);
     mila.look = look;
     if (thread.visible) { toThread.copy(mila.headGroup.position).sub(thread.position); const long = toThread.length(); thread.scale.set(1, Math.max(.01, long), 1); thread.quaternion.setFromUnitVectors(down, toThread.normalize()); }
     set.update(step, joy); landSet.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, plant, mila, garden, sky, nudge, set, landSet]) thing.reset();
-    sparkles.clear(); next = rock = 0; now = WONDERS.order[0]; calm(); mila.update(0); update(0);
+  function resetPose() {
+    storyTime = elapsed = 0; passed = () => false;
+    for (const thing of [ wonder, plant, mila, garden, sky, nudge, set, landSet]) thing.reset();
+    sparkles.clear(); next = rock = 0; now = WONDERS.order[0]; calm(); mila.update(0); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
-  // Until she nibbles her way out she is hidden as a whole, on the spot where she will rest.
-  mila.head = full; mila.long = MILA.length; mila.rear = 1; mila.update(0);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.hatch, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.hatch, tapTargets: [
     { id: 'mila', object: mila.object, hit: mila.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...set.targets, ...landSet.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
