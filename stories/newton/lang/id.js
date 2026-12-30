@@ -29,9 +29,11 @@ export default Object.freeze({
       text: 'Isaac membuat teleskop kecil dengan cermin di dalamnya. Halo, Jupiter! Halo, bulan-bulan kecil!',
       narration: ["Isaac membuat teleskop kecil dengan sebuah cermin.","Ia menggosok cermin kecil itu dengan hati-hati.","Isaac membawa cermin ke tabung teleskop yang pendek.","Ia memasangnya di dalam dan mengarahkan teleskop ke langit.","Isaac membungkuk untuk melihat melalui penemuannya.","Jupiter terlihat bersama empat bulannya yang terang.","Isaac dan Miller menatap langit malam."] },
     question: { title: 'Pertanyaan Besar',
-      text: 'Temannya, Halley, bertanya bagaimana planet-planet bergerak. Isaac menulis jawabannya dalam buku yang besar sekali.' },
+      text: 'Temannya, Halley, bertanya bagaimana planet-planet bergerak. Isaac menulis jawabannya dalam buku yang besar sekali.',
+      narration: ["Edmond Halley mengunjungi temannya, Isaac Newton.","Halley memiliki pertanyaan besar tentang planet-planet.","Bagaimana planet bergerak mengelilingi Matahari?","Isaac memikirkan lintasan planet-planet itu.","Ia menuliskan gagasan dan perhitungannya.","Karyanya dicetak menjadi sebuah buku besar.","Halley membantu menerbitkan buku itu pada tahun 1687."] },
     memories: { title: 'Di Bawah Pohon Apel',
-      text: 'Isaac yang sudah tua bercerita kepada temannya tentang apel itu. Semuanya berawal dari satu pertanyaan kecil: mengapa?' },
+      text: 'Isaac yang sudah tua bercerita kepada temannya tentang apel itu. Semuanya berawal dari satu pertanyaan kecil: mengapa?',
+      narration: ["Bertahun-tahun kemudian, Isaac duduk di bawah pohon apel bersama temannya William Stukeley.","Isaac bercerita tentang pertanyaan yang pernah ia ajukan.","Sebuah apel jatuh di dekatnya. Mengapa jatuh ke bawah?","Ia mengingat kincir kecil yang dibuatnya saat masih anak-anak.","Ia mengingat layang-layang dan penelitiannya tentang cahaya.","Pikirannya kembali pada lintasan planet-planet.","Begitu banyak penemuan bermula dari satu pertanyaan: mengapa?"] },
   },
   reading: {
     cardText: 'Baca kisah hidup Isaac Newton selengkapnya dan temukan fakta tentangnya.',
