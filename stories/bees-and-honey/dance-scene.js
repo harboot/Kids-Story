@@ -4,8 +4,9 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createDanceFilm } from './dance-watch.js';
 import { BIBI, TITI, createBee, crowdBeeShape, footing } from './bee.js';
 import { bibiPose } from './camera.js';
 import { STAGE, WINDOW, createDanceHall, danceGround } from './dancehall.js';
@@ -58,7 +59,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const DOTS = 9, SCOUTS = 5, FLOWERS = 26, LIGHTS = 70;
 
 export function createDanceScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'dance'), ...DANCE_POSE, renderScene: scene, intro: DANCE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'dance'), ...DANCE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true }), { mesh, round } = kit;
   setupSceneLighting(THREE, scene, { sky: 0x8a4a4a, fog: [22, 70], hemisphere: [0xffe0c0, 0x8a5a70, 2.3], sun: { color: 0xffc890, intensity: 2, position: [4, 10, 7] } });
   const sound = createStorySound(audio), hall = createDanceHall(THREE, scene, kit), set = createPropSet(THREE, scene, sound);
@@ -81,13 +82,15 @@ export function createDanceScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparkles = createSparkles(THREE, scene, { count: 60 }), spark = { x: 0, y: 0, z: 0 }, sparkle = ([x, y, z], tint, amount = 14) => { Object.assign(spark, { x, y, z }); sparkles.emit(spark, { amount, spread: 1.4, tint }); };
 
   let heading = 0, next = 0, now = WONDERS.order[0], joy = 0, turn = 0, wiggle = 0, spin = 0;
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createDanceFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   const still = Object.freeze({ rear: UPRIGHT, flap: 0, walk: 0, sleep: 0, open: 0, pollen: .6, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
   /** Sister `i` at the share `k` of her way from her place by the stage to the ring, turned by `a`. */
   function seat({ bee, a: own, i }, k, a, hop) { const s = smooth(k), b = own + a, r = HOME + (WONDERS.ring.radius - HOME) * s; bee.object.position.set(Math.sin(b) * r, H * smooth(k * 1.5) + footing(.78, bee.rear) + .8 * Math.sin(Math.PI * k) + hop, Math.cos(b) * r); bee.object.rotation.y = b + Math.PI - Math.PI / 2 * s + .1 * Math.sin(i * 2) * (1 - s); }
   function calm() { joy = turn = hall.disco = 0; Object.assign(bibi, still); bibi.object.position.set(...L.stand); for (const node of [story3, grown, ball, spots.mesh, scouts.mesh]) node.visible = false; for (const one of sisters) { Object.assign(one.bee, still, { rear: .7 }); seat(one, 0, 0, 0); } }
   function settled() { calm(); heading = FRONT; Object.assign(titi, still); }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { taps.nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -106,7 +109,7 @@ export function createDanceScene({ THREE, scene, audio, reducedMotion = () => fa
     scouts.mesh.visible = t > S.leave[0] && t < S.leave[1]; for (let i = 0; i < SCOUTS; i++) { const v = part(t, [S.leave[0] + i * .3, S.leave[1] - 1.2 + i * .3]), [x, y, z] = LEAVE.at(v), side = .8 * (i % 2 ? 1 : -1) * Math.sin(Math.PI * v); scouts.put(i, [x + side, y + .3 * Math.sin(t * 4 + i), z], .95 * smooth(v / .12) + .001, [-Math.PI / 2, LEAVE.yaw(v) + Math.PI, 0]); }
     joy = Math.max(hold(t, S.cheer, .6), .25 * hold(t, [S.dance[0], S.dance[1]], .8)); const copy = hold(t, [S.dance[0] + 1, S.dance[1]], .8);
     Object.assign(titi, still, { roll: .2 * copy * Math.sin(t * 8), walk: copy, wave: hold(t, [.8, 2.4], .7), cheer: hold(t, S.cheer, .6) });
-    if (clock.passed(.2)) sound('takeoff'); if (clock.passed(S.fly[1])) { sound('land'); sparkle(L.stand, 0xffe07a); } for (const at of [S.dance[0] + .1, S.dance[0] + 2.6, S.dance[0] + 5]) if (clock.passed(at)) sound('waggle'); if (clock.passed(S.map[0] + .4)) sound('chime'); if (clock.passed(S.cheer[0])) sound('cheer'); if (clock.passed(S.leave[0] + .5)) sound('takeoff');
+    if (passed(.2)) sound('takeoff'); if (passed(S.fly[1])) { sound('land'); sparkle(L.stand, 0xffe07a); } for (const at of [S.dance[0] + .1, S.dance[0] + 2.6, S.dance[0] + 5]) if (passed(at)) sound('waggle'); if (passed(S.map[0] + .4)) sound('chime'); if (passed(S.cheer[0])) sound('cheer'); if (passed(S.leave[0] + .5)) sound('takeoff');
   }
 
   function work(n, dt) {
@@ -134,30 +137,33 @@ export function createDanceScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), busy = taps.sisters.step(step), rest = () => clock.settled && !(wonder.active && now === 'ring');
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), busy = taps.sisters.step(step), rest = () => !film.playing && !(wonder.active && now === 'ring');
+    if (film.playing) opening(t, step);
     else { const n = wonder.update(step); if (wonder.active) work(n, step); else if (n >= 0) calm(); }
+    passed = () => false;
     bibi.object.rotation.y = heading + turn;
     const told = bibi.look; bibi.look += .3 * nudged * Math.sin(t * 5);
     for (const { bee, i } of sisters) bee.look = .15 * Math.sin(t * .7 + i); // also in the ring dance, so no head snaps when it ends
     if (!(wonder.active && now === 'ring')) for (const one of sisters) { const k = Math.max(busy, .8 * joy); Object.assign(one.bee, { rear: .7, cheer: k, flap: .6 * busy, roll: .1 * k * Math.sin(t * 4 + one.i) }); seat(one, 0, 0, .55 * k * Math.sin(t * 3.4 + one.i) ** 2); }
     // Titi copies the dance; when the ring comes round, she flies up out of the way.
-    const away = clock.settled && wonder.active && now === 'ring' ? hold(wonder.t, [.1, WONDERS.ring.home[1] - .7], .9) : 0, [x, y, z] = L.titi;
-    if (rest()) { titi.cheer = Math.max(.8 * joy, .5 * cheerful); titi.roll = .24 * cheerful * Math.sin(t * 8); titi.walk = cheerful; titi.flap = 0; } else if (away || clock.settled) { titi.cheer = .8 * joy; titi.flap = away; titi.roll = titi.walk = 0; }
+    const away = !film.playing && wonder.active && now === 'ring' ? hold(wonder.t, [.1, WONDERS.ring.home[1] - .7], .9) : 0, [x, y, z] = L.titi;
+    if (rest()) { titi.cheer = Math.max(.8 * joy, .5 * cheerful); titi.roll = .24 * cheerful * Math.sin(t * 8); titi.walk = cheerful; titi.flap = 0; } else if (away || !film.playing) { titi.cheer = .8 * joy; titi.flap = away; titi.roll = titi.walk = 0; }
     titi.object.position.set(x - 1.5 * away, y + 2.1 * away + (joy > .3 && !away ? .3 * joy * Math.sin(t * 3.6) ** 2 : 0), z + .5 * away); titi.object.rotation.y = .75 + .5 * cheerful * Math.sin(t * 2);
     hall.cheer = Math.max(hall.cheer - step, Math.min(joy, hall.cheer + step * 1.6));
     for (const thing of [hall, bibi, titi, sparkles]) thing.update(step); for (const { bee } of sisters) bee.update(step);
     bibi.look = told; set.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, hall, bibi, titi, set, ...Object.values(taps)]) thing.reset(); for (const { bee } of sisters) bee.reset();
-    sparkles.clear(); next = heading = wiggle = spin = 0; now = WONDERS.order[0]; calm(); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ wonder, hall, bibi, titi, set, ...Object.values(taps)]) thing.reset(); for (const { bee } of sisters) bee.reset();
+    sparkles.clear(); next = heading = wiggle = spin = 0; now = WONDERS.order[0]; calm(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.dance, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.dance, tapTargets: [
     { id: 'bibi', object: bibi.object, hit: hits.bibi, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'titi', object: titi.object, hit: hits.titi, onTap: taps.titi.onTap }, { id: 'sisters', object: troupe, onTap: taps.sisters.onTap },
     ...set.targets.map(one => (one.id === 'lanterns' ? { id: one.id, object: one.object, onTap: one.onTap } : one)),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
