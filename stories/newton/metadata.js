@@ -19,10 +19,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'lanterns',
   title: 'Lanterns in the Sky',
   text: 'One dark night, Isaac ties a lantern to his kite. Look, up it goes! The people think it is a comet.',
+  narration: ["One dark night, young Isaac has an idea for his kite.","He lights a little lantern on the grass.","Isaac ties the lantern to the kite and gets ready.","Up goes the kite, shining against the night sky!","The neighbors come outside to see the light.","They wonder if the bright light is a comet.","Then they see Isaac's kite flying above the meadow."],
 }), Object.freeze({
   id: 'sheep',
   title: 'The Runaway Sheep',
   text: 'Isaac should watch the sheep, but he is busy with his book. Oh no, the sheep are running away!',
+  narration: ["Isaac is supposed to watch the sheep on the family farm.","He sits on a log, absorbed in his book.","One sheep starts toward the open gate.","Soon the others trot out through the gate too.","The cow wanders toward the corn.","Isaac's mother comes to call him.","Isaac looks up. Oh no, the sheep have run away!"],
 }), Object.freeze({
   id: 'cambridge',
   title: 'Off to Cambridge',
