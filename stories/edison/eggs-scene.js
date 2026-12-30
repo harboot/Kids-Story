@@ -1,9 +1,10 @@
+import { createEggsFilm } from './eggs-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -47,7 +48,7 @@ export const PEEK_CINEMATIC = Object.freeze({ duration: 5.6, fromPose: true, abs
   keys: [{ t: 1.4, look: [.35, .8, 1], angle: .2, distance: 3.6, height: 1.6 }, { t: 3.8, look: [.1, .9, .9], angle: -.1, distance: 3.9, height: 1.4 }] });
 
 export function createEggsScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'eggs'), ...EGGS_POSE, framing: { far: FAR }, renderScene: scene, intro: EGGS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'eggs'), ...EGGS_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9ad0f4, fog: [42, 110], fogColor: 0xd8ecf8, hemisphere: [0xfff6e8, 0x9a7a54, 2.1], sun: { color: 0xfff0cc, intensity: 1.7, position: [4, 8, 9] } });
   const outside = createOutside(THREE, scene, kit, { sound }), barn = createBarn(THREE, scene, kit, { sound });
@@ -63,9 +64,10 @@ export function createEggsScene({ THREE, scene, audio, reducedMotion = () => fal
   const fatherPath = createPathMover([[.3, 0, -5.6], [.6, 0, -3.6], [1.4, 0, -2.2], [L.father.x, 0, L.father.z]]);
   const motherPath = createPathMover([[5, 0, 2.4], [3.8, 0, 1.8], [L.mother.x, 0, L.mother.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => family.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createEggsFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const peek = createActionClock(PEEK.end, { onEnd: calm });
-  const story = createStoryTap({ plan: PEEK_CINEMATIC, ready: () => clock.settled && !peek.active && !al.busy, playing: () => peek.active, start: () => peek.start(), react: () => al.onTap() });
+  const story = createStoryTap({ plan: PEEK_CINEMATIC, ready: () => !film.playing && !peek.active && !al.busy, playing: () => peek.active, start: () => peek.start(), react: () => al.onTap() });
   const heading = { al: 0, father: 0, mother: 0 };
 
   /** Where play starts: Al on his eggs, the grown-ups beside him, the goslings out. */
@@ -92,15 +94,15 @@ export function createEggsScene({ THREE, scene, audio, reducedMotion = () => fal
     goose.look = hold(t, [5.4, 8], .7); goose.up = .35 * smooth(span(t, [S.hatch - .6, S.hatch]));
     goslings.out = smooth(span(t, [S.hatch, S.hatch + 1.6]));
     glim.bright = hold(t, [6.2, 7.6], .5);
-    if (clock.passed(.2)) sound('horn');
-    if (clock.passed(1.6)) sound('honk');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.sit[0] + .3)) { sound('straw'); sparkle(L.nest.x, .5, L.nest.z + .2, 0xf8e08a); }
-    if (clock.passed(6.3)) { sound('glow'); sparkle(L.glim[0], L.glim[1], L.glim[2], 0xfff27a, 12); }
-    if (clock.passed(S.father[1])) sound('gasp');
-    if (clock.passed(S.hatch)) { sound('crack'); sparkle(L.goose.x + .3, .6, L.goose.z + .4, 0xfff6d0, 14); }
-    if (clock.passed(S.hatch + .9)) sound('peep');
-    if (clock.passed(10.4)) sound('giggle');
+    if (passed(.2)) sound('horn');
+    if (passed(1.6)) sound('honk');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.sit[0] + .3)) { sound('straw'); sparkle(L.nest.x, .5, L.nest.z + .2, 0xf8e08a); }
+    if (passed(6.3)) { sound('glow'); sparkle(L.glim[0], L.glim[1], L.glim[2], 0xfff27a, 12); }
+    if (passed(S.father[1])) sound('gasp');
+    if (passed(S.hatch)) { sound('crack'); sparkle(L.goose.x + .3, .6, L.goose.z + .4, 0xfff6d0, 14); }
+    if (passed(S.hatch + .9)) sound('peep');
+    if (passed(10.4)) sound('giggle');
   }
   /** Al stands up, peeks at his eggs (still eggs!), thinks, and sits down again. */
   function peeking(n) {
@@ -116,21 +118,24 @@ export function createEggsScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else { const n = peek.update(step); if (peek.active) peeking(n); }
+    passed = () => false;
     for (const thing of [...family, goose, goslings, glim, barn, outside, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, peek, story, ...family, goose, goslings, glim, barn, outside]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ peek, story, ...family, goose, goslings, glim, barn, outside]) thing.reset();
     for (const egg of own.eggs) egg.rotation.x = 0;
-    sparkles.clear(); resetTravel(al.travel); update(0);
+    sparkles.clear(); resetTravel(al.travel); calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.eggs, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.eggs, tapTargets: [
     { ...targetOf(al), cinematic: story.cinematic, onTap: story.onTap },
     ...[father, mother, goose, goslings, glim, ...barn.targets, ...outside.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

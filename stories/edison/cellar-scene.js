@@ -1,10 +1,11 @@
+import { createCellarFilm } from './cellar-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -46,7 +47,7 @@ export const BREW_CINEMATIC = Object.freeze({ duration: 5.4, fromPose: true, abs
   keys: [{ t: 1.6, look: [1.3, 1.6, 0], angle: -.18, distance: 3.9, height: 1 }, { t: 3.6, look: [1, 1.8, 0], angle: .1, distance: 4.2, height: .7 }] });
 
 export function createCellarScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cellar'), ...CELLAR_POSE, framing: { far: FAR }, renderScene: scene, intro: CELLAR_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cellar'), ...CELLAR_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9ad0f4, fog: [42, 100], fogColor: 0xe8e0d0, hemisphere: [0xfff2e0, 0x8a6a54, 2.1], sun: { color: 0xffe4b8, intensity: 1.6, position: [3, 7, 9] } });
   const room = createCellar(THREE, scene, kit, { sound }), table = createLabTable(THREE, scene, kit, { sound });
@@ -58,9 +59,10 @@ export function createCellarScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkle = (x, y, z, tint, amount = 10) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint });
   const path = createPathMover([[L.seat.x, 0, L.seat.z], [-.2, 0, .9], [L.al.x, 0, L.al.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => family.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createCellarFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const brew = createActionClock(BREW.end, { onEnd: calm });
-  const story = createStoryTap({ plan: BREW_CINEMATIC, ready: () => clock.settled && !brew.active && !al.busy, playing: () => brew.active, start: () => brew.start(), react: () => al.onTap() });
+  const story = createStoryTap({ plan: BREW_CINEMATIC, ready: () => !film.playing && !brew.active && !al.busy, playing: () => brew.active, start: () => brew.start(), react: () => al.onTap() });
   let heading = L.seat.yaw;
 
   /** Where play starts: Al at his table, Mother in her chair with the book. */
@@ -76,14 +78,14 @@ export function createCellarScene({ THREE, scene, audio, reducedMotion = () => f
       lean: .5 * hold(t, [1.4, 3.2], .8), think: hold(t, [3, 4.6], .7), mix: hold(t, S.mix, .7), cheer: hold(t, [10.2, 11.8], .7) });
     Object.assign(mother.travel, { book: 1 - hold(t, [9.6, 11.8], .7), clap: hold(t, [10, 11.8], .7), point: .6 * hold(t, [1.6, 2.8], .6) });
     table.brew = hold(t, S.brew, .9); glim.bright = hold(t, [3.4, 5], .5);
-    if (clock.passed(.2)) sound('chirp');
-    if (clock.passed(S.read[0])) sound('page');
-    if (clock.passed(2.6)) sound('page');
-    if (clock.passed(3.4)) { sound('glow'); sparkle(L.glim[0], L.glim[1], L.glim[2], 0xfff27a, 12); }
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.mix[0] + .3)) sound('clink');
-    if (clock.passed(S.brew[0])) { sound('bubble'); sound('fizz'); sparkle(CELLAR.table[0], TABLE_TOP + .8, CELLAR.table[1], 0xa8e8ff, 14); }
-    if (clock.passed(10.4)) sound('giggle');
+    if (passed(.2)) sound('chirp');
+    if (passed(S.read[0])) sound('page');
+    if (passed(2.6)) sound('page');
+    if (passed(3.4)) { sound('glow'); sparkle(L.glim[0], L.glim[1], L.glim[2], 0xfff27a, 12); }
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.mix[0] + .3)) sound('clink');
+    if (passed(S.brew[0])) { sound('bubble'); sound('fizz'); sparkle(CELLAR.table[0], TABLE_TOP + .8, CELLAR.table[1], 0xa8e8ff, 14); }
+    if (passed(10.4)) sound('giggle');
   }
   function brewing(n) {
     Object.assign(al.travel, { mix: hold(n, [.1, 2.2], .7), cheer: hold(n, [2.8, 4], .7) });
@@ -95,23 +97,26 @@ export function createCellarScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else { const n = brew.update(step); if (brew.active) brewing(n); }
+    passed = () => false;
     reading.position.y = .95 + .03 * mother.travel.clap;
     reading.visible = mother.travel.book > .35;
     for (const thing of [...family, table, glim, room, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, brew, story, ...family, table, glim, room]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ brew, story, ...family, table, glim, room]) thing.reset();
     heading = L.seat.yaw; sparkles.clear(); calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.cellar, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.cellar, tapTargets: [
     { ...targetOf(al), cinematic: story.cinematic, onTap: story.onTap },
     ...[mother, table, glim, ...room.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
 

@@ -1,3 +1,5 @@
+import { EGGS_TIME } from '../stories/edison/eggs-watch.js';
+import { CELLAR_TIME } from '../stories/edison/cellar-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/edison/index.js';
@@ -33,7 +35,7 @@ test('eggs: Al walks to his nest and sits, the goslings hatch; then taps take tu
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const seated = () => Math.hypot(al.position.x - L.al.x, al.position.z - L.al.z) < .05 && body.position.y < -.3;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); let t = 0; const to = time => { const end = EGGS_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } t = end; };
     to(1); assert.ok(body.position.y > -.05 && !goslings.visible);
     to(S.sit[1] + .2); assert.ok(seated(), 'he sits on his eggs');
     to(S.hatch + 2); assert.ok(goslings.visible);
@@ -58,7 +60,7 @@ test('cellar: Al listens, goes to his bottles and they bubble; then taps take tu
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const at = spot => Math.hypot(al.position.x - spot.x, al.position.z - spot.z) < .05;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); let t = 0; const to = time => { const end = CELLAR_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } t = end; };
     to(2); assert.ok(at(CL.seat) && body.position.y < -.3 && book.visible, 'he sits and listens');
     to(CS.walk[1] + .3); assert.ok(at(CL.al) && body.position.y > -.05);
     to(CS.settle + .5); assert.ok(at(CL.al) && book.visible);
@@ -266,4 +268,16 @@ test('jubilee: the lamp is lit, the memories float out and all the lamps shine; 
   assert.equal(target.cinematic(), null, 'the next tap only reacts');
   const { meshes, triangles } = measureScene(scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
   loader.unload();
+});
+
+ test('Edison eggs and cellar Watch integration', () => {
+  for (const [index, id] of [[0, 'al'], [1, 'student']]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    const hero = scene.tapTargets.find(entry => entry.id === id);
+    assert.equal(scene.intro, undefined); assert.equal(scene.watch.duration, 70);
+    assert.equal(scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    scene.watch.start(); assert.equal(hero.cinematic(), null);
+    scene.reset(); assert.ok(hero.cinematic());
+    loader.unload();
+  }
 });
