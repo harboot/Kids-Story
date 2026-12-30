@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createShieldFilm } from './shield-watch.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
@@ -35,18 +36,6 @@ export const shieldGround = (x, z) => Math.max(studioFriendsGround(x, z),
   Math.abs(x) > ROOM.half - .5 || z < ROOM.back + 1 ? ROOM.height : 0,
   Math.hypot(x - L.shield.x, z - L.shield.z) < 1.1 ? 2.5 : 0, Math.hypot(x - L.piero.x, z - L.piero.z) < .9 ? 2.4 : 0);
 export const SHIELD_POSE = leonardoPose([0, .1, 0], { orbitGround: shieldGround, turnLimit: .75 });
-export const SHIELD_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-2.4, 3.4, -6], angle: .15, distance: 7.6, height: .2 }, // evening at the window
-    { t: 2.4, look: [1.4, 1.5, -.6], angle: -.3, distance: 4.4, height: 1.2 }, // the last dabs of paint
-    { t: 4.4, look: [-3, 1.6, -2.4], angle: .3, distance: 6, height: 1.4 }, // Father comes in
-    { t: 6.2, look: [1.5, 1.5, -.7], angle: -.25, distance: 4, height: .7 }, // the monster wakes
-    { t: 8, look: [-1.2, 1.8, -.8], angle: .05, distance: 6, height: 1.1 }, // Father jumps
-    { t: 10.4, look: [-.4, 1.5, -.3], angle: .15, distance: 5.6, height: 1.2 }, // they laugh
-    { t: 12.6, look: [0, 1.4, 0], angle: .1, distance: 4.8, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['roar', 'paint', 'colours']),
   roar: Object.freeze({ end: 7.6, wake: [.6, 4.6], point: [.2, 3], jump: [1.2, 3.4], cheer: [5.2, 6.4] }),
   paint: Object.freeze({ end: 8, go: [0, 1.6], paint: [1.4, 5.2], back: [4.8, 6.4], cheer: [6.4, 7.2] }),
@@ -70,7 +59,7 @@ function createPaints(THREE, scene, kit, painter) {
 }
 
 export function createShieldScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'shield'), ...SHIELD_POSE, framing: { far: FAR }, renderScene: scene, intro: SHIELD_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'shield'), ...SHIELD_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x2a2038, fog: [40, 100], fogColor: 0x3a2c40, hemisphere: [0xffe6c4, 0x6a4a52, 1.9], sun: { color: 0xffb870, intensity: 1.5, position: [-4, 7, 8] } });
   const sound = createStorySound(audio);
@@ -86,9 +75,10 @@ export function createShieldScene({ THREE, scene, audio, reducedMotion = () => f
   const enter = createPathMover([[L.door.x, 0, L.door.z], [-4.4, 0, -3.6], [L.piero.x, 0, L.piero.z]]);
   const stepOut = createPathMover([[PAINT.x, 0, PAINT.z], [.45, 0, .45], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createShieldFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = PAINT.yaw, fatherHeading = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -122,14 +112,14 @@ export function createShieldScene({ THREE, scene, audio, reducedMotion = () => f
     shield.painted = smooth(part(t, [1, 3.4])); shield.wake = hold(t, S.wake, .8);
     friends.state.curtain = hold(t, [5, 10], 1);
     rico.look = hold(t, [1, 5], .7); rico.hop = hold(t, S.jump, .5); rico.copy = hold(t, S.cheer, .6);
-    if (clock.passed(.1)) sound('evening');
-    if (clock.passed(.8)) sound('dab');
-    if (clock.passed(S.father[0])) { sound('creak'); sound('steps'); }
-    if (clock.passed(5)) sound('curtain');
-    if (clock.passed(S.wake[0])) { sound('roar'); sparkle(L.shield.x, 2.1, L.shield.z, 0xbfffd0, 16); }
-    if (clock.passed(S.jump[0])) sound('boo');
-    if (clock.passed(S.laugh[0])) sound('giggle');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.6, 0, 0xffd23a); }
+    if (passed(.1)) sound('evening');
+    if (passed(.8)) sound('dab');
+    if (passed(S.father[0])) { sound('creak'); sound('steps'); }
+    if (passed(5)) sound('curtain');
+    if (passed(S.wake[0])) { sound('roar'); sparkle(L.shield.x, 2.1, L.shield.z, 0xbfffd0, 16); }
+    if (passed(S.jump[0])) sound('boo');
+    if (passed(S.laugh[0])) sound('giggle');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.6, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -170,23 +160,26 @@ export function createShieldScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else {
       father.object.visible = true;
       if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
     }
+    passed = () => false;
     for (const thing of [boy, father, shield, friends, rico, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, boy, father, shield, friends, rico]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, boy, father, shield, friends, rico]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = PAINT.yaw; fatherHeading = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.shield, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.shield, tapTargets: [
     { ...targetOf(boy), cinematic: story.cinematic, onTap: story.onTap },
     ...[father, shield, rico, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

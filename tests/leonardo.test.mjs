@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import story from '../stories/leonardo/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/leonardo/music.js';
-import { HILLS_INTRO, HILLS_POSE, HILLS_STEPS as S, TRICKS, TRICK_CINEMATICS, hillsGround } from '../stories/leonardo/hills-scene.js';
-import { SHIELD_INTRO, SHIELD_POSE, SHIELD_STEPS as SS, TRICKS as SHIELD_TRICKS, TRICK_CINEMATICS as SHIELD_CINEMATICS, shieldGround } from '../stories/leonardo/shield-scene.js';
+import { HILLS_POSE, HILLS_STEPS as S, TRICKS, TRICK_CINEMATICS, hillsGround } from '../stories/leonardo/hills-scene.js';
+import { SHIELD_POSE, SHIELD_STEPS as SS, TRICKS as SHIELD_TRICKS, TRICK_CINEMATICS as SHIELD_CINEMATICS, shieldGround } from '../stories/leonardo/shield-scene.js';
 import { ANGEL_INTRO, ANGEL_POSE, ANGEL_STEPS as AS, TRICKS as ANGEL_TRICKS, TRICK_CINEMATICS as ANGEL_CINEMATICS, angelGround } from '../stories/leonardo/angel-scene.js';
 import { BALL_INTRO, BALL_POSE, BALL_STEPS as BS, TRICKS as BALL_TRICKS, TRICK_CINEMATICS as BALL_CINEMATICS, ballGround } from '../stories/leonardo/ball-scene.js';
 import { HORSE_INTRO, HORSE_POSE, HORSE_STEPS as GS, TRICKS as HORSE_TRICKS, TRICK_CINEMATICS as HORSE_CINEMATICS, horseGround } from '../stories/leonardo/horse-scene.js';
@@ -26,20 +26,20 @@ checkScaleAndTempo(story, { retap: true, main: { hills: 'leonardo', shield: 'pai
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hills: the cameras clear the trees, the mill and everybody (scale ${scale})`, () => {
-  for (const plan of [HILLS_INTRO, ...Object.values(TRICK_CINEMATICS)]) assertCameraClear(plan, hillsGround, 30, scale, HILLS_POSE);
+  for (const plan of Object.values(TRICK_CINEMATICS)) assertCameraClear(plan, hillsGround, 30, scale, HILLS_POSE);
 });
 
 function open(index = 0) {
   const { loader, scene } = buildScene(story.load().sceneFactories, index), find = name => scene.scene.getObjectByName(name);
-  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); } };
+  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); }, film(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } } };
 }
 
 test('hills: a story about a great person; Leonardo runs up to watch the kite; twice', () => {
   assert.equal(storyMetadata.leonardo.category, 'people');
   const b = open(), boy = b.find('Leonardo');
   for (let play = 0; play < 2; play++) {
-    b.run(.1); assert.ok(boy.position.x < -6, 'he starts by the bench');
-    b.run(S.settle + .2);
+    b.scene.watch.start(); b.film(.1); assert.ok(boy.position.x < -6, 'he starts by the bench');
+    b.film(69.8); b.scene.reset();
     assert.ok(Math.hypot(boy.position.x, boy.position.z) < .02 && !b.find('Little book').visible);
     b.scene.reset();
   }
@@ -48,8 +48,8 @@ test('hills: a story about a great person; Leonardo runs up to watch the kite; t
 
 test('hills: flying, drawing and the butterflies take turns, and everything is put away', () => {
   const b = open(), hero = b.target('leonardo');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
-  b.run(S.settle + 1);
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film');
+  b.scene.reset();
   for (const name of [...TRICKS.order, TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), TRICK_CINEMATICS[name]); hero.onTap({}); b.run(4);
     assert.equal(b.find('Drawn bird').visible, name === 'draw', name);
@@ -67,7 +67,7 @@ test('hills: within the phone budget', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`shield: the cameras clear the walls, the easel and everybody (scale ${scale})`, () => {
-  for (const plan of [SHIELD_INTRO, ...Object.values(SHIELD_CINEMATICS)]) assertCameraClear(plan, shieldGround, 20, scale, SHIELD_POSE);
+  for (const plan of Object.values(SHIELD_CINEMATICS)) assertCameraClear(plan, shieldGround, 20, scale, SHIELD_POSE);
 });
 
 test('indoor scenes: the rooms have a ceiling that the camera never reaches, and no city outside', async () => {
@@ -83,8 +83,8 @@ test('indoor scenes: the rooms have a ceiling that the camera never reaches, and
 test('shield: Father comes in, jumps, and the room settles; twice', () => {
   const b = open(1), boy = b.find('Leonardo'), father = b.find('Father Piero');
   for (let play = 0; play < 2; play++) {
-    b.run(.1); assert.ok(!father.visible, 'Father is not there yet');
-    b.run(SS.settle + .2);
+    b.scene.watch.start(); b.film(.1); assert.ok(!father.visible, 'Father is not there yet');
+    b.film(69.8); b.scene.reset();
     assert.ok(father.visible && Math.hypot(boy.position.x, boy.position.z) < .02 && !b.find('Paint brush').visible);
     b.scene.reset();
   }
@@ -93,7 +93,7 @@ test('shield: Father comes in, jumps, and the room settles; twice', () => {
 
 test('shield: the roar, painting and the colours take turns, and everything is put away', () => {
   const b = open(1), hero = b.target('painter');
-  b.run(SS.settle + 1);
+  b.scene.watch.start(); b.scene.reset();
   for (const name of [...SHIELD_TRICKS.order, SHIELD_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), SHIELD_CINEMATICS[name]); hero.onTap({}); b.run(3);
     assert.equal(b.find('Colour blob').visible, name === 'colours', name);
@@ -432,4 +432,23 @@ test('AR: Leonardo sits and paints at his easel, waves, and she smiles; nothing 
   assert.ok(widest < .75, `stays within ${widest.toFixed(2)} m of its spot`);
   assert.ok(lowest > -.06, 'nothing under the floor');
   assert.ok(Math.abs(object.scale.x - AR_SCALE) < 1e-9);
+});
+
+
+test('Leonardo hills and shield Watch integration', () => {
+  for (const [index, id] of [[0, 'leonardo'], [1, 'painter']]) {
+    const b = open(index), film = b.scene.watch, hero = b.target(id);
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
 });

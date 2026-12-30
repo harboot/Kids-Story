@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createHillsFilm } from './hills-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
@@ -33,19 +34,6 @@ const S = HILLS_STEPS;
 export const hillsGround = (x, z) => Math.max(hillAt(x, z), friendsGround(x, z),
   Math.hypot(x - L.antonio.x, z - L.antonio.z) < .9 ? 2 : 0, Math.hypot(x - L.francesco.x, z - L.francesco.z) < .9 ? 2.3 : 0);
 export const HILLS_POSE = leonardoPose([0, 0, 0], { orbitGround: hillsGround });
-export const HILLS_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 4.5, -18], angle: .2, distance: 10, height: 2 }, // the village on its hill
-    { t: 2.4, look: [-2, 4, -5], angle: .45, distance: 9.5, height: .6 }, // a kite circles
-    { t: 4, look: [-4.4, 1.1, 1.8], angle: .5, distance: 5.4, height: 1.8 }, // here comes a boy
-    { t: 6, look: [-.6, 1.4, 0], angle: .12, distance: 5.2, height: 1.4 },
-    { t: 7.8, look: [0, 2.4, -.6], angle: -.14, distance: 6, height: .3 }, // look, up there!
-    { t: 9.8, look: [0, 1.7, 0], angle: .16, distance: 5.4, height: 1.1 }, // wings of his own
-    { t: 11.3, look: [0, 1.4, 0], angle: -.1, distance: 4.2, height: 1.4 }, // and he draws it
-    { t: 12.8, look: [0, 1.2, 0], angle: .1, distance: 4.6, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['fly', 'draw', 'butterflies']),
   fly: Object.freeze({ end: 8, glide: [.2, 6], round: [.8, 5.8], bird: [.4, 6.6], cheer: [6.4, 7.2] }),
   draw: Object.freeze({ end: 8, draw: [.2, 3.2], rise: [2.6, 6.8], point: [3.6, 5.6], cheer: [6.2, 7.2] }),
@@ -73,7 +61,7 @@ function createSketch(THREE, scene, kit) {
 }
 
 export function createHillsScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hills'), ...HILLS_POSE, renderScene: scene, intro: HILLS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hills'), ...HILLS_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xcfeafa, fog: [42, 118], fogColor: 0xd8ecf4, hemisphere: [0xf6fbff, 0x7a8a52, 2.1], sun: { color: 0xffedc4, intensity: 2.1, position: [-6, 10, 8] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene);
@@ -90,9 +78,10 @@ export function createHillsScene({ THREE, scene, audio, reducedMotion = () => fa
   const sketch = createSketch(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 70 });
   const run = createPathMover([[L.start.x, 0, L.start.z], [-4.8, 0, 2.2], [-2.2, 0, 1.3], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createHillsFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = 0, air = 0, swoop = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -129,13 +118,13 @@ export function createHillsScene({ THREE, scene, audio, reducedMotion = () => fa
     bird.flap = hold(t, [1.4, 3], .6);
     rico.look = hold(t, [6.4, 10.4], .7); rico.copy = hold(t, [8.8, 10.2], .7); rico.hop = hold(t, S.cheer, .6);
     holdBook(draw);
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(1.6)) sound('kite');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.point[0])) sound('hello');
-    if (clock.passed(S.glide[0])) sound('glide');
-    if (clock.passed(S.draw[0])) sound('draw');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffd23a); }
+    if (passed(.1)) sound('morning');
+    if (passed(1.6)) sound('kite');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.point[0])) sound('hello');
+    if (passed(S.glide[0])) sound('glide');
+    if (passed(S.draw[0])) sound('draw');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffd23a); }
   }
 
   function work(n) {
@@ -172,21 +161,24 @@ export function createHillsScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     wheel(step);
     for (const thing of [boy, grandfather, uncle, friends, rico, bird, hills, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, boy, grandfather, uncle, friends, rico, bird, hills, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, boy, grandfather, uncle, friends, rico, bird, hills, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = 0; air = 1.2; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.hills, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.hills, tapTargets: [
     { ...targetOf(boy), cinematic: story.cinematic, onTap: story.onTap },
     ...[grandfather, uncle, rico, bird, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
