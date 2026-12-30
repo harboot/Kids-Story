@@ -4,13 +4,14 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { isaacPose } from './camera.js';
 import { courtGround, createCourt } from './court.js';
 import { createCrowd, crowdGround } from './crowd.js';
 import { metadata } from './metadata.js';
+import { createCambridgeFilm } from './cambridge-watch.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -30,23 +31,13 @@ export const CAMBRIDGE_STEPS = Object.freeze({ enter: [.4, 4.6], drop: 5.1, fetc
 const S = CAMBRIDGE_STEPS;
 export const cambridgeGround = (x, z) => Math.max(courtGround(x, z), crowdGround(x, z), Math.hypot(x - L.master.x, z - L.master.z) < .8 ? 2.3 : 0);
 export const CAMBRIDGE_POSE = isaacPose([L.seat[0], 1.1, L.seat[1]], { orbitGround: cambridgeGround });
-export const CAMBRIDGE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 4.2, -14], angle: .08, distance: 12, height: 0 }, // the great gate
-    { t: 2.6, look: [0, 1.6, -7], angle: -.12, distance: 8, height: 1.8 },
-    { t: 5.2, look: [.3, 1.1, -.4], angle: .14, distance: 5.2, height: 1.5 }, // the books go down
-    { t: 7.2, look: [-2.2, 1.1, -.5], angle: .3, distance: 5, height: 1.7 },
-    { t: 9.8, look: [2.8, 1.2, -.5], angle: -.3, distance: 5, height: 1.7 }, // dinner is served
-    { t: 12.6, look: [0, 1.1, .2], angle: .06, distance: 5.6, height: 1.9 },
-  ],
-});
+
 export const DINNER_STORY = Object.freeze({ end: 11, stand: [.3, 9.6], go: [.9, 2.6], take: 2.7, fetch: [3, 4.9], fill: 5.1, serve: [5.5, 7.4], give: 7.6, back: [8, 9.5] });
 export const DINNER_CINEMATIC = Object.freeze({ duration: 11, fromPose: true, absolute: true,
   keys: [{ t: 1.4, look: [1.2, 1.2, 0], angle: -.15, distance: 5.6, height: 1.8 }, { t: 4.2, look: [-1.4, 1.1, -.3], angle: .2, distance: 6, height: 2 }, { t: 7.2, look: [1.6, 1.1, -.3], angle: -.2, distance: 5.8, height: 1.9 }, { t: 10, look: [0, 1.1, .3], angle: .05, distance: 5.2, height: 1.7 }] });
 
 export function createCambridgeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cambridge'), ...CAMBRIDGE_POSE, renderScene: scene, intro: CAMBRIDGE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cambridge'), ...CAMBRIDGE_POSE, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xd0e8f8, fog: [60, 130], fogColor: 0xf4e8d4, hemisphere: [0xfff8ee, 0x9a8a62, 2.1], sun: { color: 0xffdca0, intensity: 2.1, position: [-7, 9, 8] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x70a8dc, mid: 0xc4def2, horizon: 0xfbe8c4, sun: { direction: [.7, .34, -.5], color: 0xffe090, size: 6 }, cloud: 0xfff8ee, shade: 0xb0a0a0 });
@@ -83,9 +74,10 @@ export function createCambridgeScene({ THREE, scene, audio, reducedMotion = () =
   const sparkles = createSparkles(THREE, scene, { count: 50 }), point = { x: 0, y: 0, z: 0 }, left = new THREE.Vector3(), right = new THREE.Vector3();
   const sparkle = (x, y, z, tint, amount = 10) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !isaac.busy && !master.busy || reducedMotion(), onSettle() { rest(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createCambridgeFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const dinner = createActionClock(DINNER_STORY.end, { onEnd() { rest(); } });
-  const story = createStoryTap({ plan: DINNER_CINEMATIC, ready: () => clock.settled && !dinner.active && !isaac.busy, playing: () => dinner.active,
+  const story = createStoryTap({ plan: DINNER_CINEMATIC, ready: () => !film.playing && !dinner.active && !isaac.busy, playing: () => dinner.active,
     start: () => dinner.start(), react: () => isaac.onTap() });
   const held = { books: 0, tray: 0 };
   let heading = 0, hands = null, full = true, arms = 0;
@@ -95,7 +87,7 @@ export function createCambridgeScene({ THREE, scene, audio, reducedMotion = () =
   function rest() {
     resetTravel(isaac.travel); resetTravel(master.travel); miller.cheer = 0; heading = 0;
     Object.assign(master.travel, { weight: 1, ...L.master, sit: 1 });
-    if (!clock.settled) return;
+    if (film.playing) return;
     Object.assign(isaac.travel, { weight: 1, x: L.seat[0], z: L.seat[1], yaw: 0, sit: 1, read: 1 });
     hands = null; full = true; arms = 0;
   }
@@ -118,13 +110,13 @@ export function createCambridgeScene({ THREE, scene, audio, reducedMotion = () =
     full = true;
     master.travel.clap = hold(t, [S.give, S.give + 2], .6);
     miller.cheer = hold(t, [2, 5], .7) + hold(t, [12, 13.6], .5);
-    if (clock.passed(S.enter[0])) sound('steps');
-    if (clock.passed(2.2)) sound('bell');
-    if (clock.passed(S.drop)) sound('page');
-    if (clock.passed(S.take)) sound('plates');
-    if (clock.passed(S.serve[0])) sound('steps');
-    if (clock.passed(S.give)) { sound('plates'); sparkle(L.trayIn[0], 1.3, L.trayIn[2], 0xffe07a); }
-    if (clock.passed(S.sit[1])) sound('page');
+    if (passed(S.enter[0])) sound('steps');
+    if (passed(2.2)) sound('bell');
+    if (passed(S.drop)) sound('page');
+    if (passed(S.take)) sound('plates');
+    if (passed(S.serve[0])) sound('steps');
+    if (passed(S.give)) { sound('plates'); sparkle(L.trayIn[0], 1.3, L.trayIn[2], 0xffe07a); }
+    if (passed(S.sit[1])) sound('page');
   }
 
   function work(n, dt) {
@@ -154,32 +146,35 @@ export function createCambridgeScene({ THREE, scene, audio, reducedMotion = () =
       if (hands === name) object.rotation.y = turnToward(object.rotation.y, isaac.object.rotation.y, dt, 6);
     };
     place(books, 'books', L.books, -.08);
-    place(tray, 'tray', !clock.settled && t < S.give - .5 ? L.trayOut : L.trayIn, 0);
+    place(tray, 'tray', !!film.playing && t < S.give - .5 ? L.trayOut : L.trayIn, 0);
     tray.parts.visible = full;
     book.position.copy(isaac.object.worldToLocal(left)); book.position.y += .02; book.position.z += .08; book.rotation.x = -.6;
     book.visible = isaac.travel.read > .4;
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else { const n = dinner.update(step); if (dinner.active) work(n, step); else rest(); }
+    passed = () => false;
     for (const each of [isaac, master, miller, crowd, court, sky, sparkles, books, tray]) each.update(step);
     carried(t, step);
   }
-  function reset() {
-    for (const each of [clock, dinner, story, isaac, master, miller, crowd, court, sky, books, tray]) each.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const each of [ dinner, story, isaac, master, miller, crowd, court, sky, books, tray]) each.reset();
     sparkles.clear(); hands = 'books'; full = true; heading = 0; rest();
-    held.books = 1; held.tray = 0; books.object.rotation.y = 0; tray.object.rotation.y = -1.9;
-    Object.assign(isaac.travel, { weight: 1, x: L.gate[0], z: L.gate[1], yaw: 0, carry: 1 });
-    arms = 1;
+    held.books = film.playing ? 1 : 0; held.tray = 0; books.object.rotation.y = 0; tray.object.rotation.y = -1.9;
+    if (film.playing) Object.assign(isaac.travel, { weight: 1, x: L.gate[0], z: L.gate[1], yaw: 0, carry: 1 });
+    arms = film.playing ? 1 : 0;
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.cambridge, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.cambridge, tapTargets: [
     { ...targetOf(isaac), id: 'isaac', cinematic: story.cinematic, onTap: story.onTap },
     ...[master, miller, books, tray, ...crowd.people, ...court.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
