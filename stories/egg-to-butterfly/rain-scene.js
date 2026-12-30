@@ -5,8 +5,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createRainFilm } from './rain-watch.js';
 import { beakAt, createBird } from './bird.js';
 import { milaPose } from './camera.js';
 import { createCaterpillar } from './caterpillar.js';
@@ -61,7 +62,7 @@ const ARCH = Object.freeze({ x: -.1, y: branchAt(-.1) + .15, z: .95, rx: 2.1, ry
 const LAKE = Object.freeze({ x: .7, z: 2.55, rx: 1.75, rz: .95 });
 
 export function createRainScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rain'), ...RAIN_POSE, renderScene: scene, intro: RAIN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rain'), ...RAIN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true }), { mesh, round, matte } = kit;
   const lights = setupSceneLighting(THREE, scene, { sky: 0xa8c4d4, fog: [30, 112], fogColor: 0xc4dae0, hemisphere: [0xf0f8ff, 0x7c9c78, 2.3], sun: { color: 0xfff2d0, intensity: 2.2, position: [7, 11, 6] } });
   const sky = addSky(THREE, scene, { top: 0x4a9ce4, mid: 0xa4d8f4, horizon: 0xf4f2dc, clouds: { color: 0xffffff, emissive: 0x8a9098 } });
@@ -92,7 +93,9 @@ export function createRainScene({ THREE, scene, audio, reducedMotion = () => fal
   const seat = (u, target) => { const yaw = boat.rotation.y, along = -1 + 1.75 * u, side = .16 * Math.sin(u * 7) * (1 - u), up = .55 + .85 * smooth((u - .55) / .45); return target.set(boat.position.x + Math.sin(yaw) * along + Math.cos(yaw) * side, boat.position.y + up, boat.position.z + Math.cos(yaw) * along - Math.sin(yaw) * side); };
   /** The way over the little rainbow; `s` runs from 0 at its left foot to PI at its right one. */
   const overBow = (s, target) => { const up = ARCH.y + .02, c = Math.max(0, Math.min(Math.PI, s)), past = s - c; return target.set(ARCH.x - Math.cos(c) * (ARCH.rx + .36) + past * 1.8, up + Math.sin(c) * (ARCH.ry + .36) + .33 * Math.min(1, Math.abs(past) * 3), ARCH.z * (1 - .8 * Math.min(1, Math.abs(past)))); };
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createRainFilm({ y: Y, resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   mila.curl.at = (u, target) => (now === 'boat' ? seat(u, target) : overBow(ride - (1 - u) * 1.35, target));
   function float() { lake(sail, boat.position); boat.rotation.y = heading(sail); }
   function birdRest() { Object.assign(bird, { wings: 0, lean: 0, look: 0, tilt: 0, shake: 0, open: 0 }); bird.object.visible = true; bird.object.position.set(...POT); bird.object.rotation.y = Math.atan2(-POT[0], -POT[2]); }
@@ -101,7 +104,7 @@ export function createRainScene({ THREE, scene, audio, reducedMotion = () => fal
     Object.assign(mila, { head: home, long: LONG, chew: 0, bounce: null, look: 0, rear: 1, fat: 1, paint: null, sleep: 0 }); Object.assign(mila.curl, { weight: 0, turn: 0 });
     Object.assign(place, { rain: .1, weather: 1, dip: 0, rainbow: 1 }); shade.visible = fat.visible = petals.visible = arch.visible = false;
   }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -131,17 +134,17 @@ export function createRainScene({ THREE, scene, audio, reducedMotion = () => fal
     fat.visible = (small > 0 && small < 1) || (roll > 0 && fall < 1);
     if (t < S.up[1]) { const { x, y, z } = mila.headGroup.position; fat.position.set(x, y + .5 + 5 * (1 - small * small), z); fat.scale.setScalar(.7); }
     else { fat.position.set(lerp(lerp(LEAF.x, RIM[0], roll), beak[0], fall), lerp(lerp(LEAF.y + .3, RIM[1], roll * roll), beak[1] + .3, fall * fall), lerp(lerp(LEAF.z, RIM[2], roll), beak[2], fall)); fat.scale.setScalar(smooth(roll * 5)); }
-    if (clock.passed(.15)) sound('downpour');
-    if (clock.passed(S.plop)) { sound('drip'); const { x, y, z } = mila.headGroup.position; wet([x, y + .35, z], 10); }
-    if (clock.passed(S.shadow[0])) sound('shadow');
-    if (clock.passed(S.run[0])) sound('crawl');
-    if (clock.passed(S.fly[0] + .3)) sound('flap');
-    if (clock.passed(S.search[0] + .3)) sound('peep');
-    if (clock.passed(S.drop)) { sound('splash'); wet(beak, 26); }
-    if (clock.passed(S.shake[0] + .15)) sound('shakeOff');
-    if (clock.passed(S.leave[0])) sound('flap');
-    if (clock.passed(S.sun[0] + .6)) sound('rainbow');
-    if (clock.passed(S.cheer[0])) { sound('giggle'); sparkle([HOME_X, Y + .4, .4], 0xffe48a, 18); }
+    if (passed(.15)) sound('downpour');
+    if (passed(S.plop)) { sound('drip'); const { x, y, z } = mila.headGroup.position; wet([x, y + .35, z], 10); }
+    if (passed(S.shadow[0])) sound('shadow');
+    if (passed(S.run[0])) sound('crawl');
+    if (passed(S.fly[0] + .3)) sound('flap');
+    if (passed(S.search[0] + .3)) sound('peep');
+    if (passed(S.drop)) { sound('splash'); wet(beak, 26); }
+    if (passed(S.shake[0] + .15)) sound('shakeOff');
+    if (passed(S.leave[0])) sound('flap');
+    if (passed(S.sun[0] + .6)) sound('rainbow');
+    if (passed(S.cheer[0])) { sound('giggle'); sparkle([HOME_X, Y + .4, .4], 0xffe48a, 18); }
   }
 
   function work(n) {
@@ -176,8 +179,9 @@ export function createRainScene({ THREE, scene, audio, reducedMotion = () => fal
   function light(k) { dome.color.copy(STORM).lerp(WHITE, k); clouds.color.copy(CLOUD).lerp(WHITE, k); clouds.emissive.copy(GLOOM).lerp(SHINE, k); scene.fog.color.copy(MIST).lerp(HAZE, k); lights.hemisphere.intensity = 1.75 + .6 * k; lights.sun.intensity = .7 + 1.6 * k; }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), touched = nudge.step(step), wake = birdTap.step(step);
-    if (!clock.settled) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), touched = nudge.step(step), wake = birdTap.step(step);
+    if (film.playing) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    passed = () => false;
     const look = mila.look, { shake, open } = bird; mila.look += .3 * touched * Math.sin(t * 2.5); bird.shake = Math.max(shake, wake); bird.open = Math.max(open, wake * .6);
     light(place.weather);
     for (const thing of [place, mila, bird, sky, sparkles, splash]) thing.update(step);
@@ -185,16 +189,18 @@ export function createRainScene({ THREE, scene, audio, reducedMotion = () => fal
     if (petals.visible) { petals.position.copy(mila.headGroup.position); petals.rotation.copy(mila.headGroup.rotation); petals.rotation.z += petals.userData.spin; }
     set.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, place, mila, bird, sky, nudge, birdTap, set]) thing.reset();
-    sparkles.clear(); splash.clear(); next = 0; now = WONDERS.order[0]; calm(); if (!clock.settled) opening(0); mila.update(0); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ wonder, place, mila, bird, sky, nudge, birdTap, set]) thing.reset();
+    sparkles.clear(); splash.clear(); next = 0; now = WONDERS.order[0]; calm(); if (film.playing) opening(0); mila.update(0); update(0);
   }
   petals.userData.spin = 0;
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.rain, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.rain, tapTargets: [
     { id: 'mila', object: mila.object, hit: mila.hit, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'bird', object: bird.object, hit: bird.hit, onTap: birdTap.onTap },
     ...set.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

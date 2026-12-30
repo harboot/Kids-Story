@@ -30,10 +30,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'rain',
   title: 'Hide from the Bird',
   text: 'Drip, drop! A hungry bird is looking for lunch. Quick, Mila, hide under the leaf!',
+  narration: ['Rain falls as Mila walks along a branch.','A raindrop plops on her head.','A shadow passes: a hungry bird is near.','Quick! Mila hides under a leaf.','The bird looks for something to eat, but Mila stays still.','A drop rolls off the leaf and splashes the bird.','The bird flies away, and a rainbow appears.'],
 }), Object.freeze({
   id: 'hanging',
   title: 'Hanging Upside Down',
   text: 'Mila is full. She climbs up high, spins a little silk and hangs upside down like the letter J.',
+  narration: ['Mila climbs high along a tree limb.','She pauses in the evening light.','She moves around to the underside of a twig.','Mila spins a little pad of silk.','She holds on to it with her back feet.','Slowly she lets go and hangs upside down.','Her body curls into the shape of a J.'],
 }), Object.freeze({
   id: 'chrysalis',
   title: 'The Green Sleeping Bag',
