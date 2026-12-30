@@ -4,8 +4,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createEmergeFilm } from './emerge-watch.js';
 import { createButterfly } from './butterfly.js';
 import { milaPose } from './camera.js';
 import { createChrysalis } from './chrysalis.js';
@@ -58,7 +59,7 @@ export const COSTUMES = Object.freeze(['Flower crown', 'Sunglasses', 'Party hat'
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window))), lerp = (a, b, k) => a + (b - a) * k, LEAVES = 44, DROPS = 10;
 
 export function createEmergeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'emerge'), ...EMERGE_POSE, renderScene: scene, intro: EMERGE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'emerge'), ...EMERGE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true }), { mesh, round, matte } = kit;
   const lights = setupSceneLighting(THREE, scene, { sky: 0xe4e8ea, fog: [14, 70], fogColor: 0xe8ecec, hemisphere: [0xffffff, 0xb0b48c, 2.2], sun: { color: 0xffe4b0, intensity: 2.1, position: [-6, 7, 9] } });
   const sky = addSky(THREE, scene, { top: 0x7cb8e8, mid: 0xd4e6f0, horizon: 0xffe8c0, clouds: { color: 0xffffff, emissive: 0x9a9490 } }), dome = scene.getObjectByName('Sky dome').material;
@@ -80,7 +81,9 @@ export function createEmergeScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkles = createSparkles(THREE, scene, { count: 60 }), spot = { x: 0, y: 0, z: 0 }, sparkle = ([x, y, z], tint, amount = 14) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1.8, tint }); };
 
   let next = 0, now = WONDERS.order[0], joy = 0, morning = 1, blow = 0, glow = 0, wet = 0, time = 0;
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createEmergeFilm({ y: Y, resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   const resting = () => .34 + .2 * Math.sin(time * .9); // wide wings that slowly open and close in the sun
   const undress = () => { for (const one of wear) one.visible = false; };
   function calm() {
@@ -88,7 +91,7 @@ export function createEmergeScene({ THREE, scene, audio, reducedMotion = () => f
     Object.assign(mila, { flap: 0, spread: 1, curl: 0, pitch: UPRIGHT, roll: 0, wrinkle: 0, sweep: 0, fold: resting(), folding: 1, look: 0 }); mila.object.visible = true; mila.object.position.set(...REST); mila.object.scale.setScalar(FULL);
     Object.assign(shell, { form: 1, dots: 1, clear: .72, awake: 0, stir: 0, swing: 0, open: 1, empty: true });
   }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -101,13 +104,13 @@ export function createEmergeScene({ THREE, scene, audio, reducedMotion = () => f
     mila.object.position.set(PAD_X, lerp(lerp(INSIDE[1], DOORSTEP[1], out), REST[1], down) + .03 * Math.sin(t * 5) * hold(t, S.out, .4), lerp(lerp(INSIDE[2], DOORSTEP[2], out), REST[2], down));
     Object.assign(mila, { pitch: UPRIGHT + .25 * sad, roll: .08 * Math.sin(t * 4) * hold(t, S.out, .4), wrinkle: 1 - smooth(wide), sweep: .75 * (1 - smooth(wide)), look: .45 * sad * Math.sin((t - S.sad[0]) * 3.4), folding: 1 - fan, fold: lerp(lerp(.5, .1, smooth(wide)), resting(), smooth(part(t, [9.6, 11]))), flap: fan, spread: 1, curl: 0 });
     morning = smooth(part(t, S.sun)); wet = hold(t, [S.out[1], S.unfold[1]], .8); joy = hold(t, S.cheer, .6); blow = glow = 0; tree.season = 1; undress(); pad.spun(1);
-    if (clock.passed(.1)) sound('mist');
-    if (clock.passed(.7)) sound('wriggle');
-    if (clock.passed(S.open[0])) { sound('pop'); sparkle([PAD_X, 4.1, .8], 0xe4ffe8, 14); }
-    if (clock.passed(S.down[0])) sound('drip');
-    if (clock.passed(S.unfold[0] + .2)) sound('unfold');
-    if (clock.passed(S.fan[0])) sound('flutter');
-    if (clock.passed(S.cheer[0])) { sound('proud'); sparkle([PAD_X, Y, 1.2], 0xffd84a, 20); }
+    if (passed(.1)) sound('mist');
+    if (passed(.7)) sound('wriggle');
+    if (passed(S.open[0])) { sound('pop'); sparkle([PAD_X, 4.1, .8], 0xe4ffe8, 14); }
+    if (passed(S.down[0])) sound('drip');
+    if (passed(S.unfold[0] + .2)) sound('unfold');
+    if (passed(S.fan[0])) sound('flutter');
+    if (passed(S.cheer[0])) { sound('proud'); sparkle([PAD_X, Y, 1.2], 0xffd84a, 20); }
   }
 
   function work(n) {
@@ -146,21 +149,24 @@ export function createEmergeScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), touched = nudge.step(step); time += step;
-    if (!clock.settled) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else { if (n >= 0) calm(); mila.fold = resting(); } }
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), touched = nudge.step(step); time += step;
+    if (film.playing) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else { if (n >= 0) calm(); mila.fold = resting(); } }
+    passed = () => false;
     const { look, roll } = mila, { stir } = shell; mila.look += .3 * touched * Math.sin(t * 2.5); mila.roll += .12 * touched * Math.sin(t * 3); shell.stir = Math.max(stir, shell.empty ? 0 : .7 * touched);
     light(morning, step); weather();
     for (const thing of [tree, shell, mila, sky, sparkles]) thing.update(step);
     Object.assign(mila, { look, roll }); shell.stir = stir; set.update(step, joy);
   }
-  function reset() {
-    time = 0; for (const thing of [clock, wonder, tree, mist, shell, mila, sky, nudge, set]) thing.reset();
-    sparkles.clear(); next = 0; now = WONDERS.order[0]; calm(); if (!clock.settled) opening(0); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    time = 0; for (const thing of [ wonder, tree, mist, shell, mila, sky, nudge, set]) thing.reset();
+    sparkles.clear(); next = 0; now = WONDERS.order[0]; calm(); if (film.playing) opening(0); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.emerge, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.emerge, tapTargets: [
     { id: 'mila', object: group, hit, cinematic: story.cinematic, onTap: story.onTap },
     ...set.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

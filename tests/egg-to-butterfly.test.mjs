@@ -4,6 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/egg-to-butterfly/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/egg-to-butterfly/music.js';
+import { CHRYSALIS_TIME } from '../stories/egg-to-butterfly/chrysalis-watch.js';
+import { EMERGE_TIME } from '../stories/egg-to-butterfly/emerge-watch.js';
 import { RAIN_TIME } from '../stories/egg-to-butterfly/rain-watch.js';
 import { HANGING_TIME } from '../stories/egg-to-butterfly/hanging-watch.js';
 import { FEAST_TIME } from '../stories/egg-to-butterfly/feast-watch.js';
@@ -390,7 +392,8 @@ test('hanging: with reduced motion she already hangs from her silk', () => {
 test('chrysalis: her last skin slides off, golden dots appear, days go by and apples grow; twice', () => {
   const b = open(6), size = new THREE.Matrix4(), grown = name => { b.find(name).getMatrixAt(0, size); return Math.hypot(size.elements[0], size.elements[1], size.elements[2]); }, dot = () => b.find('Golden dot').scale.x;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = CHRYSALIS_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(.5); assert.ok(b.find('Last skin').visible && !b.find('Mila').visible && grown('Apple blossoms') > .2 && grown('Growing apples') < .01);
     to(CS.slide[1]); assert.ok(b.find('Mila').visible); assert.ok(b.find('Last skin').getObjectByName('Mila head').position.y > CL.hang[1] - .9, 'the skin is pushed up to the silk'); assert.ok(dot() < .01);
     to(CS.dots[1] + .1); assert.ok(dot() > .7 && !b.find('Last skin').visible);
@@ -403,7 +406,7 @@ test('chrysalis: her last skin slides off, golden dots appear, days go by and ap
 
 test('chrysalis: waking up, the disco and the dream take turns', () => {
   const b = open(6), mila = b.target('mila'), eyes = () => b.find('Inside eyes').scale.y;
-  assert.equal(mila.cinematic(), null, 'not during the opening');
+  assert.ok(mila.cinematic(), 'Play is ready immediately');
   b.run(CS.settle + 1);
   for (const name of [...CHRYSALIS_WONDERS.order, CHRYSALIS_WONDERS.order[0]]) {
     assert.equal(mila.cinematic(), CHRYSALIS_CINEMATICS[name]); mila.onTap({}); let open = 0; for (let i = 0; i < 30; i++) { b.run(.1); open = Math.max(open, eyes()); }
@@ -421,7 +424,8 @@ test('chrysalis: with reduced motion it is summer and she sleeps in her case', (
 test('emerge: she climbs out of her case with crumpled wings, and they grow wide; twice', () => {
   const b = open(7), size = new THREE.Vector3(), wide = () => { const [layer] = b.find('Mila butterfly').getObjectByName('Butterfly wing').children; layer.geometry.computeBoundingBox(); layer.geometry.boundingBox.getSize(size); return size.x * size.z; };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = EMERGE_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(1); assert.ok(!b.find('Mila butterfly').visible && b.find('Butterfly inside').visible, 'she is still inside');
     to(OS.out[0] + .1); assert.ok(b.find('Mila butterfly').visible && !b.find('Butterfly inside').visible); assert.ok(b.find('Case door').rotation.y > .3, 'the door is open');
     to(OS.unfold[0]); const small = wide(), mist = b.scene.scene.fog.near; assert.ok(b.at('Mila butterfly').distanceTo(new THREE.Vector3(...OL.rest)) < .05);
@@ -441,7 +445,7 @@ test('emerge: the wings stay under the twig', () => {
 
 test('emerge: the whirl, the shining wings and peekaboo take turns', () => {
   const b = open(7), mila = b.target('mila'), worn = () => COSTUMES.filter(name => b.find(name).visible), size = new THREE.Matrix4(), leaf = () => { let most = 0; for (let i = 0; i < 40; i++) { b.find('Leaf whirl').getMatrixAt(i, size); most = Math.max(most, Math.hypot(size.elements[0], size.elements[1], size.elements[2])); } return most > .1; };
-  assert.equal(mila.cinematic(), null, 'not during the opening');
+  assert.ok(mila.cinematic(), 'Play is ready immediately');
   b.run(OS.settle + 1);
   for (const name of [...EMERGE_WONDERS.order, EMERGE_WONDERS.order[0]]) {
     assert.equal(mila.cinematic(), EMERGE_CINEMATICS[name]); mila.onTap({}); b.run(2.4);
@@ -555,6 +559,19 @@ test('Butterfly feast and growing Watch integration', () => {
 
 test('Butterfly rain and hanging Watch integration', () => {
   for (const index of [4, 5]) {
+    const b = open(index), film = b.scene.watch, mila = b.target('mila');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(mila.cinematic(), 'Play is ready');
+    film.start(); assert.equal(mila.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(mila.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Butterfly chrysalis and emerge Watch integration', () => {
+  for (const index of [6, 7]) {
     const b = open(index), film = b.scene.watch, mila = b.target('mila');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);

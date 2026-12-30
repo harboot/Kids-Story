@@ -3,8 +3,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createChrysalisFilm } from './chrysalis-watch.js';
 import { createButterfly } from './butterfly.js';
 import { milaPose } from './camera.js';
 import { createCaterpillar } from './caterpillar.js';
@@ -58,7 +59,7 @@ export const WONDER_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window))), lerp = (a, b, k) => a + (b - a) * k, SPECKS = 40, PUFFS = 16;
 
 export function createChrysalisScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'chrysalis'), ...CHRYSALIS_POSE, renderScene: scene, intro: CHRYSALIS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'chrysalis'), ...CHRYSALIS_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, { sky: 0xb4e0f4, fog: [38, 125], fogColor: 0xd4ecf0, hemisphere: [0xffffff, 0x98a878, 2.3], sun: { color: 0xfff0c8, intensity: 2.2, position: [5, 9, 9] } });
   const sky = addSky(THREE, scene, { top: 0x3c94e4, mid: 0x98d4f6, horizon: 0xf0f4e0 }), dome = scene.getObjectByName('Sky dome').material, clouds = scene.getObjectByName('Cloud puffs').material;
@@ -77,12 +78,14 @@ export function createChrysalisScene({ THREE, scene, audio, reducedMotion = () =
   const sparkles = createSparkles(THREE, scene, { count: 60 }), spot = { x: 0, y: 0, z: 0 }, sparkle = ([x, y, z], tint, amount = 14) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1.4, tint }); };
 
   let next = 0, now = WONDERS.order[0], joy = 0, sun = NOON, disco = 0, dreaming = 0, dreamAt = 0, rush = 0, dark = 0;
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createChrysalisFilm({ y: Y, resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   function calm() {
     joy = disco = dreaming = rush = dark = sway = 0; sun = NOON; tree.season = 1; mila.object.visible = true; larva.object.visible = false; dream.object.visible = false; pad.spun(1);
     Object.assign(mila, { form: 1, dots: 1, clear: CLEAR, awake: 0, stir: 0, swing: 0, spin: 0, gold: null });
   }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -95,14 +98,14 @@ export function createChrysalisScene({ THREE, scene, audio, reducedMotion = () =
     mila.object.visible = t >= S.split;
     Object.assign(mila, { form: part(t, S.form), dots: part(t, S.dots), clear: CLEAR * smooth(part(t, S.clear)) + .5 * hold(t, [11.4, 12.6], .8), awake: hold(t, [12, 13], .4), stir: .9 * hold(t, [1.6, 3.8], .6) + .5 * hold(t, [11.8, 12.6], .5), swing: 0, spin: 0, gold: null });
     const go = part(t, S.days); sun = lerp(MORNING, NOON + TAU * DAYS, smooth(go)); rush = hold(t, S.days, .6); tree.season = part(t, S.summer); joy = hold(t, S.cheer, .6); disco = dreaming = dark = 0; dream.object.visible = false; pad.spun(1);
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(S.split)) { sound('split'); sparkle([PAD_X, Y, .5], 0xe4ffd0, 12); }
-    if (clock.passed(1.9)) sound('wriggle');
-    if (clock.passed(S.fall[0])) sound('deflate');
-    if (clock.passed(S.dots[0])) sound('paint');
-    if (clock.passed(S.days[0] + .4)) sound('daysGoBy');
-    if (clock.passed(S.clear[0])) sound('shimmer');
-    if (clock.passed(S.cheer[0])) { sound('proud'); sparkle([PAD_X, Y, .8], 0xffd84a, 18); }
+    if (passed(.1)) sound('morning');
+    if (passed(S.split)) { sound('split'); sparkle([PAD_X, Y, .5], 0xe4ffd0, 12); }
+    if (passed(1.9)) sound('wriggle');
+    if (passed(S.fall[0])) sound('deflate');
+    if (passed(S.dots[0])) sound('paint');
+    if (passed(S.days[0] + .4)) sound('daysGoBy');
+    if (passed(S.clear[0])) sound('shimmer');
+    if (passed(S.cheer[0])) { sound('proud'); sparkle([PAD_X, Y, .8], 0xffd84a, 18); }
   }
 
   const tint = new THREE.Color();
@@ -141,21 +144,24 @@ export function createChrysalisScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), touched = nudge.step(step); time += step;
-    if (!clock.settled) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), touched = nudge.step(step); time += step;
+    if (film.playing) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    passed = () => false;
     const { stir } = mila; mila.stir = Math.max(stir, .7 * touched);
     light(Math.max(days.set(sun, time), .85 * dark)); magic();
     for (const thing of [tree, mila, larva, dream, sparkles]) thing.update(step); sky.update(step * (1 + 26 * rush));
     mila.stir = stir; set.update(step, joy);
   }
-  function reset() {
-    time = 0; for (const thing of [clock, wonder, tree, mila, larva, dream, sky, nudge, set]) thing.reset();
-    sparkles.clear(); next = 0; now = WONDERS.order[0]; calm(); if (!clock.settled) opening(0); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    time = 0; for (const thing of [ wonder, tree, mila, larva, dream, sky, nudge, set]) thing.reset();
+    sparkles.clear(); next = 0; now = WONDERS.order[0]; calm(); if (film.playing) opening(0); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.chrysalis, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.chrysalis, tapTargets: [
     { id: 'mila', object: mila.object, hit: mila.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...set.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
