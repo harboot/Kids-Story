@@ -19,10 +19,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'train',
   title: 'The Newsboy on the Train',
   text: 'Al sells papers and candy on the train. He even prints his own newspaper while the wheels go round!',
+  narration: ["Al sold newspapers and candy on the train.","In the baggage car, he had a little printing press.","Al worked on a newspaper of his own.","A fresh paper was ready to share!","He carried it toward a passenger.","The passenger bought a copy.","Al returned with another paper as the train rolled on."],
 }), Object.freeze({
   id: 'rescue',
   title: 'A Brave Jump',
   text: 'A freight car is rolling, so Al runs and lifts little Jimmie to safety. Jimmie’s thankful father teaches him the telegraph. Tap, tap!',
+  narration: ["One day at the station, little Jimmie was near the track.","A freight car began rolling toward him.","Al hurried over and lifted Jimmie away.","They were safely clear of the track.","Jimmie's father was grateful to Al.","He showed Al the telegraph.","Tap, tap! Al began learning to send messages."],
 }), Object.freeze({
   id: 'menlo',
   title: 'The Invention Factory',

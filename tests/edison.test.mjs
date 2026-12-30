@@ -1,3 +1,5 @@
+import { TRAIN_TIME } from '../stories/edison/train-watch.js';
+import { RESCUE_TIME } from '../stories/edison/rescue-watch.js';
 import { EGGS_TIME } from '../stories/edison/eggs-watch.js';
 import { CELLAR_TIME } from '../stories/edison/cellar-watch.js';
 import assert from 'node:assert/strict';
@@ -83,7 +85,7 @@ test('train: Al prints a paper, sells it and comes back with the next; then taps
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const at = spot => Math.hypot(al.position.x - spot.x, al.position.z - spot.z) < .05;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); let t = 0; const to = time => { const end = TRAIN_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } t = end; };
     to(2); assert.ok(at(TL.start) && !held.visible && !sold.visible, 'he is printing');
     to(TS.walk[1] + .3); assert.ok(at(TL.buyer) && held.visible);
     to(TS.give + .3); assert.ok(sold.visible && !held.visible);
@@ -106,12 +108,12 @@ test('rescue: Al carries Jimmie out of the way long before the car; then taps ta
   const al = find('Al'), jimmie = find('Jimmie'), car = find('Freight car'), target = scene.tapTargets.find(entry => entry.id === 'rescuer');
   let t = 0;
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) {
-    scene.update(1 / 60); t += 1 / 60;
+    if (scene.watch.playing) scene.watch.update(1 / 60); scene.update(1 / 60); t += 1 / 60;
     for (const who of [al, jimmie]) if (Math.abs(car.position.x - who.position.x) < CAR_LENGTH / 2 + .5) assert.ok(Math.abs(who.position.z - STATION.track) > 1.2, `${who.name} is too near the car at ${t.toFixed(2)} s`);
   } };
   const at = (who, spot) => Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
   for (let play = 0; play < 2; play++) {
-    t = 0; const to = time => run(time - t);
+    scene.watch.start(); t = 0; const to = time => run(RESCUE_TIME(time) - t);
     to(1); assert.ok(at(jimmie, RL.track) && car.position.x < -10);
     to(RS.carry[0] + .8); assert.ok(jimmie.position.y > .5, 'Al has him in his arms');
     to(RS.settle + .5); assert.ok(at(al, RL.al) && at(jimmie, RL.jimmie) && jimmie.position.y === 0 && Math.abs(car.position.x - RL.car[1]) < .01);
@@ -272,6 +274,18 @@ test('jubilee: the lamp is lit, the memories float out and all the lamps shine; 
 
  test('Edison eggs and cellar Watch integration', () => {
   for (const [index, id] of [[0, 'al'], [1, 'student']]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    const hero = scene.tapTargets.find(entry => entry.id === id);
+    assert.equal(scene.intro, undefined); assert.equal(scene.watch.duration, 70);
+    assert.equal(scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    scene.watch.start(); assert.equal(hero.cinematic(), null);
+    scene.reset(); assert.ok(hero.cinematic());
+    loader.unload();
+  }
+});
+
+ test('Edison train and rescue Watch integration', () => {
+  for (const [index, id] of [[2, 'newsboy'], [3, 'rescuer']]) {
     const { loader, scene } = buildScene(story.load().sceneFactories, index);
     const hero = scene.tapTargets.find(entry => entry.id === id);
     assert.equal(scene.intro, undefined); assert.equal(scene.watch.duration, 70);
