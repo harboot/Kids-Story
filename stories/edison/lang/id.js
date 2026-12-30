@@ -5,9 +5,11 @@ export default Object.freeze({
   ar: { character: 'meja penemuan Thomas', place: 'Taruh Meja' },
   scenes: {
     eggs: { title: 'Mengerami Telur',
-      text: 'Al kecil duduk di atas sarang telur. “Angsa saja bisa,” katanya. “Kenapa aku tidak?”' },
+      text: 'Al kecil duduk di atas sarang telur. “Angsa saja bisa,” katanya. “Kenapa aku tidak?”',
+      narration: ["Sebuah cerita lama mengisahkan Al kecil yang sangat ingin tahu.","Ia melihat seekor angsa mengerami telurnya.","“Angsa saja bisa,” pikir Al.","Ia berjalan menuju sarangnya sendiri.","“Kenapa aku tidak?” Al duduk hati-hati di atas telur.","Ibu dan Ayah datang melihatnya.","Di dekat sana, anak-anak angsa mulai menetas!"] },
     cellar: { title: 'Laboratorium di Ruang Bawah Tanah',
-      text: 'Ibu mengajar Al di rumah, dan Al suka membaca. Lalu ia mencobanya di ruang bawah tanah. Blup, blup!' },
+      text: 'Ibu mengajar Al di rumah, dan Al suka membaca. Lalu ia mencobanya di ruang bawah tanah. Blup, blup!',
+      narration: ["Al belajar di rumah bersama Ibu.","Ibu membaca nyaring sementara Al mendengarkan.","Al suka buku dan punya banyak pertanyaan.","Sebuah ide baru membuatnya berpikir.","Ia berdiri dan menuju meja kecilnya.","Al mencoba sesuatu dengan botol-botolnya.","Blup, blup! Ibu melihat sambil tersenyum."] },
     train: { title: 'Penjual Koran di Kereta',
       text: 'Al berjualan koran dan permen di kereta. Ia bahkan mencetak korannya sendiri sambil roda terus berputar!' },
     rescue: { title: 'Lompatan Berani',
