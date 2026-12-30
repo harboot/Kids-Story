@@ -7,17 +7,17 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion }) {
   try {
     const storyScene=createTreasureScene({ THREE, scene, audio, reducedMotion });
     const objects=storyScene.puzzlePieces;
-    // The two layouts keep the same seven objects large and reachable in either orientation.
+    // The same arrangement is used in both orientations.
     const definitions=[
-      ['spoon',[-2.5,3.1,0],[-.7,4,0],1.2,.4],
-      ['mirror',[0,3.3,0],[.7,4,0],1.25,-.2],
-      ['music-box',[2.5,3.1,0],[-.7,2.7,0],1.3,.2],
-      ['chest',[-2.5,1.5,0],[.7,2.7,0],1.35,.35],
-      ['crab-1',[0,1.6,0],[-.7,1.4,0],1.2,-.4],
-      ['starfish-1',[2.5,1.5,0],[.7,1.4,0],1.2,0],
-      ['hero',[0,.15,0],[0,.2,0],1.5,0],
+      ['spoon',[-2.5,3.1,0],1.2,.4],
+      ['mirror',[0,3.3,0],1.25,-.2],
+      ['music-box',[2.5,3.1,0],1.3,.2],
+      ['chest',[-2.5,1.5,0],1.35,.35],
+      ['crab-1',[0,1.6,0],1.2,-.4],
+      ['starfish-1',[2.5,1.5,0],1.2,0],
+      ['hero',[0,.15,0],1.5,0],
     ];
-    const pieces=definitions.map(([id,position,portraitPosition,size,yaw])=>({id,object:objects[id],position,portraitPosition,size,yaw,portraitScale:.88,snapPixels:90}));
+    const pieces=definitions.map(([id,position,size,yaw])=>({id,object:objects[id],position,size,yaw,snapPixels:90}));
     if(pieces.some(p=>!p.object)) throw new Error('Missing Scene 2 puzzle model');
     // Keep the original backdrop, but clear obstructions and all original story actors.
     const hide=Object.values(objects).map(object=>object.parent?.name?.startsWith('Fish school') ? object.parent : object);
@@ -25,8 +25,7 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion }) {
     return {
       scene, pieces, hide,
       outlineColor:0x135767,
-      camera:{position:[0,3.1,8.8],target:[0,2.1,0],fov:42,
-        portrait:{position:[0,3.1,8.8],target:[0,2.1,0],fov:42}},
+      camera:{position:[0,3.1,8.8],target:[0,2.1,0],fov:42,panLimit:2.3},
       celebrate(target) {
         const group=new THREE.Group(), geometry=new THREE.SphereGeometry(.075,8,6);
         const material=new THREE.MeshBasicMaterial({color:0xe4ffff,transparent:true,opacity:.8,depthTest:false});
