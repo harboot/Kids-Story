@@ -12,7 +12,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   tray.setAttribute('aria-label','Drag the next object');
   Object.assign(tray.style,{position:'absolute',bottom:'16px',left:'16px',width:'100px',height:'100px',background:'white',border:'3px solid white',borderRadius:'18px',boxShadow:'0 3px 12px #0005',touchAction:'none'});
   const thumbnail=document.createElement('canvas');
-  Object.assign(thumbnail.style,{width:'100%',height:'100%',visibility:'visible',pointerEvents:'none'});
+  Object.assign(thumbnail.style,{width:'100%',height:'100%',pointerEvents:'none'});
   tray.append(thumbnail);
   const back=document.createElement('button');
   back.textContent='←'; back.setAttribute('aria-label','Back');
@@ -82,7 +82,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     });
     // The originals are present only to supply the geometry; the background stays intact.
     for(const object of config.hide ?? config.pieces.map(p=>p.object)) object.visible=false;
-    Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});
+    Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',visibility:'visible',pointerEvents:'none'});
     mounted=true; overlay.append(canvas,back,tray,progress,replay); root.append(overlay);
     inertStates=Array.from(root.children).filter(node=>node!==overlay).map(node=>[node,node.inert]);
     for(const [node] of inertStates) node.inert=true;
