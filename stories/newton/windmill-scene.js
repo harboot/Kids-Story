@@ -3,11 +3,12 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { isaacPose } from './camera.js';
 import { metadata } from './metadata.js';
+import { createWindmillFilm } from './windmill-watch.js';
 import { createModelMill } from './mill.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
@@ -29,24 +30,13 @@ const S = WINDMILL_STEPS;
 export const windmillGround = (x, z) => Math.max(roofGround(x, z),
   Math.hypot(x - L.mill.x, z - L.mill.z) < 1.5 ? 3.3 : Math.hypot(x - L.wheel[0], z - L.wheel[1]) < 1.4 ? 2.8 : 0);
 export const WINDMILL_POSE = isaacPose([L.isaac.x, 1.25, L.isaac.z], { orbitGround: windmillGround });
-export const WINDMILL_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-2.2, 1.9, -.5], angle: .35, distance: 5, height: .5 }, // round and round
-    { t: 2.4, look: [-.6, 1.35, .3], angle: .1, distance: 4.6, height: .9 }, // the boy who built it
-    { t: 4.6, look: [-1.9, 1.8, -.4], angle: .05, distance: 4.6, height: .6 }, // it stops
-    { t: 6.3, look: [0, 1.4, .5], angle: -.05, distance: 3.8, height: .6 }, // hmm
-    { t: 8.4, look: [1.7, 1, .4], angle: -.3, distance: 4.4, height: 1.3 }, // in you go, Miller
-    { t: 10.4, look: [.2, 1.5, -.2], angle: -.05, distance: 6.4, height: 1.6 }, // and round they go
-    { t: 12.4, look: [0, 1.5, -.2], angle: .1, distance: 6, height: 1.5 },
-  ],
-});
+
 export const WIND_STORY = Object.freeze({ end: 7.4, still: [0, 5.6], think: [.5, 1.6], point: [1.5, 2.4], run: [2.2, 6], cheer: [3.6, 5.6] });
 export const WIND_CINEMATIC = Object.freeze({ duration: 7.6, fromPose: true, absolute: true,
   keys: [{ t: 1.2, look: [0, 1.5, .4], angle: .1, distance: 4.4, height: .7 }, { t: 3.4, look: [1.4, 1.3, 0], angle: -.28, distance: 5, height: 1.2 }, { t: 6, look: [0, 1.6, -.2], angle: .12, distance: 6.2, height: 1.4 }] });
 
 export function createWindmillScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'windmill'), ...WINDMILL_POSE, renderScene: scene, intro: WINDMILL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'windmill'), ...WINDMILL_POSE, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xbfe2f8, fog: [42, 108], fogColor: 0xdcecf8, hemisphere: [0xf4faff, 0x9a8a6a, 2.1], sun: { color: 0xfff0d0, intensity: 2, position: [6, 10, 8] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x5a9ce0, mid: 0xa8d4f4, horizon: 0xeef6fc, sun: { direction: [-.6, .5, -.6], color: 0xfff6c8, size: 5 }, cloud: 0xffffff, shade: 0x9098a8 });
@@ -58,9 +48,10 @@ export function createWindmillScene({ THREE, scene, audio, reducedMotion = () =>
   const point = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.2, tint });
   const top = [L.mill.x, 2.6, L.mill.z + .6];
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !isaac.busy || reducedMotion(), onSettle() { resetTravel(isaac.travel); home(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createWindmillFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const windStory = createActionClock(WIND_STORY.end, { onEnd() { resetTravel(isaac.travel); miller.run = miller.cheer = 0; roof.wind.strength = 1; } });
-  const story = createStoryTap({ plan: WIND_CINEMATIC, ready: () => clock.settled && !windStory.active && !isaac.busy, playing: () => windStory.active,
+  const story = createStoryTap({ plan: WIND_CINEMATIC, ready: () => !film.playing && !windStory.active && !isaac.busy, playing: () => windStory.active,
     start: () => windStory.start(), react: () => isaac.onTap() });
   let heading = L.isaac.yaw;
 
@@ -82,14 +73,14 @@ export function createWindmillScene({ THREE, scene, audio, reducedMotion = () =>
     miller.object.rotation.y = u <= 0 ? -.5 : u < .86 ? place.yaw : lerp(place.yaw, Math.PI / 2, smooth((u - .86) / .14));
     miller.run = u > 0 && u < .9 ? .7 : hold(t, S.run, .7);
     miller.cheer = hold(t, [S.still + .6, S.hop[0] - .4], .5);
-    if (clock.passed(.1)) sound('whirl');
-    if (clock.passed(S.wave[0])) sound('hello');
-    if (clock.passed(S.still + .2)) sound('stop');
-    if (clock.passed(S.point[0])) sound('idea');
-    if (clock.passed(S.hop[0])) sound('squeak');
-    if (clock.passed(S.run[0])) { sound('wheel'); sparkle(L.wheel[0], 1.4, L.wheel[1] + .5, 0xffe07a); }
-    if (clock.passed(S.run[0] + .8)) { sound('whirl'); sparkle(...top, 0xfff0b0, 16); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1)) sound('whirl');
+    if (passed(S.wave[0])) sound('hello');
+    if (passed(S.still + .2)) sound('stop');
+    if (passed(S.point[0])) sound('idea');
+    if (passed(S.hop[0])) sound('squeak');
+    if (passed(S.run[0])) { sound('wheel'); sparkle(L.wheel[0], 1.4, L.wheel[1] + .5, 0xffe07a); }
+    if (passed(S.run[0] + .8)) { sound('whirl'); sparkle(...top, 0xfff0b0, 16); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n, dt) {
@@ -106,21 +97,24 @@ export function createWindmillScene({ THREE, scene, audio, reducedMotion = () =>
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else { const n = windStory.update(step); if (windStory.active) work(n, step); }
+    passed = () => false;
     for (const thing of [isaac, miller, roof, sky, sparkles]) thing.update(step);
-    mill.update(step, { wind: roof.wind.strength * .55 + (clock.settled ? 0 : .45 * roof.wind.strength), run: miller.inWheel ? miller.speed : 0 });
+    mill.update(step, { wind: roof.wind.strength * .55 + (!film.playing ? 0 : .45 * roof.wind.strength), run: miller.inWheel ? miller.speed : 0 });
   }
-  function reset() {
-    for (const thing of [clock, windStory, story, isaac, miller, roof, mill, sky]) thing.reset();
-    sparkles.clear(); heading = -1.1; miller.inWheel = false; miller.object.position.set(L.waiting[0], 0, L.waiting[1]); miller.object.rotation.y = -.5; update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ windStory, story, isaac, miller, roof, mill, sky]) thing.reset();
+    sparkles.clear(); heading = -1.1; miller.inWheel = false; miller.object.position.set(L.waiting[0], 0, L.waiting[1]); miller.object.rotation.y = -.5; if (!film.playing) home(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.windmill, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.windmill, tapTargets: [
     { ...targetOf(isaac), id: 'isaac', cinematic: story.cinematic, onTap: story.onTap },
     ...[miller, mill.target, ...roof.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
