@@ -50,10 +50,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'kitchen',
   title: 'Cooking the Rice',
   text: 'Wash the rice, add water and wait. Bubble, bubble, puff! It smells so good.',
+  narration: ["At home, it is time to cook the rice.","Mum and Shania wash the rice together.","The washed rice travels to the pot.","Into the pot it goes.","Pak Tani adds water.","The rice cooks as the pot bubbles.","Puff! The rice is ready and smells so good."],
 }), Object.freeze({
   id: 'dinner',
   title: 'Rice for Everyone',
   text: 'Thank you, Pak Tani! From one tiny seed came dinner for everyone.',
+  narration: ["Lanterns glow as friends gather for dinner.","People from the rice's journey come to the table.","Pak Tani brings a big bowl of rice.","He places it on the table.","Rice is served onto the plates.","Everyone enjoys the meal together.","From a tiny seed to dinner: thank you, everyone!"],
 }), closing]);
 export const metadata = Object.freeze({ id: 'seed-to-rice', title: 'From Rice Seed to Plate',
   canvasLabel: 'From Rice Seed to Plate interactive 3D story', scenes });

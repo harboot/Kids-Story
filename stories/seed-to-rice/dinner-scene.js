@@ -1,10 +1,11 @@
+import { createDinnerFilm } from './dinner-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -60,7 +61,7 @@ export const MACHINE_CINEMATIC = view(6.6, { t: 1, look: [5, 1.4, -.8], angle: -
 const lerp = (a, b, k) => a + (b - a) * k, part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createDinnerScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'dinner'), ...DINNER_POSE, renderScene: scene, intro: DINNER_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'dinner'), ...DINNER_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x2c3468, fog: [34, 108], fogColor: 0x4a4c84, hemisphere: [0xb8c0ff, 0xa87860, 1.75], sun: { color: 0xffc488, intensity: 1.8, position: [3, 8, 8] } });
   const sky = addSky(THREE, scene, { top: 0x182050, mid: 0x3c4488, horizon: 0xa878a0, sun: { direction: [.42, .42, -.8], color: 0xfff6d0, size: 6 }, clouds: { color: 0x8a90c8, emissive: 0x30386c } });
@@ -70,9 +71,10 @@ export function createDinnerScene({ THREE, scene, audio, reducedMotion = () => f
 
   const [sx, sz] = L.serve, bring = createPathMover([[L.from[0], 0, L.from[1]], [1.6, 0, -.5], [sx, 0, sz]]), guests = [[miller, createPathMover([[-9, 0, -4], [-5, 0, -3.5], [L.miller.x, 0, L.miller.z]])], [sailor, createPathMover([[9.4, 0, -4.4], [5.6, 0, -3.7], [L.sailor.x, 0, L.sailor.z]])]];
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createDinnerFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(MACHINE.end, ...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); rest(); } });
-  const ready = () => clock.settled && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
+  const ready = () => !film.playing && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
   const facing = new Map(); let next = 0, now = TRICKS.order[0], heading = 0, time = 0, sitting = 0;
   function rest() { fireworks.hide(); tumpeng.show(0, 0); shadows.show(0, 0); seeds.hide(); Object.assign(warung, { lid: 0, out: 99 }); night.sway = served.hop = 0; }
   function settled() { night.lit = served.serve = sitting = 1; served.eaten = .5; bowlAt(1, 0); mound.scale.set(.32, .12, .32); rest(); }
@@ -93,14 +95,14 @@ export function createDinnerScene({ THREE, scene, audio, reducedMotion = () => f
     sitting = smooth(part(t, S.sit)); for (const one of [...seated, shania]) one.travel.nod = hold(t, S.eat, .5) * (one === shania ? .4 : .7);
     const out = hold(t, S.seed, .8); if (out > .005) seeds.swirl(out, [H.x + .4, 1.4, H.z + .3], [H.x, 0, H.z], t); else seeds.hide();
     ask(shania, 'wave', hold(t, [1.4, 3.2], .7)); ask(mum, 'wave', hold(t, [1.8, 3.4], .7)); ask(grandpa, 'wave', hold(t, [2.2, 3.8], .7)); ask(shania, 'clap', hold(t, [6, 7.8], .6)); ask(packer, 'wave', hold(t, [7.6, 9], .7)); for (const one of seated) ask(one, 'clap', hold(t, [7, 8.4], .6)); everybody(hold(t, S.cheer, .6));
-    if (clock.passed(.1)) sound('crickets');
-    if (clock.passed(S.light[0])) sound('lanterns');
-    if (clock.passed(S.arrive[0] + .4) || clock.passed(S.bring[0] + .3) || clock.passed(S.home[0] + .1)) sound('steps');
-    if (clock.passed(S.put[1])) sound('thump');
-    if (clock.passed(S.serve[0]) || clock.passed(S.serve[0] + 1)) sound('hops');
-    if (clock.passed(S.bowls + 1.4)) sound('whoosh');
-    if (clock.passed(S.seed[0])) sound('rainbow');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, .2, 0xffd84a, 20); }
+    if (passed(.1)) sound('crickets');
+    if (passed(S.light[0])) sound('lanterns');
+    if (passed(S.arrive[0] + .4) || passed(S.bring[0] + .3) || passed(S.home[0] + .1)) sound('steps');
+    if (passed(S.put[1])) sound('thump');
+    if (passed(S.serve[0]) || passed(S.serve[0] + 1)) sound('hops');
+    if (passed(S.bowls + 1.4)) sound('whoosh');
+    if (passed(S.seed[0])) sound('rainbow');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, .2, 0xffd84a, 20); }
   }
 
   function work(n, dt) {
@@ -135,20 +137,23 @@ export function createDinnerScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const frame = dt > 0 ? dt : 0, t = clock.update(frame); time += frame;
-    if (!clock.settled) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    const frame = dt > 0 ? dt : 0, t = storyTime; time += frame;
+    if (film.playing) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    passed = () => false;
     join(frame); for (const one of seated) one.travel.sit = one === miller || one === sailor ? sitting : 1;
     for (const thing of [hero, ...crowd, terrace, village, sky, sparkles]) thing.update(frame);
     for (const one of seated) one.object.position.y = L.sit * one.travel.sit;
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, ...crowd, together, terrace, village, sky]) thing.reset();
-    sparkles.clear(); next = heading = time = sitting = 0; now = TRICKS.order[0]; rest(); warung.out = -1; update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, hero, ...crowd, together, terrace, village, sky]) thing.reset();
+    sparkles.clear(); next = heading = time = sitting = 0; now = TRICKS.order[0]; rest(); warung.out = -1; if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.dinner, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, { id: 'rice-stall', object: warung.object, hit: warung.hit, ...machine }, ...[...crowd, ...terrace.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
