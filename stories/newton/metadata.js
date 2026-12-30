@@ -49,10 +49,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'question',
   title: 'The Big Question',
   text: 'His friend Halley asks how the planets move. Isaac writes the answer in a great big book.',
+  narration: ["Edmond Halley visits his friend Isaac Newton.","Halley has a big question about the planets.","How do the planets move around the Sun?","Isaac thinks about their paths.","He writes down his ideas and calculations.","His work is printed in a great book.","Halley helped bring the book to readers. It was published in 1687."],
 }), Object.freeze({
   id: 'memories',
   title: 'Under the Apple Trees',
   text: 'Old Isaac tells his friend about the apple. It all began with one little question: why?',
+  narration: ["Years later, Isaac sits beneath apple trees with his friend William Stukeley.","Isaac tells him about a question he once asked.","An apple fell beside him. Why did it fall down?","He remembers the little windmill he made as a boy.","He remembers his kite and his work with light.","His thoughts return to the paths of the planets.","So many discoveries began with a question: why?"],
 }), closing]);
 export const metadata = Object.freeze({ id: 'newton', title: 'Isaac Newton: Gravity and Light',
   canvasLabel: 'Isaac Newton: Gravity and Light interactive 3D story', scenes });

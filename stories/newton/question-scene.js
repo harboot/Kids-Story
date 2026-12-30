@@ -4,11 +4,12 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { isaacPose } from './camera.js';
 import { metadata } from './metadata.js';
+import { createQuestionFilm } from './question-watch.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -29,23 +30,13 @@ const S = QUESTION_STEPS;
 export const ORRERY_SIZE = 2.1, BOOK_SIZE = 2.3;
 export const questionGround = (x, z) => Math.max(studyGround(x, z), Math.abs(x) < 1.8 && Math.abs(z + .7) < 1 ? 2.2 : 0, Math.hypot(x - L.press[0], z - L.press[1]) < 1.1 ? 2.8 : 0);
 export const QUESTION_POSE = isaacPose([-.25, 1.3, -.3], { orbitGround: questionGround });
-export const QUESTION_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [1.6, 1.4, .4], angle: -.18, distance: 6, height: 1.4 }, // knock knock
-    { t: 3, look: [.2, 1.5, -.3], angle: .02, distance: 5.4, height: 1.2 },
-    { t: 4.8, look: [0, 3.4, -.9], angle: .08, distance: 6.2, height: -.6 }, // the planets
-    { t: 7, look: [-.4, 1.3, -.6], angle: .25, distance: 4, height: 1.4 }, // writing
-    { t: 9.4, look: [-2.5, 1.5, -1.8], angle: .34, distance: 4.4, height: 1.2 }, // the press
-    { t: 12, look: [0, 1.4, -.5], angle: .04, distance: 5.6, height: 1.3 },
-  ],
-});
+
 export const ORBIT_STORY = Object.freeze({ end: 8, whirl: [.4, 6], press: [2.2, 4.2], page: [4.2, 6.6], wave: [5.6, 6.8] });
 export const ORBIT_CINEMATIC = Object.freeze({ duration: 8, fromPose: true, absolute: true,
   keys: [{ t: 1.2, look: [0, 3.4, -.9], angle: .08, distance: 6.2, height: -.6 }, { t: 3.2, look: [-2.4, 1.5, -1.8], angle: .32, distance: 4.4, height: 1.2 }, { t: 5.2, look: [-.8, 2.7, -1.1], angle: .2, distance: 6, height: .1 }, { t: 7.2, look: [-.2, 1.4, -.4], angle: .03, distance: 5.4, height: 1.3 }] });
 
 export function createQuestionScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'question'), ...QUESTION_POSE, renderScene: scene, intro: QUESTION_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'question'), ...QUESTION_POSE, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x2a2438, fog: [40, 100], fogColor: 0x2a2438, hemisphere: [0xffe8d0, 0x7a5a42, 1.9], sun: { color: 0xffd8a0, intensity: 1.4, position: [4, 8, 9] } });
   const sound = createStorySound(audio), study = createStudy(THREE, scene, kit, { sound, wide: true });
@@ -110,9 +101,10 @@ export function createQuestionScene({ THREE, scene, audio, reducedMotion = () =>
   const walkIn = createPathMover([[L.door[0], 0, L.door[1]], [3.1, 0, .9], [L.halley[0], 0, L.halley[1]]]);
   const sparkles = createSparkles(THREE, scene, { count: 60 }), point = { x: 0, y: 0, z: 0 }, hand = new THREE.Vector3();
   const sparkle = (x, y, z, color, amount = 10) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint: color });
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !isaac.busy && !halley.busy || reducedMotion(), onSettle() { rest(); finished(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createQuestionFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const whirl = createActionClock(ORBIT_STORY.end, { onEnd() { rest(); finished(); } });
-  const story = createStoryTap({ plan: ORBIT_CINEMATIC, ready: () => clock.settled && !whirl.active && !isaac.busy, playing: () => whirl.active,
+  const story = createStoryTap({ plan: ORBIT_CINEMATIC, ready: () => !film.playing && !whirl.active && !isaac.busy, playing: () => whirl.active,
     start: () => whirl.start(), react: () => isaac.onTap() });
   let heading = 0;
 
@@ -125,7 +117,7 @@ export function createQuestionScene({ THREE, scene, audio, reducedMotion = () =>
   function rest() {
     resetTravel(isaac.travel); resetTravel(halley.travel); miller.cheer = 0;
     Object.assign(isaac.travel, { weight: 1, ...L.isaac });
-    if (!clock.settled) return;
+    if (film.playing) return;
     heading = -1.15;
     Object.assign(halley.travel, { weight: 1, x: L.halley[0], z: L.halley[1], yaw: heading });
   }
@@ -146,13 +138,13 @@ export function createQuestionScene({ THREE, scene, audio, reducedMotion = () =>
     show(book.object, smooth(Math.max(0, Math.min(1, (t - S.press[1] + .5) / .6))) * lerp(.45, 1, u));
     book.object.position.set(lerp(L.bed[0], L.book[0], u), lerp(L.bed[1], L.book[1], u) + arc(u, 1.1), lerp(L.bed[2], L.book[2], u));
     miller.cheer = hold(t, [3.6, 5.4], .6) + hold(t, [11.6, 13.4], .6);
-    if (clock.passed(S.enter[0])) sound('steps');
-    if (clock.passed(S.ask[0])) sound('hello');
-    if (clock.passed(S.planets[0])) sound('wonder');
-    if (clock.passed(S.write[0]) || clock.passed(S.write[0] + 1.1)) sound('page');
-    if (clock.passed(S.press[0] + .3) || clock.passed(S.press[0] + 1.3)) sound('press');
-    if (clock.passed(S.book[0])) { sound('wonder'); sparkle(L.bed[0], 1.5, L.bed[2] + .3, 0xffe07a, 14); }
-    if (clock.passed(S.book[1])) { sound('cheer'); sparkle(L.book[0], 1.5, L.book[2], 0xfff0b0, 16); }
+    if (passed(S.enter[0])) sound('steps');
+    if (passed(S.ask[0])) sound('hello');
+    if (passed(S.planets[0])) sound('wonder');
+    if (passed(S.write[0]) || passed(S.write[0] + 1.1)) sound('page');
+    if (passed(S.press[0] + .3) || passed(S.press[0] + 1.3)) sound('press');
+    if (passed(S.book[0])) { sound('wonder'); sparkle(L.bed[0], 1.5, L.bed[2] + .3, 0xffe07a, 14); }
+    if (passed(S.book[1])) { sound('cheer'); sparkle(L.book[0], 1.5, L.book[2], 0xfff0b0, 16); }
   }
 
   function work(n, dt) {
@@ -175,7 +167,7 @@ export function createQuestionScene({ THREE, scene, audio, reducedMotion = () =>
 
   /** While he writes, the quill goes to his hand. */
   function write(t) {
-    if (clock.settled) return;
+    if (!film.playing) return;
     const k = hold(t, S.write, .5);
     isaac.object.updateWorldMatrix(true, true); isaac.joint('leftWrist').getWorldPosition(hand);
     quill.object.position.set(lerp(L.inkwell[0], hand.x + .03 * Math.sin(t * 13) * k, k), lerp(L.inkwell[1], hand.y, k), lerp(L.inkwell[2], hand.z, k));
@@ -183,24 +175,29 @@ export function createQuestionScene({ THREE, scene, audio, reducedMotion = () =>
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else { const n = whirl.update(step); if (whirl.active) work(n, step); else { rest(); finished(); } }
+    passed = () => false;
     for (const each of [isaac, halley, miller, study, sparkles, orrery, press, book, quill]) each.update(step);
     write(t);
   }
-  function reset() {
-    for (const each of [clock, whirl, story, isaac, halley, miller, study, orrery, press, book, quill]) each.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const each of [ whirl, story, isaac, halley, miller, study, orrery, press, book, quill]) each.reset();
     sparkles.clear(); heading = -2; finished(); rest();
-    Object.assign(halley.travel, { weight: 1, x: L.door[0], z: L.door[1], yaw: heading });
-    show(orrery.object, 0); show(pile, 0); show(book.object, 0); book.object.position.set(...L.bed);
+    if (film.playing) {
+      Object.assign(halley.travel, { weight: 1, x: L.door[0], z: L.door[1], yaw: heading });
+      show(orrery.object, 0); show(pile, 0); show(book.object, 0); book.object.position.set(...L.bed);
+    }
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.question, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.question, tapTargets: [
     { ...targetOf(isaac), id: 'isaac', cinematic: story.cinematic, onTap: story.onTap },
     ...[halley, miller, orrery, press, book, quill, ...study.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
