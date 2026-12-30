@@ -1,3 +1,5 @@
+import { BULB_TIME } from '../stories/edison/bulb-watch.js';
+import { CITY_TIME } from '../stories/edison/city-watch.js';
 import { MENLO_TIME } from '../stories/edison/menlo-watch.js';
 import { PHONOGRAPH_TIME } from '../stories/edison/phonograph-watch.js';
 import { TRAIN_TIME } from '../stories/edison/train-watch.js';
@@ -185,7 +187,7 @@ test('bulb: two threads burn out, the third keeps glowing; then taps take turns'
   const hot = find('Glowing thread'), target = scene.tapTargets.find(entry => entry.id === 'inventor');
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); let t = 0; const to = time => { const end = BULB_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } t = end; };
     to(1); assert.ok(!hot.visible);
     to(2.4); assert.ok(hot.visible, 'the first one glows');
     to(3.8); assert.ok(!hot.visible, 'and burns out');
@@ -212,7 +214,7 @@ test('city: the switch is pulled and the windows light up; then taps switch it a
   const handle = find('Switch handle'), target = scene.tapTargets.find(entry => entry.id === 'inventor'), all = find('Lit windows').count;
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); let t = 0; const to = time => { const end = CITY_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } t = end; };
     to(3); assert.equal(lit(), 0); assert.ok(handle.rotation.x > 1);
     to(8); assert.ok(lit() > 3 && lit() < all, 'one after another');
     to(STREET_STEPS.settle + .5); assert.equal(lit(), all); assert.ok(Math.abs(handle.rotation.x) < .05);
@@ -300,6 +302,18 @@ test('jubilee: the lamp is lit, the memories float out and all the lamps shine; 
 
  test('Edison Menlo and phonograph Watch integration', () => {
   for (const index of [4, 5]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    const hero = scene.tapTargets.find(entry => entry.id === 'inventor');
+    assert.equal(scene.intro, undefined); assert.equal(scene.watch.duration, 70);
+    assert.equal(scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    scene.watch.start(); assert.equal(hero.cinematic(), null);
+    scene.reset(); assert.ok(hero.cinematic());
+    loader.unload();
+  }
+});
+
+ test('Edison bulb and city Watch integration', () => {
+  for (const index of [6, 7]) {
     const { loader, scene } = buildScene(story.load().sceneFactories, index);
     const hero = scene.tapTargets.find(entry => entry.id === 'inventor');
     assert.equal(scene.intro, undefined); assert.equal(scene.watch.duration, 70);
