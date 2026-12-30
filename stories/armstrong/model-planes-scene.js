@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createModelPlanesFilm } from './model-planes-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { FLEET, HOME_PLACES, createBedroomFriends, homeGround } from './bedroom-friends.js';
@@ -29,19 +30,6 @@ const S = MODEL_STEPS;
 const folkGround = crowdGround(HOME_FOLK);
 export const roomGround = (x, z) => Math.max(homeGround(x, z), folkGround(x, z));
 export const MODEL_POSE = neilPose([0, 0, 0], { orbitGround: roomGround, turnLimit: .7 });
-export const MODEL_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [.2, 3.1, -6], angle: .1, distance: 6.6, height: -.2 }, // the Moon looks in
-    { t: 2, look: [-4.2, 1.4, -3.4], angle: .95, distance: 3.5, height: .8 }, // body, wings, tail, propeller
-    { t: 4.6, look: [-4.2, 1.45, -3.4], angle: .85, distance: 3.4, height: .7 },
-    { t: 6, look: [-4.1, 1.9, -3.1], angle: .75, distance: 4.1, height: .6 }, // it is ready!
-    { t: 8, look: [-.6, 2.4, -1.4], angle: .25, distance: 6.6, height: .3 }, // one plane, two planes …
-    { t: 10, look: [0, 3.3, -1.6], angle: -.2, distance: 8.2, height: -.7 }, // … a room full of them
-    { t: 11.5, look: [0, 2.7, -.8], angle: 0, distance: 8, height: -.2 },
-    { t: 12.9, look: [0, 1.5, 0], angle: .1, distance: 5.2, height: .9 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['glider', 'fan', 'moon']),
   glider: Object.freeze({ end: 9.1, lift: [.1, 1.5], fly: [1.1, 6.7], wave: [2, 5], catch: [6, 7.4], cheer: [7.4, 8.3] }),
   fan: Object.freeze({ end: 8.4, turn: [0, 6], lift: [.4, 6.2], blow: [1.2, 5.8], cheer: [6.7, 7.6] }),
@@ -62,7 +50,7 @@ function glide(u, out) {
 }
 
 export function createModelPlanesScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'model-planes'), ...MODEL_POSE, renderScene: scene, intro: MODEL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'model-planes'), ...MODEL_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x16224a, hemisphere: [0xffeed0, 0x7a6058, 2.05], sun: { color: 0xffdca8, intensity: 1.7, position: [-3, 8, 7] } });
   const sound = createStorySound(audio);
@@ -73,9 +61,10 @@ export function createModelPlanesScene({ THREE, scene, audio, reducedMotion = ()
   const pieces = createModelPlane(THREE, kit, toy, 0, { parts: true }); toy.rotation.order = 'YXZ';
   const run = createPathMover([[L.start[0], 0, L.start[1]], [-2.6, 0, -2.2], [-.7, 0, -1], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createModelPlanesFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = BUILD, popped = 0, glued = 0, nose = L.neil.yaw;
   const here = new THREE.Vector3(), ahead = new THREE.Vector3();
   const story = {
@@ -105,11 +94,11 @@ export function createModelPlanesScene({ THREE, scene, audio, reducedMotion = ()
     friends.state.finished = part(t, S.fill) * FLEET.length; friends.state.moon = hold(t, [.3, 1.8], .5);
     const count = Math.ceil(friends.state.finished - .3);
     if (count > popped) { popped = count; const [x, z, thread] = FLEET[count - 1]; sound('pop'); sparkle(x, ROOM.height - thread, z, 0xffe890, 5); }
-    if (clock.passed(.1)) sound('night');
-    if (clock.passed(.9) || clock.passed(2.9)) sound('tinker');
-    if (clock.passed(S.show[0])) sound('yes');
-    if (clock.passed(S.run[0])) sound('steps');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.5, 0, 0xffd23a); }
+    if (passed(.1)) sound('night');
+    if (passed(.9) || passed(2.9)) sound('tinker');
+    if (passed(S.show[0])) sound('yes');
+    if (passed(S.run[0])) sound('steps');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.5, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -142,19 +131,22 @@ export function createModelPlanesScene({ THREE, scene, audio, reducedMotion = ()
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
+    passed = () => false;
     for (const thing of [neil, crowd, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, neil, crowd, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, neil, crowd, friends]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = BUILD; popped = glued = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); friends.update(0); mergeColoredParts(THREE, scene); // while every model is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC['model-planes'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['model-planes'], tapTargets: [
     { id: 'neil', object: neil.object, hit: neil.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[...crowd.targets, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }

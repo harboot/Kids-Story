@@ -8,10 +8,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'first-flight',
   title: 'The Tin Goose',
   text: 'Little Neil flies in an airplane for the very first time. Dad is scared, but Neil loves it!',
+  narration: ["In 1936, young Neil took his first airplane ride with his dad.","The big metal airplane climbed above the fields.","Dad felt a little scared as the airplane turned.","Neil loved looking out of the window.","The plane came back toward the airfield.","After landing, Neil and his dad came out of the plane.","Neil was excited about flying!"],
 }), Object.freeze({
   id: 'model-planes',
   title: 'A Room Full of Planes',
   text: 'Neil builds model planes, one after another. Soon they fill his whole room!',
+  narration: ["At home, Neil loved building model airplanes.","He carefully worked on a new model.","Little by little, its parts came together.","Neil finished the model and held it up.","He carried it across his room.","More model planes appeared, one after another.","Soon the room was full of planes!"],
 }), Object.freeze({
   id: 'airfield',
   title: 'Wings Before Wheels',
