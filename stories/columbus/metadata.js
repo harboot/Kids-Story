@@ -29,10 +29,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'sail',
   title: 'Three Ships Set Sail',
   text: 'The Niña, the Pinta and the Santa María raised their sails. Nearly ninety sailors set out across the wide sea.',
+  narration: ["On 3 August 1492, the ships were ready at Palos.","Sailors made their last preparations at the harbour.","Christopher walked toward the quay.","He signalled to the ships as people waved goodbye.","The Niña, the Pinta and the Santa María raised their sails.","Nearly ninety sailors set out across the wide sea.","The three ships sailed away from Palos."],
 }), Object.freeze({
   id: 'deck',
   title: 'Where Is the Land?',
   text: 'Day after day there was only sea. The sailors wanted to go home. Then one night Rodrigo shouted, “Land!”',
+  narration: ["Day after day the sailors saw only sea.","Some sailors worried and wanted to go home.","Columbus came to speak with the crew.","He asked them to hold on a little longer.","Birds flew past as the evening grew darker.","Night fell over the open sea.","Then Rodrigo de Triana shouted, “Land!”"],
 }), Object.freeze({
   id: 'island',
   title: 'The Island of Guanahani',
