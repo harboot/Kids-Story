@@ -49,10 +49,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'great-bird',
   title: 'The Great Bird',
   text: 'Leonardo sets the little birds free and watches them fly. He draws big wings. One day, people will fly!',
+  narration: ["Above Florence, Leonardo watched the birds in the wind.","A story tells how Leonardo went to a cage of little birds.","He opened the cage and set the birds free.","He watched them fly across the sky.","Leonardo drew wings and studied how birds fly.","He imagined a day when people might fly too.","Leonardo kept wondering about the world."],
 }), Object.freeze({
   id: 'lion',
   title: 'The Lion Full of Flowers',
   text: 'Old Leonardo has a lion that walks by itself. It opens up, and it is full of flowers! He never stopped wondering.',
+  narration: ["Late in his life, Leonardo lived in France.","A story tells of a mechanical lion made for the king.","The lion walked toward Leonardo and the king.","It opened to reveal flowers inside!","Leonardo remembered the many things he had explored.","Birds, machines and paintings had inspired his ideas.","Leonardo never stopped wondering."],
 }), closing]);
 
 export const metadata = Object.freeze({ id: 'leonardo', title: 'Leonardo da Vinci: Painter and Inventor',
