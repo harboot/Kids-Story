@@ -30,9 +30,11 @@ export default Object.freeze({
       text: 'Pop! Keluarlah seekor kupu-kupu. Sayapnya basah dan kusut, jadi ia menunggu matahari mengeringkannya.',
       narration: ['Pada pagi berkabut, kepompong bergerak.','Cangkangnya mulai terbuka.','Mila keluar sebagai kupu-kupu.','Ia berpegangan di bawah cangkang yang kosong.','Sayap barunya masih lembut dan kusut.','Sambil ia menunggu, sayapnya mengembang dan mengering.','Matahari menyinari sayapnya yang sudah lebar.'] },
     flight: { title: 'Terbang Pertama',
-      text: 'Satu, dua, tiga, terbang! Mila menari di atas padang rumput dan mengisap nektar manis dari bunga.' },
+      text: 'Satu, dua, tiga, terbang! Mila menari di atas padang rumput dan mengisap nektar manis dari bunga.',
+      narration: ['Mila menunggu di ranting, siap untuk terbang.','Satu, dua, tiga: ia melompat ke udara!','Ia mengepakkan sayap di atas padang rumput.','Mila terbang melewati bunga dan sungai.','Ia berputar di langit yang cerah.','Lalu ia meluncur turun ke sebuah bunga.','Mila mengisap nektar manis dengan belalainya yang panjang.'] },
     circle: { title: 'Telur Mungil yang Baru',
-      text: 'Di tepi danau yang tenang, saat bulan terbit, Mila meninggalkan sebutir telur mungil di bawah daun hijau. Dan cerita pun dimulai lagi.' },
+      text: 'Di tepi danau yang tenang, saat bulan terbit, Mila meninggalkan sebutir telur mungil di bawah daun hijau. Dan cerita pun dimulai lagi.',
+      narration: ['Saat senja, Mila terbang di tepi danau yang tenang.','Ia mendekati daun milkweed yang hijau.','Mila berpegangan di bawah daun.','Ia melengkungkan tubuh untuk bertelur.','Sebutir telur mungil tertinggal di bawah daun.','Mila bergerak ke samping telur itu.','Kehidupan baru dimulai, dan siklus berlanjut.'] },
   },
   reading: {
     title: 'Metamorfosis Kupu-Kupu',
