@@ -5,9 +5,11 @@ export default Object.freeze({
   canvasLabel: 'Cerita interaktif 3D Isaac Newton: Gravitasi dan Cahaya',
   scenes: {
     'tiny-baby': { title: 'Bayi yang Mungil',
-      text: 'Pada Hari Natal, dahulu kala, bayi Isaac lahir di sebuah rumah batu kecil. Ia mungil sekali, sampai-sampai muat di dalam cangkir besar!' },
+      text: 'Pada Hari Natal, dahulu kala, bayi Isaac lahir di sebuah rumah batu kecil. Ia mungil sekali, sampai-sampai muat di dalam cangkir besar!',
+      narration: ["Dahulu kala, pada Hari Natal, Isaac Newton lahir di sebuah rumah batu kecil.","Di luar, salju turun pada malam musim dingin.","Di dalam, api menghangatkan rumah dan seekor anak domba beristirahat.","Bayi Isaac terbangun di buaian di samping ibunya.","Seorang tetangga membawa cangkir besar untuk menunjukkan betapa mungilnya ia.","Ibunya kelak berkata bahwa ia cukup kecil untuk muat di cangkir berukuran satu kuart.","Bayi mungil itu kembali beristirahat di buaiannya."] },
     windmill: { title: 'Kincir Angin Kecil',
-      text: 'Isaac suka sekali membuat sesuatu. Saat angin berhenti, Miller si tikus kecil berlari di dalam roda, dan baling-balingnya berputar lagi!' },
+      text: 'Isaac suka sekali membuat sesuatu. Saat angin berhenti, Miller si tikus kecil berlari di dalam roda, dan baling-balingnya berputar lagi!',
+      narration: ["Saat kecil di Grantham, Isaac suka sekali membuat sesuatu.","Ia membuat model kincir angin kecil dengan baling-baling berputar.","Ketika angin berhenti, baling-balingnya ikut berhenti.","Isaac berpikir bagaimana membuatnya berputar lagi.","Miller si tikus kecil menuju roda.","Miller berlari di dalam roda, dan baling-baling mulai berputar lagi!","Isaac melihat kincir kecilnya berputar."] },
     lanterns: { title: 'Lentera di Langit',
       text: 'Pada suatu malam yang gelap, Isaac mengikatkan lentera ke layang-layangnya. Lihat, ia terbang tinggi! Orang-orang mengira itu komet.' },
     sheep: { title: 'Domba yang Kabur',
