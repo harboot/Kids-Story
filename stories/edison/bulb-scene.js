@@ -1,8 +1,9 @@
+import { createBulbFilm } from './bulb-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -48,7 +49,7 @@ export const AGAIN_CINEMATIC = Object.freeze({ duration: 5, fromPose: true, abso
   keys: [{ t: 1.4, look: [0, 1.65, .4], angle: -.14, distance: 3.3, height: .7 }, { t: 3.2, look: [0, 1.6, .4], angle: .16, distance: 4.4, height: 1.1 }] });
 
 export function createBulbScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bulb'), ...BULB_POSE, framing: { far: FAR }, renderScene: scene, intro: BULB_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bulb'), ...BULB_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x10163a, fog: [42, 100], fogColor: 0x2a2c54, hemisphere: [0xaab0e0, 0x4a3a40, 1.45], sun: { color: 0xb8c4ff, intensity: .7, position: [3, 8, 9] } });
   const room = createLab(THREE, scene, kit, { sound });
@@ -59,9 +60,10 @@ export function createBulbScene({ THREE, scene, audio, reducedMotion = () => fal
   const sparkles = createSparkles(THREE, scene, { count: 50 }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (tint, amount) => sparkles.emit(Object.assign(point, { x: L.bulb.x, y: BENCH_TOP + .75, z: L.bulb.z + .3 }), { amount, spread: 1.2, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => family.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createBulbFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(AGAIN.end, { onEnd: calm });
-  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => clock.settled && !again.active && !thomas.busy, playing: () => again.active, start: () => again.start(), react: () => thomas.onTap() });
+  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => !film.playing && !again.active && !thomas.busy, playing: () => again.active, start: () => again.start(), react: () => thomas.onTap() });
 
   /** Where play starts: the lamp lit and staying lit. */
   function calm() {
@@ -77,16 +79,16 @@ export function createBulbScene({ THREE, scene, audio, reducedMotion = () => fal
     Object.assign(batchelor.travel, { think: hold(t, [3.4, 4.2], .5), heart: hold(t, [9.6, 10.6], .6), cheer: hold(t, [11, 11.8], .6) });
     Object.assign(kruesi.travel, { think: hold(t, [6.2, 7], .5), clap: hold(t, [9.8, 11.8], .6) });
     glim.bright = hold(t, [9, 11], .6); room.light = .15 * span(t, S.third);
-    if (clock.passed(S.first[0])) sound('lamp');
-    if (clock.passed(S.first[1] + .15)) sound('fizzle');
-    if (clock.passed(3.9)) sound('phew');
-    if (clock.passed(S.second[0])) sound('lamp');
-    if (clock.passed(S.second[1] + .15)) sound('fizzle');
-    if (clock.passed(7)) sound('chime');
-    if (clock.passed(S.third[0])) sound('lamp');
-    if (clock.passed(S.third[1])) { sound('glow'); sparkle(0xffe07a, 18); }
-    if (clock.passed(10.2)) sound('gasp');
-    if (clock.passed(11.3)) sound('giggle');
+    if (passed(S.first[0])) sound('lamp');
+    if (passed(S.first[1] + .15)) sound('fizzle');
+    if (passed(3.9)) sound('phew');
+    if (passed(S.second[0])) sound('lamp');
+    if (passed(S.second[1] + .15)) sound('fizzle');
+    if (passed(7)) sound('chime');
+    if (passed(S.third[0])) sound('lamp');
+    if (passed(S.third[1])) { sound('glow'); sparkle(0xffe07a, 18); }
+    if (passed(10.2)) sound('gasp');
+    if (passed(11.3)) sound('giggle');
   }
   /** Thomas switches the lamp off and lights it again: it still glows. */
   function playing(n) {
@@ -100,20 +102,23 @@ export function createBulbScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t);
     else { const n = again.update(step); if (again.active) playing(n); }
+    passed = () => false;
     for (const thing of [...family, bulb, samples, pump, glim, room, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, again, story, ...family, bulb, samples, pump, glim, room]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ again, story, ...family, bulb, samples, pump, glim, room]) thing.reset();
     sparkles.clear(); calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.bulb, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.bulb, tapTargets: [
     { ...targetOf(thomas), cinematic: story.cinematic, onTap: story.onTap },
     ...[batchelor, kruesi, bulb, samples, pump, glim, ...room.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

@@ -1,8 +1,9 @@
+import { createCityFilm } from './city-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -50,7 +51,7 @@ export const AGAIN_CINEMATIC = Object.freeze({ duration: 5.6, fromPose: true, ab
   keys: [{ t: 1.2, look: [-.4, 1.5, .4], angle: -.14, distance: 3.8, height: .8 }, { t: 3.4, look: [0, 3.6, -3], angle: .14, distance: 11.5, height: 2 }] });
 
 export function createCityScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'city'), ...CITY_POSE, framing: { far: FAR }, renderScene: scene, intro: CITY_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'city'), ...CITY_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x6a6090, fog: [42, 100], fogColor: 0xb8849a, hemisphere: [0xffe0d0, 0x6a5a70, 1.9], sun: { color: 0xffc090, intensity: 1.2, position: [-5, 6, 8] } });
   const street = createStreet(THREE, scene, kit, { sound }), wires = createWires(THREE, scene, kit, { from: L.switch, sound });
@@ -64,9 +65,10 @@ export function createCityScene({ THREE, scene, audio, reducedMotion = () => fal
   const sparkles = createSparkles(THREE, scene, { count: 50 }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.2, tint: 0xffe07a });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => family.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createCityFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(AGAIN.end, { onEnd: calm });
-  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => clock.settled && !again.active && !thomas.busy, playing: () => again.active, start: () => again.start(), react: () => thomas.onTap() });
+  const story = createStoryTap({ plan: AGAIN_CINEMATIC, ready: () => !film.playing && !again.active && !thomas.busy, playing: () => again.active, start: () => again.start(), react: () => thomas.onTap() });
 
   /** Where play starts: the switch on and the whole street lit. */
   function calm() {
@@ -82,14 +84,14 @@ export function createCityScene({ THREE, scene, audio, reducedMotion = () => fal
     Object.assign(gentleman.travel, { think: hold(t, [3, 4.6], .6), cheer: hold(t, [10, 11.4], .6) });
     Object.assign(paperboy.travel, { wave: hold(t, [1.4, 3.2], .6), point: hold(t, [6.4, 8], .6), cheer: hold(t, [9, 11.2], .6) });
     glim.bright = hold(t, [8, 11], .6);
-    if (clock.passed(.2)) sound('clop');
-    if (clock.passed(S.spin[0])) sound('hum');
-    if (clock.passed(S.pull[1])) { sound('clunk'); sparkle(L.switch.x, 1.6, L.switch.z + .4); }
-    if (clock.passed(S.flow[0] + .2)) sound('glow');
-    if (clock.passed(S.lit[0])) sound('tik');
-    if (clock.passed(S.lit[0] + 1.8)) sound('chime');
-    if (clock.passed(9.6)) sound('gasp');
-    if (clock.passed(10.6)) sound('giggle');
+    if (passed(.2)) sound('clop');
+    if (passed(S.spin[0])) sound('hum');
+    if (passed(S.pull[1])) { sound('clunk'); sparkle(L.switch.x, 1.6, L.switch.z + .4); }
+    if (passed(S.flow[0] + .2)) sound('glow');
+    if (passed(S.lit[0])) sound('tik');
+    if (passed(S.lit[0] + 1.8)) sound('chime');
+    if (passed(9.6)) sound('gasp');
+    if (passed(10.6)) sound('giggle');
   }
   /** Thomas switches the street off and on again. */
   function playing(n) {
@@ -104,20 +106,23 @@ export function createCityScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t);
     else { const n = again.update(step); if (again.active) playing(n); }
+    passed = () => false;
     for (const thing of [...family, street, wires, lever, jumbo, cart, glim, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, again, story, ...family, street, wires, lever, jumbo, cart, glim]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ again, story, ...family, street, wires, lever, jumbo, cart, glim]) thing.reset();
     sparkles.clear(); calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.city, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.city, tapTargets: [
     { ...targetOf(thomas), cinematic: story.cinematic, onTap: story.onTap },
     ...[batchelor, lady, gentleman, paperboy, street, wires, lever, jumbo, cart, glim].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
