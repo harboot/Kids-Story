@@ -1,3 +1,5 @@
+import { HARVEST_TIME } from '../stories/seed-to-rice/harvest-watch.js';
+import { MILL_TIME } from '../stories/seed-to-rice/mill-watch.js';
 import { SHOP_TIME } from '../stories/seed-to-rice/shop-watch.js';
 import { PLANTING_TIME } from '../stories/seed-to-rice/planting-watch.js';
 import assert from 'node:assert/strict';
@@ -232,7 +234,7 @@ const goldHill = (b, n) => hill(b, n, 'Golden rice'), sheaf = (b, n) => hill(b, 
 test('harvest: the field ripens, he cuts the front row, the sheaves are stacked and the sack fills; twice', () => {
   const b = open(2), color = new THREE.Color(), redness = () => { b.find('Golden rice').getColorAt(40, color); return color.r - color.g; };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = HARVEST_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); } t = end; };
     to(.1); const green = redness(); assert.ok(green < 0, 'green at first'); to(HS.ripen[1] + .1); assert.ok(redness() > 0, 'then gold');
     for (let i = 0; i < FIELD.sheaves; i++) {
       const start = HS.cuts + i * HS.cut; to(start + .12); assert.ok(goldHill(b, i * 3 + 1).tall > .7, `stroke ${i}: still standing`);
@@ -250,7 +252,7 @@ test('harvest: the field ripens, he cuts the front row, the sheaves are stacked 
 });
 
 test('harvest: winnowing, cutting a row and filling a sack take turns, and start afresh when all is full', () => {
-  const b = open(2), hero = b.target('pak-tani'), sacks = b.scene.scene.children.filter(node => node.name === 'Grain sack'); assert.equal(hero.cinematic(), null); b.run(HS.settle + 1);
+  const b = open(2), hero = b.target('pak-tani'), sacks = b.scene.scene.children.filter(node => node.name === 'Grain sack'); b.scene.watch.start(); assert.equal(hero.cinematic(), null); b.scene.reset(); b.run(HS.settle + 1);
   const cut = row => { for (let i = 0; i < CORN; i++) if (goldHill(b, row * CORN + i).tall > .01) return false; return true; }, tied = () => sacks.filter(sack => sack.visible && sack.getObjectByName('Sack knot').visible);
   for (let round = 0; round < 5; round++) for (const name of HARVEST_TRICKS.order) {
     assert.equal(hero.cinematic(), HARVEST_CINEMATICS[name], `${name}, round ${round}`); hero.onTap({}); const I = HARVEST_TRICKS[name], full = round % 3 + 1;
@@ -263,7 +265,7 @@ test('harvest: winnowing, cutting a row and filling a sack take turns, and start
 });
 
 test('harvest: a tap on the thresher shows it at work, and the tricks go on where they were', () => {
-  const b = open(2), machine = b.target('thresher'), hero = b.target('pak-tani'), held = FIELD.sheaves * 4, spin = () => b.find('Thresher drum').quaternion.clone(); assert.equal(machine.cinematic(), null, 'not during the opening'); b.run(HS.settle + 1);
+  const b = open(2), machine = b.target('thresher'), hero = b.target('pak-tani'), held = FIELD.sheaves * 4, spin = () => b.find('Thresher drum').quaternion.clone(); b.scene.watch.start(); assert.equal(machine.cinematic(), null, 'not during the film'); b.scene.reset(); b.run(HS.settle + 1);
   for (let round = 0; round < 3; round++) {
     assert.equal(machine.cinematic(), MACHINE_CINEMATIC); machine.onTap({}); assert.equal(hero.cinematic(), null); let last = null, flights = 0, turned = 0, before = spin();
     for (let i = 0; i < MACHINE.end * 60 + 6; i++) {
@@ -292,7 +294,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`mill: the cameras come in below t
 test('mill: he empties the sack into the hopper, the machine starts, husks fly and white rice fills the tub; twice', () => {
   const b = open(3), sack = b.scene.scene.children.find(node => node.name === 'Grain sack'), spin = () => b.find('Mill wheel').rotation.z;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = MILL_TIME(time); for (let i = 0; i < Math.round((end - t) * 60); i++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); } t = end; };
     to(1.5); assert.ok(sack.visible && Math.hypot(sack.position.x - b.at('Pak Tani').x, sack.position.z - b.at('Pak Tani').z) < .7, 'the sack is in his arms');
     const still = spin(); to(MS.pour[0] + .6); assert.equal(spin(), still, 'the wheels wait'); assert.ok(b.find('Golden seeds').visible);
     b.scene.scene.updateMatrixWorld(true); const mouth = new THREE.Vector3(0, .62, 0).applyMatrix4(sack.matrixWorld); assert.ok(Math.hypot(mouth.x - MILL.hopper[0], mouth.z - MILL.hopper[1]) < .3 && mouth.y > MILL.top, `the sack's mouth is over the hopper (${mouth.toArray().map(n => n.toFixed(2))})`);
@@ -304,7 +306,7 @@ test('mill: he empties the sack into the hopper, the machine starts, husks fly a
 });
 
 test('mill: the giant grain, the storm of husks and the dancing mill take turns', () => {
-  const b = open(3), hero = b.target('pak-tani'); assert.equal(hero.cinematic(), null); b.run(MS.settle + 1);
+  const b = open(3), hero = b.target('pak-tani'); b.scene.watch.start(); assert.equal(hero.cinematic(), null); b.scene.reset(); b.run(MS.settle + 1);
   for (const name of [...MILL_TRICKS.order, MILL_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), MILL_CINEMATICS[name]); hero.onTap({}); const I = MILL_TRICKS[name];
     if (name === 'peel') { b.run(I.grow[1] + .2); assert.ok(b.find('Giant grain').visible && b.find('Husk half').visible); b.run(I.drop[1] - I.grow[1] + .2); assert.ok(b.find('White grain').visible && !b.find('Husk half').visible, 'the husk is off'); b.run(I.end - I.drop[1]); assert.ok(!b.find('Giant grain').visible); }
@@ -586,6 +588,18 @@ test('dinner: with reduced motion everybody has rice', () => {
 
  test('Rice shop and planting Watch integration', () => {
   for (const index of [0, 1]) {
+    const b = open(index), hero = b.target('pak-tani');
+    assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    assert.deepEqual(b.scene.humanView.targetIds, ['shania']);
+    b.scene.watch.start(); assert.equal(hero.cinematic(), null);
+    b.scene.reset(); assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+ test('Rice harvest and mill Watch integration', () => {
+  for (const index of [2, 3]) {
     const b = open(index), hero = b.target('pak-tani');
     assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
     assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());

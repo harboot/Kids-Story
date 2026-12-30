@@ -1,3 +1,4 @@
+import { createHarvestFilm } from './harvest-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
@@ -5,7 +6,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -80,7 +81,7 @@ function createWinnowing(THREE, scene, kit) {
 }
 
 export function createHarvestScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'harvest'), ...HARVEST_POSE, renderScene: scene, intro: HARVEST_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'harvest'), ...HARVEST_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, { sky: 0xf4dcb8, fog: [38, 112], fogColor: 0xfbe4bc, hemisphere: [0xffecc8, 0xa08850, 2.05], sun: { color: 0xffcc80, intensity: 2.3, position: [7, 6.5, 6] } });
   const sky = addSky(THREE, scene, { top: 0x5a9cd8, mid: 0xf4d8b0, horizon: 0xffc070, sun: { direction: [.45, .16, -.85], color: 0xffe08a, size: 7 }, clouds: { color: 0xfff0dc, emissive: 0x9a7a60 } }), disc = scene.getObjectByName('Sun');
@@ -95,9 +96,10 @@ export function createHarvestScene({ THREE, scene, audio, reducedMotion = () => 
   const thresher = field.targets.find(target => target.id === 'thresher'), spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
   const lay = Array.from({ length: HELD + 1 }, () => HIDDEN), place = () => lay.forEach((pose, i) => sheaves.put(i, pose));
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, shania]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createHarvestFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(MACHINE.end, ...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); rice.wave = power = sharp = pouring = 0; winnowing.show(0, 0, 0); lay[HELD] = HIDDEN; } });
-  const ready = () => clock.settled && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { ask(shania, 'cheer', amount); ask(neighbour, 'cheer', amount); ask(grandpa, 'clap', amount); };
+  const ready = () => !film.playing && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { ask(shania, 'cheer', amount); ask(neighbour, 'cheer', amount); ask(grandpa, 'clap', amount); };
   let next = 0, now = TRICKS.order[0], heading = 0, girlHeading = 0, time = 0, power = 0, sharp = 0, pouring = 0, cutRows = 0, row = 0, regrow = false, clearing = false, active = sacks[0], before = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -134,7 +136,7 @@ export function createHarvestScene({ THREE, scene, audio, reducedMotion = () => 
     sharp = hold(t, [S.walk[0] + .3, end], .4);
     // The front row falls stroke by stroke, and three hills make a sheaf.
     for (let i = 0; i < FIELD.columns; i++) { const start = S.cuts + Math.floor(i / 3) * S.cut + .2 + i % 3 * .09; rice.main[i].cut = part(t, [start, start + .3]); }
-    for (let i = 0; i < CUTS; i++) { const start = S.cuts + i * S.cut + .45, [sx, sz] = sheafAt(0, i), stand = { ...standing([sx, sz + .1]), size: smooth(part(t, [start, start + .35])) }; lay[i] = stand; if (clock.passed(start)) sparkle(sx, .7, sz, 0xffe07a, 5); if (i === 1 || i === 2) { const hop = 7.9 + (i - 1) * .35; if (t > hop) lay[i] = hopping(stand, leaning(FIELD.stook, i), part(t, [hop, hop + .8])); if (clock.passed(hop + .8)) sound('thump'); } }
+    for (let i = 0; i < CUTS; i++) { const start = S.cuts + i * S.cut + .45, [sx, sz] = sheafAt(0, i), stand = { ...standing([sx, sz + .1]), size: smooth(part(t, [start, start + .35])) }; lay[i] = stand; if (passed(start)) sparkle(sx, .7, sz, 0xffe07a, 5); if (i === 1 || i === 2) { const hop = 7.9 + (i - 1) * .35; if (t > hop) lay[i] = hopping(stand, leaning(FIELD.stook, i), part(t, [hop, hop + .8])); if (passed(hop + .8)) sound('thump'); } }
     // Shania carries the first sheaf to the stook, Pak Tani the last one to the thresher.
     const way = t < S.bring[0] ? fetch.progress(smooth(span(t, S.fetch))) : t < S.back[0] ? bring.progress(smooth(span(t, S.bring))) : back.progress(smooth(span(t, S.back))), [gx, , gz] = way.position;
     girlHeading = t < .05 ? -2.6 : turnToward(girlHeading, t < 2.6 ? -2.6 : t < S.fetch[0] ? 2.9 : t < S.fetch[1] - .3 ? way.yaw : t < S.bring[0] ? -2.7 : t < S.bring[1] - .1 ? way.yaw : t < S.back[0] ? Math.PI / 2 : t < S.back[1] - .4 ? way.yaw : L.shania.yaw, dt, 4);
@@ -143,14 +145,14 @@ export function createHarvestScene({ THREE, scene, audio, reducedMotion = () => 
     if (t > S.pick[0]) { const inArms = hopping(lay[CUTS - 1], carried(T, 1.38, .5), part(t, S.pick), .2); lay[CUTS - 1] = t < S.feed[0] ? inArms : t < S.feed[1] ? hopping(carried(T, 1.38, .5), INTAKE, part(t, S.feed), .2) : HIDDEN; }
     power = hold(t, S.run, .5); pouring = hold(t, S.pour, .3); active.fill = FILLED * part(t, [S.pour[0] + .3, S.pour[1]]);
     rice.wave = hold(t, [1.4, 3], .6); ask(shania, 'cheer', hold(t, [1.9, 2.4], .6)); ask(grandpa, 'clap', hold(t, [2, 3.4], .6)); ask(neighbour, 'wave', hold(t, [8.6, 9.6], .7)); ask(grandpa, 'clap', hold(t, S.pour, .6)); everybody(hold(t, [S.cheer[0] - .2, S.cheer[1]], .6));
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(S.ripen[0] + .4)) sound('gold');
-    if (clock.passed(S.walk[0] + .1) || clock.passed(S.go[0] + .1)) sound('steps');
-    for (let i = 0; i < CUTS; i++) if (clock.passed(S.cuts + i * S.cut + .15)) sound('reap');
-    if (clock.passed(S.run[0] + .2)) sound('engine');
-    if (clock.passed(S.pour[0])) sound('grain');
-    if (clock.passed(S.stack[1])) sound('thump');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.2, .2, 0xffd84a); }
+    if (passed(.1)) sound('morning');
+    if (passed(S.ripen[0] + .4)) sound('gold');
+    if (passed(S.walk[0] + .1) || passed(S.go[0] + .1)) sound('steps');
+    for (let i = 0; i < CUTS; i++) if (passed(S.cuts + i * S.cut + .15)) sound('reap');
+    if (passed(S.run[0] + .2)) sound('engine');
+    if (passed(S.pour[0])) sound('grain');
+    if (passed(S.stack[1])) sound('thump');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.2, .2, 0xffd84a); }
   }
 
   function work(n, dt) {
@@ -199,8 +201,9 @@ export function createHarvestScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const frame = dt > 0 ? dt : 0, t = clock.update(frame); time += frame; let n = -1;
-    if (!clock.settled) opening(t, frame); else { n = trick.update(frame); if (trick.active) work(n, frame); }
+    const frame = dt > 0 ? dt : 0, t = storyTime; time += frame; let n = -1;
+    if (film.playing) opening(t, frame); else { n = trick.update(frame); if (trick.active) work(n, frame); }
+    passed = () => false;
     join(frame); grandpa.travel.sit = 1; field.power = power;
     for (const thing of [hero, ...crowd, buffalo, field, traffic, village, egrets, butterflies, sky, sparkles]) thing.update(frame);
     place(); sickle.visible = sharp > .01; sickle.scale.setScalar(Math.max(.001, sharp)); stream.pour(pouring, CHUTE, [CHUTE[0], .6, CHUTE[2] + .2], time);
@@ -209,14 +212,16 @@ export function createHarvestScene({ THREE, scene, audio, reducedMotion = () => 
       winnowing.tray.position.set(L.hero.x + Math.sin(heading) * .66, 1.3 + .07 * Math.sin(Math.PI * 2 * v) * (v < 1 ? 1 : 0), L.hero.z + Math.cos(heading) * .66); winnowing.show(hold(n, [I.tray[0] + .3, I.tray[1] - .1], .4), v, count);
     }
   }
-  function reset() {
-    active = sacks[0]; for (const thing of [clock, trick, hero, ...crowd, together, buffalo, field, traffic, village, egrets, butterflies, sky]) thing.reset();
-    grandpa.object.position.y = SEAT; sparkles.clear(); next = heading = girlHeading = time = power = sharp = pouring = cutRows = row = before = 0; regrow = clearing = false; now = TRICKS.order[0]; lay.fill(HIDDEN); winnowing.show(0, 0, 0); stream.hide(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    active = sacks[0]; for (const thing of [ trick, hero, ...crowd, together, buffalo, field, traffic, village, egrets, butterflies, sky]) thing.reset();
+    grandpa.object.position.y = SEAT; sparkles.clear(); next = heading = girlHeading = time = power = sharp = pouring = cutRows = row = before = 0; regrow = clearing = false; now = TRICKS.order[0]; lay.fill(HIDDEN); winnowing.show(0, 0, 0); stream.hide(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.harvest, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, { ...targetOf(thresher), ...machine }, ...[...crowd, buffalo, ...field.targets.filter(target => target !== thresher), ...traffic.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

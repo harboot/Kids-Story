@@ -1,3 +1,4 @@
+import { createMillFilm } from './mill-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
@@ -5,7 +6,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -83,7 +84,7 @@ function createStorm(THREE, scene) {
 }
 
 export function createMillScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mill'), ...MILL_POSE, renderScene: scene, intro: MILL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mill'), ...MILL_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xc8e8f8, fog: [40, 112], fogColor: 0xe8f2ee, hemisphere: [0xfff6e4, 0xb89a74, 2.35], sun: { color: 0xffecc4, intensity: 1.9, position: [6, 9, 9] } });
   const sky = addSky(THREE, scene, { top: 0x4aa2e8, mid: 0xa8dcf6, horizon: 0xfff2d4, sun: { direction: [.6, .5, .6], color: 0xfff4c0, size: 5 } });
@@ -93,9 +94,10 @@ export function createMillScene({ THREE, scene, audio, reducedMotion = () => fal
 
   const [px, pz] = L.pour, arrive = createPathMover([[-.6, 0, 5.6], [-1.7, 0, 1.6], [px, 0, pz]]), homeward = createPathMover([[px, 0, pz], [-1.4, 0, -.9], [L.hero.x, 0, L.hero.z]]), follow = createPathMover([[.5, 0, 6.8], [-.5, 0, 3], [L.shania.x, 0, L.shania.z]]);
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, shania]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createMillFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); Object.assign(machine, { beat: 0, lit: 0 }); giant.show(0, 0, 0, 0); storm.show(0, 0, 0); } });
-  const ready = () => clock.settled && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
+  const ready = () => !film.playing && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
   let next = 0, now = TRICKS.order[0], heading = 0, girlHeading = 0, time = 0, pouring = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -118,15 +120,15 @@ export function createMillScene({ THREE, scene, audio, reducedMotion = () => fal
     Object.assign(shania.travel, { weight: 1, x: gx, z: gz, yaw: girlHeading, walk: hold(t, [.5, 3.6], .3) });
     machine.power = t < S.start ? 0 : lerp(smooth(part(t, [S.start, S.start + 1.6])), IDLE.power, smooth(part(t, [12, S.settle]))); machine.gold = part(t, S.lift); machine.husk = lerp(smooth(part(t, [S.husk - .4, S.husk + .8])), IDLE.husk, smooth(part(t, [11.6, S.settle]))); machine.white = lerp(smooth(part(t, [S.white, S.white + .8])), IDLE.white, smooth(part(t, [12, S.settle]))); machine.fill = IDLE.fill * part(t, S.fill);
     ask(miller, 'wave', hold(t, [2.2, 3.4], .7)); ask(shania, 'clap', hold(t, [4.2, 5.4], .6)); ask(shania, 'cheer', hold(t, [8.2, 9.4], .6)); ask(packer, 'clap', hold(t, [10, 11.6], .6)); ask(shania, 'clap', hold(t, [10, 11.6], .6)); everybody(hold(t, [S.cheer[0] - .2, S.cheer[1]], .6));
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(S.walk[0] + .2) || clock.passed(S.home[0] + .1)) sound('steps');
-    if (clock.passed(2.4)) sound('hello');
-    if (clock.passed(S.pour[0])) sound('grain');
-    if (clock.passed(S.start)) sound('toot');
-    if (clock.passed(S.start + .6) || clock.passed(S.start + 3.2)) sound('rumble');
-    if (clock.passed(S.husk)) sound('whirr');
-    if (clock.passed(S.white + .5)) { sound('shine'); sparkle(MILL.tub[0], 1.2, MILL.tub[1], 0xffffff); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.2, .2, 0xffffff); }
+    if (passed(.1)) sound('morning');
+    if (passed(S.walk[0] + .2) || passed(S.home[0] + .1)) sound('steps');
+    if (passed(2.4)) sound('hello');
+    if (passed(S.pour[0])) sound('grain');
+    if (passed(S.start)) sound('toot');
+    if (passed(S.start + .6) || passed(S.start + 3.2)) sound('rumble');
+    if (passed(S.husk)) sound('whirr');
+    if (passed(S.white + .5)) { sound('shine'); sparkle(MILL.tub[0], 1.2, MILL.tub[1], 0xffffff); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.2, .2, 0xffffff); }
   }
 
   function work(n, dt) {
@@ -158,20 +160,23 @@ export function createMillScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const frame = dt > 0 ? dt : 0, t = clock.update(frame); time += frame;
-    if (!clock.settled) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    const frame = dt > 0 ? dt : 0, t = storyTime; time += frame;
+    if (film.playing) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    passed = () => false;
     join(frame);
     for (const thing of [hero, ...crowd, mill, traffic, village, egrets, sky, sparkles]) thing.update(frame);
     sack.show(); stream.pour(pouring, pouring > .01 ? mouth(hero.travel) : [0, 0, 0], [MILL.hopper[0], MILL.top - .25, MILL.hopper[1]], time);
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, ...crowd, together, mill, traffic, village, egrets, sky]) thing.reset();
-    sparkles.clear(); next = heading = girlHeading = time = pouring = 0; now = TRICKS.order[0]; Object.assign(sack, { fill: 1, closed: false, size: 0 }); giant.show(0, 0, 0, 0); storm.show(0, 0, 0); stream.hide(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, hero, ...crowd, together, mill, traffic, village, egrets, sky]) thing.reset();
+    sparkles.clear(); next = heading = girlHeading = time = pouring = 0; now = TRICKS.order[0]; Object.assign(sack, { fill: 1, closed: false, size: 0 }); giant.show(0, 0, 0, 0); storm.show(0, 0, 0); stream.hide(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.mill, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, ...[...crowd, ...mill.targets, ...traffic.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
