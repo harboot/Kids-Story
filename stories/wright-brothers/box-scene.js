@@ -3,7 +3,8 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createBoxFilm } from './box-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { BIKE } from './bicycle.js';
@@ -32,25 +33,12 @@ const HELD = Object.freeze([L.ben.x + .46 * Math.sin(L.ben.yaw), 1.36, L.ben.z +
 const SHELF = Object.freeze([FIELD.crate[0], .72, FIELD.crate[1]]);
 export const boxGround = (x, z) => Math.max(fieldGround(x, z), ...Object.entries(L).map(([id, spot]) => (Math.hypot(x - spot.x, z - spot.z) < .6 ? ['ben', 'joe', 'newsboy', 'girl'].includes(id) ? 1.8 : 2.4 : 0)));
 export const BOX_POSE = Object.freeze({ position: Object.freeze([.6, 3, 7]), target: Object.freeze([.5, 2.4, .4]), lookUpLimit: 55, orbitGround: boxGround });
-export const BOX_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [.1, 3.9, -1], angle: .22, distance: 5.4, height: -1.2 }, // a bird sails round
-    { t: 2.3, look: [-.5, 2.5, .2], angle: .05, distance: 4.4, height: .1 },
-    { t: 3.7, look: [-.85, 1.75, .8], angle: -.12, distance: 2.9, height: .5 }, // the box twists
-    { t: 5.7, look: [-.8, 1.8, .8], angle: .12, distance: 3.1, height: .5 }, // that is it!
-    { t: 7.5, look: [.3, 1.8, .8], angle: .04, distance: 5.4, height: .9 },
-    { t: 9.4, look: [.9, 3.2, -.5], angle: -.08, distance: 7.4, height: -.7 }, // the kite banks
-    { t: 11, look: [1, 3, -.3], angle: .1, distance: 7.3, height: -.3 },
-    { t: 12.2, look: [.9, 1.8, .6], angle: .06, distance: 6.6, height: 1 }, // down, everyone!
-  ],
-});
 export const SWOOP = Object.freeze({ left: [.6, 1.5], right: [2, 2.9], swoop: [3.4, 4.5], end: 6.6 });
 export const SWOOP_CINEMATIC = Object.freeze({ duration: 6.8, fromPose: true, absolute: true,
   keys: [{ t: 1.4, look: [.9, 3.2, -.5], angle: -.08, distance: 7.3, height: -.6 }, { t: 3, look: [1, 2.9, -.3], angle: .08, distance: 7.2, height: -.2 }, { t: 4.4, look: [.9, 1.9, .6], angle: .05, distance: 6.6, height: .9 }] });
 
 export function createBoxScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'box'), ...BOX_POSE, renderScene: scene, intro: BOX_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'box'), ...BOX_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0xa8cde0, fog: [55, 130], fogColor: 0xf4dcb0, hemisphere: [0xfff2da, 0x8a8a4a, 2.1], sun: { color: 0xffdca0, intensity: 2.3, position: [-6, 9, 10] } });
   const field = createField(THREE, scene, kit, { sound });
@@ -65,16 +53,17 @@ export function createBoxScene({ THREE, scene, audio, reducedMotion = () => fals
   const sparkles = createSparkles(THREE, scene, { count: 70, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = ([x, y, z], tint, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.1, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createBoxFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const flight = createActionClock(SWOOP.end, { onEnd: calm });
-  const story = createStoryTap({ plan: SWOOP_CINEMATIC, ready: () => clock.settled && !flight.active && !wilbur.busy, playing: () => flight.active, start: () => flight.start(), react: () => wilbur.onTap() });
+  const story = createStoryTap({ plan: SWOOP_CINEMATIC, ready: () => !film.playing && !flight.active && !wilbur.busy, playing: () => flight.active, start: () => flight.start(), react: () => wilbur.onTap() });
   let time = 0, yaw = 0, soar = 0, close = 0, put = 1, aloft = 1, bank = 0, dive = 0, kiteYaw = 0;
   const spot = [0, 0, 0];
 
   function calm() {
     for (const who of everyone) resetTravel(who.travel);
     wilbur.travel.carry = 1; lady.travel.carry = 0; soar = bank = dive = field.wind.gust = 0;
-    if (clock.settled) { put = aloft = 1; close = 0; yaw = L.wilbur.yaw; }
+    if (!film.playing) { put = aloft = 1; close = 0; yaw = L.wilbur.yaw; }
   }
   /** One flight: a bank to each side, a swoop, and the boys flat on the grass. */
   function fly(n, W) {
@@ -94,15 +83,15 @@ export function createBoxScene({ THREE, scene, audio, reducedMotion = () => fals
     Object.assign(wilbur.travel, { weight: 1, x: L.wilbur.x, z: L.wilbur.z, yaw, carry: 1 - cheer, cheer, gaze: Math.max(hold(t, S.watch, .7), hold(t, [S.launch[0], S.swoop[0]], .8) * .8), lean: .5 * twisting, twist: t < S.idea ? twisting * Math.sin((t - S.twist[0]) * 3.4) : bank });
     soar = Math.max(soar, hold(t, [.1, 5.4], .8));
     ben.travel.carry = 1 - smooth(span(t, [S.launch[0], S.launch[0] + .6])); for (const boy of [joe, newsboy]) boy.travel.wave = hold(t, [6.2, 7.2], .7);
-    if (clock.passed(.1)) sound('breeze');
-    if (clock.passed(.5)) sound('cry');
-    if (clock.passed(1.9)) sound('chirp');
-    if (clock.passed(S.twist[0] + .3) || clock.passed(S.twist[0] + 1.6)) sound('twist');
-    if (clock.passed(S.idea)) { sound('up'); sparkle([L.wilbur.x, 2.3, L.wilbur.z + .5], 0xfff0a0, 16); }
-    if (clock.passed(S.launch[0])) { sound('kite'); sparkle(HELD, 0xffe08a, 8); }
-    if (clock.passed(S.right[0] - .3)) sound('kite');
-    if (clock.passed(S.swoop[0] - .2)) sound('whoosh');
-    if (clock.passed(S.swoop[1] + .2)) sound('giggle');
+    if (passed(.1)) sound('breeze');
+    if (passed(.5)) sound('cry');
+    if (passed(1.9)) sound('chirp');
+    if (passed(S.twist[0] + .3) || passed(S.twist[0] + 1.6)) sound('twist');
+    if (passed(S.idea)) { sound('up'); sparkle([L.wilbur.x, 2.3, L.wilbur.z + .5], 0xfff0a0, 16); }
+    if (passed(S.launch[0])) { sound('kite'); sparkle(HELD, 0xffe08a, 8); }
+    if (passed(S.right[0] - .3)) sound('kite');
+    if (passed(S.swoop[0] - .2)) sound('whoosh');
+    if (passed(S.swoop[1] + .2)) sound('giggle');
   }
   function play(n) {
     if (!flight.active) return;
@@ -114,9 +103,10 @@ export function createBoxScene({ THREE, scene, audio, reducedMotion = () => fals
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
-    if (!clock.settled) opening(t, step); else play(flight.update(step));
+    if (film.playing) opening(t, step); else play(flight.update(step));
+    passed = () => false;
     for (const thing of [...everyone, field]) thing.update(step);
     // The box between his hands, then on the crate; the sticks with their cords come after it.
     wilbur.object.updateWorldMatrix(true, true); wilbur.joint('leftWrist').getWorldPosition(left); wilbur.joint('rightWrist').getWorldPosition(right);
@@ -124,7 +114,7 @@ export function createBoxScene({ THREE, scene, audio, reducedMotion = () => fals
     box.object.position.set((left.x + right.x) / 2 + reach * sin, (left.y + right.y) / 2 + .02, (left.z + right.z) / 2 + reach * cos);
     if (put > 0) { box.object.position.x += (SHELF[0] - box.object.position.x) * put; box.object.position.y += (SHELF[1] - box.object.position.y) * put + arc; box.object.position.z += (SHELF[2] - box.object.position.z) * put; }
     box.object.rotation.y = facing * (1 - put) + .35 * put; box.twist = put > 0 ? 0 : wilbur.travel.twist * .8; box.update(step);
-    const flying = clock.settled || t >= S.hold;
+    const flying = !film.playing || t >= S.hold;
     sticks.forEach(({ stick }, i) => {
       const hand = i ? right : left; stick.visible = flying; stick.position.set(hand.x + .07 * sin, hand.y, hand.z + .07 * cos); stick.rotation.set((i ? -1 : 1) * .5 * wilbur.travel.twist - .2, facing, 0); stick.updateMatrixWorld();
       ends[i * 2].set(0, .27, 0).applyMatrix4(stick.matrixWorld); ends[i * 2 + 1].set(0, -.27, 0).applyMatrix4(stick.matrixWorld);
@@ -135,20 +125,22 @@ export function createBoxScene({ THREE, scene, audio, reducedMotion = () => fals
     kite.update(step, { at: spot, yaw: kiteYaw, twist: bank * .75, flying: k, ends: flying ? ends : null });
     // The bird sails near by at first, later high over the wheat. Dot copies it.
     const a = time * (.5 + .4 * close), r = 4.6 - 3 * close; bird.object.position.set(-1 + 1.1 * close + r * Math.sin(a), 8.2 - 3.9 * close + .2 * Math.sin(time), -9.5 + 8 * close + r * Math.cos(a)); bird.object.rotation.y = a + Math.PI / 2; bird.bank = .35 + .25 * Math.sin(time * 1.3); bird.update(step);
-    const u = smooth(soar), b = time * 1.05 + 2.4, low = close > 0 && !clock.settled ? 3 : 3.9; dot.fly = soar;
+    const u = smooth(soar), b = time * 1.05 + 2.4, low = close > 0 && film.playing ? 3 : 3.9; dot.fly = soar;
     dot.object.position.set(perch[0] + (-.7 + 1.5 * Math.sin(b) - perch[0]) * u, perch[1] + (low + .2 * Math.sin(time * 1.6) - perch[1]) * u, perch[2] + (-.5 + .9 * Math.cos(b) - perch[2]) * u); dot.object.rotation.y = .5 + u * .9 * Math.sin(b); dot.object.rotation.z = -u * .4 * Math.sin(time * 1.9); dot.update(step); sparkles.update(step);
   }
-  function reset() {
-    for (const thing of [clock, flight, story, ...everyone, field, box, kite, bird, dot]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ flight, story, ...everyone, field, box, kite, bird, dot]) thing.reset();
     sparkles.clear(); time = 0; yaw = .2; close = 1; put = aloft = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const who of everyone) mergeColoredParts(THREE, who.object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.box, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.box, tapTargets: [
     { ...targetOf(wilbur), cinematic: story.cinematic, onTap: story.onTap },
     ...[...everyone.slice(1), box, kite, bird, dot, ...field.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
 

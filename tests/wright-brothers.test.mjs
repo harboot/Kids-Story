@@ -6,13 +6,15 @@ import { storyMetadata } from '../stories/catalog.js';
 import { FLIGHT, TOY_HEIGHT, flightAt } from '../stories/wright-brothers/flying-toy.js';
 import { MUSIC } from '../stories/wright-brothers/music.js';
 import { PARLOUR } from '../stories/wright-brothers/parlour.js';
+import { BICYCLES_TIME } from '../stories/wright-brothers/bicycles-watch.js';
+import { BOX_TIME } from '../stories/wright-brothers/box-watch.js';
 import { TOY_TIME } from '../stories/wright-brothers/toy-watch.js';
 import { KITES_TIME } from '../stories/wright-brothers/kites-watch.js';
 import { FLIGHT_CINEMATIC, FLIGHT_STORY, TOY_LAYOUT as L, TOY_POSE, TOY_STEPS as S, toyGround } from '../stories/wright-brothers/toy-scene.js';
 import { KITES, KITES_LAYOUT as KL, KITES_POSE, KITES_STEPS as KS, LOOPS, LOOPS_CINEMATIC, kitesGround } from '../stories/wright-brothers/kites-scene.js';
 import { BIKE } from '../stories/wright-brothers/bicycle.js';
-import { BICYCLES_INTRO, BICYCLES_LAYOUT as BL, BICYCLES_POSE, BICYCLES_STEPS as BS, RIDE, RIDE_CINEMATIC, RIDE_STORY, bicyclesGround } from '../stories/wright-brothers/bicycles-scene.js';
-import { BOX_INTRO, BOX_LAYOUT as XL, BOX_POSE, BOX_STEPS as XS, KITE_LOW, KITE_SKY, SWOOP, SWOOP_CINEMATIC, boxGround } from '../stories/wright-brothers/box-scene.js';
+import { BICYCLES_LAYOUT as BL, BICYCLES_POSE, BICYCLES_STEPS as BS, RIDE, RIDE_CINEMATIC, RIDE_STORY, bicyclesGround } from '../stories/wright-brothers/bicycles-scene.js';
+import { BOX_LAYOUT as XL, BOX_POSE, BOX_STEPS as XS, KITE_LOW, KITE_SKY, SWOOP, SWOOP_CINEMATIC, boxGround } from '../stories/wright-brothers/box-scene.js';
 import { CAMP_INTRO, CAMP_LAYOUT as CL, CAMP_POSE, CAMP_STEPS as CS, GLIDER_SPOTS, GUST, GUST_CINEMATIC, campGround } from '../stories/wright-brothers/camp-scene.js';
 import { AGAIN, AGAIN_CINEMATIC, FLIGHT_INTRO, FLIGHT_POSE, FLIGHT_STEPS as FS, LANDING, flightGround } from '../stories/wright-brothers/flight-scene.js';
 import { FLYER } from '../stories/wright-brothers/flyer.js';
@@ -124,7 +126,7 @@ test('kites: friends pay and take their kites, all five fly on strings from thei
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`bicycles: the cameras clear the shop, the street and the people (scale ${scale})`, () => {
-  for (const plan of [BICYCLES_INTRO, RIDE_CINEMATIC]) assertCameraClear(plan, bicyclesGround, 14, scale, BICYCLES_POSE);
+  for (const plan of [RIDE_CINEMATIC]) assertCameraClear(plan, bicyclesGround, 14, scale, BICYCLES_POSE);
 });
 
 test('bicycles: the way round keeps clear of the people and the shop', () => {
@@ -137,6 +139,7 @@ test('bicycles: the way round keeps clear of the people and the shop', () => {
 test('bicycles: a flat tyre is mended and Orville rides round, hands on the grips and feet on the pedals; then taps take turns', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 2), find = name => scene.scene.getObjectByName(name);
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const film = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   const bike = find('Postman’s bicycle'), orville = find('Orville'), postman = find('Postman'), joint = name => { let found; orville.traverse(node => { if (node.name === name && !node.isMesh) found ??= node; }); return found; };
   const near = (node, x, z, far = .06) => Math.hypot(node.position.x - x, node.position.z - z) < far, wheel = () => bike.getObjectsByProperty('name', 'Bicycle wheel')[1];
   const holds = () => {
@@ -148,7 +151,8 @@ test('bicycles: a flat tyre is mended and Orville rides round, hands on the grip
     }
   };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start();
+    let t = 0; const to = time => { film(BICYCLES_TIME(time) - BICYCLES_TIME(t)); t = time; };
     to(1.5); assert.ok(bike.position.x < -2 && Math.hypot(postman.position.x - bike.position.x, postman.position.z - bike.position.z) < .8, 'pushed in');
     to(BS.work[0] + .2); assert.ok(near(bike, BL.bike.x, BL.bike.z) && wheel().scale.x < .95, 'flat');
     to(BS.work[1]); assert.ok(wheel().scale.x > .99 && near(postman, BL.postman.x, BL.postman.z));
@@ -166,17 +170,19 @@ test('bicycles: a flat tyre is mended and Orville rides round, hands on the grip
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`box: the cameras clear the field and the people (scale ${scale})`, () => {
-  for (const plan of [BOX_INTRO, SWOOP_CINEMATIC]) assertCameraClear(plan, boxGround, 15, scale, BOX_POSE);
+  for (const plan of [SWOOP_CINEMATIC]) assertCameraClear(plan, boxGround, 15, scale, BOX_POSE);
 });
 
 test('box: he twists it in his hands, the kite flies on four cords, and the boys lie down when it swoops; then taps take turns', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 3), find = name => scene.scene.getObjectByName(name);
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const film = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   const box = find('Twisty box'), kite = find('Two-wing kite'), wilbur = find('Wilbur'), boys = ['Ben', 'Joe', 'Newspaper boy'].map(name => find(`${name} body`)), cords = [];
   scene.scene.traverse(node => { if (node.name === 'Kite cord') cords.push(node); });
   const gap = (node, spot) => Math.hypot(...['x', 'y', 'z'].map((axis, i) => node.position[axis] - spot[i])), rest = box.children[0].geometry.attributes.position, ends = () => { let most = 0; for (let i = 0; i < rest.count; i++) most = Math.max(most, Math.abs(rest.getY(i))); return most; };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start();
+    let t = 0; const to = time => { film(BOX_TIME(time) - BOX_TIME(t)); t = time; };
     to(1); assert.ok(Math.abs(ends() - .106) < .002, 'a straight box'); assert.ok(cords.every(cord => !cord.visible));
     to(XS.twist[0] + 1.4); assert.ok(ends() > .13, 'twisted'); assert.ok(Math.hypot(box.position.x - wilbur.position.x, box.position.z - wilbur.position.z) < .75 && box.position.y > 1.2, 'in his hands');
     to(XS.launch[1] + .1); assert.ok(gap(kite, KITE_SKY) < .6 && cords.every(cord => cord.visible) && gap(box, [box.position.x, .72, box.position.z]) < .02);
@@ -416,6 +422,25 @@ test('higher: the Flyer is high over a village, a river and a railway with a tra
 
 test('Wright brothers toy and kites Watch integration', () => {
   for (const [index, id] of [[0, 'toy'], [1, 'orville']]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch, hero = scene.tapTargets.find(item => item.id === id);
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    loader.unload();
+  }
+});
+
+
+test('Wright brothers bicycles and box Watch integration', () => {
+  for (const [index, id] of [[2, 'orville'], [3, 'wilbur']]) {
     const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch, hero = scene.tapTargets.find(item => item.id === id);
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);
