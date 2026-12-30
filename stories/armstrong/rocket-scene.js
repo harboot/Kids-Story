@@ -1,10 +1,11 @@
+import { createRocketFilm } from './rocket-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { neilPose } from './camera.js';
@@ -79,7 +80,7 @@ const toMoon = Math.atan2(DRY_PLACES.moon[0], DRY_PLACES.moon[1]);
 export const passAt = u => ({ x: -34 + 68 * u, y: 8.4 + 1.2 * Math.sin(u * Math.PI), z: -10 });
 
 export function createRocketScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rocket-plane'), ...ROCKET_POSE, renderScene: scene, intro: ROCKET_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rocket-plane'), ...ROCKET_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x9ad4f4, fog: [70, 190], fogColor: 0xf0d8b8, hemisphere: [0xf8f4ff, 0xb8885a, 2.1], sun: { color: 0xffecc0, intensity: 2.1, position: [-7, 11, 7] } });
   const sound = createStorySound(audio), sky = createAltitudeSky(THREE, scene);
@@ -89,16 +90,17 @@ export function createRocketScene({ THREE, scene, audio, reducedMotion = () => f
   const crowd = createCrowd(THREE, scene, kit, DESERT_FOLK, { sound }), sparkles = createSparkles(THREE, scene, { count: 60, fog: false });
   const walk = createPathMover([[L.door[0], 0, L.door[1]], [-.6, 0, -5.6], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createRocketFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = 0, revs = 0, smoke = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.neil.yaw; trick.start(); },
   };
   // The rocket plane itself: a tap lights its motor for a moment.
-  const plane = { id: 'rocketplane', object: rocket.object, hit: rocket.hit, onTap() { sound('ignite'); if (clock.settled) revs = 2.6; } };
+  const plane = { id: 'rocketplane', object: rocket.object, hit: rocket.hit, onTap() { sound('ignite'); if (!film.playing) revs = 2.6; } };
   const mother = { id: 'carrier', object: carrier.object, hit: carrier.hit, onTap() { sound('whoosh'); } };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
   /** Both planes at second t of the opening. */
@@ -124,13 +126,13 @@ export function createRocketScene({ THREE, scene, audio, reducedMotion = () => f
     } else heading = 0;
     friends.state.moon = hold(t, [6, 8], .5);
     if (rocket.fire > .5 && t - smoke > .06) { smoke = t; const p = rocket.object.position, yaw = rocket.object.rotation.y; sparkle(p.x - Math.sin(yaw) * 4, p.y + 1.2, p.z - Math.cos(yaw) * 4, 0xfff0c0, 2); }
-    if (clock.passed(.1)) sound('jet');
-    if (clock.passed(S.drop)) sound('release');
-    if (clock.passed(S.fire[0])) sound('ignite');
-    if (clock.passed(6.2)) sound('stars');
-    if (clock.passed(S.fly[1] - 1.6)) sound('landing');
-    if (clock.passed(S.out[0])) sound('steps');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.6, 0, 0xffd23a); }
+    if (passed(.1)) sound('jet');
+    if (passed(S.drop)) sound('release');
+    if (passed(S.fire[0])) sound('ignite');
+    if (passed(6.2)) sound('stars');
+    if (passed(S.fly[1] - 1.6)) sound('landing');
+    if (passed(S.out[0])) sound('steps');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.6, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -162,23 +164,26 @@ export function createRocketScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else {
       if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
       revs = Math.max(0, revs - step); if (!trick.active) rocket.fire = hold(2.6 - revs, [0, 2.4], .6);
     }
+    passed = () => false;
     rocket.update(step);
     for (const thing of [neil, crowd, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, neil, rocket, crowd, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, neil, rocket, crowd, friends]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = revs = smoke = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); mergeColoredParts(THREE, scene);
   reset();
-  return template.complete({ update, reset, music: MUSIC['rocket-plane'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['rocket-plane'], tapTargets: [
     { id: 'neil', object: neil.object, hit: neil.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[plane, mother, ...crowd.targets, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
