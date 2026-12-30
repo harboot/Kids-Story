@@ -20,10 +20,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'feast',
   title: 'Munch, Munch, Munch',
   text: 'Munch, munch, munch! Mila eats milkweed leaves all day long. It is the only food she likes.',
+  narration: ['Mila crawls along a milkweed leaf.','She takes her first bite.','Munch! The leaf tastes good.','Mila keeps eating across the leaf.','She makes little holes as she munches.','Her hungry body grows rounder.','Now Mila rests, full from her meal.'],
 }), Object.freeze({
   id: 'growing',
   title: 'A Bigger Coat',
   text: 'Oh no, her skin is too small! Mila wriggles out of it, and now she is big and stripy.',
+  narration: ['Mila crawls along a bamboo cane.','Her old skin has become too small.','She rests very still before it opens.','A split appears in the old skin.','Mila begins to wriggle out.','She leaves the empty skin behind.','Now Mila is bigger and stripy!'],
 }), Object.freeze({
   id: 'rain',
   title: 'Hide from the Bird',

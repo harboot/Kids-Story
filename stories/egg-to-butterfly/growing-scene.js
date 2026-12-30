@@ -4,8 +4,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createGrowingFilm } from './growing-watch.js';
 import { milaPose } from './camera.js';
 import { MILA, createCaterpillar } from './caterpillar.js';
 import { addCritters, addOtto } from './critters.js';
@@ -57,7 +58,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window))), lerp = (a
 const WHEEL = .62, WHEEL_X = 1.45; // radius of the wheel she makes, and where it rolls to and fro
 
 export function createGrowingScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'growing'), ...GROWING_POSE, renderScene: scene, intro: GROWING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'growing'), ...GROWING_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xf8d8a4, fog: [36, 118], fogColor: 0xfbdcae, hemisphere: [0xffeccc, 0xa88a5c, 2.1], sun: { color: 0xffc27a, intensity: 2.5, position: [-9, 7, 7] } });
   const sky = addSky(THREE, scene, { top: 0x5a86d0, mid: 0xf6c49a, horizon: 0xffd27a, sun: { direction: [.5, .2, -.8], color: 0xffe9a8, size: 7 }, clouds: { color: 0xffe2c8, emissive: 0x8a5a4a } });
@@ -78,12 +79,14 @@ export function createGrowingScene({ THREE, scene, audio, reducedMotion = () => 
 
   let next = 0, now = WONDERS.order[0], joy = 0, wheelX = 0;
   mila.curl.at = (u, target) => { const a = (1 - u) * 5.5 + .6 - (wheelX - WHEEL_X) / (WHEEL + .33); target.set(wheelX + Math.cos(a) * WHEEL, CANE.y + CANE.r + .36 + WHEEL + Math.sin(a) * WHEEL, .1); };
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = 0, passed = () => false;
+  const film = createGrowingFilm({ y: Y, resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   function calm() { joy = 0; wheelX = WHEEL_X; Object.assign(mila, { head: home, long: LONG, chew: 0, bounce: null, look: 0, rear: 1, fat: 1, paint: null, sleep: 0 }); Object.assign(mila.curl, { weight: 0, turn: 0 }); hat.visible = false; }
   /** The empty skin: small, pale and wrinkled at the end of the cane. */
   function skin(k) { Object.assign(young, { head: lerp(old, lengthAt(-2), k), long: lerp(MILA.length, 1.25, k), fat: lerp(ROUND, .62, k), rear: 0, look: 0, chew: 0, bounce: null, sleep: 1 }); young.hollow(k); }
   function settled() { calm(); mila.object.visible = true; skin(1); }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -99,14 +102,14 @@ export function createGrowingScene({ THREE, scene, audio, reducedMotion = () => 
     Object.assign(mila, { head: old + .12 + .5 * head + (home - old - .62) * out, long: 1.5 + .4 * head + (LONG - 1.9) * out, fat: .72 + .28 * big, rear: .35 * head * (1 - out) + smooth(part(t, [S.shake[0], S.proud[0] + .6])), look: .35 * hold(t, [6.4, 6.8], .4) - .4 * hold(t, [S.proud[0], 11.4], .5), chew: 0, sleep: 1 - smooth(part(t, [5.9, 6.5])), paint: null });
     const shake = hold(t, S.shake, .5); mila.bounce = shake > 0 ? back => .13 * shake * Math.sin(back * 7 - t * 7) : null; // she shakes herself out
     joy = hold(t, S.cheer, .6);
-    if (clock.passed(.2)) sound('crawl');
-    if (clock.passed(S.tight[0] + .1)) sound('tight');
-    if (clock.passed(S.still[0] + .1)) sound('hush');
-    if (clock.passed(S.split)) { sound('split'); sparkle([OLD_X, Y, .4], 0xfff0b0, 18); }
-    if (clock.passed(S.out[0])) sound('wriggle');
-    if (clock.passed(S.shake[0])) sound('flap');
-    if (clock.passed(S.proud[0])) { sound('proud'); sparkle([MIDDLE[0] + .6, Y + .5, .4], 0xffd84a, 18); }
-    if (clock.passed(S.cheer[0] + .2)) sound('giggle');
+    if (passed(.2)) sound('crawl');
+    if (passed(S.tight[0] + .1)) sound('tight');
+    if (passed(S.still[0] + .1)) sound('hush');
+    if (passed(S.split)) { sound('split'); sparkle([OLD_X, Y, .4], 0xfff0b0, 18); }
+    if (passed(S.out[0])) sound('wriggle');
+    if (passed(S.shake[0])) sound('flap');
+    if (passed(S.proud[0])) { sound('proud'); sparkle([MIDDLE[0] + .6, Y + .5, .4], 0xffd84a, 18); }
+    if (passed(S.cheer[0] + .2)) sound('giggle');
   }
 
   const tint = new THREE.Color();
@@ -139,25 +142,26 @@ export function createGrowingScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), touched = nudge.step(step);
-    if (!clock.settled) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), touched = nudge.step(step);
+    if (film.playing) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    passed = () => false;
     const look = mila.look; mila.look += .3 * touched * Math.sin(t * 2.5); young.object.position.y = .06 * (young.fat - 1);
     for (const thing of [patch, mila, young, sky, sparkles]) thing.update(step);
     mila.look = look;
     if (hat.visible) { const { x, y, z } = mila.headGroup.position, { up, side, size } = hat.userData; hat.position.set(x + side, y + .4 + up, z - .02); hat.rotation.z = mila.headGroup.rotation.z + side * .5; hat.scale.setScalar(Math.max(.01, size)); }
     set.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, patch, mila, young, sky, nudge, set]) thing.reset();
-    sparkles.clear(); next = 0; now = WONDERS.order[0]; calm(); mila.update(0); update(0);
+  function resetPose() {
+    storyTime = elapsed = 0; passed = () => false;
+    for (const thing of [ wonder, patch, mila, young, sky, nudge, set]) thing.reset();
+    sparkles.clear(); next = 0; now = WONDERS.order[0]; calm(); mila.update(0); if (!film.playing) settled(); update(0);
   }
   Object.assign(hat.userData, { up: 0, side: 0, size: 1 });
+  function reset() { film.reset(); resetPose(); }
   reset();
-  // Until the old skin opens she is hidden as a whole, in the pose she will rest in.
-  calm(); mila.update(0);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.growing, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.growing, tapTargets: [
     { id: 'mila', object: mila.object, hit: mila.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...set.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
