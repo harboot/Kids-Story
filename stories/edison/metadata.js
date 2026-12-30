@@ -9,10 +9,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'eggs',
   title: 'Sitting on Eggs',
   text: 'Little Al sits on a nest of eggs. “The goose can do it,” he says. “Why can’t I?”',
+  narration: ["An old story tells of little Al, a very curious boy.","He watched a goose sitting on her eggs.","“The goose can do it,” Al thought.","He walked over to a nest of his own.","“Why can't I?” Al sat carefully on the eggs.","His mother and father came to see.","Nearby, the goose's goslings began to hatch!"],
 }), Object.freeze({
   id: 'cellar',
   title: 'The Cellar Laboratory',
   text: 'Mother teaches Al at home, and he loves to read. Then he tries it out in the cellar. Bubble, bubble!',
+  narration: ["Al learned at home with his mother.","She read aloud while he listened.","Al loved books and had many questions.","A new idea made him think.","He stood up and went to his little table.","Al tried something out with his bottles.","Bubble, bubble! Mother watched with a smile."],
 }), Object.freeze({
   id: 'train',
   title: 'The Newsboy on the Train',
