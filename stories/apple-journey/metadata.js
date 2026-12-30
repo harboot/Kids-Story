@@ -9,10 +9,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'bite',
   title: 'The First Bite',
   text: 'Raka picks a shiny red apple and washes it. Crunch! Out pops Pipo, a cheerful little piece of apple, ready for a big journey.',
+  narration: ["Raka is in the orchard, near an apple tree.","He reaches for a shiny red apple.","Raka picks the ripe apple.","He washes his apple in the tub.","Raka brings the clean apple back.","Crunch! Raka takes a bite.","Out pops Pipo, ready for a big journey!"],
 }), Object.freeze({
   id: 'mouth',
   title: 'Chomp, Chomp! (Mouth)',
   text: 'Chomp, chomp! The teeth crunch, and the tongue rolls Pipo round and round. Now he is soft and easy to swallow.',
+  narration: ["The mouth opens for Pipo.","He slides past the teeth onto the tongue.","The teeth get ready to chew.","Chomp, chomp! Teeth break the apple into smaller pieces.","Saliva mixes with the apple as it is chewed.","The tongue rolls Pipo round and round.","Now the softened food is easier to swallow."],
 }), Object.freeze({
   id: 'slide',
   title: 'The Long Slide (Food Pipe)',

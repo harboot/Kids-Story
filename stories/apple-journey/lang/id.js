@@ -40,9 +40,11 @@ export default Object.freeze({
   },
   scenes: {
     bite: { title: 'Gigitan Pertama',
-      text: 'Raka memetik apel merah yang mengilap, lalu mencucinya. Kriuk! Keluarlah Pipo, sepotong apel kecil yang ceria, siap berpetualang jauh.' },
+      text: 'Raka memetik apel merah yang mengilap, lalu mencucinya. Kriuk! Keluarlah Pipo, sepotong apel kecil yang ceria, siap berpetualang jauh.',
+      narration: ["Raka berada di kebun, dekat pohon apel.","Ia menggapai apel merah yang mengilap.","Raka memetik apel yang matang.","Ia mencuci apelnya di bak air.","Raka membawa apel bersih itu kembali.","Kriuk! Raka menggigit apelnya.","Pipo muncul, siap untuk perjalanan besar!"] },
     mouth: { title: 'Kunyah, Kunyah! (Mulut)',
-      text: 'Kres, kres! Gigi mengunyah, dan lidah menggulung Pipo berputar-putar. Sekarang ia lembut dan mudah ditelan.' },
+      text: 'Kres, kres! Gigi mengunyah, dan lidah menggulung Pipo berputar-putar. Sekarang ia lembut dan mudah ditelan.',
+      narration: ["Mulut terbuka untuk Pipo.","Ia meluncur melewati gigi ke atas lidah.","Gigi bersiap mengunyah.","Kres, kres! Gigi memecah apel menjadi bagian lebih kecil.","Air liur bercampur dengan apel saat dikunyah.","Lidah menggulung Pipo berputar-putar.","Sekarang makanan yang lunak lebih mudah ditelan."] },
     slide: { title: 'Seluncuran Panjang (Kerongkongan)',
       text: 'Glek! Pipo meluncur di seluncuran yang panjang. Cincin-cincin lembut meremas dan mendorongnya sampai ke perut.' },
     stomach: { title: 'Kolam Perut (Lambung)',
