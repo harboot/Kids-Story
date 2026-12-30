@@ -39,10 +39,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'bulb',
   title: 'Try and Try Again',
   text: 'This one burns out, and that one too. Try again! At last, a tiny burnt thread glows and glows.',
+  narration: ["Other inventors had already made electric lamps.","Thomas and his team tried to make one last longer.","The first thread glowed, then burned out.","They tried another thread.","That one burned out too. What could they try next?","A tiny burnt thread began to glow.","It kept shining, and the team celebrated!"],
 }), Object.freeze({
   id: 'city',
   title: 'A Street Full of Light',
   text: 'Wires run under the street. Click goes the switch. Window after window lights up!',
+  narration: ["In 1882, a new electric system served part of New York.","A big dynamo began to turn.","Thomas stood by the switch with his team.","Click! The switch was turned on.","Electricity traveled through wires beneath the street.","Window after window lit up.","People watched their street grow bright."],
 }), Object.freeze({
   id: 'movies',
   title: 'Achoo! Pictures That Move',
