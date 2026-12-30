@@ -55,7 +55,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   // What the lists and cards are for now, and what the open story was opened for.
   let purpose = start, openedFor = 'read', arRan = false;
   /** Nothing plays behind Choose Story, nor behind the homepage (the story is inert there). */
-  const menuOpen = () => picker.open || root.inert;
+  let puzzleOpen = false;
+  const menuOpen = () => picker.open || root.inert || puzzleOpen;
   let loop, pageSuspended = false, audioPlaying = false;
   const threeReady = loadThree();
   const THREE = await threeReady;
@@ -267,6 +268,18 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   });
   // A scene may offer coloring (`coloring` in the story definition, a factory per scene
   // id); the screen and its tools load on the first tap.
+  const puzzleButton = $('#enter-puzzle');
+  puzzleButton.addEventListener('click', async () => {
+    const create = story?.puzzle?.[active?.id];
+    if (!create || puzzleOpen || ar.busy || picker.open || fade.active || root.dataset.state !== 'playing') return;
+    puzzleOpen=true; syncPlayback();
+    const closePuzzle=()=>{ puzzleOpen=false; syncPlayback(); puzzleButton.focus({ preventScroll:true }); };
+    try {
+      const { openPuzzle } = await import('./puzzle.js');
+      const config = create({ THREE, audio, reducedMotion });
+      openPuzzle({ THREE, root, view, config, onClose:closePuzzle });
+    } catch (error) { closePuzzle(); console.error(error); showARStatus('Puzzle tidak dapat dibuka'); }
+  });
   const colorButton = $('#enter-coloring');
   let colorPages = {}, coloring = null, colorLoading = false;
   async function openColoring() {
@@ -297,6 +310,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     };
   }
   function refreshARButton() {
+    puzzleButton.hidden = !active || Boolean(drone) || typeof story?.puzzle?.[active.id] !== 'function';
     colorButton.hidden = !active || Boolean(drone) || typeof colorPages[active.id] !== 'function';
     arButton.hidden = !active || Boolean(drone)
       || typeof arModels[active.id] !== 'function';
@@ -593,6 +607,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   }
 
   function frame(stamp, dt, fps) {
+    if (puzzleOpen) return;
     const before = active;
     fade.update(dt);
     if (before !== active || fade.waitingForSwitch || !active || active.reading || root.dataset.state !== 'playing') return;
@@ -858,6 +873,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   prev.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(-1); });
   next.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(1); });
   addEventListener('keydown', event => {
+    if (puzzleOpen) return;
     if (watching) { if (event.key === 'Escape') stopWatching(true); return; }
     if (root.dataset.state !== 'playing' || ar.busy || menuOpen() || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
