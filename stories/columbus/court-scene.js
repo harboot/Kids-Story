@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createCourtFilm } from './court-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
@@ -31,17 +32,6 @@ const folkGround = crowdGround(COURT_FOLK);
 export const courtGround = (x, z) => Math.max(folkGround(x, z), Math.abs(x) > HALL.half - .7 || z < HALL.back + 1 ? HALL.height : 0, z < -4 && Math.abs(x) < 3.2 ? 3.6 : 0,
   ...Object.values(COURT_PLACES).map(([px, pz]) => (Math.hypot(x - px, z - pz) < 1 ? 2 : 0)));
 export const COURT_POSE = christopherPose([0, .15, 0], { orbitGround: courtGround, turnLimit: .75 });
-export const COURT_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 3, -6], angle: .2, distance: 9.4, height: 1.4 }, // the great hall
-    { t: 3, look: [0, 1.4, -2.6], angle: .25, distance: 6, height: 1.8 }, // he bows
-    { t: 5.4, look: [0, 2.2, -4.8], angle: -.1, distance: 4.8, height: .5 }, // no, no
-    { t: 7.4, look: [.2, 1.4, -.4], angle: -.3, distance: 4.8, height: 1 }, // sadly away
-    { t: 10.2, look: [0, 2, -3.4], angle: .15, distance: 7, height: 1.4 }, // yes!
-    { t: 12.2, look: [0, 1.5, 0], angle: .1, distance: 5, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['bow', 'scroll', 'fanfare']),
   bow: Object.freeze({ end: 7.4, turn: [0, 5.2], bow: [1, 3.4], nod: [3, 5], cheer: [5.8, 6.6] }),
   scroll: Object.freeze({ end: 7.6, show: [.5, 5.4], cheer: [5.9, 6.8] }),
@@ -65,7 +55,7 @@ function createAgreement(THREE, scene, kit) {
 }
 
 export function createCourtScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'court'), ...COURT_POSE, renderScene: scene, intro: COURT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'court'), ...COURT_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x2a2038, hemisphere: [0xfff2dc, 0x9a6a4a, 2.1], sun: { color: 0xffe0ac, intensity: 1.8, position: [-3, 9, 7] } });
   const sound = createStorySound(audio);
@@ -78,9 +68,10 @@ export function createCourtScene({ THREE, scene, audio, reducedMotion = () => fa
   const agreement = createAgreement(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 60 });
   const come = createPathMover([[2.6, 0, .9], [.8, 0, -.8], [0, 0, -2]]), leave = createPathMover([[0, 0, -2], [0, 0, -.4]]), back = createPathMover([[0, 0, -.4], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createCourtFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = -2;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -101,14 +92,14 @@ export function createCourtScene({ THREE, scene, audio, reducedMotion = () => fa
     Object.assign(man.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, walk: walking,
       bow: hold(t, S.bow, .5) + .35 * hold(t, [S.leave[0], S.leave[1] - .4], .5), cheer: hold(t, S.cheer, .7) });
     for (const royal of [king, queen]) Object.assign(royal.travel, { no: hold(t, S.no, .5), wave: royal === queen ? hold(t, S.call, .7) : 0, nod: hold(t, S.yes, .5) });
-    if (clock.passed(.1)) sound('court');
-    if (clock.passed(S.come[0]) || clock.passed(S.leave[0])) sound('steps');
-    if (clock.passed(S.bow[0])) sound('bow');
-    if (clock.passed(S.no[0])) sound('no');
-    if (clock.passed(S.call[0])) sound('hello');
-    if (clock.passed(S.yes[0])) { sound('yes'); sparkle(0, 3.6, -5, 0xffe07a, 20); }
-    if (clock.passed(S.yes[0] + .5)) sound('fanfare');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) sound('court');
+    if (passed(S.come[0]) || passed(S.leave[0])) sound('steps');
+    if (passed(S.bow[0])) sound('bow');
+    if (passed(S.no[0])) sound('no');
+    if (passed(S.call[0])) sound('hello');
+    if (passed(S.yes[0])) { sound('yes'); sparkle(0, 3.6, -5, 0xffe07a, 20); }
+    if (passed(S.yes[0] + .5)) sound('fanfare');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(n) {
@@ -139,21 +130,24 @@ export function createCourtScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [man, king, queen, crowd, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, man, king, queen, crowd, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, man, king, queen, crowd, friends]) thing.reset();
     for (const royal of [king, queen]) royal.object.position.y = .42;
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = -2; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const plain = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
-  return template.complete({ update, reset, music: MUSIC.court, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.court, tapTargets: [
     { id: 'christopher', object: man.object, hit: man.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[king, queen, ...crowd.targets, ...friends.targets].map(plain),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
