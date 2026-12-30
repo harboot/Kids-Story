@@ -39,10 +39,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'heart',
   title: 'Boom, Boom, Boom (Heart)',
   text: 'Boom-boom, boom-boom! The strong heart pumps the river day and night, even when you sleep.',
+  narration: ["Boom-boom! Pipo reaches the heart.","His little boat enters a heart chamber.","Valves help blood move in the right direction.","The heart squeezes and pumps blood onward.","Boom-boom! The heart beats again.","Blood travels out to the body.","The heart keeps working, even while you sleep."],
 }), Object.freeze({
   id: 'brain',
   title: 'So Clever (Brain)',
   text: 'Up in the clever brain, little lights flash. Pipo brings energy to think, dream and remember.',
+  narration: ["Pipo's journey brings him to the brain.","He floats toward the brain's busy pathways.","Food gives the body energy that brain cells can use.","Look! Little lights show messages passing along.","Brain cells send signals to one another.","The brain helps us think, dream and remember.","Pipo cheers for the clever, busy brain!"],
 }), Object.freeze({
   id: 'large-intestine',
   title: 'Bye-Bye, Leftovers (Large Intestine)',
