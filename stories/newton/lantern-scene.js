@@ -3,12 +3,13 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { createKite } from './kite.js';
 import { MEADOW, createMeadow, createOwl, meadowGround } from './meadow.js';
 import { metadata } from './metadata.js';
+import { createLanternFilm } from './lantern-watch.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -27,23 +28,13 @@ export const LANTERN_STEPS = Object.freeze({ light: 1.3, fly: [2.6, 6], comet: [
 const S = LANTERN_STEPS;
 export const lanternGround = (x, z) => Math.max(meadowGround(x, z), [L.farmer, L.goody].some(one => Math.hypot(x - one.x, z - one.z) < .7) ? 2.3 : 0);
 export const LANTERN_POSE = Object.freeze({ position: Object.freeze([.6, 2.8, 6.4]), target: Object.freeze([0, 1.95, .5]), lookUpLimit: 55, orbitGround: lanternGround });
-export const LANTERN_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [1, .8, .2], angle: -.28, distance: 3.8, height: 1.2 }, // the lantern
-    { t: 2.6, look: [.3, 1.4, .5], angle: .05, distance: 4.6, height: .9 }, // ready
-    { t: 5.6, look: [1, 3.5, -1.6], angle: -.06, distance: 6.6, height: -.6 }, // up it goes
-    { t: 7.8, look: [-1.4, 1.8, -.8], angle: .34, distance: 6.2, height: 1 }, // what is that?
-    { t: 9.8, look: [.8, 3.5, -1.8], angle: -.1, distance: 7, height: -1 }, // a comet!
-    { t: 12, look: [0, 2.1, .2], angle: .08, distance: 6.4, height: .8 },
-  ],
-});
+
 export const LOOP_STORY = Object.freeze({ end: 7, loop: [.6, 4.6], comet: [.2, 5.4], gasp: [1, 3.4], cheer: [4.4, 6.2] });
 export const LOOP_CINEMATIC = Object.freeze({ duration: 7.2, fromPose: true, absolute: true,
   keys: [{ t: 1.4, look: [1, 3.3, -1.4], angle: -.08, distance: 7, height: -.8 }, { t: 4.4, look: [.6, 3.4, -1.4], angle: .14, distance: 7.2, height: -.7 }, { t: 6, look: [0, 2, .3], angle: .06, distance: 6, height: .8 }] });
 
 export function createLanternScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lanterns'), ...LANTERN_POSE, renderScene: scene, intro: LANTERN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lanterns'), ...LANTERN_POSE, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x1c2a58, fog: [40, 108], fogColor: 0x3a5090, hemisphere: [0xc8d8ff, 0x5a6a58, 2.2], sun: { color: 0xd0dcff, intensity: 1.5, position: [6, 9, 7] } });
   const sound = createStorySound(audio), meadow = createMeadow(THREE, scene, kit, { sound });
@@ -55,15 +46,16 @@ export function createLanternScene({ THREE, scene, audio, reducedMotion = () => 
   const hand = new THREE.Vector3(), spot = [0, 0, 0], point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.4, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !isaac.busy || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createLanternFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const loop = createActionClock(LOOP_STORY.end, { onEnd: calm });
-  const story = createStoryTap({ plan: LOOP_CINEMATIC, ready: () => clock.settled && !loop.active && !isaac.busy, playing: () => loop.active,
+  const story = createStoryTap({ plan: LOOP_CINEMATIC, ready: () => !film.playing && !loop.active && !isaac.busy, playing: () => loop.active,
     start: () => loop.start(), react: () => isaac.onTap() });
 
   function calm() {
     for (const who of [isaac, farmer, goody]) resetTravel(who.travel);
     miller.cheer = 0;
-    if (clock.settled) Object.assign(isaac.travel, { weight: 1, ...L.isaac, point: .85 }); // he holds the string
+    if (!film.playing) Object.assign(isaac.travel, { weight: 1, ...L.isaac, point: .85 }); // he holds the string
   }
 
   /** The kite this frame: up from the grass, or flying (and looping in the story). */
@@ -87,12 +79,12 @@ export function createLanternScene({ THREE, scene, audio, reducedMotion = () => 
       Object.assign(who.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: visitor.yaw, walk: hold(t, [S.walk[0], S.walk[1] - .3], .3), clap: hold(t, S.laugh, .7) });
     }
     farmer.travel.point = hold(t, [S.gasp[0], S.gasp[1]], .6); goody.travel.heart = hold(t, S.gasp, .7);
-    if (clock.passed(S.light)) { sound('light'); sparkle(...L.ground, 0xffd060, 8); }
-    if (clock.passed(S.fly[0])) sound('kite');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.gasp[0])) sound('gasp');
-    if (clock.passed(S.gasp[0] + 1)) { sound('comet'); sparkle(...L.sky, 0xffe28a); }
-    if (clock.passed(S.laugh[0])) sound('cheer');
+    if (passed(S.light)) { sound('light'); sparkle(...L.ground, 0xffd060, 8); }
+    if (passed(S.fly[0])) sound('kite');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.gasp[0])) sound('gasp');
+    if (passed(S.gasp[0] + 1)) { sound('comet'); sparkle(...L.sky, 0xffe28a); }
+    if (passed(S.laugh[0])) sound('cheer');
   }
 
   function play(n) {
@@ -111,22 +103,25 @@ export function createLanternScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else play(loop.update(step));
+    passed = () => false;
     for (const thing of [isaac, farmer, goody, miller, owl, meadow, sparkles]) thing.update(step);
     isaac.object.updateWorldMatrix(true, true); isaac.joint('rightWrist').getWorldPosition(hand);
     kite.update(step, flight);
   }
-  function reset() {
-    for (const thing of [clock, loop, story, isaac, farmer, goody, miller, owl, meadow, kite]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ loop, story, isaac, farmer, goody, miller, owl, meadow, kite]) thing.reset();
     sparkles.clear(); for (const visitor of visitors) visitor.yaw = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.lanterns, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.lanterns, tapTargets: [
     { ...targetOf(isaac), cinematic: story.cinematic, onTap: story.onTap },
     ...[kite.target, farmer, goody, miller, owl, ...meadow.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

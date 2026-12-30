@@ -4,7 +4,7 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { createCow, createSheep } from './beasts.js';
@@ -12,6 +12,7 @@ import { isaacPose } from './camera.js';
 import { FARM, createFarm, farmGround } from './farm.js';
 import { createKit } from './props.js';
 import { metadata } from './metadata.js';
+import { createSheepFilm } from './sheep-watch.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -34,23 +35,13 @@ export const SHEEP_STEPS = Object.freeze({ run: [2.6, 6.6], late: .55, cow: [5.6
 const S = SHEEP_STEPS;
 export const sheepGround = (x, z) => Math.max(farmGround(x, z), Math.hypot(x - L.mother.x, z - L.mother.z) < .8 ? 2.3 : 0);
 export const SHEEP_POSE = isaacPose([L.isaac.x, 1.05, L.isaac.z], { orbitGround: sheepGround });
-export const SHEEP_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1, .6], angle: .15, distance: 3.6, height: 1.1 }, // one more page
-    { t: 3, look: [-.4, .8, -1.6], angle: -.18, distance: 6, height: 2.2 }, // off they go
-    { t: 5.6, look: [.3, .8, -4], angle: .04, distance: 7, height: 2.8 },
-    { t: 7.6, look: [4, 1, -2.4], angle: -.4, distance: 5.6, height: 2.2 }, // the cow in the corn
-    { t: 9.4, look: [-1.5, 1.4, .4], angle: .25, distance: 5.2, height: 1.1 }, // Isaac!
-    { t: 12, look: [0, 1.1, -.8], angle: .02, distance: 6.6, height: 2.4 },
-  ],
-});
+
 export const HERD_STORY = Object.freeze({ end: 10, stand: [.3, 8.6], call: [.8, 2.6], back: [1.4, 4.6], cheer: [4.8, 6.2], off: [6.4, 9.2], late: .2 });
 export const HERD_CINEMATIC = Object.freeze({ duration: 10.2, fromPose: true, absolute: true,
   keys: [{ t: 1.4, look: [0, 1.3, .3], angle: .1, distance: 5, height: 1.2 }, { t: 4, look: [0, .9, -1.8], angle: -.1, distance: 7, height: 2.8 }, { t: 8, look: [0, .9, -2.6], angle: .1, distance: 7.4, height: 2.8 }] });
 
 export function createSheepScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'sheep'), ...SHEEP_POSE, renderScene: scene, intro: SHEEP_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'sheep'), ...SHEEP_POSE, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xcfe8fa, fog: [42, 108], fogColor: 0xe8f0e8, hemisphere: [0xfaf8ff, 0x8a9a5a, 2.1], sun: { color: 0xffe8c0, intensity: 2, position: [7, 9, 8] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x6aace6, mid: 0xbfe0f6, horizon: 0xfdf0d8, sun: { direction: [-.7, .36, -.55], color: 0xfff2b0, size: 6 }, cloud: 0xffffff, shade: 0x9aa0a8 });
@@ -69,16 +60,17 @@ export function createSheepScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparkles = createSparkles(THREE, scene, { count: 50 }), point = { x: 0, y: 0, z: 0 }, left = new THREE.Vector3(), right = new THREE.Vector3();
   const sparkle = (x, y, z, tint, amount = 10) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !isaac.busy && !mother.busy || reducedMotion(), onSettle() { rest(); place(1); } });
+  let storyTime = 0, passed = () => false;
+  const film = createSheepFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const herd = createActionClock(HERD_STORY.end, { onEnd() { rest(); place(1); } });
-  const story = createStoryTap({ plan: HERD_CINEMATIC, ready: () => clock.settled && !herd.active && !isaac.busy, playing: () => herd.active,
+  const story = createStoryTap({ plan: HERD_CINEMATIC, ready: () => !film.playing && !herd.active && !isaac.busy, playing: () => herd.active,
     start: () => herd.start(), react: () => isaac.onTap() });
   let heading = 0;
 
   /** As play goes on: Isaac on his log with the book, his mother beside him. */
   function rest() {
     resetTravel(isaac.travel); resetTravel(mother.travel); miller.cheer = 0;
-    if (!clock.settled) return;
+    if (film.playing) return;
     Object.assign(isaac.travel, { weight: 1, ...L.isaac, sit: 1, read: 1 });
     Object.assign(mother.travel, { weight: 1, ...L.mother });
   }
@@ -104,14 +96,14 @@ export function createSheepScene({ THREE, scene, audio, reducedMotion = () => fa
     heading = t < S.come[0] + .1 ? way.yaw : turnToward(heading, t < S.come[1] - .5 ? way.yaw : L.mother.yaw, dt, 3);
     Object.assign(mother.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, walk: hold(t, [S.come[0], S.come[1] - .3], .3),
       wave: hold(t, S.call, .7), heart: hold(t, [11, 12.8], .7) });
-    if (clock.passed(.2)) sound('page');
-    if (clock.passed(S.run[0])) sound('lamb');
-    if (clock.passed(S.run[0] + 1.4)) sound('trot');
-    if (clock.passed(S.run[0] + 2.6)) sound('lamb');
-    if (clock.passed(S.cow[0] + 1)) sound('moo');
-    if (clock.passed(S.come[0])) sound('steps');
-    if (clock.passed(S.call[0])) sound('call');
-    if (clock.passed(S.look)) { sound('gasp'); sparkle(L.isaac.x, 2.2, L.isaac.z, 0xffe07a); }
+    if (passed(.2)) sound('page');
+    if (passed(S.run[0])) sound('lamb');
+    if (passed(S.run[0] + 1.4)) sound('trot');
+    if (passed(S.run[0] + 2.6)) sound('lamb');
+    if (passed(S.cow[0] + 1)) sound('moo');
+    if (passed(S.come[0])) sound('steps');
+    if (passed(S.call[0])) sound('call');
+    if (passed(S.look)) { sound('gasp'); sparkle(L.isaac.x, 2.2, L.isaac.z, 0xffe07a); }
   }
 
   function work(n, dt) {
@@ -127,9 +119,10 @@ export function createSheepScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else { const n = herd.update(step); if (herd.active) work(n, step); else place(1, step); }
+    passed = () => false;
     for (const thing of [isaac, mother, miller, cow, farm, sky, sparkles]) thing.update(step);
     for (const { one } of flock) one.update(step);
     isaac.object.updateWorldMatrix(true, true);
@@ -137,17 +130,19 @@ export function createSheepScene({ THREE, scene, audio, reducedMotion = () => fa
     book.position.copy(left).add(right).multiplyScalar(.5); book.position.y += .02; book.position.z += .08; book.rotation.x = -.6;
     book.visible = isaac.travel.read > .4;
   }
-  function reset() {
-    for (const thing of [clock, herd, story, isaac, mother, miller, farm, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ herd, story, isaac, mother, miller, farm, sky]) thing.reset();
     sparkles.clear(); heading = 0; rest();
     for (const sheep of flock) { sheep.one.reset(); sheep.last = 0; sheep.one.face(sheep.grazeYaw); }
-    place(0); cow.reset(); cow.face(Math.PI * .75); cowTo(0, 0); update(0);
+    place(film.playing ? 0 : 1); cow.reset(); cow.face(Math.PI * .75); cowTo(film.playing ? 0 : 1, 0); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.sheep, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.sheep, tapTargets: [
     { ...targetOf(isaac), cinematic: story.cinematic, onTap: story.onTap },
     ...[mother, miller, cow, ...flock.map(sheep => sheep.one), ...farm.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
