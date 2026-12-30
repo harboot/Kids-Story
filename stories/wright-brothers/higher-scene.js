@@ -3,7 +3,8 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createHigherFilm } from './higher-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { createDot } from './dot.js';
@@ -29,22 +30,12 @@ const S = HIGHER_STEPS;
 export const HEIGHTS = Object.freeze({ low: 2, up: 7.8, higher: 9.4, boost: 2.2 });
 export const higherGround = (x, z) => Math.max(0, ...Object.values(L).map(spot => (Math.hypot(x - spot.x, z - spot.z) < .6 ? 2.4 : 0)));
 export const HIGHER_POSE = Object.freeze({ position: Object.freeze([1, 14, 12]), target: Object.freeze([0, 8.4, 0]), lookUpLimit: 55, orbitGround: higherGround });
-export const HIGHER_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [.3, 2.2, .8], angle: -.25, distance: 6.4, height: .4 }, // Father takes his seat
-    { t: 3, look: [0, 4, .6], angle: .15, distance: 8.5, height: 1.2 },
-    { t: 6.6, look: [.3, 8.4, .9], angle: .02, distance: 6.5, height: .8 }, // "Higher!"
-    { t: 9.4, look: [0, 8, -1], angle: -.15, distance: 11.5, height: 4.5 }, // so far down!
-    { t: 11.6, look: [0, 7, -5], angle: .1, distance: 12.5, height: 6 }, // where it all began
-  ],
-});
 export const HIGHER = Object.freeze({ up: [.5, 4], cheer: [2, 4.6], end: 6.2 });
 export const HIGHER_CINEMATIC = Object.freeze({ duration: 6.4, fromPose: true, absolute: true,
   keys: [{ t: 1.6, look: [.2, 10.6, .6], angle: .05, distance: 7.5, height: .4 }, { t: 4, look: [0, 10, -1], angle: -.12, distance: 11.5, height: 4 }] });
 
 export function createHigherScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'higher'), ...HIGHER_POSE, renderScene: scene, intro: HIGHER_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'higher'), ...HIGHER_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio), { mesh, box, matte } = kit;
   setupSceneLighting(THREE, scene, { sky: 0xf0a088, fog: [60, 130], fogColor: 0xf8b890, hemisphere: [0xffe8e0, 0x9a8868, 2.1], sun: { color: 0xffc888, intensity: 2.2, position: [-7, 8, 9] } });
   const sky = createSky(THREE, scene, kit, { sound });
@@ -65,14 +56,15 @@ export function createHigherScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkles = createSparkles(THREE, scene, { count: 90, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.6, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createHigherFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const boost = createActionClock(HIGHER.end, { onEnd: calm });
-  const story = createStoryTap({ plan: HIGHER_CINEMATIC, ready: () => clock.settled && !boost.active && !father.busy, playing: () => boost.active, start: () => boost.start(), react: () => father.onTap() });
+  const story = createStoryTap({ plan: HIGHER_CINEMATIC, ready: () => !film.playing && !boost.active && !father.busy, playing: () => boost.active, start: () => boost.start(), react: () => father.onTap() });
   let time = 0, height = HEIGHTS.low, extra = 0;
 
   function calm() {
     for (const who of everyone) resetTravel(who.travel);
-    orville.travel.carry = .6; extra = 0; if (clock.settled) height = HEIGHTS.higher;
+    orville.travel.carry = .6; extra = 0; if (!film.playing) height = HEIGHTS.higher;
   }
   function cheers(t, window) {
     wilbur.travel.wave = hold(t, window, .8); katharine.travel.wave = hold(t, [window[0] + .2, window[1]], .8); girl.travel.hop = hold(t, window, .7); ben.travel.cheer = hold(t, [window[0] + .3, window[1]], .8);
@@ -82,13 +74,13 @@ export function createHigherScene({ THREE, scene, audio, reducedMotion = () => f
     father.travel.wave = hold(t, S.call, .8); father.travel.gaze = hold(t, S.call, .8) * .5; father.travel.cheer = 0;
     for (const who of [wilbur, katharine, girl, ben]) who.travel.gaze = hold(t, [2.4, 11.4], 1) * .6;
     cheers(t, S.cheer);
-    if (clock.passed(.3)) sound('engine');
-    if (clock.passed(2)) sound('breeze');
-    if (clock.passed(3.4)) sound('engine');
-    if (clock.passed(S.call[0] + .2)) sound('cheer');
-    if (clock.passed(S.more[0] + .4)) sound('whoosh');
-    if (clock.passed(S.cheer[0])) sound('hello');
-    if (clock.passed(11)) { sound('secret'); sparkle(-4.4, 10.2, -2.6, 0xfff0a0); sparkle(5.4, 11.2, -4, 0xffe0c0); }
+    if (passed(.3)) sound('engine');
+    if (passed(2)) sound('breeze');
+    if (passed(3.4)) sound('engine');
+    if (passed(S.call[0] + .2)) sound('cheer');
+    if (passed(S.more[0] + .4)) sound('whoosh');
+    if (passed(S.cheer[0])) sound('hello');
+    if (passed(11)) { sound('secret'); sparkle(-4.4, 10.2, -2.6, 0xfff0a0); sparkle(5.4, 11.2, -4, 0xffe0c0); }
   }
   function play(n) {
     if (!boost.active) return;
@@ -101,9 +93,10 @@ export function createHigherScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
-    if (!clock.settled) opening(t); else play(boost.update(step));
+    if (film.playing) opening(t); else play(boost.update(step));
+    passed = () => false;
     const y = height + HEIGHTS.boost * extra + .14 * Math.sin(time * 1.3);
     flyer.object.position.set(.25 * Math.sin(time * .4), y, 0); flyer.object.rotation.set(-.04 * Math.sin(time * 1.1), .18 * Math.sin(time * .3), .06 * Math.sin(time * .7));
     flyer.spin = 1; flyer.update(step);
@@ -114,16 +107,18 @@ export function createHigherScene({ THREE, scene, audio, reducedMotion = () => f
     const a = time * .9; dot.fly = 1; dot.object.position.set(3.7 + .35 * Math.sin(a), y + .3 + .2 * Math.sin(time * 2), .6 + .35 * Math.cos(a)); dot.object.rotation.y = -.4 + .3 * Math.sin(a); dot.update(step);
     sparkles.update(step);
   }
-  function reset() {
-    for (const thing of [clock, boost, story, ...everyone, sky, flyer, toy, kite, glider, dot]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ boost, story, ...everyone, sky, flyer, toy, kite, glider, dot]) thing.reset();
     sparkles.clear(); time = extra = 0; height = HEIGHTS.low; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const who of everyone) mergeColoredParts(THREE, who.object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.higher, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.higher, tapTargets: [
     { ...targetOf(father), cinematic: story.cinematic, onTap: story.onTap },
     ...[...everyone.slice(1), toy, kite, glider, dot, ...sky.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

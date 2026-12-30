@@ -3,7 +3,8 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFranceFilm } from './france-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { createDot } from './dot.js';
@@ -29,17 +30,6 @@ export const FRANCE_STEPS = Object.freeze({ run: [3, 9.6], cheer: [8.6, 12], dog
 const S = FRANCE_STEPS;
 export const franceGround = (x, z) => Math.max(trackGround(x, z), ...Object.values(L).map(spot => (Math.hypot(x - spot.x, z - spot.z) < .6 ? 2.4 : 0)));
 export const FRANCE_POSE = Object.freeze({ position: Object.freeze([.8, 4.4, 13]), target: Object.freeze([.2, 2.1, -2.2]), lookUpLimit: 55, orbitGround: franceGround });
-export const FRANCE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 2.6, -12], angle: .15, distance: 15, height: -.3 }, // so many people!
-    { t: 3, look: [0, 1.4, .2], angle: .05, distance: 9, height: .5 }, // can he really fly?
-    { t: 5.4, look: [3.6, 3.6, -5], angle: -.05, distance: 13.5, height: -.3 },
-    { t: 7.4, look: [-3, 3.6, -7], angle: .05, distance: 14, height: -.3 },
-    { t: 9.8, look: [0, 2, -2], angle: 0, distance: 13, height: .8 }, // yes!
-    { t: 12, look: [2.2, 1.2, 2], angle: -.1, distance: 9, height: .8 }, // a new friend
-  ],
-});
 export const ENCORE = Object.freeze({ run: [.6, 7.6], cheer: [6.8, 9], end: 10.4 });
 export const ENCORE_CINEMATIC = Object.freeze({ duration: 10.6, fromPose: true, absolute: true,
   keys: [{ t: 2.2, look: [3.4, 3.2, -3], angle: -.05, distance: 13, height: 0 }, { t: 4.2, look: [0, 3.6, -8], angle: 0, distance: 15, height: -.3 }, { t: 6.2, look: [-3.2, 3.2, -4], angle: .05, distance: 13, height: 0 }, { t: 8.8, look: [0, 2, -2], angle: 0, distance: 13, height: 1 }] });
@@ -73,7 +63,7 @@ function createDog(THREE, scene, kit, sound) {
 }
 
 export function createFranceScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'france'), ...FRANCE_POSE, renderScene: scene, intro: FRANCE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'france'), ...FRANCE_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio), { mesh, box, matte } = kit;
   setupSceneLighting(THREE, scene, { sky: 0x8ab8e0, fog: [60, 130], fogColor: 0xf8dcb8, hemisphere: [0xfff4e4, 0x88a058, 2.1], sun: { color: 0xffd8a0, intensity: 2.2, position: [-8, 7, 8] } });
   const course = createRacecourse(THREE, scene, kit, { sound });
@@ -94,14 +84,15 @@ export function createFranceScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkles = createSparkles(THREE, scene, { count: 80, fog: false }), point = { x: 0, y: 0, z: 0 };
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.4, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createFranceFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const encore = createActionClock(ENCORE.end, { onEnd: calm });
-  const story = createStoryTap({ plan: ENCORE_CINEMATIC, ready: () => clock.settled && !encore.active, playing: () => encore.active, start: () => encore.start(), react: () => flyer.onTap() });
+  const story = createStoryTap({ plan: ENCORE_CINEMATIC, ready: () => !film.playing && !encore.active, playing: () => encore.active, start: () => encore.start(), react: () => flyer.onTap() });
   let time = 0, round = 0, spin = 0, friend = 0, trot = 0, excited = 0, flap = 0;
 
   function calm() {
     for (const who of everyone) resetTravel(who.travel);
-    wilbur.travel.carry = .6; friend = clock.settled ? 1 : 0; round = spin = trot = excited = 0;
+    wilbur.travel.carry = .6; friend = film.playing ? 0 : 1; round = spin = trot = excited = 0;
   }
   function cheers(t, window) {
     excited = hold(t, window, .9);
@@ -113,14 +104,14 @@ export function createFranceScene({ THREE, scene, audio, reducedMotion = () => f
     round = smooth(span(t, S.run));
     watch(t, [3.4, 7.8]); cheers(t, S.cheer);
     friend = smooth(span(t, S.dog)); trot = hold(t, S.dog, .5);
-    if (clock.passed(.3)) sound('hello');
-    if (clock.passed(1.8)) sound('engine');
-    if (clock.passed(S.run[0])) sound('rope');
-    if (clock.passed(S.run[0] + 1.6)) sound('gasp');
-    if (clock.passed(6.4)) sound('engine');
-    if (clock.passed(S.run[1] - .2)) sound('land');
-    if (clock.passed(S.cheer[0] + .2)) { sound('cheer'); sparkle(0, 3.4, start[1], 0xfff0a0, 22); sparkle(-4, 3.6, -16, 0xffc0d0, 22); sparkle(4, 3.6, -16, 0xc0d8ff, 22); }
-    if (clock.passed(S.dog[1] - .6)) sound('bark');
+    if (passed(.3)) sound('hello');
+    if (passed(1.8)) sound('engine');
+    if (passed(S.run[0])) sound('rope');
+    if (passed(S.run[0] + 1.6)) sound('gasp');
+    if (passed(6.4)) sound('engine');
+    if (passed(S.run[1] - .2)) sound('land');
+    if (passed(S.cheer[0] + .2)) { sound('cheer'); sparkle(0, 3.4, start[1], 0xfff0a0, 22); sparkle(-4, 3.6, -16, 0xffc0d0, 22); sparkle(4, 3.6, -16, 0xc0d8ff, 22); }
+    if (passed(S.dog[1] - .6)) sound('bark');
   }
   function play(n) {
     if (!encore.active) return;
@@ -134,9 +125,10 @@ export function createFranceScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
-    if (!clock.settled) opening(t); else play(encore.update(step));
+    if (film.playing) opening(t); else play(encore.update(step));
+    passed = () => false;
     const a = round * Math.PI * 2, up = smooth(Math.min(1, a / 1.5)) * smooth(Math.min(1, (Math.PI * 2 - a) / 1.5));
     flyer.object.position.set(CIRCUIT.x + CIRCUIT.r * Math.sin(a), FLYER.onDolly + 3 * up + .1 * up * Math.sin(time * 1.8), CIRCUIT.z + CIRCUIT.r * Math.cos(a));
     flyer.object.rotation.set(0, Math.PI / 2 + a, -.26 * up);
@@ -148,16 +140,18 @@ export function createFranceScene({ THREE, scene, audio, reducedMotion = () => f
     dot.object.position.set(perch[0] + (CIRCUIT.x + reach * Math.sin(behind) - perch[0]) * ease, perch[1] + (flyer.object.position.y + .9 + .2 * Math.sin(time * 2.2) - perch[1]) * ease, perch[2] + (CIRCUIT.z + reach * Math.cos(behind) - perch[2]) * ease);
     dot.object.rotation.y = .6 + (Math.PI / 2 + behind - .6 - (a > Math.PI ? Math.PI * 2 : 0)) * ease; dot.update(step); sparkles.update(step);
   }
-  function reset() {
-    for (const thing of [clock, encore, story, ...everyone, course, flyer, dot, dog]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ encore, story, ...everyone, course, flyer, dot, dog]) thing.reset();
     sparkles.clear(); time = round = spin = friend = trot = excited = flap = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const who of everyone) mergeColoredParts(THREE, who.object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.france, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.france, tapTargets: [
     { ...targetOf(flyer), cinematic: story.cinematic, onTap: story.onTap },
     ...[...everyone, dog, dot, ...course.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

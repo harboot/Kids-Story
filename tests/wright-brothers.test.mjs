@@ -6,6 +6,8 @@ import { storyMetadata } from '../stories/catalog.js';
 import { FLIGHT, TOY_HEIGHT, flightAt } from '../stories/wright-brothers/flying-toy.js';
 import { MUSIC } from '../stories/wright-brothers/music.js';
 import { PARLOUR } from '../stories/wright-brothers/parlour.js';
+import { FRANCE_TIME } from '../stories/wright-brothers/france-watch.js';
+import { HIGHER_TIME } from '../stories/wright-brothers/higher-watch.js';
 import { FLIGHT_TIME } from '../stories/wright-brothers/flight-watch.js';
 import { CIRCLE_TIME } from '../stories/wright-brothers/circle-watch.js';
 import { CAMP_TIME } from '../stories/wright-brothers/camp-watch.js';
@@ -25,8 +27,8 @@ import { FLYER } from '../stories/wright-brothers/flyer.js';
 import { RAIL, railSpot } from '../stories/wright-brothers/flats.js';
 import { CIRCLE_POSE, CIRCLE_STEPS as RS, COWS, LAP, LAP_CINEMATIC, circleGround } from '../stories/wright-brothers/circle-scene.js';
 import { CIRCLE } from '../stories/wright-brothers/prairie.js';
-import { HEIGHTS, HIGHER, HIGHER_CINEMATIC, HIGHER_INTRO, HIGHER_POSE, HIGHER_STEPS as GS, higherGround } from '../stories/wright-brothers/higher-scene.js';
-import { CIRCUIT, DOG, ENCORE, ENCORE_CINEMATIC, FRANCE_INTRO, FRANCE_POSE, FRANCE_STEPS as FR, franceGround } from '../stories/wright-brothers/france-scene.js';
+import { HEIGHTS, HIGHER, HIGHER_CINEMATIC, HIGHER_POSE, HIGHER_STEPS as GS, higherGround } from '../stories/wright-brothers/higher-scene.js';
+import { CIRCUIT, DOG, ENCORE, ENCORE_CINEMATIC, FRANCE_POSE, FRANCE_STEPS as FR, franceGround } from '../stories/wright-brothers/france-scene.js';
 import { AR_FLIGHT, AR_SCALE, AR_STAGES, createWrightAR } from '../stories/wright-brothers/ar-adapter.js';
 import { BEST, WINGS } from '../stories/wright-brothers/tunnel.js';
 import { TRIAL, TRIAL_CINEMATIC, WIND_POSE, WIND_STEPS as WS, windGround } from '../stories/wright-brothers/wind-scene.js';
@@ -322,15 +324,17 @@ test('circle: the cows are led aside, the Flyer goes once round and lands where 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`higher: the cameras clear the field and the people below (scale ${scale})`, () => {
-  for (const plan of [HIGHER_INTRO, HIGHER_CINEMATIC]) assertCameraClear(plan, higherGround, 20, scale, HIGHER_POSE);
+  for (const plan of [HIGHER_CINEMATIC]) assertCameraClear(plan, higherGround, 20, scale, HIGHER_POSE);
 });
 
 test('higher: Father rides beside Orville, higher when he calls; every other tap goes higher still', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 9), flyer = scene.scene.getObjectByName('Flyer'), father = scene.scene.getObjectByName('Father');
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const film = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   const near = y => Math.abs(flyer.position.y - y) < .2;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start();
+    let t = 0; const to = time => { film(HIGHER_TIME(time) - HIGHER_TIME(t)); t = time; };
     to(.5); assert.ok(near(HEIGHTS.low) && father.parent.parent === flyer);
     to(GS.climb[1]); assert.ok(near(HEIGHTS.up));
     to(GS.settle + .5); assert.ok(near(HEIGHTS.higher));
@@ -346,16 +350,18 @@ test('higher: Father rides beside Orville, higher when he calls; every other tap
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`france: the cameras clear the grandstand, the balloon and the people (scale ${scale})`, () => {
-  for (const plan of [FRANCE_INTRO, ENCORE_CINEMATIC]) assertCameraClear(plan, franceGround, 24, scale, FRANCE_POSE);
+  for (const plan of [ENCORE_CINEMATIC]) assertCameraClear(plan, franceGround, 24, scale, FRANCE_POSE);
 });
 
 test('france: Wilbur circles before the grandstand and lands, the stray dog comes to him; every other tap flies again', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 8), flyer = scene.scene.getObjectByName('Flyer'), dog = scene.scene.getObjectByName('Stray dog');
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const film = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   const home = () => Math.hypot(flyer.position.x - CIRCUIT.x, flyer.position.z - CIRCUIT.z - CIRCUIT.r) < .05 && flyer.position.y < 1.4;
   const at = spot => Math.hypot(dog.position.x - spot[0], dog.position.z - spot[1]) < .05;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start();
+    let t = 0; const to = time => { film(FRANCE_TIME(time) - FRANCE_TIME(t)); t = time; };
     to(.5); assert.ok(home() && at(DOG.from));
     to((FR.run[0] + FR.run[1]) / 2); assert.ok(flyer.position.z < CIRCUIT.z - CIRCUIT.r + .5 && flyer.position.y > 4);
     to(FR.settle + .5); assert.ok(home() && at(DOG.to), 'a new friend');
@@ -491,6 +497,25 @@ test('Wright brothers camp and wind Watch integration', () => {
 test('Wright brothers flight and circle Watch integration', () => {
   for (const index of [6, 7]) {
     const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch, hero = scene.tapTargets.find(item => item.id === 'flyer');
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    loader.unload();
+  }
+});
+
+
+test('Wright brothers france and higher Watch integration', () => {
+  for (const [index, id] of [[8, 'flyer'], [9, 'father']]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch, hero = scene.tapTargets.find(item => item.id === id);
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);
     assert.equal(film.shots.length, 7);
