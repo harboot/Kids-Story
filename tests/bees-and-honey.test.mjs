@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/bees-and-honey/index.js';
 import { storyMetadata } from '../stories/catalog.js';
+import { DANCE_TIME } from '../stories/bees-and-honey/dance-watch.js';
+import { RAIN_TIME } from '../stories/bees-and-honey/rain-watch.js';
 import { NECTAR_TIME } from '../stories/bees-and-honey/nectar-watch.js';
 import { POLLEN_TIME } from '../stories/bees-and-honey/pollen-watch.js';
 import { MORNING_TIME } from '../stories/bees-and-honey/morning-watch.js';
@@ -421,7 +423,8 @@ test('dance: Bibi and Titi keep apart, and nothing jumps between frames', () => 
 test('dance: she comes home, waggles a figure eight, tells the way and the scouts fly off; twice', () => {
   const b = open(4), bibi = b.find('Bibi'), stand = new THREE.Vector3(...DL.stand);
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = DANCE_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(1); assert.ok(b.at('Bibi').y > 4, 'in the air'); to(DS.fly[1] + .05); assert.ok(b.at('Bibi').distanceTo(stand) < .05, 'on the stage');
     let left = 0, right = 0; while (t < DS.dance[1]) { to(t + .1); left = Math.min(left, bibi.position.x); right = Math.max(right, bibi.position.x); if (t > 8.5 && t < 8.61) { assert.ok(b.find('Dance message').visible && b.find('Far flower').scale.x > .8, 'the way to the flower'); } }
     assert.ok(left < -1.2 && right > 1.2, `both loops: ${left.toFixed(2)} ${right.toFixed(2)}`); to(11.4); assert.ok(b.find('Scouts').visible, 'scouts on their way');
@@ -432,7 +435,7 @@ test('dance: she comes home, waggles a figure eight, tells the way and the scout
 
 test('dance: the ring, the meadow and the honey ball take turns', () => {
   const b = open(4), bibi = b.target('bibi'), stand = new THREE.Vector3(...DL.stand), shown = { meadow: 'Stage meadow', ball: 'Honey ball' };
-  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(DS.settle + 1);
+  assert.ok(bibi.cinematic(), 'Play is ready immediately'); b.run(DS.settle + 1);
   for (const name of [...DANCE_WONDERS.order, 'ring']) {
     assert.equal(bibi.cinematic(), DANCE_CINEMATICS[name]); bibi.onTap({}); b.run(3); assert.equal(bibi.cinematic(), null);
     for (const [key, node] of Object.entries(shown)) assert.equal(b.find(node).visible, key === name, `${name}: ${node}`);
@@ -492,7 +495,8 @@ test('rain: Bibi and Titi keep apart, and nothing jumps between frames', () => {
 test('rain: the drop hits her, she gets under the leaf, and Titi hops over the pads; twice', () => {
   const b = open(5), near = (name, spot) => b.at(name).distanceTo(new THREE.Vector3(...spot)), ground = b.find('Garden ground').geometry.attributes.normal; for (let i = 0; i < ground.count; i++) assert.ok(ground.getY(i) > .1, 'the garden faces up');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = RAIN_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(RS.hit[0] - .1); assert.ok(b.find('Fat drop').visible && b.at('Fat drop').distanceTo(b.at('Bibi')) < 2.4, 'the drop is over her'); to(RS.hit[0] + .3); assert.ok(!b.find('Fat drop').visible && b.find('Water spray').visible, 'splash');
     to(RS.fly[1] + .1); assert.ok(near('Bibi', RL.stand) < .05, 'under the leaf'); assert.ok(near('Titi', HOPS[0]) < .05, 'Titi waits on the first pad');
     to(RS.settle + .2); assert.ok(near('Bibi', RL.stand) < .02 && near('Titi', RL.titi) < .05); assert.ok(!b.find('Rainbow').visible, 'it still rains');
@@ -503,7 +507,7 @@ test('rain: the drop hits her, she gets under the leaf, and Titi hops over the p
 
 test('rain: the bubble, the tune and the rainbow take turns', () => {
   const b = open(5), bibi = b.target('bibi'), stand = new THREE.Vector3(...RL.stand), shown = { bubble: 'Big bubble', tune: 'Playing drops', rainbow: 'Rainbow' };
-  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(RS.settle + 1); const dark = b.scene.scene.fog.color.getHex();
+  assert.ok(bibi.cinematic(), 'Play is ready immediately'); b.run(RS.settle + 1); const dark = b.scene.scene.fog.color.getHex();
   for (const name of [...RAIN_WONDERS.order, 'bubble']) {
     assert.equal(bibi.cinematic(), RAIN_CINEMATICS[name]); bibi.onTap({}); b.run(3.5); assert.equal(bibi.cinematic(), null);
     for (const [key, node] of Object.entries(shown)) assert.equal(b.find(node).visible, key === name, `${name}: ${node}`);
@@ -820,6 +824,19 @@ test('Bees morning and flight Watch integration', () => {
 
 test('Bees nectar and pollen Watch integration', () => {
   for (const index of [2, 3]) {
+    const b = open(index), film = b.scene.watch, bibi = b.target('bibi');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(bibi.cinematic(), 'Play is ready');
+    film.start(); assert.equal(bibi.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(bibi.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Bees dance and rain Watch integration', () => {
+  for (const index of [4, 5]) {
     const b = open(index), film = b.scene.watch, bibi = b.target('bibi');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
