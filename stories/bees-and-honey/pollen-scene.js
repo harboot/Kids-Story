@@ -3,8 +3,9 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createPollenFilm } from './pollen-watch.js';
 import { BIBI, TITI, createBee, footing } from './bee.js';
 import { createApple, createBlossom, petalLook, petalShape } from './blossom.js';
 import { bibiPose } from './camera.js';
@@ -53,7 +54,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const GRAINS = 80, PETALS = 150;
 
 export function createPollenScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'pollen'), ...POLLEN_POSE, renderScene: scene, intro: POLLEN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'pollen'), ...POLLEN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe4f8, fog: [42, 120], fogColor: 0xf2e6ee, hemisphere: [0xffffff, 0xa0b090, 2.35], sun: { color: 0xfff0d0, intensity: 2.1, position: [6, 12, 8] } });
   const sky = addSky(THREE, scene, { top: 0x4a9ce4, mid: 0xa4d8f6, horizon: 0xffeef0, sun: { direction: [.6, .55, -.7], color: 0xfff6d0, size: 6 } });
@@ -73,13 +74,15 @@ export function createPollenScene({ THREE, scene, audio, reducedMotion = () => f
   function sprinkle([x, y, z], fall, n, k) { grains.mesh.visible = k > .01; for (let i = 0; i < GRAINS; i++) { const u = (n * .9 + chance(i)) % 1, a = i * 2.39996, r = .15 + .55 * chance(i + 50) * (.4 + .6 * u); grains.put(i, [x + Math.sin(a + u) * r, y - .5 - (fall - .5) * u, z + Math.cos(a + u) * r], Math.max(.001, k * (.04 + .045 * chance(i + 9)) * Math.min(1, 6 * u, 6 * (1 - u)))); } }
 
   let heading = 0, next = 0, now = WONDERS.order[0], joy = 0, turn = 0, landed = 0;
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createPollenFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   const still = Object.freeze({ rear: UPRIGHT, flap: 0, walk: 0, sleep: 0, open: 0, pollen: 0, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
   function calm() { joy = turn = 0; Object.assign(bibi, still, { pollen: REST }); bibi.object.position.set(...L.stand); grains.mesh.visible = petals.mesh.visible = false; third.open = third.size = third.shed = apple.ripe = 1; apple.drop = 0; third.heart.visible = false; buds.open.fill(BUD); }
   function settled() { calm(); heading = FRONT; landed = 1; Object.assign(titi, still, { pollen: REST }); }
   /** Petals fall (shed) and the fruit swells (ripe) in the place of the flower. */
   function fruit(shed, ripe) { third.shed = shed; apple.ripe = ripe; apple.drop = 0; third.heart.visible = ripe < .45; }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { taps.nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -95,8 +98,8 @@ export function createPollenScene({ THREE, scene, audio, reducedMotion = () => f
     third.open = 1; fruit(smooth(part(t, S.shed)), smooth(part(t, S.grow))); buds.open.fill(BUD * smooth(part(t, [1, 3])));
     joy = hold(t, S.cheer, .6); landed = glide(span(t, S.titi));
     Object.assign(titi, still, { flap: 1 - smooth(span(t, [S.titi[1], S.titi[1] + .4])), rear: .2 + (UPRIGHT - .2) * smooth(span(t, [S.titi[1] - .7, S.titi[1]])), pollen: REST * smooth(part(t, [S.titi[1], S.titi[1] + 1])), wave: hold(t, [S.titi[1] + .6, S.titi[1] + 1.8], .7) });
-    if (clock.passed(.2)) sound('takeoff'); if (clock.passed(S.fly[1])) sound('land'); if (clock.passed(S.roll[0] + .2)) sound('wiggle'); if (clock.passed(S.carry[0])) sound('takeoff');
-    if (clock.passed(S.sprinkle[0])) sound('sprinkle'); if (clock.passed(S.grow[0])) sound('grow'); if (clock.passed(S.titi[1] + .1)) sound('hello'); if (clock.passed(S.grow[1])) { sound('chime'); sparkle(L.apple, 0xffd860, 20); } if (clock.passed(S.cheer[0] + .3)) sound('giggle');
+    if (passed(.2)) sound('takeoff'); if (passed(S.fly[1])) sound('land'); if (passed(S.roll[0] + .2)) sound('wiggle'); if (passed(S.carry[0])) sound('takeoff');
+    if (passed(S.sprinkle[0])) sound('sprinkle'); if (passed(S.grow[0])) sound('grow'); if (passed(S.titi[1] + .1)) sound('hello'); if (passed(S.grow[1])) { sound('chime'); sparkle(L.apple, 0xffd860, 20); } if (passed(S.cheer[0] + .3)) sound('giggle');
   }
 
   function work(n) {
@@ -125,26 +128,29 @@ export function createPollenScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), wobble = taps.apple.step(step), stirred = taps.buds.step(step); apple.wobble = 0;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), wobble = taps.apple.step(step), stirred = taps.buds.step(step); apple.wobble = 0;
+    if (film.playing) opening(t, step);
     else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); else buds.open.forEach((_, i) => { buds.open[i] = BUD + (1 - BUD) * stirred * (.75 + .25 * Math.sin(t * 3 + i)); }); }
+    passed = () => false;
     apple.wobble += .22 * wobble * Math.sin(t * 7); bibi.object.rotation.y = heading + turn;
     const told = bibi.look; bibi.look += .3 * nudged * Math.sin(t * 5);
     // When Bibi flies round the ring, Titi goes up out of her way.
-    const [x, y, z] = TITI_COMES.at(landed), away = clock.settled && now === 'wreath' && wonder.active ? hold(wonder.t, [.1, WONDERS.wreath.home[1] - .6], .9) : 0;
-    if (clock.settled) { titi.cheer = Math.max(cheerful, .8 * joy); titi.flap = Math.max(cheerful, away); }
+    const [x, y, z] = TITI_COMES.at(landed), away = !film.playing && now === 'wreath' && wonder.active ? hold(wonder.t, [.1, WONDERS.wreath.home[1] - .6], .9) : 0;
+    if (!film.playing) { titi.cheer = Math.max(cheerful, .8 * joy); titi.flap = Math.max(cheerful, away); }
     titi.object.position.set(x - 1.1 * away, y + 2 * away + .7 * cheerful * Math.sin(t * 3.2) ** 2, z + .3 * away); titi.object.rotation.y = landed < 1 ? TITI_COMES.yaw(landed) + (.9 - TITI_COMES.yaw(1)) * smooth((landed - .7) / .3) : .9 + .4 * cheerful * Math.sin(t * 2);
     for (const thing of [orchard, buds, life, home, first, third, apple, sky, bibi, titi, sparkles]) thing.update(step);
     bibi.look = told; set.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, orchard, buds, life, home, first, third, apple, sky, bibi, titi, set, ...Object.values(taps)]) thing.reset();
-    sparkles.clear(); next = heading = landed = 0; now = WONDERS.order[0]; calm(); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ wonder, orchard, buds, life, home, first, third, apple, sky, bibi, titi, set, ...Object.values(taps)]) thing.reset();
+    sparkles.clear(); next = heading = landed = 0; now = WONDERS.order[0]; calm(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.pollen, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.pollen, tapTargets: [
     { id: 'bibi', object: bibi.object, hit: hits.bibi, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'titi', object: titi.object, hit: hits.titi, onTap: taps.titi.onTap }, { id: 'apple', object: apple.object, hit: hits.apple, onTap: taps.apple.onTap }, { id: 'buds', object: buds.object, onTap: taps.buds.onTap }, ...set.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

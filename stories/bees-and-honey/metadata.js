@@ -19,10 +19,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'nectar',
   title: 'Sweet Nectar',
   text: 'Deep inside the flower there is a sweet drink called nectar. Slurp! Bibi carries it home in her honey tummy.',
+  narration: ['Bibi flies towards a flower bud.','The flower opens in the sunlight.','Bibi comes closer to its golden centre.','She lands on the flower.','Bibi reaches down and drinks sweet nectar.','She collects nectar in her special honey stomach.','Titi joins her as Bibi finishes her drink.'],
 }), Object.freeze({
   id: 'pollen',
   title: 'Golden Dust',
   text: "Yellow pollen sticks to Bibi's legs. She takes it from flower to flower, and that helps fruit to grow.",
+  narration: ['Bibi flies to an apple blossom.','She lands in the flower.','Golden pollen sticks to her body and legs.','Bibi carries pollen to another blossom.','Some pollen reaches the next flower.','Pollination can help flowers make fruit.','Later, an apple grows where the flower was.'],
 }), Object.freeze({
   id: 'dance',
   title: 'The Bee Dance',
