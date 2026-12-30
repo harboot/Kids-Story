@@ -4,6 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/egg-to-butterfly/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/egg-to-butterfly/music.js';
+import { FLIGHT_TIME } from '../stories/egg-to-butterfly/flight-watch.js';
+import { CIRCLE_TIME } from '../stories/egg-to-butterfly/circle-watch.js';
 import { CHRYSALIS_TIME } from '../stories/egg-to-butterfly/chrysalis-watch.js';
 import { EMERGE_TIME } from '../stories/egg-to-butterfly/emerge-watch.js';
 import { RAIN_TIME } from '../stories/egg-to-butterfly/rain-watch.js';
@@ -464,7 +466,8 @@ test('emerge: with reduced motion her wings are already wide', () => {
 test('flight: she jumps, dips, flies round the meadow and drinks; twice', () => {
   const b = open(8), spot = (...at) => new THREE.Vector3(...at), straw = () => { const links = []; b.scene.scene.updateMatrixWorld(true); b.find('Mila butterfly').traverse(node => { if (node.name === 'Butterfly tongue') links.push(node.getWorldPosition(spot(0, 0, 0))); }); return links[0].distanceTo(links.at(-1)); };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; }, mila = () => b.at('Mila butterfly');
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = FLIGHT_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; }, mila = () => b.at('Mila butterfly');
     to(.3); assert.ok(mila().distanceTo(spot(...WL.perch)) < .1, 'on the twig'); const rolled = straw();
     let low = 99, high = 0, wide = 0; for (let at = WS.jump; at < WS.fly[1]; at += .1) { to(at); const { x, y } = mila(); if (at < WS.jump + 1.4) low = Math.min(low, y); else high = Math.max(high, y); wide = Math.max(wide, x); }
     assert.ok(low < WL.perch[1] - 1 && high > low + 1.2 && wide > 4, `dips to ${low.toFixed(1)}, climbs to ${high.toFixed(1)}, reaches ${wide.toFixed(1)}`);
@@ -477,7 +480,7 @@ test('flight: she jumps, dips, flies round the meadow and drinks; twice', () => 
 
 test('flight: the heart, the bubble and the wave of flowers take turns', () => {
   const b = open(8), mila = b.target('mila'), m = new THREE.Matrix4(), most = name => { let top = 0; const one = b.find(name); for (let i = 0; i < 40; i++) { one.getMatrixAt(i, m); top = Math.max(top, Math.hypot(m.elements[0], m.elements[1], m.elements[2])); } return top; };
-  assert.equal(mila.cinematic(), null, 'not during the opening');
+  assert.ok(mila.cinematic(), 'Play is ready immediately');
   b.run(WS.settle + 1);
   for (const name of [...FLIGHT_WONDERS.order, FLIGHT_WONDERS.order[0]]) {
     assert.equal(mila.cinematic(), FLIGHT_CINEMATICS[name]); mila.onTap({}); b.run(3.2);
@@ -495,7 +498,8 @@ test('flight: with reduced motion she already sits on her flower', () => {
 test('circle: Mila lays one tiny egg under the same leaf and stays beside it; twice', () => {
   const b = open(9), tail = new THREE.Vector3(), far = new THREE.Vector3();
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; }, egg = b.find('New egg');
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = CIRCLE_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; }, egg = b.find('New egg');
     to(.1); assert.equal(egg.visible, false); assert.ok(b.at('Mila butterfly').length() > 12, 'she comes from far away');
     to(KS.lay[0]); b.scene.scene.updateMatrixWorld(true);
     let tip = b.find('Mila butterfly'); tip.traverse(node => { if (node.name === 'Butterfly abdomen') tip = node; }); tip.getWorldPosition(tail);
@@ -516,7 +520,7 @@ test('circle: her wings never go through the leaf', () => {
 
 test('circle: the lullaby, the dance and the circle of life take turns', () => {
   const b = open(9), mila = b.target('mila'), m = new THREE.Matrix4(), hearts = () => { let top = 0; for (let i = 0; i < 16; i++) { b.find('Song hearts').getMatrixAt(i, m); top = Math.max(top, Math.hypot(m.elements[0], m.elements[1], m.elements[2])); } return top > .2; }, close = () => { b.find('Monarch bodies').getMatrixAt(0, m); return Math.hypot(m.elements[12], m.elements[14]) < 6; };
-  assert.equal(mila.cinematic(), null, 'not during the opening');
+  assert.ok(mila.cinematic(), 'Play is ready immediately');
   b.run(KS.settle + 1);
   for (const name of [...CIRCLE_WONDERS.order, CIRCLE_WONDERS.order[0]]) {
     assert.equal(mila.cinematic(), CIRCLE_CINEMATICS[name]); mila.onTap({}); b.run(3.4);
@@ -572,6 +576,19 @@ test('Butterfly rain and hanging Watch integration', () => {
 
 test('Butterfly chrysalis and emerge Watch integration', () => {
   for (const index of [6, 7]) {
+    const b = open(index), film = b.scene.watch, mila = b.target('mila');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(mila.cinematic(), 'Play is ready');
+    film.start(); assert.equal(mila.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(mila.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Butterfly flight and circle Watch integration', () => {
+  for (const index of [8, 9]) {
     const b = open(index), film = b.scene.watch, mila = b.target('mila');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
