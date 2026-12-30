@@ -9,10 +9,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'sea',
   title: 'The Big Blue Sea',
   text: 'Plip is a tiny drop of water in the big blue sea. Good morning, Sun! The warm light tickles, and Plip feels lighter and lighter.',
+  narration: ['At dawn, Plip floats in the big blue sea.','The Sun rises and shines over the water.','Its warm light wakes little Plip.','Plip and Plop greet the morning.','A big wave lifts the two friends.','The sunlight warms the sea around them.','Plip feels lighter, ready for a new journey.'],
 }), Object.freeze({
   id: 'rising',
   title: 'Up, Up and Away',
   text: 'Whoosh! The Sun turns Plip into vapour, light as air. Up, up and away!',
+  narration: ['The Sun warms Plip and the sea.','Some water changes into water vapour: this is evaporation.','Plip and Plop begin their journey into the air.','Real water vapour is invisible; we can see Plip in this story.','The friends rise with the moving air.','Far below them, the sea grows smaller.','The salt stays in the sea as water evaporates.'],
 }), Object.freeze({
   id: 'cloud',
   title: 'A Cloud of Friends',
