@@ -29,10 +29,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'horse',
   title: 'The Giant Horse',
   text: 'In Milan, Leonardo makes a horse of clay, as tall as a house! First he studies real horses very carefully.',
+  narration: ["In Milan, Leonardo worked on a giant clay horse.","First he studied a real horse carefully.","He drew its shape in his book.","Then he went to work on the great clay model.","The horse's head began to take shape.","Children came to look at the horse, as tall as a house.","Leonardo stepped back to see his work."],
 }), Object.freeze({
   id: 'supper',
   title: 'The Long Supper Painting',
   text: 'Some days Leonardo paints from sunrise to sunset. Some days he only looks, and thinks, and looks again.',
+  narration: ["In Milan, Leonardo worked on a long painting in a monastery.","Some days he painted from morning until evening.","The prior came to see how the work was going.","On other days Leonardo stopped to look and think.","He came down from the scaffold to look again.","Slowly, the painting took shape on the wall.","Leonardo and the others looked at the finished scene."],
 }), Object.freeze({
   id: 'notebooks',
   title: 'The Backwards Writing',

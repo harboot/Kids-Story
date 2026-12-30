@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createHorseFilm } from './horse-watch.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
@@ -36,17 +37,6 @@ export const horseGround = (x, z) => Math.max(
   Math.hypot(x - HORSE_PLACES.ladder[0], z - HORSE_PLACES.ladder[1]) < 1.1 ? 4.2 : 0,
   Math.hypot(x - HORSE_PLACES.drawings[0], z - HORSE_PLACES.drawings[1]) < 1.2 ? 1.3 : 0);
 export const HORSE_POSE = leonardoPose([0, 0, 0], { orbitGround: horseGround, turnLimit: 1 });
-export const HORSE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-1.8, 4.6, -6.4], angle: .15, distance: 12, height: -2.2 }, // as tall as a house
-    { t: 2.4, look: [2.3, 1.6, -1.4], angle: -.25, distance: 6, height: 1 }, // the real horse
-    { t: 4.6, look: [2.3, 1.6, -1.4], angle: .1, distance: 5.2, height: .8 },
-    { t: 7, look: [-.8, 3, -5], angle: .1, distance: 9.5, height: .4 }, // at work on the clay
-    { t: 9.2, look: [-1.2, 3.6, -5.8], angle: -.25, distance: 10.5, height: -.8 },
-    { t: 11.6, look: [0, 1.7, -.8], angle: .1, distance: 6, height: 1 }, // all done
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['study', 'alive', 'children']),
   study: Object.freeze({ end: 8, draw: [.4, 5.6], nod: [1.2, 5], page: [2, 5.6], cheer: [6.2, 7.2] }),
   alive: Object.freeze({ end: 8, alive: [.6, 5.6], point: [.4, 4], cheer: [5.6, 7] }),
@@ -72,7 +62,7 @@ function createSketch(THREE, scene, kit) {
 }
 
 export function createHorseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'horse'), ...HORSE_POSE, framing: { far: FAR }, renderScene: scene, intro: HORSE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'horse'), ...HORSE_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xf8d8a0, fog: [45, 110], fogColor: 0xf6dcb0, hemisphere: [0xfff0d8, 0x9a6a48, 1.9], sun: { color: 0xffcc88, intensity: 1.9, position: [-7, 7, 8] } });
   const sound = createStorySound(audio);
@@ -90,9 +80,10 @@ export function createHorseScene({ THREE, scene, audio, reducedMotion = () => fa
   // The children run in from the sides.
   const ninaIn = walk({ x: -7.5, z: -.8 }, [-5, 0, -2.4], L.nina), paoloIn = walk({ x: 7, z: -6.6 }, [3.6, 0, -5.4], L.paolo);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createHorseFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = L.study.yaw, turns = [0, 0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -132,13 +123,13 @@ export function createHorseScene({ THREE, scene, audio, reducedMotion = () => fa
       stand(child, { x: way.position[0], z: way.position[2], yaw: turns[i] }, { walk: hold(t, [S.run[0], S.run[1] - .3], .4), gaze: hold(t, [10, 11], .6), cheer: hold(t, S.cheer, .7) });
     });
     rico.look = hold(t, [2, 10], .7); rico.hop = hold(t, [9.8, 11], .5); rico.copy = hold(t, S.cheer, .6);
-    if (clock.passed(.1)) { sound('morning'); sound('snort'); }
-    if (clock.passed(S.study[0])) sound('draw');
-    if (clock.passed(3)) sound('neigh');
-    if (clock.passed(S.go[0]) || clock.passed(S.run[0])) sound('steps');
-    if (clock.passed(S.make[0]) || clock.passed(8)) sound('clay');
-    if (clock.passed(S.make[1])) { sound('magic'); onHorse(); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) { sound('morning'); sound('snort'); }
+    if (passed(S.study[0])) sound('draw');
+    if (passed(3)) sound('neigh');
+    if (passed(S.go[0]) || passed(S.run[0])) sound('steps');
+    if (passed(S.make[0]) || passed(8)) sound('clay');
+    if (passed(S.make[1])) { sound('magic'); onHorse(); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   /** A child skips once round a small ring that begins and ends where they stand. */
@@ -176,20 +167,23 @@ export function createHorseScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
+    passed = () => false;
     for (const thing of [...people, horses, rico, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, ...people, horses, rico]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, ...people, horses, rico]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = L.study.yaw; turns = [0, 0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.horse, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.horse, tapTargets: [
     { ...targetOf(man), cinematic: story.cinematic, onTap: story.onTap },
     ...[nina, paolo, rico, ...horses.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

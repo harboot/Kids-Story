@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createSupperFilm } from './supper-watch.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
@@ -33,17 +34,6 @@ export const supperGround = (x, z) => Math.max(
   Math.hypot(x - L.prior.x, z - L.prior.z) < .9 ? 2.5 : 0, Math.hypot(x - L.matteo.x, z - L.matteo.z) < .8 ? 1.9 : 0,
   Math.hypot(x - HALL_PLACES.pots[0], z - HALL_PLACES.pots[1]) < 1.2 ? 1.4 : 0, Math.hypot(x - HALL_PLACES.candles[0], z - HALL_PLACES.candles[1]) < .9 ? 2.1 : 0);
 export const SUPPER_POSE = leonardoPose([0, .1, 0], { orbitGround: supperGround, turnLimit: .75 });
-export const SUPPER_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 3.4, -6.4], angle: .05, distance: 11, height: -.4 }, // the long, empty wall
-    { t: 2.2, look: [-3.2, 2.8, -5], angle: .45, distance: 6.4, height: .6 }, // up on the scaffold
-    { t: 4.6, look: [.4, 2.4, -3.2], angle: -.15, distance: 8, height: 1 }, // the prior arrives
-    { t: 6.6, look: [-3, 2.2, -4.2], angle: .35, distance: 6.2, height: .8 }, // he only looks
-    { t: 9.4, look: [0, 3, -5], angle: 0, distance: 10, height: 0 }, // there it is
-    { t: 11.8, look: [0, 1.8, -.8], angle: .1, distance: 6, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['think', 'paint', 'day']),
   think: Object.freeze({ end: 8, turn: [.2, 5.8], gaze: [1, 4.6], nod: [4.4, 6], cheer: [6.2, 7.2] }),
   paint: Object.freeze({ end: 8, turn: [.2, 5.8], paint: [1.2, 4.8], glow: [2, 5.4], cheer: [6.2, 7.2] }),
@@ -63,7 +53,7 @@ const HOURS = [
 
 
 export function createSupperScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'supper'), ...SUPPER_POSE, framing: { far: FAR }, renderScene: scene, intro: SUPPER_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'supper'), ...SUPPER_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { sun } = setupSceneLighting(THREE, scene, { sky: HOURS[3].sky, fog: [45, 110], fogColor: HOURS[3].sky, hemisphere: [0xfff0dc, 0x8a6a58, 1.8], sun: { color: HOURS[3].sun, intensity: HOURS[3].power, position: [-5, 7, 8] } });
   const sound = createStorySound(audio);
@@ -88,9 +78,10 @@ export function createSupperScene({ THREE, scene, audio, reducedMotion = () => f
     sun.color.copy(skies[i][1]).lerp(skies[i + 1][1], k); sun.intensity = a.power + (b.power - a.power) * k;
   }
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createSupperFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = Math.PI, turn = 0, height = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -128,13 +119,13 @@ export function createSupperScene({ THREE, scene, audio, reducedMotion = () => f
     stand(prior, { x: go.position[0], z: go.position[2], yaw: turn }, { walk: hold(t, [S.come[0], S.come[1] - .3], .4), point: hold(t, [5.4, 6.8], .6), nod: hold(t, [10, 11], .6), cheer: hold(t, S.cheer, .7) });
     stand(matteo, L.matteo, { gaze: hold(t, [1, 10.6], .8), cheer: hold(t, S.cheer, .7) });
     rico.look = hold(t, [1.6, 10.4], .7); rico.hop = hold(t, [10, 11.2], .5); rico.copy = hold(t, S.cheer, .6);
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(S.paint[0]) || clock.passed(2.4)) sound('dab');
-    if (clock.passed(S.come[0]) || clock.passed(S.down[0])) sound('steps');
-    if (clock.passed(5.4)) sound('hello');
-    if (clock.passed(8.6)) sound('evening');
-    if (clock.passed(S.finish[1])) { sound('angel'); onWall(); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) sound('morning');
+    if (passed(S.paint[0]) || passed(2.4)) sound('dab');
+    if (passed(S.come[0]) || passed(S.down[0])) sound('steps');
+    if (passed(5.4)) sound('hello');
+    if (passed(8.6)) sound('evening');
+    if (passed(S.finish[1])) { sound('angel'); onWall(); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -167,21 +158,24 @@ export function createSupperScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
+    passed = () => false;
     for (const thing of [...people, mural, friends, rico, sparkles]) thing.update(step);
     man.object.position.y = height;
   }
-  function reset() {
-    for (const thing of [clock, trick, ...people, mural, friends, rico]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, ...people, mural, friends, rico]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = Math.PI; turn = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.supper, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.supper, tapTargets: [
     { ...targetOf(man), cinematic: story.cinematic, onTap: story.onTap },
     ...[matteo, prior, mural, rico, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
