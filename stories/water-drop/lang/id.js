@@ -30,9 +30,11 @@ export default Object.freeze({
       text: 'Sungai membawa air ke sawah. Tanaman tumbuh, dan seluruh desa berterima kasih.',
       narration: ['Plip dan Plop mengalir menyusuri saluran air.','Saluran membawa air sungai menuju desa.','Kedua sahabat tiba di dekat sawah.','Air menyebar ke sawah.','Aliran air memutar kincir air.','Warga menggunakan air untuk kebun dan mencuci.','Air membantu padi tumbuh, dan warga bersukacita.'] },
     waterworks: { title: 'Bersih dan Jernih',
-      text: 'Instalasi air membuat air menjadi bersih. Lewat saringan, masuk pipa, dan keluar dari keran!' },
+      text: 'Instalasi air membuat air menjadi bersih. Lewat saringan, masuk pipa, dan keluar dari keran!',
+      narration: ['Plip dan Plop tiba di instalasi bersama air yang berlumpur.','Sebagian kotoran mengendap saat air melewati bak.','Kedua sahabat mendekati saringan.','Air turun melewati lapisan pasir.','Penyaringan membantu memisahkan partikel dari air.','Setelah diolah, air mengalir melalui pipa.','Air keluar dari keran dan masuk ke wastafel!'] },
     home: { title: 'Pulang ke Laut',
-      text: 'Seorang anak minum segelas air dan mencuci kedua tangannya. Plip mengalir pulang ke laut, siap berangkat lagi!' },
+      text: 'Seorang anak minum segelas air dan mencuci kedua tangannya. Plip mengalir pulang ke laut, siap berangkat lagi!',
+      narration: ['Di rumah, seorang anak mengangkat segelas air.','Anak itu minum air.','Lalu ia mencuci kedua tangannya.','Air bekas mencuci berputar masuk ke saluran pembuangan.','Air itu mengalir melewati pipa.','Di instalasi pengolahan, pembantu kecil membantu membersihkan air bekas.','Sungai membawa Plip kembali ke laut, tempat kerangnya bertemu keluarga.'] },
   },
   reading: {
     title: 'Siklus Air',

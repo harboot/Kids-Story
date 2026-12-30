@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/water-drop/index.js';
 import { storyMetadata } from '../stories/catalog.js';
+import { WORKS_TIME } from '../stories/water-drop/waterworks-watch.js';
+import { HOME_TIME } from '../stories/water-drop/home-watch.js';
 import { RIVER_TIME } from '../stories/water-drop/river-watch.js';
 import { VILLAGE_TIME } from '../stories/water-drop/village-watch.js';
 import { RAIN_TIME } from '../stories/water-drop/rain-watch.js';
@@ -529,7 +531,8 @@ test('waterworks: muddy Plip gets clean in the filter and comes out of the tap; 
   let last = worksCourse(0); assert.deepEqual(last, [0, HIGH, STATIONS.start]); for (let t = 0; t < KS.settle; t += 1 / 60) { const at = worksCourse(t); assert.ok(Math.hypot(...at.map((v, i) => v - last[i])) < .5, `no jump at ${t.toFixed(2)}`); last = at; } assert.ok(Math.hypot(...last) < 1e-9);
   const b = open(8), plip = b.find('Plip'), plop = b.find('Plop'), skin = b.find('Plip water').material.color, world = b.find('Waterworks and bathroom'), stream = b.find('Tap stream');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = WORKS_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(.5); assert.ok(skin.b < .4 && !stream.visible, 'brown'); to(KS.sink[1] + .1); assert.ok(skin.r === 1 && skin.b === 1, 'clean'); to(KS.climb[0] + .3); assert.ok(!plip.visible && !plop.visible, 'in the pipes');
     to(KS.fall[0]); assert.ok(plip.visible && stream.visible && Math.abs(world.position.y + SPOUT) < .05, 'out of the tap'); to(KS.settle + .2); assert.ok(world.position.length() < 1e-9 && plop.visible && !stream.visible); assert.ok(Math.abs(plop.position.y) < .1); b.run(1); b.scene.reset();
   }
@@ -537,7 +540,7 @@ test('waterworks: muddy Plip gets clean in the filter and comes out of the tap; 
 });
 
 test('waterworks: the stream, the foam and the whirl take turns', () => {
-  const b = open(8), plip = b.target('plip'), body = b.find('Plip'); assert.equal(plip.cinematic(), null); b.run(KS.settle + 1);
+  const b = open(8), plip = b.target('plip'), body = b.find('Plip'); assert.ok(plip.cinematic(), 'Play is ready immediately'); b.run(KS.settle + 1);
   for (const name of [...WORKS_TRICKS.order, 'stream']) {
     const I = WORKS_TRICKS[name]; assert.equal(plip.cinematic(), WORKS_CINEMATICS[name]); plip.onTap({}); b.run(4.4);
     if (name === 'stream') assert.ok(b.find('Tap stream').visible && body.position.y > 4); if (name === 'foam') assert.ok(b.find('Foam').visible); if (name === 'whirl') assert.ok(!body.visible, 'down the drain');
@@ -566,7 +569,8 @@ test('home: from the kitchen through the cleaners to the sea, and the shell find
   let last = homeCourse(0); assert.deepEqual(last, [...HOME]); for (let t = 0; t < ES.settle; t += 1 / 60) { const at = homeCourse(t); assert.ok(Math.hypot(...at.map((v, i) => v - last[i])) < .5, `no jump at ${t.toFixed(2)}`); last = at; } assert.ok(Math.hypot(...last) < 1e-9);
   const b = open(9), world = b.find('Evening world'), kitchen = b.find('Kitchen'), hall = b.find('Cleaning hall'), clip = b.find('Shell clip'), small = b.find('Little shell'), skin = b.find('Plip water').material.color, glass = b.find('Water in the glass');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = HOME_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(.1); assert.ok(kitchen.visible && clip.visible && !small.visible); const full = glass.scale.y; to(ES.lower[1]); assert.ok(glass.scale.y < full * .2, 'the child drank it'); to(3.5); assert.ok(b.find('Kitchen stream').visible && b.find('Soap bubbles').visible);
     to(ES.fall[1] + .1); assert.ok(skin.b < .85, 'washing water'); to(ES.clean[1] + .1); assert.ok(skin.r === 1 && skin.b === 1 && hall.visible && !kitchen.visible, 'clean'); to(ES.settle + .2); assert.ok(world.position.length() < 1e-9 && !hall.visible && !clip.visible && small.visible, 'home'); b.run(1); b.scene.reset();
   }
@@ -574,7 +578,7 @@ test('home: from the kitchen through the cleaners to the sea, and the shell find
 });
 
 test('home: the little journey, the dolphin and the fireworks take turns', () => {
-  const b = open(9), plip = b.target('plip'), body = b.find('Plip'); assert.equal(plip.cinematic(), null); b.run(ES.settle + 1);
+  const b = open(9), plip = b.target('plip'), body = b.find('Plip'); assert.ok(plip.cinematic(), 'Play is ready immediately'); b.run(ES.settle + 1);
   for (const name of [...HOME_TRICKS.order, 'cycle']) {
     const I = HOME_TRICKS[name]; assert.equal(plip.cinematic(), HOME_CINEMATICS[name]); plip.onTap({}); b.run(4.3);
     if (name === 'cycle') assert.ok(b.find('Little cloud').visible && body.position.y > 3); if (name === 'ride') assert.ok(b.find('Ride dolphin').visible && Math.hypot(body.position.x, body.position.z) > 2); if (name === 'fireworks') assert.ok(!body.visible && b.scene.scene.getObjectsByProperty('name', 'Water firework').some(burst => burst.visible));
@@ -629,6 +633,19 @@ test('Water rain and roots Watch integration', () => {
 
 test('Water river and village Watch integration', () => {
   for (const index of [6, 7]) {
+    const b = open(index), film = b.scene.watch, plip = b.target('plip');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(plip.cinematic(), 'Play is ready');
+    film.start(); assert.equal(plip.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(plip.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Water waterworks and home Watch integration', () => {
+  for (const index of [8, 9]) {
     const b = open(index), film = b.scene.watch, plip = b.target('plip');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);

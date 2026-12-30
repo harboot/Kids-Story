@@ -5,8 +5,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createHomeFilm } from './home-watch.js';
 import { createFoam } from './bathroom-friends.js';
 import { dropPose } from './camera.js';
 import { GATE, HALL_WATER, HOME, createCoast, flowAt } from './coast.js';
@@ -67,7 +68,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 });
 
 export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, renderScene: scene, intro: HOME_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xffcc9c, fog: [44, 112], hemisphere: [0xfff0e4, 0xa888a8, 2.05], sun: { color: 0xffdcb0, intensity: 1.7, position: [4, 9, 8] } });
   const back = new THREE.DirectionalLight(0xff9c58, 1.1); back.position.set(L.sun[0], 12, L.sun[1]); scene.add(back); // the evening Sun behind the drops
@@ -78,8 +79,10 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   const crowd = addGroup(THREE, scene, 'Sea friends'), little = createLittleDrops(THREE, crowd, { count: L.friends.length, tints: [0xffffff, 0xffdcec, 0xdcffe8, 0xfff0cc, 0xe4e0ff] }), crowdHit = createHitBox(THREE, crowd, { radius: 1, name: 'Sea friends hit area' }), hoppers = createReaction(() => sound('friends'), { duration: 3 }); crowdHit.position.set(.2, .3, 2.9); crowdHit.scale.set(3.4, .7, 1.4);
   const dolphin = createRideDolphin(THREE, scene, kit), cloud = createLittleCloud(THREE, scene, kit), show = createWaterworksShow(THREE, scene), splash = createSplash(THREE, scene, { count: 100 }), sparkles = createSparkles(THREE, scene, { count: 60 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, hop = 0;
+  let storyTime = 0, passed = () => false;
+  const film = createHomeFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, hop = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; trick.start(); },
@@ -103,20 +106,20 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     float(plip, L.plip, { salt, still: falling, mud, turn: spin, shell: away > 0 ? 0 : 1, wave: hold(t, [.6, 1.6], .7), left: Math.max(.6 * whirl, falling, ride, cheer, .7 * give), right: Math.max(.6 * whirl, falling, ride, cheer), roll: .13 * ride * Math.sin(t * 3), lean: .12 * ride, squash: -.12 * hold(t, [4.7, 5.8], .4) + .16 * hold(t, [6.1, 6.2], .22), y: arc(part(t, [8.6, 9.5]), .7) + arc(part(t, [12.4, 13.2]), .8), open: Math.max(hold(t, [3.4, 6], .4), ride, cheer) });
     float(plop, L.plop, { salt, still: falling, mud, turn: spin, wave: hold(t, [1, 2], .7), left: Math.max(falling, ride, cheer), right: Math.max(falling, ride, cheer), roll: -.13 * ride * Math.sin(t * 2.7), lean: .12 * ride, squash: -.1 * hold(t, [4.7, 5.8], .4), y: 1.9 * hold(t, [4.6, 5.8], .5) + arc(part(t, [8.8, 9.7]), .6) + arc(part(t, [12.6, 13.4]), .6), open: Math.max(hold(t, [3.6, 6.2], .4), ride, cheer) });
     const narrow = 1 - hold(t, [4.5, 6], .6); plop.pose.x *= narrow; plop.pose.z *= narrow; // one above the other in the pipe
-    if (clock.passed(S.sip[0])) sound('drink');
-    if (clock.passed(S.flow[0])) sound('tap');
-    if (clock.passed(3)) sound('bubbles');
-    if (clock.passed(S.whirl[0] + .6)) sound('swell');
-    if (clock.passed(S.fall[0])) sound('gulp');
-    if (clock.passed(5)) sound('pipes');
-    if (clock.passed(S.fall[1])) { sound('splash'); spray(0, 0, 22, 3); }
-    if (clock.passed(S.clean[0])) sound('cleaners');
-    if (clock.passed(S.clean[1])) { sound('shine'); sparkle(0, 1.6, 0, 0xffffff, 20); sparkle(L.plop.x, 1.2, L.plop.z, 0xc8f2ff); }
-    if (clock.passed(8.4)) sound('giggle');
-    if (clock.passed(9.6)) sound('waves');
-    if (clock.passed(S.shell[0])) { sound('shells'); sparkle(.2, 1.7, .5, 0xffb0d0, 10); }
-    if (clock.passed(S.shell[1])) { sound('homecoming'); sparkle(EVENING_PLACES.shells[0], .8, EVENING_PLACES.shells[1], 0xffe07a); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(S.sip[0])) sound('drink');
+    if (passed(S.flow[0])) sound('tap');
+    if (passed(3)) sound('bubbles');
+    if (passed(S.whirl[0] + .6)) sound('swell');
+    if (passed(S.fall[0])) sound('gulp');
+    if (passed(5)) sound('pipes');
+    if (passed(S.fall[1])) { sound('splash'); spray(0, 0, 22, 3); }
+    if (passed(S.clean[0])) sound('cleaners');
+    if (passed(S.clean[1])) { sound('shine'); sparkle(0, 1.6, 0, 0xffffff, 20); sparkle(L.plop.x, 1.2, L.plop.z, 0xc8f2ff); }
+    if (passed(8.4)) sound('giggle');
+    if (passed(9.6)) sound('waves');
+    if (passed(S.shell[0])) { sound('shells'); sparkle(.2, 1.7, .5, 0xffb0d0, 10); }
+    if (passed(S.shell[1])) { sound('homecoming'); sparkle(EVENING_PLACES.shells[0], .8, EVENING_PLACES.shells[1], 0xffe07a); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n) {
@@ -158,23 +161,26 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), cheer = hoppers.step(step); time += step; friend.step(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime, cheer = hoppers.step(step); time += step; friend.step(step);
+    if (film.playing) opening(t);
     else { hop = 0; if (trick.update(step) >= 0 && trick.active) work(trick.t); if (!trick.active) { float(plip, L.plip); float(plop, L.plop); } hop = Math.max(hop, cheer); gather(() => 1); }
+    passed = () => false;
     friend.apply(); sun.lit[1] = plip.pose.y + 1;
     for (const thing of [plip, plop, sun, sky, sea, life, friends, coast, kitchen, cloud, foam, splash, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, friend, hoppers, plip, plop, sun, sky, sea, life, friends, coast, kitchen, cloud, foam]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, friend, hoppers, plip, plop, sun, sky, sea, life, friends, coast, kitchen, cloud, foam]) thing.reset();
     splash.clear(); sparkles.clear(); next = time = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.home, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.home, tapTargets: [
     { ...targetOf(plip), cinematic: story.cinematic, onTap: story.onTap },
     { ...targetOf(plop), onTap: friend.onTap },
     { id: 'friends', object: crowd, hit: crowdHit, onTap: hoppers.onTap },
     ...[sun, ...life.targets, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
