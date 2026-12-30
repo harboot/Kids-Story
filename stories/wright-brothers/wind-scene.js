@@ -3,7 +3,8 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, span } from '../../core/story-timeline.js';
+import { createWindFilm } from './wind-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { brothersPose } from './camera.js';
@@ -28,23 +29,12 @@ export const WIND_STEPS = Object.freeze({ tests: [[1.5, 4.1], [6.1, 7.7], [9.7, 
 const S = WIND_STEPS;
 export const windGround = (x, z) => Math.max(workshopGround(x, z), ...Object.entries(L).map(([id, spot]) => (Math.hypot(x - spot.x, z - spot.z) < .6 ? ['newsboy', 'girl'].includes(id) ? 1.8 : 2.4 : 0)));
 export const WIND_POSE = brothersPose([.15, 1.6, .2], { orbitGround: windGround, turnLimit: .75 });
-export const WIND_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-2.1, 2.2, -.8], angle: -.14, distance: 5, height: .7 }, // the engine, the belts and the fan
-    { t: 2.6, look: [-.1, 1.5, .2], angle: .1, distance: 3.6, height: .8 }, // wind on a tiny wing
-    { t: 5.2, look: [0, 1.6, .2], angle: -.08, distance: 4, height: 1.1 }, // the next one
-    { t: 7.6, look: [1.2, 1.5, .2], angle: .1, distance: 4.4, height: .8 }, // hold on, Dot!
-    { t: 10.2, look: [.1, 1.55, .2], angle: -.05, distance: 3.5, height: .75 }, // this one is best
-    { t: 12.2, look: [.15, 1.7, .1], angle: .05, distance: 4.9, height: 1.3 },
-  ],
-});
 export const TRIAL = Object.freeze({ swap: [.3, 1.9], test: [2.1, 4.6], end: 5.8 });
 export const TRIAL_CINEMATIC = Object.freeze({ duration: 6, fromPose: true, absolute: true,
   keys: [{ t: 1.6, look: [0, 1.55, .2], angle: .06, distance: 3.7, height: .9 }, { t: 4.2, look: [.15, 1.5, .2], angle: -.08, distance: 3.7, height: .8 }] });
 
 export function createWindScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wind'), ...WIND_POSE, renderScene: scene, intro: WIND_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wind'), ...WIND_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x4a3a5e, fog: [40, 110], fogColor: 0x9a6a68, hemisphere: [0xfff0da, 0x8a6a50, 1.95], sun: { color: 0xffdcae, intensity: 1.4, position: [3, 7, 9] } });
   const lamplight = new THREE.PointLight(0xffd698, 14, 12, 1.5); lamplight.name = 'Lamplight'; lamplight.position.set(.1, 3.5, 1.1); scene.add(lamplight);
@@ -56,14 +46,15 @@ export function createWindScene({ THREE, scene, audio, reducedMotion = () => fal
   const sparkles = createSparkles(THREE, scene, { count: 60 }), point = { x: 0, y: 0, z: 0 };
   const sparkle = ([x, y, z], tint, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: .8, tint }), stand = [TUNNEL.stand[0], 1.5, TUNNEL.z];
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createWindFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trial = createActionClock(TRIAL.end, { onEnd: finish });
-  const story = createStoryTap({ plan: TRIAL_CINEMATIC, ready: () => clock.settled && !trial.active, playing: () => trial.active, start: () => trial.start(), react: () => tunnel.onTap() });
+  const story = createStoryTap({ plan: TRIAL_CINEMATIC, ready: () => !film.playing && !trial.active, playing: () => trial.active, start: () => trial.start(), react: () => tunnel.onTap() });
   let now = 0, time = 0;
   const next = () => (now + 1) % WINGS.length;
 
   function rest() { for (const who of everyone) resetTravel(who.travel); for (const who of [wilbur, orville]) who.travel.lean = .45; katharine.travel.carry = .8; }
-  function calm() { rest(); tunnel.lid = 0; tunnel.wind = clock.settled ? .3 : 0; if (clock.settled) show(BEST); }
+  function calm() { rest(); tunnel.lid = 0; tunnel.wind = film.playing ? 0 : .3; if (!film.playing) show(BEST); }
   function finish() { show(next()); rest(); tunnel.lid = 0; tunnel.wind = .3; }
   function show(i) { now = i; WINGS.forEach((_, j) => tunnel.put(j, j === i ? 1 : 0)); tunnel.current = i; }
   /** The old wing goes back to the tray in the first half of `u`, the new one comes in the second. */
@@ -85,12 +76,12 @@ export function createWindScene({ THREE, scene, audio, reducedMotion = () => fal
     const test = t < S.swaps[0][0] ? 0 : t < S.swaps[1][0] ? 1 : 2; watch(t, test === 2 ? S.cheer : S.tests[test], test);
     if (test === 2) { orville.travel.cheer = hold(t, S.cheer, .7); wilbur.travel.hop = .5 * orville.travel.cheer; }
     charlie.travel.work = hold(t, [.2, 9.8], .7);
-    if (clock.passed(.2)) sound('engine');
-    if (S.tests.some(([a]) => clock.passed(a))) sound('fan');
-    if (S.swaps.some(([a]) => clock.passed(a + .2)) || S.swaps.some(([, b]) => clock.passed(b - .05))) sound('clink');
-    if (clock.passed(6.8)) sound('chirp');
-    if (clock.passed(S.cheer[0] - .2)) { sound('up'); sparkle(stand, 0xffe07a, 18); }
-    if (clock.passed(S.cheer[0] + .6)) sound('giggle');
+    if (passed(.2)) sound('engine');
+    if (S.tests.some(([a]) => passed(a))) sound('fan');
+    if (S.swaps.some(([a]) => passed(a + .2)) || S.swaps.some(([, b]) => passed(b - .05))) sound('clink');
+    if (passed(6.8)) sound('chirp');
+    if (passed(S.cheer[0] - .2)) { sound('up'); sparkle(stand, 0xffe07a, 18); }
+    if (passed(S.cheer[0] + .6)) sound('giggle');
   }
   function play(n) {
     if (!trial.active) return;
@@ -102,25 +93,28 @@ export function createWindScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
-    if (!clock.settled) opening(t); else play(trial.update(step));
+    if (film.playing) opening(t); else play(trial.update(step));
+    passed = () => false;
     for (const thing of [...everyone, tunnel]) thing.update(step);
     const gale = Math.max(0, tunnel.blowing - .3) / .7; room.update(step, gale, .4 + .6 * tunnel.blowing);
     // The wind out of the box pushes Dot back over her stool.
     dot.fly = gale > .35 ? 1 : 0; dot.object.position.set(ROOM.stool[0] + .5 * gale + .08 * gale * Math.sin(time * 3), STOOL_TOP + .12 * gale, ROOM.stool[1] + .1 * gale * Math.sin(time * 1.7)); dot.object.rotation.z = -.4 * gale; dot.update(step); sparkles.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trial, story, ...everyone, tunnel, room, dot]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trial, story, ...everyone, tunnel, room, dot]) thing.reset();
     sparkles.clear(); time = 0; show(0); calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const who of everyone) mergeColoredParts(THREE, who.object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.wind, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.wind, tapTargets: [
     { ...targetOf(tunnel), cinematic: story.cinematic, onTap: story.onTap },
     ...[...everyone, dot, ...room.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
 
