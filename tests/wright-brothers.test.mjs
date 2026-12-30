@@ -6,6 +6,8 @@ import { storyMetadata } from '../stories/catalog.js';
 import { FLIGHT, TOY_HEIGHT, flightAt } from '../stories/wright-brothers/flying-toy.js';
 import { MUSIC } from '../stories/wright-brothers/music.js';
 import { PARLOUR } from '../stories/wright-brothers/parlour.js';
+import { CAMP_TIME } from '../stories/wright-brothers/camp-watch.js';
+import { WIND_TIME } from '../stories/wright-brothers/wind-watch.js';
 import { BICYCLES_TIME } from '../stories/wright-brothers/bicycles-watch.js';
 import { BOX_TIME } from '../stories/wright-brothers/box-watch.js';
 import { TOY_TIME } from '../stories/wright-brothers/toy-watch.js';
@@ -15,7 +17,7 @@ import { KITES, KITES_LAYOUT as KL, KITES_POSE, KITES_STEPS as KS, LOOPS, LOOPS_
 import { BIKE } from '../stories/wright-brothers/bicycle.js';
 import { BICYCLES_LAYOUT as BL, BICYCLES_POSE, BICYCLES_STEPS as BS, RIDE, RIDE_CINEMATIC, RIDE_STORY, bicyclesGround } from '../stories/wright-brothers/bicycles-scene.js';
 import { BOX_LAYOUT as XL, BOX_POSE, BOX_STEPS as XS, KITE_LOW, KITE_SKY, SWOOP, SWOOP_CINEMATIC, boxGround } from '../stories/wright-brothers/box-scene.js';
-import { CAMP_INTRO, CAMP_LAYOUT as CL, CAMP_POSE, CAMP_STEPS as CS, GLIDER_SPOTS, GUST, GUST_CINEMATIC, campGround } from '../stories/wright-brothers/camp-scene.js';
+import { CAMP_LAYOUT as CL, CAMP_POSE, CAMP_STEPS as CS, GLIDER_SPOTS, GUST, GUST_CINEMATIC, campGround } from '../stories/wright-brothers/camp-scene.js';
 import { AGAIN, AGAIN_CINEMATIC, FLIGHT_INTRO, FLIGHT_POSE, FLIGHT_STEPS as FS, LANDING, flightGround } from '../stories/wright-brothers/flight-scene.js';
 import { FLYER } from '../stories/wright-brothers/flyer.js';
 import { RAIL, railSpot } from '../stories/wright-brothers/flats.js';
@@ -25,7 +27,7 @@ import { HEIGHTS, HIGHER, HIGHER_CINEMATIC, HIGHER_INTRO, HIGHER_POSE, HIGHER_ST
 import { CIRCUIT, DOG, ENCORE, ENCORE_CINEMATIC, FRANCE_INTRO, FRANCE_POSE, FRANCE_STEPS as FR, franceGround } from '../stories/wright-brothers/france-scene.js';
 import { AR_FLIGHT, AR_SCALE, AR_STAGES, createWrightAR } from '../stories/wright-brothers/ar-adapter.js';
 import { BEST, WINGS } from '../stories/wright-brothers/tunnel.js';
-import { TRIAL, TRIAL_CINEMATIC, WIND_INTRO, WIND_POSE, WIND_STEPS as WS, windGround } from '../stories/wright-brothers/wind-scene.js';
+import { TRIAL, TRIAL_CINEMATIC, WIND_POSE, WIND_STEPS as WS, windGround } from '../stories/wright-brothers/wind-scene.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "The Wright Brothers Learn to Fly" (stories/wright-brothers/SCENES.md). The brothers are
@@ -200,12 +202,13 @@ test('box: he twists it in his hands, the kite flies on four cords, and the boys
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`camp: the cameras clear the sand, the tent and the people (scale ${scale})`, () => {
-  for (const plan of [CAMP_INTRO, GUST_CINEMATIC]) assertCameraClear(plan, campGround, 15, scale, CAMP_POSE);
+  for (const plan of [GUST_CINEMATIC]) assertCameraClear(plan, campGround, 15, scale, CAMP_POSE);
 });
 
 test('camp: the glider goes up with Tom on it, on ropes from the hands of both brothers, and climbs in the gust; then taps take turns', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 4), find = name => scene.scene.getObjectByName(name);
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const film = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   const glider = find('Glider'), tom = find('Tom Tate'), ropes = [], people = [find('Wilbur'), find('Orville')];
   scene.scene.traverse(node => { if (node.name === 'Kite cord') ropes.push(node); });
   const near = (spot, far) => Math.hypot(...['x', 'y', 'z'].map((axis, i) => glider.position[axis] - spot[i])) < far;
@@ -218,7 +221,8 @@ test('camp: the glider goes up with Tom on it, on ropes from the hands of both b
     const head = tom.localToWorld(new THREE.Vector3(0, 0, 0)); assert.ok(Math.abs(head.y - glider.position.y) < .9 && Math.abs(head.x - glider.position.x) < .4, 'Tom is on it');
   };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start();
+    let t = 0; const to = time => { film(CAMP_TIME(time) - CAMP_TIME(t)); t = time; };
     to(2); assert.ok(near(GLIDER_SPOTS.sand, .05)); held();
     to(CS.launch[1] + .3); assert.ok(near(GLIDER_SPOTS.air, .4)); held();
     to(CS.gust[1]); assert.ok(near(GLIDER_SPOTS.gust, .7) && Math.abs(people[0].position.x) < Math.abs(CL.wilbur.x) - .3, 'the wind pulls'); held();
@@ -235,17 +239,19 @@ test('camp: the glider goes up with Tom on it, on ropes from the hands of both b
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`wind: the cameras clear the walls, the tunnel and the people (scale ${scale})`, () => {
-  for (const plan of [WIND_INTRO, TRIAL_CINEMATIC]) assertCameraClear(plan, windGround, 14, scale, WIND_POSE);
+  for (const plan of [TRIAL_CINEMATIC]) assertCameraClear(plan, windGround, 14, scale, WIND_POSE);
 });
 
 test('wind: three wings are tried in turn and the long one lifts best; then every other tap tries the next wing', () => {
   assert.equal(WINGS[BEST].id, 'long'); assert.equal(Math.max(...WINGS.map(wing => wing.lift)), WINGS[BEST].lift);
   const { loader, scene } = buildScene(story.load().sceneFactories, 5), wings = scene.scene.getObjectByName('Wind tunnel').children.filter(node => node.name === 'Tiny wing'), needle = scene.scene.getObjectByName('Dial needle');
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
+  const film = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
   const up = () => wings.map((wing, i) => (Math.abs(wing.position.z) < .01 ? i : -1)).filter(i => i >= 0), angle = () => 1.5 - needle.rotation.z;
   assert.equal(wings.length, WINGS.length);
   for (let play = 0; play < 2; play++) {
-    let t = 0; const read = [], to = time => { run(time - t); t = time; };
+    scene.watch.start();
+    let t = 0; const read = [], to = time => { film(WIND_TIME(time) - WIND_TIME(t)); t = time; };
     WS.tests.forEach(([, end], i) => { to(end - .1); assert.deepEqual(up(), [i], `wing ${i} is on the balance`); read.push(angle()); });
     assert.ok(read[0] + .4 < read[1] && read[1] + .4 < read[2], `the needle climbs ${read.map(n => n.toFixed(2))}`);
     to(WS.settle + .5); assert.deepEqual(up(), [BEST]);
@@ -441,6 +447,25 @@ test('Wright brothers toy and kites Watch integration', () => {
 
 test('Wright brothers bicycles and box Watch integration', () => {
   for (const [index, id] of [[2, 'orville'], [3, 'wilbur']]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch, hero = scene.tapTargets.find(item => item.id === id);
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    loader.unload();
+  }
+});
+
+
+test('Wright brothers camp and wind Watch integration', () => {
+  for (const [index, id] of [[4, 'wilbur'], [5, 'tunnel']]) {
     const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch, hero = scene.tapTargets.find(item => item.id === id);
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);
