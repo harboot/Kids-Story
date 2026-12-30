@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createTodayFilm } from './today-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
@@ -31,17 +32,6 @@ const S = TODAY_STEPS;
 const folkGround = crowdGround(TODAY_FOLK);
 export const todayGround = (x, z) => Math.max(friendsGround(x, z), folkGround(x, z));
 export const TODAY_POSE = christopherPose([0, 0, 0], { orbitGround: todayGround });
-export const TODAY_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 2, 2], angle: .3, distance: 9, height: 3.6 }, // the beach today
-    { t: 3, look: [0, 1.6, -3], angle: .2, distance: 8, height: 2.6 }, // the areíto
-    { t: 6, look: [0, 2, -4], angle: -.4, distance: 8, height: 2.6 },
-    { t: 8.2, look: [3, 1.2, -3], angle: .2, distance: 9, height: 3.4 }, // canoe and barbecue
-    { t: 10.4, look: [-2, 1.3, -2], angle: .4, distance: 5.6, height: 2.2 }, // the map
-    { t: 12.4, look: [0, 1.4, 0], angle: .1, distance: 5.6, height: 2 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['dance', 'words', 'map']),
   dance: Object.freeze({ end: 7.4, beat: [.6, 6], cheer: [1.4, 5.4] }),
   words: Object.freeze({ end: 7.6, shine: [.8, 5.6], wave: [1, 4], cheer: [5.4, 6.6] }),
@@ -56,7 +46,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const DANCERS = ['father', 'aunt', 'cousin', 'dancer', 'uncle'];
 
 export function createTodayScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'today'), ...TODAY_POSE, renderScene: scene, intro: TODAY_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'today'), ...TODAY_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe8ff, fog: [46, 125], hemisphere: [0xffffff, 0xb0a498, 2.2], sun: { color: 0xfff0d0, intensity: 2.2, position: [-5, 9, 3] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene), city = createCity(THREE, scene, kit);
@@ -80,9 +70,10 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
     dancers.forEach((person, n) => { person.travel.cheer = .28 + .1 * Math.sin(played * 2.2 + n) + .45 * joined; });
   }
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createTodayFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = -2.4;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -91,7 +82,7 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
   function calm() {
     joined = 0; friends.state.beat = 0; resetTravel(child.travel); child.update(0);
-    Object.assign(friends.state, { words: 0, route: clock.settled ? 1 : 0 });
+    Object.assign(friends.state, { words: 0, route: film.playing ? 0 : 1 });
   }
   const shine = () => { for (const id of ['canoe', 'grill']) sparkle(TODAY_PLACES[id][0], 2.2, TODAY_PLACES[id][1], 0xffe07a, 16); };
 
@@ -101,10 +92,10 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
     Object.assign(child.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, walk: walking,
       wave: hold(t, S.words, .8), lift: .35 * hold(t, [S.map[0], S.map[1] - 1], .8), cheer: hold(t, S.cheer, .8) });
     Object.assign(friends.state, { words: hold(t, S.words, .8), route: part(t, S.map) });
-    if (clock.passed(.1)) sound('horn');
-    if (clock.passed(S.words[0])) { sound('sizzle'); shine(); }
-    if (clock.passed(S.map[0])) sound('route');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) sound('horn');
+    if (passed(S.words[0])) { sound('sizzle'); shine(); }
+    if (passed(S.map[0])) sound('route');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(time) {
@@ -132,21 +123,24 @@ export function createTodayScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [child, crowd, friends, city, sky, sparkles]) thing.update(step);
     dance(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, child, crowd, friends, city, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, child, crowd, friends, city, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = -2.4; played = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const plain = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
-  return template.complete({ update, reset, music: MUSIC.today, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.today, tapTargets: [
     { id: 'child', object: child.object, hit: child.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[...crowd.targets, ...friends.targets].map(plain),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
