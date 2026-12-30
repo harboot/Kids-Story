@@ -9,8 +9,8 @@ import { ANGEL_POSE, ANGEL_STEPS as AS, TRICKS as ANGEL_TRICKS, TRICK_CINEMATICS
 import { BALL_POSE, BALL_STEPS as BS, TRICKS as BALL_TRICKS, TRICK_CINEMATICS as BALL_CINEMATICS, ballGround } from '../stories/leonardo/ball-scene.js';
 import { HORSE_POSE, HORSE_STEPS as GS, TRICKS as HORSE_TRICKS, TRICK_CINEMATICS as HORSE_CINEMATICS, horseGround } from '../stories/leonardo/horse-scene.js';
 import { SUPPER_POSE, SUPPER_STEPS as LS, TRICKS as SUPPER_TRICKS, TRICK_CINEMATICS as SUPPER_CINEMATICS, supperGround } from '../stories/leonardo/supper-scene.js';
-import { NOTEBOOKS_INTRO, NOTEBOOKS_POSE, NOTEBOOKS_STEPS as NS, TRICKS as NOTE_TRICKS, TRICK_CINEMATICS as NOTE_CINEMATICS, notebooksGround } from '../stories/leonardo/notebooks-scene.js';
-import { SMILE_INTRO, SMILE_POSE, SMILE_STEPS as MS, TRICKS as SMILE_TRICKS, TRICK_CINEMATICS as SMILE_CINEMATICS, smileGround } from '../stories/leonardo/smile-scene.js';
+import { NOTEBOOKS_POSE, NOTEBOOKS_STEPS as NS, TRICKS as NOTE_TRICKS, TRICK_CINEMATICS as NOTE_CINEMATICS, notebooksGround } from '../stories/leonardo/notebooks-scene.js';
+import { SMILE_POSE, SMILE_STEPS as MS, TRICKS as SMILE_TRICKS, TRICK_CINEMATICS as SMILE_CINEMATICS, smileGround } from '../stories/leonardo/smile-scene.js';
 import { GREAT_BIRD_INTRO, GREAT_BIRD_POSE, GREAT_BIRD_STEPS as GB, TRICKS as BIRD_TRICKS, TRICK_CINEMATICS as BIRD_CINEMATICS, greatBirdGround } from '../stories/leonardo/great-bird-scene.js';
 import { LION_INTRO, LION_POSE, LION_STEPS as LN, TRICKS as LION_TRICKS, TRICK_CINEMATICS as LION_CINEMATICS, lionGround } from '../stories/leonardo/lion-scene.js';
 import { ROOM } from '../stories/leonardo/studio.js';
@@ -254,14 +254,14 @@ test('supper: within the phone budget', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`notebooks: the cameras clear the walls, the book and the glass (scale ${scale})`, () => {
-  for (const plan of [NOTEBOOKS_INTRO, ...Object.values(NOTE_CINEMATICS)]) assertCameraClear(plan, notebooksGround, 25, scale, NOTEBOOKS_POSE);
+  for (const plan of Object.values(NOTE_CINEMATICS)) assertCameraClear(plan, notebooksGround, 25, scale, NOTEBOOKS_POSE);
 });
 
 test('notebooks: the page fills, the glass reads it and he steps to the front; twice', () => {
   const b = open(6), man = b.find('Leonardo'), line = b.find('Written line');
   for (let play = 0; play < 2; play++) {
-    b.run(.5); assert.ok(!line.visible && !b.find('Ink letter').visible);
-    b.run(NS.settle + .2);
+    b.scene.watch.start(); b.film(.5); assert.ok(!line.visible && !b.find('Ink letter').visible);
+    b.film(69.4); b.scene.reset();
     assert.ok(line.visible && Math.hypot(man.position.x, man.position.z) < .02);
     assert.ok(!b.find('Quill').visible && !b.find('Question mark').visible && !b.find('Mirror writing').children.some(c => c.visible));
     b.scene.reset();
@@ -271,7 +271,7 @@ test('notebooks: the page fills, the glass reads it and he steps to the front; t
 
 test('notebooks: the glass, the wheels and the questions take turns, and everything is put away', () => {
   const b = open(6), hero = b.target('maestro'), reads = () => b.find('Mirror writing').children.some(c => c.visible);
-  b.run(NS.settle + 1);
+  b.scene.watch.start(); b.scene.reset();
   for (const name of [...NOTE_TRICKS.order, NOTE_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), NOTE_CINEMATICS[name]); hero.onTap({}); b.run(3);
     assert.equal(reads(), name === 'mirror', name);
@@ -291,7 +291,7 @@ test('notebooks: within the phone budget', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`smile: the cameras clear the loggia, the easel and everybody (scale ${scale})`, () => {
-  for (const plan of [SMILE_INTRO, ...Object.values(SMILE_CINEMATICS)]) assertCameraClear(plan, smileGround, 25, scale, SMILE_POSE);
+  for (const plan of Object.values(SMILE_CINEMATICS)) assertCameraClear(plan, smileGround, 25, scale, SMILE_POSE);
 });
 
 test('left-handed: the brush, the quill and the bird are in his left hand', () => {
@@ -311,8 +311,8 @@ test('left-handed: the brush, the quill and the bird are in his left hand', () =
 test('smile: she is painted and Leonardo steps to the front; twice', () => {
   const b = open(7), man = b.find('Leonardo'), face = b.find('Painted face');
   for (let play = 0; play < 2; play++) {
-    b.run(.5); assert.ok(!face.visible);
-    b.run(MS.settle + .2);
+    b.scene.watch.start(); b.film(.5); assert.ok(!face.visible);
+    b.film(69.4); b.scene.reset();
     assert.ok(face.visible && Math.hypot(man.position.x, man.position.z) < .02 && b.find('Painted smile').scale.x < 1.01);
     assert.ok(!b.find('Paint brush').visible && !b.find('Juggling ball').visible && !b.find('Music note').visible);
     b.scene.reset();
@@ -322,7 +322,7 @@ test('smile: she is painted and Leonardo steps to the front; twice', () => {
 
 test('smile: the smile, the song and the juggling take turns, and everything is put away', () => {
   const b = open(7), hero = b.target('maestro'), mouth = b.find('Painted smile');
-  b.run(MS.settle + 1);
+  b.scene.watch.start(); b.scene.reset();
   for (const name of [...SMILE_TRICKS.order, SMILE_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), SMILE_CINEMATICS[name]); hero.onTap({}); b.run(3);
     assert.equal(mouth.scale.x > 1.3, name === 'smile', name);
@@ -475,6 +475,25 @@ test('Leonardo angel and ball Watch integration', () => {
 
 test('Leonardo horse and supper Watch integration', () => {
   for (const index of [4, 5]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('maestro');
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+
+test('Leonardo notebooks and smile Watch integration', () => {
+  for (const index of [6, 7]) {
     const b = open(index), film = b.scene.watch, hero = b.target('maestro');
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);
