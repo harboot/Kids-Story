@@ -4,7 +4,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createBallFilm } from './ball-watch.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
@@ -33,17 +34,6 @@ export const ballGround = (x, z) => Math.max(
   Math.hypot(x - L.marco.around[0], z - L.marco.around[1]) < 2 ? 2.4 : 0, Math.hypot(x - HOIST_PLACES.gears[0], z - HOIST_PLACES.gears[1]) < 1.4 ? 2.2 : 0,
   Math.hypot(x - L.master.x, z - L.master.z) < .9 ? 2.5 : 0, Math.hypot(x - L.nina.x, z - L.nina.z) < .8 ? 1.8 : 0);
 export const BALL_POSE = leonardoPose([0, 0, 0], { orbitGround: ballGround, turnLimit: 1 });
-export const BALL_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 8, -12], angle: .12, distance: 17, height: -2.5 }, // the great dome
-    { t: 2, look: [-1.8, 2, -5], angle: .35, distance: 8, height: .9 }, // heave ho at the winch
-    { t: 4.6, look: [0, 5, -8.4], angle: .05, distance: 13, height: -1.8 }, // up it goes
-    { t: 7.4, look: [0, 10, -10], angle: -.2, distance: 16, height: -5 },
-    { t: 9.8, look: [0, 10.5, -13], angle: -.05, distance: 15, height: -4 }, // onto the lantern
-    { t: 11.8, look: [0, 1.4, 0], angle: .1, distance: 5, height: 1 }, // Leonardo's drawing
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['hoist', 'machine', 'bells']),
   hoist: Object.freeze({ end: 8, down: [.4, 3], up: [3.4, 6.2], point: [.3, 6], cheer: [6.2, 7.2] }),
   machine: Object.freeze({ end: 8, draw: [.3, 3], page: [1.4, 6.2], cheer: [6.2, 7.2] }),
@@ -76,7 +66,7 @@ function createDrawing(THREE, scene, kit) {
 }
 
 export function createBallScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ball'), ...BALL_POSE, framing: { far: FAR }, renderScene: scene, intro: BALL_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ball'), ...BALL_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x9ed4f4, fog: [45, 110], fogColor: 0xcfe4f0, hemisphere: [0xfff6e8, 0x9a7a5a, 2], sun: { color: 0xffedc4, intensity: 1.8, position: [-5, 10, 8] } });
   const sound = createStorySound(audio);
@@ -91,9 +81,10 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
   const rico = createRico(THREE, scene, kit, { ...L.rico, sound });
   const drawing = createDrawing(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 70 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createBallFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -122,7 +113,7 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function opening(t, dt) {
-    const wind = smooth(part(t, S.wind)), pulling = hold(t, [S.wind[0], S.wind[1] - .4], .5), draw = hold(t, S.draw, .7);
+    const wind = smooth(part(t, S.wind)), pulling = hold(t, [S.wind[0], S.wind[1] - .4], .5), draw = hold(t, [10.1, 12.6], .7);
     hoist.state.rise = smooth(part(t, S.rise)); friends.state.wind = pulling; friends.state.ring = hold(t, [9.8, 11.6], .8);
     push(wind, pulling);
     // Leonardo turns to watch the ball, then turns back and draws what he saw.
@@ -131,14 +122,14 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
     holdBook(draw);
     stand(master, L.master, { point: hold(t, [1.6, 3.6], .7), nod: hold(t, [9.8, 10.4], .6), cheer: hold(t, S.cheer, .7) });
     stand(nina, L.nina, { gaze: hold(t, [2, 9.6], .8), cheer: hold(t, S.cheer, .7) });
-    drawing.show(hold(t, [8.8, 11.6], .8), dt);
+    drawing.show(hold(t, [10.6, 13], .8), dt);
     rico.look = hold(t, [2, 9.4], .7); rico.hop = hold(t, [10, 11.2], .5); rico.copy = hold(t, S.cheer, .6);
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(S.wind[0]) || clock.passed(3.6) || clock.passed(5.8) || clock.passed(7.8)) sound('heave');
-    if (clock.passed(2.6) || clock.passed(6.8)) sound('creak');
-    if (clock.passed(S.draw[0])) sound('draw');
-    if (clock.passed(S.rise[1])) { sound('chime'); onTop(); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.7, 0, 0xffd23a); }
+    if (passed(.1)) sound('morning');
+    if (passed(S.wind[0]) || passed(3.6) || passed(5.8) || passed(7.8)) sound('heave');
+    if (passed(2.6) || passed(6.8)) sound('creak');
+    if (passed(10.1)) sound('draw');
+    if (passed(S.rise[1])) { sound('chime'); onTop(); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.7, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -173,20 +164,23 @@ export function createBallScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
+    passed = () => false;
     for (const thing of [...people, hoist, friends, rico, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, ...people, hoist, friends, rico]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, ...people, hoist, friends, rico]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.ball, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.ball, tapTargets: [
     { ...targetOf(boy), cinematic: story.cinematic, onTap: story.onTap },
     ...[master, marco, nina, rico, ...hoist.targets, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
