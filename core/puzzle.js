@@ -8,6 +8,12 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   const overlay = document.createElement('section');
   overlay.setAttribute('aria-label','Puzzle');
   Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'10000',touchAction:'none',background:'#123'});
+  const panSurface=document.createElement('div');
+  panSurface.setAttribute('aria-label','Geser area permainan');
+  Object.assign(panSurface.style,{position:'absolute',inset:'0',touchAction:'none'});
+  const panHint=document.createElement('div');
+  panHint.textContent='↔'; panHint.hidden=!config.camera.panLimit;
+  Object.assign(panHint.style,{position:'absolute',top:'15px',left:'50%',transform:'translateX(-50%)',background:'#ffffffcc',color:'#174a55',borderRadius:'14px',padding:'2px 16px',font:'bold 24px sans-serif',pointerEvents:'none'});
   const tray = document.createElement('button');
   tray.setAttribute('aria-label','Drag the next object');
   Object.assign(tray.style,{position:'absolute',bottom:'16px',left:'16px',width:'100px',height:'100px',background:'white',border:'3px solid white',borderRadius:'18px',boxShadow:'0 3px 12px #0005',touchAction:'none'});
@@ -27,7 +33,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   const onPageHide=()=>cleanup(true);
   const scene=config.scene;
   const ownedClones=[];
-  let index=0, drag=null, finishedAt=null, items=[];
+  let index=0, drag=null, finishedAt=null, items=[], pan=0, panGesture=null;
   let camera;
   function disposeClones() {
     // Clones share geometry and materials with the source scene; only instance buffers are theirs.
@@ -70,9 +76,9 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
         if(!n.isMesh)return;
         // EdgesGeometry suppresses the internal edges of coplanar triangles.
         const edges=new THREE.EdgesGeometry(n.geometry,35);
-        const line=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false}));
+        const line=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:config.outlineColor ?? 0xffffff,transparent:true,opacity:.95,depthTest:false}));
         line.renderOrder=20; n.add(line);
-        n.material=new THREE.MeshBasicMaterial({color:0x98f3ff,transparent:true,opacity:.08,depthTest:false,depthWrite:false});
+        n.material=new THREE.MeshBasicMaterial({color:0x98f3ff,transparent:true,opacity:.16,depthTest:false,depthWrite:false});
         n.renderOrder=19;
       });
       const holder=new THREE.Group(); holder.position.fromArray(piece.position); holder.rotation.y=piece.yaw ?? 0;
@@ -83,7 +89,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     // The originals are present only to supply the geometry; the background stays intact.
     for(const object of config.hide ?? config.pieces.map(p=>p.object)) object.visible=false;
     Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',visibility:'visible',pointerEvents:'none'});
-    mounted=true; overlay.append(canvas,back,tray,progress,replay); root.append(overlay);
+    mounted=true; overlay.append(canvas,panSurface,panHint,back,tray,progress,replay); root.append(overlay);
     inertStates=Array.from(root.children).filter(node=>node!==overlay).map(node=>[node,node.inert]);
     for(const [node] of inertStates) node.inert=true;
     window.addEventListener('pagehide',onPageHide);
@@ -91,7 +97,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       const w=overlay.clientWidth,h=overlay.clientHeight,aspect=w/Math.max(h,1);
       camera.aspect=aspect;
       const base=config.camera.fov ?? 45, reference=config.camera.referenceAspect ?? 1.3;
-      camera.fov=aspect<reference ? THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base)/2)*reference/aspect)) : base;
+      camera.fov=config.camera.panLimit ? base : aspect<reference ? THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base)/2)*reference/aspect)) : base;
       camera.updateProjectionMatrix(); view.renderer.setSize(w,h,false);
     };
     observer=new ResizeObserver(resize); observer.observe(overlay); resize();
@@ -117,14 +123,35 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       ray.setFromCamera(ndc,camera); camera.getWorldDirection(normal); plane.setFromNormalAndCoplanarPoint(normal,p3);
       const point=ray.ray.intersectPlane(plane,new THREE.Vector3());
       if(point) item.model.position.copy(drag.near ? new THREE.Vector3() : item.holder.worldToLocal(point));
-      item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(drag.near?0xffdf42:0xffffff);});
+      item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(drag.near?0xffdf42:(config.outlineColor ?? 0xffffff));});
     }
+    function applyPan() {
+      const position=config.camera.position, target=config.camera.target;
+      camera.position.set(position[0]+pan,position[1],position[2]);
+      camera.lookAt(target[0]+pan,target[1],target[2]);
+      camera.updateMatrixWorld();
+    }
+    panSurface.addEventListener('pointerdown',e=>{
+      if(!config.camera.panLimit || drag || panGesture) return;
+      e.preventDefault(); panSurface.setPointerCapture(e.pointerId);
+      panGesture={id:e.pointerId,x:e.clientX,start:pan};
+    });
+    panSurface.addEventListener('pointermove',e=>{
+      if(!panGesture || panGesture.id!==e.pointerId) return;
+      const width=Math.max(canvas.clientWidth,1);
+      const distance=camera.position.distanceTo(new THREE.Vector3(...config.camera.target));
+      const worldWidth=2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*camera.aspect;
+      const limit=config.camera.panLimit;
+      pan=Math.max(-limit,Math.min(limit,panGesture.start-(e.clientX-panGesture.x)*worldWidth/width));
+      applyPan();
+    });
+    for(const type of ['pointerup','pointercancel','lostpointercapture']) panSurface.addEventListener(type,e=>{if(panGesture?.id===e.pointerId)panGesture=null;});
     tray.addEventListener('pointerdown',e=>{if(index>=items.length||drag)return;e.preventDefault();tray.setPointerCapture(e.pointerId);drag={id:e.pointerId,near:false};items[index].model.visible=true;dragTo(e);});
     tray.addEventListener('pointermove',dragTo);
     function finish(e,accept) {
       if(!drag||drag.id!==e.pointerId)return;
       const item=items[index],placed=accept&&drag.near; drag=null; item.model.position.set(0,0,0);
-      item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(0xffffff);});
+      item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(config.outlineColor ?? 0xffffff);});
       if(placed) {item.outline.visible=false;index++;if(index===items.length){tray.hidden=true;finishedAt=performance.now();celebration=config.celebrate?.(scene) ?? null;}}
       else item.model.visible=false;
       label();
