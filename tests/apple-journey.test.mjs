@@ -1,3 +1,5 @@
+import { BITE_TIME } from '../stories/apple-journey/bite-watch.js';
+import { MOUTH_TIME } from '../stories/apple-journey/mouth-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
@@ -91,7 +93,7 @@ test('a Learning story: Pipo is in every scene, and the camera turns round him',
 test('bite: Raka picks the ripe apple, washes it and bites; Pipo pops out onto the stump; twice', () => {
   const b = open(), pipo = b.find('Pipo'), raka = b.find('Raka'), held = b.find('Held apple');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, BITE_TIME(Math.min(time, S.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(1); assert.ok(b.find('Ripe apple').visible && !held.visible && !pipo.visible);
     to(S.snap + .05); assert.ok(!b.find('Ripe apple').visible && held.visible);
     assert.ok(b.at(held).distanceTo(new THREE.Vector3(...RIPE)) < .15, `the hand is at the ripe apple: ${b.at(held).toArray()}`);
@@ -107,7 +109,7 @@ test('bite: Raka picks the ripe apple, washes it and bites; Pipo pops out onto t
 
 test('bite: juggling, the blossom and the energy take turns, and all are put away', () => {
   const b = open(), hero = b.target('pipo'), shown = { juggle: 'Flying apples', blossom: 'Blossom petals', energy: 'Energy drops' };
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  assert.ok(hero.cinematic(), 'Play is ready immediately');
   b.run(S.settle + 1);
   for (const name of [...TRICKS.order, TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), TRICK_CINEMATICS[name]); hero.onTap({}); b.run(3);
@@ -152,7 +154,7 @@ test('bite: with reduced motion the scene opens on the settled pose', () => {
 test('mouth: the lips open, Pipo slides in, three crunches make crumbs, saliva rains, and he ends up soft; twice', () => {
   const b = open(1), pipo = b.find('Pipo'), jaw = b.find('Upper jaw');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, MOUTH_TIME(Math.min(time, MS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(.1); assert.ok(jaw.position.y < -TEETH.gap * .95 && !pipo.visible, 'the mouth is shut');
     to(1.9); assert.ok(jaw.position.y > -.1 && pipo.visible && pipo.position.z > 4, 'Pipo comes in from the lips');
     for (const at of MS.chomps) { to(at + .05); assert.ok(jaw.position.y < -TEETH.gap * .9, 'the teeth meet'); to(at + .3); assert.ok(b.find('Apple crumbs').visible); }
@@ -166,8 +168,9 @@ test('mouth: the lips open, Pipo slides in, three crunches make crumbs, saliva r
 
 test('mouth: Pipo stays clear of the teeth on his way in, and stands on the tongue', () => {
   const b = open(1), pipo = b.find('Pipo'), jaw = b.find('Upper jaw');
-  for (let frame = 0; frame < MS.settle * 60; frame++) {
-    b.scene.update(1 / 60); if (!pipo.visible) continue;
+  b.scene.watch.start();
+  for (let frame = 0; frame < 70 * 60; frame++) {
+    b.scene.watch.update(1 / 60); b.scene.update(1 / 60); if (!pipo.visible) continue;
     const { x, y, z } = pipo.position;
     if (Math.abs(z - TEETH.z) < 1.2) assert.ok(y > TEETH.top - .1 && y + 1.9 < 5.75 + jaw.position.y, `over the front teeth at frame ${frame}: ${y.toFixed(2)}`);
     assert.ok(y > tongueRest(x, z) - .1, `above the tongue at frame ${frame}`);
@@ -379,4 +382,16 @@ test('play: Raka runs in and jumps, golden Pipo shines out of him, and the three
     b.scene.reset();
   }
   b.loader.unload();
+});
+
+test('Apple journey bite and mouth Watch integration', () => {
+  for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('pipo');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
 });
