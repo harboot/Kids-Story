@@ -1,9 +1,10 @@
+import { createEagleFilm } from './eagle-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { createSkyEarth } from './earth.js';
 import { createEagleFriends } from './eagle-friends.js';
@@ -51,7 +52,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 });
 
 export function createEagleScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'eagle'), ...EAGLE_POSE, renderScene: scene, intro: EAGLE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'eagle'), ...EAGLE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x070c22, hemisphere: [0xf4f8ff, 0x5a6488, 1.8], sun: { color: 0xfff0d0, intensity: 2.3, position: [8, 9, 9] } });
   const sound = createStorySound(audio);
@@ -61,9 +62,10 @@ export function createEagleScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparkles = createSparkles(THREE, scene, { count: 60, fog: false });
   const dust = createInstances(THREE, scene, 'Landing dust', new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0xc4c8d0, transparent: true, opacity: .75, flatShading: true }), 40);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = 0, passed = () => false;
+  const film = createEagleFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -78,12 +80,12 @@ export function createEagleScene({ THREE, scene, audio, reducedMotion = () => fa
     const at = eagleAt(t); eagle.object.position.set(at.x, at.y, at.z);
     eagle.fire = .9 * (1 - smooth(span(t, [S.touch - .2, S.touch + .3])));
     puff(clamp(span(t, [S.down[1] - 1.4, S.down[1] + 2])));
-    if (clock.passed(.1)) sound('whoosh');
-    if (clock.passed(S.alarm[0])) sound('alarm');
-    if (clock.passed(S.steer[0])) sound('puff');
-    if (clock.passed(S.down[0])) sound('puff');
-    if (clock.passed(S.touch)) { sound('pop'); sparkle(0, F + 3.6, .5, 0xffd23a, 24); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1)) sound('whoosh');
+    if (passed(S.alarm[0])) sound('alarm');
+    if (passed(S.steer[0])) sound('puff');
+    if (passed(S.down[0])) sound('puff');
+    if (passed(S.touch)) { sound('pop'); sparkle(0, F + 3.6, .5, 0xffd23a, 24); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n) {
@@ -99,19 +101,22 @@ export function createEagleScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime; elapsed += step;
+    if (film.playing) opening(t);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [eagle, friends, earth, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, eagle, friends, earth]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = 0; passed = () => false;
+    for (const thing of [ trick, eagle, friends, earth]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); mergeColoredParts(THREE, scene);
   reset();
-  return template.complete({ update, reset, music: MUSIC.eagle, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.eagle, tapTargets: [
     { id: 'eagle', object: eagle.object, hit: eagle.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[...friends.targets, earth.target].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
