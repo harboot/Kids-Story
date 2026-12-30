@@ -4,7 +4,8 @@ import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createKitesFilm } from './kites-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { createDot } from './dot.js';
@@ -38,23 +39,12 @@ export const KITES_STEPS = Object.freeze({ tie: [.3, 2.2], run: [2, 4.2], pay: [
 const S = KITES_STEPS;
 export const kitesGround = (x, z) => Math.max(hillGround(x, z), ...['orville', 'rose', 'sam', 'tom', 'katharine', 'neighbour', 'grandpa'].map(id => (Math.hypot(x - L[id].x, z - L[id].z) < .6 ? hillHeight(L[id].x, L[id].z) + 2.1 : -9)));
 export const KITES_POSE = Object.freeze({ position: Object.freeze([.7, 2.9, 6.5]), target: Object.freeze([0, 2.5, .3]), lookUpLimit: 55, orbitGround: kitesGround });
-export const KITES_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-.8, 1.2, .8], angle: .3, distance: 3.6, height: .9 }, // the little kite stall
-    { t: 2.6, look: [-.4, 1.4, .8], angle: -.1, distance: 5.2, height: 1 }, // friends come running
-    { t: 5.2, look: [-.5, 1.3, 1], angle: .12, distance: 4.4, height: .8 }, // a penny for a kite
-    { t: 7.6, look: [.2, 2.8, -.8], angle: -.14, distance: 6.6, height: .1 }, // up...
-    { t: 9.8, look: [.4, 4.6, -3], angle: .1, distance: 8.6, height: -1.8 }, // ...up, up they go
-    { t: 12, look: [.1, 3.2, -.8], angle: .06, distance: 7.6, height: .1 },
-  ],
-});
 export const LOOPS = Object.freeze({ end: 7, first: .6, turn: 3.2, gap: .45, cheer: [2.4, 6] });
 export const LOOPS_CINEMATIC = Object.freeze({ duration: 7.2, fromPose: true, absolute: true,
   keys: [{ t: 1.5, look: [.3, 4.3, -2.6], angle: -.12, distance: 8.2, height: -1.5 }, { t: 5, look: [.3, 4.5, -2.6], angle: .14, distance: 8.4, height: -1.6 }] });
 
 export function createKitesScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'kites'), ...KITES_POSE, renderScene: scene, intro: KITES_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'kites'), ...KITES_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x8ccbee, fog: [55, 130], fogColor: 0xc4e4ee, hemisphere: [0xf4fbff, 0x7a9a58, 2.2], sun: { color: 0xfff0cc, intensity: 2.2, position: [8, 12, 9] } });
   const hill = createHill(THREE, scene, kit, { sound });
@@ -77,15 +67,16 @@ export function createKitesScene({ THREE, scene, audio, reducedMotion = () => fa
     { who: sam, come: createPathMover([[9, 0, 4.9], [4, 0, 3], [-.75, 0, 2.3]]), face: -2.7, leave: createPathMover([[-.75, 0, 2.3], [2, 0, 1.9], [L.sam.x, 0, L.sam.z]]), yaw: 0 },
   ];
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createKitesFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const loops = createActionClock(LOOPS.end, { onEnd: calm });
-  const story = createStoryTap({ plan: LOOPS_CINEMATIC, ready: () => clock.settled && !loops.active && !orville.busy, playing: () => loops.active, start: () => loops.start(), react: () => orville.onTap() });
+  const story = createStoryTap({ plan: LOOPS_CINEMATIC, ready: () => !film.playing && !loops.active && !orville.busy, playing: () => loops.active, start: () => loops.start(), react: () => orville.onTap() });
   let time = 0, soar = 0;
 
   function calm() {
     for (const who of everyone) resetTravel(who.travel);
     wilbur.travel.carry = 1; hill.wind.gust = 0; dot.fly = 0; for (const penny of pennies) penny.visible = false;
-    if (clock.settled) for (const who of flyers) who.travel.point = .85; // they hold the strings
+    if (!film.playing) for (const who of flyers) who.travel.point = .85; // they hold the strings
   }
   /** Kite `i`: `u` 0..1 from its owner's hands (or `from`) to the sky, `around` 0..1 a loop. */
   function place(i, u, around = 0, from = L[KITES[i].who]) {
@@ -111,22 +102,22 @@ export function createKitesScene({ THREE, scene, audio, reducedMotion = () => fa
       // The kite: at the stall, in the hands, and up.
       const { wait } = KITES[i + 1], grab = smooth(span(t, S.take[i])), sin = Math.sin(route.yaw), cos = Math.cos(route.yaw), held = [way.position[0] + .5 * sin, 1.45, way.position[2] + .5 * cos];
       place(i + 1, Math.max(0, Math.min(1, span(t, S.launch[i + 1]))), 0, held.map((v, axis) => wait[axis] + (v - wait[axis]) * grab));
-      if (clock.passed(S.pay[i][0])) sound('coin');
-      if (clock.passed(S.pay[i][1])) sparkle(jar, 0xffc070, 6);
-      if (clock.passed(S.launch[i + 1][0])) sound('kite');
+      if (passed(S.pay[i][0])) sound('coin');
+      if (passed(S.pay[i][1])) sparkle(jar, 0xffc070, 6);
+      if (passed(S.launch[i + 1][0])) sound('kite');
     });
     place(0, Math.max(0, Math.min(1, span(t, S.launch[0]))), 0, KITES[0].wait); place(3, 1); place(4, 1);
     for (const who of [tom, katharine]) Object.assign(who.travel, { point: .85, gaze: hold(t, [.2, 12.4], .8) * .8 });
     for (const who of [tom, katharine]) who.travel.wave = hold(t, S.cheer, .8);
     Object.assign(wilbur.travel, { carry: 1 - hold(t, S.cheer, .8), gaze: hold(t, [8.6, 12.4], .8), clap: 0, wave: hold(t, S.cheer, .8) }); grandpa.travel.gaze = hold(t, [7.5, 12.4], .8);
     hill.wind.gust = hold(t, [6.8, 11], 1); soar = hold(t, [8, 12.2], 1);
-    if (clock.passed(.1)) sound('breeze');
-    if (clock.passed(S.tie[0] + .4)) sound('paper');
-    if (clock.passed(1.6)) sound('chirp');
-    if (clock.passed(S.run[0])) sound('run');
-    if (clock.passed(S.launch[0][0])) { sound('kite'); sparkle(KITES[0].wait, 0xffe08a, 10); }
-    if (clock.passed(9)) { sound('up'); sparkle(KITES[0].sky, 0xfff0a0, 14); }
-    if (clock.passed(S.cheer[0] + .5)) sound('giggle');
+    if (passed(.1)) sound('breeze');
+    if (passed(S.tie[0] + .4)) sound('paper');
+    if (passed(1.6)) sound('chirp');
+    if (passed(S.run[0])) sound('run');
+    if (passed(S.launch[0][0])) { sound('kite'); sparkle(KITES[0].wait, 0xffe08a, 10); }
+    if (passed(9)) { sound('up'); sparkle(KITES[0].sky, 0xfff0a0, 14); }
+    if (passed(S.cheer[0] + .5)) sound('giggle');
   }
 
   function play(n, dt) {
@@ -143,9 +134,10 @@ export function createKitesScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
-    if (!clock.settled) opening(t, step); else play(loops.update(step), step);
+    if (film.playing) opening(t, step); else play(loops.update(step), step);
+    passed = () => false;
     // Dot leaves the sign and circles among the kites.
     const a = time * 1.1, k = smooth(soar); dot.fly = soar;
     dot.object.position.set(L.perch[0] + (.4 + 2.6 * Math.cos(a) - L.perch[0]) * k, L.perch[1] + (4.4 + .5 * Math.sin(a * 1.7) - L.perch[1]) * k, L.perch[2] + (-1.9 + 1.7 * Math.sin(a) - L.perch[2]) * k);
@@ -154,17 +146,19 @@ export function createKitesScene({ THREE, scene, audio, reducedMotion = () => fa
     wilbur.object.updateWorldMatrix(true, true); book.hold(wilbur);
     kites.forEach(({ who, hand, state, kite, string }) => { const owner = people[who]; owner.object.updateWorldMatrix(true, true); owner.joint('rightWrist').getWorldPosition(hand); state.hand = string ? hand : null; kite.update(step, state); });
   }
-  function reset() {
-    for (const thing of [clock, loops, story, ...everyone, hill, dot, ...kites.map(entry => entry.kite)]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ loops, story, ...everyone, hill, dot, ...kites.map(entry => entry.kite)]) thing.reset();
     sparkles.clear(); time = soar = 0; for (const route of routes) route.yaw = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const who of everyone) mergeColoredParts(THREE, who.object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.kites, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.kites, tapTargets: [
     { ...targetOf(orville), cinematic: story.cinematic, onTap: story.onTap },
     ...[...everyone.slice(1), dot, ...kites.map(entry => entry.kite), ...hill.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
 

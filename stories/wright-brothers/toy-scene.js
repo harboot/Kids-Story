@@ -4,7 +4,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createToyFilm } from './toy-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { brothersPose } from './camera.js';
@@ -31,23 +32,12 @@ const S = TOY_STEPS;
 export const toyGround = (x, z) => Math.max(parlourGround(x, z), ...[[L.wilbur, 1.9], [L.orville, 1.7], [L.father, 2.3], [L.mother, 1.9], [L.katharine, 1.4]].map(([who, tall]) => (Math.hypot(x - who.x, z - who.z) < .65 ? tall : 0)));
 // An interior: the camera turns only round its open front.
 export const TOY_POSE = brothersPose([0, 1.25, .7], { orbitGround: toyGround, turnLimit: .8 });
-export const TOY_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-1.7, 2.6, -3.8], angle: .16, distance: 3.1, height: .4 }, // Dot at the open window
-    { t: 2.4, look: [1.2, 1.5, -1.8], angle: -.08, distance: 5.4, height: 1.1 }, // Father comes in
-    { t: 5, look: [.05, 1.35, -.4], angle: .1, distance: 3.9, height: .8 }, // what is in his hands?
-    { t: 7.8, look: [0, 3, .2], angle: .04, distance: 5.4, height: -.5 }, // up to the ceiling
-    { t: 10, look: [0, 2.7, .3], angle: -.12, distance: 5.4, height: -.2 },
-    { t: 12, look: [0, 1.4, .7], angle: .06, distance: 4.8, height: 1.3 }, // and down between them
-  ],
-});
 export const FLIGHT_STORY = Object.freeze({ launch: .5, end: .5 + FLIGHT.end + .9 });
 export const FLIGHT_CINEMATIC = Object.freeze({ duration: 7.6, fromPose: true, absolute: true,
   keys: [{ t: 2.3, look: [0, 3, .4], angle: -.1, distance: 5.4, height: -.4 }, { t: 4.4, look: [0, 2.8, .4], angle: .12, distance: 5.4, height: -.2 }] });
 
 export function createToyScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'toy'), ...TOY_POSE, renderScene: scene, intro: TOY_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'toy'), ...TOY_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x2a2c5a, fog: [40, 110], fogColor: 0x4a4a80, hemisphere: [0xfff2e0, 0x8a6a5a, 2.05], sun: { color: 0xffe0b8, intensity: 1.45, position: [3, 7, 9] } });
   const evening = createEvening(THREE, scene, kit), room = createParlour(THREE, scene, kit, { sound });
@@ -60,9 +50,10 @@ export function createToyScene({ THREE, scene, audio, reducedMotion = () => fals
   const sparkle = ([x, y, z], tint, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint });
   const path = createPathMover([[PARLOUR.door.x, 0, -5.5], [PARLOUR.door.x - .1, 0, -3.4], [1.2, 0, -1.7], [L.father.x, 0, L.father.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => family.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createToyFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const flight = createActionClock(FLIGHT_STORY.end, { onEnd: calm });
-  const story = createStoryTap({ plan: FLIGHT_CINEMATIC, ready: () => clock.settled && !flight.active, playing: () => flight.active, start: () => flight.start(), react: () => toy.onTap() });
+  const story = createStoryTap({ plan: FLIGHT_CINEMATIC, ready: () => !film.playing && !flight.active, playing: () => flight.active, start: () => flight.start(), react: () => toy.onTap() });
   const yaw = { wilbur: 0, orville: 0, father: 0 };
 
   function calm() {
@@ -100,21 +91,21 @@ export function createToyScene({ THREE, scene, audio, reducedMotion = () => fals
     Object.assign(father.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: yaw.father, walk: hold(t, [S.walk[0], S.walk[1] - .1], .3),
       carry: 1 - smooth(span(t, [S.launch + .3, S.launch + 1.2])), gaze: hold(t, [S.launch + 1, 10.2], .8), clap: hold(t, [10.4, 12.2], .7) });
     const n = t - S.launch;
-    fly(n, L.hands, clock, S.launch); watch(n);
+    fly(n, L.hands, { passed }, S.launch); watch(n);
     toy.shown = smooth(span(t, [S.open, S.open + .5])); // hidden in his hands until he opens them
     for (const who of watchers) if (who === orville || who === katharine) who.travel.reach = hold(t, [4.2, S.launch + .3], .6);
-    if (clock.passed(.1)) sound('night');
-    if (clock.passed(.7)) sound('chirp');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.open)) { sound('secret'); sparkle(L.hands, 0xffe07a, 12); }
-    if (clock.passed(S.launch + .9)) sound('gasp');
-    if (clock.passed(S.cheer[0] + 1)) sound('giggle');
-    if (clock.passed(S.land + .3)) sound('cheer');
+    if (passed(.1)) sound('night');
+    if (passed(.7)) sound('chirp');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.open)) { sound('secret'); sparkle(L.hands, 0xffe07a, 12); }
+    if (passed(S.launch + .9)) sound('gasp');
+    if (passed(S.cheer[0] + 1)) sound('giggle');
+    if (passed(S.land + .3)) sound('cheer');
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else {
       const n = flight.update(step);
       if (flight.active) {
@@ -123,18 +114,21 @@ export function createToyScene({ THREE, scene, audio, reducedMotion = () => fals
         if (flight.passed(2.8)) sound('giggle');
       }
     }
+    passed = () => false;
     for (const thing of [...family, dot, toy, room, evening, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, flight, story, ...family, dot, toy, room, evening]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ flight, story, ...family, dot, toy, room, evening]) thing.reset();
     sparkles.clear(); calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.toy, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.toy, tapTargets: [
     { ...targetOf(toy), cinematic: story.cinematic, onTap: story.onTap },
     ...[...family, dot, ...room.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
 

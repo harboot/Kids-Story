@@ -5,9 +5,11 @@ export default Object.freeze({
   canvasLabel: 'Cerita interaktif 3D Wright Bersaudara: Penemuan Pesawat Terbang',
   scenes: {
     toy: { title: 'Mainan Terbang Kecil',
-      text: 'Ayah membawa pulang mainan kecil yang bisa terbang. Wus, mainan itu naik sampai ke langit-langit! Wilbur dan Orville juga ingin terbang!' },
+      text: 'Ayah membawa pulang mainan kecil yang bisa terbang. Wus, mainan itu naik sampai ke langit-langit! Wilbur dan Orville juga ingin terbang!',
+      narration: ["Pada tahun 1878, Wilbur dan Orville berada di rumah bersama keluarga.","Ayah mereka masuk membawa sebuah kejutan.","Kedua kakak beradik itu bertanya-tanya apa yang disembunyikan di tangannya.","Ayah membuka tangan dan menunjukkan mainan terbang kecil.","Wus! Mainan itu berputar naik menuju langit-langit.","Lalu mainan itu melayang turun di antara kedua bersaudara.","Wilbur dan Orville pun membayangkan bisa terbang."] },
     kites: { title: 'Layang-layang untuk Semua',
-      text: 'Layang-layang buatan Orville paling bagus di bukit itu. Semua temannya ingin punya. Naik, naik, tinggi sekali!' },
+      text: 'Layang-layang buatan Orville paling bagus di bukit itu. Semua temannya ingin punya. Naik, naik, tinggi sekali!',
+      narration: ["Orville kecil senang membuat layang-layang.","Ia menyiapkannya dengan hati-hati di bukit yang berangin.","Teman-temannya berlari datang untuk melihat layang-layangnya.","Mereka membayar beberapa sen dan mengambil layang-layang.","Anak-anak membawa layang-layang mereka ke tempat berangin.","Naik, naik, naiklah layang-layang itu!","Orville dan teman-temannya melihatnya menari di langit."] },
     bicycles: { title: 'Bengkel Sepeda',
       text: 'Kakak beradik itu tumbuh dewasa dan membuka bengkel sepeda. Kring, kring! Mereka bisa membuat dan memperbaiki hampir apa saja.' },
     box: { title: 'Kotak yang Dipuntir',

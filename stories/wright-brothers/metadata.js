@@ -10,10 +10,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'toy',
   title: 'The Little Flying Toy',
   text: 'Father brings home a little flying toy. Whirr, up it goes to the ceiling! Wilbur and Orville want to fly too!',
+  narration: ["In 1878, Wilbur and Orville were at home with their family.","Their father came in carrying a surprise.","The brothers wondered what he had hidden in his hands.","Father opened his hands to show a little flying toy.","Whirr! The toy spun up toward the ceiling.","Then it floated down between the brothers.","Wilbur and Orville wondered about flying too."],
 }), Object.freeze({
   id: 'kites',
   title: 'Kites for Everyone',
   text: 'Orville makes the best kites on the hill. His friends all want one. Up, up, up they go!',
+  narration: ["Young Orville enjoyed making kites.","He carefully prepared them on the windy hill.","His friends came running to see his kites.","They paid their pennies and took the kites.","The children carried their kites into the breeze.","Up, up, up the kites flew!","Orville and his friends watched them dance in the sky."],
 }), Object.freeze({
   id: 'bicycles',
   title: 'The Bicycle Shop',
