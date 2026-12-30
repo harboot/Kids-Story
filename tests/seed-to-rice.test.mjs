@@ -1,3 +1,5 @@
+import { WAREHOUSE_TIME } from '../stories/seed-to-rice/warehouse-watch.js';
+import { ROAD_TIME } from '../stories/seed-to-rice/road-watch.js';
 import { HARVEST_TIME } from '../stories/seed-to-rice/harvest-watch.js';
 import { MILL_TIME } from '../stories/seed-to-rice/mill-watch.js';
 import { SHOP_TIME } from '../stories/seed-to-rice/shop-watch.js';
@@ -334,7 +336,7 @@ const inStack = b => { let n = 0; for (let i = 0; i < STORE.room; i++) if (hill(
 test('warehouse: the sack is filled, weighed, sewn shut and laid on the stack by the forklift; twice', () => {
   const b = open(4), sack = b.scene.scene.children.find(node => node.name === 'Rice sack'), part = name => sack.getObjectByName(name), hand = () => b.find('Dial hand').rotation.z;
   for (let play = 0; play < 2; play++) {
-    let t = 0, last = null; const to = time => { while (t < time - 1e-6) { b.scene.update(1 / 60); t += 1 / 60; if (sack.visible) { if (last) assert.ok(sack.position.distanceTo(last) < .13, `the sack moves ${sack.position.distanceTo(last).toFixed(2)} at ${t.toFixed(2)} s`); last = sack.position.clone(); } } };
+    b.scene.watch.start(); let t = 0, last = null; const to = time => { while (t < time - 1e-6) { const next = t + 1 / 60, dt = WAREHOUSE_TIME(next) - WAREHOUSE_TIME(t); b.scene.watch.update(dt); b.scene.update(dt); t = next; if (sack.visible) { if (last) assert.ok(sack.position.distanceTo(last) < .13, `the sack moves ${sack.position.distanceTo(last).toFixed(2)} at ${t.toFixed(2)} s`); last = sack.position.clone(); } } };
     to(1); assert.ok(sack.visible && !part('Rice in the sack').visible, 'empty'); const empty = hand(); assert.equal(inStack(b), STORE.stacked);
     b.scene.scene.updateMatrixWorld(true); for (const wrist of ['leftWrist', 'rightWrist']) { const p = b.target('pak-tani').object.getObjectByName(wrist).getWorldPosition(new THREE.Vector3()); assert.ok(Math.hypot(p.x - STORE.fill[0], p.z - STORE.fill[2]) < .75, `his hands hold it (${p.toArray().map(n => n.toFixed(2))})`); }
     to(3); assert.ok(b.find('Golden seeds').visible, 'rice pours'); to(WS.ding + .1); assert.ok(hand() < empty - 3, 'the dial has turned');
@@ -347,7 +349,7 @@ test('warehouse: the sack is filled, weighed, sewn shut and laid on the stack by
 });
 
 test('warehouse: the sack tower, the juggling and the busy line take turns, and the stack starts afresh when it is full', () => {
-  const b = open(4), hero = b.target('pak-tani'); assert.equal(hero.cinematic(), null); b.run(WS.settle + 1); let stacked = STORE.stacked + 1;
+  const b = open(4), hero = b.target('pak-tani'); b.scene.watch.start(); assert.equal(hero.cinematic(), null); b.scene.reset(); b.run(WS.settle + 1); let stacked = STORE.stacked + 1;
   for (let round = 0; round < 3; round++) for (const name of STORE_TRICKS.order) {
     assert.equal(hero.cinematic(), STORE_CINEMATICS[name], `${name}, round ${round}`); hero.onTap({}); const I = STORE_TRICKS[name];
     if (name === 'tower') { b.run(4.2); assert.ok(Math.abs(b.at('Pak Tani').y - I.sacks * LYING.height) < .02, 'he stands on the tower'); for (let i = 0; i < I.sacks; i++) { const { at, size } = hill(b, i, 'Lifting sacks'); assert.ok(size > .9 && Math.hypot(at.x - WL.hero.x, at.z - WL.hero.z) < .15); } b.run(I.end - 4.1); assert.ok(Math.abs(b.at('Pak Tani').y) < .001 && hill(b, 0, 'Lifting sacks').size < .01); }
@@ -375,11 +377,11 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`road: the cameras clear the truck
 test('road: the last sacks hop on, they sit down, and the truck drives over the hill and the bridge and waits for the ducks; twice', () => {
   const b = open(5), load = n => hill(b, n, 'Truck load'), ducks = () => { b.scene.scene.updateMatrixWorld(true); const list = []; b.find('Duck crossing').traverse(node => { if (node.name === 'Duck') list.push(node.getWorldPosition(new THREE.Vector3())); }); return list; };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const tick = () => { const next = t + 1 / 60, dt = ROAD_TIME(next) - ROAD_TIME(t); b.scene.watch.update(dt); b.scene.update(dt); t = next; }; const to = time => { while (t < time - 1e-6) tick(); };
     to(.3); assert.ok(load(0).at.y < 1 && load(LOAD.length - 1).at.z > 2, 'the last sacks wait beside the truck');
     to(RS.sit[1] + .1); LOAD.forEach(([x, y, z], n) => { const { at } = load(n); assert.ok(Math.hypot(at.x - x, at.y - y, at.z - z) < .01, `sack ${n}`); });
     for (const name of ['Pak Tani', 'Shania']) { b.scene.scene.updateMatrixWorld(true); const hips = b.find(name).getObjectByName('hips').getWorldPosition(new THREE.Vector3()); assert.ok(hips.y > DECK.seat - .02 && hips.y < DECK.seat + .25, `${name} sits on the sacks (${hips.y.toFixed(2)})`); }
-    let high = 0, fast = 0, last = drivenAt(t), river = 9; while (t < RS.ducks[1]) { b.scene.update(1 / 60); t += 1 / 60; const now = drivenAt(t); fast = Math.max(fast, now - last); last = now; high = Math.max(high, -b.find('Countryside').position.y); river = Math.min(river, Math.abs(b.find('River').getWorldPosition(new THREE.Vector3()).x)); if (Math.abs(t - 10.95) < .009) for (const p of ducks()) assert.ok(p.x < DECK.bumper - .8, `a duck in front of the truck (${p.x.toFixed(2)})`); }
+    let high = 0, fast = 0, last = drivenAt(t), river = 9; while (t < RS.ducks[1]) { tick(); const now = drivenAt(t); fast = Math.max(fast, now - last); last = now; high = Math.max(high, -b.find('Countryside').position.y); river = Math.min(river, Math.abs(b.find('River').getWorldPosition(new THREE.Vector3()).x)); if (Math.abs(t - 10.95) < .009) for (const p of ducks()) assert.ok(p.x < DECK.bumper - .8, `a duck in front of the truck (${p.x.toFixed(2)})`); }
     assert.ok(Math.abs(high - JOURNEY.hill.high) < .02, 'over the hill'); assert.ok(river < .2, 'across the river'); assert.ok(fast < .2, 'never too fast');
     for (const p of ducks()) assert.ok(p.z < JOURNEY.road.far + .2, `the ducks are across (${p.z.toFixed(2)})`);
     to(RS.settle + .5); assert.ok(b.find('Rolling meadow')); b.run(1); b.scene.reset();
@@ -396,7 +398,7 @@ test('road: the way is smooth and closed: the drive and the hill have no steps, 
 });
 
 test('road: the balloons lift the truck, flowers spring up and the load dances, in turn', () => {
-  const b = open(5), hero = b.target('pak-tani'), land = () => b.find('Countryside').position.y; assert.equal(hero.cinematic(), null); b.run(RS.settle + 1);
+  const b = open(5), hero = b.target('pak-tani'), land = () => b.find('Countryside').position.y; b.scene.watch.start(); assert.equal(hero.cinematic(), null); b.scene.reset(); b.run(RS.settle + 1);
   for (const name of [...ROAD_TRICKS.order, ...ROAD_TRICKS.order]) {
     assert.equal(hero.cinematic(), ROAD_CINEMATICS[name]); hero.onTap({}); const I = ROAD_TRICKS[name];
     if (name === 'fly') { b.run(5); assert.ok(b.find('Balloon bunch').visible && land() < -I.high + .5, 'up in the air'); b.run(I.end - 4.9); assert.ok(!b.find('Balloon bunch').visible && land() > -JOURNEY.hill.high - .01); }
@@ -600,6 +602,18 @@ test('dinner: with reduced motion everybody has rice', () => {
 
  test('Rice harvest and mill Watch integration', () => {
   for (const index of [2, 3]) {
+    const b = open(index), hero = b.target('pak-tani');
+    assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    assert.deepEqual(b.scene.humanView.targetIds, ['shania']);
+    b.scene.watch.start(); assert.equal(hero.cinematic(), null);
+    b.scene.reset(); assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+ test('Rice warehouse and road Watch integration', () => {
+  for (const index of [4, 5]) {
     const b = open(index), hero = b.target('pak-tani');
     assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
     assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());

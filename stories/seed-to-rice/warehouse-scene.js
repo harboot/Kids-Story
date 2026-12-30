@@ -1,10 +1,11 @@
+import { createWarehouseFilm } from './warehouse-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -63,7 +64,7 @@ const lerp = (a, b, k) => a + (b - a) * k, part = (t, window) => Math.max(0, Mat
 const between = (a, b, u) => { const k = smooth(u), turn = Math.atan2(Math.sin(b[2] - a[2]), Math.cos(b[2] - a[2])); return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), a[2] + turn * k]; };
 
 export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warehouse'), ...WAREHOUSE_POSE, renderScene: scene, intro: WAREHOUSE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warehouse'), ...WAREHOUSE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe2f6, fog: [40, 112], fogColor: 0xe4eef0, hemisphere: [0xf4faff, 0xa8a090, 2.3], sun: { color: 0xfff2d8, intensity: 1.9, position: [-5, 10, 8] } });
   const sky = addSky(THREE, scene, { top: 0x3f98e4, mid: 0x98d2f4, horizon: 0xf4f4e4, sun: { direction: [-.5, .6, .5], color: 0xfff6d0, size: 5 } });
@@ -73,9 +74,10 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
 
   const go = createPathMover([[...L.hold].toSpliced(1, 0, 0), [...L.follow].toSpliced(1, 0, 0)]), homeward = createPathMover([[L.follow[0], 0, L.follow[1]], [L.hero.x, 0, L.hero.z]]), girlWay = createPathMover([[L.watch[0], 0, L.watch[1]], [-3, 0, 0], [L.shania.x, 0, L.shania.z]]);
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, shania]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createWarehouseFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); Object.assign(line, { pour: 0, weight: 0, sew: 0, speed: 0 }); high = 0; clearSacks(); } });
-  const ready = () => clock.settled && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
+  const ready = () => !film.playing && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
   let next = 0, now = TRICKS.order[0], heading = 0, girlHeading = 0, time = 0, high = 0, stacked = STORE.stacked + 1, clearing = false;
   const clearSacks = () => { for (const sack of [...riders, ...small]) sack.size = 0; for (let i = 0; i < TRICKS.tower.sacks; i++) lifted.put(i, [0, -3, 0], 0, 0); };
   const story = {
@@ -104,17 +106,17 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
     const [fx, fz, yaw] = forklift.pose, forks = [fx + Math.sin(yaw) * REACH, forklift.fork + .02, fz + Math.cos(yaw) * REACH], stops = [STORE.start, STORE.sew, STORE.end];
     if (t < S.ride[0]) put(sack, mix(STORE.fill, BELT(stops[0]), smooth(part(t, S.hop))).map((v, i) => (i === 1 ? v + arc(part(t, S.hop), .35) : v))); else if (t < S.lift[0]) put(sack, BELT(t < S.out[0] ? lerp(stops[0], stops[1], smooth(part(t, S.ride))) : lerp(stops[1], stops[2], smooth(part(t, S.out))))); else if (t < S.lay[0]) put(sack, forks, yaw + Math.PI); else { leapTo(sack, forks, STORE.stacked, part(t, S.lay), .15); if (t >= S.lay[1]) { sack.size = 0; sizes[STORE.stacked] = 1; } }
     ask(shania, 'clap', hold(t, [2.4, 4.4], .6)); ask(packer, 'wave', hold(t, [4.2, 5.4], .7)); ask(shania, 'wave', hold(t, [9, 10.4], .7)); ask(packer, 'clap', hold(t, [10.8, 12], .6)); everybody(hold(t, [S.cheer[0] - .2, S.cheer[1]], .6));
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(S.pour[0])) sound('whitepour');
-    if (clock.passed(S.ding)) { sound('ding'); sparkle(STORE.dial[0], 2.4, STORE.dial[1] + .3, 0xffe07a, 8); }
-    if (clock.passed(S.hop[1])) sound('thump');
-    if (clock.passed(S.ride[0] + .1) || clock.passed(S.out[0])) sound('belt');
-    if (clock.passed(S.follow[0] + .1) || clock.passed(S.home[0] + .1)) sound('steps');
-    if (clock.passed(S.sew[0] + .1)) sound('sew');
-    if (clock.passed(S.lift[0])) sound('lift');
-    if (clock.passed(S.reverse[0])) sound('beep');
-    if (clock.passed(S.lay[1])) { sound('thump'); sparkle(...stackSpot(STORE.stack, STORE.stacked), 0xffffff); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.2, .2, 0xffffff); }
+    if (passed(.1)) sound('morning');
+    if (passed(S.pour[0])) sound('whitepour');
+    if (passed(S.ding)) { sound('ding'); sparkle(STORE.dial[0], 2.4, STORE.dial[1] + .3, 0xffe07a, 8); }
+    if (passed(S.hop[1])) sound('thump');
+    if (passed(S.ride[0] + .1) || passed(S.out[0])) sound('belt');
+    if (passed(S.follow[0] + .1) || passed(S.home[0] + .1)) sound('steps');
+    if (passed(S.sew[0] + .1)) sound('sew');
+    if (passed(S.lift[0])) sound('lift');
+    if (passed(S.reverse[0])) sound('beep');
+    if (passed(S.lay[1])) { sound('thump'); sparkle(...stackSpot(STORE.stack, STORE.stacked), 0xffffff); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.2, .2, 0xffffff); }
   }
 
   function work(n, dt) {
@@ -163,21 +165,24 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const frame = dt > 0 ? dt : 0, t = clock.update(frame); time += frame;
-    if (!clock.settled) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    const frame = dt > 0 ? dt : 0, t = storyTime; time += frame;
+    if (film.playing) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); }
+    passed = () => false;
     join(frame);
     for (const thing of [hero, ...crowd, forklift, store, traffic, village, egrets, sky, sparkles]) thing.update(frame);
     hero.object.position.y = high; for (const sack of [...riders, ...small]) sack.show();
     stream.pour(line.pour, [STORE.fill[0], 1.45, STORE.fill[2]], [STORE.fill[0], STORE.fill[1] + .72, STORE.fill[2]], time);
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, ...crowd, together, forklift, store, traffic, village, egrets, sky]) thing.reset();
-    sparkles.clear(); next = heading = girlHeading = time = high = 0; stacked = STORE.stacked + 1; clearing = false; now = TRICKS.order[0]; for (const sack of small) Object.assign(sack, { fill: 1, closed: true }); clearSacks(); stream.hide(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, hero, ...crowd, together, forklift, store, traffic, village, egrets, sky]) thing.reset();
+    sparkles.clear(); next = heading = girlHeading = time = high = 0; stacked = STORE.stacked + 1; clearing = false; now = TRICKS.order[0]; for (const sack of small) Object.assign(sack, { fill: 1, closed: true }); clearSacks(); stream.hide(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.warehouse, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, ...[...crowd, forklift, ...store.targets, ...traffic.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
