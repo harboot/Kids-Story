@@ -3,8 +3,10 @@ export default Object.freeze({
   title: 'Leonardo da Vinci: Pelukis dan Penemu',
   canvasLabel: 'Cerita 3D interaktif Leonardo da Vinci: Pelukis dan Penemu',
   scenes: {
-    hills: { title: 'Anak di Perbukitan', text: 'Di desa Vinci, Leonardo kecil suka mengamati apa saja. Bagaimana burung bisa melayang di langit?' },
-    shield: { title: 'Perisai Monster', text: 'Leonardo melukis monster di perisai bundar. Gambarnya seperti hidup sampai Ayah melompat kaget. Waa!' },
+    hills: { title: 'Anak di Perbukitan', text: 'Di desa Vinci, Leonardo kecil suka mengamati apa saja. Bagaimana burung bisa melayang di langit?',
+      narration: ["Dahulu kala, Leonardo kecil tinggal di dekat desa Vinci.","Ia suka mengamati dunia di sekitarnya dengan saksama.","Seekor burung berputar di atas bukit, dan Leonardo berlari melihatnya.","Ia menunjuk ke atas dan mengamati sayapnya.","Bagaimana burung bisa tetap terbang di langit?","Leonardo merentangkan tangan, lalu menggambar burung itu.","Ia terus mengamati dan bertanya-tanya."] },
+    shield: { title: 'Perisai Monster', text: 'Leonardo melukis monster di perisai bundar. Gambarnya seperti hidup sampai Ayah melompat kaget. Waa!',
+      narration: ["Ada cerita tentang Leonardo muda dan sebuah perisai bundar.","Leonardo melukis monster pada perisai itu.","Ayahnya masuk ke dalam ruangan.","Monster lukisan itu tampak begitu nyata!","Ayah terkejut dan melompat saat melihatnya.","Lalu ayah dan anak tertawa bersama.","Leonardo memandang lukisannya yang sudah selesai."] },
     angel: { title: 'Malaikat Kecil', text: 'Leonardo belajar di bengkel yang ramai. Ia melukis satu malaikat kecil, begitu lembut sampai semua berhenti melihat.' },
     ball: { title: 'Bola Emas', text: 'Ayo tarik! Bola emas raksasa naik ke puncak kubah. Leonardo menggambar mesin-mesin pengangkat.' },
     horse: { title: 'Kuda Raksasa', text: 'Di Milan, Leonardo membuat kuda dari tanah liat setinggi rumah! Sebelumnya ia mengamati kuda asli dengan teliti.' },

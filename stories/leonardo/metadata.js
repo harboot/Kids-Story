@@ -9,10 +9,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'hills',
   title: 'The Boy in the Hills',
   text: 'In the village of Vinci, little Leonardo looks at everything. How does a bird stay up in the sky?',
+  narration: ["Long ago, young Leonardo lived near the village of Vinci.","He loved to look closely at the world around him.","A bird circles above the hills, and Leonardo runs to see it.","He points up and watches its wings.","How does a bird stay up in the sky?","Leonardo spreads his arms, then draws the bird.","He keeps looking and wondering."],
 }), Object.freeze({
   id: 'shield',
   title: 'The Monster Shield',
   text: 'Leonardo paints a monster on a round shield. It looks so real that Father jumps. Boo!',
+  narration: ["A story tells of young Leonardo and a round shield.","Leonardo paints a monster on the shield.","His father comes into the room.","The painted monster looks so real!","Father jumps in surprise when he sees it.","Then father and son laugh together.","Leonardo looks at his finished painting."],
 }), Object.freeze({
   id: 'angel',
   title: 'The Angel',
