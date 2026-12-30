@@ -39,10 +39,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'river',
   title: 'The River Slide',
   text: 'Bubble, bubble, here is the spring! Plip slides down the river and over the waterfall. Wheee!',
+  narration: ['Water bubbles up from a spring.','Plip and Plop appear in the water.','The friends begin to flow down the river.','They travel along the winding stream.','Plip and Plop move with the current.','A waterfall lies just ahead!','Splash! They reach the pool below.'],
 }), Object.freeze({
   id: 'village',
   title: 'Water for the Village',
   text: 'The river brings water to the rice fields. The plants grow, and the whole village says thank you.',
+  narration: ['Plip and Plop drift along a canal.','The canal carries river water towards a village.','The friends arrive near the fields.','Water spreads into the rice fields.','The flowing water turns a water wheel.','People use water for their gardens and washing.','Water helps the rice grow, and the village is glad.'],
 }), Object.freeze({
   id: 'waterworks',
   title: 'Clean and Clear',
