@@ -1,3 +1,5 @@
+import { FIRST_STEP_TIME } from '../stories/armstrong/first-step-watch.js';
+import { FARM_TIME } from '../stories/armstrong/farm-watch.js';
 import { LAUNCH_TIME } from '../stories/armstrong/launch-watch.js';
 import { EAGLE_TIME } from '../stories/armstrong/eagle-watch.js';
 import { GEMINI_TIME } from '../stories/armstrong/gemini-watch.js';
@@ -301,8 +303,8 @@ test('first-step: Neil climbs down, steps into the dust and walks out; twice', (
   const b = open(8), neil = b.find('Neil');
   for (let last = stepAt(0), t = 0; t < FS.settle; t += 1 / 60) { const at = stepAt(t); assert.ok(Math.hypot(at.x - last.x, at.y - last.y, at.z - last.z) < .1 && at.y >= -.001, `at ${t}`); last = at; }
   for (let play = 0; play < 2; play++) {
-    b.run(1); assert.ok(neil.position.y > 1.9);
-    b.run(FS.settle); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && Math.abs(neil.position.y) < .02);
+    b.scene.watch.start(); b.film(FIRST_STEP_TIME(1)); assert.ok(neil.position.y > 1.9);
+    b.film(70 - FIRST_STEP_TIME(1)); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && Math.abs(neil.position.y) < .02);
     b.scene.reset();
   }
   b.loader.unload();
@@ -310,7 +312,7 @@ test('first-step: Neil climbs down, steps into the dust and walks out; twice', (
 
 test('first-step: the hops, the flag and the Earth take turns', () => {
   const b = open(8), hero = b.target('neil'), neil = b.find('Neil');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film'); b.scene.reset();
   b.run(FS.settle + 1);
   for (const name of [...STEP_TRICKS.order, STEP_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), STEP_CINEMATICS[name]); hero.onTap({});
@@ -327,9 +329,9 @@ test('farm: Neil walks to his students and the paper plane flies a loop back to 
   const b = open(9), neil = b.find('Neil'), plane = b.find('Paper plane');
   for (let last = planeAt(0), u = 0; u <= 1; u += 1 / 240) { const at = planeAt(u); assert.ok(Math.hypot(at.x - last.x, at.y - last.y, at.z - last.z) < .2); last = at; }
   for (let play = 0; play < 2; play++) {
-    b.run(1); assert.ok(neil.position.z < -5);
-    b.run(6); assert.ok(plane.position.y > 2.5);
-    b.run(HS.settle - 6); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && Math.abs(plane.position.x - planeAt(0).x) < .02);
+    b.scene.watch.start(); b.film(FARM_TIME(1)); assert.ok(neil.position.z < -5);
+    b.film(FARM_TIME(7) - FARM_TIME(1)); assert.ok(plane.position.y > 2.5);
+    b.film(70 - FARM_TIME(7)); assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02 && Math.abs(plane.position.x - planeAt(0).x) < .02);
     b.scene.reset();
   }
   b.loader.unload();
@@ -337,7 +339,7 @@ test('farm: Neil walks to his students and the paper plane flies a loop back to 
 
 test('farm: the plane, the story and the fireflies take turns', () => {
   const b = open(9), hero = b.target('neil');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film'); b.scene.reset();
   b.run(HS.settle + 1);
   for (const name of [...FARM_TRICKS.order, FARM_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), FARM_CINEMATICS[name]); hero.onTap({});
@@ -391,6 +393,17 @@ test('Armstrong first flight and model planes Watch integration', () => {
  test('Armstrong launch and Eagle Watch integration', () => {
   for (const [index, id] of [[6, 'rocket'], [7, 'eagle']]) {
     const b = open(index), hero = b.target(id);
+    assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    b.scene.watch.start(); assert.equal(hero.cinematic(), null);
+    b.scene.reset(); assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+ test('Armstrong first step and farm Watch integration', () => {
+  for (const index of [8, 9]) {
+    const b = open(index), hero = b.target('neil');
     assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
     assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());
     b.scene.watch.start(); assert.equal(hero.cinematic(), null);

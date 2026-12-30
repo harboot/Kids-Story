@@ -1,10 +1,11 @@
+import { createFirstStepFilm } from './first-step-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { neilPose } from './camera.js';
@@ -61,7 +62,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 });
 
 export function createFirstStepScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'first-step'), ...STEP_POSE, renderScene: scene, intro: STEP_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'first-step'), ...STEP_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x070c22, hemisphere: [0xf4f8ff, 0x5a6488, 1.8], sun: { color: 0xfff0d0, intensity: 2.3, position: [8, 9, 9] } });
   const sound = createStorySound(audio);
@@ -74,9 +75,10 @@ export function createFirstStepScene({ THREE, scene, audio, reducedMotion = () =
   // The trail of prints from the foot of the ladder, one for every step.
   const prints = Array.from({ length: 7 }, (_, i) => { const u = (i + .5) / 7, one = addGroup(THREE, scene, 'Step print', FOOT[0] * (1 - u) + (i % 2 ? .22 : -.22), 0, FOOT[1] * (1 - u)), o = shapesOf(THREE, kit)(one); one.rotation.y = Math.atan2(-FOOT[0], -FOOT[1]); o.ball(0x6a6f7a, 0, .02, 0, .14, .03, .25); for (let k = -1; k <= 1; k++) o.box(0x565b66, 0, .055, k * .12, .2, .01, .04); return one; });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createFirstStepFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = Math.PI;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -102,12 +104,12 @@ export function createFirstStepScene({ THREE, scene, audio, reducedMotion = () =
     neil.object.position.y = at.y;
     carry(t >= S.walk[0], clamp(span(t, S.plant))); flag.ripple = hold(t, [S.plant[1], S.cheer[1] - .4], .4);
     show(t < S.walk[0] ? (t >= S.step[1] ? 1 : 0) : 1 + Math.floor(w * 6));
-    if (clock.passed(S.hello[0])) sound('hello');
-    for (let i = 0; i < 4; i++) if (clock.passed(S.climb[0] + i * .85)) sound('count');
-    if (clock.passed(S.step[1])) { sound('pop'); sparkle(FOOT[0], .4, FOOT[1], 0xfff4d8, 22); }
-    if (clock.passed(S.walk[0] + .2)) sound('steps');
-    if (clock.passed(S.plant[1])) { sound('rustle'); sparkle(FLAG[0], .4, FLAG[1], 0xfff4d8, 18); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(S.hello[0])) sound('hello');
+    for (let i = 0; i < 4; i++) if (passed(S.climb[0] + i * .85)) sound('count');
+    if (passed(S.step[1])) { sound('pop'); sparkle(FOOT[0], .4, FOOT[1], 0xfff4d8, 22); }
+    if (passed(S.walk[0] + .2)) sound('steps');
+    if (passed(S.plant[1])) { sound('rustle'); sparkle(FLAG[0], .4, FLAG[1], 0xfff4d8, 18); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n) {
@@ -129,19 +131,22 @@ export function createFirstStepScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [eagle, neil, flag, friends, earth, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, neil, flag, eagle, friends, earth]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, neil, flag, eagle, friends, earth]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); heading = L.yaw; update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); mergeColoredParts(THREE, scene);
   reset();
-  return template.complete({ update, reset, music: MUSIC['first-step'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['first-step'], tapTargets: [
     { id: 'neil', object: neil.object, hit: neil.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[{ id: 'flag', object: flag.object, hit: flag.hit, onTap: () => flag.tap() }, { id: 'eagle', object: eagle.object, hit: eagle.hit, onTap: () => { sound('puff'); } }, ...friends.targets, earth.target].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
