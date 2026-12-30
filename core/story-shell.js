@@ -267,6 +267,16 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   });
   // A scene may offer coloring (`coloring` in the story definition, a factory per scene
   // id); the screen and its tools load on the first tap.
+  const puzzleButton = $('#enter-puzzle');
+  puzzleButton.addEventListener('click', async () => {
+    const create = story?.puzzle?.[active?.id];
+    if (!create || ar.busy || picker.open || fade.active || root.dataset.state !== 'playing') return;
+    try {
+      const { openPuzzle } = await import('./puzzle.js');
+      const config = create({ THREE, audio, reducedMotion });
+      openPuzzle({ THREE, root, config, onClose: () => puzzleButton.focus({ preventScroll: true }) });
+    } catch (error) { console.error(error); showARStatus('Puzzle tidak dapat dibuka'); }
+  });
   const colorButton = $('#enter-coloring');
   let colorPages = {}, coloring = null, colorLoading = false;
   async function openColoring() {
@@ -297,6 +307,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     };
   }
   function refreshARButton() {
+    puzzleButton.hidden = !active || Boolean(drone) || typeof story?.puzzle?.[active.id] !== 'function';
     colorButton.hidden = !active || Boolean(drone) || typeof colorPages[active.id] !== 'function';
     arButton.hidden = !active || Boolean(drone)
       || typeof arModels[active.id] !== 'function';
