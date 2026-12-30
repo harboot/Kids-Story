@@ -7,8 +7,8 @@ import { HILLS_POSE, HILLS_STEPS as S, TRICKS, TRICK_CINEMATICS, hillsGround } f
 import { SHIELD_POSE, SHIELD_STEPS as SS, TRICKS as SHIELD_TRICKS, TRICK_CINEMATICS as SHIELD_CINEMATICS, shieldGround } from '../stories/leonardo/shield-scene.js';
 import { ANGEL_POSE, ANGEL_STEPS as AS, TRICKS as ANGEL_TRICKS, TRICK_CINEMATICS as ANGEL_CINEMATICS, angelGround } from '../stories/leonardo/angel-scene.js';
 import { BALL_POSE, BALL_STEPS as BS, TRICKS as BALL_TRICKS, TRICK_CINEMATICS as BALL_CINEMATICS, ballGround } from '../stories/leonardo/ball-scene.js';
-import { HORSE_INTRO, HORSE_POSE, HORSE_STEPS as GS, TRICKS as HORSE_TRICKS, TRICK_CINEMATICS as HORSE_CINEMATICS, horseGround } from '../stories/leonardo/horse-scene.js';
-import { SUPPER_INTRO, SUPPER_POSE, SUPPER_STEPS as LS, TRICKS as SUPPER_TRICKS, TRICK_CINEMATICS as SUPPER_CINEMATICS, supperGround } from '../stories/leonardo/supper-scene.js';
+import { HORSE_POSE, HORSE_STEPS as GS, TRICKS as HORSE_TRICKS, TRICK_CINEMATICS as HORSE_CINEMATICS, horseGround } from '../stories/leonardo/horse-scene.js';
+import { SUPPER_POSE, SUPPER_STEPS as LS, TRICKS as SUPPER_TRICKS, TRICK_CINEMATICS as SUPPER_CINEMATICS, supperGround } from '../stories/leonardo/supper-scene.js';
 import { NOTEBOOKS_INTRO, NOTEBOOKS_POSE, NOTEBOOKS_STEPS as NS, TRICKS as NOTE_TRICKS, TRICK_CINEMATICS as NOTE_CINEMATICS, notebooksGround } from '../stories/leonardo/notebooks-scene.js';
 import { SMILE_INTRO, SMILE_POSE, SMILE_STEPS as MS, TRICKS as SMILE_TRICKS, TRICK_CINEMATICS as SMILE_CINEMATICS, smileGround } from '../stories/leonardo/smile-scene.js';
 import { GREAT_BIRD_INTRO, GREAT_BIRD_POSE, GREAT_BIRD_STEPS as GB, TRICKS as BIRD_TRICKS, TRICK_CINEMATICS as BIRD_CINEMATICS, greatBirdGround } from '../stories/leonardo/great-bird-scene.js';
@@ -180,14 +180,14 @@ test('ball: within the phone budget', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`horse: the cameras clear the walls, the horses and everybody (scale ${scale})`, () => {
-  for (const plan of [HORSE_INTRO, ...Object.values(HORSE_CINEMATICS)]) assertCameraClear(plan, horseGround, 30, scale, HORSE_POSE);
+  for (const plan of Object.values(HORSE_CINEMATICS)) assertCameraClear(plan, horseGround, 30, scale, HORSE_POSE);
 });
 
 test('horse: the clay horse gets its head, the children come and everybody is in place; twice', () => {
   const b = open(4), man = b.find('Leonardo'), nina = b.find('Nina');
   for (let play = 0; play < 2; play++) {
-    b.run(.5); assert.ok(b.find('Head frame').visible && nina.position.x < -6, 'the horse is not finished, the children are away');
-    b.run(GS.settle + .2);
+    b.scene.watch.start(); b.film(.5); assert.ok(b.find('Head frame').visible && nina.position.x < -6, 'the horse is not finished, the children are away');
+    b.film(69.4); b.scene.reset();
     assert.ok(!b.find('Head frame').visible && nina.position.x > -4 && Math.hypot(man.position.x, man.position.z) < .02);
     assert.ok(!b.find('Sketch book').visible && !b.find('Horse drawing').visible);
     b.scene.reset();
@@ -197,7 +197,7 @@ test('horse: the clay horse gets its head, the children come and everybody is in
 
 test('horse: drawing, the living horse and the children take turns, and everything is put away', () => {
   const b = open(4), hero = b.target('maestro'), nina = b.find('Nina');
-  b.run(GS.settle + 1);
+  b.scene.watch.start(); b.scene.reset();
   const home = { x: nina.position.x, z: nina.position.z };
   for (const name of [...HORSE_TRICKS.order, HORSE_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), HORSE_CINEMATICS[name]); hero.onTap({}); b.run(3);
@@ -217,14 +217,14 @@ test('horse: within the phone budget', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`supper: the cameras clear the walls, the scaffold and everybody (scale ${scale})`, () => {
-  for (const plan of [SUPPER_INTRO, ...Object.values(SUPPER_CINEMATICS)]) assertCameraClear(plan, supperGround, 25, scale, SUPPER_POSE);
+  for (const plan of Object.values(SUPPER_CINEMATICS)) assertCameraClear(plan, supperGround, 25, scale, SUPPER_POSE);
 });
 
 test('supper: he paints on the scaffold, comes down, and the picture is finished; twice', () => {
   const b = open(5), man = b.find('Leonardo'), prior = b.find('Father Prior');
   for (let play = 0; play < 2; play++) {
-    b.run(.5); assert.ok(man.position.y > 1.1 && prior.position.x > 6 && !b.find('Painted friends far right').visible);
-    b.run(LS.settle + .2);
+    b.scene.watch.start(); b.film(.5); assert.ok(man.position.y > 1.1 && prior.position.x > 6 && !b.find('Painted friends far right').visible);
+    b.film(69.4); b.scene.reset();
     assert.ok(Math.abs(man.position.y) < .01 && Math.hypot(man.position.x, man.position.z) < .02 && prior.position.x < 3);
     assert.ok(b.find('Painted friends far right').visible && !b.find('Paint brush').visible && !b.find('Candle flame').visible);
     b.scene.reset();
@@ -234,7 +234,7 @@ test('supper: he paints on the scaffold, comes down, and the picture is finished
 
 test('supper: thinking, painting and a whole day take turns, and everything is put away', () => {
   const b = open(5), hero = b.target('maestro'), sky = b.scene.scene.background;
-  b.run(LS.settle + 1);
+  b.scene.watch.start(); b.scene.reset();
   const rest = sky.getHex();
   for (const name of [...SUPPER_TRICKS.order, SUPPER_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), SUPPER_CINEMATICS[name]); hero.onTap({}); b.run(2);
@@ -457,6 +457,25 @@ test('Leonardo hills and shield Watch integration', () => {
 test('Leonardo angel and ball Watch integration', () => {
   for (const index of [2, 3]) {
     const b = open(index), film = b.scene.watch, hero = b.target('apprentice');
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+
+test('Leonardo horse and supper Watch integration', () => {
+  for (const index of [4, 5]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('maestro');
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);
     assert.equal(film.shots.length, 7);
