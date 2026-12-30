@@ -7,10 +7,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'good-morning',
   title: 'Good Morning, Momo!',
   text: 'In the morning, Kirana folds her blanket. Momo rolls himself up inside it! Oops, let\'s try again.',
+  narration: ["Morning sunshine fills Kirana's room.","What's wriggling inside the blanket?","Momo pops out, all rolled up!","Oops! Momo spins free of the blanket.","Kirana and Momo try folding it together.","One fold, then another. The blanket is tidy!","A flower blooms. Good morning, Momo!"],
 }), Object.freeze({
   id: 'breakfast',
   title: 'A Rainbow Breakfast',
   text: 'Momo hides from the broccoli. Kirana makes a rainbow of fruits and vegetables! One tiny bite, and crunch, it tastes good!',
+  narration: ["Kirana offers Momo some broccoli.","Oh! Momo hides behind a basket.","He peeks out to see what Kirana is doing.","Kirana arranges fruits and vegetables.","Red, orange, yellow, green: a rainbow!","Momo comes closer to try a little bite.","Crunch! It tastes good. A flower blooms!"],
 }), Object.freeze({
   id: 'brush',
   title: 'Brush, Brush, Brush',

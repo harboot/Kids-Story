@@ -4,7 +4,8 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createBreakfastFilm } from './breakfast-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -56,7 +57,7 @@ const BRIM = 1.5; // how high the pot sits on his head
 const toBoard = Math.atan2(-L.kirana.x, TABLE.z + .3 - L.kirana.z);
 
 export function createBreakfastScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'breakfast'), ...BREAKFAST_POSE, framing: { far: FAR }, renderScene: scene, intro: BREAKFAST_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'breakfast'), ...BREAKFAST_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xcdeeff, hemisphere: [0xfffaf0, 0xd0a888, 2.25], sun: { color: 0xffeecc, intensity: 1.9, position: [4, 8, 7] } });
   const sound = createStorySound(audio);
@@ -67,8 +68,10 @@ export function createBreakfastScene({ THREE, scene, audio, reducedMotion = () =
   const hat = addGroup(THREE, scene, 'Pot hat'); { const { pipe } = shapesOf(THREE, kit)(hat); pipe(0x58b4d8, 0, .25, 0, .56, .66, .5, 18); pipe(0xfffaf0, 0, .04, 0, .68, .68, .08, 18); pipe(0x33211c, .85, .12, 0, .05, .05, .5, 7).rotation.z = Math.PI / 2; }
   const way = createPathMover([[L.counter[0], 0, L.counter[1]], [2.9, 0, -1.6], [L.kirana.x, 0, L.kirana.z]]), come = createPathMover([[L.hide[0], 0, L.hide[1]], [-1.7, 0, -3.1], [-.5, 0, -1.2], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), taste = createActionClock(TASTES.end, { onEnd: calm });
-  const ready = () => clock.settled && !taste.active;
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createBreakfastFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const taste = createActionClock(TASTES.end, { onEnd: calm });
+  const ready = () => !film.playing && !taste.active;
   let next = 0, now = TASTES.order[0], turned = 0, heading = .5, beat = 0;
   const story = {
     cinematic: () => (ready() ? TASTE_CINEMATICS[TASTES.order[next]] : null),
@@ -116,16 +119,16 @@ export function createBreakfastScene({ THREE, scene, audio, reducedMotion = () =
     else if (t > S.bite[0] - .1) eat('broccoli', t - S.bite[0] + .1, [0, .6], [.9], .5); else treat(null);
     friends.state.rows = part(t, S.lay) * ROWS; friends.state.ripple = hold(t, [10.6, 12], .5);
 
-    if (clock.passed(.2)) sound('hello');
-    if (clock.passed(2.3)) sound('uhoh');
-    if (clock.passed(S.walk[0])) sound('steps');
+    if (passed(.2)) sound('hello');
+    if (passed(2.3)) sound('uhoh');
+    if (passed(S.walk[0])) sound('steps');
     if (t > S.lay[0] && t < S.lay[1] && counted(friends.state.rows + .6)) { sound('pop'); sparkle(0, 1, TABLE.z, [0xf0483e, 0xff8f2e, 0xffd24a, 0x58c04e, 0x4a6ae0, 0x9a4fd0][Math.min(5, beat - 1)], 9); }
-    if (clock.passed(S.drop[0] + .55)) sound('clank');
-    if (clock.passed(S.come[0]) || clock.passed(8.3)) sound('hop');
-    if (clock.passed(S.bite[0] + .8)) { sound('crunch'); sparkle(.3, 1, 1.3, 0x7fcb54, 8); }
-    if (clock.passed(S.colours[0] + .1)) { sound('xylophone'); sparkle(0, 1.4, .3, 0xffffff, 20, { spread: 2 }); }
-    if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xffd24a, 22); }
-    if (clock.passed(S.cheer[0] + .3)) sound('cheer');
+    if (passed(S.drop[0] + .55)) sound('clank');
+    if (passed(S.come[0]) || passed(8.3)) sound('hop');
+    if (passed(S.bite[0] + .8)) { sound('crunch'); sparkle(.3, 1, 1.3, 0x7fcb54, 8); }
+    if (passed(S.colours[0] + .1)) { sound('xylophone'); sparkle(0, 1.4, .3, 0xffffff, 20, { spread: 2 }); }
+    if (passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xffd24a, 22); }
+    if (passed(S.cheer[0] + .3)) sound('cheer');
   }
 
   function work(n) {
@@ -151,20 +154,23 @@ export function createBreakfastScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t, step);
     else if (taste.update(step) >= 0 && taste.active) work(taste.t);
+    passed = () => false;
     for (const thing of [momo, kirana, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, taste, momo, kirana, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [taste, momo, kirana, friends]) thing.reset();
     sparkles.clear(); next = beat = 0; now = TASTES.order[0]; heading = -.35; turned = .55; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); momo.set({ ...L.momo, flowers: 10, wrap: 1 }); momo.update(0); for (const object of Object.values(treats)) object.visible = true; friends.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC.breakfast, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.breakfast, tapTargets: [
     { id: 'momo', object: momo.object, hit: momo.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[kirana, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
