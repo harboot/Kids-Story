@@ -4,6 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/egg-to-butterfly/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/egg-to-butterfly/music.js';
+import { FEAST_TIME } from '../stories/egg-to-butterfly/feast-watch.js';
+import { GROWING_TIME } from '../stories/egg-to-butterfly/growing-watch.js';
 import { EGG_TIME } from '../stories/egg-to-butterfly/egg-watch.js';
 import { HATCH_TIME } from '../stories/egg-to-butterfly/hatch-watch.js';
 import { EGG_INTRO, EGG_LAYOUT as L, EGG_POSE, EGG_STEPS as S, TINY, WONDERS, WONDER_CINEMATICS, eggGround } from '../stories/egg-to-butterfly/egg-scene.js';
@@ -220,7 +222,8 @@ test('hatch: with reduced motion she is already out of her shell', () => {
 test('feast: she takes one bite, eats the leaf row by row and gets round; twice', () => {
   const b = open(2), left = () => b.find('Leaf left').geometry.drawRange.count;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0; const to = time => { const end = FEAST_TIME(time); while (t < end) { const dt = Math.min(1/60, end - t); b.scene.watch.update(dt); b.scene.update(dt); t += dt; } };
     to(FS.first[0]); const whole = left(); to(FS.yum[0]); assert.ok(left() < whole && left() > whole * .95, 'one bite');
     const before = b.find('Mila part').scale.x;
     let last = left(); for (const time of [5.5, 7, 8.5, 9.5]) { to(time); assert.ok(left() < last, `she eats on at ${time} s`); last = left(); }
@@ -233,9 +236,9 @@ test('feast: she takes one bite, eats the leaf row by row and gets round; twice'
 });
 
 test('feast: her mouth is where the leaf disappears', () => {
-  const b = open(2), p = new THREE.Vector3(); let t = 0;
+  const b = open(2), p = new THREE.Vector3(); let t = 0; b.scene.watch.start(); b.scene.update(0);
   for (let time = FS.rows[0] + .3; time < FS.rows[1] - .2; time += .1) {
-    const leaf = b.find('Leaf left'), before = leaf.geometry.drawRange.count; b.run(time - t); t = time; b.scene.scene.updateMatrixWorld(true);
+    const leaf = b.find('Leaf left'), before = leaf.geometry.drawRange.count; const end = FEAST_TIME(time); while (t < end) { const dt = Math.min(1/60, end - t); b.scene.watch.update(dt); b.scene.update(dt); t += dt; } b.scene.scene.updateMatrixWorld(true);
     const after = leaf.geometry.drawRange.count; if (after >= before || before === Infinity) continue;
     const at = leaf.geometry.attributes.position, middle = new THREE.Vector3(); for (let i = after; i < before; i++) middle.add(p.fromBufferAttribute(at, i)); middle.divideScalar(before - after); leaf.localToWorld(middle);
     const head = b.at('Mila head'); assert.ok(Math.hypot(head.x - middle.x, head.z - middle.z) < 1, `${Math.hypot(head.x - middle.x, head.z - middle.z).toFixed(2)} from her head at ${time.toFixed(1)} s`);
@@ -259,7 +262,7 @@ for (const [scene, index, steps, wonders] of [['feast', 2, FS, FEAST_WONDERS], [
 
 test('feast: eating again, floating and the heart take turns', () => {
   const b = open(2), mila = b.target('mila'), left = () => b.find('Leaf left').geometry.drawRange.count;
-  assert.equal(mila.cinematic(), null, 'not during the opening');
+  assert.ok(mila.cinematic(), 'Play is ready immediately');
   b.run(FS.settle + 1); const eaten = left(), home = b.at('Mila head').y;
   for (const name of [...FEAST_WONDERS.order, FEAST_WONDERS.order[0]]) {
     assert.equal(mila.cinematic(), FEAST_CINEMATICS[name]); mila.onTap({}); b.run(1.6);
@@ -279,7 +282,8 @@ test('feast: with reduced motion the leaf is already eaten', () => {
 test('growing: she gets out of her old skin, bigger than before; twice', () => {
   const b = open(3), eyes = () => b.find('Old skin').getObjectByName('Mila eyes');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0; const to = time => { const end = GROWING_TIME(time); while (t < end) { const dt = Math.min(1/60, end - t); b.scene.watch.update(dt); b.scene.update(dt); t += dt; } };
     assert.equal(b.find('Mila').visible, false); assert.ok(eyes().visible);
     to(GS.still[1] - .1); assert.ok(eyes().scale.y < .2, 'she sits still with closed eyes'); assert.equal(b.find('Mila').visible, false);
     to(GS.head[0]); assert.ok(b.find('Mila').visible);
@@ -294,7 +298,7 @@ test('growing: she gets out of her old skin, bigger than before; twice', () => {
 
 test('growing: the colours, the hat and the wheel take turns', () => {
   const b = open(3), mila = b.target('mila'), band = () => { const seen = new Set(); b.find('Mila').traverse(node => { if (node.isMesh && node.parent.name === 'Mila part') seen.add(node.material.color.getHex()); }); return seen.size; };
-  assert.equal(mila.cinematic(), null, 'not during the opening');
+  assert.ok(mila.cinematic(), 'Play is ready immediately');
   b.run(GS.settle + 1); const plain = band();
   for (const name of [...GROWING_WONDERS.order, GROWING_WONDERS.order[0]]) {
     assert.equal(mila.cinematic(), GROWING_CINEMATICS[name]); mila.onTap({}); b.run(3);
@@ -521,6 +525,19 @@ test('circle: with reduced motion the egg is already there', () => {
 
 test('Butterfly egg and hatch Watch integration', () => {
   for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, mila = b.target('mila');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(mila.cinematic(), 'Play is ready');
+    film.start(); assert.equal(mila.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(mila.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Butterfly feast and growing Watch integration', () => {
+  for (const index of [2, 3]) {
     const b = open(index), film = b.scene.watch, mila = b.target('mila');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);

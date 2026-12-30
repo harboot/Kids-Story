@@ -4,8 +4,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createFeastFilm } from './feast-watch.js';
 import { milaPose } from './camera.js';
 import { createCaterpillar } from './caterpillar.js';
 import { addCritters, addOtto } from './critters.js';
@@ -64,7 +65,7 @@ export const WONDER_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window))), lerp = (a, b, k) => a + (b - a) * k;
 
 export function createFeastScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'feast'), ...FEAST_POSE, renderScene: scene, intro: FEAST_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'feast'), ...FEAST_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xb4e4f4, fog: [44, 130], fogColor: 0xe8f2e4, hemisphere: [0xfffdf0, 0x9cbc70, 2.35], sun: { color: 0xfff0c0, intensity: 2.2, position: [-7, 11, 8] } });
   const sky = addSky(THREE, scene, { top: 0x3a94e2, mid: 0x98d4f2, horizon: 0xfdf2d4, sun: { direction: [.62, .5, -.6], color: 0xfff6cc, size: 5.2 } });
@@ -80,10 +81,12 @@ export function createFeastScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparkles = createSparkles(THREE, scene, { count: 60 }), spot = { x: 0, y: 0, z: 0 }, sparkle = ([x, y, z], tint, amount = 12) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1, tint }); };
 
   let next = 0, now = WONDERS.order[0], joy = 0, lift = 0, sway = 0, crumb = -1; const stretch = [0, 0, 0];
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = 0, passed = () => false;
+  const film = createFeastFilm({ y: Y, resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   function calm() { joy = lift = sway = 0; Object.assign(mila, { head: home, chew: 0, bulge: null, look: 0, rear: 1, reach: null, fat: ROUND }); plate.visible = false; top.main.eat(1); }
   function settled() { calm(); for (const other of top.others) other.eat(1); }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -107,12 +110,12 @@ export function createFeastScene({ THREE, scene, audio, reducedMotion = () => fa
     mila.chew = Math.max(hold(t, [S.first[0] + .2, S.yum[1]], .3), hold(t, S.rows, .4)); mila.bulge = t > S.yum[0] && t < 4.4 ? -.3 + 1.6 * part(t, [S.yum[0], 4.4]) : null;
     mila.fat = .86 + (ROUND - .86) * smooth(part(t, S.fat)) + .16 * hold(t, [S.burp[0] - .5, S.burp[0]], .4); mila.look = .35 * hold(t, [.6, 1.6], .5) - .3 * hold(t, S.yum, .4);
     mila.rear = Math.max(.5 * hold(t, S.yum, .4), smooth(part(t, [S.back[0] + .4, S.back[1] + .4]))); lift = 0; joy = hold(t, S.cheer, .6);
-    if (clock.passed(.3)) { sound('morning'); sound('crawl'); }
-    if (clock.passed(S.first[0] + .4)) { sound('crack'); sparkle([3, overLeaf(3) + .2, 1], 0x9ae05a, 8); }
-    if (clock.passed(S.yum[0] + .2)) sound('hello');
-    if (clock.passed(S.holes[0] + 1.5)) sound('munch');
-    if (clock.passed(S.burp[0])) { sound('burp'); sparkle([MIDDLE[0] + .5, Y + .6, .9], 0xd8f8a0, 10); }
-    if (clock.passed(S.cheer[0])) sound('giggle');
+    if (passed(.3)) { sound('morning'); sound('crawl'); }
+    if (passed(S.first[0] + .4)) { sound('crack'); sparkle([3, overLeaf(3) + .2, 1], 0x9ae05a, 8); }
+    if (passed(S.yum[0] + .2)) sound('hello');
+    if (passed(S.holes[0] + 1.5)) sound('munch');
+    if (passed(S.burp[0])) { sound('burp'); sparkle([MIDDLE[0] + .5, Y + .6, .9], 0xd8f8a0, 10); }
+    if (passed(S.cheer[0])) sound('giggle');
   }
 
   function work(n) {
@@ -142,22 +145,25 @@ export function createFeastScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), touched = nudge.step(step);
-    if (!clock.settled) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), touched = nudge.step(step);
+    if (film.playing) opening(t); else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    passed = () => false;
     const look = mila.look; mila.look += .3 * touched * Math.sin(t * 2.5);
     mila.object.position.set(sway, lift + .24 * (mila.fat - 1), 0); // rounder, so a little higher on the leaf
     for (const thing of [top, mila, garden, sky, sparkles]) thing.update(step);
     mila.look = look;
     for (const props of [set, landSet, highSet]) props.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, top, mila, garden, sky, nudge, set, landSet, highSet]) thing.reset();
-    sparkles.clear(); next = 0; crumb = -1; now = WONDERS.order[0]; calm(); update(0);
+  function resetPose() {
+    storyTime = elapsed = 0; passed = () => false;
+    for (const thing of [ wonder, top, mila, garden, sky, nudge, set, landSet, highSet]) thing.reset();
+    sparkles.clear(); next = 0; crumb = -1; now = WONDERS.order[0]; calm(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.feast, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.feast, tapTargets: [
     { id: 'mila', object: mila.object, hit: mila.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...set.targets, ...highSet.targets, ...landSet.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
