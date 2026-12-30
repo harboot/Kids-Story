@@ -50,10 +50,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'flight',
   title: 'The First Flight',
   text: 'One, two, three, fly! Mila dances over the meadow and drinks sweet nectar from a flower.',
+  narration: ['Mila waits on a twig, ready to fly.','One, two, three: she leaps into the air!','She finds her wings above the meadow.','Mila flies over the flowers and river.','She circles through the sunny sky.','Then she glides down to a flower.','Mila drinks sweet nectar with her long proboscis.'],
 }), Object.freeze({
   id: 'circle',
   title: 'A New Tiny Egg',
   text: 'By a quiet lake, as the moon comes up, Mila leaves one tiny egg under a green leaf. And the story begins again.',
+  narration: ['At twilight, Mila flies beside a quiet lake.','She approaches a green milkweed leaf.','Mila holds on beneath the leaf.','She bends her body to lay an egg.','One tiny egg is left under the leaf.','Mila moves alongside it.','A new life begins, and the cycle continues.'],
 }), closing]);
 export const metadata = Object.freeze({ id: 'egg-to-butterfly', title: 'Butterfly Life Cycle',
   canvasLabel: 'Butterfly Life Cycle interactive 3D story', scenes });
