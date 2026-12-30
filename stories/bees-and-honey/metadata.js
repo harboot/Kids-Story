@@ -39,10 +39,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'sharing',
   title: 'Pass It On',
   text: 'Home at last! Bibi gives the nectar to her sisters, and they pass it on, bee to bee.',
+  narration: ["Bibi returns to the hive carrying nectar.","She greets her sisters.","Bibi offers nectar to the first bee.","The sisters pass the nectar along.","Real honeybees transfer nectar mouth to mouth.","Together they move the nectar towards the storage cells.","The bees will continue turning nectar into honey."],
 }), Object.freeze({
   id: 'fanning',
   title: 'Busy Little Wings',
   text: 'The bees fan their wings all night. The nectar gets thick and golden. It is turning into honey!',
+  narration: ["Night falls over the hive.","Bibi and her sisters gather near the nectar.","Titi lifts some thin, runny nectar.","The bees fan their wings over it.","Moving air helps water evaporate from the nectar.","The nectar grows thicker as water leaves.","Slowly it becomes honey for the hive."],
 }), Object.freeze({
   id: 'wax',
   title: 'A Lid of Wax',
