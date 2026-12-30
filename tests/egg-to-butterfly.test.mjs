@@ -4,6 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/egg-to-butterfly/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/egg-to-butterfly/music.js';
+import { EGG_TIME } from '../stories/egg-to-butterfly/egg-watch.js';
+import { HATCH_TIME } from '../stories/egg-to-butterfly/hatch-watch.js';
 import { EGG_INTRO, EGG_LAYOUT as L, EGG_POSE, EGG_STEPS as S, TINY, WONDERS, WONDER_CINEMATICS, eggGround } from '../stories/egg-to-butterfly/egg-scene.js';
 import { BITTEN, HATCH_INTRO, HATCH_LAYOUT as HL, HATCH_POSE, HATCH_STEPS as HS, TRACK, WONDERS as HATCH_WONDERS, WONDER_CINEMATICS as HATCH_CINEMATICS, hatchGround } from '../stories/egg-to-butterfly/hatch-scene.js';
 import { FEAST_INTRO, FEAST_LAYOUT as FL, FEAST_POSE, FEAST_STEPS as FS, ROUND, WONDERS as FEAST_WONDERS, WONDER_CINEMATICS as FEAST_CINEMATICS, feastGround } from '../stories/egg-to-butterfly/feast-scene.js';
@@ -80,7 +82,8 @@ for (const [index, pose, settle] of [[0, EGG_POSE, S.settle], [1, HATCH_POSE, HS
 test('egg: the mother holds on under the leaf, lays one tiny egg and rests on a flower; twice', () => {
   const b = open(), tail = new THREE.Vector3();
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0; const to = time => { const next = EGG_TIME(time), delta = next - t; b.scene.watch.update(delta); b.scene.update(delta); t = next; };
     assert.equal(b.find('Mila the egg').visible, false);
     to(.1); assert.ok(b.at('Mother Monarch').length() > 12, 'she comes from far away');
     to(S.lay[0]); b.scene.scene.updateMatrixWorld(true);
@@ -141,7 +144,7 @@ test('egg: nothing jumps between frames, from the opening through the three wond
 
 test('egg: the clear shell, the rainbow rings and the swinging bell take turns', () => {
   const b = open(), mila = b.target('mila');
-  assert.equal(mila.cinematic(), null, 'not during the opening');
+  assert.ok(mila.cinematic(), 'Play is ready immediately');
   b.run(S.settle + 1);
   for (const name of [...WONDERS.order, WONDERS.order[0]]) {
     assert.equal(mila.cinematic(), WONDER_CINEMATICS[name]); mila.onTap({}); b.run(3);
@@ -167,7 +170,8 @@ test('hatch: the things in the garden stand clear of the flowers', () => {
 test('hatch: she nibbles a hole, looks out, eats her shell and creeps along the leaf; twice', () => {
   const b = open(1), left = () => b.find('Shell left').geometry.drawRange.count, p = new THREE.Vector3();
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; }, whole = left();
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0; const to = time => { const next = HATCH_TIME(time), delta = next - t; b.scene.watch.update(delta); b.scene.update(delta); t = next; }, whole = left();
     assert.equal(b.find('Mila').visible, false, 'the shell is closed');
     to(HS.peek[0] - .1); assert.ok(left() < whole);
     for (const part of [...b.find('Mila').children.filter(node => node.name === 'Mila part'), b.find('Mila head')]) { b.scene.scene.updateMatrixWorld(true); part.getWorldPosition(p); assert.ok(Math.hypot(p.x, p.z) < EGG.radius && p.y < HL.hang[1] - .3 && p.y > HL.hang[1] - EGG.height, `${part.name} is in the shell (${p.toArray().map(n => n.toFixed(2))})`); }
@@ -513,4 +517,17 @@ test('circle: the lullaby, the dance and the circle of life take turns', () => {
 test('circle: with reduced motion the egg is already there', () => {
   const scene = FACTORIES[9].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('New egg').visible && scene.scene.getObjectByName('Mila butterfly').position.distanceTo(new THREE.Vector3(...KL.rest)) < .05);
+});
+
+test('Butterfly egg and hatch Watch integration', () => {
+  for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, mila = b.target('mila');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(mila.cinematic(), 'Play is ready');
+    film.start(); assert.equal(mila.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(mila.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
 });

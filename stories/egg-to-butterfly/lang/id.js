@@ -6,9 +6,11 @@ export default Object.freeze({
   ar: { character: 'Mila si ulat', place: 'Taruh Mila' },
   scenes: {
     egg: { title: 'Telur Mungil',
-      text: 'Di bawah daun hijau, seekor kupu-kupu meninggalkan sebutir telur mungil. Ssst! Ada makhluk kecil sekali yang sedang tumbuh di dalamnya.' },
+      text: 'Di bawah daun hijau, seekor kupu-kupu meninggalkan sebutir telur mungil. Ssst! Ada makhluk kecil sekali yang sedang tumbuh di dalamnya.',
+      narration: ['Seekor kupu-kupu raja terbang di taman pada pagi hari.','Ia mendekati daun milkweed.','Kupu-kupu itu berpegangan di bawah daun.','Ia meninggalkan sebutir telur mungil di sana.','Lalu ia terbang ke sebuah bunga.','Cahaya matahari menyinari telur kecil itu.','Di dalamnya, seekor ulat mungil sedang tumbuh.'] },
     hatch: { title: 'Halo, Dunia!',
-      text: 'Krek, krek, pop! Seekor ulat mungil merayap keluar. Namanya Mila, dan ia lapar.' },
+      text: 'Krek, krek, pop! Seekor ulat mungil merayap keluar. Namanya Mila, dan ia lapar.',
+      narration: ['Beberapa hari kemudian, telur kecil itu mulai bergoyang.','Ada yang menggigiti lubang dari dalam.','Pop! Seekor ulat mungil mengintip keluar.','Namanya Mila, dan ia melihat ke sekeliling.','Mila lapar dan memakan sebagian cangkang telurnya.','Ia merayap keluar dan menyusuri daun.','Halo, Mila! Hidupmu sebagai ulat telah dimulai.'] },
     feast: { title: 'Nyam, Nyam, Nyam',
       text: 'Nyam, nyam, nyam! Mila makan daun milkweed sepanjang hari. Itu satu-satunya makanan yang ia suka.' },
     growing: { title: 'Baju yang Lebih Besar',

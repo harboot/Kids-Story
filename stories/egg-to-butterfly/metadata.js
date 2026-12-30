@@ -10,10 +10,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'egg',
   title: 'The Tiny Egg',
   text: 'Under a green leaf, a butterfly leaves one tiny egg. Shh! Somebody very small is growing inside.',
+  narration: ['A monarch butterfly flies through the morning garden.','She approaches a milkweed leaf.','The butterfly holds on beneath the leaf.','She leaves one tiny egg there.','Then she flies away to a flower.','Sunlight shines on the little egg.','Inside, a tiny caterpillar is growing.'],
 }), Object.freeze({
   id: 'hatch',
   title: 'Hello, World!',
   text: 'Crack, crack, pop! A tiny caterpillar climbs out. Her name is Mila, and she is hungry.',
+  narration: ['A few days later, the little egg begins to rock.','Something nibbles a hole from inside.','Pop! A tiny caterpillar peeks out.','Her name is Mila, and she looks around.','Mila is hungry and eats some of her eggshell.','She crawls out and along the leaf.','Hello, Mila! Your life as a caterpillar has begun.'],
 }), Object.freeze({
   id: 'feast',
   title: 'Munch, Munch, Munch',

@@ -4,8 +4,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createEggFilm } from './egg-watch.js';
 import { createButterfly } from './butterfly.js';
 import { milaPose } from './camera.js';
 import { addCritters, addDew, addOtto } from './critters.js';
@@ -61,7 +62,7 @@ const RINGS = Object.freeze([0xff6a6a, 0xffa84a, 0xffe45a, 0x7adc6a, 0x5ab4ff, 0
 const PETALS = 44, DROP = Object.freeze([.5, under(.57, .98) + .02, 2.12]); // where the big dewdrop hangs from the leaf's edge
 
 export function createEggScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'egg'), ...EGG_POSE, renderScene: scene, intro: EGG_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'egg'), ...EGG_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xc4e8f4, fog: [30, 105], fogColor: 0xf2f0dc, hemisphere: [0xfffaea, 0xa8b878, 2.3], sun: { color: 0xffeab4, intensity: 2, position: [6, 9, 8] } });
   const sky = addSky(THREE, scene, { top: 0x4aa0e4, mid: 0xaedcf2, horizon: 0xffe6bc, sun: { direction: [.5, .4, -.77], color: 0xfff4c0, size: 5 } });
@@ -92,11 +93,12 @@ export function createEggScene({ THREE, scene, audio, reducedMotion = () => fals
   const at = new THREE.Vector3(), way = new THREE.Vector3(), REST = -.55; // on her flower she looks toward the egg
   let heading = 0, next = 0, now = WONDERS.order[0], joy = 0, chime = 0;
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled });
+  let storyTime = 0, elapsed = 0, passed = () => false;
+  const film = createEggFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   function calm() { egg.clear = egg.glow = egg.swing = plant.sway = joy = 0; for (const ring of rings) ring.visible = false; drop.visible = petals.mesh.visible = false; }
   function settled() { calm(); egg.grown = 1; Object.assign(mother, { flap: 0, spread: 1, curl: 0, pitch: 0, roll: 0 }); mother.object.position.set(...PERCH); heading = REST; }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -114,13 +116,13 @@ export function createEggScene({ THREE, scene, audio, reducedMotion = () => fals
     egg.grown = TINY * smooth(part(t, S.lay)) + (1 - TINY) * smooth(part(t, S.swell));
     egg.glow = hold(t, [S.beam[0], S.peek[1]], 1.2); egg.clear = hold(t, S.peek, .9); joy = hold(t, S.cheer, .6);
     plant.sway = -.012 * mother.curl;
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(.6) || clock.passed(2.4) || clock.passed(S.leave[0] + .1)) sound('flutter');
-    if (clock.passed(S.lay[0])) sound('lay');
-    if (clock.passed(S.lay[1])) sparkle([0, HANG[1] - .4, .2], 0xfff0b0, 10);
-    if (clock.passed(S.swell[0])) { sound('shimmer'); sparkle(MIDDLE, 0xffe07a, 16); }
-    if (clock.passed(S.peek[0] + .8)) sound('hello');
-    if (clock.passed(S.cheer[0])) sound('giggle');
+    if (passed(.1)) sound('morning');
+    if (passed(.6) || passed(2.4) || passed(S.leave[0] + .1)) sound('flutter');
+    if (passed(S.lay[0])) sound('lay');
+    if (passed(S.lay[1])) sparkle([0, HANG[1] - .4, .2], 0xfff0b0, 10);
+    if (passed(S.swell[0])) { sound('shimmer'); sparkle(MIDDLE, 0xffe07a, 16); }
+    if (passed(S.peek[0] + .8)) sound('hello');
+    if (passed(S.cheer[0])) sound('giggle');
   }
 
   function work(n, dt) {
@@ -148,15 +150,16 @@ export function createEggScene({ THREE, scene, audio, reducedMotion = () => fals
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
     const flying = motherTap.step(step), touched = nudge.step(step);
-    if (!clock.settled) opening(t, step);
+    if (film.playing) opening(t, step);
     else {
       const n = wonder.update(step);
       if (wonder.active) work(n, step); else if (n >= 0) calm();
       // Tapped, she flutters up from her flower in a small loop and settles again.
       mother.flap = smooth(flying * 1.6); mother.object.position.set(PERCH[0] + .7 * flying * Math.sin(t * 2), PERCH[1] + 1.5 * smooth(flying), PERCH[2] + .5 * flying * Math.cos(t * 2)); mother.roll = .18 * flying * Math.sin(t * 2);
     }
+    passed = () => false;
     beamLook.opacity = .05 + .17 * smooth(egg.glow);
     mother.object.rotation.y = heading;
     const told = egg.swing; egg.swing += .12 * touched * Math.sin(t * 3); // a tap during a wonder rocks the egg a little
@@ -164,15 +167,17 @@ export function createEggScene({ THREE, scene, audio, reducedMotion = () => fals
     egg.swing = told;
     set.update(step, joy); leafSet.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, plant, egg, mother, garden, sky, motherTap, nudge, set, leafSet]) thing.reset();
-    sparkles.clear(); next = heading = chime = 0; now = WONDERS.order[0]; calm(); egg.grown = 0; update(0);
+  function resetPose() {
+    storyTime = elapsed = 0; passed = () => false;
+    for (const thing of [ wonder, plant, egg, mother, garden, sky, motherTap, nudge, set, leafSet]) thing.reset();
+    sparkles.clear(); next = heading = chime = 0; now = WONDERS.order[0]; calm(); egg.grown = 0; if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.egg, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.egg, tapTargets: [
       { id: 'mila', object: egg.object, hit: egg.hit, cinematic: story.cinematic, onTap: story.onTap },
       { id: 'mother', object: mother.object, hit: motherHit, onTap: motherTap.onTap },
       ...set.targets, ...leafSet.targets,
-    ].map(toTapTarget) });
+    ].map(toTapTarget) }), watch: film };
 }
