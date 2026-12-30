@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/bees-and-honey/index.js';
 import { storyMetadata } from '../stories/catalog.js';
+import { MORNING_TIME } from '../stories/bees-and-honey/morning-watch.js';
+import { FLIGHT_TIME } from '../stories/bees-and-honey/flight-watch.js';
 import { MUSIC } from '../stories/bees-and-honey/music.js';
 import { BED, CARRIERS, CLEAR, COMBS, DAIS, DOOR, PLACES } from '../stories/bees-and-honey/hive.js';
 import { MORNING_INTRO, MORNING_LAYOUT as L, MORNING_POSE, MORNING_STEPS as S, WONDERS, WONDER_CINEMATICS, hiveGround } from '../stories/bees-and-honey/morning-scene.js';
@@ -93,7 +95,8 @@ test('morning: the floor and the lids face up and into the hall', () => {
 test('morning: Bibi sleeps in her room, flies up on the comb and greets the queen; twice', () => {
   const b = open(), eyes = b.find('Bibi').getObjectByName('Bee eyes');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = MORNING_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(1); assert.ok(eyes.scale.y < .2, 'asleep'); assert.ok(b.at('Bibi').distanceTo(new THREE.Vector3(...L.bed)) < .05); assert.ok(b.at('Queen Bee').x > 7);
     to(S.yawn[0] + .6); assert.ok(eyes.scale.y > .8, 'awake'); assert.ok(b.find('Bibi').getObjectByName('Bee mouth').visible, 'a yawn');
     to((S.fly[0] + S.fly[1]) / 2); assert.ok(b.at('Bibi').y > BED.top + .5, 'in the air');
@@ -136,7 +139,7 @@ test('morning: nothing jumps between frames, from the opening through the three 
 
 test('morning: the organ, the sneeze and the whirl take turns', () => {
   const b = open(), bibi = b.target('bibi');
-  assert.equal(bibi.cinematic(), null, 'not during the opening');
+  assert.ok(bibi.cinematic(), 'Play is ready immediately');
   b.run(S.settle + 1);
   for (const name of [...WONDERS.order, WONDERS.order[0]]) {
     assert.equal(bibi.cinematic(), WONDER_CINEMATICS[name]); bibi.onTap({}); b.run(3);
@@ -182,7 +185,8 @@ test('flight: Bibi walks out of the door, jumps after three hops and flies to th
   const b = open(1), lawn = b.find('Lawn').geometry.attributes.normal, board = new THREE.Vector3(...FL.edge);
   for (let i = 0; i < lawn.count; i++) assert.ok(lawn.getY(i) > .2, 'the lawn faces up');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = FLIGHT_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(.5); assert.ok(b.at('Bibi').distanceTo(new THREE.Vector3(...FL.inside)) < .05, 'inside'); to(FS.walk[1] + .1); assert.ok(b.at('Bibi').distanceTo(board) < .05, 'on the board');
     to(FS.hops[1] + .21); assert.ok(b.at('Bibi').y > board.y + .3, 'a hop'); to(9); assert.ok(Math.hypot(b.at('Bibi').x, b.at('Bibi').z) > 3.5, 'round the garden');
     to(FS.settle + .2); assert.ok(b.at('Bibi').distanceTo(new THREE.Vector3(...FL.middle)) < .16); assert.ok(b.at('Titi').distanceTo(new THREE.Vector3(...FL.titi)) < .7); b.run(1); b.scene.reset();
@@ -207,7 +211,7 @@ test('flight: Bibi and Titi keep apart, and nothing jumps between frames', () =>
 
 test('flight: the loops, the cloud and the sisters take turns', () => {
   const b = open(1), bibi = b.target('bibi'), shown = { loops: 'Rainbow trail', bounce: 'Bouncy cloud', friends: 'Sister bees' };
-  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(FS.settle + 1);
+  assert.ok(bibi.cinematic(), 'Play is ready immediately'); b.run(FS.settle + 1);
   for (const name of [...FLIGHT_WONDERS.order, 'loops']) {
     assert.equal(bibi.cinematic(), FLIGHT_CINEMATICS[name]); bibi.onTap({}); b.run(3);
     for (const [key, node] of Object.entries(shown)) assert.equal(b.find(node).visible, key === name, `${name}: ${node}`);
@@ -795,4 +799,17 @@ test('breakfast: the nose, the memories and the spiral take turns', () => {
 test('breakfast: with reduced motion Bibi is on her cup and the bread has a bite', () => {
   const scene = FACTORIES[9].build({ THREE, scene: new THREE.Scene(), audio: { playCue: () => true }, reducedMotion: () => true });
   scene.update(1 / 60); scene.update(1 / 60); assert.ok(scene.scene.getObjectByName('Bibi').position.distanceTo(new THREE.Vector3(...BL.stand)) < .01); assert.ok(!scene.scene.getObjectByName('Bite of bread').visible);
+});
+
+test('Bees morning and flight Watch integration', () => {
+  for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, bibi = b.target('bibi');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(bibi.cinematic(), 'Play is ready');
+    film.start(); assert.equal(bibi.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(bibi.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
 });

@@ -4,8 +4,9 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createFlightFilm } from './flight-watch.js';
 import { BIBI, TITI, createBee, crowdBeeShape, footing } from './bee.js';
 import { bibiPose } from './camera.js';
 import { NEST } from './hivetree.js';
@@ -61,7 +62,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const RAINBOW = Object.freeze([0xff6a7a, 0xffa84a, 0xffe45a, 0x8ae06a, 0x5ac4ff, 0xb48aff]), PUFFS = 40, FRIENDS = 25;
 
 export function createFlightScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'flight'), ...FLIGHT_POSE, renderScene: scene, intro: FLIGHT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'flight'), ...FLIGHT_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xb8e2f6, fog: [42, 120], fogColor: 0xd4ecf0, hemisphere: [0xffffff, 0x8aa878, 2.3], sun: { color: 0xfff0c0, intensity: 2.1, position: [6, 10, 8] } });
   const sky = addSky(THREE, scene, { top: 0x3a94e2, mid: 0x9cd6f4, horizon: 0xf4f4dc, sun: { direction: [.55, .55, -.62], color: 0xfff6cc, size: 6 } });
@@ -99,11 +100,13 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkle = ([x, y, z], tint, amount = 14) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1.4, tint }); };
 
   let heading = HIVE.yaw, tumble = 0, turn = 0, next = 0, now = WONDERS.order[0], joy = 0, glideOn = 0, lift = 0, away = 0;
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createFlightFilm({ flightAt, hiveYaw: HIVE.yaw, resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   const still = Object.freeze({ rear: HOVER, flap: 1, walk: 0, sleep: 0, open: 0, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
   function calm() { joy = tumble = turn = lift = away = 0; Object.assign(bibi, still); for (const node of [trail.mesh, cloud, friends.mesh]) node.visible = false; }
   function settled() { calm(); heading = FRONT; glideOn = 1; Object.assign(titi, { ...still, rear: .9, flap: 0, cheer: .9 }); }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { taps.nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -118,10 +121,10 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
     Object.assign(bibi, { walk: hold(t, S.walk, .25), flap: air, pitch: .28 * down + .25 * hold(t, [S.jump, S.jump + .9], .4), nod: .25 * down, open: Math.max(.8 * down, hold(t, [S.jump + .1, S.jump + 1.6], .3)), rear: HOVER * up, roll: .28 * hold(t, [S.jump + 1.4, S.fly[1] - 1.3], .7), cheer: hold(t, S.cheer, .5) });
     glideOn = smooth(part(t, S.titi)); const hold2 = smooth(span(t, [S.titi[0] - 1.2, S.titi[0] - .3])); Object.assign(titi, { ...still, flap: 0, rear: .8 + .1 * hold2, cheer: .9 * hold2, wave: hold(t, [3, 4.6], .7) });
     joy = hold(t, S.cheer, .6);
-    if (clock.passed(.2)) sound('dawn'); if (clock.passed(1.2)) sound('patter'); if (clock.passed(S.look[0])) sound('gulp');
-    S.hops.forEach((at, i) => { if (clock.passed(at)) sound(['one', 'two', 'three'][i]); });
-    if (clock.passed(S.jump)) sound('takeoff'); if (clock.passed(S.jump + 1.3)) sound('soar'); if (clock.passed(S.titi[0])) sound('breeze');
-    if (clock.passed(S.cheer[0])) { sound('giggle'); sparkle(L.middle, 0xffe07a, 18); }
+    if (passed(.2)) sound('dawn'); if (passed(1.2)) sound('patter'); if (passed(S.look[0])) sound('gulp');
+    S.hops.forEach((at, i) => { if (passed(at)) sound(['one', 'two', 'three'][i]); });
+    if (passed(S.jump)) sound('takeoff'); if (passed(S.jump + 1.3)) sound('soar'); if (passed(S.titi[0])) sound('breeze');
+    if (passed(S.cheer[0])) { sound('giggle'); sparkle(L.middle, 0xffe07a, 18); }
   }
 
   function work(n) {
@@ -146,27 +149,30 @@ export function createFlightScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step);
+    if (film.playing) opening(t, step);
     else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); bibi.object.position.set(away, HIGH + lift, 0); }
+    passed = () => false;
     bibi.object.position.y += .12 * smooth(t - S.fly[1]) * Math.sin((t - S.fly[1]) * 1.4); bibi.object.rotation.set(tumble, heading + turn, 0);
     const told = bibi.look; bibi.look += .3 * nudged * Math.sin(t * 5);
     // Titi hangs under her seed; tapped, the wind takes her up in a little swing.
     const [x, y, z] = DRIFT.at(glideOn), free = smooth(glideOn * 6), swing = free * (.12 * Math.sin(t * 1.1) + .35 * cheerful * Math.sin(t * 2.4));
-    titi.object.position.set(x + .25 * free * Math.sin(t * .7) + .9 * Math.sin(swing), y + .2 * free * Math.sin(t * 1.2) + .9 * cheerful, z); titi.object.rotation.set(0, (1 - free) * HIVE.yaw + free * .35 + .6 * cheerful * Math.sin(t * 1.6), swing); if (clock.settled) titi.open = Math.max(cheerful, .7 * joy);
+    titi.object.position.set(x + .25 * free * Math.sin(t * .7) + .9 * Math.sin(swing), y + .2 * free * Math.sin(t * 1.2) + .9 * cheerful, z); titi.object.rotation.set(0, (1 - free) * HIVE.yaw + free * .35 + .6 * cheerful * Math.sin(t * 1.6), swing); if (!film.playing) titi.open = Math.max(cheerful, .7 * joy);
     seed.position.copy(titi.object.position); seed.rotation.set(0, t * .15 * free, swing);
     for (const thing of [yard, sky, bibi, titi, sparkles]) thing.update(step);
     bibi.look = told; set.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, yard, sky, bibi, titi, set, ...Object.values(taps)]) thing.reset();
-    sparkles.clear(); next = glideOn = 0; heading = HIVE.yaw; now = WONDERS.order[0]; calm(); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ wonder, yard, sky, bibi, titi, set, ...Object.values(taps)]) thing.reset();
+    sparkles.clear(); next = glideOn = 0; heading = HIVE.yaw; now = WONDERS.order[0]; calm(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.flight, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.flight, tapTargets: [
     { id: 'bibi', object: bibi.object, hit: hits.bibi, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'titi', object: titi.object, hit: hits.titi, onTap: taps.titi.onTap },
     ...set.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

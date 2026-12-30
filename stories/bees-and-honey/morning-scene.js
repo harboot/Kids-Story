@@ -4,8 +4,9 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createMorningFilm } from './morning-watch.js';
 import { BIBI, TITI, createBee, footing } from './bee.js';
 import { bibiPose } from './camera.js';
 import { addHiveLife } from './hive-life.js';
@@ -59,7 +60,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const POLLEN = 54, DOTS = 26, DROPS = 40, POLLEN_TINTS = Object.freeze([0xffe03a, 0xff7ab0, 0xa884f0, 0x7ad8ff, 0xff9a4a]);
 
 export function createMorningScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'morning'), ...MORNING_POSE, renderScene: scene, intro: MORNING_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'morning'), ...MORNING_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const rig = setupSceneLighting(THREE, scene, { sky: 0xc07a3a, fog: [20, 62], hemisphere: [0xfff0d2, 0x9a6a48, 2.6], sun: { color: 0xffe8bc, intensity: 2, position: [5, 9, 8] } });
   const sound = createStorySound(audio), hive = createHive(THREE, scene, kit), set = createPropSet(THREE, scene, sound);
@@ -90,7 +91,8 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
   const at = new THREE.Vector3(), way = new THREE.Vector3();
   let heading = FRONT, next = 0, now = WONDERS.order[0], joy = 0, turn = 0, wings = 0;
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createMorningFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   const still = Object.freeze({ rear: UPRIGHT, flap: 0, walk: 0, sleep: 0, open: 0, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
   function calm() { joy = turn = hive.glow = 0; Object.assign(bibi, still); bibi.object.position.set(...L.stage); for (const thing of [pollen, dots, drops]) thing.mesh.visible = false; }
@@ -104,7 +106,7 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
     });
   }
   function settled() { calm(); hive.dawn = 1; heading = FRONT; Object.assign(titi, still); Object.assign(queen, { rear: .35, bow: 0 }); procession(1, 0); for (const { z } of dreams) z.visible = false; }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { taps.nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -127,14 +129,14 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
     Object.assign(queen, { rear: .35 * smooth(span(t, [S.walk[1] - .3, S.walk[1] + .6])), bow: hold(t, [S.bow[0] + .5, S.bow[1] + .1], .5), wave: 0 });
     procession(part(t, S.walk), hold(t, [S.walk[0] + .3, S.walk[1] - .5], .5));
     joy = hold(t, S.wave, .6);
-    if (clock.passed(.3)) sound('snore');
-    if (clock.passed(1.6)) sound('dawn');
-    if (clock.passed(S.yawn[0])) sound('yawn');
-    if (clock.passed(S.fly[0] - .2)) sound('takeoff');
-    if (clock.passed(S.titi[0] + .5)) sound('hello');
-    if (clock.passed(S.fly[1])) { sound('land'); sparkle(L.stage, 0xffe07a); }
-    if (clock.passed(S.bow[0])) sound('queen');
-    if (clock.passed(S.wave[0])) sound('giggle');
+    if (passed(.3)) sound('snore');
+    if (passed(1.6)) sound('dawn');
+    if (passed(S.yawn[0])) sound('yawn');
+    if (passed(S.fly[0] - .2)) sound('takeoff');
+    if (passed(S.titi[0] + .5)) sound('hello');
+    if (passed(S.fly[1])) { sound('land'); sparkle(L.stage, 0xffe07a); }
+    if (passed(S.bow[0])) sound('queen');
+    if (passed(S.wave[0])) sound('giggle');
   }
 
   function work(n, dt) {
@@ -173,11 +175,12 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
     const nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), royal = taps.queen.step(step), busy = taps.court.step(step);
-    if (!clock.settled) opening(t, step);
+    if (film.playing) opening(t, step);
     else { const n = wonder.update(step); if (wonder.active) work(n, step); else if (n >= 0) calm(); procession(1, 0); }
-    const settledNow = clock.settled;
+    passed = () => false;
+    const settledNow = !film.playing;
     bibi.object.rotation.y = heading + turn;
     // Taps on top of the story: Bibi wiggles, Titi hops, the queen curtsies, the helpers cheer.
     const told = bibi.look; bibi.look += .3 * nudged * Math.sin(t * 5);
@@ -191,17 +194,19 @@ export function createMorningScene({ THREE, scene, audio, reducedMotion = () => 
     for (const thing of [hive, bibi, titi, queen, ...helpers, sparkles]) thing.update(step);
     bibi.look = told; set.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, hive, bibi, titi, queen, ...helpers, set, ...Object.values(taps)]) thing.reset();
-    sparkles.clear(); next = wings = heading = 0; now = WONDERS.order[0]; calm(); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ wonder, hive, bibi, titi, queen, ...helpers, set, ...Object.values(taps)]) thing.reset();
+    sparkles.clear(); next = wings = heading = 0; now = WONDERS.order[0]; calm(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.morning, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.morning, tapTargets: [
     { id: 'bibi', object: bibi.object, hit: hits.bibi, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'titi', object: titi.object, hit: hits.titi, onTap: taps.titi.onTap },
     { id: 'queen', object: queen.object, hit: hits.queen, onTap: taps.queen.onTap },
     { id: 'court', object: court, hit: hits.court, onTap: taps.court.onTap },
     ...set.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
