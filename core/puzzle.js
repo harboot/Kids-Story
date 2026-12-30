@@ -78,7 +78,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       const holder=new THREE.Group(); holder.position.fromArray(piece.position); holder.rotation.y=piece.yaw ?? 0;
       holder.add(model,outline); scene.add(holder);
       model.visible=false;
-      return {piece,holder,model,outline,baseScale:model.scale.x};
+      return {piece,holder,model,outline,baseScale:model.scale.x,initialScale:model.scale.x};
     });
     // The originals are present only to supply the geometry; the background stays intact.
     for(const object of config.hide ?? config.pieces.map(p=>p.object)) object.visible=false;
@@ -95,7 +95,11 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       camera.position.fromArray(pose.position); camera.lookAt(...pose.target);
       const base=pose.fov ?? 45, reference=config.camera.referenceAspect ?? 1.3;
       camera.fov=portrait ? base : aspect<reference ? THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base)/2)*reference/aspect)) : base;
-      for(const item of items) item.holder.position.fromArray(portrait && item.piece.portraitPosition ? item.piece.portraitPosition : item.piece.position);
+      for(const item of items) {
+        item.holder.position.fromArray(portrait && item.piece.portraitPosition ? item.piece.portraitPosition : item.piece.position);
+        item.baseScale=item.initialScale*(portrait ? (item.piece.portraitScale ?? 1) : 1);
+        item.model.scale.setScalar(item.baseScale); item.outline.scale.setScalar(item.baseScale);
+      }
       camera.updateProjectionMatrix(); view.renderer.setSize(w,h,false);
     };
     observer=new ResizeObserver(resize); observer.observe(overlay); resize();
