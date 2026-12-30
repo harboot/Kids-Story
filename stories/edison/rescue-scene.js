@@ -1,10 +1,11 @@
+import { createRescueFilm } from './rescue-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -51,7 +52,7 @@ export const MESSAGE_CINEMATIC = Object.freeze({ duration: 4.8, fromPose: true, 
   keys: [{ t: 1.4, look: [2.6, 1.3, 1.5], angle: -.2, distance: 4.6, height: 1.5 }, { t: 3.2, look: [3, 2, 1.3], angle: .15, distance: 5.2, height: 1 }] });
 
 export function createRescueScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, framing: { far: FAR }, renderScene: scene, intro: RESCUE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9ad0f4, fog: [42, 100], fogColor: 0xf0e4cc, hemisphere: [0xfff6e8, 0x9a7a54, 2.1], sun: { color: 0xffe6b8, intensity: 1.7, position: [4, 8, 9] } });
   const station = createStation(THREE, scene, kit, { sound }), car = createBoxcar(THREE, scene, kit, { sound }), telegraph = createTelegraph(THREE, scene, kit, { sound });
@@ -65,9 +66,10 @@ export function createRescueScene({ THREE, scene, audio, reducedMotion = () => f
   const rush = createPathMover([spot(L.start), [1.1, 0, .9], spot(L.track)]), carry = createPathMover([spot(L.track), [-.1, 0, .7], spot(L.safe)]), over = createPathMover([spot(L.safe), [1.1, 0, 1.9], spot(L.al)]);
   const come = createPathMover([spot(L.masterStart), [2.4, 0, 2.8], [1.55, 0, 2.3]]), back = createPathMover([[1.55, 0, 2.3], [2.8, 0, 2.5], spot(L.master)]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => family.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createRescueFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const message = createActionClock(MESSAGE.end, { onEnd: calm });
-  const story = createStoryTap({ plan: MESSAGE_CINEMATIC, ready: () => clock.settled && !message.active && !al.busy, playing: () => message.active, start: () => message.start(), react: () => al.onTap() });
+  const story = createStoryTap({ plan: MESSAGE_CINEMATIC, ready: () => !film.playing && !message.active && !al.busy, playing: () => message.active, start: () => message.start(), react: () => al.onTap() });
   const heading = { al: L.start.yaw, master: -2.2 };
   let lifted = 0;
 
@@ -95,16 +97,16 @@ export function createRescueScene({ THREE, scene, audio, reducedMotion = () => f
       walk: Math.max(hold(t, [5, 6.6], .3), hold(t, [S.go[0], S.go[1] - .2], .3)), heart: hold(t, [6.6, 7.4], .5), point: hold(t, [10, 11.4], .7), clap: hold(t, [11.4, 12.2], .5) });
     car.to(L.car[0] + (L.car[1] - L.car[0]) * smooth(span(t, S.roll)));
     telegraph.send = hold(t, [S.teach[0] + .2, S.teach[1] - .5], .5); glim.bright = hold(t, [10.2, 11.8], .5);
-    if (clock.passed(.2)) sound('chirp');
-    if (clock.passed(1.3)) sound('bell');
-    if (clock.passed(1.8)) sound('chug');
-    if (clock.passed(S.run[0])) { sound('gasp'); sound('run'); }
-    if (clock.passed(S.lift[0])) { sound('hop'); sparkle(L.track.x, 1.3, L.track.z, 0xfff6d0, 10); }
-    if (clock.passed(5.6)) sound('chug');
-    if (clock.passed(S.down[1])) { sound('phew'); sparkle(L.jimmie.x, 1.6, L.jimmie.z, 0xffb0c8, 14); }
-    if (clock.passed(8)) sound('giggle');
-    if (clock.passed(S.teach[0] + .2)) sound('tik');
-    if (clock.passed(11)) sound('tik');
+    if (passed(.2)) sound('chirp');
+    if (passed(1.3)) sound('bell');
+    if (passed(1.8)) sound('chug');
+    if (passed(S.run[0])) { sound('gasp'); sound('run'); }
+    if (passed(S.lift[0])) { sound('hop'); sparkle(L.track.x, 1.3, L.track.z, 0xfff6d0, 10); }
+    if (passed(5.6)) sound('chug');
+    if (passed(S.down[1])) { sound('phew'); sparkle(L.jimmie.x, 1.6, L.jimmie.z, 0xffb0c8, 14); }
+    if (passed(8)) sound('giggle');
+    if (passed(S.teach[0] + .2)) sound('tik');
+    if (passed(11)) sound('tik');
   }
   /** Al taps the key again: the message runs up the wire. */
   function sending(n) {
@@ -124,22 +126,25 @@ export function createRescueScene({ THREE, scene, audio, reducedMotion = () => f
     jimmie.object.rotation.y = mix(jimmie.object.rotation.y, rotation.y + 1.3);
   }
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else { const n = message.update(step); if (message.active) sending(n); }
+    passed = () => false;
     for (const thing of [...family, glim, car, telegraph, station, sparkles]) thing.update(step);
     carried();
   }
-  function reset() {
-    for (const thing of [clock, message, story, ...family, glim, car, telegraph, station]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ message, story, ...family, glim, car, telegraph, station]) thing.reset();
     heading.al = L.start.yaw; heading.master = -2.2; sparkles.clear(); calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.rescue, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.rescue, tapTargets: [
     { ...targetOf(al), cinematic: story.cinematic, onTap: story.onTap },
     ...[jimmie, master, car, telegraph, glim, ...station.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
 
