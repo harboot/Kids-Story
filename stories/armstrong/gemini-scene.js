@@ -1,10 +1,11 @@
+import { createGeminiFilm } from './gemini-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { neilPose } from './camera.js';
@@ -52,7 +53,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createGeminiScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'gemini'), ...GEMINI_POSE, renderScene: scene, intro: GEMINI_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'gemini'), ...GEMINI_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x070c22, hemisphere: [0xf4f8ff, 0x3a5aa8, 1.9], sun: { color: 0xfff0d0, intensity: 2.3, position: [8, 9, 9] } });
   const sound = createStorySound(audio);
@@ -66,15 +67,16 @@ export function createGeminiScene({ THREE, scene, audio, reducedMotion = () => f
   neil.seated = scott.seated = true;
   const sparkles = createSparkles(THREE, scene, { count: 60 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = 0, passed = () => false;
+  const film = createGeminiFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; trick.start(); },
   };
-  const ship = { id: 'capsule', object: capsule.object, hit: capsule.hit, onTap() { sound('thrust'); if (clock.settled) puffs = 2.2; } };
+  const ship = { id: 'capsule', object: capsule.object, hit: capsule.hit, onTap() { sound('thrust'); if (!film.playing) puffs = 2.2; } };
   const stage = { id: 'agena', object: agena.object, hit: agena.hit, onTap() { sound('dock'); nod = 2.4; } };
   const planet = { id: 'earth', object: earth.root, hit: earth.hit, onTap() { sound('radiotalk'); spin = 3; } };
   let puffs = 0, nod = 0, spin = 0;
@@ -94,14 +96,14 @@ export function createGeminiScene({ THREE, scene, audio, reducedMotion = () => f
     Object.assign(neil.travel, { weight: 1, x: 0, z: -.3, yaw: .08, shake: .6 * hold(t, [S.spin[0] + .8, S.fix[0]], .5), weave: hold(t, S.fix, .5), cheer: hold(t, S.cheer, .5) });
     Object.assign(scott.travel, { weight: 1, x: 1.35, z: -.35, yaw: -.15, shake: hold(t, [S.spin[0] + .8, S.fix[0] + 1], .5), cheer: hold(t, S.cheer, .5) });
     friends.state.loose = hold(t, [S.spin[0] + .5, S.fix[1] - .6], .8);
-    if (clock.passed(.2)) sound('radiotalk');
-    if (clock.passed(S.dock)) { sound('dock'); sparkle(CRAFT.dock, 1.15, .5, 0x8affa0, 24); }
-    if (clock.passed(S.spin[0])) sound('spin');
-    if (clock.passed(S.spin[0] + 1.8)) sound('wobble');
-    if (clock.passed(S.off[0])) sound('buttons');
-    if (clock.passed(S.fix[0] + .2)) sound('thrust');
-    if (clock.passed(S.fix[0] + 1.8)) sound('thrust');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.7, .6, 0xffd23a, 24); }
+    if (passed(.2)) sound('radiotalk');
+    if (passed(S.dock)) { sound('dock'); sparkle(CRAFT.dock, 1.15, .5, 0x8affa0, 24); }
+    if (passed(S.spin[0])) sound('spin');
+    if (passed(S.spin[0] + 1.8)) sound('wobble');
+    if (passed(S.off[0])) sound('buttons');
+    if (passed(S.fix[0] + .2)) sound('thrust');
+    if (passed(S.fix[0] + 1.8)) sound('thrust');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.7, .6, 0xffd23a, 24); }
   }
 
   function work(n) {
@@ -129,25 +131,28 @@ export function createGeminiScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime; elapsed += step;
+    if (film.playing) opening(t);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
     else capsule.fire = 0;
-    puffs = Math.max(0, puffs - step); if (!trick.active && clock.settled) capsule.fire = hold(2.2 - puffs, [0, 1.8], .5);
+    puffs = Math.max(0, puffs - step); if (!trick.active && !film.playing) capsule.fire = hold(2.2 - puffs, [0, 1.8], .5);
     nod = Math.max(0, nod - step); spin = Math.max(0, spin - step);
-    if (clock.settled) agena.object.position.y = .28 * hold(2.4 - nod, [0, 2.1], .5) * Math.sin((2.4 - nod) * 9);
-    agena.lamp.scale.setScalar(1 + .8 * Math.max(0, Math.sin(clock.t * 4)) * (nod > 0 ? 2 : .5));
+    if (!film.playing) agena.object.position.y = .28 * hold(2.4 - nod, [0, 2.1], .5) * Math.sin((2.4 - nod) * 9);
+    agena.lamp.scale.setScalar(1 + .8 * Math.max(0, Math.sin(elapsed * 4)) * (nod > 0 ? 2 : .5));
+    passed = () => false;
     earth.update(step * (1 + 12 * hold(3 - spin, [0, 2.6], .6)));
     for (const thing of [neil, scott, capsule, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, neil, scott, capsule, friends, earth]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = 0; passed = () => false;
+    for (const thing of [ trick, neil, scott, capsule, friends, earth]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; puffs = nod = spin = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); capsule.jets.forEach(jet => { jet.visible = true; }); mergeColoredParts(THREE, scene);
   reset();
-  return template.complete({ update, reset, music: MUSIC.gemini, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.gemini, tapTargets: [
     { id: 'neil', object: neil.object, hit: neil.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[scott, ship, stage, planet, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }

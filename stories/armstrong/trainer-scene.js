@@ -1,3 +1,4 @@
+import { createTrainerFilm } from './trainer-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
@@ -5,7 +6,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createSky } from './airfield.js';
 import { createStorySound } from './audio.js';
@@ -74,7 +75,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const toMoon = Math.atan2(HOU_PLACES.moon[0], HOU_PLACES.moon[1]);
 
 export function createTrainerScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'moon-trainer'), ...TRAINER_POSE, renderScene: scene, intro: TRAINER_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'moon-trainer'), ...TRAINER_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe2f8, fog: [70, 180], fogColor: 0xdceefa, hemisphere: [0xf8fcff, 0x8a9a62, 2.1], sun: { color: 0xffeec4, intensity: 2.1, position: [-6, 11, 8] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene);
@@ -87,15 +88,16 @@ export function createTrainerScene({ THREE, scene, audio, reducedMotion = () => 
   const walk = createPathMover([[L.land[0], 0, L.land[1]], [-1.2, 0, -2.4], [0, 0, 0]]), truck = friends.targets.find(entry => entry.id === 'truck').object, truckHome = truck.position.clone(), truckYaw = truck.rotation.y;
   const near = [L.rest[0] + 4, L.rest[1] + 3.4];
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = 0, passed = () => false;
+  const film = createTrainerFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = 0, revs = 0, air = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.neil.yaw; trick.start(); },
   };
-  const machine = { id: 'trainer', object: trainer.object, hit: trainer.hit, onTap() { sound('engine'); if (clock.settled) revs = 2.6; } };
+  const machine = { id: 'trainer', object: trainer.object, hit: trainer.hit, onTap() { sound('engine'); if (!film.playing) revs = 2.6; } };
   const silk = { id: 'chute', object: chute.object, hit: chute.hit, onTap() { sound('chute'); air = 2.6; } };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
   /** The dust: `u` 0..1 grows and fades. */
@@ -126,15 +128,15 @@ export function createTrainerScene({ THREE, scene, audio, reducedMotion = () => 
       heading = turnToward(heading, t < S.walk[1] - .3 ? way.yaw : L.neil.yaw, dt, 5);
       Object.assign(neil.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, walk: hold(t, [S.walk[0], S.walk[1] - .2], .3), cheer: hold(t, S.cheer, .6), lift: 0, sit: 0 });
     }
-    if (clock.passed(.3)) sound('lift');
-    if (clock.passed(S.tip[0])) sound('alarm');
-    if (clock.passed(S.eject)) { sound('eject'); const at = neilAt(t); sparkle(at.x, at.y + 1, at.z, 0xfff0c0, 20); }
-    if (clock.passed(S.open[0])) sound('chute');
-    if (clock.passed(S.fall[1] - .4)) sound('puff');
-    if (clock.passed(S.truck[0])) sound('siren');
-    if (clock.passed(9.8)) sound('spray');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.6, 0, 0xffd23a); }
+    if (passed(.3)) sound('lift');
+    if (passed(S.tip[0])) sound('alarm');
+    if (passed(S.eject)) { sound('eject'); const at = neilAt(t); sparkle(at.x, at.y + 1, at.z, 0xfff0c0, 20); }
+    if (passed(S.open[0])) sound('chute');
+    if (passed(S.fall[1] - .4)) sound('puff');
+    if (passed(S.truck[0])) sound('siren');
+    if (passed(9.8)) sound('spray');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.6, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -168,25 +170,28 @@ export function createTrainerScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime; elapsed += step;
+    if (film.playing) opening(t, step);
     else {
       trainer.fire = 0;
       if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
       revs = Math.max(0, revs - step); trainer.fire = hold(2.6 - revs, [0, 2.4], .6) * .6;
       air = Math.max(0, air - step); if (air > 0 || !trick.active) { const up = hold(2.6 - air, [0, 2], .6); fold(1 - .5 * up); }
     }
+    passed = () => false;
     trainer.update(step);
     for (const thing of [neil, crowd, friends, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, neil, trainer, crowd, friends, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = 0; passed = () => false;
+    for (const thing of [ trick, neil, trainer, crowd, friends, sky]) thing.reset();
     truck.position.copy(truckHome); truck.rotation.y = truckYaw; sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = revs = air = 0; calm(); placeTruck(0); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); mergeColoredParts(THREE, scene);
   reset();
-  return template.complete({ update, reset, music: MUSIC['moon-trainer'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['moon-trainer'], tapTargets: [
     { id: 'neil', object: neil.object, hit: neil.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[machine, silk, ...crowd.targets, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
