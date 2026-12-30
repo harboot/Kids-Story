@@ -50,10 +50,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'france',
   title: 'Hello, France!',
   text: 'In France, people come to see: can Wilbur really fly? Yes! They wave their hats, and a stray dog finds a new friend.',
+  narration: ["In 1908, people gathered in France to see Wilbur fly.","They watched as he prepared his airplane.","Could it really fly? The engine began to turn.","Wilbur took off in front of the crowd.","He flew around the field, and the people watched.","The airplane landed, and the crowd waved and cheered.","In this story, a stray dog comes over to greet Wilbur."],
 }), Object.freeze({
   id: 'higher',
   title: 'Higher, Orville!',
   text: 'Now Father flies too. “Higher, Orville, higher!” he calls. It all began with one little toy.',
+  narration: ["In 1910, Orville took his father for an airplane ride.","Father sat beside Orville as the airplane climbed.","Father called, “Higher, Orville, higher!”","Orville took the airplane higher into the sky.","The land looked far below them.","They remembered the little flying toy and the kites.","The brothers had kept learning, from a toy to an airplane."],
 }), closing]);
 export const metadata = Object.freeze({ id: 'wright-brothers', title: 'Wright Brothers: The Invention of the Airplane',
   canvasLabel: 'Wright Brothers: The Invention of the Airplane interactive 3D story', scenes });
