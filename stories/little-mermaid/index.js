@@ -14,6 +14,7 @@ import { createAirScene } from './air-scene.js';
 import { createLittleMermaidAR } from './ar-adapter.js';
 import { createLittleMermaidColoring } from './coloring.js';
 import id from './lang/id.js';
+import { createMermaidPuzzle } from './puzzle.js';
 
 const builders = {
   'under-the-sea': createUnderTheSeaScene,
@@ -34,6 +35,7 @@ export default {
   arModels: { 'full-story': createLittleMermaidAR },
   arText: { character: 'the Little Mermaid', place: 'Place Mermaid' },
   coloring: { 'full-story': createLittleMermaidColoring },
+  puzzle: { 'full-story': createMermaidPuzzle },
   load() {
     return { sceneFactories: metadata.scenes.map(({ id, kind }) => kind === 'reading' ? createReadingScene(reading) : { id, build: builders[id] }) };
   },
