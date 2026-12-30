@@ -3,7 +3,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createIntestineFilm } from './intestine-watch.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { pipoPose } from './camera.js';
 import { createIntestineFriends, intestineGround } from './intestine-friends.js';
@@ -45,15 +46,16 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createIntestineScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'small-intestine'), ...INTESTINE_POSE, renderScene: scene, intro: INTESTINE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'small-intestine'), ...INTESTINE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, { sky: 0x8a3448, fog: [30, 90], hemisphere: [0xfff4f0, 0xd87880, 2.1], sun: { color: 0xfff2d8, intensity: 1.35, position: [3, 9, 6] } });
   const sound = createStorySound(audio), maze = createIntestine(THREE, scene, kit), friends = createIntestineFriends(THREE, scene, kit, { sound });
   const pipo = createPipo(THREE, scene, kit, { sound }), beads = createBeads(THREE, scene), sparkles = createSparkles(THREE, scene, { count: 80 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createIntestineFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -70,11 +72,11 @@ export function createIntestineScene({ THREE, scene, audio, reducedMotion = () =
     if (t < S.walk[0]) pipo.set({ size: 0 });
     else stand({ z: lerp(L.from, 0, k), yaw, gold, hop: .3 * walking * Math.abs(Math.sin(t * 6)) + arc(part(t, [S.split - .2, S.split + .8]), .9), step: walking, squash: .12 * catching * Math.sin(t * 7) - .12 * flash,
       glow: flash, left: Math.max(cheer, .4 * catching, flash), right: Math.max(cheer, .4 * catching, flash), open: Math.max(cheer, flash, .7 * catching) });
-    if (clock.passed(S.walk[0])) sound('flutter');
-    if (clock.passed(S.catch[0])) sound('tickle');
-    if (clock.passed(S.split - .3)) { sound('glow'); sparkle(0, 1.2, 0, 0xffe04a, 30); }
-    if (clock.passed(S.peel[0])) sound('wiggle');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffe07a); }
+    if (passed(S.walk[0])) sound('flutter');
+    if (passed(S.catch[0])) sound('tickle');
+    if (passed(S.split - .3)) { sound('glow'); sparkle(0, 1.2, 0, 0xffe04a, 30); }
+    if (passed(S.peel[0])) sound('wiggle');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffe07a); }
   }
 
   function work(n) {
@@ -102,20 +104,23 @@ export function createIntestineScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t);
     else { calm(); stand(); if (trick.update(step) >= 0 && trick.active) work(trick.t); }
+    passed = () => false;
     for (const thing of [maze, pipo, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, maze, pipo, friends]) thing.reset();
-    sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); friends.part(0); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, maze, pipo, friends]) thing.reset();
+    sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); if (film.playing) friends.part(0); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC['small-intestine'], tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC['small-intestine'], tapTargets: [
     { ...targetOf(pipo), cinematic: story.cinematic, onTap: story.onTap },
     ...friends.targets.map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

@@ -3,7 +3,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createBloodFilm } from './blood-watch.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { bloodGround, createBloodFriends } from './blood-friends.js';
 import { createBoat, createVessel } from './blood.js';
@@ -45,15 +46,16 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createBloodScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'blood'), ...BLOOD_POSE, renderScene: scene, intro: BLOOD_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'blood'), ...BLOOD_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x6a1830, fog: [16, 80], hemisphere: [0xfff2ec, 0xc86070, 2.1], sun: { color: 0xfff0dc, intensity: 1.35, position: [3, 9, 6] } });
   const sound = createStorySound(audio), river = createVessel(THREE, scene, kit), friends = createBloodFriends(THREE, scene, kit, river, { sound }), boat = createBoat(THREE, scene);
   const pipo = createPipo(THREE, scene, kit, { sound }), splash = createSplash(THREE, scene, { name: 'Spray', tint: 0xff9a8a }), sparkles = createSparkles(THREE, scene, { count: 60 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createBloodFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -81,10 +83,10 @@ export function createBloodScene({ THREE, scene, audio, reducedMotion = () => fa
       const turned = smooth(part(t, [4.5, 6]));
       sail({ hop: jolt, roll: sway, yaw: Math.PI / 2 * (1 - turned), squash: -.6 * jolt, left: Math.max(cheer, 1 - turned, .7 * waves), right: Math.max(cheer, 1 - turned, .7 * waves), open: Math.max(cheer, 1 - turned, waves) });
     }
-    if (clock.passed(S.hop[0])) sound('flutter');
-    if (clock.passed(S.hop[1])) { sound('splash'); sparkle(0, .9, 0, 0xffe07a); }
-    if (clock.passed(S.sail[0])) sound('roll');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffe07a); }
+    if (passed(S.hop[0])) sound('flutter');
+    if (passed(S.hop[1])) { sound('splash'); sparkle(0, .9, 0, 0xffe07a); }
+    if (passed(S.sail[0])) sound('roll');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffe07a); }
     return DRIFT * smooth(part(t, S.sail)) + 3 * waves + .3;
   }
 
@@ -116,23 +118,26 @@ export function createBloodScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
     river.update(step);
     let speed = DRIFT + .3;
-    if (!clock.settled) speed = opening(t);
+    if (film.playing) speed = opening(t);
     else { calm(); sail(); if (trick.update(step) >= 0 && trick.active) speed = work(trick.t); }
     river.run += speed * step;
+    passed = () => false;
     for (const thing of [pipo, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, river, pipo, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, river, pipo, friends]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.blood, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.blood, tapTargets: [
     { ...targetOf(pipo), cinematic: story.cinematic, onTap: story.onTap },
     ...friends.targets.map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

@@ -1,3 +1,5 @@
+import { INTESTINE_TIME } from '../stories/apple-journey/intestine-watch.js';
+import { BLOOD_TIME } from '../stories/apple-journey/blood-watch.js';
 import { SLIDE_TIME } from '../stories/apple-journey/slide-watch.js';
 import { STOMACH_TIME } from '../stories/apple-journey/stomach-watch.js';
 import { BITE_TIME } from '../stories/apple-journey/bite-watch.js';
@@ -251,12 +253,12 @@ test('stomach: nothing shows through the wall of the tummy', () => {
 test('small-intestine: Pipo walks in, parts into golden Pipo and the peel, and the three tricks take turns; twice', () => {
   const b = open(4), pipo = b.find('Pipo'), peel = b.find('Apple peel'), flesh = b.find('Pipo flesh').material;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, INTESTINE_TIME(Math.min(time, IS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(1); assert.ok(!pipo.visible && !peel.visible);
     to(IS.walk[0] + .5); assert.ok(pipo.visible && pipo.position.z > 8 && !peel.visible && flesh.color.b > .4, 'not golden yet');
     to(IS.split + .6); assert.ok(peel.visible && flesh.color.b < .3, 'golden, and the peel comes away');
     to(IS.settle + .3); assert.ok(Math.hypot(peel.position.x - INTESTINE_PLACES.peel[0], peel.position.z - INTESTINE_PLACES.peel[1]) < .02 && !b.find('Vitamin beads').visible);
-    const hero = b.target('pipo');
+    b.scene.reset(); const hero = b.target('pipo');
     for (const name of INTESTINE_TRICKS.order) { assert.equal(hero.cinematic(), INTESTINE_CINEMATICS[name]); hero.onTap({}); b.run(3); assert.equal(b.find('Vitamin beads').visible, name !== 'tickle', name); b.run(INTESTINE_TRICKS[name].end - 2.5); assert.ok(!b.find('Vitamin beads').visible, name); }
     b.scene.reset();
   }
@@ -276,11 +278,11 @@ test('small-intestine: nothing shows through the wall of the maze', () => {
 test('blood: golden Pipo hops into the red boat and sails, and the three tricks take turns; twice', () => {
   const b = open(5), pipo = b.find('Pipo'), boat = b.find('Red boat');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, BLOOD_TIME(Math.min(time, RS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(1); assert.ok(!pipo.visible && boat.visible);
     to(RS.hop[0] + .3); assert.ok(pipo.visible && pipo.position.x < -8, 'he comes from the side');
     to(RS.settle + .3); assert.ok(Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y - boat.position.y - BLOOD_LAYOUT.deck) < .02, 'aboard');
-    const hero = b.target('pipo');
+    b.scene.reset(); const hero = b.target('pipo');
     for (const name of BLOOD_TRICKS.order) { assert.equal(hero.cinematic(), BLOOD_CINEMATICS[name]); hero.onTap({}); b.run(3); assert.ok(Math.abs(pipo.position.y - boat.position.y - BLOOD_LAYOUT.deck) < .02 && Math.abs(pipo.position.x - boat.position.x) < .02, name); b.run(BLOOD_TRICKS[name].end - 2.5); assert.ok(!b.find('Spray').visible, name); }
     b.scene.reset();
   }
@@ -400,6 +402,18 @@ test('Apple journey bite and mouth Watch integration', () => {
 
 test('Apple journey slide and stomach Watch integration', () => {
   for (const index of [2, 3]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('pipo');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Apple journey intestine and blood Watch integration', () => {
+  for (const index of [4, 5]) {
     const b = open(index), film = b.scene.watch, hero = b.target('pipo');
     assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
     assert.ok(hero.cinematic(), 'Play is ready');

@@ -29,10 +29,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'small-intestine',
   title: 'The Vitamin Maze (Small Intestine)',
   text: 'What a long, twisty maze! Tiny soft fingers catch the vitamins and the sweet energy from the apple.',
+  narration: ["Pipo enters the long, winding small intestine.","He travels through its twisty passage.","Tiny finger-like villi line its walls.","They help absorb nutrients from digested food.","Vitamins and sugars can pass into the blood.","The apple's fibre continues on its own path.","Pipo shines golden, ready to continue!"],
 }), Object.freeze({
   id: 'blood',
   title: 'The Red River (Blood Vessels)',
   text: 'All aboard! Pipo rides a round red boat down the river that flows all through the body.',
+  narration: ["Pipo reaches a flowing blood vessel.","He hops onto a round red boat.","All aboard! The boat begins to move.","The river of blood travels throughout the body.","This make-believe boat represents a red blood cell.","Real red blood cells mainly carry oxygen.","Many nutrients travel dissolved in blood plasma."],
 }), Object.freeze({
   id: 'heart',
   title: 'Boom, Boom, Boom (Heart)',
