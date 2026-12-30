@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createShoreFilm } from './shore-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
@@ -33,17 +34,6 @@ const S = SHORE_STEPS;
 const folkGround = crowdGround(SHORE_FOLK);
 export const shoreGround = (x, z) => Math.max(friendsGround(x, z), folkGround(x, z), Math.hypot(x - L.fisher.x, z - L.fisher.z) < .9 ? 2.1 : 0);
 export const SHORE_POSE = christopherPose([0, .2, 0], { orbitGround: shoreGround });
-export const SHORE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [5, 2, -24], angle: -.2, distance: 12, height: 3 }, // far out, the ship goes down
-    { t: 2.6, look: [.5, .6, -13], angle: .5, distance: 7, height: 2.2 }, // someone in the water
-    { t: 5.4, look: [0, .6, -9], angle: -.5, distance: 6, height: 2 }, // swimming, swimming
-    { t: 8.4, look: [0, .9, -4], angle: .35, distance: 5.6, height: 1.8 }, // sand under his feet
-    { t: 10.8, look: [0, 1.3, -.4], angle: .12, distance: 5.8, height: 1.4 },
-    { t: 12.4, look: [0, 1.4, 0], angle: .1, distance: 4.8, height: 1 }, // Portugal
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['shake', 'dolphin', 'plank']),
   shake: Object.freeze({ end: 6.6, shake: [.3, 3.4], cheer: [4.4, 5.6] }),
   dolphin: Object.freeze({ end: 8, turn: [0, 6], wave: [.6, 3.4], leap: [2, 5.6], cheer: [4.4, 5.8] }),
@@ -83,7 +73,7 @@ function createChores(THREE, scene, kit) {
 }
 
 export function createShoreScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'shore'), ...SHORE_POSE, renderScene: scene, intro: SHORE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'shore'), ...SHORE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xffdcb0, fog: [40, 115], hemisphere: [0xfff2e0, 0x9a7a5a, 2.1], sun: { color: 0xffd8a0, intensity: 2.1, position: [-6, 9, 7] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene), sea = createSea(THREE, scene, { edge: SHORE_Z + 1, level: WATER_Y });
@@ -97,9 +87,10 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
   const ashore = createPathMover([[0, 0, -4.2], [.3, 0, -2], [0, 0, 0]]);
   const hurry = createPathMover([[L.fisherFrom.x, 0, L.fisherFrom.z], [-11.6, 0, 2], [L.fisher.x, 0, L.fisher.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createShoreFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -132,13 +123,13 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
     friends.state.sunk = smooth(part(t, S.sink));
     friends.state.escort = t < S.stand[1] ? { x: way.position[0] - 3 - 3 * smooth(part(t, S.stand)), z: Math.min(way.position[2] - .5, -7.5) - 5.5 * smooth(part(t, [7, 8.8])), yaw: smooth(part(t, [7, 8.8])) * Math.PI / 2 } : null;
     Object.assign(fisher.travel, { weight: 1, x: fishing.position[0], z: fishing.position[2], yaw: t < S.fisher[1] - .4 ? fishing.yaw : L.fisher.yaw, walk: hold(t, [S.fisher[0], S.fisher[1] - .3], .3), wave: hold(t, [11, 12.6], .7) });
-    if (clock.passed(.1)) sound('sea');
-    if (clock.passed(S.swim[0])) sound('swim');
-    if (clock.passed(3)) sound('dolphin');
-    if (clock.passed(S.stand[1])) { sound('splash'); sparkle(0, .4, -4, 0xbfe8ff, 16); }
-    if (clock.passed(S.shake[0])) sound('splash');
-    if (clock.passed(11.1)) sound('hello');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) sound('sea');
+    if (passed(S.swim[0])) sound('swim');
+    if (passed(3)) sound('dolphin');
+    if (passed(S.stand[1])) { sound('splash'); sparkle(0, .4, -4, 0xbfe8ff, 16); }
+    if (passed(S.shake[0])) sound('splash');
+    if (passed(11.1)) sound('hello');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(n) {
@@ -170,20 +161,23 @@ export function createShoreScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [man, fisher, crowd, chores, friends, sea, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, man, fisher, crowd, chores, friends, sea, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, man, fisher, crowd, chores, friends, sea, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.shore, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.shore, tapTargets: [
     { ...targetOf(man), cinematic: story.cinematic, onTap: story.onTap },
     ...[fisher, ...crowd.targets, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
