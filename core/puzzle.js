@@ -1,125 +1,155 @@
 import { disposeObjectTree } from './scene-loader.js';
 
-// The story supplies objects; this controller owns their puzzle-only copies and UI.
-export function openPuzzle({ THREE, root, config, onClose }) {
+// A puzzle owns a scene supplied by the story and uses the story renderer.
+export function openPuzzle({ THREE, root, view, config, onClose }) {
+  const canvas = view.renderer.domElement;
+  const originalParent = canvas.parentNode, originalNext = canvas.nextSibling;
+  const oldStyle = canvas.getAttribute('style');
   const overlay = document.createElement('section');
-  overlay.setAttribute('aria-label', 'Puzzle');
-  Object.assign(overlay.style, { position:'fixed', inset:'0', zIndex:'10000', background:'#69c9d7', touchAction:'none' });
-  const canvas = document.createElement('canvas');
-  Object.assign(canvas.style, { width:'100%', height:'100%', display:'block', touchAction:'none' });
-  const back = document.createElement('button');
-  back.textContent = '←'; back.setAttribute('aria-label','Back');
-  Object.assign(back.style,{ position:'absolute', top:'12px', left:'12px', fontSize:'28px', borderRadius:'50%', background:'white', border:'0', width:'52px', height:'52px' });
+  overlay.setAttribute('aria-label','Puzzle');
+  Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'10000',touchAction:'none',background:'#123'});
   const tray = document.createElement('button');
-  tray.setAttribute('aria-label','Drag the next item');
-  Object.assign(tray.style, { position:'absolute', bottom:'16px', left:'16px', width:'100px', height:'100px', background:'white', border:'3px solid #fff', borderRadius:'18px', boxShadow:'0 3px 12px #0005', fontSize:'50px', touchAction:'none' });
-  const progress = document.createElement('div');
-  Object.assign(progress.style, { position:'absolute', bottom:'120px', left:'25px', background:'white', borderRadius:'15px', padding:'4px 12px', font:'bold 18px sans-serif' });
-  const replay = document.createElement('button');
-  replay.textContent='Main Lagi';
-  Object.assign(replay.style,{ position:'absolute', bottom:'22px', left:'50%', transform:'translateX(-50%)', font:'bold 20px sans-serif', border:'0', borderRadius:'18px', padding:'12px 22px', background:'white' });
-  replay.hidden = true;
-  overlay.append(canvas,back,tray,progress,replay); root.append(overlay);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(config.background ?? 0x68cbd5);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x477a82, 2));
-  const light = new THREE.DirectionalLight(0xffffff, 2); light.position.set(3,8,10); scene.add(light);
-  const camera = new THREE.OrthographicCamera(-5,5,4,-4,.1,100); camera.position.set(0,0,20); camera.lookAt(0,0,0);
-  const resize = () => {
-    const w=overlay.clientWidth,h=overlay.clientHeight,aspect=w/Math.max(h,1);
-    const halfHeight=Math.max(4, 5.8/aspect), halfWidth=halfHeight*aspect;
-    camera.left=-halfWidth; camera.right=halfWidth; camera.top=halfHeight; camera.bottom=-halfHeight;
-    camera.updateProjectionMatrix(); renderer.setSize(w,h,false);
-  };
-  const observer = new ResizeObserver(resize); observer.observe(overlay); resize();
-  // A quiet seabed and sea plants frame the Little Mermaid objects.
-  const sand = new THREE.Mesh(new THREE.PlaneGeometry(40, 3), new THREE.MeshLambertMaterial({color:0xd7bc83}));
-  sand.position.set(0,-4,-3); scene.add(sand);
-  for (let i=0;i<9;i++) {
-    const plant=new THREE.Mesh(new THREE.ConeGeometry(.13,.9,6),new THREE.MeshLambertMaterial({color:i%2?0x368d80:0x4ca88c}));
-    plant.position.set((i-4)*1.55,-2.9,-2); scene.add(plant);
+  tray.setAttribute('aria-label','Drag the next object');
+  Object.assign(tray.style,{position:'absolute',bottom:'16px',left:'16px',width:'100px',height:'100px',background:'white',border:'3px solid white',borderRadius:'18px',boxShadow:'0 3px 12px #0005',touchAction:'none'});
+  const thumbnail=document.createElement('canvas');
+  Object.assign(thumbnail.style,{width:'100%',height:'100%',pointerEvents:'none'});
+  tray.append(thumbnail);
+  const back=document.createElement('button');
+  back.textContent='←'; back.setAttribute('aria-label','Back');
+  Object.assign(back.style,{position:'absolute',top:'12px',left:'12px',width:'52px',height:'52px',fontSize:'28px',borderRadius:'50%',background:'white',border:'0'});
+  const progress=document.createElement('div');
+  Object.assign(progress.style,{position:'absolute',bottom:'120px',left:'25px',background:'white',borderRadius:'15px',padding:'4px 12px',font:'bold 18px sans-serif'});
+  const replay=document.createElement('button'); replay.textContent='Main Lagi';
+  Object.assign(replay.style,{position:'absolute',bottom:'22px',left:'50%',transform:'translateX(-50%)',font:'bold 20px sans-serif',border:'0',borderRadius:'18px',padding:'12px 22px',background:'white'});
+  replay.hidden=true;
+  let frame=0, observer=null, closed=false, mounted=false, celebration=null;
+  let inertStates=[];
+  const onPageHide=()=>cleanup(true);
+  const scene=config.scene;
+  const ownedClones=[];
+  let index=0, drag=null, finishedAt=null, items=[];
+  let camera;
+  function disposeClones() {
+    // Clones share geometry and materials with the source scene; only instance buffers are theirs.
+    const attached=new Set(); scene?.traverse(n=>{if(n.isInstancedMesh)attached.add(n);});
+    for (const clone of ownedClones) clone.traverse(n=>{if(n.isInstancedMesh && !attached.has(n)){attached.add(n);n.dispose();}});
   }
-  const bubbles = new THREE.Group(); scene.add(bubbles); bubbles.visible=false;
-  for (let i=0;i<22;i++) {
-    const bubble=new THREE.Mesh(new THREE.SphereGeometry(.07+(i%3)*.035,8,6),
-      new THREE.MeshBasicMaterial({color:0xe5ffff,transparent:true,opacity:.7}));
-    bubble.userData.phase=i*.31; bubbles.add(bubble);
-  }
-  const items = config.pieces.map((piece,i) => {
-    if (!piece.object) throw new Error('Missing puzzle object '+piece.id);
-    const model = piece.object.clone(true);
-    model.visible=true;
-    const wrapper = new THREE.Group(); wrapper.add(model);
-    model.position.set(0,0,0);
-    model.updateMatrixWorld(true);
-    const box=new THREE.Box3().setFromObject(model), size=new THREE.Vector3(), center=new THREE.Vector3();
-    box.getSize(size); box.getCenter(center);
-    const scale=1.45/Math.max(size.x,size.y,size.z,0.01);
-    model.position.sub(center); wrapper.scale.setScalar(scale);
-    const holder = new THREE.Group(); holder.add(wrapper);
-    holder.position.set((i%5-2)*2.05, i<5?1.35:-1.35, 0); scene.add(holder);
-    const outline = wrapper.clone(true);
-    outline.traverse(node => { if(node.isMesh) { node.material=new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.8,depthTest:false}); node.renderOrder=20; } });
-    holder.add(outline); wrapper.visible=false;
-    return { ...piece, holder, model:wrapper, outline, startScale:wrapper.scale.x };
-  });
-  let index=0, drag=null, finishedAt=null, frame=0, closed=false;
-  function reset() {
-    index=0; drag=null; finishedAt=null; replay.hidden=true; tray.hidden=false; bubbles.visible=false;
-    for(const item of items) { item.model.visible=false; item.outline.visible=true; item.model.position.set(0,0,0); item.model.scale.setScalar(item.startScale); }
-    label();
-  }
-  function label() { tray.textContent=items[index]?.icon ?? ''; progress.textContent=index+' / '+items.length; }
-  function screen(point) { const p=point.clone().project(camera); const r=canvas.getBoundingClientRect(); return {x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2}; }
-  function dragTo(e) {
-    if (!drag || e.pointerId!==drag.id) return;
-    const item=items[index], r=canvas.getBoundingClientRect();
-    const p=new THREE.Vector3((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2,0).unproject(camera);
-    const target=item.holder.position, s=screen(target);
-    drag.near=Math.hypot(e.clientX-s.x,e.clientY-s.y)<Math.max(65,Math.min(r.width,r.height)*.13);
-    item.model.position.set(drag.near?0:p.x-target.x,drag.near?0:p.y-target.y,1);
-    item.outline.traverse(n=>{if(n.material)n.material.color?.setHex(drag.near?0xffe561:0xffffff);});
-  }
-  tray.addEventListener('pointerdown',e=>{
-    if(index>=items.length || drag) return;
-    e.preventDefault(); tray.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,near:false}; items[index].model.visible=true; dragTo(e);
-  });
-  tray.addEventListener('pointermove',dragTo);
-  function finish(e, accept) {
-    if(!drag || drag.id!==e.pointerId) return;
-    const item=items[index], placed=accept && drag.near;
-    drag=null; item.model.position.set(0,0,0);
-    if(placed) { item.outline.visible=false; index++; if(index===items.length){tray.hidden=true;finishedAt=performance.now();} }
-    else item.model.visible=false;
-    item.outline.traverse(n=>{if(n.material)n.material.color?.setHex(0xffffff);});
-    label();
-  }
-  tray.addEventListener('pointerup',e=>finish(e,true));
-  tray.addEventListener('pointercancel',e=>finish(e,false));
-  tray.addEventListener('lostpointercapture',e=>finish(e,false));
-  replay.addEventListener('click',reset);
-  function close() {
-    if(closed)return; closed=true; cancelAnimationFrame(frame); observer.disconnect();
-    disposeObjectTree(scene); config.dispose?.(); disposeObjectTree(config.source); renderer.dispose(); overlay.remove(); onClose?.();
-  }
-  back.addEventListener('click',close);
-  function animate(now) {
-    if(closed)return;
-    if(finishedAt!==null) {
-      const t=(now-finishedAt)/1000;
-      bubbles.visible=t<2;
-      bubbles.children.forEach((bubble,i)=>{ bubble.position.set(Math.sin(i*7.3)*5, -3+((t*2+i*.37)%7), 3); });
-      for(let i=0;i<items.length;i++) {
-        const item=items[i], pulse=t<2 ? 1+.16*Math.sin(Math.max(0,t-i*.12)*Math.PI)*Math.max(0,1-Math.abs(t-i*.12-0.5)) : 1+.10*Math.sin(t*4);
-        item.model.scale.setScalar(item.startScale*pulse);
+  function cleanup(notify) {
+    if(closed)return; closed=true;
+    cancelAnimationFrame(frame); observer?.disconnect(); view.cancelObjectPreview(); window.removeEventListener('pagehide',onPageHide);
+    celebration?.dispose?.();
+    disposeClones();
+    try { config.dispose?.(); } finally {
+      if(scene) disposeObjectTree(scene);
+      if(mounted) {
+        originalParent.insertBefore(canvas,originalNext);
+        if(oldStyle===null) canvas.removeAttribute('style'); else canvas.setAttribute('style',oldStyle);
+        overlay.remove();
+        for(const [node,wasInert] of inertStates) node.inert=wasInert;
+        view.resize(); view.sceneChanged();
       }
-      replay.hidden=t<2;
-      progress.textContent=t<2?'✨':'Hebat! 🎉';
+      if(notify) onClose?.();
     }
-    renderer.render(scene,camera); frame=requestAnimationFrame(animate);
   }
-  reset(); frame=requestAnimationFrame(animate);
-  return { close };
+  try {
+    if (!scene?.isScene || !Array.isArray(config.pieces) || !config.pieces.length) throw new TypeError('Invalid puzzle configuration');
+    for(const piece of config.pieces) if(!piece.object?.isObject3D || !Array.isArray(piece.position) || !Number.isFinite(piece.size) || piece.size<=0) throw new TypeError('Invalid puzzle piece '+piece.id);
+    camera=new THREE.PerspectiveCamera(config.camera.fov ?? 45,1,.1,100);
+    camera.position.fromArray(config.camera.position); camera.lookAt(...config.camera.target);
+    items=config.pieces.map(piece=>{
+      const clone=piece.object.clone(true); ownedClones.push(clone); clone.visible=true;
+      clone.position.set(0,0,0); clone.rotation.set(0,0,0); clone.updateMatrixWorld(true);
+      const box=new THREE.Box3().setFromObject(clone), size=new THREE.Vector3(),center=new THREE.Vector3();
+      box.getSize(size); box.getCenter(center);
+      const extent=Math.max(size.x,size.y,size.z);
+      if(!Number.isFinite(extent) || extent<=0) throw new Error('Empty puzzle object '+piece.id);
+      clone.position.sub(center);
+      const model=new THREE.Group(); model.add(clone); model.scale.setScalar(piece.size/extent);
+      const outline=model.clone(true); ownedClones.push(outline);
+      outline.traverse(n=>{
+        if(!n.isMesh)return;
+        // EdgesGeometry suppresses the internal edges of coplanar triangles.
+        const edges=new THREE.EdgesGeometry(n.geometry,35);
+        const line=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false}));
+        line.renderOrder=20; n.add(line);
+        n.material=new THREE.MeshBasicMaterial({color:0x98f3ff,transparent:true,opacity:.08,depthTest:false,depthWrite:false});
+        n.renderOrder=19;
+      });
+      const holder=new THREE.Group(); holder.position.fromArray(piece.position); holder.rotation.y=piece.yaw ?? 0;
+      holder.add(model,outline); scene.add(holder);
+      model.visible=false;
+      return {piece,holder,model,outline,baseScale:model.scale.x};
+    });
+    // The originals are present only to supply the geometry; the background stays intact.
+    for(const object of config.hide ?? config.pieces.map(p=>p.object)) object.visible=false;
+    Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});
+    mounted=true; overlay.append(canvas,back,tray,progress,replay); root.append(overlay);
+    inertStates=Array.from(root.children).filter(node=>node!==overlay).map(node=>[node,node.inert]);
+    for(const [node] of inertStates) node.inert=true;
+    window.addEventListener('pagehide',onPageHide);
+    const resize=()=>{
+      const w=overlay.clientWidth,h=overlay.clientHeight,aspect=w/Math.max(h,1);
+      camera.aspect=aspect;
+      const base=config.camera.fov ?? 45, reference=config.camera.referenceAspect ?? 1.3;
+      camera.fov=aspect<reference ? THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base)/2)*reference/aspect)) : base;
+      camera.updateProjectionMatrix(); view.renderer.setSize(w,h,false);
+    };
+    observer=new ResizeObserver(resize); observer.observe(overlay); resize();
+    function label() {
+      progress.textContent=index+' / '+items.length;
+      if(index<items.length) view.requestObjectPreview(items[index].model,thumbnail);
+    }
+    function reset() {
+      index=0; drag=null; finishedAt=null; replay.hidden=true; tray.hidden=false;
+      celebration?.dispose?.(); celebration=null;
+      for(const item of items) {item.model.visible=false;item.outline.visible=true;item.model.position.set(0,0,0);item.model.scale.setScalar(item.baseScale);}
+      label();
+    }
+    const p3=new THREE.Vector3(), normal=new THREE.Vector3(), plane=new THREE.Plane(), ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+    function dragTo(e) {
+      if(!drag || drag.id!==e.pointerId)return;
+      const item=items[index],r=canvas.getBoundingClientRect();
+      item.holder.getWorldPosition(p3);
+      const target=p3.clone().project(camera);
+      const x=r.left+(target.x+1)*r.width/2,y=r.top+(1-target.y)*r.height/2;
+      drag.near=Math.hypot(e.clientX-x,e.clientY-y)<(item.piece.snapPixels ?? config.snapPixels ?? 75);
+      ndc.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);
+      ray.setFromCamera(ndc,camera); camera.getWorldDirection(normal); plane.setFromNormalAndCoplanarPoint(normal,p3);
+      const point=ray.ray.intersectPlane(plane,new THREE.Vector3());
+      if(point) item.model.position.copy(drag.near ? new THREE.Vector3() : item.holder.worldToLocal(point));
+      item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(drag.near?0xffdf42:0xffffff);});
+    }
+    tray.addEventListener('pointerdown',e=>{if(index>=items.length||drag)return;e.preventDefault();tray.setPointerCapture(e.pointerId);drag={id:e.pointerId,near:false};items[index].model.visible=true;dragTo(e);});
+    tray.addEventListener('pointermove',dragTo);
+    function finish(e,accept) {
+      if(!drag||drag.id!==e.pointerId)return;
+      const item=items[index],placed=accept&&drag.near; drag=null; item.model.position.set(0,0,0);
+      item.outline.traverse(n=>{if(n.isLineSegments)n.material.color.setHex(0xffffff);});
+      if(placed) {item.outline.visible=false;index++;if(index===items.length){tray.hidden=true;finishedAt=performance.now();celebration=config.celebrate?.(scene) ?? null;}}
+      else item.model.visible=false;
+      label();
+    }
+    tray.addEventListener('pointerup',e=>finish(e,true));
+    tray.addEventListener('pointercancel',e=>finish(e,false));
+    tray.addEventListener('lostpointercapture',e=>finish(e,false));
+    replay.addEventListener('click',reset); back.addEventListener('click',()=>cleanup(true));
+    function animate(now) {
+      if(closed)return;
+      if(finishedAt!==null) {
+        const t=(now-finishedAt)/1000;
+        celebration?.update?.(t);
+        for(let i=0;i<items.length;i++) {
+          const item=items[i],pulse=t<2 ? 1+.13*Math.sin(Math.max(0,t-i*.1)*Math.PI) : 1+.1*Math.sin(t*4);
+          item.model.scale.setScalar(item.baseScale*pulse);
+        }
+        replay.hidden=t<2; progress.textContent=t<2?'✨':'Hebat! 🎉';
+      }
+      view.render(scene,true,camera); frame=requestAnimationFrame(animate);
+    }
+    reset();frame=requestAnimationFrame(animate);
+    return {close:()=>cleanup(true)};
+  } catch(error) {
+    cleanup(false);
+    throw error;
+  }
 }
