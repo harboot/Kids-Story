@@ -9,10 +9,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'tiny-baby',
   title: 'The Tiny Baby',
   text: 'On Christmas Day, long ago, baby Isaac is born in a little stone house. He is so small, he could fit inside a big mug!',
+  narration: ["Long ago, on Christmas Day, Isaac Newton was born in a little stone house.","Outside, snow falls in the winter night.","Inside, the fire glows and a lamb rests nearby.","Baby Isaac wakes in his cradle beside his mother.","A neighbor brings a large mug to show how tiny he is.","His mother later said he was small enough to fit inside a quart mug.","The little baby settles back in his cradle."],
 }), Object.freeze({
   id: 'windmill',
   title: 'The Little Windmill',
   text: 'Isaac loves to build things. When the wind stops, little Miller runs in a wheel, and round go the sails again!',
+  narration: ["As a child in Grantham, Isaac loves making things.","He has built a little model windmill with turning sails.","When the wind dies down, the sails stop.","Isaac thinks about how to make them turn again.","Little Miller heads toward the wheel.","Miller runs in the wheel, and the sails begin turning again!","Isaac watches his little windmill spin."],
 }), Object.freeze({
   id: 'lanterns',
   title: 'Lanterns in the Sky',

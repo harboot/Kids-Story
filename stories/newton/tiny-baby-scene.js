@@ -4,13 +4,14 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { isaacPose } from './camera.js';
 import { ROOM, STOOL_TOP, createCottage, createLamb, createWinterNight, modelMug, roomGround } from './cottage.js';
 import { createCradle } from './isaac.js';
 import { metadata } from './metadata.js';
+import { createTinyBabyFilm } from './tiny-baby-watch.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -29,17 +30,7 @@ const S = BABY_STEPS;
 export const babyGround = (x, z) => Math.max(roomGround(x, z), Math.hypot(x - L.hannah.x, z - L.hannah.z) < .7 ? 1.9 : Math.hypot(x - L.nurse.x, z - L.nurse.z) < .6 ? 2.2 : 0);
 // An interior: the camera turns only round its open front.
 export const BABY_POSE = isaacPose([L.cradle.x, 1, L.cradle.z], { orbitGround: babyGround, turnLimit: .8 });
-export const BABY_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [2.2, 2.7, -3.6], angle: -.12, distance: 4.6, height: .2 }, // snow at the window
-    { t: 2.2, look: [-1.9, 1.1, -2.6], angle: .28, distance: 4.4, height: 1.2 }, // the fire and the lamb
-    { t: 5, look: [-.35, 1, .4], angle: .08, distance: 2.9, height: 1.4 }, // somebody is awake
-    { t: 7.2, look: [.8, 1.2, .1], angle: -.2, distance: 4.2, height: 1.2 }, // here comes a mug
-    { t: 9.6, look: [.75, 1.15, .65], angle: .04, distance: 4, height: 1.3 }, // as small as that
-    { t: 12, look: [.8, 1.15, .65], angle: .12, distance: 3.9, height: 1.35 },
-  ],
-});
+
 export const MUG_STORY = Object.freeze({ end: 6, dream: [.3, 4.8] });
 export const MUG_CINEMATIC = Object.freeze({ duration: 6.2, fromPose: true, absolute: true,
   keys: [{ t: 1.2, look: [.75, 1.15, .65], angle: -.1, distance: 3.9, height: 1.3 }, { t: 4.6, look: [.8, 1.15, .65], angle: .14, distance: 3.8, height: 1.35 }] });
@@ -65,7 +56,7 @@ function createPeep(THREE, mug, kit) {
 }
 
 export function createTinyBabyScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tiny-baby'), ...BABY_POSE, renderScene: scene, intro: BABY_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tiny-baby'), ...BABY_POSE, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x2a3566, fog: [40, 110], fogColor: 0x4a5a90, hemisphere: [0xfff0dc, 0x8a6a5a, 2.1], sun: { color: 0xffd8a8, intensity: 1.5, position: [-3, 7, 9] } });
   const sound = createStorySound(audio), night = createWinterNight(THREE, scene, kit), room = createCottage(THREE, scene, kit, { sound });
@@ -82,9 +73,10 @@ export function createTinyBabyScene({ THREE, scene, audio, reducedMotion = () =>
   const path = createPathMover([[2.6, 0, -2.8], [2.9, 0, -1.1], [2.35, 0, .25]]), back = createPathMover([[2.35, 0, .25], [L.nurse.x, 0, L.nurse.z]]);
   const point = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 12) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.1, tint });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hannah.busy && !nurse.busy || reducedMotion(), onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createTinyBabyFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const mugStory = createActionClock(MUG_STORY.end, { onEnd: calm });
-  const story = createStoryTap({ plan: MUG_CINEMATIC, ready: () => clock.settled && !mugStory.active, playing: () => mugStory.active,
+  const story = createStoryTap({ plan: MUG_CINEMATIC, ready: () => !film.playing && !mugStory.active, playing: () => mugStory.active,
     start: () => mugStory.start(), react: () => cradle.onTap() });
   let heading = 0;
 
@@ -97,8 +89,8 @@ export function createTinyBabyScene({ THREE, scene, audio, reducedMotion = () =>
   function calm() {
     for (const who of [hannah, nurse]) resetTravel(who.travel);
     cradle.open = cradle.wave = cradle.yawn = cradle.rock = 0; miller.cheer = 0;
-    if (clock.settled) { carried.visible = false; room.mug.shown = true; }
-    if (clock.settled && peep.object.visible) inMug(0);
+    if (!film.playing) { carried.visible = false; room.mug.shown = true; }
+    if (!film.playing && peep.object.visible) inMug(0);
   }
 
   function opening(t, dt) {
@@ -113,19 +105,19 @@ export function createTinyBabyScene({ THREE, scene, audio, reducedMotion = () =>
       carry: 1 - smooth((t - S.place) / .6), lean: hold(t, [S.walk[1] - .2, S.place + .2], .5), clap: hold(t, [10.6, 12], .7) });
     carried.visible = t < S.place; room.mug.shown = t >= S.place;
     inMug(hold(t, S.dream, .9));
-    if (clock.passed(.1)) sound('night');
-    if (clock.passed(.6)) sound('snow');
-    if (clock.passed(2.4)) sound('fire');
-    if (clock.passed(S.wake[0])) sound('baby');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.place)) { sound('mug'); sparkle(ROOM.stool[0], STOOL_TOP + .7, ROOM.stool[1], 0xffe07a, 8); }
-    if (clock.passed(S.dream[0])) { sound('dream'); glitter(0xffe08a, 12); }
-    if (clock.passed(S.yawn[0])) sound('baby');
+    if (passed(.1)) sound('night');
+    if (passed(.6)) sound('snow');
+    if (passed(2.4)) sound('fire');
+    if (passed(S.wake[0])) sound('baby');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.place)) { sound('mug'); sparkle(ROOM.stool[0], STOOL_TOP + .7, ROOM.stool[1], 0xffe07a, 8); }
+    if (passed(S.dream[0])) { sound('dream'); glitter(0xffe08a, 12); }
+    if (passed(S.yawn[0])) sound('baby');
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else {
       const n = mugStory.update(step);
       if (mugStory.active) {
@@ -137,17 +129,20 @@ export function createTinyBabyScene({ THREE, scene, audio, reducedMotion = () =>
         if (mugStory.passed(MUG_STORY.dream[1])) glitter(0xd8e8ff, 8);
       }
     }
+    passed = () => false;
     for (const thing of [cradle, hannah, nurse, lamb, miller, room, night, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, mugStory, story, cradle, hannah, nurse, lamb, miller, room, night]) thing.reset();
-    sparkles.clear(); heading = 0; calm(); carried.visible = true; room.mug.shown = false; inMug(0); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ mugStory, story, cradle, hannah, nurse, lamb, miller, room, night]) thing.reset();
+    sparkles.clear(); heading = 0; calm(); carried.visible = film.playing; room.mug.shown = !film.playing; inMug(0); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   mergeRigidParts(THREE, scene);
   reset();
-  return template.complete({ update, reset, music: MUSIC['tiny-baby'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['tiny-baby'], tapTargets: [
     { ...targetOf(cradle), cinematic: story.cinematic, onTap: story.onTap },
     ...[hannah, nurse, lamb, miller, ...room.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
