@@ -5,8 +5,9 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createWaterworksFilm } from './waterworks-watch.js';
 import { createBathFriends, createFoam } from './bathroom-friends.js';
 import { dropPose } from './camera.js';
 import { createDrop, createLittleDrops } from './drop.js';
@@ -61,7 +62,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 });
 
 export function createWaterworksScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'waterworks'), ...WORKS_POSE, renderScene: scene, intro: WORKS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'waterworks'), ...WORKS_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xe4f4fa, fog: [60, 150], hemisphere: [0xffffff, 0xd8c8b0, 2.05], sun: { color: 0xfff2d8, intensity: 1.9, position: [4, 9, 9] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene, { top: 0x3c9ce8, mid: 0x9cd8f4, horizon: 0xe4f4fa });
@@ -70,8 +71,10 @@ export function createWaterworksScene({ THREE, scene, audio, reducedMotion = () 
   const crowd = addGroup(THREE, scene, 'Basin friends'), little = createLittleDrops(THREE, crowd, { count: L.friends.length, tints: [0xffffff, 0xffdcec, 0xdcffe8, 0xfff0cc, 0xe4e0ff] }), crowdHit = createHitBox(THREE, crowd, { radius: 1, name: 'Basin friends hit area' }), hoppers = createReaction(() => sound('friends'), { duration: 3 }); crowdHit.scale.set(L.ring + .5, .6, L.ring + .5);
   const splash = createSplash(THREE, scene, { count: 100 }), sparkles = createSparkles(THREE, scene, { count: 60 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, hop = 0;
+  let storyTime = 0, passed = () => false;
+  const film = createWaterworksFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active; let next = 0, now = TRICKS.order[0], time = 0, hop = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; trick.start(); },
@@ -89,18 +92,18 @@ export function createWaterworksScene({ THREE, scene, audio, reducedMotion = () 
     float(plip, L.plip, { mud, size: Math.max(.001, 1 - away + out), y: arc(part(t, [6, 6.7]), .7) * (1 - ride) + arc(part(t, [12.1, 12.9]), .7), lean: .08 * sad + .2 * ride, roll: .14 * ride * Math.sin(t * 3) + .08 * sinking * Math.sin(t * 6), squash: -.14 * sinking - .1 * falling + .18 * hold(t, [S.fall[1], S.fall[1] + .1], .22), turn: .3 * sinking * Math.sin(t * 2.4), left: Math.max(ride, .6 * sinking, reach, cheer), right: Math.max(ride, .6 * sinking, reach, cheer), wave: hold(t, [2.2, 3.2], .7), open: Math.max(proud, ride, falling, cheer) });
     const inPipe = smooth(part(t, [8.8, 10.1])), aside = 1 - inPipe + smooth(drop); // Plop follows out of the same tap, just above Plip
     float(plop, { x: L.plop.x * aside, z: L.plop.z * aside, yaw: L.plop.yaw }, { mud, size: Math.max(.001, 1 - away + late), y: 2.4 * inPipe * (1 - drop * drop) + arc(part(t, [6.1, 6.8]), .6) * (1 - ride), lean: .2 * ride, roll: -.14 * ride * Math.sin(t * 2.7), squash: -.12 * sinking + .16 * hold(t, [S.plop[1], S.plop[1] + .1], .22), left: Math.max(ride, .6 * sinking, cheer), right: Math.max(ride, .6 * sinking, cheer), open: Math.max(proud, ride, cheer) });
-    if (clock.passed(.1)) sound('river');
-    if (clock.passed(.6)) sound('uhoh');
-    if (clock.passed(2.2)) sound('hello');
-    if (clock.passed(S.sink[0])) sound('filter');
-    if (clock.passed(S.sink[1])) { sound('shine'); sparkle(0, 1.6, .3, 0xffffff, 20); sparkle(L.plop.x, 1.2, .6, 0xc8f2ff); }
-    if (clock.passed(S.race[0] + .5)) sound('whoosh');
-    if (clock.passed(7.2)) sound('giggle');
-    if (clock.passed(S.climb[0])) sound('pipes');
-    if (clock.passed(S.out[0])) sound('tap');
-    if (clock.passed(S.fall[1])) { sound('splash'); spray(0, 0, 24, 3.4); }
-    if (clock.passed(S.plop[1])) { sound('plop'); spray(L.plop.x, L.plop.z, 14); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffe07a); }
+    if (passed(.1)) sound('river');
+    if (passed(.6)) sound('uhoh');
+    if (passed(2.2)) sound('hello');
+    if (passed(S.sink[0])) sound('filter');
+    if (passed(S.sink[1])) { sound('shine'); sparkle(0, 1.6, .3, 0xffffff, 20); sparkle(L.plop.x, 1.2, .6, 0xc8f2ff); }
+    if (passed(S.race[0] + .5)) sound('whoosh');
+    if (passed(7.2)) sound('giggle');
+    if (passed(S.climb[0])) sound('pipes');
+    if (passed(S.out[0])) sound('tap');
+    if (passed(S.fall[1])) { sound('splash'); spray(0, 0, 24, 3.4); }
+    if (passed(S.plop[1])) { sound('plop'); spray(L.plop.x, L.plop.z, 14); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2, 0, 0xffe07a); }
   }
 
   function work(n) {
@@ -142,23 +145,26 @@ export function createWaterworksScene({ THREE, scene, audio, reducedMotion = () 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), cheer = hoppers.step(step); time += step; friend.step(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime, cheer = hoppers.step(step); time += step; friend.step(step);
+    if (film.playing) opening(t);
     else { hop = 0; if (trick.update(step) >= 0 && trick.active) work(trick.t); if (!trick.active) { float(plip, L.plip); float(plop, L.plop); } hop = Math.max(hop, cheer); gather(() => 1); }
+    passed = () => false;
     friend.apply();
     for (const thing of [plip, plop, works, company, foam, sky, splash, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, friend, hoppers, plip, plop, works, company, foam, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, friend, hoppers, plip, plop, works, company, foam, sky]) thing.reset();
     splash.clear(); sparkles.clear(); next = time = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.waterworks, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.waterworks, tapTargets: [
     { ...targetOf(plip), cinematic: story.cinematic, onTap: story.onTap },
     { ...targetOf(plop), onTap: friend.onTap },
     { id: 'friends', object: crowd, hit: crowdHit, onTap: hoppers.onTap },
     ...company.targets.map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

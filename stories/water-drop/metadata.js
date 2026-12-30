@@ -49,10 +49,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'waterworks',
   title: 'Clean and Clear',
   text: 'The waterworks makes the water clean. Through the filter, into the pipe, and out of the tap!',
+  narration: ['Plip and Plop arrive at the waterworks with muddy water.','Some dirt settles as the water moves through the basin.','The friends approach the filter.','Water passes down through layers of sand.','Filtering helps remove particles from the water.','After treatment, water travels through pipes.','Out it comes through the tap into the basin!'],
 }), Object.freeze({
   id: 'home',
   title: 'Home to the Sea',
   text: 'A child drinks a glass of water and washes both hands. Plip flows home to the sea, ready to go again!',
+  narration: ['At home, a child lifts a glass of water.','The child takes a drink.','Then the child washes both hands.','The used washing water swirls down the drain.','It travels through a pipe.','At the treatment plant, tiny helpers help clean the used water.','The river carries Plip back to the sea, where the shell finds its family.'],
 }), closing]);
 export const metadata = Object.freeze({ id: 'water-drop', title: 'The Water Cycle',
   canvasLabel: 'The Water Cycle interactive 3D story', scenes });
