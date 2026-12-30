@@ -3,7 +3,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createBrainFilm } from './brain-watch.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { BRAIN_PLACES, brainGround, createBrainFriends } from './brain-friends.js';
 import { createBrain, createIdea } from './brain.js';
@@ -44,7 +45,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createBrainScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'brain'), ...BRAIN_POSE, renderScene: scene, intro: BRAIN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'brain'), ...BRAIN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const lights = setupSceneLighting(THREE, scene, { sky: 0x1c1648, fog: [30, 90], hemisphere: [0xe8e0ff, 0x8a6ab8, 2], sun: { color: 0xfff0d8, intensity: 1.2, position: [3, 9, 6] } });
   const sound = createStorySound(audio), brain = createBrain(THREE, scene, kit, Object.values(BRAIN_PLACES)), friends = createBrainFriends(THREE, scene, kit, { sound });
@@ -53,9 +54,10 @@ export function createBrainScene({ THREE, scene, audio, reducedMotion = () => fa
   for (const [x, z, r] of [[0, 0, .9], [-.85, .1, .6], [.85, .1, .62], [.3, -.5, .65], [-.35, .55, .55]]) { const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshLambertMaterial({ color: 0xe8e4ff, emissive: 0x6a6898, flatShading: true })); puff.position.set(x, 0, z); puff.scale.set(r, r * .6, r); cloud.add(puff); }
   scene.add(cloud);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createBrainFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -72,10 +74,10 @@ export function createBrainScene({ THREE, scene, audio, reducedMotion = () => fa
     if (t < S.float[0]) pipo.set({ size: 0 });
     else { const [fx, fy, fz] = L.from, yaw = Math.atan2(-fx, -fz) - L.pipo.yaw;
       stand({ x: lerp(fx, 0, k), z: lerp(fz, 0, k), hop: lerp(fy, 0, k) + .25 * Math.sin(Math.PI * 3 * u) * (1 - u), yaw: L.pipo.yaw + yaw * (1 - turned), lean: .2 * hold(t, [S.float[0], S.float[1] - .4], .6), glow: .5 * hold(t, S.wake, 1.4), left: Math.max(cheer, 1 - turned), right: Math.max(cheer, 1 - turned), open: Math.max(cheer, 1 - turned, hold(t, S.wake, 1)) }); }
-    if (clock.passed(S.float[0])) sound('flutter');
-    if (clock.passed(S.float[1])) { sound('land'); sparkle(0, .5, 0, 0xfff09a); }
-    for (const at of [S.wake[0], 6.6, 8.6]) if (clock.passed(at)) { sound('glow'); sparkle(0, 2.4, -1, 0x9ae8ff, 18); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffe07a); }
+    if (passed(S.float[0])) sound('flutter');
+    if (passed(S.float[1])) { sound('land'); sparkle(0, .5, 0, 0xfff09a); }
+    for (const at of [S.wake[0], 6.6, 8.6]) if (passed(at)) { sound('glow'); sparkle(0, 2.4, -1, 0x9ae8ff, 18); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.4, 0, 0xffe07a); }
   }
 
   function work(n) {
@@ -106,20 +108,23 @@ export function createBrainScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t);
     else { calm(); stand(); if (trick.update(step) >= 0 && trick.active) work(trick.t); }
+    passed = () => false;
     for (const thing of [brain, pipo, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, brain, pipo, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, brain, pipo, friends]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.brain, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.brain, tapTargets: [
     { ...targetOf(pipo), cinematic: story.cinematic, onTap: story.onTap },
     ...friends.targets.map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

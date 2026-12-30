@@ -1,3 +1,5 @@
+import { HEART_TIME } from '../stories/apple-journey/heart-watch.js';
+import { BRAIN_TIME } from '../stories/apple-journey/brain-watch.js';
 import { INTESTINE_TIME } from '../stories/apple-journey/intestine-watch.js';
 import { BLOOD_TIME } from '../stories/apple-journey/blood-watch.js';
 import { SLIDE_TIME } from '../stories/apple-journey/slide-watch.js';
@@ -302,12 +304,12 @@ test('blood: nothing shows through the vessel', () => {
 test('heart: the boat sails in, the valves beat, and the three tricks take turns; twice', () => {
   const b = open(6), pipo = b.find('Pipo'), boat = b.find('Red boat'), flap = b.find('Valve flap'), wall = b.find('Heart wall');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, HEART_TIME(Math.min(time, HS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(1); assert.ok(pipo.visible && pipo.position.x > 6 && flap.scale.x > .99, 'still outside, the valves shut');
-    let narrow = 1, small = 1; for (let i = 0; i < (HS.settle - 1) * 60; i++) { b.run(1 / 60); narrow = Math.min(narrow, flap.scale.x); small = Math.min(small, wall.scale.x); } t = HS.settle;
+    let narrow = 1, small = 1; for (let i = 0; i < (HS.settle - 1) * 60; i++) { to(1 + (i + 1) / 60); narrow = Math.min(narrow, flap.scale.x); small = Math.min(small, wall.scale.x); }
     assert.ok(narrow < .4 && small < .98, 'the valves open and the wall beats');
     to(HS.settle + .3); assert.ok(Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y - boat.position.y - HEART_LAYOUT.deck) < .02);
-    const hero = b.target('pipo');
+    b.scene.reset(); const hero = b.target('pipo');
     for (const name of HEART_TRICKS.order) { assert.equal(hero.cinematic(), HEART_CINEMATICS[name]); hero.onTap({}); b.run(3); assert.ok(Math.abs(pipo.position.y - boat.position.y - HEART_LAYOUT.deck) < .02 && Math.abs(pipo.position.x - boat.position.x) < .02, name); b.run(HEART_TRICKS[name].end - 2.5); assert.ok(!b.find('Spray').visible, name); }
     b.scene.reset();
   }
@@ -327,11 +329,11 @@ test('heart: nothing shows through the wall, also while it beats', () => {
 test('brain: golden Pipo floats in, the lights wake, and the three tricks take turns; twice', () => {
   const b = open(7), pipo = b.find('Pipo'), shown = { idea: 'Bright idea', dream: 'Dream cloud' };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, BRAIN_TIME(Math.min(time, BS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(1); assert.ok(!pipo.visible);
     to(BS.float[0] + .3); assert.ok(pipo.visible && pipo.position.x < -6 && pipo.position.y > 4);
     to(BS.settle + .3); assert.ok(Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y) < .02);
-    const hero = b.target('pipo');
+    b.scene.reset(); const hero = b.target('pipo');
     for (const name of BRAIN_TRICKS.order) { assert.equal(hero.cinematic(), BRAIN_CINEMATICS[name]); hero.onTap({}); b.run(4); for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`); b.run(BRAIN_TRICKS[name].end - 3.5); for (const thing of Object.values(shown)) assert.ok(!b.find(thing).visible, name); }
     b.scene.reset();
   }
@@ -414,6 +416,18 @@ test('Apple journey slide and stomach Watch integration', () => {
 
 test('Apple journey intestine and blood Watch integration', () => {
   for (const index of [4, 5]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('pipo');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Apple journey heart and brain Watch integration', () => {
+  for (const index of [6, 7]) {
     const b = open(index), film = b.scene.watch, hero = b.target('pipo');
     assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
     assert.ok(hero.cinematic(), 'Play is ready');
