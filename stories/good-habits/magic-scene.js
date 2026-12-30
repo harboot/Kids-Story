@@ -4,7 +4,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { addGroup } from '../../core/geometry.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createMagicFilm } from './magic-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -55,7 +56,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const HAND = [-2.45, 1.35, -2.6], MOUTH = [.32, .78, 1.3]; // the warm bun in the baker's hand and beside Momo's mouth
 
 export function createMagicScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'magic-words'), ...MAGIC_POSE, framing: { far: FAR }, renderScene: scene, intro: MAGIC_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'magic-words'), ...MAGIC_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xa8def8, hemisphere: [0xf4fbff, 0xd8b890, 2.2], sun: { color: 0xffedc4, intensity: 2, position: [-5, 9, 7] } });
   const sound = createStorySound(audio);
@@ -66,8 +67,10 @@ export function createMagicScene({ THREE, scene, audio, reducedMotion = () => fa
   const buns = createBuns(THREE, scene, { basket: L.basket, crate: L.crate, roll: S.bump + .05, collect: S.collect });
   const follow = createPathMover([[6.7, 0, -1.9], [4.3, 0, -.8], [L.kirana.x, 0, L.kirana.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...WORDS.order.map(key => WORDS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createMagicFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...WORDS.order.map(key => WORDS[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = WORDS.order[0], heading = -1.4, turned = -.9;
   const story = {
     cinematic: () => (ready() ? WORD_CINEMATICS[WORDS.order[next]] : null),
@@ -100,17 +103,17 @@ export function createMagicScene({ THREE, scene, audio, reducedMotion = () => fa
     Object.assign(kirana.travel, { weight: 1, x: place.position[0], z: place.position[2], yaw: heading, walk: hold(t, [S.follow[0], S.follow[1] - .3], .3), lift: hold(t, [2.9, 3.6], .7), weave: hold(t, S.collect, .5), point: hold(t, [8.6, 9.6], .6), cheer: hold(t, [12.1, 12.9], .6) });
     Object.assign(baker.travel, { weave: Math.max(hold(t, [-1, 1.8], .5), hold(t, S.collect, .5)), lift: hold(t, [2.7, 3.5], .7), wave: hold(t, [4.9, 5.2], .6), point: hold(t, [S.give[0] - .4, S.give[0] + .6], .6), cheer: hold(t, [11.7, 12.8], .6) });
 
-    if (clock.passed(.1)) sound('steps');
-    if (clock.passed(S.bump)) { sound('bump'); sound('tumble'); }
-    if (clock.passed(3.4)) sound('uhoh');
-    if (clock.passed(S.sorry[0] + .2)) sound('sorry');
-    if (clock.passed(S.come[0]) || clock.passed(6.7)) sound('hop');
-    if (clock.passed(6.1) || clock.passed(7.4) || clock.passed(8.3)) sound('pop');
-    if (clock.passed(S.please[0] + .1)) sound('please');
-    if (clock.passed(S.eat[0])) { sound('munch'); crumbs(); }
-    if (clock.passed(S.thanks[0] + .1)) sound('thanks');
-    if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xff9a5a, 22); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1)) sound('steps');
+    if (passed(S.bump)) { sound('bump'); sound('tumble'); }
+    if (passed(3.4)) sound('uhoh');
+    if (passed(S.sorry[0] + .2)) sound('sorry');
+    if (passed(S.come[0]) || passed(6.7)) sound('hop');
+    if (passed(6.1) || passed(7.4) || passed(8.3)) sound('pop');
+    if (passed(S.please[0] + .1)) sound('please');
+    if (passed(S.eat[0])) { sound('munch'); crumbs(); }
+    if (passed(S.thanks[0] + .1)) sound('thanks');
+    if (passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xff9a5a, 22); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n) {
@@ -139,20 +142,23 @@ export function createMagicScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); words.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step); words.update(step);
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [momo, kirana, baker, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, momo, kirana, baker, friends, words]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, momo, kirana, baker, friends, words]) thing.reset();
     sparkles.clear(); next = 0; now = WORDS.order[0]; heading = -1.4; turned = -.9; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); momo.set({ ...L.momo, flowers: 10, wrap: 1, foam: 1, grin: 1 }); momo.update(0); warm.visible = true;
   mergeColoredParts(THREE, scene); // while everything is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC['magic-words'], tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC['magic-words'], tapTargets: [
     { id: 'momo', object: momo.object, hit: momo.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[kirana, baker, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

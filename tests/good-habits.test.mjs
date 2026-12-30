@@ -1,3 +1,5 @@
+import { BRUSH_TIME } from '../stories/good-habits/brush-watch.js';
+import { MAGIC_TIME } from '../stories/good-habits/magic-watch.js';
 import { MORNING_TIME } from '../stories/good-habits/morning-watch.js';
 import { BREAKFAST_TIME } from '../stories/good-habits/breakfast-watch.js';
 import assert from 'node:assert/strict';
@@ -128,10 +130,11 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`brush: the cameras stay inside th
 test('brush: first his hair, then his teeth, foam, a rinse, a shining smile and the third flower; twice', () => {
   const b = open(2), momo = b.find('Momo'), kirana = b.find('Kirana'), brush = b.find('Momo toothbrush'), foam = b.find('Momo foam'), grin = b.find('Momo grin');
   for (let play = 0; play < 2; play++) {
-    b.run(1.5); assert.ok(brush.visible && brush.position.y > 1.4 && !foam.visible, 'in his hair'); assert.ok(Math.hypot(momo.position.x - RL.basin[0], momo.position.z - RL.basin[1]) < .01);
-    b.run(7); assert.ok(brush.visible && brush.position.y < .9 && foam.visible && b.find('Kirana toothbrush').visible, 'now his teeth'); assert.ok(Math.hypot(momo.position.x, momo.position.z) < .02);
-    b.run(RS.shine[0] + .6 - 8.5); assert.ok(grin.visible && !foam.visible && !brush.visible, 'clean');
-    b.run(RS.settle - RS.shine[0] - .6 + .1); assert.ok(b.find('Momo flower 3').visible && !b.find('Momo flower 4').visible && !grin.visible && !b.find('Kirana toothbrush').visible);
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, BRUSH_TIME(Math.min(time, RS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
+    to(1.5); assert.ok(brush.visible && brush.position.y > 1.4 && !foam.visible, 'in his hair'); assert.ok(Math.hypot(momo.position.x - RL.basin[0], momo.position.z - RL.basin[1]) < .01);
+    to(8.5); assert.ok(brush.visible && brush.position.y < .9 && foam.visible && b.find('Kirana toothbrush').visible, 'now his teeth'); assert.ok(Math.hypot(momo.position.x, momo.position.z) < .02);
+    to(RS.shine[0] + .6); assert.ok(grin.visible && !foam.visible && !brush.visible, 'clean');
+    to(RS.settle); assert.ok(b.find('Momo flower 3').visible && !b.find('Momo flower 4').visible && !grin.visible && !b.find('Kirana toothbrush').visible);
     assert.ok(Math.hypot(kirana.position.x - RL.kirana.x, kirana.position.z - RL.kirana.z) < .02);
     b.scene.reset();
   }
@@ -159,12 +162,13 @@ test('magic-words: the buns roll off, sorry, all into the crate, please, a warm 
   const b = open(3), momo = b.find('Momo'), kirana = b.find('Kirana'), buns = b.find('Buns'), warm = b.find('Warm bun'), shown = () => ['sorry', 'please', 'thanks'].filter(word => b.find(`Word ${word}`).visible).join();
   const spots = () => Array.from({ length: buns.count }, (_, i) => [12, 13, 14].map(n => buns.instanceMatrix.array[i * 16 + n]));
   for (let play = 0; play < 2; play++) {
-    b.run(1.5); assert.ok(spots().every(([, y]) => y > 1), 'in the basket');
-    b.run(3.4); assert.equal(shown(), 'sorry'); assert.ok(spots().every(([, y]) => y < .3), 'on the ground');
-    b.run(GS.collect[1] - 4.9 + .1); assert.ok(spots().every(([x, , z]) => Math.hypot(x - GL.crate[0], z - GL.crate[1]) < .55), 'in the crate'); assert.ok(momo.position.length() < .02);
-    b.run(GS.please[0] + .6 - GS.collect[1] - .1); assert.equal(shown(), 'please'); assert.ok(warm.visible);
-    b.run(GS.thanks[0] + .6 - GS.please[0] - .6); assert.equal(shown(), 'thanks');
-    b.run(GS.settle - GS.thanks[0] - .6 + .1); assert.ok(b.find('Momo flower 4').visible && !b.find('Momo flower 5').visible && !warm.visible && shown() === '');
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, MAGIC_TIME(Math.min(time, GS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
+    to(1.5); assert.ok(spots().every(([, y]) => y > 1), 'in the basket');
+    to(4.9); assert.equal(shown(), 'sorry'); assert.ok(spots().every(([, y]) => y < .3), 'on the ground');
+    to(GS.collect[1] + .1); assert.ok(spots().every(([x, , z]) => Math.hypot(x - GL.crate[0], z - GL.crate[1]) < .55), 'in the crate'); assert.ok(momo.position.length() < .02);
+    to(GS.please[0] + .6); assert.equal(shown(), 'please'); assert.ok(warm.visible);
+    to(GS.thanks[0] + .6); assert.equal(shown(), 'thanks');
+    to(GS.settle); assert.ok(b.find('Momo flower 4').visible && !b.find('Momo flower 5').visible && !warm.visible && shown() === '');
     assert.ok(Math.hypot(kirana.position.x - GL.kirana.x, kirana.position.z - GL.kirana.z) < .02);
     b.scene.reset();
   }
@@ -173,8 +177,9 @@ test('magic-words: the buns roll off, sorry, all into the crate, please, a warm 
 
 test('magic-words: no bun rolls through Momo or Kirana', () => {
   const b = open(3), momo = b.find('Momo'), kirana = b.find('Kirana'), at = b.find('Buns').instanceMatrix.array;
-  for (let i = 0; i < 60 * GS.collect[1]; i++) {
-    b.scene.update(1 / 60);
+  b.scene.watch.start();
+  for (let i = 0; i < 60 * MAGIC_TIME(GS.collect[1]); i++) {
+    b.scene.watch.update(1 / 60); b.scene.update(1 / 60);
     for (let n = 0; n < b.find('Buns').count; n++) if (at[n * 16 + 13] < .9) for (const [who, r] of [[momo, 1], [kirana, .45]]) assert.ok(Math.hypot(at[n * 16 + 12] - who.position.x, at[n * 16 + 14] - who.position.z) > r, `bun ${n} and ${who.name} at ${(i / 60).toFixed(2)}`);
   }
   b.loader.unload();
@@ -410,6 +415,18 @@ test('good-night: after the opening Momo is snug in his blanket with heavy eyes,
 
 test('Good habits morning and breakfast Watch integration', () => {
   for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('momo');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Good habits brush and magic Watch integration', () => {
+  for (const index of [2, 3]) {
     const b = open(index), film = b.scene.watch, hero = b.target('momo');
     assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
     assert.ok(hero.cinematic(), 'Play is ready');
