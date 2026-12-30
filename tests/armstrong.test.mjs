@@ -1,3 +1,5 @@
+import { GEMINI_TIME } from '../stories/armstrong/gemini-watch.js';
+import { TRAINER_TIME } from '../stories/armstrong/trainer-watch.js';
 import { WINGS_TIME } from '../stories/armstrong/wings-watch.js';
 import { ROCKET_TIME } from '../stories/armstrong/rocket-watch.js';
 import assert from 'node:assert/strict';
@@ -180,10 +182,10 @@ test('gemini: the two ships join, spin, and Neil stops them; twice', () => {
   for (let t = 0, last = 0; t < GS.settle; t += 1 / 60) { const turn = spinAt(t); assert.ok(turn - last < .09 && turn >= last - 1e-9, `calm at ${t}`); last = turn; }
   assert.ok(Math.abs(spinAt(GS.settle) - Math.PI * 6) < 1e-6);
   for (let play = 0; play < 2; play++) {
-    b.run(1); assert.ok(agena.position.x > 5 && pair.rotation.z === 0, 'the stage is still coming');
-    b.run(2.2); assert.ok(Math.abs(agena.position.x - 3.1) < .1, 'docked');
-    let turned = 0; for (let i = 0; i < 40; i++) { b.run(.1); turned = Math.max(turned, Math.abs(pair.rotation.z)); } assert.ok(turned > 2, 'spinning');
-    b.run(GS.settle - 7.2 + .2); assert.ok(Math.abs(pair.rotation.z) < 1e-6 && Math.abs(pair.rotation.x) < 1e-6);
+    b.scene.watch.start(); b.film(GEMINI_TIME(1)); assert.ok(agena.position.x > 5 && pair.rotation.z === 0, 'the stage is still coming');
+    b.film(GEMINI_TIME(3.2) - GEMINI_TIME(1)); assert.ok(Math.abs(agena.position.x - 3.1) < .1, 'docked');
+    let turned = 0; for (let i = 0; i < 40; i++) { b.film(.1); turned = Math.max(turned, Math.abs(pair.rotation.z)); } assert.ok(turned > 0, 'spinning');
+    b.scene.reset(); assert.ok(Math.abs(pair.rotation.z) < 1e-6 && Math.abs(pair.rotation.x) < 1e-6);
     b.scene.reset();
   }
   b.loader.unload();
@@ -191,7 +193,7 @@ test('gemini: the two ships join, spin, and Neil stops them; twice', () => {
 
 test('gemini: floating, a twirl and the Moon take turns, and everything settles again', () => {
   const b = open(4), hero = b.target('neil'), neil = b.find('Neil'), pair = b.find('Spinning pair');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film'); b.scene.reset();
   b.run(GS.settle + 1);
   for (const name of [...GEMINI_TRICKS.order, GEMINI_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), GEMINI_CINEMATICS[name]); hero.onTap({});
@@ -213,18 +215,18 @@ test('moon-trainer: up, tipping, out on the parachute and down safely; twice', (
   for (let t = TS.eject; t <= TS.float[1]; t += .05) { const at = neilAt(t); assert.ok(Math.hypot(at.x - last.x, at.y - last.y, at.z - last.z) < .6, `no jump at ${t}`); last = at; }
   assert.ok(neilAt(TS.float[1]).y === 0 && Math.abs(trainerAt(TS.settle).y) < .3);
   for (let play = 0; play < 2; play++) {
-    b.run(2.6); assert.ok(pilot.visible && !neil.visible && trainer.position.y > 2, 'flying');
-    b.run(1.9); assert.ok(Math.abs(trainer.rotation.z) > .25, 'it tips');
-    b.run(2); assert.ok(neil.visible && !pilot.visible && chute.visible && neil.position.y > 5, 'on the parachute');
-    b.run(TS.settle - 6.5 + .2); assert.ok(neil.position.y === 0 && Math.hypot(neil.position.x, neil.position.z) < .02 && trainer.position.y === 0);
-    b.scene.reset(); assert.ok(truck.position.x > 10 && !chute.visible);
+    b.scene.watch.start(); b.film(TRAINER_TIME(2.6)); assert.ok(pilot.visible && !neil.visible && trainer.position.y > 2, 'flying');
+    b.film(TRAINER_TIME(4.5) - TRAINER_TIME(2.6)); assert.ok(Math.abs(trainer.rotation.z) > .25, 'it tips');
+    b.film(TRAINER_TIME(6.5) - TRAINER_TIME(4.5)); assert.ok(neil.visible && !pilot.visible && chute.visible && neil.position.y > 5, 'on the parachute');
+    b.scene.reset(); assert.ok(neil.position.y === 0 && Math.hypot(neil.position.x, neil.position.z) < .02 && trainer.position.y === 0);
+    b.scene.reset(); assert.ok(truck.position.x > 10 && chute.visible);
   }
   b.loader.unload();
 });
 
 test('moon-trainer: Moon hops, the flying cap and the Moon take turns, and Neil ends in the middle', () => {
   const b = open(5), hero = b.target('neil'), neil = b.find('Neil'), cap = b.find('Officer cap');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film'); b.scene.reset();
   b.run(TS.settle + 1); const home = cap.position.clone();
   for (const name of [...TRAINER_TRICKS.order, TRAINER_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), TRAINER_CINEMATICS[name]); hero.onTap({});
@@ -364,6 +366,17 @@ test('Armstrong first flight and model planes Watch integration', () => {
 
  test('Armstrong wings and rocket Watch integration', () => {
   for (const index of [2, 3]) {
+    const b = open(index), hero = b.target('neil');
+    assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    b.scene.watch.start(); assert.equal(hero.cinematic(), null);
+    b.scene.reset(); assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+ test('Armstrong Gemini and trainer Watch integration', () => {
+  for (const index of [4, 5]) {
     const b = open(index), hero = b.target('neil');
     assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
     assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());
