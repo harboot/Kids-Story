@@ -29,9 +29,11 @@ export default Object.freeze({
       text: 'Semalaman para lebah mengipaskan sayapnya. Nektar makin kental dan keemasan. Nektar berubah menjadi madu!',
       narration: ["Malam tiba di sarang lebah.","Bibi dan saudari-saudarinya berkumpul di dekat nektar.","Titi mengangkat nektar yang masih encer.","Para lebah mengipaskan sayap di atasnya.","Aliran udara membantu air menguap dari nektar.","Nektar menjadi lebih kental saat airnya menguap.","Perlahan nektar menjadi madu untuk sarang."] },
     wax: { title: 'Tutup dari Lilin',
-      text: 'Madunya sudah jadi. Bibi menutup kamar kecil bersegi enam itu dengan tutup dari lilin.' },
+      text: 'Madunya sudah jadi. Bibi menutup kamar kecil bersegi enam itu dengan tutup dari lilin.',
+      narration: ["Madu sudah siap di kamar-kamar kecilnya.","Bibi melihat kamar yang penuh madu.","Ia turun ke tepinya.","Bibi bekerja mengelilingi kamar dengan lilin.","Saudari-saudarinya juga menutup kamar mereka.","Bibi menyelesaikan tutupnya dan memberi tanda bunga.","Para lebah sudah menutup kamar madu mereka!"] },
     breakfast: { title: 'Sarapan Manis',
-      text: 'Peternak lebah mengambil sedikit madu dan menyisakan banyak untuk para lebah. Roti dengan madu, nyam! Terima kasih, Bibi!' },
+      text: 'Peternak lebah mengambil sedikit madu dan menyisakan banyak untuk para lebah. Roti dengan madu, nyam! Terima kasih, Bibi!',
+      narration: ["Peternak mengambil sedikit madu dan menyisakan banyak untuk lebah.","Bibi terbang ke meja sarapan.","Peternak menyiapkan madunya.","Madu mengalir ke atas roti.","Anak itu melihat madu keemasan menyebar.","Anak itu mengangkat roti dan menggigitnya.","Enak! Terima kasih, Bibi dan para lebah!"] },
   },
   reading: {
     title: 'Cara Lebah Menghasilkan Madu',

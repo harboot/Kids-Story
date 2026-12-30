@@ -4,7 +4,8 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createWaxFilm } from './wax-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { BIBI, TITI, createBee, footing } from './bee.js';
 import { bibiPose } from './camera.js';
@@ -56,7 +57,7 @@ export const stairAt = i => { const a = -.9 + i * .82; return [Math.sin(a) * 1.4
 export const WING = Object.freeze((() => { const panes = [], R = .29; for (let row = -5; row <= 9; row++) for (let i = 0; i <= 7; i++) { const x = .35 + (i + (row & 1) / 2) * R * Math.sqrt(3), y = row * R * 1.5, upper = ((x - 1.75) / 1.6) ** 2 + ((y - 1.55 - .3 * (x - 1.75)) / 1.25) ** 2, lower = ((x - 1.3) / 1.1) ** 2 + ((y + .75) / 1) ** 2, k = Math.min(upper, lower); if (k < 1) panes.push(Object.freeze([x, y, k > .62 ? 0xffc23c : k < .12 ? 0xffffff : RAINBOW[(upper < lower ? 5 : 2) - Math.min(2, Math.floor(k * 5))]])); } return panes; })());
 
 export function createWaxScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wax'), ...WAX_POSE, renderScene: scene, intro: WAX_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wax'), ...WAX_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xaee0fa, fog: [40, 150], hemisphere: [0xfff6e4, 0xc88a5a, 2.3], sun: { color: 0xffe8b8, intensity: 2.2, position: [5, 11, 5] } });
   const sound = createStorySound(audio), hall = createTreasury(THREE, scene, kit), set = createPropSet(THREE, scene, sound); addTreasuryFriends(THREE, set, kit);
@@ -70,11 +71,13 @@ export function createWaxScene({ THREE, scene, audio, reducedMotion = () => fals
   const sparkles = createSparkles(THREE, scene, { count: 80 }), spot = { x: 0, y: 0, z: 0 }, sparkle = ([x, y, z], tint, amount = 14) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1.4, tint }); };
 
   let heading = FRONT, next = 0, now = WONDERS.order[0], joy = 0, turn = 0, stroll = 0;
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createWaxFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   const still = Object.freeze({ rear: UPRIGHT, flap: 0, walk: 0, sleep: 0, open: 0, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
   function calm() { joy = turn = hall.shine = 0; heading = FRONT; Object.assign(bibi, still); bibi.object.position.set(...L.stand); for (const thing of [discs.mesh, marks.mesh, stairs.mesh, back]) thing.visible = false; for (const { wing, s } of wings) wing.rotation.y = -s * .2; }
   function settled() { calm(); hall.seal = 1; for (const room of hall.rooms) room.lid = room.mark = 1; Object.assign(titi, still); }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { taps.nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -90,7 +93,7 @@ export function createWaxScene({ THREE, scene, audio, reducedMotion = () => fals
     heading = turnToward(heading, wanted, dt, 4.6);
     const [own] = hall.rooms; own.lid = part(t, [S.round[0] + .2, S.round[1] + .1]); own.mark = smooth(part(t, [S.hop[1] - .05, S.hop[1] + .35])); hall.rooms[4].lid = hall.rooms[4].mark = hall.rooms[5].lid = hall.rooms[5].mark = 1; sisters.forEach(({ room, i }) => { hall.rooms[room].lid = part(t, [1 + i * .5, 8 + i * .4]); hall.rooms[room].mark = smooth(part(t, [9.5 + i * .3, 10 + i * .3])); }); hall.seal = part(t, S.floor);
     hall.shine = hold(t, [S.floor[0], S.cheer[1]], .7); joy = .7 * hold(t, S.cheer, .5); Object.assign(titi, still, { wave: hold(t, [1, 2.4], .5), cheer: Math.max(hold(t, [S.hop[1], S.back[1]], .5), hold(t, S.cheer, .5)), nod: .15 * hold(t, S.round, .6) * Math.sin(t * 2) });
-    if (clock.passed(S.look[0])) sound('hello'); if (clock.passed(S.down[0])) sound('takeoff'); if (clock.passed(S.round[0])) sound('knead'); if (clock.passed(S.hop[1])) { sound('seal'); sparkle(middle, 0xffe07a, 26); } if (clock.passed(S.floor[0] + .7)) sound('mirror'); if (clock.passed(S.back[1])) sound('land'); if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(S.look[0])) sound('hello'); if (passed(S.down[0])) sound('takeoff'); if (passed(S.round[0])) sound('knead'); if (passed(S.hop[1])) { sound('seal'); sparkle(middle, 0xffe07a, 26); } if (passed(S.floor[0] + .7)) sound('mirror'); if (passed(S.back[1])) sound('land'); if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n) {
@@ -118,28 +121,31 @@ export function createWaxScene({ THREE, scene, audio, reducedMotion = () => fals
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), called = taps.builders.step(step), rung = taps.rooms.step(step), lit = taps.picture.step(step); stroll += step;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), called = taps.builders.step(step), rung = taps.rooms.step(step), lit = taps.picture.step(step); stroll += step;
+    if (film.playing) opening(t, step);
     else {
       const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm();
       hall.shine = Math.max(hall.shine * (wonder.active ? 1 : 0), lit); titi.cheer = Math.max(cheerful, .8 * joy); titi.flap = cheerful;
     }
     hall.rooms.forEach((room, i) => { room.lift = i === 4 ? 0 : .22 * rung * Math.max(0, Math.sin(t * 3 - i)) ** 2; });
+    passed = () => false;
     bibi.object.rotation.y = heading + turn; const told = bibi.look; bibi.look += .3 * nudged * Math.sin(t * 5);
     for (const { bee, room, i } of sisters) { const a = i * 2 + stroll * .42, k = Math.max(.7 * joy, called), [x, y, z] = edge(room, a, footing(SIZE, 0)); bee.object.position.set(x, y + hall.rooms[room].lift + .45 * k * Math.sin(t * 3.2 + i) ** 2, z); bee.object.rotation.y = a + Math.PI / 2; Object.assign(bee, { walk: .8, nod: .12 * (1 + Math.sin(t * 3 + i)), flap: .8 * k, look: .15 * Math.sin(t * .7 + i) }); }
     titi.object.position.set(L.titi[0], L.titi[1] + .5 * Math.max(cheerful, .6 * joy) * Math.sin(t * 3.2) ** 2, L.titi[2]); titi.object.rotation.y = .9 + .3 * cheerful * Math.sin(t * 2);
     for (const thing of [hall, bibi, titi, sparkles]) thing.update(step); for (const { bee } of sisters) bee.update(step);
     bibi.look = told; set.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, hall, bibi, titi, set, ...Object.values(taps)]) thing.reset(); for (const { bee } of sisters) bee.reset();
-    sparkles.clear(); next = stroll = 0; now = WONDERS.order[0]; calm(); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [wonder, hall, bibi, titi, set, ...Object.values(taps)]) thing.reset(); for (const { bee } of sisters) bee.reset();
+    sparkles.clear(); next = stroll = 0; now = WONDERS.order[0]; calm(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.wax, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.wax, tapTargets: [
     { id: 'bibi', object: bibi.object, hit: hits.bibi, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'titi', object: titi.object, hit: hits.titi, onTap: taps.titi.onTap }, { id: 'builders', object: builders, onTap: taps.builders.onTap }, { id: 'rooms', object: hall.chambers, onTap: taps.rooms.onTap }, { id: 'picture', object: picture, onTap: taps.picture.onTap },
     ...set.targets,
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

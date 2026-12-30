@@ -1,3 +1,5 @@
+import { WAX_TIME } from '../stories/bees-and-honey/wax-watch.js';
+import { BREAKFAST_TIME } from '../stories/bees-and-honey/breakfast-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
@@ -707,7 +709,7 @@ test('wax: the lid grows while Bibi walks round the room, and her hop seals it; 
   const b = open(8), stand = new THREE.Vector3(...KL.stand), [room] = b.find('Big rooms').children, honey = room.getObjectByName('Open honey'), seal = room.getObjectByName('Flower seal'), at = room.getWorldPosition(new THREE.Vector3());
   const far = () => { const spot = b.at('Bibi'); return Math.hypot(spot.x - at.x, spot.z - at.z); };
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, WAX_TIME(Math.min(time, KS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(KS.round[0]); assert.ok(honey.scale.x > .99 && !seal.visible, 'an open room full of honey'); assert.ok(Math.abs(far() - 1.12) < .03, 'on the edge'); const before = b.at('Bibi').clone();
     to((KS.round[0] + KS.round[1]) / 2); assert.ok(honey.scale.x > .3 && honey.scale.x < .7, 'half closed'); assert.ok(b.at('Bibi').distanceTo(before) > 2, 'on the other side');
     to(KS.hop[1] + .5); assert.ok(!honey.visible && seal.scale.x > .99, 'closed and sealed'); assert.ok(far() < .02, 'on the seal');
@@ -718,7 +720,7 @@ test('wax: the lid grows while Bibi walks round the room, and her hop seals it; 
 
 test('wax: the carousel, the stairs and the glass wings take turns', () => {
   const b = open(8), bibi = b.target('bibi'), stand = new THREE.Vector3(...KL.stand), things = { carousel: ['Flying lids', 'Flying seals'], stairs: ['Wax stairs'], wings: ['Glass wings'] };
-  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(KS.settle + 1);
+  assert.ok(bibi.cinematic(), 'Play is ready immediately'); b.run(KS.settle + 1);
   for (const name of [...WAX_WONDERS.order, 'carousel']) {
     assert.equal(bibi.cinematic(), WAX_CINEMATICS[name]); bibi.onTap({}); b.run(4.6); assert.equal(bibi.cinematic(), null);
     for (const [key, nodes] of Object.entries(things)) for (const node of nodes) assert.equal(b.find(node).visible, key === name, `${name}: ${node}`);
@@ -778,7 +780,7 @@ test('breakfast: Bibi and Titi keep apart, and nothing jumps between frames', ()
 test('breakfast: honey runs on the bread, the child takes a bite, and everybody says thank you; twice', () => {
   const b = open(9), stand = new THREE.Vector3(...BL.stand), honey = b.find('Honey on the bread'), piece = b.find('Bite of bread'), thread = b.find('Running honey'), bread = b.find('Honey bread'), mouth = b.find('Child head').getObjectByName('Open mouth');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, BREAKFAST_TIME(Math.min(time, BS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(BS.fly[1] + .1); assert.ok(b.at('Bibi').distanceTo(stand) < .05, 'landed on the cup'); assert.ok(honey.scale.x < .01 && piece.visible, 'plain bread');
     to((BS.run[0] + BS.run[1]) / 2); assert.ok(thread.visible, 'honey runs'); const dipper = b.at('Big honey dipper'), plate = b.at('Bread plate'); assert.ok(Math.hypot(dipper.x - plate.x, dipper.z - plate.z) < .6, 'over the bread');
     to(BS.bite - .15); assert.ok(honey.scale.x > .99 && piece.visible && mouth.visible, 'the mouth is open'); const at = piece.children[0].getWorldPosition(new THREE.Vector3()); assert.ok(mouth.getWorldPosition(new THREE.Vector3()).distanceTo(at) < 1.3, 'the bread is at the mouth');
@@ -789,13 +791,13 @@ test('breakfast: honey runs on the bread, the child takes a bite, and everybody 
 
 test('breakfast: the hands hold the bread and the dipper', () => {
   const b = open(9); const hands = name => b.find(name).children.filter(node => node.name === 'Person hand').map(node => node.getWorldPosition(new THREE.Vector3()));
-  for (const time of [4, 5.6, 8.4, 9.4, 13]) { b.scene.reset(); b.run(time); b.scene.scene.updateMatrixWorld(true); const [, right] = hands('Beekeeper'), dipper = b.at('Big honey dipper'); assert.ok(Math.hypot(right.x - dipper.x, right.z - dipper.z) < .1 && right.y - dipper.y < 2.9, `the dipper at ${time}`); if (time > BS.grab[1]) for (const hand of hands('Child')) assert.ok(hand.distanceTo(b.at('Honey bread')) < 1.4, `the bread at ${time}`); }
+  for (const time of [4, 5.6, 8.4, 9.4, 13]) { b.scene.reset(); b.scene.watch.start(); b.scene.watch.update(BREAKFAST_TIME(time)); b.scene.update(0); b.scene.scene.updateMatrixWorld(true); const [, right] = hands('Beekeeper'), dipper = b.at('Big honey dipper'); assert.ok(Math.hypot(right.x - dipper.x, right.z - dipper.z) < .1 && right.y - dipper.y < 2.9, `the dipper at ${time}`); if (time > BS.grab[1]) for (const hand of hands('Child')) assert.ok(hand.distanceTo(b.at('Honey bread')) < 1.4, `the bread at ${time}`); }
   b.loader.unload();
 });
 
 test('breakfast: the nose, the memories and the spiral take turns', () => {
   const b = open(9), bibi = b.target('bibi'), stand = new THREE.Vector3(...BL.stand), bubbles = []; b.scene.scene.traverse(node => { if (node.name === 'Memory bubble') bubbles.push(node); }); assert.equal(bubbles.length, 7);
-  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(BS.settle + 1);
+  assert.ok(bibi.cinematic(), 'Play is ready immediately'); b.run(BS.settle + 1);
   for (const name of [...BREAKFAST_WONDERS.order, 'nose']) {
     assert.equal(bibi.cinematic(), BREAKFAST_CINEMATICS[name]); bibi.onTap({}); b.run(4.5); assert.equal(bibi.cinematic(), null);
     assert.equal(bubbles.filter(bubble => bubble.visible).length, name === 'memories' ? 7 : 0); for (const node of ['Dancing swarm', 'Petal rain']) assert.equal(b.find(node).visible, name === 'spiral', `${name}: ${node}`);
@@ -852,6 +854,18 @@ test('Bees dance and rain Watch integration', () => {
 
 test('Bees sharing and fanning Watch integration', () => {
   for (const index of [6, 7]) {
+    const b = open(index), film = b.scene.watch, bibi = b.target('bibi');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(bibi.cinematic(), 'Play is ready');
+    film.start(); assert.equal(bibi.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(bibi.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Bees wax and breakfast Watch integration', () => {
+  for (const index of [8, 9]) {
     const b = open(index), film = b.scene.watch, bibi = b.target('bibi');
     assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
     assert.ok(bibi.cinematic(), 'Play is ready');
