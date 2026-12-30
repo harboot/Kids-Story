@@ -1,3 +1,5 @@
+import { WINGS_TIME } from '../stories/armstrong/wings-watch.js';
+import { ROCKET_TIME } from '../stories/armstrong/rocket-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/armstrong/index.js';
@@ -111,11 +113,11 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`airfield: the cameras clear the s
 test('airfield: work, a bicycle, a flight alone, and the licence; twice', () => {
   const b = open(2), neil = b.find('Neil'), pilot = b.find('Pilot Neil at the window'), plane = b.find('Yellow plane'), bike = b.find('Bicycle'), card = b.find('Pilot licence');
   for (let play = 0; play < 2; play++) {
-    b.run(1); assert.ok(b.find('Broom').visible && neil.position.x < -14, 'sweeping before the shop');
-    b.run(2.5); assert.ok(neil.position.distanceTo(bike.position) < .05 && !b.find('Broom').visible, 'on the bicycle');
-    b.run(4.3); assert.ok(pilot.visible && !neil.visible && plane.position.y > 4, 'up in the air');
-    b.run(WS.licence[1] - 7.8); assert.ok(card.visible && neil.visible && !pilot.visible);
-    b.run(WS.settle - WS.licence[1] + .2); assert.ok(!card.visible && plane.position.y === 0 && Math.hypot(neil.position.x, neil.position.z) < .02);
+    b.scene.watch.start(); b.film(WINGS_TIME(1)); assert.ok(b.find('Broom').visible && neil.position.x < -14, 'sweeping before the shop');
+    b.film(WINGS_TIME(3.5) - WINGS_TIME(1)); assert.ok(neil.position.distanceTo(bike.position) < .05 && !b.find('Broom').visible, 'on the bicycle');
+    b.film(WINGS_TIME(7.8) - WINGS_TIME(3.5)); assert.ok(pilot.visible && !neil.visible && plane.position.y > 4, 'up in the air');
+    b.film(WINGS_TIME(WS.licence[1]) - WINGS_TIME(7.8)); assert.ok(card.visible && neil.visible && !pilot.visible);
+    b.scene.reset(); assert.ok(!card.visible && plane.position.y === 0 && Math.hypot(neil.position.x, neil.position.z) < .02);
     b.scene.reset();
   }
   const from = champAt(0), to = champAt(1); assert.ok(Math.hypot(from.x - to.x, from.z - to.z) < .01);
@@ -124,7 +126,7 @@ test('airfield: work, a bicycle, a flight alone, and the licence; twice', () => 
 
 test('airfield: the bicycle, the plane and the car take turns; nothing leaps, and all is parked again', () => {
   const b = open(2), hero = b.target('neil'), neil = b.find('Neil'), bike = b.find('Bicycle'), plane = b.find('Yellow plane');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film'); b.scene.reset();
   b.run(WS.settle + 1); const parked = bike.position.clone(), home = plane.position.clone();
   for (const name of [...WING_TRICKS.order, WING_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), WING_CINEMATICS[name]); hero.onTap({});
@@ -147,9 +149,9 @@ test('rocket-plane: carried up, let go, so high that it gets dark, and home to t
   for (let t = .05; t <= RS.fly[1]; t += .05) { const at = rocketAt(t); assert.ok(Math.hypot(at.x - last.x, at.y - last.y, at.z - last.z) < 2, `no jump at ${t}`); high = Math.max(high, at.y); last = at; }
   assert.ok(high > 22 && last.y === 0);
   for (let play = 0; play < 2; play++) {
-    b.run(1.5); assert.ok(mother.visible && pilot.visible && !neil.visible && mother.position.y - plane.position.y > 1.5, 'under the wing');
-    b.run(5); assert.ok(plane.position.y > 22 && night.material.opacity > .9, 'the sky is dark');
-    b.run(RS.settle - 6.5 + .2); assert.ok(plane.position.y === 0 && neil.visible && !pilot.visible && !mother.visible && !night.visible);
+    b.scene.watch.start(); b.film(ROCKET_TIME(1.5)); assert.ok(mother.visible && pilot.visible && !neil.visible && mother.position.y - plane.position.y > 1.5, 'under the wing');
+    b.film(ROCKET_TIME(6.5) - ROCKET_TIME(1.5)); assert.ok(plane.position.y > 22 && night.material.opacity > .9, 'the sky is dark');
+    b.scene.reset(); assert.ok(plane.position.y === 0 && neil.visible && !pilot.visible && !mother.visible && !night.visible);
     assert.ok(Math.hypot(neil.position.x, neil.position.z) < .02);
     b.scene.reset();
   }
@@ -158,7 +160,7 @@ test('rocket-plane: carried up, let go, so high that it gets dark, and home to t
 
 test('rocket-plane: the fly-past, the dark sky and the Moon take turns, and all is as before', () => {
   const b = open(3), hero = b.target('neil'), plane = b.find('Rocket plane'), mother = b.find('Carrier plane'), night = b.find('Night sky');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film'); b.scene.reset();
   b.run(RS.settle + 1); const home = plane.position.clone();
   for (const name of [...ROCKET_TRICKS.order, ROCKET_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), ROCKET_CINEMATICS[name]); hero.onTap({});
@@ -356,6 +358,17 @@ test('Armstrong first flight and model planes Watch integration', () => {
     b.scene.reset();
     assert.equal(film.playing, false);
     assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+ test('Armstrong wings and rocket Watch integration', () => {
+  for (const index of [2, 3]) {
+    const b = open(index), hero = b.target('neil');
+    assert.equal(b.scene.intro, undefined); assert.equal(b.scene.watch.duration, 70);
+    assert.equal(b.scene.watch.shots.length, 7); assert.ok(hero.cinematic());
+    b.scene.watch.start(); assert.equal(hero.cinematic(), null);
+    b.scene.reset(); assert.ok(hero.cinematic());
     b.loader.unload();
   }
 });

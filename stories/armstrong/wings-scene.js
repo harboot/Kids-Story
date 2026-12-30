@@ -1,3 +1,4 @@
+import { createWingsFilm } from './wings-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
@@ -5,7 +6,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createSky } from './airfield.js';
 import { createStorySound } from './audio.js';
@@ -81,7 +82,7 @@ const ring = a => [Math.sin(a) * L.bike.r, Math.cos(a) * L.bike.r], BIKE = ring(
 const toCar = Math.atan2(KONETA_PLACES.car[0] - L.car[0], KONETA_PLACES.car[1] - L.car[1]);
 
 export function createWingsScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'airfield'), ...WINGS_POSE, renderScene: scene, intro: WINGS_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'airfield'), ...WINGS_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xcdeafa, fog: [60, 150], hemisphere: [0xf8fcff, 0x8a9a62, 2.1], sun: { color: 0xffeec4, intensity: 2.1, position: [-6, 11, 8] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene);
@@ -95,16 +96,17 @@ export function createWingsScene({ THREE, scene, audio, reducedMotion = () => fa
   const run = points => createPathMover(points.map(([x, z]) => [x, 0, z]));
   const ride = run(RIDE), toPlane = run([[0, 0], [-.3, -5], L.door]), fromPlane = run([L.door, [-.3, -5], [0, 0]]), toCarPath = run([[0, 0], L.car]), fromCar = run([L.car, [0, 0]]), toBike = run([[0, 0], BIKE]), fromBike = run([BIKE, [0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createWingsFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = 0, revs = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
     onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.neil.yaw; trick.start(); },
   };
   // The plane itself: a tap starts its engine.
-  const plane = { id: 'champ', object: champ.object, hit: champ.hit, onTap() { sound('engine'); if (clock.settled) revs = 2.6; } };
+  const plane = { id: 'champ', object: champ.object, hit: champ.hit, onTap() { sound('engine'); if (!film.playing) revs = 2.6; } };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
   /** The plane at the part u (0..1) of its round. */
   function place(u) { const at = champAt(u); champ.object.position.set(at.x, at.y, at.z); champ.object.rotation.set(-at.pitch, at.yaw, -at.lean); }
@@ -142,14 +144,14 @@ export function createWingsScene({ THREE, scene, audio, reducedMotion = () => fa
     else heading = 0;
     const sweep = .32 * Math.sin(t * 4.2); broom.visible = t < S.sweep[1] + .1; broom.position.set(L.broom[0] + Math.sin(1.1) * .62 + sweep * .5, 0, L.broom[1] + Math.cos(1.1) * .62 - sweep * .8); broom.rotation.set(-.25 * sweep, 0, -.5 * sweep);
     friends.state.coins = hold(t, S.wages, .5); show(neil.travel.lift, t); friends.state.moon = hold(t, [12.3, 13.3], .5);
-    if (clock.passed(.1)) sound('sweep');
-    if (clock.passed(.8)) sound('coins');
-    if (clock.passed(S.ride[0])) sound('bicycle');
-    if (clock.passed(S.ride[0] + .6)) sound('pedal');
-    if (clock.passed(S.fly[0])) sound('takeoff');
-    if (clock.passed(S.fly[1] - 1.6)) sound('landing');
-    if (clock.passed(S.back[0])) sound('steps');
-    if (clock.passed(S.licence[0])) { sound('yes'); sparkle(0, 2.7, .4, 0xffd23a, 20); }
+    if (passed(.1)) sound('sweep');
+    if (passed(.8)) sound('coins');
+    if (passed(S.ride[0])) sound('bicycle');
+    if (passed(S.ride[0] + .6)) sound('pedal');
+    if (passed(S.fly[0])) sound('takeoff');
+    if (passed(S.fly[1] - 1.6)) sound('landing');
+    if (passed(S.back[0])) sound('steps');
+    if (passed(S.licence[0])) { sound('yes'); sparkle(0, 2.7, .4, 0xffd23a, 20); }
   }
 
   function work(n, dt) {
@@ -188,23 +190,26 @@ export function createWingsScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else {
       champ.power = 0;
       if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
       revs = Math.max(0, revs - step); champ.power = Math.max(champ.power, hold(2.6 - revs, [0, 2.5], .7));
     }
+    passed = () => false;
     for (const thing of [neil, champ, bike, crowd, friends, sky, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, neil, champ, bike, crowd, friends, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, neil, champ, bike, crowd, friends, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = 1.1; revs = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); broom.visible = card.visible = true; mergeColoredParts(THREE, scene); // while everything is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC.airfield, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.airfield, tapTargets: [
     { id: 'neil', object: neil.object, hit: neil.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[bike, plane, ...crowd.targets, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
