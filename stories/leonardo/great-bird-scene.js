@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createGreatBirdFilm } from './great-bird-watch.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
 import { HILLTOP, HILLTOP_PLACES, createHilltop, createHilltopFriends } from './hilltop.js';
@@ -34,17 +35,6 @@ export const greatBirdGround = (x, z) => Math.max(
   Math.hypot(x - HILLTOP_PLACES.paper[0], z - HILLTOP_PLACES.paper[1]) < 1.5 ? 4.6 : 0,
   (z < 0 || Math.abs(x) > 8.5) && Math.hypot(x, z) > HILLTOP.radius - 3 ? 4 : 0);
 export const GREAT_BIRD_POSE = leonardoPose([0, 0, 0], { orbitGround: greatBirdGround });
-export const GREAT_BIRD_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 0, -30], angle: .1, distance: 34, height: 9 }, // Florence in the valley
-    { t: 2.6, look: [2, 1.4, -1.4], angle: -.35, distance: 5.6, height: .9 }, // the little cage
-    { t: 4.8, look: [2.6, 2, -2], angle: -.2, distance: 5.8, height: .6 },
-    { t: 7, look: [0, 4, -5], angle: .1, distance: 10, height: -1.4 }, // up they go
-    { t: 9.6, look: [-1.2, 2, -1.6], angle: .25, distance: 7, height: .8 }, // wings on paper
-    { t: 12, look: [0, 1.6, 0], angle: .1, distance: 5.4, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['birds', 'wings', 'soar']),
   birds: Object.freeze({ end: 8, call: [.2, 6.4], gaze: [.6, 5.6], point: [1, 4], cheer: [6, 7.2] }),
   wings: Object.freeze({ end: 8, flap: [.6, 5.4], draw: [.4, 3.6], glide: [4, 5.8], cheer: [6.2, 7.2] }),
@@ -94,7 +84,7 @@ function createHandBird(THREE, scene, kit, man) {
 }
 
 export function createGreatBirdScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'great-bird'), ...GREAT_BIRD_POSE, renderScene: scene, intro: GREAT_BIRD_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'great-bird'), ...GREAT_BIRD_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xcfeafa, fog: [45, 125], fogColor: 0xd8ecf4, hemisphere: [0xf6fbff, 0x7a8a52, 2.1], sun: { color: 0xffedc4, intensity: 2, position: [-6, 10, 8] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene);
@@ -111,9 +101,10 @@ export function createGreatBirdScene({ THREE, scene, audio, reducedMotion = () =
   const sketch = createSketch(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 70 });
   const go = createPathMover([[0, 0, 0], [1.4, 0, -.4], [L.cage.x, 0, L.cage.z]]), back = createPathMover([[L.cage.x, 0, L.cage.z], [1, 0, -.3], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createGreatBirdFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = L.leonardo.yaw, soaring = 0, flapping = 0, air = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -156,13 +147,13 @@ export function createGreatBirdScene({ THREE, scene, audio, reducedMotion = () =
     soaring = hold(t, [S.soar[0], S.soar[1] - 1], 1.2);
     flapping = hold(t, [7, 11.6], .6);
     rico.look = hold(t, [4, 10.6], .7); rico.hop = hold(t, [8, 11.4], .6); rico.copy = hold(t, [7, 12.6], .6);
-    if (clock.passed(.1)) sound('wind');
-    if (clock.passed(S.walk[0]) || clock.passed(S.back[0])) sound('steps');
-    if (clock.passed(S.free[0])) { sound('latch'); sound('chirp'); sparkle(HILLTOP_PLACES.cage[0], 1.6, HILLTOP_PLACES.cage[1], 0xfff2a8); }
-    if (clock.passed(5.4)) sound('chirp');
-    if (clock.passed(S.soar[0] + .6)) sound('kite');
-    if (clock.passed(S.draw[0])) sound('draw');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) sound('wind');
+    if (passed(S.walk[0]) || passed(S.back[0])) sound('steps');
+    if (passed(S.free[0])) { sound('latch'); sound('chirp'); sparkle(HILLTOP_PLACES.cage[0], 1.6, HILLTOP_PLACES.cage[1], 0xfff2a8); }
+    if (passed(5.4)) sound('chirp');
+    if (passed(S.soar[0] + .6)) sound('kite');
+    if (passed(S.draw[0])) sound('draw');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(n, dt) {
@@ -194,22 +185,25 @@ export function createGreatBirdScene({ THREE, scene, audio, reducedMotion = () =
 
   let beat = 0;
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
+    passed = () => false;
     beat = (beat + step) % (Math.PI * 2); fly(step); flapLeaves(beat);
     for (const thing of [man, friends, rico, kite, sky, sparkles]) thing.update(step);
-    if (!clock.settled) handBird.fly(t);
+    if (film.playing) handBird.fly(t);
   }
-  function reset() {
-    for (const thing of [clock, trick, man, friends, rico, kite, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, man, friends, rico, kite, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = L.leonardo.yaw; air = beat = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC['great-bird'], tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC['great-bird'], tapTargets: [
     { ...targetOf(man), cinematic: story.cinematic, onTap: story.onTap },
     ...[rico, kite, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

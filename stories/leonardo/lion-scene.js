@@ -4,7 +4,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createLionFilm } from './lion-watch.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
 import { leonardoPose } from './camera.js';
@@ -34,17 +35,6 @@ export const lionGround = (x, z) => Math.max(
   Math.hypot(x - L.lion.x, z - L.lion.z) < 1.7 ? 2.7 : 0, Math.hypot(x - L.king.x, z - L.king.z) < .9 ? 2.8 : 0,
   Math.hypot(x - L.painting.x, z - L.painting.z) < 1.2 ? 3.1 : 0, Math.hypot(x - GARDEN_PLACES.table[0], z - GARDEN_PLACES.table[1]) < 1 ? 1.3 : 0);
 export const LION_POSE = leonardoPose([0, 0, 0], { orbitGround: lionGround });
-export const LION_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 4, -12], angle: .1, distance: 14, height: -1 }, // the house in the evening
-    { t: 2.4, look: [-3.6, 1.2, -3], angle: .35, distance: 6.4, height: 1 }, // here comes the lion
-    { t: 5.4, look: [-2.5, 1.2, -1.2], angle: .55, distance: 4.6, height: .7 },
-    { t: 7.8, look: [-2.2, 1.2, -.6], angle: .65, distance: 3.8, height: .6 }, // full of flowers
-    { t: 10, look: [0, 5, -9], angle: 0, distance: 13, height: -2.5 }, // a long, wondering life
-    { t: 12.2, look: [0, 1.6, -.6], angle: .05, distance: 6, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['lion', 'flowers', 'memories']),
   lion: Object.freeze({ end: 8, shut: [.2, 4.6], back: [1.2, 2.8], come: [3, 4.8], cheer: [6, 7.2] }),
   flowers: Object.freeze({ end: 8, petals: [.5, 5.6], turn: [1.2, 5.4], cheer: [1.4, 5] }),
@@ -59,7 +49,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const lerp = (a, b, k) => a + (b - a) * k;
 
 export function createLionScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lion'), ...LION_POSE, framing: { far: FAR }, renderScene: scene, intro: LION_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lion'), ...LION_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x4a4a8a, fog: [45, 115], fogColor: 0x8a6a90, hemisphere: [0xffe0c8, 0x5a5a6a, 1.8], sun: { color: 0xffb478, intensity: 1.6, position: [-6, 7, 8] } });
   const sound = createStorySound(audio);
@@ -81,9 +71,10 @@ export function createLionScene({ THREE, scene, audio, reducedMotion = () => fal
     lion.object.rotation.y = L.lion.yaw; lion.step = along * far; lion.walking = walking;
   }
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createLionFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -105,12 +96,12 @@ export function createLionScene({ THREE, scene, audio, reducedMotion = () => fal
     stand(man, L.leonardo, { point: hold(t, [2.6, 4.4], .7), nod: hold(t, [8, 8.6], .5), gaze: hold(t, [9, 10.6], .7), cheer: hold(t, S.cheer, .7) });
     stand(king, L.king, { startle: hold(t, [7, 8], .5), nod: hold(t, [3, 5.6], .7), gaze: hold(t, [9, 10.6], .7), cheer: hold(t, S.cheer, .7) });
     rico.look = hold(t, [1.8, 10.8], .7); rico.hop = hold(t, [7.2, 8.6], .5); rico.copy = hold(t, S.cheer, .6);
-    if (clock.passed(.1)) sound('evening');
-    if (clock.passed(S.walk[0]) || clock.passed(4)) sound('clockwork');
-    if (clock.passed(S.open[0])) sound('latch');
-    if (clock.passed(S.open[0] + .7)) { sound('angel'); onLion(); }
-    if (clock.passed(S.recall[0])) { sound('magic'); sparkle(0, 7, -9, 0xfff2a8, 22); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) sound('evening');
+    if (passed(S.walk[0]) || passed(4)) sound('clockwork');
+    if (passed(S.open[0])) sound('latch');
+    if (passed(S.open[0] + .7)) { sound('angel'); onLion(); }
+    if (passed(S.recall[0])) { sound('magic'); sparkle(0, 7, -9, 0xfff2a8, 22); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(n) {
@@ -144,20 +135,23 @@ export function createLionScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [...people, lion, painting, memories, friends, rico, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, ...people, lion, painting, memories, friends, rico]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, ...people, lion, painting, memories, friends, rico]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.lion, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.lion, tapTargets: [
     { ...targetOf(man), cinematic: story.cinematic, onTap: story.onTap },
     ...[king, lion, painting, memories, rico, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

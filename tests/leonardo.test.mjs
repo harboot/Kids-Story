@@ -11,8 +11,8 @@ import { HORSE_POSE, HORSE_STEPS as GS, TRICKS as HORSE_TRICKS, TRICK_CINEMATICS
 import { SUPPER_POSE, SUPPER_STEPS as LS, TRICKS as SUPPER_TRICKS, TRICK_CINEMATICS as SUPPER_CINEMATICS, supperGround } from '../stories/leonardo/supper-scene.js';
 import { NOTEBOOKS_POSE, NOTEBOOKS_STEPS as NS, TRICKS as NOTE_TRICKS, TRICK_CINEMATICS as NOTE_CINEMATICS, notebooksGround } from '../stories/leonardo/notebooks-scene.js';
 import { SMILE_POSE, SMILE_STEPS as MS, TRICKS as SMILE_TRICKS, TRICK_CINEMATICS as SMILE_CINEMATICS, smileGround } from '../stories/leonardo/smile-scene.js';
-import { GREAT_BIRD_INTRO, GREAT_BIRD_POSE, GREAT_BIRD_STEPS as GB, TRICKS as BIRD_TRICKS, TRICK_CINEMATICS as BIRD_CINEMATICS, greatBirdGround } from '../stories/leonardo/great-bird-scene.js';
-import { LION_INTRO, LION_POSE, LION_STEPS as LN, TRICKS as LION_TRICKS, TRICK_CINEMATICS as LION_CINEMATICS, lionGround } from '../stories/leonardo/lion-scene.js';
+import { GREAT_BIRD_POSE, GREAT_BIRD_STEPS as GB, TRICKS as BIRD_TRICKS, TRICK_CINEMATICS as BIRD_CINEMATICS, greatBirdGround } from '../stories/leonardo/great-bird-scene.js';
+import { LION_POSE, LION_STEPS as LN, TRICKS as LION_TRICKS, TRICK_CINEMATICS as LION_CINEMATICS, lionGround } from '../stories/leonardo/lion-scene.js';
 import { ROOM } from '../stories/leonardo/studio.js';
 import { WORKSHOP } from '../stories/leonardo/workshop.js';
 import { HALL } from '../stories/leonardo/refectory.js';
@@ -300,11 +300,11 @@ test('left-handed: the brush, the quill and the bird are in his left hand', () =
     assert.ok(at, `scene ${index + 1}`); b.loader.unload();
   }
   const b = open(8), bird = b.find('Hand bird'), wrist = b.find('leftWrist'), there = new THREE.Vector3();
-  b.run(.5); assert.ok(!bird.visible);
-  b.run(GB.free[0] - .4); b.scene.scene.updateMatrixWorld(true);
+  b.scene.watch.start(); b.film(.5); assert.ok(!bird.visible);
+  b.film(18.9); b.scene.scene.updateMatrixWorld(true);
   assert.ok(bird.visible && bird.position.distanceTo(wrist.getWorldPosition(there)) < .2, 'it sits on his left hand');
-  b.run(1.6); assert.ok(bird.position.distanceTo(wrist.getWorldPosition(there)) > .4, 'it flies away');
-  b.run(GB.settle); assert.ok(!bird.visible);
+  b.film(4); assert.ok(bird.position.distanceTo(wrist.getWorldPosition(there)) > .4, 'it flies away');
+  b.film(46.5); assert.ok(!bird.visible);
   b.loader.unload();
 });
 
@@ -342,14 +342,14 @@ test('smile: within the phone budget', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`great-bird: the cameras clear the hill and everything on it (scale ${scale})`, () => {
-  for (const plan of [GREAT_BIRD_INTRO, ...Object.values(BIRD_CINEMATICS)]) assertCameraClear(plan, greatBirdGround, 45, scale, GREAT_BIRD_POSE);
+  for (const plan of Object.values(BIRD_CINEMATICS)) assertCameraClear(plan, greatBirdGround, 45, scale, GREAT_BIRD_POSE);
 });
 
 test('great-bird: the birds leave the cage and Leonardo comes back to the front; twice', () => {
   const b = open(8), man = b.find('Leonardo'), bird = b.find('Little bird');
   for (let play = 0; play < 2; play++) {
-    b.run(.5); assert.ok(bird.position.y < 1.6, 'still in the cage');
-    b.run(GB.settle + .2);
+    b.scene.watch.start(); b.film(.5); assert.ok(bird.position.y < 1.6, 'still in the cage');
+    b.film(69.4); b.scene.reset();
     assert.ok(bird.position.y > 3 && Math.hypot(man.position.x, man.position.z) < .02);
     assert.ok(!b.find('Sketch book').visible && !b.find('Wing drawing').visible);
     b.scene.reset();
@@ -359,7 +359,7 @@ test('great-bird: the birds leave the cage and Leonardo comes back to the front;
 
 test('great-bird: the birds, the wing and the bird of prey take turns, and everything is put away', () => {
   const b = open(8), hero = b.target('maestro'), bird = b.find('Little bird'), prey = b.find('Kite bird');
-  b.run(GB.settle + 1);
+  b.scene.watch.start(); b.scene.reset();
   for (const name of [...BIRD_TRICKS.order, BIRD_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), BIRD_CINEMATICS[name]); hero.onTap({}); b.run(3);
     assert.equal(bird.position.y < 3, name === 'birds', name);
@@ -379,14 +379,14 @@ test('great-bird: within the phone budget', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`lion: the cameras clear the house, the lanterns and the lion (scale ${scale})`, () => {
-  for (const plan of [LION_INTRO, ...Object.values(LION_CINEMATICS)]) assertCameraClear(plan, lionGround, 30, scale, LION_POSE);
+  for (const plan of Object.values(LION_CINEMATICS)) assertCameraClear(plan, lionGround, 30, scale, LION_POSE);
 });
 
 test('lion: it walks up, opens full of lilies and the memories shine; twice', () => {
   const b = open(9), lion = b.find('Clockwork lion'), lily = b.find('Lily'), bird = b.find('Memory bird');
   for (let play = 0; play < 2; play++) {
-    b.run(.5); assert.ok(lion.position.x < -5 && !lily.visible && !bird.visible);
-    b.run(LN.settle + .2);
+    b.scene.watch.start(); b.film(.5); assert.ok(lion.position.x < -5 && !lily.visible && !bird.visible);
+    b.film(69.4); b.scene.reset();
     assert.ok(lion.position.x > -2.4 && lily.visible && bird.visible && !b.find('Petal').visible);
     b.scene.reset();
   }
@@ -395,7 +395,7 @@ test('lion: it walks up, opens full of lilies and the memories shine; twice', ()
 
 test('lion: the walk, the petals and the memories take turns, and everything is put away', () => {
   const b = open(9), hero = b.target('elder'), lion = b.find('Clockwork lion'), lily = b.find('Lily');
-  b.run(LN.settle + 1);
+  b.scene.watch.start(); b.scene.reset();
   for (const name of [...LION_TRICKS.order, LION_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), LION_CINEMATICS[name]); hero.onTap({}); b.run(2.5);
     assert.equal(lion.position.x < -3, name === 'lion', name);
@@ -495,6 +495,25 @@ test('Leonardo horse and supper Watch integration', () => {
 test('Leonardo notebooks and smile Watch integration', () => {
   for (const index of [6, 7]) {
     const b = open(index), film = b.scene.watch, hero = b.target('maestro');
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
+    b.loader.unload();
+  }
+});
+
+
+test('Leonardo great bird and lion Watch integration', () => {
+  for (const [index, id] of [[8, 'maestro'], [9, 'elder']]) {
+    const b = open(index), film = b.scene.watch, hero = b.target(id);
     assert.equal(film.duration, 70);
     assert.equal(film.playing, false);
     assert.equal(film.shots.length, 7);
