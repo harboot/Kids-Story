@@ -1,3 +1,5 @@
+import { COLON_TIME } from '../stories/apple-journey/colon-watch.js';
+import { PLAY_TIME } from '../stories/apple-journey/play-watch.js';
 import { HEART_TIME } from '../stories/apple-journey/heart-watch.js';
 import { BRAIN_TIME } from '../stories/apple-journey/brain-watch.js';
 import { INTESTINE_TIME } from '../stories/apple-journey/intestine-watch.js';
@@ -353,13 +355,13 @@ test('brain: nothing shows through the night dome', () => {
 test('large-intestine: golden Pipo hops in, turns flat and brown, waves goodbye as the way opens, and the three tricks take turns; twice', () => {
   const b = open(8), peel = b.find('Pipo'), petal = b.find('Exit petal'), body = b.find('Pipo body');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, COLON_TIME(Math.min(time, LS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(1); assert.ok(!peel.visible);
     to(LS.hop[0] + .4); assert.ok(peel.visible && peel.position.z > 8 && body.scale.y > .9, 'round, as before');
     to(LS.water[0] + 2); assert.ok(b.find('Water going in').visible);
     to(LS.flush); assert.ok(body.scale.y < .65 && body.scale.x > 1.15, 'flat'); assert.ok(petal.position.x > 1.5, 'the way out is open');
     to(LS.settle + .3); assert.ok(Math.hypot(peel.position.x, peel.position.z) < .02 && petal.position.x < .5 && !b.find('Water going in').visible);
-    const hero = b.target('pipo');
+    b.scene.reset(); const hero = b.target('pipo');
     for (const name of COLON_TRICKS.order) { assert.equal(hero.cinematic(), COLON_CINEMATICS[name]); hero.onTap({}); b.run(COLON_TRICKS[name].end + .5); assert.ok(Math.hypot(peel.position.x, peel.position.z) < .02 && Math.abs(Math.sin(body.rotation.z / 2)) < .05 && peel.position.y < .02, name); }
     b.scene.reset();
   }
@@ -379,11 +381,11 @@ test('large-intestine: nothing shows through the wall', () => {
 test('play: Raka runs in and jumps, golden Pipo shines out of him, and the three games take turns; twice', () => {
   const b = open(9), pipo = b.find('Pipo'), raka = b.find('Raka'), home = () => Math.hypot(raka.position.x - PLAY_LAYOUT.raka.x, raka.position.z - PLAY_LAYOUT.raka.z) < .03 && Math.abs(raka.position.y) < .02;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, PLAY_TIME(Math.min(time, YS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
     to(.4); assert.ok(!pipo.visible && raka.position.z < -5);
     to(YS.jumps[0] + .4); assert.ok(raka.position.y > .4, 'he jumps');
     to(YS.settle + .3); assert.ok(pipo.visible && Math.hypot(pipo.position.x, pipo.position.z) < .02 && home() && !b.find('Held apple').visible);
-    const hero = b.target('pipo');
+    b.scene.reset(); const hero = b.target('pipo');
     for (const name of PLAY_TRICKS.order) { assert.equal(hero.cinematic(), PLAY_CINEMATICS[name]); hero.onTap({}); b.run(PLAY_TRICKS[name].end + .8); assert.ok(home() && Math.hypot(pipo.position.x, pipo.position.z) < .02, name); }
     b.scene.reset();
   }
@@ -428,6 +430,18 @@ test('Apple journey intestine and blood Watch integration', () => {
 
 test('Apple journey heart and brain Watch integration', () => {
   for (const index of [6, 7]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('pipo');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Apple journey colon and play Watch integration', () => {
+  for (const index of [8, 9]) {
     const b = open(index), film = b.scene.watch, hero = b.target('pipo');
     assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
     assert.ok(hero.cinematic(), 'Play is ready');

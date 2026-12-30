@@ -4,7 +4,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createPlayFilm } from './play-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { pipoPose } from './camera.js';
@@ -53,7 +54,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export function createPlayScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'play'), ...PLAY_POSE, renderScene: scene, intro: PLAY_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'play'), ...PLAY_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xf6c8a8, fog: [40, 112], hemisphere: [0xfff0dc, 0x8a8a4a, 2], sun: { color: 0xffc878, intensity: 2.2, position: [-9, 5, 6] } });
   const sound = createStorySound(audio), sky = createSky(THREE, scene, { evening: true });
@@ -62,9 +63,10 @@ export function createPlayScene({ THREE, scene, audio, reducedMotion = () => fal
   const energy = createEnergy(THREE, scene, { y: TOP }), sparkles = createSparkles(THREE, scene, { count: 70 });
   const way = createPathMover([[L.start[0], 0, L.start[1]], [-4.4, 0, -3], [L.raka.x, 0, L.raka.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createPlayFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = L.raka.yaw, lift = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -87,12 +89,12 @@ export function createPlayScene({ THREE, scene, audio, reducedMotion = () => fal
     if (t < S.shine[0]) stand({ size: 0 });
     else pipo.set({ x: lerp(L.raka.x, 0, fly), y: lerp(1, TOP, fly) + arc(u, 1.4) + both, z: lerp(L.raka.z, 0, fly), yaw: L.pipo.yaw + TAU * (fly - 1), size: lerp(.1, 1, smooth(u * 1.25)), gold: 1, glow: hold(t, [S.shine[0], S.shine[1] + .6], .6),
       left: Math.max(arms, cheer, both), right: Math.max(arms, cheer, both), open: Math.max(arms, cheer, both) });
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(S.run[0])) sound('steps');
-    for (const j of [...S.jumps, ...S.together]) if (clock.passed(j)) sound('boing');
-    if (clock.passed(S.shine[0])) { sound('glow'); sparkle(L.raka.x, 1.2, L.raka.z, 0xffe04a, 24); }
-    if (clock.passed(S.shine[1])) { sound('land'); sparkle(0, TOP + .3, .3, 0xffe07a); }
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.6, 0, 0xffa8a0, 24); }
+    if (passed(.1)) sound('morning');
+    if (passed(S.run[0])) sound('steps');
+    for (const j of [...S.jumps, ...S.together]) if (passed(j)) sound('boing');
+    if (passed(S.shine[0])) { sound('glow'); sparkle(L.raka.x, 1.2, L.raka.z, 0xffe04a, 24); }
+    if (passed(S.shine[1])) { sound('land'); sparkle(0, TOP + .3, .3, 0xffe07a); }
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.6, 0, 0xffa8a0, 24); }
   }
 
   function work(n, dt) {
@@ -122,21 +124,24 @@ export function createPlayScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t, step);
     else { stand(); if (trick.update(step) >= 0 && trick.active) work(trick.t, step); else heading = L.raka.yaw; }
+    passed = () => false;
     for (const thing of [pipo, raka, friends, sky, sparkles]) thing.update(step);
     raka.object.position.y = lift;
   }
-  function reset() {
-    for (const thing of [clock, trick, pipo, raka, friends, sky]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, pipo, raka, friends, sky]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = L.raka.yaw; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.play, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.play, tapTargets: [
     { ...targetOf(pipo), cinematic: story.cinematic, onTap: story.onTap },
     ...[raka, ...friends.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
