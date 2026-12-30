@@ -4,8 +4,9 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
+import { createNectarFilm } from './nectar-watch.js';
 import { BIBI, TITI, createBee, footing } from './bee.js';
 import { BLOOM, createBloom, petalAt } from './bloom.js';
 import { bibiPose } from './camera.js';
@@ -54,7 +55,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const RAINBOW = Object.freeze([0xffc83a, 0xff8a5a, 0xffe45a, 0xff8ac0, 0x8ad8ff, 0xc8a0ff]), SPRAY = 90, BUBBLES = 16;
 
 export function createNectarScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'nectar'), ...NECTAR_POSE, renderScene: scene, intro: NECTAR_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'nectar'), ...NECTAR_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xa8dcf8, fog: [40, 118], fogColor: 0xd8ecf2, hemisphere: [0xffffff, 0x90b080, 2.35], sun: { color: 0xfff6d8, intensity: 2.2, position: [4, 12, 7] } });
   const sky = addSky(THREE, scene, { top: 0x2a86dc, mid: 0x84ccf6, horizon: 0xe8f6f4, sun: { direction: [-.35, .8, -.5], color: 0xfffae0, size: 6 } });
@@ -76,13 +77,15 @@ export function createNectarScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkle = ([x, y, z], tint, amount = 14) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount, spread: 1.4, tint }); };
 
   let heading = 0, next = 0, now = WONDERS.order[0], joy = 0, turn = 0, landed = 0;
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: settled }), wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createNectarFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const wonder = createActionClock(Math.max(...WONDERS.order.map(key => WONDERS[key].end)), { onEnd: calm });
   const still = Object.freeze({ rear: UPRIGHT, flap: 0, walk: 0, sleep: 0, open: 0, straw: 0, full: 0, wave: 0, cheer: 0, bow: 0, pitch: 0, roll: 0, look: 0, nod: 0 });
   function calm() { joy = turn = bloom.wave = 0; bloom.level = .75; Object.assign(bibi, still, { full: FULL }); bibi.object.position.set(...L.stand); spray.mesh.visible = bubbles.mesh.visible = false; }
   function settled() { calm(); heading = FRONT; landed = bloom.open = 1; Object.assign(titi, still); }
   /** She leans forward (0..1) and lets her tongue down into the well. */
   function lean(k, sip) { bibi.rear = UPRIGHT + (LOW - UPRIGHT) * k; bibi.object.position.y = FLOOR + footing(1, bibi.rear); bibi.nod = .3 * k; bibi.straw = sip; }
-  const ready = () => clock.settled && !wonder.active;
+  const ready = () => !film.playing && !wonder.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() { if (!ready()) { taps.nudge.onTap(); return; } now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; wonder.start(); },
@@ -97,8 +100,8 @@ export function createNectarScene({ THREE, scene, audio, reducedMotion = () => f
     bibi.object.position.y += .22 * Math.sin(Math.PI * part(t, [S.hiccup, S.hiccup + .4]));
     bloom.level = 1 - .25 * smooth(part(t, S.drink)); joy = hold(t, S.cheer, .6); landed = glide(span(t, S.titi));
     Object.assign(titi, still, { flap: 1 - smooth(span(t, [S.titi[1], S.titi[1] + .4])), rear: .2 + (UPRIGHT - .2) * smooth(span(t, [S.titi[1] - .7, S.titi[1]])), wave: hold(t, [S.titi[1] + .4, S.titi[1] + 1.6], .7) });
-    if (clock.passed(.2)) sound('takeoff'); if (clock.passed(S.open[0])) sound('unfold'); if (clock.passed(S.fly[1])) { sound('land'); sparkle(L.stand, 0xffe07a); }
-    if (clock.passed(S.drink[0])) sound('slurp'); if (clock.passed(S.titi[1])) sound('hello'); if (clock.passed(S.hiccup)) { sound('hiccup'); sparkle(L.stand, 0xffb020, 10); } if (clock.passed(S.cheer[0])) sound('giggle');
+    if (passed(.2)) sound('takeoff'); if (passed(S.open[0])) sound('unfold'); if (passed(S.fly[1])) { sound('land'); sparkle(L.stand, 0xffe07a); }
+    if (passed(S.drink[0])) sound('slurp'); if (passed(S.titi[1])) sound('hello'); if (passed(S.hiccup)) { sound('hiccup'); sparkle(L.stand, 0xffb020, 10); } if (passed(S.cheer[0])) sound('giggle');
   }
 
   function work(n) {
@@ -124,28 +127,31 @@ export function createNectarScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), stirred = taps.flower.step(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step), nudged = taps.nudge.step(step), cheerful = taps.titi.step(step), stirred = taps.flower.step(step);
+    if (film.playing) opening(t, step);
     else { const n = wonder.update(step); if (wonder.active) work(n); else if (n >= 0) calm(); }
+    passed = () => false;
     if (stirred > .001 && !(wonder.active && now === 'ride')) { bloom.wave = stirred; bloom.front = t * 2.2; } else if (!(wonder.active && now === 'ride')) bloom.wave = 0;
     bibi.object.rotation.y = heading + turn;
     const told = bibi.look; bibi.look += .3 * nudged * Math.sin(t * 5);
     // Titi stands on her petal and rises with it; when Bibi rides by, she flies up out of the way.
-    const [x, y, z] = COMES.at(landed), away = clock.settled && now === 'ride' && wonder.active ? hold(wonder.t, WONDERS.ride.wave, .8) : 0;
-    if (clock.settled) { titi.cheer = Math.max(cheerful, .8 * joy); titi.flap = Math.max(cheerful, away); }
+    const [x, y, z] = COMES.at(landed), away = !film.playing && now === 'ride' && wonder.active ? hold(wonder.t, WONDERS.ride.wave, .8) : 0;
+    if (!film.playing) { titi.cheer = Math.max(cheerful, .8 * joy); titi.flap = Math.max(cheerful, away); }
     titi.object.position.set(x - .9 * away, y + (landed >= 1 ? bloom.lift(x, z) * (1 - away) : 0) + 1.9 * away + .7 * cheerful * Math.sin(t * 3.2) ** 2, z + .3 * away); titi.object.rotation.y = landed < 1 ? COMES.yaw(landed) + (1.1 - COMES.yaw(1)) * smooth((landed - .7) / .3) : 1.1 + .4 * cheerful * Math.sin(t * 2);
     for (const thing of [meadow, bloom, sky, bibi, titi, sparkles]) thing.update(step);
     bibi.look = told; set.update(step, joy); dewSet.update(step, joy);
   }
-  function reset() {
-    for (const thing of [clock, wonder, meadow, bloom, sky, bibi, titi, set, dewSet, ...Object.values(taps)]) thing.reset();
-    sparkles.clear(); next = heading = landed = 0; now = WONDERS.order[0]; calm(); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ wonder, meadow, bloom, sky, bibi, titi, set, dewSet, ...Object.values(taps)]) thing.reset();
+    sparkles.clear(); next = heading = landed = 0; now = WONDERS.order[0]; calm(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.nectar, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.nectar, tapTargets: [
     { id: 'bibi', object: bibi.object, hit: hits.bibi, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'titi', object: titi.object, hit: hits.titi, onTap: taps.titi.onTap },
     ...dewSet.targets, { id: 'flower', object: bloom.object, onTap: taps.flower.onTap }, ...set.targets.filter(({ id }) => id !== 'sisters'), // the sisters only decorate
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

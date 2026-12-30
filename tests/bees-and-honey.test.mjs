@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/bees-and-honey/index.js';
 import { storyMetadata } from '../stories/catalog.js';
+import { NECTAR_TIME } from '../stories/bees-and-honey/nectar-watch.js';
+import { POLLEN_TIME } from '../stories/bees-and-honey/pollen-watch.js';
 import { MORNING_TIME } from '../stories/bees-and-honey/morning-watch.js';
 import { FLIGHT_TIME } from '../stories/bees-and-honey/flight-watch.js';
 import { MUSIC } from '../stories/bees-and-honey/music.js';
@@ -269,7 +271,8 @@ test('nectar: the bud opens, she lands, and her tongue reaches the nectar; twice
   const b = open(2), stand = new THREE.Vector3(...NL.stand), box = new THREE.Box3(), ground = b.find('Meadow ground').geometry.attributes.normal;
   for (let i = 0; i < ground.count; i++) assert.ok(ground.getY(i) > .1, 'the meadow faces up');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; }, petal = b.find('Giant petal');
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = NECTAR_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; }, petal = b.find('Giant petal');
     to(.5); assert.ok(petal.rotation.x < -1.1, 'a bud'); to(NS.open[1] + .1); assert.ok(petal.rotation.x > -.2, 'open');
     to(NS.fly[1] + .1); assert.ok(b.at('Bibi').distanceTo(stand) < .05, 'landed');
     to(8.5); b.scene.scene.updateMatrixWorld(true); const tongue = b.find('Bibi').getObjectByName('Bee tongue'), tip = tongue.localToWorld(new THREE.Vector3(0, -1, 0)); box.setFromObject(b.find('Nectar'));
@@ -296,7 +299,7 @@ test('nectar: Bibi and Titi keep apart, and nothing jumps between frames', () =>
 
 test('nectar: the big drink, the petal ride and the fountain take turns', () => {
   const b = open(2), bibi = b.target('bibi'), stand = new THREE.Vector3(...NL.stand);
-  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(NS.settle + 1);
+  assert.ok(bibi.cinematic(), 'Play is ready immediately'); b.run(NS.settle + 1);
   for (const name of [...NECTAR_WONDERS.order, 'drink']) {
     assert.equal(bibi.cinematic(), NECTAR_CINEMATICS[name]); bibi.onTap({}); b.run(3);
     assert.equal(b.find('Bibi').getObjectByName('Bee tongue').visible, name === 'drink'); assert.equal(b.find('Nectar fountain').visible, name === 'fountain');
@@ -352,7 +355,8 @@ test('pollen: from flower to flower: dust on her legs, petals fall and an apple 
   const b = open(3), near = (name, spot) => b.at(name).distanceTo(new THREE.Vector3(...spot)), grains = () => b.find('Bibi').getObjectByName('Pollen'), petal = () => b.find('Apple blossom').getObjectByName('Blossom petal');
   const ground = b.find('Orchard ground').geometry.attributes.normal; for (let i = 0; i < ground.count; i++) assert.ok(ground.getY(i) > .1, 'the orchard faces up');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0, elapsed = 0; const to = time => { const end = POLLEN_TIME(time); while (elapsed < end) { const dt = Math.min(1/60, end - elapsed); b.scene.watch.update(dt); b.scene.update(dt); elapsed += dt; } t = time; };
     to(PS.fly[1] + .1); assert.ok(near('Bibi', PL.first) < .05, 'in the first flower'); assert.ok(!grains().visible, 'still clean'); assert.ok(!b.find('Apple').visible, 'no apple yet');
     to(PS.roll[1] + .05); assert.ok(grains().visible && b.find('Golden grains').visible, 'full of pollen'); to(PS.sprinkle[0] + .5); assert.ok(near('Bibi', PL.hover) < .2, 'over the next flower'); assert.ok(petal().visible, 'in blossom');
     to(PS.settle + .2); assert.ok(near('Bibi', PL.stand) < .02 && near('Titi', PL.titi) < .05); assert.ok(b.find('Apple').visible && !petal().visible, 'an apple in place of the flower'); assert.ok(b.find('Apple skin').material.color.r > .7 && b.find('Apple skin').material.color.g < .2, 'a red apple'); b.run(1); b.scene.reset();
@@ -362,7 +366,7 @@ test('pollen: from flower to flower: dust on her legs, petals fall and an apple 
 
 test('pollen: the ring of buds, the new apple and the whirl of petals take turns', () => {
   const b = open(3), bibi = b.target('bibi'), stand = new THREE.Vector3(...PL.stand);
-  assert.equal(bibi.cinematic(), null, 'not during the opening'); b.run(PS.settle + 1);
+  assert.ok(bibi.cinematic(), 'Play is ready immediately'); b.run(PS.settle + 1);
   for (const name of [...POLLEN_WONDERS.order, 'wreath']) {
     assert.equal(bibi.cinematic(), POLLEN_CINEMATICS[name]); bibi.onTap({}); b.run(2.6);
     assert.equal(b.find('Whirling petals').visible, name === 'whirl'); assert.equal(b.find('Apple').visible, name !== 'apple', `${name}: the apple`); assert.equal(bibi.cinematic(), null);
@@ -803,6 +807,19 @@ test('breakfast: with reduced motion Bibi is on her cup and the bread has a bite
 
 test('Bees morning and flight Watch integration', () => {
   for (const index of [0, 1]) {
+    const b = open(index), film = b.scene.watch, bibi = b.target('bibi');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(bibi.cinematic(), 'Play is ready');
+    film.start(); assert.equal(bibi.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(bibi.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Bees nectar and pollen Watch integration', () => {
+  for (const index of [2, 3]) {
     const b = open(index), film = b.scene.watch, bibi = b.target('bibi');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
