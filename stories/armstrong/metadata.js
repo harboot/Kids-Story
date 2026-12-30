@@ -18,10 +18,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'airfield',
   title: 'Wings Before Wheels',
   text: 'Neil works in a shop to pay for flying lessons. At sixteen he can fly a plane, but he cannot drive a car yet!',
+  narration: ["Neil swept at the shop to earn money.","His wages helped pay for flying lessons.","He rode his bicycle to the airfield.","At sixteen, Neil was learning to fly.","Up he went, alone in the little plane!","He circled back toward the airfield.","Neil had a pilot's licence before he could drive a car."],
 }), Object.freeze({
   id: 'rocket-plane',
   title: 'The Rocket Plane',
   text: 'Whoosh! Neil flies a rocket plane so high that the sky turns dark.',
+  narration: ["Years later, Neil became a test pilot.","A large plane carried his rocket plane high above the desert.","Then the two planes parted in the sky.","Neil flew higher and higher.","The sky grew dark above him.","He glided back toward the dry lake.","Safely on the ground, Neil came out and waved."],
 }), Object.freeze({
   id: 'gemini',
   title: 'The Spinning Spaceship',
