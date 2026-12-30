@@ -31,7 +31,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   const scene=config.scene;
   const ownedClones=[];
   let index=0, drag=null, finishedAt=null, items=[], pan=0, panGesture=null;
-  let camera;
+  let camera, maskTarget, maskScene, edgeScene, edgeCamera, edgeGeometry, edgeMaterial, idleMask, activeMask;
   function disposeClones() {
     // Clones share geometry and materials with the source scene; only instance buffers are theirs.
     const attached=new Set(); scene?.traverse(n=>{if(n.isInstancedMesh)attached.add(n);});
@@ -41,6 +41,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     if(closed)return; closed=true;
     cancelAnimationFrame(frame); observer?.disconnect(); view.cancelObjectPreview(); window.removeEventListener('pagehide',onPageHide);
     celebration?.dispose?.();
+    maskTarget?.dispose(); edgeGeometry?.dispose(); edgeMaterial?.dispose(); idleMask?.dispose(); activeMask?.dispose();
     disposeClones();
     try { config.dispose?.(); } finally {
       if(scene) disposeObjectTree(scene);
@@ -59,6 +60,29 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     for(const piece of config.pieces) if(!piece.object?.isObject3D || !Array.isArray(piece.position) || !Number.isFinite(piece.size) || piece.size<=0) throw new TypeError('Invalid puzzle piece '+piece.id);
     camera=new THREE.PerspectiveCamera(config.camera.fov ?? 45,1,.1,100);
     camera.position.fromArray(config.camera.position); camera.lookAt(...config.camera.target);
+    // A single shared mask pass outlines the union of each silhouette without internal lines.
+    maskTarget=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true});
+    maskScene=new THREE.Scene();
+    idleMask=new THREE.MeshBasicMaterial({color:0x063a4b,side:THREE.DoubleSide});
+    activeMask=new THREE.MeshBasicMaterial({color:0x7ff7ff,side:THREE.DoubleSide});
+    edgeScene=new THREE.Scene(); edgeCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+    edgeGeometry=new THREE.PlaneGeometry(2,2);
+    edgeMaterial=new THREE.ShaderMaterial({
+      transparent:true,depthTest:false,depthWrite:false,
+      uniforms:{mask:{value:maskTarget.texture},stepSize:{value:new THREE.Vector2(1,1)}},
+      vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
+      fragmentShader:`uniform sampler2D mask; uniform vec2 stepSize; varying vec2 vUv;
+        void main(){
+          vec4 center=texture2D(mask,vUv), best=vec4(0.0);
+          for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){
+            vec4 s=texture2D(mask,vUv+vec2(float(x),float(y))*stepSize);
+            if(s.a>best.a) best=s;
+          }
+          float edge=step(0.1,best.a)*(1.0-step(0.1,center.a));
+          gl_FragColor=vec4(best.rgb,edge*0.95);
+        }`,
+    });
+    edgeScene.add(new THREE.Mesh(edgeGeometry,edgeMaterial));
     items=config.pieces.map(piece=>{
       const clone=piece.object.clone(true); ownedClones.push(clone); clone.visible=true;
       // Hit areas and hidden effects are not part of the visible object.
@@ -79,7 +103,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       // One soft translucent silhouette, without internal wireframe edges.
       outline.traverse(n=>{
         if(!n.isMesh)return;
-        n.material=new THREE.MeshBasicMaterial({color:0x83dfff,transparent:true,opacity:.22,depthTest:true,depthWrite:true});
+        n.material=new THREE.MeshBasicMaterial({color:0x095569,transparent:true,opacity:.62,depthTest:true,depthWrite:true});
         n.renderOrder=2;
       });
       const holder=new THREE.Group(); holder.position.fromArray(piece.position); holder.rotation.y=piece.yaw ?? 0;
@@ -90,7 +114,11 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
         holder.position.y+=piece.position[1]-bounds.min.y;
       }
       model.visible=false;
-      return {piece,holder,model,outline,baseScale:model.scale.x};
+      const maskRoot=holder.clone(true); ownedClones.push(maskRoot);
+      maskRoot.children[0].visible=false;
+      maskRoot.children[1].traverse(n=>{if(n.isMesh){n.material=idleMask;n.renderOrder=0;}});
+      maskScene.add(maskRoot);
+      return {piece,holder,model,outline,maskRoot,baseScale:model.scale.x};
     });
     // The originals are present only to supply the geometry; the background stays intact.
     for(const object of config.hide ?? config.pieces.map(p=>p.object)) object.visible=false;
@@ -106,6 +134,9 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       const base=config.camera.fov ?? 45, reference=config.camera.referenceAspect ?? 1.3;
       camera.fov=config.camera.yawLimit ? base : aspect<reference ? THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base)/2)*reference/aspect)) : base;
       camera.updateProjectionMatrix(); view.renderer.setSize(w,h,false);
+      const buffer=view.renderer.getDrawingBufferSize(new THREE.Vector2());
+      const maskWidth=Math.max(1,Math.ceil(buffer.x/2)),maskHeight=Math.max(1,Math.ceil(buffer.y/2));
+      maskTarget.setSize(maskWidth,maskHeight); edgeMaterial.uniforms.stepSize.value.set(1/maskWidth,1/maskHeight);
     };
     observer=new ResizeObserver(resize); observer.observe(overlay); resize();
     function label() {
@@ -171,8 +202,9 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       for(let i=0;i<items.length;i++) {
         if(!items[i].outline.visible) continue;
         const active=i===index;
-        const opacity=active ? .34+.05*Math.sin(now*.004) : .19;
-        items[i].outline.traverse(n=>{if(n.isMesh && n.material){n.material.opacity=opacity;n.material.color.setHex(active?0xa5ebff:0x83dfff);}});
+        const opacity=active ? .68+.04*Math.sin(now*.004) : .58;
+        items[i].outline.traverse(n=>{if(n.isMesh && n.material){n.material.opacity=opacity;n.material.color.setHex(active?0x147f96:0x095569);}});
+        items[i].maskRoot.children[1].traverse(n=>{if(n.isMesh)n.material=active?activeMask:idleMask;});
       }
       if(finishedAt!==null) {
         const t=(now-finishedAt)/1000;
@@ -183,7 +215,26 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
         }
         replay.hidden=t<2; progress.textContent=t<2?'✨':'Hebat! 🎉';
       }
-      view.render(scene,true,camera); frame=requestAnimationFrame(animate);
+      config.update?.(now/1000);
+      const renderer=view.renderer, showing=items.some(item=>item.outline.visible);
+      if(showing) {
+        for(const item of items) item.maskRoot.children[1].visible=item.outline.visible;
+        const oldTarget=renderer.getRenderTarget(), oldColor=renderer.getClearColor(new THREE.Color()).clone();
+        const oldAlpha=renderer.getClearAlpha(), oldAuto=renderer.autoClear;
+        try {
+          renderer.setRenderTarget(maskTarget); renderer.setClearColor(0x000000,0); renderer.autoClear=false;
+          renderer.clear(true,true,true); renderer.render(maskScene,camera);
+        } finally {
+          renderer.setRenderTarget(oldTarget); renderer.setClearColor(oldColor,oldAlpha); renderer.autoClear=oldAuto;
+        }
+      }
+      const rendered=view.render(scene,true,camera);
+      if(showing && rendered) {
+        const oldAuto=renderer.autoClear;
+        try { renderer.autoClear=false; renderer.render(edgeScene,edgeCamera); }
+        finally { renderer.autoClear=oldAuto; }
+      }
+      frame=requestAnimationFrame(animate);
     }
     reset();frame=requestAnimationFrame(animate);
     return {close:()=>cleanup(true)};
