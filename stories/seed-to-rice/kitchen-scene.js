@@ -1,3 +1,4 @@
+import { createKitchenFilm } from './kitchen-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
@@ -5,7 +6,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -63,7 +64,7 @@ export const MACHINE_CINEMATIC = view(8.2, { t: 1.2, look: [1.4, 1.1, -1.9], ang
 const DONE = Object.freeze({ rice: 1, water: 1, cooked: 1, fire: .35, dance: 0, steam: .55, lid: 0, puff: -1, bounce: 0 }), lerp = (a, b, k) => a + (b - a) * k, part = (t, window) => Math.max(0, Math.min(1, span(t, window))), mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 
 export function createKitchenScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'kitchen'), ...KITCHEN_POSE, renderScene: scene, intro: KITCHEN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'kitchen'), ...KITCHEN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true }), { mesh, matte } = kit;
   setupSceneLighting(THREE, scene, { sky: 0xffe2b8, fog: [40, 112], fogColor: 0xffecd0, hemisphere: [0xfff0d8, 0xc89870, 2.4], sun: { color: 0xffe0a8, intensity: 1.9, position: [6, 9, 9] } });
   const sky = addSky(THREE, scene, { top: 0x6ab0e4, mid: 0xffd8a0, horizon: 0xffecc8, sun: { direction: [-.6, .3, -.7], color: 0xfff0b0, size: 6 } });
@@ -78,9 +79,10 @@ export function createKitchenScene({ THREE, scene, audio, reducedMotion = () => 
 
   const [wx, wz] = L.washing, girlHome = createPathMover([[wx, 0, wz], [-2.95, 0, -.8], [L.shania.x, 0, L.shania.z]]), homeward = createPathMover([[L.pour[0], 0, L.pour[1]], [.9, 0, -.35], [L.hero.x, 0, L.hero.z]]);
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1, tint });
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, shania, mum]) resetTravel(one.travel); settled(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createKitchenFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(MACHINE.end, ...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); rest(); Object.assign(cooker, DONE); } });
-  const ready = () => clock.settled && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
+  const ready = () => !film.playing && !trick.active && !hero.busy, together = createCrowd(crowd), { ask, join } = together, everybody = amount => { for (const one of crowd) ask(one, 'cheer', amount); };
   let next = 0, now = TRICKS.order[0], heading = 0, girlHeading = 0, time = 0, falling = 0, wet = 0, lift = 0;
   function rest() { steam.hide(); pan.hide(); bubbles.hide(); lift = 0; }
   function settled() { Object.assign(cooker, DONE); Object.assign(wash, { amount: 0, full: 0 }); falling = wet = 0; jug.visible = false; place(basket, COUNTER, 0); load.visible = false; rest(); }
@@ -106,15 +108,15 @@ export function createKitchenScene({ THREE, scene, audio, reducedMotion = () => 
     Object.assign(shania.travel, { weight: 1, x: gx, z: gz, yaw: girlHeading, walk: hold(t, [S.walk[0], S.walk[1] - .4], .3), carry: hold(t, S.wash, .5), nod: .5 * hold(t, S.wash, .5) }); Object.assign(mum.travel, { weight: 1, x: L.mum.x, z: L.mum.z, yaw: L.mum.yaw, carry: hold(t, S.wash, .5), nod: .5 * hold(t, S.wash, .5) });
     if (t < S.puff - .5) { cooker.lid = part(t, S.lid); cooker.dance = hold(t, S.dance, .2); cooker.steam = .6 * cooker.dance; cooker.fire = smooth(part(t, [8.2, 9.2])); cooker.puff = -1; } else { boil(t, S); cooker.fire = lerp(1, DONE.fire, smooth(part(t, [S.puff + .6, 13.4]))); }
     ask(shania, 'clap', hold(t, [4.6, 6.2], .6)); ask(mum, 'clap', hold(t, [5.8, 7], .6)); ask(grandpa, 'wave', hold(t, [.6, 2.2], .7)); ask(shania, 'clap', hold(t, [9.6, 10.9], .6)); ask(grandpa, 'clap', hold(t, [9.8, 11], .6)); everybody(hold(t, S.cheer, .6));
-    if (clock.passed(.1)) sound('morning');
-    if (clock.passed(S.wash[0] + .4) || clock.passed(S.wash[0] + 2)) sound('wash');
-    if (clock.passed(S.hop[0])) sound('whoosh');
-    if (clock.passed(S.rice[0])) sound('whitepour');
-    if (clock.passed(S.pour[0])) sound('water');
-    if (clock.passed(S.walk[0] + .1) || clock.passed(S.home[0] + .1)) sound('steps');
-    if (clock.passed(S.dance[0])) { sound('bubbling'); sound('lid'); }
-    if (clock.passed(S.puff)) { sound('puff'); sparkle(KITCHEN.stove[0], 1.8, KITCHEN.stove[1], 0xffe07a, 20); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1)) sound('morning');
+    if (passed(S.wash[0] + .4) || passed(S.wash[0] + 2)) sound('wash');
+    if (passed(S.hop[0])) sound('whoosh');
+    if (passed(S.rice[0])) sound('whitepour');
+    if (passed(S.pour[0])) sound('water');
+    if (passed(S.walk[0] + .1) || passed(S.home[0] + .1)) sound('steps');
+    if (passed(S.dance[0])) { sound('bubbling'); sound('lid'); }
+    if (passed(S.puff)) { sound('puff'); sparkle(KITCHEN.stove[0], 1.8, KITCHEN.stove[1], 0xffe07a, 20); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n, dt) {
@@ -157,21 +159,24 @@ export function createKitchenScene({ THREE, scene, audio, reducedMotion = () => 
     for (let i = 0; i < 60; i++) { const u = (time * 1.6 + i / 60) % 1; drops.put(i, [lerp(from[0], to[0], u) + .03 * Math.sin(i * 2.4), lerp(from[1], to[1], u * u), lerp(from[2], to[2], u) + .03 * Math.cos(i * 2.4)], wet); }
   }
   function update(dt) {
-    const frame = dt > 0 ? dt : 0, t = clock.update(frame); time += frame;
-    if (!clock.settled) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); else wash.amount = 0; }
+    const frame = dt > 0 ? dt : 0, t = storyTime; time += frame;
+    if (film.playing) opening(t, frame); else { const n = trick.update(frame); if (trick.active) work(n, frame); else wash.amount = 0; }
+    passed = () => false;
     join(frame); grandpa.travel.sit = 1;
     for (const thing of [hero, ...crowd, kitchen, village, sky, sparkles]) thing.update(frame);
     hero.object.position.y = lift; stream();
     const tip = basket.rotation.z, { x, y, z } = basket.position; grains.pour(falling, [x - Math.sin(tip) * .26, y + Math.cos(tip) * .26, z], [KITCHEN.stove[0], .6, KITCHEN.stove[1]], time);
   }
-  function reset() {
-    for (const thing of [clock, trick, hero, ...crowd, together, kitchen, village, sky]) thing.reset();
-    sparkles.clear(); next = heading = girlHeading = time = falling = wet = 0; now = TRICKS.order[0]; basket.rotation.set(0, 0, 0); rest(); grains.hide(); update(0);
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, hero, ...crowd, together, kitchen, village, sky]) thing.reset();
+    sparkles.clear(); next = heading = girlHeading = time = falling = wet = 0; now = TRICKS.order[0]; basket.rotation.set(0, 0, 0); rest(); grains.hide(); if (!film.playing) settled(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   return { humanView: childView(shania, L.eyes), ...template.complete({ update, reset, music: MUSIC.kitchen, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap }, { id: 'cooker', object: cooker.object, hit: kitchen.cookerHit, ...machine }, ...[...crowd, ...kitchen.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
