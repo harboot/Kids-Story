@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createUnfairFilm } from './unfair-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
@@ -28,16 +29,6 @@ const S = UNFAIR_STEPS;
 const folkGround = crowdGround(UNFAIR_FOLK);
 export const unfairGround = (x, z) => Math.max(friendsGround(x, z), folkGround(x, z), Math.hypot(x - L.mother.x, z - L.mother.z) < .8 ? 2.3 : -1);
 export const UNFAIR_POSE = christopherPose([0, 0, 0], { orbitGround: unfairGround });
-export const UNFAIR_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [3, 3, -18], angle: -.2, distance: 14, height: 2.6 }, // many ships
-    { t: 4, look: [.6, 1.2, -3.4], angle: .4, distance: 6, height: 2.6 }, // the child watches
-    { t: 8, look: [-.5, 1.4, -.2], angle: -.3, distance: 5.4, height: 2.2 }, // to mother
-    { t: 11, look: [-.6, 1.4, -.2], angle: .3, distance: 4.6, height: 1.6 }, // they hold each other
-    { t: 12.8, look: [-.3, 1.3, 0], angle: .1, distance: 5.6, height: 2.2 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['hug', 'sky', 'seed']),
   hug: Object.freeze({ end: 7.6, step: [.4, 6.4], hug: [1.6, 6] }),
   sky: Object.freeze({ end: 7.8, lift: [.8, 5.8], lull: [1.4, 6.2] }),
@@ -52,7 +43,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const face = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 
 export function createUnfairScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'unfair'), ...UNFAIR_POSE, renderScene: scene, intro: UNFAIR_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'unfair'), ...UNFAIR_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x9aa6b4, fog: [30, 100], hemisphere: [0xd0dcea, 0x7a7064, 2.1], sun: { color: 0xc8d4e4, intensity: 1.2, position: [4, 9, 4] } });
   const sound = createStorySound(audio), gently = name => sound(name === 'cheer' || name === 'hello' ? 'soft' : name);
@@ -69,9 +60,10 @@ export function createUnfairScene({ THREE, scene, audio, reducedMotion = () => f
   const sad = [child, mother, ...crowd.targets];
   for (const person of sad) person.mood = 'sad';
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createUnfairFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = Math.PI;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -89,9 +81,9 @@ export function createUnfairScene({ THREE, scene, audio, reducedMotion = () => f
     heading = turnToward(heading, facing, dt);
     Object.assign(child.travel, { weight: 1, x: way.position[0], z: way.position[2], yaw: heading, walk: .7 * walking, hug: hold(t, S.hug, 1) });
     Object.assign(mother.travel, { hug: hold(t, S.open, 1.1), bow: .25 * hold(t, S.hug, 1) });
-    if (clock.passed(.1)) sound('rain');
-    if (clock.passed(S.walk[0])) sound('soft');
-    if (clock.passed(S.hug[0] + .4)) sparkle(-.6, 2.2, -.2, 0xffd0a0);
+    if (passed(.1)) sound('rain');
+    if (passed(S.walk[0])) sound('soft');
+    if (passed(S.hug[0] + .4)) sparkle(-.6, 2.2, -.2, 0xffd0a0);
   }
 
   function work(time) {
@@ -116,21 +108,24 @@ export function createUnfairScene({ THREE, scene, audio, reducedMotion = () => f
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [child, mother, crowd, friends, rain, sea, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, child, mother, crowd, friends, rain, sea]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, child, mother, crowd, friends, rain, sea]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = Math.PI; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const plain = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
-  return template.complete({ update, reset, music: MUSIC.unfair, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.unfair, tapTargets: [
     { id: 'child', object: child.object, hit: child.hit, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'family', object: family, hit: familyHit, onTap: () => mother.onTap() },
     ...[...crowd.targets, ...friends.targets].map(plain),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }

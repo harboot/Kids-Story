@@ -49,10 +49,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'unfair',
   title: 'What Was Not Fair',
   text: 'Columbus came back with many settlers. They took away the Taíno people’s freedom and forced them to work, and many fell sick and died. That was wrong.',
+  narration: ["Columbus returned with many settlers.","They took away the Taíno people's freedom.","They forced Taíno people to work.","Many Taíno people fell sick and died.","This was wrong and caused great sadness.","In the quiet village, a child goes to their mother.","They hold each other close."],
 }), Object.freeze({
   id: 'today',
   title: 'We Are Still Here',
   text: 'Columbus’s voyages changed the world. Taíno descendants still live today. The words “canoe” and “barbecue” come from their language!',
+  narration: ["Today, Taíno descendants live in many places.","A family and their neighbors gather in a city park.","They share music and dance together.","The Taíno language gave words to other languages.","The words “canoe” and “barbecue” come from Taíno.","Columbus's voyages changed the world.","Taíno people and culture are still here today."],
 }), closing]);
 export const metadata = Object.freeze({ id: 'columbus', title: 'Christopher Columbus: Ocean Exploration',
   canvasLabel: 'Christopher Columbus: Ocean Exploration interactive 3D story', scenes });

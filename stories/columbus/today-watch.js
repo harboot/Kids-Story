@@ -1,0 +1,20 @@
+import { createFilm, timeMap } from '../../core/story-watch.js';
+
+export const TODAY_FILM = Object.freeze({ end: 70 });
+const pace = [[0,0],[10,2],[15,4.6],[20,5],[30,6.6],[40,8],[50,9],[60,11.6],[70,13.8]];
+const storyTime = timeMap(pace);
+export const TODAY_TIME = timeMap(pace.map(([film, story]) => [story, film]));
+
+export function createTodayFilm({ resetPose, render }) {
+  const shots = [
+    { at: 0, look: [0,2,2], angle: 0.3, distance: 9, height: 3.6 },
+    { at: 10, look: [0,1.6,-3], angle: 0.2, distance: 8, height: 2.6 },
+    { at: 20, look: [0,2,-4], angle: -0.4, distance: 8, height: 2.6 },
+    { at: 30, look: [3,1.2,-3], angle: 0.2, distance: 9, height: 3.4 },
+    { at: 40, look: [3,1.2,-3], angle: 0.2, distance: 9, height: 3.4 },
+    { at: 50, look: [-2,1.3,-2], angle: 0.4, distance: 5.6, height: 2.2 },
+    { at: 60, look: [0,1.4,0], angle: 0.1, distance: 5.6, height: 2 },
+  ];
+  return createFilm({ duration: 70, shots, captionTimes: shots.map(shot => shot.at), drift: .14, start: resetPose,
+    act(t, passed) { render(storyTime(t), cue => passed(TODAY_TIME(cue))); } });
+}
