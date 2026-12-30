@@ -17,13 +17,14 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion }) {
       ['chest',[-2.3,-2.5],2.4,.35,1.25],
       ['crab-1',[3.6,-1.1],1.9,-.4,1.0],
       ['starfish-1',[1.3,2.2],2,0,1.1],
-      ['hero',[0,-1.0],3,Math.PI,1.05],
+      ['hero',[0,-1.0],3,0,1.05],
     ];
     const pieces=definitions.map(([id,[x,z],size,yaw,radius])=>({id,object:objects[id],position:[x,seaFloorHeight(x,z)+.22,z],size,yaw,radius,grounded:true,snapPixels:90}));
     if(pieces.some(p=>!p.object)) throw new Error('Missing Scene 2 puzzle model');
     // Keep the original backdrop, but clear obstructions and all original story actors.
     const hide=Object.values(objects).map(object=>object.parent?.name?.startsWith('Fish school') ? object.parent : object);
     scene.traverse(object=>{if(['Light ray','Kelp','Kelp segments','Rock cliffs','Sea palace','Coral garden','Pebbles','Water dome'].includes(object.name))hide.push(object);});
+    const backgroundFish=[];
     return {
       scene, pieces, hide,
       camera:{position:[0,4.7,9.6],target:[0,1.1,0],fov:42,yawLimit:.85},
@@ -51,7 +52,27 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion }) {
             coral.position.set((j-1)*.3,.42+j*.08,(j%2)*.16);
             coral.scale.set(.19,.4+j*.08,.19);group.add(coral);
           }
+          // Rounded flowing fronds sit behind the play area.
+          const grassMat=new THREE.MeshStandardMaterial({color:i%2?0x258b79:0x3da58a,roughness:.8});
+          for(let j=0;j<3;j++) {
+            const x0=(j-1)*.24, h=1.0+j*.22;
+            const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0,.15,-.35),new THREE.Vector3(x0+.25,h*.55,-.35),new THREE.Vector3(x0+.1,h,-.35));
+            group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,8,.055,6,false),grassMat));
+          }
           target.add(group);
+        });
+        for(let i=0;i<4;i++) {
+          const source=objects[i%2?'blue-tang':'clownfish'], fish=source.clone(true);
+          fish.name='Puzzle background fish'; fish.visible=true; fish.scale.multiplyScalar(.65);
+          target.add(fish); backgroundFish.push(fish);
+        }
+      },
+      update(time) {
+        backgroundFish.forEach((fish,i)=>{
+          const phase=time*.23+i*1.5;
+          fish.position.set(Math.sin(phase)*5,2.4+(i%2)*.7+Math.sin(phase*1.6)*.15,-6.5-(i%2)*.6);
+          fish.rotation.y=Math.cos(phase)>=0?Math.PI/2:-Math.PI/2;
+          fish.traverse(node=>{if(node.name?.includes('tail')&&node.isGroup)node.rotation.y=Math.sin(time*5+i)*.28;});
         });
       },
       celebrate(target) {
