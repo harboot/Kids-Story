@@ -29,9 +29,11 @@ export default Object.freeze({
       text: 'Wah, ada batu-batu besar! Neil mengarahkan Eagle ke tempat yang rata. Eagle sudah mendarat!',
       narration: ["Pada 20 Juli 1969, Eagle mendekati Bulan.","Neil dan Buzz berada di dalam wahana pendarat.","Di bawah mereka terbentang batu-batu besar.","Neil mencari tempat yang lebih aman untuk mendarat.","Eagle bergerak menuju permukaan yang lebih rata.","Perlahan, wahana itu turun di antara debu Bulan.","Eagle telah mendarat di Bulan!"] },
     'first-step': { title: 'Satu Langkah Kecil',
-      text: 'Neil menjejakkan kaki di Bulan, orang pertama yang melakukannya! “Satu langkah kecil bagi seorang manusia, satu lompatan besar bagi umat manusia.” Lalu ia ikut menancapkan bendera.' },
+      text: 'Neil menjejakkan kaki di Bulan, orang pertama yang melakukannya! “Satu langkah kecil bagi seorang manusia, satu lompatan besar bagi umat manusia.” Lalu ia ikut menancapkan bendera.',
+      narration: ["Pada 20 Juli 1969, Neil berdiri di pintu Eagle.","Ia mulai menuruni tangga.","Dengan hati-hati, ia semakin dekat ke Bulan.","Ia berhenti sejenak di ujung tangga.","Neil melangkah ke Bulan: satu langkah kecil!","Lompatan besar bagi umat manusia; sepatunya meninggalkan jejak di debu.","Neil ikut menancapkan bendera di Bulan."] },
     farm: { title: 'Selamat Malam, Bulan',
-      text: 'Di rumah, Neil menjadi guru dan punya pertanian. Saat ia menengadah, Bulan masih di sana. Kamu mau menjelajah apa?' },
+      text: 'Di rumah, Neil menjadi guru dan punya pertanian. Saat ia menengadah, Bulan masih di sana. Kamu mau menjelajah apa?',
+      narration: ["Bertahun-tahun kemudian, Neil tinggal di pertanian dan menjadi guru.","Dalam cerita ini, ia berjalan menemui murid-muridnya.","Ia menyapa mereka di cahaya senja.","Neil menerbangkan pesawat kertas.","Pesawat kecil itu berputar di sekitar mereka.","Semua melihat pesawat itu kembali.","Neil menengadah ke Bulan. Kamu mau menjelajah apa?"] },
   },
   reading: {
     cardText: 'Baca kisah hidup Neil Armstrong selengkapnya dan temukan fakta tentangnya.',

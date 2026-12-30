@@ -1,10 +1,11 @@
+import { createFarmFilm } from './farm-watch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { neilPose } from './camera.js';
@@ -52,7 +53,7 @@ export const TRICK_CINEMATICS = Object.freeze({
 });
 
 export function createFarmScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farm'), ...FARM_POSE, renderScene: scene, intro: FARM_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farm'), ...FARM_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x2a3060, fog: [70, 190], fogColor: 0x7a5a8a, hemisphere: [0xd8d0ff, 0x4a5a38, 1.9], sun: { color: 0xffc890, intensity: 2, position: [-7, 8, 9] } });
   const sound = createStorySound(audio);
@@ -67,9 +68,10 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   fold.box(0xe8d8b8, 0, -.07, 0, .04, .18, .85); fold.cone(0xd8452e, 0, 0, .47, .06, .18, 6).rotation.x = Math.PI / 2;
   const hit = createHitBox(THREE, plane, { y: 0, radius: .9, name: 'Paper plane hit area' });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createFarmFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = 0, toss = 0;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -89,12 +91,12 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     Object.assign(neil.travel, { weight: 1, x: FROM[0] * (1 - w), z: FROM[1] * (1 - w), yaw: heading, walk: .8 * hold(t, [.3, S.walk[1] - .6], .6), wave: hold(t, S.hello, .7) + hold(t, [10, 11.2], .8), point: hold(t, [S.fly[0] - .2, 6], .9) });
     if (t < S.walk[1]) { plane.position.set(neil.travel.x + 1.15, 1.05, neil.travel.z + .4); plane.rotation.y = Math.PI / 2; plane.scale.setScalar(1); } else fly(u);
     friends.state.moon = hold(t, [10.2, 12], .6); friends.state.glow = hold(t, [9.8, 11.8], 1);
-    if (clock.passed(.4)) sound('steps');
-    if (clock.passed(S.hello[0])) sound('hello');
-    if (clock.passed(S.fly[0])) sound('whoosh');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); crowd.targets.forEach((entry, i) => { if (i < 6 && i % 2 === 0) entry.onTap(); }); }
-    if (clock.passed(S.look[0])) sound('moon');
-    if (clock.passed(10.4)) sparkle(0, 2.9, 0, 0xfff4b8, 20);
+    if (passed(.4)) sound('steps');
+    if (passed(S.hello[0])) sound('hello');
+    if (passed(S.fly[0])) sound('whoosh');
+    if (passed(S.cheer[0])) { sound('cheer'); crowd.targets.forEach((entry, i) => { if (i < 6 && i % 2 === 0) entry.onTap(); }); }
+    if (passed(S.look[0])) sound('moon');
+    if (passed(10.4)) sparkle(0, 2.9, 0, 0xfff4b8, 20);
   }
 
   function work(n) {
@@ -116,20 +118,23 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
     else if (toss > 0) { toss = Math.max(0, toss - step); fly(1 - toss / 4); }
+    passed = () => false;
     for (const thing of [neil, crowd, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, neil, crowd, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, neil, crowd, friends]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; calm(); heading = 0; update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); mergeColoredParts(THREE, scene);
   reset();
-  return template.complete({ update, reset, music: MUSIC.farm, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.farm, tapTargets: [
     { id: 'neil', object: neil.object, hit: neil.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[{ id: 'paper-plane', object: plane, hit, onTap: () => { if (ready() && !toss) { toss = 4; sound('whoosh'); } } }, ...crowd.targets, ...friends.targets].map(({ id, object, hit: box, onTap }) => ({ id, object, hit: box, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
