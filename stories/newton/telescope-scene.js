@@ -4,13 +4,14 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { isaacPose } from './camera.js';
 import { createEyepiece } from './eyepiece.js';
 import { GARDEN, createGarden, gardenGround } from './garden.js';
 import { metadata } from './metadata.js';
+import { createTelescopeFilm } from './telescope-watch.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -29,17 +30,7 @@ export const TELESCOPE_STEPS = Object.freeze({ polish: [.4, 3], walk: [3.2, 4.8]
 const S = TELESCOPE_STEPS;
 export const telescopeGround = gardenGround;
 export const TELESCOPE_POSE = isaacPose([L.stand[0], 1.2, L.stand[1]], { orbitGround: telescopeGround });
-export const TELESCOPE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-1.5, 1.2, 0], angle: .2, distance: 4.6, height: 1.3 }, // the little mirror
-    { t: 3.4, look: [-.6, 1.3, 0], angle: .05, distance: 5, height: 1.2 },
-    { t: 5.8, look: [.6, 1.4, -.2], angle: -.15, distance: 4.6, height: .9 }, // the little tube
-    { t: 8.4, look: [3.6, 10, -12], angle: -.12, distance: 14, height: -5.9 }, // Jupiter!
-    { t: 10.4, look: [3.8, 10, -12], angle: -.2, distance: 13, height: -5.9 },
-    { t: 12.4, look: [.6, 1.8, -.6], angle: .05, distance: 6, height: 1 },
-  ],
-});
+
 export const VENUS_STORY = Object.freeze({ end: 9, turn: [.4, 2], look: [2, 4], grow: [2.4, 3.6], shrink: [5.8, 6.8], back: [6, 7.6], wave: [4, 5.6] });
 export const VENUS_CINEMATIC = Object.freeze({ duration: 9, fromPose: true, absolute: true,
   keys: [{ t: 1.4, look: [.4, 1.5, -.4], angle: .15, distance: 5, height: .9 }, { t: 3.8, look: [-5, 9.2, -12], angle: .12, distance: 14, height: -5.3 }, { t: 5.6, look: [-5.2, 9.2, -12], angle: .2, distance: 13, height: -5.3 }, { t: 7.8, look: [.6, 1.8, -.6], angle: .05, distance: 6, height: 1 }] });
@@ -50,7 +41,7 @@ export const PEEK_CINEMATIC = Object.freeze({ duration: PEEK.end, fromPose: true
 const SMALL = .14;
 
 export function createTelescopeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'telescope'), ...TELESCOPE_POSE, renderScene: scene, intro: TELESCOPE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'telescope'), ...TELESCOPE_POSE, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x1a2250, fog: [44, 110], fogColor: 0x26305e, hemisphere: [0xc0ccff, 0x4a5a46, 1.7], sun: { color: 0xcfdcff, intensity: 1.3, position: [-5, 9, 7] } });
   const sound = createStorySound(audio), garden = createGarden(THREE, scene, kit, { sound });
@@ -112,9 +103,10 @@ export function createTelescopeScene({ THREE, scene, audio, reducedMotion = () =
   const way = createPathMover([[L.bench[0], 0, L.bench[1]], [(L.bench[0] + L.stand[0]) / 2, 0, .55], [L.stand[0], 0, L.stand[1]]]);
   const sparkles = createSparkles(THREE, scene, { count: 60 }), point = { x: 0, y: 0, z: 0 }, left = new THREE.Vector3(), right = new THREE.Vector3();
   const sparkle = (x, y, z, color, amount = 10) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint: color });
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !isaac.busy || reducedMotion(), onSettle() { rest(); sky(1, 0, 0); } });
+  let storyTime = 0, passed = () => false;
+  const film = createTelescopeFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const venusTurn = createActionClock(VENUS_STORY.end, { onEnd() { rest(); sky(1, 0, 0); } });
-  const story = createStoryTap({ plan: VENUS_CINEMATIC, ready: () => clock.settled && !venusTurn.active && !peek.active && !isaac.busy, playing: () => venusTurn.active,
+  const story = createStoryTap({ plan: VENUS_CINEMATIC, ready: () => !film.playing && !venusTurn.active && !peek.active && !isaac.busy, playing: () => venusTurn.active,
     start: () => venusTurn.start(), react: () => isaac.onTap() });
   let heading = 0, arms = 0;
 
@@ -123,7 +115,7 @@ export function createTelescopeScene({ THREE, scene, audio, reducedMotion = () =
   /** As play goes on: Isaac beside his telescope. */
   function rest() {
     resetTravel(isaac.travel); miller.cheer = 0;
-    if (!clock.settled) return;
+    if (film.playing) return;
     heading = .45; arms = 0; mirror.visible = false;
     Object.assign(isaac.travel, { weight: 1, x: L.stand[0], z: L.stand[1], yaw: heading });
   }
@@ -138,14 +130,14 @@ export function createTelescopeScene({ THREE, scene, audio, reducedMotion = () =
     const turned = smooth(span(t, S.aim));
     jupiter.size(smooth(span(t, S.grow))); venus.size(0); saturn.size(0); aim(rest3, toJupiter, turned);
     miller.cheer = hold(t, [1, 2.8], .5) + hold(t, [8.4, 12.6], .7);
-    if (clock.passed(S.polish[0]) || clock.passed(1.6)) sound('tools');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.fit)) { sound('prism'); sparkle(mx, my, mz + .3, 0xffe07a); }
-    if (clock.passed(S.aim[0])) sound('stop');
-    if (clock.passed(S.grow[0])) sound('wonder');
-    if (clock.passed(S.grow[1])) sparkle(L.jupiter[0], L.jupiter[1], L.jupiter[2] + 1.6, 0xfff0b0, 18);
-    if (clock.passed(S.hello[0])) sound('giggle');
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(S.polish[0]) || passed(1.6)) sound('tools');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.fit)) { sound('prism'); sparkle(mx, my, mz + .3, 0xffe07a); }
+    if (passed(S.aim[0])) sound('stop');
+    if (passed(S.grow[0])) sound('wonder');
+    if (passed(S.grow[1])) sparkle(L.jupiter[0], L.jupiter[1], L.jupiter[2] + 1.6, 0xfff0b0, 18);
+    if (passed(S.hello[0])) sound('giggle');
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n, dt) {
@@ -163,10 +155,10 @@ export function createTelescopeScene({ THREE, scene, audio, reducedMotion = () =
   // A tap on the telescope: he bends to it and the round view opens, a new planet each time.
   let turnIn = 0, looking = null, from = toJupiter;
   const peek = createActionClock(PEEK.end, { onEnd() { eyepiece.show(null); looking = null; rest(); sky(1, 0, 0); } });
-  scope.cinematic = () => (clock.settled && !venusTurn.active && !peek.active ? PEEK_CINEMATIC : null);
+  scope.cinematic = () => (!film.playing && !venusTurn.active && !peek.active ? PEEK_CINEMATIC : null);
   scope.onTap = () => {
     scopeReact.onTap();
-    if (!clock.settled || venusTurn.active || peek.active) return;
+    if (film.playing || venusTurn.active || peek.active) return;
     looking = PEEK.planets[turnIn % PEEK.planets.length]; turnIn++;
     from = toJupiter; peek.start();
   };
@@ -183,12 +175,13 @@ export function createTelescopeScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else {
       const n = venusTurn.update(step), p = peek.update(step);
       if (venusTurn.active) work(n, step); else if (peek.active) gaze(p); else { rest(); sky(1, 0, 0); }
     }
+    passed = () => false;
     const tapped = scopeReact.step(step);
     body.position.z = .08 * tapped * Math.sin(tapped * 12); body.rotation.z = .5 * tapped;
     for (const each of [isaac, miller, garden, sparkles, jupiter, venus, saturn, eyepiece]) each.update(step);
@@ -198,21 +191,23 @@ export function createTelescopeScene({ THREE, scene, audio, reducedMotion = () =
       mirror.position.copy(left.add(right).multiplyScalar(.5)); mirror.position.y += .04; mirror.rotation.y = isaac.object.rotation.y;
     }
   }
-  function reset() {
-    for (const each of [clock, venusTurn, peek, story, isaac, miller, garden, jupiter, venus, saturn, eyepiece]) each.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const each of [ venusTurn, peek, story, isaac, miller, garden, jupiter, venus, saturn, eyepiece]) each.reset();
     turnIn = 0; looking = null;
     scopeReact.reset(); sparkles.clear(); heading = .5; arms = 1; rest();
-    Object.assign(isaac.travel, { weight: 1, x: L.bench[0], z: L.bench[1], yaw: heading, carry: 1 });
-    mirror.visible = true; aim(rest3, toJupiter, 0);
+    if (film.playing) Object.assign(isaac.travel, { weight: 1, x: L.bench[0], z: L.bench[1], yaw: heading, carry: 1 });
+    mirror.visible = film.playing; aim(rest3, toJupiter, 0);
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   mergeRigidParts(THREE, scene);
   const eyepiece = createEyepiece(THREE, scene);
   reset();
-  return template.complete({ update, reset, music: MUSIC.telescope, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.telescope, tapTargets: [
     { ...targetOf(isaac), id: 'isaac', cinematic: story.cinematic, onTap: story.onTap },
     { ...targetOf(scope), cinematic: scope.cinematic },
     ...[miller, jupiter, venus, saturn, ...garden.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

@@ -4,11 +4,12 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { isaacPose } from './camera.js';
 import { metadata } from './metadata.js';
+import { createRainbowFilm } from './rainbow-watch.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -28,23 +29,13 @@ export const RAINBOW_STEPS = Object.freeze({ bring: [.3, 2.4], put: 2.7, over: [
 const S = RAINBOW_STEPS;
 export const rainbowGround = studyGround;
 export const RAINBOW_POSE = isaacPose([-.2, 1.25, -.6], { orbitGround: rainbowGround });
-export const RAINBOW_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [.2, 1.3, -.4], angle: .1, distance: 6, height: 1.6 },
-    { t: 2.8, look: [-.3, 1.4, -.7], angle: .18, distance: 4.4, height: 1.1 }, // the prism goes down
-    { t: 5.4, look: [-2.2, 2.2, -2.8], angle: .3, distance: 5.4, height: .6 }, // the curtain
-    { t: 7.4, look: [1.2, 1.7, -2], angle: -.16, distance: 5.8, height: .9 }, // a rainbow
-    { t: 10.4, look: [1.6, 1.7, -2.4], angle: -.1, distance: 4.6, height: .8 }, // white again
-    { t: 13, look: [-.1, 1.4, -1], angle: .04, distance: 5.8, height: 1.4 },
-  ],
-});
+
 export const LENS_STORY = Object.freeze({ end: 7.5, lens: [.9, 2.2], gone: [4.6, 5.9], cheer: [6, 6.8] });
 export const LENS_CINEMATIC = Object.freeze({ duration: 7.7, fromPose: true, absolute: true,
   keys: [{ t: 1.4, look: [1.4, 1.7, -2.2], angle: -.14, distance: 4.8, height: .8 }, { t: 3.8, look: [2.1, 2, -3], angle: -.05, distance: 4.4, height: .5 }, { t: 6.4, look: [.6, 1.6, -1.6], angle: .08, distance: 5.8, height: 1.1 }] });
 
 export function createRainbowScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rainbow'), ...RAINBOW_POSE, renderScene: scene, intro: RAINBOW_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rainbow'), ...RAINBOW_POSE, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x1e1a34, fog: [40, 100], fogColor: 0x1e1a34, hemisphere: [0xc8c0f0, 0x6a4a3a, 1.35], sun: { color: 0xffdcb0, intensity: .9, position: [4, 8, 9] } });
   const sound = createStorySound(audio), study = createStudy(THREE, scene, kit, { sound });
@@ -101,9 +92,10 @@ export function createRainbowScene({ THREE, scene, audio, reducedMotion = () => 
   const paths = { bring: way(L.start, L.put), over: way(L.put, L.curtain), back: way(L.curtain, L.watch) };
   const sparkles = createSparkles(THREE, scene, { count: 60 }), point = { x: 0, y: 0, z: 0 }, left = new THREE.Vector3(), right = new THREE.Vector3();
   const sparkle = (x, y, z, color, amount = 10) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint: color });
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !isaac.busy || reducedMotion(), onSettle() { rest(); light(1, 1, 1, 0); } });
+  let storyTime = 0, passed = () => false;
+  const film = createRainbowFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(LENS_STORY.end, { onEnd() { rest(); light(1, 1, 1, 0); } });
-  const story = createStoryTap({ plan: LENS_CINEMATIC, ready: () => clock.settled && !again.active && !isaac.busy, playing: () => again.active,
+  const story = createStoryTap({ plan: LENS_CINEMATIC, ready: () => !film.playing && !again.active && !isaac.busy, playing: () => again.active,
     start: () => again.start(), react: () => isaac.onTap() });
   let heading = 0, holding = false, held = 0, arms = 0, time = 0;
 
@@ -121,7 +113,7 @@ export function createRainbowScene({ THREE, scene, audio, reducedMotion = () => 
   /** As play goes on: Isaac by his table, the rainbow on the wall. */
   function rest() {
     resetTravel(isaac.travel); miller.cheer = 0;
-    if (!clock.settled) return;
+    if (film.playing) return;
     heading = .95;
     Object.assign(isaac.travel, { weight: 1, x: L.watch[0], z: L.watch[1], yaw: heading });
     holding = false; arms = held = 0;
@@ -142,12 +134,12 @@ export function createRainbowScene({ THREE, scene, audio, reducedMotion = () => 
     T.carry = smooth(arms = approach(arms, holding ? 1 : 0, 3 * dt));
     light(smooth(span(t, S.draw)), smooth(span(t, S.beam)), smooth(span(t, S.fan)), smooth(span(t, S.lens)) * (1 - smooth(span(t, S.gone))));
     miller.cheer = hold(t, [6.6, 9], .7) + hold(t, [12, 13.6], .5);
-    if (clock.passed(S.bring[0])) sound('steps');
-    if (clock.passed(S.put)) sound('prism');
-    if (clock.passed(S.draw[0])) sound('curtain');
-    if (clock.passed(S.fan[0])) { sound('wonder'); sparkle(L.prism[0], L.prism[1] + .2, L.prism[2], 0xffffff, 14); }
-    if (clock.passed(S.lens[1])) { sound('prism'); sparkle(L.wall[0], L.wall[1], L.wall[2] + .3, 0xffffff, 14); }
-    if (clock.passed(S.gone[1])) { sound('giggle'); sparkle(L.miller.x, 1.2, L.miller.z, 0xffd040); }
+    if (passed(S.bring[0])) sound('steps');
+    if (passed(S.put)) sound('prism');
+    if (passed(S.draw[0])) sound('curtain');
+    if (passed(S.fan[0])) { sound('wonder'); sparkle(L.prism[0], L.prism[1] + .2, L.prism[2], 0xffffff, 14); }
+    if (passed(S.lens[1])) { sound('prism'); sparkle(L.wall[0], L.wall[1], L.wall[2] + .3, 0xffffff, 14); }
+    if (passed(S.gone[1])) { sound('giggle'); sparkle(L.miller.x, 1.2, L.miller.z, 0xffd040); }
   }
 
   function work(n, dt) {
@@ -169,25 +161,28 @@ export function createRainbowScene({ THREE, scene, audio, reducedMotion = () => 
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     time += step;
-    if (!clock.settled) opening(t, step);
+    if (film.playing) opening(t, step);
     else { const n = again.update(step); if (again.active) work(n, step); else { rest(); light(1, 1, 1, 0); } }
+    passed = () => false;
     for (const each of [isaac, miller, study, sparkles, prism, lens, curtain]) each.update(step);
     place(step);
   }
-  function reset() {
-    for (const each of [clock, again, story, isaac, miller, study, prism, lens, curtain]) each.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const each of [ again, story, isaac, miller, study, prism, lens, curtain]) each.reset();
     sparkles.clear(); time = 0; heading = -.6; holding = true; arms = held = 1; rest();
-    Object.assign(isaac.travel, { weight: 1, x: L.start[0], z: L.start[1], yaw: heading, carry: 1 });
+    if (film.playing) Object.assign(isaac.travel, { weight: 1, x: L.start[0], z: L.start[1], yaw: heading, carry: 1 });
     light(0, 0, 0, 0);
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.rainbow, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.rainbow, tapTargets: [
     { ...targetOf(isaac), id: 'isaac', cinematic: story.cinematic, onTap: story.onTap },
     ...[miller, prism, lens, curtain, ...study.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
