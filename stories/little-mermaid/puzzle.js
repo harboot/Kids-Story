@@ -9,12 +9,12 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion }) {
     const objects=storyScene.puzzlePieces;
     // The two layouts keep the same seven objects large and reachable in either orientation.
     const definitions=[
-      ['spoon',[-2.5,3.1,0],[-1.05,4,0],1.2,.4],
-      ['mirror',[0,3.3,0],[1.05,4,0],1.25,-.2],
-      ['music-box',[2.5,3.1,0],[-1.05,2.7,0],1.3,.2],
-      ['chest',[-2.5,1.5,0],[1.05,2.7,0],1.35,.35],
-      ['crab-1',[0,1.6,0],[-1.05,1.4,0],1.2,-.4],
-      ['starfish-1',[2.5,1.5,0],[1.05,1.4,0],1.2,0],
+      ['spoon',[-2.5,3.1,0],[-.8,4,0],1.2,.4],
+      ['mirror',[0,3.3,0],[.8,4,0],1.25,-.2],
+      ['music-box',[2.5,3.1,0],[-.8,2.7,0],1.3,.2],
+      ['chest',[-2.5,1.5,0],[.8,2.7,0],1.35,.35],
+      ['crab-1',[0,1.6,0],[-.8,1.4,0],1.2,-.4],
+      ['starfish-1',[2.5,1.5,0],[.8,1.4,0],1.2,0],
       ['hero',[0,.15,0],[0,.2,0],1.5,0],
     ];
     const pieces=definitions.map(([id,position,portraitPosition,size,yaw])=>({id,object:objects[id],position,portraitPosition,size,yaw,snapPixels:90}));
