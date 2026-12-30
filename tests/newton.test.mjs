@@ -7,8 +7,10 @@ import { BABY_TIME } from '../stories/newton/tiny-baby-watch.js';
 import { WINDMILL_TIME } from '../stories/newton/windmill-watch.js';
 import { BABY_POSE, BABY_STEPS as S, MUG_CINEMATIC, MUG_STORY, babyGround } from '../stories/newton/tiny-baby-scene.js';
 import { WINDMILL_LAYOUT as W, WINDMILL_POSE, WINDMILL_STEPS as WS, WIND_CINEMATIC, WIND_STORY, windmillGround } from '../stories/newton/windmill-scene.js';
-import { LANTERN_INTRO, LANTERN_LAYOUT as LL, LANTERN_POSE, LANTERN_STEPS as LS, LOOP_CINEMATIC, LOOP_STORY, lanternGround } from '../stories/newton/lantern-scene.js';
-import { HERD_CINEMATIC, HERD_STORY, SHEEP_INTRO, SHEEP_LAYOUT as SL, SHEEP_POSE, SHEEP_STEPS as SS, sheepGround } from '../stories/newton/sheep-scene.js';
+import { LANTERN_TIME } from '../stories/newton/lantern-watch.js';
+import { SHEEP_TIME } from '../stories/newton/sheep-watch.js';
+import { LANTERN_LAYOUT as LL, LANTERN_POSE, LANTERN_STEPS as LS, LOOP_CINEMATIC, LOOP_STORY, lanternGround } from '../stories/newton/lantern-scene.js';
+import { HERD_CINEMATIC, HERD_STORY, SHEEP_LAYOUT as SL, SHEEP_POSE, SHEEP_STEPS as SS, sheepGround } from '../stories/newton/sheep-scene.js';
 import { CAMBRIDGE_INTRO, CAMBRIDGE_LAYOUT as CL, CAMBRIDGE_POSE, CAMBRIDGE_STEPS as CS, DINNER_CINEMATIC, DINNER_STORY, cambridgeGround } from '../stories/newton/cambridge-scene.js';
 import { APPLE_INTRO, APPLE_LAYOUT as AL, APPLE_POSE, APPLE_STEPS as AS, PLOP_CINEMATIC, PLOP_STORY, appleGround } from '../stories/newton/apple-scene.js';
 import { LENS_CINEMATIC, LENS_STORY, RAINBOW_INTRO, RAINBOW_LAYOUT as RL, RAINBOW_POSE, RAINBOW_STEPS as RS, rainbowGround } from '../stories/newton/rainbow-scene.js';
@@ -86,7 +88,21 @@ test('Newton baby and windmill Watch films start on request and restore Play', (
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`lanterns: the cameras clear the meadow and the neighbours (scale ${scale})`, () => {
-  for (const plan of [LANTERN_INTRO, LOOP_CINEMATIC]) assertCameraClear(plan, lanternGround, 16, scale, LANTERN_POSE);
+  assertCameraClear(LOOP_CINEMATIC, lanternGround, 16, scale, LANTERN_POSE);
+});
+
+test('Newton lantern and sheep Watch films start on request and restore Play', () => {
+  for (const index of [2, 3]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    assert.equal(scene.config.intro, undefined);
+    assert.equal(scene.watch.playing, false);
+    assert.equal(scene.watch.duration, 70);
+    assert.equal(scene.watch.captionTimes.length, 7);
+    scene.watch.start(); assert.equal(scene.watch.playing, true);
+    scene.reset(); assert.equal(scene.watch.playing, false);
+    for (const target of scene.tapTargets) assert.doesNotThrow(() => target.onTap({}));
+    loader.unload();
+  }
 });
 
 test('lanterns: the lantern kite goes up, the string stays in his hand, and it loops on every other tap', () => {
@@ -94,7 +110,11 @@ test('lanterns: the lantern kite goes up, the string stays in his hand, and it l
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const kite = find('Kite'), string = find('Kite string'), farmer = find('Farmer');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(LANTERN_TIME(time) * 60));
+      for (; frame < end; frame++) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+    };
     to(1); assert.ok(kite.position.y < .6 && farmer.position.x < -6, 'on the grass, nobody there yet');
     to(LS.fly[1] + .2); assert.ok(kite.position.y > 3.9, 'high in the sky');
     to(LS.settle + .5); assert.ok(Math.hypot(farmer.position.x - LL.farmer.x, farmer.position.z - LL.farmer.z) < .05);
@@ -111,7 +131,7 @@ test('lanterns: the lantern kite goes up, the string stays in his hand, and it l
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`sheep: the cameras clear the oak, the corn and the fence (scale ${scale})`, () => {
-  for (const plan of [SHEEP_INTRO, HERD_CINEMATIC]) assertCameraClear(plan, sheepGround, 16, scale, SHEEP_POSE);
+  assertCameraClear(HERD_CINEMATIC, sheepGround, 16, scale, SHEEP_POSE);
 });
 
 test('sheep: they slip out while he reads; a tap calls them home and off they go again', () => {
@@ -120,11 +140,15 @@ test('sheep: they slip out while he reads; a tap calls them home and off they go
   const sheep = find('Sheep 1'), book = find('Book'), mother = find('Hannah'), cow = find('Cow');
   const at = (node, [x, z]) => Math.hypot(node.position.x - x, node.position.z - z) < .1;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { run(time - t); t = time; };
+    scene.watch.start(); scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(SHEEP_TIME(time) * 60));
+      for (; frame < end; frame++) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+    };
     to(1); assert.ok(at(sheep, SL.flock[0].home) && book.visible && mother.position.x < -7);
     to(SS.settle + .5);
-    assert.ok(at(sheep, SL.flock[0].away) && at(cow, SL.cow.corn) && at(mother, [SL.mother.x, SL.mother.z]) && book.visible);
-    scene.reset();
+    assert.ok(at(sheep, SL.flock[0].away) && at(cow, SL.cow.corn) && at(mother, [SL.mother.x, SL.mother.z]));
+    scene.reset(); assert.ok(book.visible);
   }
   run(SS.settle + .5);
   const isaac = scene.tapTargets.find(entry => entry.id === 'isaac');
