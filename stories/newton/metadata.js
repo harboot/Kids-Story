@@ -39,10 +39,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'rainbow',
   title: 'A Rainbow in the Room',
   text: 'Isaac lets a little sunlight touch the glass. White light is hiding a rainbow!',
+  narration: ["Isaac wants to learn more about sunlight.","He carries a glass prism to its stand.","Isaac draws the curtain, leaving a narrow opening.","A small beam of sunlight reaches the prism.","The prism spreads the white light into colors on the wall.","Isaac uses a lens to gather the colors back into white light.","The colors spread out again, like a rainbow in the room."],
 }), Object.freeze({
   id: 'telescope',
   title: 'The Little Telescope',
   text: 'Isaac makes a small telescope with a mirror inside. Hello, Jupiter! Hello, little moons!',
+  narration: ["Isaac makes a little telescope using a mirror.","He carefully polishes the small mirror.","Isaac carries the mirror to the short telescope tube.","He fits it inside and aims the telescope at the sky.","Isaac bends to look through his invention.","Jupiter comes into view with its four bright moons.","Isaac and Miller look up at the night sky."],
 }), Object.freeze({
   id: 'question',
   title: 'The Big Question',

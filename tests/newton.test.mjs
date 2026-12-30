@@ -15,8 +15,10 @@ import { CAMBRIDGE_TIME } from '../stories/newton/cambridge-watch.js';
 import { APPLE_TIME } from '../stories/newton/apple-watch.js';
 import { CAMBRIDGE_LAYOUT as CL, CAMBRIDGE_POSE, CAMBRIDGE_STEPS as CS, DINNER_CINEMATIC, DINNER_STORY, cambridgeGround } from '../stories/newton/cambridge-scene.js';
 import { APPLE_LAYOUT as AL, APPLE_POSE, APPLE_STEPS as AS, PLOP_CINEMATIC, PLOP_STORY, appleGround } from '../stories/newton/apple-scene.js';
-import { LENS_CINEMATIC, LENS_STORY, RAINBOW_INTRO, RAINBOW_LAYOUT as RL, RAINBOW_POSE, RAINBOW_STEPS as RS, rainbowGround } from '../stories/newton/rainbow-scene.js';
-import { PEEK, TELESCOPE_INTRO, TELESCOPE_LAYOUT as TL, TELESCOPE_POSE, TELESCOPE_STEPS as TS, VENUS_CINEMATIC, VENUS_STORY, telescopeGround } from '../stories/newton/telescope-scene.js';
+import { RAINBOW_TIME } from '../stories/newton/rainbow-watch.js';
+import { TELESCOPE_TIME } from '../stories/newton/telescope-watch.js';
+import { LENS_CINEMATIC, LENS_STORY, RAINBOW_LAYOUT as RL, RAINBOW_POSE, RAINBOW_STEPS as RS, rainbowGround } from '../stories/newton/rainbow-scene.js';
+import { PEEK, TELESCOPE_LAYOUT as TL, TELESCOPE_POSE, TELESCOPE_STEPS as TS, VENUS_CINEMATIC, VENUS_STORY, telescopeGround } from '../stories/newton/telescope-scene.js';
 import { ORBIT_CINEMATIC, ORBIT_STORY, QUESTION_INTRO, QUESTION_LAYOUT as QL, QUESTION_POSE, QUESTION_STEPS as QS, questionGround } from '../stories/newton/question-scene.js';
 import { MEMORY_SIZE, MEMORIES_INTRO, MEMORIES_LAYOUT as ML, MEMORIES_POSE, MEMORIES_STEPS as MS, REMEMBER_CINEMATIC, REMEMBER_STORY, memoriesGround } from '../stories/newton/memories-scene.js';
 import * as THREE from '../vendor/three.module.min.js';
@@ -237,7 +239,21 @@ test('apple: it falls beside him, he picks it up; a tap drops one more and a new
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`rainbow: the cameras stay inside the study (scale ${scale})`, () => {
-  for (const plan of [RAINBOW_INTRO, LENS_CINEMATIC]) assertCameraClear(plan, rainbowGround, 16, scale, RAINBOW_POSE);
+  assertCameraClear(LENS_CINEMATIC, rainbowGround, 16, scale, RAINBOW_POSE);
+});
+
+test('Newton rainbow and telescope Watch films start on request and restore Play', () => {
+  for (const index of [6, 7]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index);
+    assert.equal(scene.config.intro, undefined);
+    assert.equal(scene.watch.playing, false);
+    assert.equal(scene.watch.duration, 70);
+    assert.equal(scene.watch.captionTimes.length, 7);
+    scene.watch.start(); assert.equal(scene.watch.playing, true);
+    scene.reset(); assert.equal(scene.watch.playing, false);
+    for (const target of scene.tapTargets) assert.doesNotThrow(() => target.onTap({}));
+    loader.unload();
+  }
 });
 
 test('rainbow: the curtain is drawn, the colours appear; a tap gathers them into white and lets them go', () => {
@@ -246,10 +262,15 @@ test('rainbow: the curtain is drawn, the colours appear; a tap gathers them into
   const prism = find('Prism'), beam = find('Sunbeam'), fan = find('Rainbow'), white = find('Gathered light'), lens = find('Lens');
   const at = (node, [x, y, z]) => Math.hypot(node.position.x - x, node.position.y - y, node.position.z - z) < .1;
   for (let play = 0; play < 2; play++) {
+    scene.watch.start(); scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(RAINBOW_TIME(time) * 60));
+      for (; frame < end; frame++) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+    };
     assert.ok(!beam.visible && !fan.visible && !white.visible && !at(prism, RL.prism));
-    run(RS.put + 1); assert.ok(at(prism, RL.prism));
-    run(RS.lens[1] - RS.put - .7); assert.ok(white.visible && !fan.visible && at(lens, RL.lensIn));
-    run(RS.settle - RS.lens[1]); assert.ok(fan.visible && !white.visible && at(lens, RL.lensAway));
+    to(RS.put + 1); assert.ok(at(prism, RL.prism));
+    to(RS.lens[1] + .3); assert.ok(white.visible && !fan.visible && at(lens, RL.lensIn));
+    to(RS.settle - .05); assert.ok(fan.visible && !white.visible && at(lens, RL.lensAway));
     scene.reset();
   }
   run(RS.settle + .5);
@@ -262,7 +283,7 @@ test('rainbow: the curtain is drawn, the colours appear; a tap gathers them into
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`telescope: the cameras clear the garden (scale ${scale})`, () => {
-  for (const plan of [TELESCOPE_INTRO, VENUS_CINEMATIC]) assertCameraClear(plan, telescopeGround, 16, scale, TELESCOPE_POSE);
+  assertCameraClear(VENUS_CINEMATIC, telescopeGround, 16, scale, TELESCOPE_POSE);
 });
 
 test('telescope: a tap on the telescope shows a round view of Jupiter, Venus and Saturn in turn', () => {
@@ -287,8 +308,13 @@ test('telescope: Jupiter swells into view; a tap swings the tube to Venus and ba
   const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
   const jupiter = find('Jupiter view'), venus = find('Venus view'), mirror = find('Little mirror'), telescope = find('Telescope'), isaac = find('Isaac');
   for (let play = 0; play < 2; play++) {
+    scene.watch.start(); scene.update(0);
+    let frame = 0; const to = time => {
+      const end = Math.min(4199, Math.ceil(TELESCOPE_TIME(time) * 60));
+      for (; frame < end; frame++) { scene.watch.update(1 / 60); scene.update(1 / 60); }
+    };
     assert.ok(mirror.visible && jupiter.scale.x < .2 && venus.scale.x < .2);
-    run(TS.settle + .5);
+    to(TS.settle - .05);
     assert.ok(!mirror.visible && jupiter.scale.x > .99 && venus.scale.x < .2 && Math.hypot(isaac.position.x - TL.stand[0], isaac.position.z - TL.stand[1]) < .1);
     scene.reset();
   }
