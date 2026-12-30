@@ -29,9 +29,11 @@ export default Object.freeze({
       text: 'Tolong minggir dulu, sapi! Sekarang kakak beradik itu belajar berbelok. Mereka berputar, satu lingkaran besar di langit.',
       narration: ["Pada tahun 1904, kedua bersaudara berlatih di Huffman Prairie.","Pertama, sapi-sapi harus dipindahkan dari jalur.","Lapangan menjadi kosong sementara Flyer bersiap berangkat.","Wilbur lepas landas dan mulai berbelok.","Pesawat itu terbang mengelilingi lapangan dalam satu lingkaran besar.","Pesawat kembali dan mendarat dekat tempatnya berangkat.","Kedua bersaudara dan orang-orang yang melihat ikut merayakannya."] },
     france: { title: 'Halo, Prancis!',
-      text: 'Di Prancis, orang datang untuk melihat: bisakah Wilbur benar-benar terbang? Bisa! Mereka melambaikan topi, dan seekor anjing liar mendapat sahabat baru.' },
+      text: 'Di Prancis, orang datang untuk melihat: bisakah Wilbur benar-benar terbang? Bisa! Mereka melambaikan topi, dan seekor anjing liar mendapat sahabat baru.',
+      narration: ["Pada tahun 1908, orang-orang berkumpul di Prancis untuk melihat Wilbur terbang.","Mereka melihatnya menyiapkan pesawat.","Benarkah pesawat itu bisa terbang? Mesinnya mulai berputar.","Wilbur lepas landas di depan para penonton.","Ia terbang mengelilingi lapangan, dan orang-orang memperhatikan.","Pesawat mendarat, dan para penonton melambai serta bersorak.","Dalam cerita ini, seekor anjing datang menyapa Wilbur."] },
     higher: { title: 'Lebih Tinggi, Orville!',
-      text: 'Sekarang Ayah ikut terbang. “Lebih tinggi, Orville, lebih tinggi!” serunya. Semuanya berawal dari satu mainan kecil.' },
+      text: 'Sekarang Ayah ikut terbang. “Lebih tinggi, Orville, lebih tinggi!” serunya. Semuanya berawal dari satu mainan kecil.',
+      narration: ["Pada tahun 1910, Orville mengajak ayahnya naik pesawat.","Ayah duduk di samping Orville saat pesawat naik.","Ayah berseru, “Lebih tinggi, Orville, lebih tinggi!”","Orville membawa pesawat lebih tinggi ke langit.","Daratan tampak jauh di bawah mereka.","Mereka mengenang mainan terbang kecil dan layang-layang.","Kedua bersaudara terus belajar, dari mainan hingga pesawat."] },
   },
   reading: {
     cardText: 'Baca kisah Wright Bersaudara selengkapnya dan temukan fakta tentang mereka.',
