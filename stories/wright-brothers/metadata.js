@@ -20,10 +20,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'bicycles',
   title: 'The Bicycle Shop',
   text: 'The brothers grow up and open a bicycle shop. Ring, ring! They can build and fix almost anything.',
+  narration: ["Wilbur and Orville grew up and opened a bicycle shop in Dayton.","One morning, a customer brought in a bicycle with a flat tire.","Orville took the pump while Wilbur picked up a wrench.","Together they worked to mend the bicycle.","The tire was ready, and the brothers had fixed it.","Orville rode the bicycle around the corner to try it.","Ring, ring! The bicycle was ready to ride again."],
 }), Object.freeze({
   id: 'box',
   title: 'The Twisty Box',
   text: 'Birds twist their wings to turn. Wilbur twists a long box. A flying machine can twist its wings too!',
+  narration: ["Wilbur watched birds flying above the field.","He noticed how birds twist their wings to turn.","He twisted a long box in his hands.","Could a flying machine turn its wings like that too?","Wilbur tried the idea with a two-winged kite.","The kite banked to each side and swooped low.","The boys ducked, then looked up at the kite again."],
 }), Object.freeze({
   id: 'camp',
   title: 'Camp in the Sand',
