@@ -40,10 +40,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'chrysalis',
   title: 'The Green Sleeping Bag',
   text: 'Mila makes a green chrysalis with golden dots. Days and nights go by, and inside she is changing.',
+  narration: ['Mila hangs beneath the twig in the shape of a J.','Her last caterpillar skin begins to open.','The old skin slides away.','A green chrysalis takes shape.','Tiny golden dots appear on it.','Days and nights pass around the chrysalis.','Inside, Mila is changing into a butterfly.'],
 }), Object.freeze({
   id: 'emerge',
   title: 'Crumpled Wings',
   text: 'Pop! Out comes a butterfly. Her wings are wet and crumpled, so she waits for the sun to dry them.',
+  narration: ['On a misty morning, the chrysalis stirs.','Its case begins to open.','Mila emerges as a butterfly.','She holds on beneath the empty case.','Her new wings are soft and crumpled.','As she waits, her wings expand and dry.','The sun shines on her wide wings.'],
 }), Object.freeze({
   id: 'flight',
   title: 'The First Flight',
