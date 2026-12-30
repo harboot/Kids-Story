@@ -4,11 +4,12 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { isaacPose } from './camera.js';
 import { metadata } from './metadata.js';
+import { createAppleFilm } from './apple-watch.js';
 import { createMiller } from './miller.js';
 import { MUSIC } from './music.js';
 import { createOrchard, orchardGround } from './orchard.js';
@@ -29,23 +30,13 @@ export const APPLE_STEPS = Object.freeze({ wobble: 3, fall: [3.8, 4.55], look: 5
 const S = APPLE_STEPS;
 export const appleGround = orchardGround;
 export const APPLE_POSE = isaacPose([L.seat[0], 1.1, L.seat[1]], { orbitGround: appleGround });
-export const APPLE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [.1, 1.4, -.6], angle: .1, distance: 5.6, height: 1.2 }, // reading
-    { t: 3.2, look: [.1, 2.6, -1.2], angle: -.1, distance: 6, height: .2 }, // up in the branches
-    { t: 4.8, look: [1, .5, .8], angle: .12, distance: 4.4, height: 1.7 }, // plop
-    { t: 7.8, look: [1.1, 1, .7], angle: .25, distance: 4.6, height: 1.4 },
-    { t: 10.8, look: [-.2, 2.2, -1], angle: -.2, distance: 6.8, height: .6 }, // why always down?
-    { t: 13.2, look: [0, 1.2, -.2], angle: .05, distance: 5.6, height: 1.8 },
-  ],
-});
+
 export const PLOP_STORY = Object.freeze({ end: 8.5, fall: [1.2, 1.95], look: [2.1, 4], wonder: [3.6, 6.2], lights: [3.9, 5.4], gone: [5.6, 6.4], grow: [6.8, 7.8] });
 export const PLOP_CINEMATIC = Object.freeze({ duration: 8.5, fromPose: true, absolute: true,
   keys: [{ t: 1, look: [-.4, 2.4, -1], angle: .15, distance: 6, height: .3 }, { t: 2.4, look: [-.6, .5, .6], angle: .2, distance: 4.8, height: 1.7 }, { t: 5, look: [-.2, 2.2, -1], angle: -.2, distance: 6.8, height: .6 }, { t: 7.6, look: [-.2, 2.2, -1], angle: .05, distance: 6.4, height: .8 }] });
 
 export function createAppleScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'apple'), ...APPLE_POSE, renderScene: scene, intro: APPLE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'apple'), ...APPLE_POSE, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x8c88c0, fog: [44, 108], fogColor: 0xd89a98, hemisphere: [0xd8d0f8, 0x5a6a4a, 1.9], sun: { color: 0xffb478, intensity: 1.8, position: [-8, 6, 7] } });
   const sound = createStorySound(audio), sky = addSky(THREE, scene, { top: 0x3c4a86, mid: 0x9a7ab0, horizon: 0xffb489, sun: { direction: [-.8, .08, -.35], color: 0xff9a5a, size: 7 }, cloud: 0xffc8b0, shade: 0x8a6a96 });
@@ -74,16 +65,17 @@ export function createAppleScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparkle = (x, y, z, tint, amount = 10) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1, tint });
   const way = (a, b) => createPathMover([[a[0], 0, a[1]], [(a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2 + .2], [b[0], 0, b[1]]]);
   const paths = { there: way(L.seat, L.pick), back: way(L.pick, L.seat) };
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !isaac.busy || reducedMotion(), onSettle() { rest(); } });
+  let storyTime = 0, passed = () => false;
+  const film = createAppleFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const again = createActionClock(PLOP_STORY.end, { onEnd() { rest(); } });
-  const story = createStoryTap({ plan: PLOP_CINEMATIC, ready: () => clock.settled && !again.active && !isaac.busy, playing: () => again.active,
+  const story = createStoryTap({ plan: PLOP_CINEMATIC, ready: () => !film.playing && !again.active && !isaac.busy, playing: () => again.active,
     start: () => again.start(), react: () => isaac.onTap() });
   let heading = 0, holding = false, held = 0, arms = 0;
 
   /** As play goes on: Isaac on the bench again, thinking, the apple beside him. */
   function rest() {
     resetTravel(isaac.travel); miller.cheer = 0; heading = 0; shine = 0;
-    if (!clock.settled) return;
+    if (film.playing) return;
     Object.assign(isaac.travel, { weight: 1, x: L.seat[0], z: L.seat[1], yaw: 0, sit: 1 });
     holding = false; arms = held = 0;
   }
@@ -108,13 +100,13 @@ export function createAppleScene({ THREE, scene, audio, reducedMotion = () => fa
     T.carry = smooth(arms = approach(arms, holding && (t < S.wonder[0] || t > S.back[0]) ? 1 : 0, 3 * dt));
     shine = span(t, S.lights) * (1 - smooth(span(t, [S.back[0], S.back[1]])));
     miller.cheer = hold(t, [4.4, 6.5], .5) + hold(t, [10.5, 13], .7);
-    if (clock.passed(S.wobble)) sound('leaves');
-    if (clock.passed(S.fall[1])) { sound('plop'); sparkle(L.ground[0], .3, L.ground[2], 0xffe07a); }
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.take)) sound('page');
-    if (clock.passed(S.wonder[0])) sound('hoot');
-    if (clock.passed(S.lights[0])) sound('wonder');
-    if (clock.passed(S.lights[1])) sparkle(L.ground[0], .4, L.ground[2], 0xfff0b0, 16);
+    if (passed(S.wobble)) sound('leaves');
+    if (passed(S.fall[1])) { sound('plop'); sparkle(L.ground[0], .3, L.ground[2], 0xffe07a); }
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.take)) sound('page');
+    if (passed(S.wonder[0])) sound('hoot');
+    if (passed(S.lights[0])) sound('wonder');
+    if (passed(S.lights[1])) sparkle(L.ground[0], .4, L.ground[2], 0xfff0b0, 16);
   }
 
   function work(n, dt) {
@@ -135,13 +127,13 @@ export function createAppleScene({ THREE, scene, audio, reducedMotion = () => fa
     isaac.object.updateWorldMatrix(true, true);
     isaac.joint('leftWrist').getWorldPosition(left); isaac.joint('rightWrist').getWorldPosition(right); left.add(right).multiplyScalar(.5);
     // The first apple: on its branch, falling, on the grass, in his hands, then on the bench.
-    const spot = clock.settled || t >= S.sit[0] ? L.onBench : L.ground;
-    if (!clock.settled && t < S.take) drop(apple.object, L.branch, L.ground, t, S.fall);
+    const spot = !film.playing || t >= S.sit[0] ? L.onBench : L.ground;
+    if (!!film.playing && t < S.take) drop(apple.object, L.branch, L.ground, t, S.fall);
     else {
       held = approach(held, holding ? 1 : 0, 3 * dt); const e = smooth(held);
       apple.object.position.set(lerp(spot[0], left.x, e), lerp(spot[1], left.y, e), lerp(spot[2], left.z, e));
     }
-    if (!clock.settled && t > S.wobble && t < S.fall[0]) apple.object.position.x += .03 * Math.sin((t - S.wobble) * 22);
+    if (!!film.playing && t > S.wobble && t < S.fall[0]) apple.object.position.x += .03 * Math.sin((t - S.wobble) * 22);
     // The second apple hangs on its branch until a tap; afterwards a new one grows there.
     const W = PLOP_STORY;
     if (again.active && n < W.gone[1]) drop(second.object, L.branch2, L.ground2, n, W.fall); else second.object.position.set(...L.branch2);
@@ -151,25 +143,28 @@ export function createAppleScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
     let n = 0;
-    if (!clock.settled) opening(t, step);
+    if (film.playing) opening(t, step);
     else { n = again.update(step); if (again.active) work(n, step); else rest(); }
+    passed = () => false;
     for (const thing of [isaac, miller, orchard, sky, sparkles, apple, second]) thing.update(step);
     place(t, n, step);
     time += step; flow += step * .45; draw();
   }
-  function reset() {
-    for (const thing of [clock, again, story, isaac, miller, orchard, sky, apple, second]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ again, story, isaac, miller, orchard, sky, apple, second]) thing.reset();
     sparkles.clear(); holding = false; held = arms = heading = shine = time = flow = 0; rest();
     Object.assign(isaac.travel, { weight: 1, x: L.seat[0], z: L.seat[1], yaw: 0, sit: 1, read: 1 });
     update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.apple, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.apple, tapTargets: [
     { ...targetOf(isaac), id: 'isaac', cinematic: story.cinematic, onTap: story.onTap },
     ...[miller, apple, second, ...orchard.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
