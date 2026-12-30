@@ -4,9 +4,9 @@ import story from '../stories/columbus/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/columbus/music.js';
 import { HARBOUR_POSE, HARBOUR_STEPS as S, TRICKS, TRICK_CINEMATICS, harbourGround } from '../stories/columbus/harbour-scene.js';
-import { IDEA_INTRO, IDEA_POSE, IDEA_STEPS as IS, TRICKS as IDEA_TRICKS, TRICK_CINEMATICS as IDEA_CINEMATICS, ideaGround } from '../stories/columbus/idea-scene.js';
+import { IDEA_POSE, IDEA_STEPS as IS, TRICKS as IDEA_TRICKS, TRICK_CINEMATICS as IDEA_CINEMATICS, ideaGround } from '../stories/columbus/idea-scene.js';
 import { ROOM } from '../stories/columbus/chartroom.js';
-import { COURT_INTRO, COURT_POSE, COURT_STEPS as CS, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/columbus/court-scene.js';
+import { COURT_POSE, COURT_STEPS as CS, TRICKS as COURT_TRICKS, TRICK_CINEMATICS as COURT_CINEMATICS, courtGround } from '../stories/columbus/court-scene.js';
 import { HALL } from '../stories/columbus/court.js';
 import { SAIL_INTRO, SAIL_POSE, SAIL_STEPS as PS, TRICKS as SAIL_TRICKS, TRICK_CINEMATICS as SAIL_CINEMATICS, sailGround } from '../stories/columbus/sail-scene.js';
 import { PALOS_PLACES } from '../stories/columbus/sail-friends.js';
@@ -105,13 +105,13 @@ test('the townspeople keep busy, outside the camera ring, and stop to greet', ()
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`idea: the cameras stay inside the chart room (scale ${scale})`, () => {
-  for (const plan of [IDEA_INTRO, ...Object.values(IDEA_CINEMATICS)]) assertCameraClear(plan, ideaGround, ROOM.front + 4, scale, IDEA_POSE);
+  for (const plan of Object.values(IDEA_CINEMATICS)) assertCameraClear(plan, ideaGround, ROOM.front + 4, scale, IDEA_POSE);
 });
 
 test('idea: the helpers are busy, he ends at the table, and the globe, the route and the dream take turns', () => {
   const b = open(2), hero = b.target('christopher'), seen = { globe: 'Globe ship', route: 'Route ship', dream: 'Dream ship' };
-  assert.equal(hero.cinematic(), null, 'not during the opening');
-  b.run(ISL.settle + 1);
+  b.scene.watch.start(); assert.equal(hero.cinematic(), null, 'not during the film');
+  b.scene.reset();
   assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02);
   assert.ok(CHART_FOLK.every(({ id }) => b.find(id) && b.find(id).position.z < 2.5), 'nobody stands in the open front');
   for (const name of IDEA_TRICKS.order) {
@@ -124,18 +124,17 @@ test('idea: the helpers are busy, he ends at the table, and the globe, the route
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`court: the cameras stay inside the great hall (scale ${scale})`, () => {
-  for (const plan of [COURT_INTRO, ...Object.values(COURT_CINEMATICS)]) assertCameraClear(plan, courtGround, HALL.front + 4, scale, COURT_POSE);
+  for (const plan of Object.values(COURT_CINEMATICS)) assertCameraClear(plan, courtGround, HALL.front + 4, scale, COURT_POSE);
 });
 
 test('court: no, then yes; the bow, the agreement and the fanfare take turns', () => {
   const b = open(3), hero = b.target('christopher'), queen = b.find('Queen Isabella'), agreement = b.find('Agreement');
   for (let play = 0; play < 2; play++) {
-    b.run(CS.settle + 1);
+    b.scene.watch.start(); b.film(69.9); b.scene.reset();
     assert.ok(Math.hypot(hero.object.position.x, hero.object.position.z) < .02 && Math.abs(queen.position.y - .42) < .01);
     assert.ok(COURT_FOLK.every(({ id }) => b.find(id).position.z < 2.5) && !agreement.visible);
     b.scene.reset();
   }
-  b.run(CS.settle + 1);
   for (const name of COURT_TRICKS.order) {
     assert.equal(hero.cinematic(), COURT_CINEMATICS[name]); hero.onTap({}); b.run(3);
     assert.equal(agreement.visible, name === 'scroll', name);
@@ -270,6 +269,25 @@ test('Columbus harbour and shore Watch integration', () => {
     b.scene.reset();
     assert.equal(film.playing, false);
     assert.ok(b.scene.tapTargets.length > 0);
+    b.loader.unload();
+  }
+});
+
+
+test('Columbus idea and court Watch integration', () => {
+  for (const index of [2, 3]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('christopher');
+    assert.equal(film.duration, 70);
+    assert.equal(film.playing, false);
+    assert.equal(film.shots.length, 7);
+    assert.equal(film.captionTimes.length, 7);
+    assert.ok(hero.cinematic());
+    film.start();
+    assert.equal(film.playing, true);
+    assert.equal(hero.cinematic(), null);
+    b.scene.reset();
+    assert.equal(film.playing, false);
+    assert.ok(hero.cinematic());
     b.loader.unload();
   }
 });

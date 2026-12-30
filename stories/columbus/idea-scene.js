@@ -5,7 +5,8 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createIdeaFilm } from './idea-watch.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { christopherPose } from './camera.js';
@@ -31,17 +32,6 @@ const folkGround = crowdGround(CHART_FOLK);
 export const ideaGround = (x, z) => Math.max(folkGround(x, z), Math.abs(x) > ROOM.half - .5 || z < ROOM.back + 1 ? ROOM.height : 0,
   ...Object.entries(IDEA_PLACES).map(([id, [px, pz]]) => (Math.hypot(x - px, z - pz) < (id === 'table' ? 1.9 : .9) ? (id === 'globe' || id === 'candle' || id === 'hourglass' ? 2.5 : 1.2) : 0)));
 export const IDEA_POSE = christopherPose([0, .15, 0], { orbitGround: ideaGround, turnLimit: .75 });
-export const IDEA_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 3.6, -7], angle: .12, distance: 8.6, height: .2 }, // the moon over Lisbon
-    { t: 2.4, look: [-2.8, 1.6, -1.4], angle: .4, distance: 5.4, height: 1.4 }, // the little globe
-    { t: 4.8, look: [-2.6, 1.5, -.4], angle: .55, distance: 4.8, height: 1.2 },
-    { t: 7.8, look: [0, 1.2, -1.6], angle: -.05, distance: 4.8, height: 2.8 }, // west, over the map
-    { t: 10.4, look: [0, 2.6, -1], angle: .1, distance: 6.8, height: .8 }, // a ship of dreams
-    { t: 12.2, look: [0, 1.5, 0], angle: .1, distance: 5, height: 1 },
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['globe', 'route', 'dream']),
   globe: Object.freeze({ end: 7.6, turn: [0, 5.6], spin: [.8, 5], sail: [1.2, 5.6], cheer: [6, 6.9] }),
   route: Object.freeze({ end: 8, turn: [0, 6], draw: [.8, 5.4], cheer: [6.4, 7.2] }),
@@ -76,7 +66,7 @@ function createIdeas(THREE, scene, kit) {
 }
 
 export function createIdeaScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'idea'), ...IDEA_POSE, renderScene: scene, intro: IDEA_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'idea'), ...IDEA_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x101a36, hemisphere: [0xffe4bc, 0x6a4a3a, 2], sun: { color: 0xffd29a, intensity: 1.7, position: [3, 8, 7] } });
   const sound = createStorySound(audio);
@@ -87,9 +77,10 @@ export function createIdeaScene({ THREE, scene, audio, reducedMotion = () => fal
   const ideas = createIdeas(THREE, scene, kit), sparkles = createSparkles(THREE, scene, { count: 60 });
   const walk = createPathMover([[L.start.x, 0, L.start.z], [-1.3, 0, .5], [0, 0, 0]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  let storyTime = 0, passed = () => false;
+  const film = createIdeaFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TRICKS.order[0], heading = -Math.PI / 2;
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
@@ -111,13 +102,13 @@ export function createIdeaScene({ THREE, scene, audio, reducedMotion = () => fal
     friends.state.spin = hold(t, S.spin, .7);
     ideas.route(smooth(part(t, S.route)), t > S.route[0] && t < S.turn + 1.4);
     ideas.vision(hold(t, S.dream, .9), t);
-    if (clock.passed(.1)) sound('night');
-    if (clock.passed(1)) sound('quill');
-    if (clock.passed(S.spin[0])) sound('spin');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.route[0])) sound('route');
-    if (clock.passed(S.dream[0])) sound('dream');
-    if (clock.passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
+    if (passed(.1)) sound('night');
+    if (passed(1)) sound('quill');
+    if (passed(S.spin[0])) sound('spin');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.route[0])) sound('route');
+    if (passed(S.dream[0])) sound('dream');
+    if (passed(S.cheer[0])) { sound('cheer'); sparkle(0, 2.8, 0, 0xffd23a); }
   }
 
   function work(n) {
@@ -148,19 +139,22 @@ export function createIdeaScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = storyTime;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [man, crowd, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, man, crowd, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; passed = () => false;
+    for (const thing of [ trick, man, crowd, friends]) thing.reset();
     sparkles.clear(); next = 0; now = TRICKS.order[0]; heading = -Math.PI / 2; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.idea, tapTargets: [
+  return Object.assign(template.complete({ update, reset, music: MUSIC.idea, tapTargets: [
     { id: 'christopher', object: man.object, hit: man.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[...crowd.targets, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), { watch: film });
 }

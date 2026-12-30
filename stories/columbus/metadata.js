@@ -19,10 +19,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'idea',
   title: 'The Big Idea',
   text: 'Columbus wanted to reach Asia by sailing west. He was right that the Earth is round, but he thought it was much smaller.',
+  narration: ["In Lisbon, Columbus thought about a voyage to Asia.","He looked at a globe and considered the round Earth.","People already knew the Earth was round.","Columbus moved to his map to study a westward route.","He thought the Earth was much smaller than it really is.","He imagined ships sailing west across the sea.","Columbus hoped this route would bring him to Asia."],
 }), Object.freeze({
   id: 'court',
   title: 'No, No, Yes!',
   text: 'The king of Portugal said no. The queen and king of Spain said no at first too. After many years, they finally said yes!',
+  narration: ["The king of Portugal had already refused Columbus's plan.","Columbus brought his proposal to the rulers of Spain.","Queen Isabella and King Ferdinand said no at first.","After years of waiting, Columbus began to leave.","The queen called him back.","In 1492, Isabella and Ferdinand agreed to support the voyage.","Columbus could now prepare for his journey."],
 }), Object.freeze({
   id: 'sail',
   title: 'Three Ships Set Sail',
