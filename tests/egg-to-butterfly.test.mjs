@@ -4,6 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/egg-to-butterfly/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/egg-to-butterfly/music.js';
+import { RAIN_TIME } from '../stories/egg-to-butterfly/rain-watch.js';
+import { HANGING_TIME } from '../stories/egg-to-butterfly/hanging-watch.js';
 import { FEAST_TIME } from '../stories/egg-to-butterfly/feast-watch.js';
 import { GROWING_TIME } from '../stories/egg-to-butterfly/growing-watch.js';
 import { EGG_TIME } from '../stories/egg-to-butterfly/egg-watch.js';
@@ -317,7 +319,8 @@ test('growing: with reduced motion she already has her new coat', () => {
 test('rain: she hides under the leaf, the drop hits the beak and the bird leaves; twice', () => {
   const b = open(4), under = p => Math.hypot(p.x - LEAF.x, p.z - LEAF.z) < LEAF.radius - .3 && p.y < LEAF.y - .5, bird = b.find('Hungry bird'), bow = b.find('Rainbow');
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0; const to = time => { const end = RAIN_TIME(time); while (t < end) { const dt = Math.min(1/60, end - t); b.scene.watch.update(dt); b.scene.update(dt); t += dt; } };
     to(.1); assert.ok(!under(b.at('Mila head')) && !bird.visible && !bow.visible);
     to((RS.shadow[0] + RS.shadow[1]) / 2); assert.ok(b.find('Bird shadow').visible, 'a shadow on the water');
     to(RS.search[0]); assert.ok(under(b.at('Mila head')), 'she is under the leaf before the bird looks'); assert.ok(bird.visible && b.at('Hungry bird').distanceTo(new THREE.Vector3(...RL.perch)) < .2);
@@ -333,7 +336,7 @@ test('rain: she hides under the leaf, the drop hits the beak and the bird leaves
 
 test('rain: the boat, the flower and the little rainbow take turns', () => {
   const b = open(4), mila = b.target('mila');
-  assert.equal(mila.cinematic(), null, 'not during the opening');
+  assert.ok(mila.cinematic(), 'Play is ready immediately');
   b.run(RS.settle + 1); const home = b.at('Mila head');
   for (const name of [...RAIN_WONDERS.order, RAIN_WONDERS.order[0]]) {
     assert.equal(mila.cinematic(), RAIN_CINEMATICS[name]); mila.onTap({}); b.run(3.8);
@@ -354,7 +357,8 @@ test('rain: with reduced motion the bird is gone and the rainbow is out', () => 
 test('hanging: she walks round the twig, spins her silk and hangs like a J; twice', () => {
   const b = open(5), tail = () => b.at('Mila part'), knot = () => b.find('Silk knot').scale.x;
   for (let play = 0; play < 2; play++) {
-    let t = 0; const to = time => { b.run(time - t); t = time; };
+    b.scene.watch.start(); b.scene.update(0);
+    let t = 0; const to = time => { const end = HANGING_TIME(time); while (t < end) { const dt = Math.min(1/60, end - t); b.scene.watch.update(dt); b.scene.update(dt); t += dt; } };
     to(JS.look[0]); assert.ok(b.at('Mila head').y > 6.3, 'on top of the twig'); assert.ok(knot() < .01);
     to(JS.spin[0] + .2); const at = b.at('Mila head'); assert.ok(Math.hypot(at.x - PAD_X, at.y - UNDER) < .4, `she spins where the pad is (${at.toArray().map(n => n.toFixed(2))})`);
     to(JS.drop[0] - .05); assert.equal(knot(), 1); assert.ok(tail().distanceTo(new THREE.Vector3(...JL.pad)) < .2, `her last feet hold the pad (${tail().toArray().map(n => n.toFixed(2))})`); assert.ok(b.at('Mila head').y > 5.2);
@@ -368,7 +372,7 @@ test('hanging: she walks round the twig, spins her silk and hangs like a J; twic
 
 test('hanging: the letters, the fireflies and the trapeze take turns', () => {
   const b = open(5), mila = b.target('mila'), lit = new THREE.Matrix4(), glow = () => { b.find('Fireflies').getMatrixAt(0, lit); return lit.elements[0] ** 2 + lit.elements[5] ** 2 > .02; };
-  assert.equal(mila.cinematic(), null, 'not during the opening');
+  assert.ok(mila.cinematic(), 'Play is ready immediately');
   b.run(JS.settle + 1); const home = b.at('Mila head');
   for (const name of [...HANGING_WONDERS.order, HANGING_WONDERS.order[0]]) {
     assert.equal(mila.cinematic(), HANGING_CINEMATICS[name]); mila.onTap({}); b.run(4);
@@ -538,6 +542,19 @@ test('Butterfly egg and hatch Watch integration', () => {
 
 test('Butterfly feast and growing Watch integration', () => {
   for (const index of [2, 3]) {
+    const b = open(index), film = b.scene.watch, mila = b.target('mila');
+    assert.equal(b.scene.intro, undefined);
+    assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(mila.cinematic(), 'Play is ready');
+    film.start(); assert.equal(mila.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(mila.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Butterfly rain and hanging Watch integration', () => {
+  for (const index of [4, 5]) {
     const b = open(index), film = b.scene.watch, mila = b.target('mila');
     assert.equal(b.scene.intro, undefined);
     assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
