@@ -63,7 +63,7 @@ test('Scene 2 uses the normal focus camera, human eye view, and its own educatio
     assert.equal(scene.humanView.targetId,'explorer');
     assert.equal(scene.descriptionPages.length,7);
     assert.match(scene.descriptionPages[0].text,/roof lizard/);
-    assert.ok(scene.config.intro.keys[0].look[0]>3,'opening begins at explorer');
-    assert.deepEqual(scene.config.intro.keys.at(-1).look,scene.target);
+    assert.equal(scene.config.intro,undefined);
+    assert.equal(scene.watch.duration,70);
   }finally{loader.unload();}
 });
