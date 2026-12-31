@@ -5,10 +5,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'west-java',
   title: 'West Java: The Magic Door',
   text: 'Nara and Bimo live in West Java, where the bamboo angklung sings. Look, a magic door! In through one, out through the other!',
+  narration: ["Nara and Bimo live in West Java, home of the bamboo angklung.","Look! Two magic doors appear in the yard.","Bimo runs into the first door.","Surprise! Bimo comes out through the other door.","Now Nara tries the magic door.","In through one door and out through the other!","What a magical discovery at home!"],
 }), Object.freeze({
   id: 'aceh',
   title: 'Aceh: The Saman Dance',
   text: 'Clap, clap, clap! In Aceh, the Saman dancers sit side by side and move together like one big wave. Can Bimo keep up?',
+  narration: ["A magic door appears in the Gayo highlands of Aceh.","Nara and Bimo step out to explore.","Look at the Saman dancers sitting in a close row.","They clap and move together.","Their movements travel along the row like a wave.","Bimo tries to follow the dancers!","A new medallion shines on the magic door."],
 }), Object.freeze({
   id: 'bengkulu',
   title: 'Bengkulu: The Giant Flower',
