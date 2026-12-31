@@ -36,9 +36,11 @@ export default Object.freeze({
   }, powerlines: {
     title: 'Jaringan Saluran Listrik',
     text: 'Niko dan Lumi mengikuti perjalanan listrik dari pembangkit melalui saluran listrik yang tinggi. Transformator menaikkan tegangan agar listrik dapat dikirim secara efisien ke tempat yang jauh, lalu menurunkannya untuk kota. Lihat, saluran listrik yang lebih kecil membawa energi ke gedung-gedung!',
+    narration:["Listrik memulai perjalanan dari pembangkit.","Transformator menaikkan tegangan untuk perjalanan jauh.","Energi mengalir melalui saluran bertegangan tinggi.","Menara tinggi menyangga saluran melintasi wilayah.","Transformator lain menurunkan tegangan dekat kota.","Saluran setempat menyalurkan listrik ke bangunan.","Kini jendela-jendela kota bisa menyala."],
   }, townpower: {
     title: 'Listrik di Kota Kita',
     text: 'Saat malam tiba, listrik menerangi jalan, toko, rumah dan klinik. Listrik juga menyalakan lampu lalu lintas dan pompa yang membuat air mancur menari. Niko dan Lumi melihat bagaimana listrik membantu seluruh kota!',
+    narration:["Malam tiba di kota.","Listrik mulai menyalakan lampu jalan.","Lampu jalan bersinar di sekitar Niko dan Lumi.","Toko, rumah, dan klinik ikut menyala.","Listrik juga menyalakan lampu lalu lintas.","Pompa mulai menggerakkan air di air mancur.","Air mancur menari saat listrik membantu kota."],
   }, homepower: {
     title: 'Listrik di Rumah',
     text: 'Listrik sampai ke rumah melalui meteran. Listrik menyalakan lampu, komputer, kipas, televisi, kulkas, microwave dan mesin cuci. Niko dan Lumi menemukan manfaat listrik di setiap ruangan!',
