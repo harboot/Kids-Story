@@ -35,10 +35,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'sulawesi',
   title: 'South Sulawesi: The Pinisi Ship',
   text: 'Knock, knock! In South Sulawesi, people build big wooden ships called pinisi. Heave-ho, into the sea she slides!',
+  narration: ["The magic door opens on a South Sulawesi shore.","Nara and Bimo step out to see a wooden ship.","Shipbuilders fit the last plank into place.","Knock, knock! The builders work together.","Heave-ho! Everyone helps launch the pinisi.","The great wooden ship slides into the sea.","Its sails unfold over the water."],
 }), Object.freeze({
   id: 'komodo',
   title: 'East Nusa Tenggara: The Komodo Dragon',
   text: 'Look, a real dragon! The Komodo dragon is the biggest lizard in the world, so let us watch from far away.',
+  narration: ["The magic door opens in East Nusa Tenggara.","Nara and Bimo explore with a ranger.","Look at those big footprints on the ground!","The ranger asks everyone to stop and watch.","A Komodo dragon comes into view.","Komodo dragons are the world's largest lizards.","The group watches from a safe distance."],
 }), Object.freeze({
   id: 'riau',
   title: 'Riau: The Pacu Jalur Race',
