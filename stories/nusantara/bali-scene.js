@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createBaliFilm } from './bali-watch.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { arrive, planArrival, spring } from './arrival.js';
 import { createStorySound } from './audio.js';
@@ -59,7 +60,7 @@ export const BIMO_CAK = Object.freeze({ end: 3.8 });
 const flipping = (t, from, long = 1.5) => { const u = Math.max(0, Math.min(1, (t - from) / long)); return { u, high: Math.sin(Math.PI * u), turn: smooth(u) * Math.PI * 2 * (u < 1 ? 1 : 0) }; };
 
 export function createBaliScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bali'), ...BALI_POSE, renderScene: scene, intro: BALI_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bali'), ...BALI_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   const lights = setupSceneLighting(THREE, scene, { sky: 0xdc9484, fog: [18, 82], fogColor: 0xdc9484, hemisphere: [0xffd8c0, 0x5a3a60, 1.9], sun: { color: 0xff9458, intensity: 2.1, position: [7, 4, -6] } });
   const temple = createTemple(THREE, scene, kit, { sound }), chorus = createChorus(THREE, scene, kit, { sound }), hero = createHanuman(THREE, scene, kit, { ...L.hero, sound });
@@ -71,14 +72,15 @@ export function createBaliScene({ THREE, scene, audio, reducedMotion = () => fal
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createBaliFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const stories = Object.entries(BALI_STORIES).map(([id, story]) => ({ id, ...story, clock: createActionClock(story.end, { onEnd: calm }) })), call = createActionClock(BIMO_CAK.end, { onEnd: calm });
   const busy = () => call.active || stories.some(story => story.clock.active);
   // Nara's taps take turns: a wave round the ring, Hanuman's somersaults, and night falls.
   let next = 0;
-  const free = () => clock.settled && !busy() && !nara.busy;
+  const free = () => !film.playing && !busy() && !nara.busy;
   const naraTap = { cinematic: () => (free() ? stories[next].plan : null), onTap() { if (!free()) { nara.onTap(); return; } stories[next].clock.start(); next = (next + 1) % stories.length; } };
-  const bimoTap = createStoryTap({ ready: () => clock.settled && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
+  const bimoTap = createStoryTap({ ready: () => !film.playing && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
   const heading = new Map();
   const unfold = (t, times) => Math.max(0, Math.min(1, span(t, times)));
   const cues = (list, passed) => { for (const [time, cue] of list) if (passed(time)) sound(cue); };
@@ -91,17 +93,17 @@ export function createBaliScene({ THREE, scene, audio, reducedMotion = () => fal
   }
   function opening(t, dt) {
     door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .5); door.fresh = spring(t, S.medal, .8);
-    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (clock.passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
+    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
     temple.sink = smooth(unfold(t, S.sunset));
     chorus.sing = hold(t, S.sing, .6); chorus.up = hold(t, S.up, .6); chorus.wave = hold(t, S.wave, .6);
     // Hanuman is not there, and then he is: one somersault on his spot in a burst of gold.
     const jump = flipping(t, S.leap[0], S.leap[1] - S.leap[0]); hero.object.visible = t >= S.leap[0];
     place(L.hero.x, 2.6 * jump.high, L.hero.z, hold(t, [S.leap[0], S.leap[1] - .35], .3), jump.turn);
-    if (clock.passed(S.leap[0])) sparkle(L.hero.x, 1.2, L.hero.z + .4, 0xffe08a, 30);
+    if (passed(S.leap[0])) sparkle(L.hero.x, 1.2, L.hero.z + .4, 0xffe08a, 30);
     for (const who of [nara, bimo]) { who.travel.gasp = hold(t, [9.9, 11], .5); who.travel.cheer = hold(t, [11.4, 12.8], .6); } bimo.travel.hop = hold(t, [6.6, 8], .5); nara.travel.clap = hold(t, [6.6, 9], .7);
     made.travel.point = hold(t, [9.8, 11.4], .6); komang.travel.clap = hold(t, [11, 13], .7); aunt.travel.clap = hold(t, [11.2, 13], .7); teller.travel.wave = hold(t, [4, 5.8], .7);
-    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.sing[0], 'cak'], [S.leap[0], 'hanuman'], [S.leap[1], 'cheer'], [S.medal[0] + .2, 'cheer']], clock.passed);
-    if (clock.passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (clock.passed(S.leap[1])) sparkle(L.hero.x, 1.6, L.hero.z + .4, 0xffe08a, 30); if (clock.passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
+    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.sing[0], 'cak'], [S.leap[0], 'hanuman'], [S.leap[1], 'cheer'], [S.medal[0] + .2, 'cheer']], passed);
+    if (passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (passed(S.leap[1])) sparkle(L.hero.x, 1.6, L.hero.z + .4, 0xffe08a, 30); if (passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
   }
   function play(dt) {
     for (const { clock: one } of stories) one.update(dt);
@@ -131,23 +133,26 @@ export function createBaliScene({ THREE, scene, audio, reducedMotion = () => fal
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     door.open = 0;
-    const t = clock.update(step);
-    if (clock.settled) play(step); else opening(t, step);
+    const t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t, step); else play(step);
     lights.sun.intensity = 2.1 - 1.5 * temple.night; lights.hemisphere.intensity = 1.9 - .6 * temple.night;
     scene.background.setHex(0xdc9484).lerp(dusk, temple.night); scene.fog.color.setHex(0xdc9484).lerp(dusk, temple.night);
+    passed = () => false;
     for (const thing of [...everyone, chorus, hero, door, temple, sparkles]) thing.update(step);
   }
   const dusk = new THREE.Color(0x3a3a6a);
-  function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, chorus, hero, door, temple]) thing.reset();
-    sparkles.clear(); next = 0; calm(); temple.sink = 0; hero.object.visible = false; place(L.hero.x, 0, L.hero.z); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ ...stories.map(story => story.clock), call, bimoTap, ...everyone, chorus, hero, door, temple]) thing.reset();
+    sparkles.clear(); next = 0; calm(); temple.sink = film.playing ? 0 : 1; hero.object.visible = !film.playing; place(L.hero.x, 0, L.hero.z); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const { object } of [...everyone, hero, door, ...temple.targets]) mergeColoredParts(THREE, object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.bali, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.bali, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
     ...[...watchers, chorus, hero, door, ...temple.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

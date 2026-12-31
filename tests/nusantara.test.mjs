@@ -1,3 +1,5 @@
+import { KALIMANTAN_TIME } from '../stories/nusantara/kalimantan-watch.js';
+import { BALI_TIME } from '../stories/nusantara/bali-watch.js';
 import { BENGKULU_TIME } from '../stories/nusantara/bengkulu-watch.js';
 import { BROMO_TIME } from '../stories/nusantara/bromo-watch.js';
 import { westJavaFilmTime } from '../stories/nusantara/west-java-watch.js';
@@ -186,9 +188,9 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`kalimantan: the cameras clear the
 test('kalimantan: aboard and up the river, the baby peeks out, a leaf against the rain; Nara’s taps take turns', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 4), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
   const nara = find('Nara'), bimo = find('Bimo'), boat = find('Klotok boat'), mum = find('Orangutan mother'), baby = find('Baby orangutan'), leaf = find('Orangutan mother leaf'), home = (who, spot) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
-  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
+  let t = 0; const frame = () => { if (scene.watch.playing) scene.watch.update(1 / 60); scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { const end = scene.watch.playing ? Math.min(69.98, KALIMANTAN_TIME(Math.min(time, U.settle))) : time; while (t < end - 1e-6) frame(); }, run = seconds => to(t + seconds);
   for (let play = 0; play < 2; play++) {
-    t = 0; to(4.3); assert.ok(boat.position.x < K.boat.x - 3 && !baby.visible && !leaf.visible && Math.abs(nara.position.y - .45) < .01);
+    scene.watch.start(); t = 0; to(4.3); assert.ok(boat.position.x < K.boat.x - 3 && !baby.visible && !leaf.visible && Math.abs(nara.position.y - .45) < .01);
     to(U.sail[1] + .2); assert.ok(home(boat, K.boat) && home(nara, K.nara) && home(bimo, K.bimo) && baby.visible);
     to(10.8); assert.ok(leaf.visible && leaf.scale.x > .9, 'the leaf is up');
     to(U.settle + .8); assert.ok(home(nara, K.nara) && home(bimo, K.bimo) && !leaf.visible);
@@ -210,9 +212,9 @@ test('bali: the sun sets, the circle raises its hands and Hanuman leaps in; Nara
   const { loader, scene } = buildScene(story.load().sceneFactories, 5), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
   const nara = find('Nara'), bimo = find('Bimo'), hero = find('Hanuman'), sun = find('Sun'), hands = find('Singer hands'), m = new THREE.Matrix4(), home = (who, spot) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
   const height = () => { hands.getMatrixAt(0, m); return m.elements[13]; };
-  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
+  let t = 0; const frame = () => { if (scene.watch.playing) scene.watch.update(1 / 60); scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { const end = scene.watch.playing ? Math.min(69.98, BALI_TIME(Math.min(time, W.settle))) : time; while (t < end - 1e-6) frame(); }, run = seconds => to(t + seconds);
   for (let play = 0; play < 2; play++) {
-    t = 0; to(3); assert.ok(!hero.visible && sun.position.y > 10); const rest = height();
+    scene.watch.start(); t = 0; to(3); assert.ok(!hero.visible && sun.position.y > 10); const rest = height();
     to(7.6); assert.ok(height() > rest + .6, 'hands up'); to(10.3); assert.ok(hero.visible && hero.position.y > 1.5, 'in mid air');
     to(W.settle + .8); assert.ok(sun.position.y < 3 && home(hero, V.hero) && Math.abs(hero.position.y) < .01 && home(nara, V.nara) && home(bimo, V.bimo) && Math.abs(height() - rest) < .1);
     scene.reset();
@@ -364,6 +366,19 @@ test('Nusantara West Java and Aceh Watch integration', () => {
 
 test('Nusantara Bengkulu and Bromo Watch integration', () => {
   for (const index of [2, 3]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch;
+    const hero = scene.tapTargets.find(target => target.id === 'nara');
+    assert.equal(scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    scene.update(0); film.update(1); scene.update(1);
+    scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    loader.unload();
+  }
+});
+
+test('Nusantara Kalimantan and Bali Watch integration', () => {
+  for (const index of [4, 5]) {
     const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch;
     const hero = scene.tapTargets.find(target => target.id === 'nara');
     assert.equal(scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
