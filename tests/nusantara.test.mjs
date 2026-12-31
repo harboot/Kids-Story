@@ -1,3 +1,4 @@
+import idText from '../stories/nusantara/lang/id.js';
 import { KALIMANTAN_TIME } from '../stories/nusantara/kalimantan-watch.js';
 import { BALI_TIME } from '../stories/nusantara/bali-watch.js';
 import { BENGKULU_TIME } from '../stories/nusantara/bengkulu-watch.js';
@@ -382,6 +383,7 @@ test('Nusantara Kalimantan and Bali Watch integration', () => {
     const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch;
     const hero = scene.tapTargets.find(target => target.id === 'nara');
     assert.equal(scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.equal(idText.scenes[story.scenes[index].id].narration.length, 7);
     assert.ok(hero.cinematic(), 'Play is ready');
     film.start(); assert.equal(hero.cinematic(), null);
     scene.update(0); film.update(1); scene.update(1);
