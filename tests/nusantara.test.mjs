@@ -1,3 +1,5 @@
+import { BENGKULU_TIME } from '../stories/nusantara/bengkulu-watch.js';
+import { BROMO_TIME } from '../stories/nusantara/bromo-watch.js';
 import { westJavaFilmTime } from '../stories/nusantara/west-java-watch.js';
 import { ACEH_TIME } from '../stories/nusantara/aceh-watch.js';
 import assert from 'node:assert/strict';
@@ -139,9 +141,9 @@ test('bengkulu: the bud opens into a wide flower, Bimo sniffs it and holds his n
   const nara = find('Nara'), bimo = find('Bimo'), flower = find('Rafflesia flower'), sky = find('Days flying by'), p = new THREE.Vector3(), home = (who, spot) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
   const width = () => { scene.scene.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(flower, true); return box.max.x - box.min.x; };
   const wrist = () => { scene.scene.updateMatrixWorld(true); return bimo.getObjectByName('rightWrist').getWorldPosition(p).y; };
-  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
+  let t = 0; const frame = () => { if (scene.watch.playing) scene.watch.update(1 / 60); scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { const end = scene.watch.playing ? Math.min(69.98, BENGKULU_TIME(Math.min(time, R.settle))) : time; while (t < end - 1e-6) frame(); }, run = seconds => to(t + seconds);
   for (let play = 0; play < 2; play++) {
-    t = 0; to(4.3); assert.ok(home(nara, B.nara) && width() < 2.25, `a bud, ${width().toFixed(2)} wide`);
+    scene.watch.start(); t = 0; to(4.3); assert.ok(home(nara, B.nara) && width() < 2.25, `a bud, ${width().toFixed(2)} wide`);
     to(6.5); assert.ok(sky.visible); to(9); assert.ok(home(bimo, B.bimo) && !sky.visible && width() > 3.2 && width() < 4.2, `a flower, ${width().toFixed(2)} wide`);
     to(10.8); assert.ok(bimo.position.z < .4, 'Bimo is at the flower'); to(12.7); assert.ok(home(bimo, B.bimo) && wrist() > 1.15, 'a hand on his nose');
     to(R.settle + .8); assert.ok(home(nara, B.nara) && home(bimo, B.bimo) && wrist() < 1);
@@ -162,9 +164,9 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`bromo: the cameras clear the door
 test('bromo: sarongs on, up on the horses, round they ride and home again; the sun rises; Nara’s taps take turns', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 3), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
   const nara = find('Nara'), bimo = find('Bimo'), horse = find('Brown horse'), other = find('White horse'), sun = find('Sun'), wrap = nara.getObjectByName('Sarong'), home = (who, spot) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05 && Math.abs(who.position.y) < .02;
-  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); assert.ok(horse.position.distanceTo(other.position) > 3, 'the horses keep apart'); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
+  let t = 0; const frame = () => { if (scene.watch.playing) scene.watch.update(1 / 60); scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); assert.ok(horse.position.distanceTo(other.position) > 3, 'the horses keep apart'); }, to = time => { const end = scene.watch.playing ? Math.min(69.98, BROMO_TIME(Math.min(time, Q.settle))) : time; while (t < end - 1e-6) frame(); }, run = seconds => to(t + seconds);
   for (let play = 0; play < 2; play++) {
-    t = 0; to(3); assert.ok(!sun.visible && !wrap.visible, 'dark and no sarong yet'); to(Q.ride.walk[0] - .05); assert.ok(home(nara, M.nara) && home(bimo, M.bimo) && wrap.visible);
+    scene.watch.start(); t = 0; to(3); assert.ok(!sun.visible && !wrap.visible, 'dark and no sarong yet'); to(Q.ride.walk[0] - .05); assert.ok(home(nara, M.nara) && home(bimo, M.bimo) && wrap.visible);
     to(Q.ride.lap[0] + 2); assert.ok(nara.position.y > .4 && Math.hypot(nara.position.x - horse.position.x, nara.position.z - horse.position.z) < .02, 'she rides'); assert.ok(bimo.position.y > .6 && Math.hypot(horse.position.x - M.horseA.x, horse.position.z - M.horseA.z) > 2);
     to(Q.settle + .8); assert.ok(sun.visible && home(nara, M.nara) && home(bimo, M.bimo) && home(horse, M.horseA) && home(other, M.horseB));
     scene.reset();
@@ -349,6 +351,19 @@ test('every scene: tapping the gate brings four visitors out in turn, each gone 
 
 test('Nusantara West Java and Aceh Watch integration', () => {
   for (const index of [0, 1]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch;
+    const hero = scene.tapTargets.find(target => target.id === 'nara');
+    assert.equal(scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    scene.update(0); film.update(1); scene.update(1);
+    scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    loader.unload();
+  }
+});
+
+test('Nusantara Bengkulu and Bromo Watch integration', () => {
+  for (const index of [2, 3]) {
     const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch;
     const hero = scene.tapTargets.find(target => target.id === 'nara');
     assert.equal(scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);

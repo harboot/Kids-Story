@@ -15,10 +15,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'bengkulu',
   title: 'Bengkulu: The Giant Flower',
   text: 'Wow, what a giant flower! In the rainforest of Bengkulu, the Rafflesia blooms on the ground. It is beautiful, but pee-yew, it smells very bad!',
+  narration: ["The magic door appears in Bengkulu's rainforest.","Nara and Bimo come out to explore.","A guide shows them a Rafflesia bud.","The bud grows on its host vine. Time passes.","Its huge flower opens close to the ground.","Wow! The flower has five thick lobes.","Bimo sniffs. Pee-yew! Its smell attracts flies."],
 }), Object.freeze({
   id: 'bromo',
   title: 'East Java: Sunrise at Mount Bromo',
   text: 'Brr, it is cold up here! Nara and Bimo ride across the sea of sand. The sun rises over Mount Bromo, and the clouds turn to gold.',
+  narration: ["Before dawn, the magic door appears near Mount Bromo.","Nara and Bimo step into the cool morning.","Brr! They wrap up against the cold.","They climb onto horses for a ride across the sand.","The sun rises over Mount Bromo.","The sky and clouds turn golden.","What a beautiful sunrise in East Java!"],
 }), Object.freeze({
   id: 'kalimantan',
   title: 'Central Kalimantan: Orangutans',
