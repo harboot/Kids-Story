@@ -6,6 +6,7 @@ import {createDilophosaurus} from './dilophosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createKayentaHabitat,kayentaHeight,kayentaRiverCenter} from './kayenta.js';
 import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
+import {createDilophosaurusFilm} from './dilophosaurus-watch.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -37,7 +38,7 @@ export const DILO_PLANS=Object.freeze([
 ]);
 export function createDilophosaurusScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true}),meta=metadata.scenes.find(s=>s.id==='dilophosaurus');
-  const template=createStoryScene({...meta,renderScene:scene,...DILO_POSE,intro:DILO_INTRO,orbitGround:kayentaHeight,lookUpLimit:75});
+  const template=createStoryScene({...meta,renderScene:scene,...DILO_POSE,orbitGround:kayentaHeight,lookUpLimit:75});
   const clearSpots=DILO_HERD.map(o=>[o.position?.[0]??0,o.position?.[2]??0,2.7*(o.scale??1)]);
   clearSpots.push([DILO_EXPLORER[0],DILO_EXPLORER[2],1.4],...behaviorClearSpots(DILO_HERD,DILO_PLANS));
   const habitat=createKayentaHabitat(THREE,scene,kit,{clearSpots}),sound=createStorySound(audio);
@@ -49,11 +50,21 @@ export function createDilophosaurusScene({THREE,scene,audio}){
   for(const d of dinosaurs)d.update(0);
   const flyer=scene.getObjectByName('Passing pterosaur'),human=createExplorer(THREE,scene,kit,DILO_EXPLORER,{flyer,mainHeight:3.4});
   const ambient=createDinosaurAmbient(audio,{behavior,weather:habitat.weather,explorer:human,riverCenter:kayentaRiverCenter,flyer,jurassic:true,callType:'callDilo'});
+  // Watch reconstructs the animal's ancient world without present-day people.
+  function resetPose(){
+    ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();
+    for(const dino of dinosaurs){dino.object.visible=true;dino.update(0);}
+    human.reset();human.object.visible=true;habitat.reset();
+  }
+  const film=createDilophosaurusFilm({start(){
+    resetPose();human.object.visible=false;
+    for(const dino of dinosaurs.slice(1))dino.object.visible=false;
+  },animal:dinosaurs[0],ground:kayentaHeight});
   for(const dino of dinosaurs)batchDinosaurSurfaces(THREE,dino.object);
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
   return {...template.complete({music:MUSIC.dilophosaurus,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){habitat.update(dt);behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,habitat.weather);},
-    unload(){ambient.stop();},reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();habitat.reset();}}),
-    behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
+    update(dt){habitat.update(dt);if(!film.playing)behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);if(!film.playing)human.update(dt,behavior.states,habitat.weather);},
+    unload(){ambient.stop();},reset(){film.reset();resetPose();}}),
+    watch:film,behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
     humanView:{targetId:human.id,object:human.object,position:[DILO_EXPLORER[0],DILO_EXPLORER[1]+1.59,DILO_EXPLORER[2]],target:[0,1.8,0]}};
 }

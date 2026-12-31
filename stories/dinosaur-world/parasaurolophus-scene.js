@@ -6,6 +6,7 @@ import {createParasaurolophus} from './parasaurolophus.js';
 import {createExplorer} from './explorer.js';
 import {createDinosaurParkHabitat,parkHeight,parkRiverCenter} from './dinosaur-park.js';
 import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
+import {createParasaurolophusFilm} from './parasaurolophus-watch.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -37,7 +38,7 @@ export const PARA_PLANS=Object.freeze([
 ]);
 export function createParasaurolophusScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true}),meta=metadata.scenes.find(s=>s.id==='parasaurolophus');
-  const template=createStoryScene({...meta,renderScene:scene,...PARA_POSE,intro:PARA_INTRO,orbitGround:parkHeight,lookUpLimit:75});
+  const template=createStoryScene({...meta,renderScene:scene,...PARA_POSE,orbitGround:parkHeight,lookUpLimit:75});
   const clearSpots=PARA_HERD.map(o=>[o.position?.[0]??0,o.position?.[2]??0,2.7*(o.scale??1)]);
   clearSpots.push([PARA_EXPLORER[0],PARA_EXPLORER[2],1.4],...behaviorClearSpots(PARA_HERD,PARA_PLANS));
   const habitat=createDinosaurParkHabitat(THREE,scene,kit,{clearSpots}),sound=createStorySound(audio);
@@ -54,11 +55,21 @@ export function createParasaurolophusScene({THREE,scene,audio}){
   for(const d of dinosaurs)d.update(0);
   const flyer=scene.getObjectByName('Passing pterosaur'),human=createExplorer(THREE,scene,kit,PARA_EXPLORER,{flyer,mainHeight:3.2});
   const ambient=createDinosaurAmbient(audio,{behavior,weather:habitat.weather,explorer:human,riverCenter:parkRiverCenter,flyer,callType:'callPara'});
+  // Watch reconstructs the animal's ancient world without present-day people.
+  function resetPose(){
+    ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();
+    for(const dino of dinosaurs){dino.object.visible=true;dino.update(0);}
+    human.reset();human.object.visible=true;habitat.reset();
+  }
+  const film=createParasaurolophusFilm({start(){
+    resetPose();human.object.visible=false;
+    for(const dino of dinosaurs.slice(1))dino.object.visible=false;
+  },animal:dinosaurs[0],ground:parkHeight});
   for(const dino of dinosaurs)batchDinosaurSurfaces(THREE,dino.object);
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
   return {...template.complete({music:MUSIC.parasaurolophus,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){habitat.update(dt);behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,habitat.weather);},
-    unload(){ambient.stop();},reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();habitat.reset();}}),
-    behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
+    update(dt){habitat.update(dt);if(!film.playing)behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);if(!film.playing)human.update(dt,behavior.states,habitat.weather);},
+    unload(){ambient.stop();},reset(){film.reset();resetPose();}}),
+    watch:film,behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
     humanView:{targetId:human.id,object:human.object,position:[PARA_EXPLORER[0],PARA_EXPLORER[1]+1.59,PARA_EXPLORER[2]],target:[0,2.15,0]}};
 }

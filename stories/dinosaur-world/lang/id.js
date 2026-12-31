@@ -58,6 +58,7 @@ export default Object.freeze({
       ]) },
     parasaurolophus: { title: 'Parasaurolophus',
       text: 'Jelajahi rawa berhutan bersama Parasaurolophus. Ketuk untuk mendengar bayangan suara jambulnya, melihatnya menoleh, atau makan.',
+      narration: ["Kenali Parasaurolophus dari akhir Zaman Kapur.","Yang dewasa dan besar bisa mencapai panjang sekitar sembilan meter.","Jambul panjang berongga melengkung ke belakang dari kepalanya.","Paruh lebarnya mengumpulkan tumbuhan dan giginya menggiling daun.","Ia bisa berjalan dengan empat kaki atau dua kaki belakang.","Sungai purba dan lahan basah berhutan membentuk habitatnya.","Jambulnya mungkin membantu menghasilkan panggilan; bunyi pastinya belum diketahui."],
       descriptionPages: pages([
         [NAME, 'Parasaurolophus artinya mirip Saurolophus. Ia dinosaurus berparuh bebek dengan jambul panjang yang menjulur ke belakang kepalanya.'],
         [WHEN, 'Ia hidup sekitar 77–73 juta tahun lalu pada akhir Zaman Kapur. Fosilnya ditemukan di Amerika Utara bagian barat.'],
@@ -69,6 +70,7 @@ export default Object.freeze({
       ]) },
     dilophosaurus: { title: 'Dilophosaurus',
       text: 'Jelajahi lembah sungai Zaman Jura dan temui Dilophosaurus. Ketuk untuk melihat jambul kembarnya, mendengar bayangan suaranya, atau melihatnya mencari makan.',
+      narration: ["Kenali Dilophosaurus dari awal Zaman Jura.","Yang dewasa dan besar bisa mencapai panjang sekitar tujuh meter.","Dua jambul tulang tipis berada di atas tengkoraknya yang panjang.","Ia berjalan dengan dua kaki kuat dan menyeimbangkan diri dengan ekor.","Ia memakan hewan; makanan pastinya masih belum pasti.","Ia hidup dekat sungai dan pasir di wilayah Arizona sekarang.","Ilmuwan belum tahu pasti fungsi kedua jambulnya."],
       descriptionPages: pages([
         [NAME, 'Dilophosaurus artinya kadal berjambul dua. Dua jambul tulang yang tipis menjulang di atas tengkoraknya yang panjang.'],
         [WHEN, 'Ia hidup sekitar 184 juta tahun lalu, pada awal Zaman Jura. Fosilnya ditemukan di Arizona, Amerika Serikat.'],

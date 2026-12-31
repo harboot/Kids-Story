@@ -113,10 +113,12 @@ export const scenes = Object.freeze([Object.freeze({
 }),Object.freeze({
   id:'parasaurolophus',title:'Parasaurolophus',
   text:'Explore a wooded wetland with Parasaurolophus. Tap to hear an imagined resonant crest call, watch it look around or feed.',
+  narration:["Meet Parasaurolophus from the Late Cretaceous.","A large adult could reach about nine metres long.","Its long, hollow crest swept back from its head.","Its broad beak gathered plants and its teeth ground leaves.","It could walk on four legs or on its hind legs.","Ancient rivers and wooded wetlands formed its habitat.","The crest may have helped make calls; its exact sound is unknown."],
   descriptionPages:PARASAUROLOPHUS_FACTS,
 }),Object.freeze({
   id:'dilophosaurus',title:'Dilophosaurus',
   text:'Explore a Jurassic river valley and meet Dilophosaurus. Tap to watch its twin crests, listen to an imagined call or see it search for food.',
+  narration:["Meet Dilophosaurus from the Early Jurassic.","A large adult could reach about seven metres long.","Two thin bony crests rose above its long skull.","It walked on two strong legs, balancing with its tail.","It ate animals; its exact diet is still uncertain.","It lived near rivers and sand in what is now Arizona.","Scientists do not know exactly what its crests were for."],
   descriptionPages:DILOPHOSAURUS_FACTS,
 }),Object.freeze({
   id:'brachiosaurus',title:'Brachiosaurus',
