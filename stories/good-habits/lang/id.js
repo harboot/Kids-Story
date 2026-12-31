@@ -61,8 +61,10 @@ export default Object.freeze({
       text: 'Satu kue besar, banyak teman. Momo memotongnya agar semua kebagian, dan rasanya malah lebih enak.',
       narration: ["Momo punya kue besar di piknik.","Kirana dan teman-teman berkumpul di sekelilingnya.","Seorang teman menemukan kotak kosong.","Momo memikirkan semua temannya.","Ia memotong kue menjadi beberapa bagian.","Satu potong untuk setiap teman, juga untuk semut!","Mereka makan bersama. Berbagi terasa lebih enak!"] },
     tidy: { title: 'Mainan Pulang',
-      text: 'Balok ke kotak, beruang ke rak. Tut-tut! Semua mainan punya rumah.' },
+      text: 'Balok ke kotak, beruang ke rak. Tut-tut! Semua mainan punya rumah.',
+      narration: ["Mainan berserakan di ruang bermain.","Ups! Momo tersandung balok.","Kirana menunjukkan tempat mainan disimpan.","Bola-bola kembali ke keranjang.","Boneka beruang melompat ke rak.","Momo memuat balok ke kereta kecil.","Cuk-cuk! Balok naik kereta pulang ke kotaknya."] },
     'good-night': { title: 'Selamat Tidur, Momo',
-      text: 'Satu halaman lagi, satu kuap besar. Berselimut hangat, Momo yang mengantuk bersinar lembut. Selamat tidur, sampai besok!' },
+      text: 'Satu halaman lagi, satu kuap besar. Berselimut hangat, Momo yang mengantuk bersinar lembut. Selamat tidur, sampai besok!',
+      narration: ["Sudah waktunya Momo dan Kirana tidur.","Kirana membuka buku untuk satu halaman lagi.","Gambar-gambar dari hari mereka melayang ke atas.","Mereka mengingat kesenangan bersama.","Ceritanya hampir selesai.","Momo menguap lebar karena mengantuk.","Nyaman dalam selimutnya, Momo bersinar lembut. Selamat malam!"] },
   },
 });

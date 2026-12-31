@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createGoodnightFilm } from './goodnight-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -55,7 +56,7 @@ const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 const SHOWN = Object.freeze([1.35, 2.7, 1]);
 
 export function createGoodnightScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'good-night'), ...NIGHT_POSE, framing: { far: FAR }, renderScene: scene, intro: NIGHT_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'good-night'), ...NIGHT_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x2a3268, hemisphere: [0xc8d0ff, 0x6a5470, 1.75], sun: { color: 0xffd8a0, intensity: 1.35, position: [3, 7, 8] } });
   const sound = createStorySound(audio);
@@ -64,8 +65,10 @@ export function createGoodnightScene({ THREE, scene, audio, reducedMotion = () =
   const momo = createMomo(THREE, scene, kit, { sound }), kirana = createPerson(THREE, scene, kit, 'kirana', { x: L.kirana[0], z: L.kirana[1], yaw: -.45, sound });
   const lights = createFlowerLights(THREE, scene, momo);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...NIGHT_GAMES.order.map(key => NIGHT_GAMES[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createGoodnightFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...NIGHT_GAMES.order.map(key => NIGHT_GAMES[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active;
   let doze = 0, next = 0, now = NIGHT_GAMES.order[0], picture = 0, page = 0, turned = .25, time = 0, shine = 1, snoring = 0;
   const story = {
     cinematic: () => (ready() ? NIGHT_GAME_CINEMATICS[NIGHT_GAMES.order[next]] : null),
@@ -97,14 +100,14 @@ export function createGoodnightScene({ THREE, scene, audio, reducedMotion = () =
     }
     shine = .25 + .75 * smooth(part(t, [10.8, 12.6]));
 
-    if (clock.passed(.1)) sound('hello');
-    if (clock.passed(S.open[0])) sound('page');
-    for (let i = 0; i < EVENTS; i += 2) if (clock.passed(S.pictures[0] + i * (S.pictures[1] - S.pictures[0]) / EVENTS)) sound('pop');
-    if (clock.passed(S.yawn[0] + .1)) sound('yawn');
-    if (clock.passed(S.close[0])) sound('page');
-    if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2.1, .4, 0xffe9a0, 22); }
-    if (clock.passed(S.tuck[0])) sound('rustle');
-    if (clock.passed(S.tuck[1])) sound('yawn');
+    if (passed(.1)) sound('hello');
+    if (passed(S.open[0])) sound('page');
+    for (let i = 0; i < EVENTS; i += 2) if (passed(S.pictures[0] + i * (S.pictures[1] - S.pictures[0]) / EVENTS)) sound('pop');
+    if (passed(S.yawn[0] + .1)) sound('yawn');
+    if (passed(S.close[0])) sound('page');
+    if (passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2.1, .4, 0xffe9a0, 22); }
+    if (passed(S.tuck[0])) sound('rustle');
+    if (passed(S.tuck[1])) sound('yawn');
   }
 
   function work(n) {
@@ -128,22 +131,25 @@ export function createGoodnightScene({ THREE, scene, audio, reducedMotion = () =
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step); time += step;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
     else drowse(step);
+    passed = () => false;
     for (const thing of [momo, kirana, friends, sparkles]) thing.update(step);
     lights.show(shine, time); dreams.show(snoring, time);
   }
-  function reset() {
-    for (const thing of [clock, trick, momo, kirana, friends]) thing.reset();
-    sparkles.clear(); next = time = picture = page = 0; now = NIGHT_GAMES.order[0]; turned = .75; calm(); kirana.travel.yaw = -.9; shine = .25; update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, momo, kirana, friends]) thing.reset();
+    sparkles.clear(); next = time = picture = page = 0; now = NIGHT_GAMES.order[0]; turned = .75; calm(); kirana.travel.yaw = -.9; shine = film.playing ? .25 : 1; update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); momo.set({ flowers: 10, wrap: .5, foam: 1, grin: 1, mud: 1, suds: 1 }); momo.update(0); for (let i = 0; i < EVENTS; i++) book.put(i, arcSlot(i)); book.pose(1, .5); dreams.show(1, 1);
   mergeColoredParts(THREE, scene); // while everything is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC['good-night'], tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC['good-night'], tapTargets: [
     { id: 'momo', object: momo.object, hit: momo.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[kirana, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

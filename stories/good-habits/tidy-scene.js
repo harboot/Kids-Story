@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createTidyFilm } from './tidy-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -61,15 +62,17 @@ const turnOf = (t, [from, to], i, count) => { const long = (to - from) * .55, at
 const WALK = createRoute([{ at: S.walk, path: [[...L.start], [-1, 0, .6]], hops: 2 }, { at: S.trip, path: [[-1, 0, .6], [0, 0, 0]], hops: 1, high: .7 }]);
 
 export function createTidyScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tidy'), ...TIDY_POSE, framing: { far: FAR }, renderScene: scene, intro: TIDY_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'tidy'), ...TIDY_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x9ab4cc, hemisphere: [0xfffaf0, 0xb89870, 2.2], sun: { color: 0xffe8c8, intensity: 1.9, position: [4, 9, 7] } });
   const sound = createStorySound(audio);
   const room = createPlayroom(THREE, scene, kit), toys = createToys(THREE, scene, kit), friends = createPlayroomFriends(THREE, scene, kit, { sound }), sparkles = createSparkles(THREE, scene, { count: 100 });
   const momo = createMomo(THREE, scene, kit, { sound }), kirana = createPerson(THREE, scene, kit, 'kirana', { x: L.kirana[0], z: L.kirana[1], yaw: -.35, sound, look: PEOPLE['kirana-day'] });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...TIDY_GAMES.order.map(key => TIDY_GAMES[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createTidyFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...TIDY_GAMES.order.map(key => TIDY_GAMES[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = TIDY_GAMES.order[0], turned = .1, time = 0;
   const story = {
     cinematic: () => (ready() ? TIDY_GAME_CINEMATICS[TIDY_GAMES.order[next]] : null),
@@ -100,19 +103,19 @@ export function createTidyScene({ THREE, scene, audio, reducedMotion = () => fal
     const flung = part(t, [1.25, 2]); if (flung > 0 && t < S.load[0]) { toys.blocks[0].position.set(L.blocks[0][0] - .5 * flung, L.blocks[0][1] + arc(flung, 1.3), L.blocks[0][2] + .9 * flung); }
     if (t >= S.load[0] && turnOf(t, S.load, 0, 6) < 1 && turnOf(t, S.unload, 0, 6) === 0) toys.fly(toys.blocks[0], [L.blocks[0][0] - .5, L.blocks[0][1], L.blocks[0][2] + .9], toys.wagonSeat(0), turnOf(t, S.load, 0, 6), 1.3);
 
-    if (clock.passed(.1)) sound('hello');
-    if (clock.passed(S.walk[0])) sound('steps');
-    if (clock.passed(S.trip[0])) { sound('uhoh'); sound('tumble'); }
-    if (clock.passed(2.3)) sound('giggle');
-    if (clock.passed(S.homes[0] + .4)) for (const [x, z] of Object.values(HOMES)) sparkle(x, 1.6, z, 0xffd24a, 12, { spread: .8 });
-    if (clock.passed(S.homes[0] + .4)) sound('shine');
-    for (let i = 0; i < 3; i++) if (clock.passed(S.balls[0] + i * .38)) sound('hop');
-    if (clock.passed(S.bears[0] + .1)) sound('squeak');
-    if (clock.passed(S.load[0])) sound('pop');
-    if (clock.passed(S.drive[0])) { sound('toot'); sound('chug'); }
-    if (clock.passed(S.unload[0] + .3)) sound('thump');
-    if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xa98af0, 22); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1)) sound('hello');
+    if (passed(S.walk[0])) sound('steps');
+    if (passed(S.trip[0])) { sound('uhoh'); sound('tumble'); }
+    if (passed(2.3)) sound('giggle');
+    if (passed(S.homes[0] + .4)) for (const [x, z] of Object.values(HOMES)) sparkle(x, 1.6, z, 0xffd24a, 12, { spread: .8 });
+    if (passed(S.homes[0] + .4)) sound('shine');
+    for (let i = 0; i < 3; i++) if (passed(S.balls[0] + i * .38)) sound('hop');
+    if (passed(S.bears[0] + .1)) sound('squeak');
+    if (passed(S.load[0])) sound('pop');
+    if (passed(S.drive[0])) { sound('toot'); sound('chug'); }
+    if (passed(S.unload[0] + .3)) sound('thump');
+    if (passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xa98af0, 22); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n) {
@@ -148,20 +151,23 @@ export function createTidyScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step); time += step;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [momo, kirana, friends, room, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, momo, kirana, friends, room]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, momo, kirana, friends, room]) thing.reset();
     sparkles.clear(); next = time = 0; now = TIDY_GAMES.order[0]; turned = 1.2; calm(); kirana.travel.yaw = -1; update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); momo.set({ yaw: .1, flowers: 10, wrap: .5, foam: 1, grin: 1, mud: 1, suds: 1 }); momo.update(0); toys.train(AT_BOX, .3, 1);
   mergeColoredParts(THREE, scene); // while everything is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC.tidy, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.tidy, tapTargets: [
     { id: 'momo', object: momo.object, hit: momo.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[kirana, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
