@@ -1,3 +1,5 @@
+import { sceneText } from '../core/story-text.js';
+import { getLanguage, setLanguage } from '../core/i18n.js';
 import idText from '../stories/nusantara/lang/id.js';
 import { KALIMANTAN_TIME } from '../stories/nusantara/kalimantan-watch.js';
 import { BALI_TIME } from '../stories/nusantara/bali-watch.js';
@@ -390,4 +392,20 @@ test('Nusantara Kalimantan and Bali Watch integration', () => {
     scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
     loader.unload();
   }
+});
+
+test('Nusantara Watch captions resolve in English and Indonesian', () => {
+  const previous = getLanguage();
+  try {
+    for (const entry of story.scenes.slice(0, 6)) {
+      const scene = { id: entry.id, config: entry };
+      setLanguage('en');
+      assert.equal(entry.narration.length, 7, entry.id);
+      assert.deepEqual(sceneText(story, scene).narration, entry.narration, entry.id);
+      setLanguage('id');
+      assert.equal(idText.scenes[entry.id].narration.length, 7, entry.id);
+      assert.deepEqual(sceneText(story, scene).narration, idText.scenes[entry.id].narration, entry.id);
+      assert.notDeepEqual(sceneText(story, scene).narration, entry.narration, entry.id);
+    }
+  } finally { setLanguage(previous); }
 });
