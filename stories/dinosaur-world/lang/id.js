@@ -106,6 +106,7 @@ export default Object.freeze({
       ]) },
     tyrannosaurus: { title: 'Tyrannosaurus rex',
       text: 'Temui T. rex yang perkasa di dataran banjir berhutan pada akhir Zaman Kapur. Perhatikan kepalanya yang besar, lengannya yang berjari dua, dan kakinya yang kuat.',
+      narration: ["Kenali Tyrannosaurus rex dari akhir Zaman Kapur.","Yang dewasa dan besar panjangnya sekitar dua belas meter.","Tengkorak besarnya memiliki rahang kuat dan gigi tebal.","T. rex memakan hewan lain; mungkin ia berburu dan memakan bangkai.","Ia berjalan dengan dua kaki kuat, seimbang dengan ekor panjangnya.","Ia hidup di dataran rendah hangat dengan sungai dan hutan.","Warna, suara, dan perilaku sosialnya belum diketahui pasti."],
       descriptionPages: pages([
         [NAME, 'Tyrannosaurus rex artinya raja kadal penguasa. Ia salah satu dinosaurus pemakan daging terbesar.'],
         [WHEN, 'T. rex hidup sekitar 68–66 juta tahun lalu, pada akhir Zaman Kapur. Fosilnya ditemukan di Amerika Utara bagian barat.'],
@@ -117,6 +118,7 @@ export default Object.freeze({
       ]) },
     argentinosaurus: { title: 'Argentinosaurus',
       text: 'Temui salah satu hewan darat terbesar yang pernah ada di Patagonia purba. Bandingkan tubuh raksasanya dengan si penjelajah dan lihat ia memakan daun pohon.',
+      narration: ["Kenali Argentinosaurus dari akhir Zaman Kapur.","Panjangnya diperkirakan sekitar 35 meter, tetapi fosilnya tidak lengkap.","Tubuh raksasanya berdiri di atas empat kaki kuat.","Leher panjang membantunya menjangkau tumbuhan di area luas.","Ia memakan tumbuhan di Patagonia purba.","Sungai, alur berpasir, dan dataran banjir hangat membentuk habitatnya.","Ilmuwan masih mempelajari ukuran, bentuk, dan posisi lehernya."],
       descriptionPages: pages([
         [NAME, 'Argentinosaurus artinya kadal dari Argentina. Ia titanosaurus, anggota keluarga sauropoda berleher panjang.'],
         [WHEN, 'Ia hidup pada awal masa Kapur Akhir, kira-kira 95 juta tahun lalu. Tulangnya ditemukan di Patagonia, Argentina.'],

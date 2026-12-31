@@ -6,6 +6,7 @@ import {createTyrannosaurus} from './tyrannosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createRexHabitat,rexHeight,rexRiverCenter,rexRiverWidth} from './rex-habitat.js';
 import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
+import {createTyrannosaurusFilm} from './tyrannosaurus-watch.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {createStorySound} from './audio.js';
 import {createDinosaurAmbient} from './ambient.js';
@@ -44,7 +45,7 @@ export function rexFoodSites(){
 }
 export function createTyrannosaurusScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true}),meta=metadata.scenes.find(s=>s.id==='tyrannosaurus');
-  const template=createStoryScene({...meta,renderScene:scene,...REX_POSE,intro:REX_INTRO,orbitGround:rexHeight,lookUpLimit:82});
+  const template=createStoryScene({...meta,renderScene:scene,...REX_POSE,orbitGround:rexHeight,lookUpLimit:82});
   const foods=rexFoodSites(),clearSpots=REX_HERD.flatMap((o,i)=>{
     const [x,,z]=o.position??[0,0,0],p=REX_PLANS[i].point??[x,z],s=o.scale??1;
     return Array.from({length:7},(_,j)=>[x+(p[0]-x)*j/6,z+(p[1]-z)*j/6,4.4*s]);
@@ -66,11 +67,23 @@ export function createTyrannosaurusScene({THREE,scene,audio}){
   for(const d of dinosaurs)d.update(0);
   const flyer=scene.getObjectByName('Passing pterosaur'),human=createExplorer(THREE,scene,kit,REX_EXPLORER,{flyer,mainHeight:4.8});
   const ambient=createDinosaurAmbient(audio,{behavior,weather:habitat.weather,explorer:human,riverCenter:rexRiverCenter,flyer,callType:'callRex'});
+  // Watch reconstructs the ancient world without present-day people.
+  function resetPose(){
+    ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();
+    for(const dino of dinosaurs){dino.object.visible=true;dino.update(0);}
+    for(const {g} of portions)g.visible=true;
+    human.reset();human.object.visible=true;habitat.reset();
+  }
+  const film=createTyrannosaurusFilm({start(){
+    resetPose();human.object.visible=false;
+    for(const dino of dinosaurs.slice(1))dino.object.visible=false;
+    for(const {g,i} of portions)if(i!==0)g.visible=false;
+  },animal:dinosaurs[0],ground:rexHeight});
   for(const d of dinosaurs)batchDinosaurSurfaces(THREE,d.object);
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
   return {...template.complete({music:MUSIC.tyrannosaurus,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){habitat.update(dt);behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);for(const {g,i} of portions)g.visible=!dinosaurs[i].object.getObjectByName('Food morsel').visible;human.update(dt,behavior.states,habitat.weather);},
-    unload(){ambient.stop();},reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);for(const {g} of portions)g.visible=true;human.reset();habitat.reset();}}),
-    behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
+    update(dt){habitat.update(dt);if(!film.playing)behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);for(const {g,i} of portions)g.visible=(!film.playing||i===0)&&!dinosaurs[i].object.getObjectByName('Food morsel').visible;if(!film.playing)human.update(dt,behavior.states,habitat.weather);},
+    unload(){ambient.stop();},reset(){film.reset();resetPose();}}),
+    watch:film,behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
     humanView:{targetId:human.id,object:human.object,position:[REX_EXPLORER[0],REX_EXPLORER[1]+1.59,REX_EXPLORER[2]],target:REX_POSE.target}};
 }

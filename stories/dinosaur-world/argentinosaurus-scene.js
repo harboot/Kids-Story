@@ -6,6 +6,7 @@ import {batchDinosaurSurfaces} from './dinosaur-geometry.js';
 import {createArgentinosaurus} from './argentinosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createArgentinaHabitat,argentinaHeight,argentinaRiverCenter} from './argentina-habitat.js';
+import {createArgentinosaurusFilm} from './argentinosaurus-watch.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {createStorySound} from './audio.js';
 import {createDinosaurAmbient} from './ambient.js';
@@ -58,7 +59,7 @@ export function argentinoBrowseTrees(){
 }
 export function createArgentinosaurusScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true}),meta=metadata.scenes.find(s=>s.id==='argentinosaurus');
-  const template=createStoryScene({...meta,renderScene:scene,...ARGENTINO_POSE,intro:ARGENTINO_INTRO,framing:{portraitFovScale:1.28},lookUpLimit:85,orbitGround:argentinaHeight});
+  const template=createStoryScene({...meta,renderScene:scene,...ARGENTINO_POSE,framing:{portraitFovScale:1.28},lookUpLimit:85,orbitGround:argentinaHeight});
   const clearSpots=ARGENTINO_HERD.flatMap((o,i)=>{
     const [x,,z]=o.position??[0,0,0],p=ARGENTINO_PLANS[i].point??[x,z],s=o.scale??1;
     return Array.from({length:6},(_,j)=>[x+(p[0]-x)*j/5,z+(p[1]-z)*j/5,10.8*s]);
@@ -73,11 +74,23 @@ export function createArgentinosaurusScene({THREE,scene,audio}){
   for(const d of dinosaurs)d.update(0);
   const flyer=scene.getObjectByName('Passing pterosaur'),human=createExplorer(THREE,scene,kit,ARGENTINO_EXPLORER,{flyer,mainHeight:11.0});
   const ambient=createDinosaurAmbient(audio,{behavior,weather:habitat.weather,explorer:human,riverCenter:argentinaRiverCenter,jurassic:false,flyer,callType:'callArgentino'});
+  // Watch reconstructs the ancient world without present-day people.
+  function resetPose(){
+    ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();
+    for(const dino of dinosaurs){dino.object.visible=true;dino.update(0);}
+    
+    human.reset();human.object.visible=true;habitat.reset();
+  }
+  const film=createArgentinosaurusFilm({start(){
+    resetPose();human.object.visible=false;
+    for(const dino of dinosaurs.slice(1))dino.object.visible=false;
+    
+  },animal:dinosaurs[0],ground:argentinaHeight});
   for(const d of dinosaurs)batchDinosaurSurfaces(THREE,d.object);
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
   return {...template.complete({music:MUSIC.argentinosaurus,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){habitat.update(dt);behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,habitat.weather);},
-    unload(){ambient.stop();},reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();habitat.reset();}}),
-    behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
+    update(dt){habitat.update(dt);if(!film.playing)behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);if(!film.playing)human.update(dt,behavior.states,habitat.weather);},
+    unload(){ambient.stop();},reset(){film.reset();resetPose();}}),
+    watch:film,behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
     humanView:{targetId:human.id,object:human.object,position:[ARGENTINO_EXPLORER[0],ARGENTINO_EXPLORER[1]+1.59,ARGENTINO_EXPLORER[2]],target:ARGENTINO_POSE.target}};
 }
