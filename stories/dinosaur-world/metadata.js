@@ -123,10 +123,12 @@ export const scenes = Object.freeze([Object.freeze({
 }),Object.freeze({
   id:'brachiosaurus',title:'Brachiosaurus',
   text:'Look up at the towering Brachiosaurus in a Jurassic floodplain. Watch its long neck reach for leaves and compare its size with the explorer.',
+  narration:["Meet Brachiosaurus from the Late Jurassic.","A large Brachiosaurus was about 22 metres long.","Its front legs were longer, giving it high shoulders.","Its long neck helped it reach vegetation high in trees.","It was a plant eater with four strong legs.","Rivers, floodplains and conifers filled its habitat.","Scientists still study how it held and moved its neck."],
   descriptionPages:BRACHIOSAURUS_FACTS,
 }),Object.freeze({
   id:'spinosaurus',title:'Spinosaurus',
   text:'Explore a Cretaceous river delta and meet Spinosaurus with its tall sail and paddle-like tail. Watch it search for fish along the bank.',
+  narration:["Meet Spinosaurus from the Late Cretaceous.","A large adult may have been about 14 metres long.","Tall bones formed a sail above its back.","Its long jaws and cone-shaped teeth suggest a diet of fish.","It lived near ancient rivers and deltas in North Africa.","Its deep tail may have helped in water, but how is debated.","Scientists still debate how much time it spent swimming."],
   descriptionPages:SPINOSAURUS_FACTS,
 }),Object.freeze({
   id:'tyrannosaurus',title:'Tyrannosaurus rex',
