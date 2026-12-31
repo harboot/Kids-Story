@@ -26,10 +26,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'steampower',
   title: 'Power from Steam',
   text: 'Niko and Lumi see how heat turns water into steam. The steam spins a turbine connected to a generator, which makes electricity. After the steam cools back into water, it can be used again!',
+  narration:["Niko and Lumi explore a steam power model.","Heat begins warming the water.","The water grows hot enough to make steam.","Steam flows toward the turbine.","The moving steam turns the turbine.","The turbine turns a generator to make electricity.","The steam cools back into water and can be used again."],
 }), Object.freeze({
   id: 'generator',
   title: 'The Generator',
   text: 'Look inside the generator with Niko and Lumi! A spinning magnet changes the magnetic field through the fixed copper coils, making electricity. When the magnet spins faster, the little lamp shines brighter.',
+  narration:["Niko and Lumi look inside a generator model.","A drive will start the generator turning.","The drive begins to turn the magnet.","The magnet spins inside fixed copper coils.","Its moving magnetic field changes through the coils.","This change makes electricity; faster rotation increases output.","The lamp grows brighter as the generator turns faster."],
 }), Object.freeze({
   id: 'powerlines',
   title: 'The Power Lines',

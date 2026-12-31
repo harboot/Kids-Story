@@ -1,3 +1,5 @@
+import { STEAM_TIME } from '../stories/electricity/steam-watch.js';
+import { GENERATOR_TIME } from '../stories/electricity/generator-watch.js';
 import { WIND_TIME } from '../stories/electricity/wind-watch.js';
 import { SOLAR_TIME } from '../stories/electricity/solar-watch.js';
 import { CITY_TIME } from '../stories/electricity/city-night-watch.js';
@@ -372,10 +374,11 @@ test('Scene 5: heat, steam, turbine, electricity and water return follow a repla
   const {loader,scene}=buildScene(story.load().sceneFactories,4);
   const find=name=>scene.scene.getObjectByName(name);
   const heater=find('Steam heat indicator'),steam=find('Steam moving to turbine'),runner=find('Steam turbine runner'),shaft=find('Steam common drive shaft'),rotor=find('Steam generator rotor'),indicator=find('Steam electricity indicator'),lamp=find('Steam exhibit lamp'),water=find('Condensed water returning');
-  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,STEAM_TIME(Math.min(scriptTime,STEAM_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   assert.ok(find('Cooling tower water mist').isInstancedMesh);
   for(let replay=0;replay<2;replay++){
-    scene.reset();run(1);
+    scene.reset();scene.watch.start();scriptTime=filmTime=0;run(1);
     assert.equal(heater.material.emissiveIntensity,0);assert.equal(runner.rotation.x,0);
     assert.equal(indicator.material.emissiveIntensity,0);assert.equal(steam.visible,false);
     run(1.7);assert.ok(heater.material.emissiveIntensity>2);
@@ -390,6 +393,7 @@ test('Scene 5: heat, steam, turbine, electricity and water return follow a repla
     assert.ok(indicator.material.emissiveIntensity>2.5&&lamp.material.emissiveIntensity>2.4);
     assert.ok(water.visible);
   }
+  scene.reset();
   const heat=scene.tapTargets.find(t=>t.id==='steam-heat');
   assert.equal(heat.cinematic(),STEAM_CINEMATIC);heat.onTap({});run(1.9);
   assert.ok(indicator.material.emissiveIntensity<.1);
@@ -423,14 +427,15 @@ test('Scene 6: stationary coils, rotating magnet, alternating voltage and speed-
   const {loader,scene}=buildScene(story.load().sceneFactories,5);
   const find=name=>scene.scene.getObjectByName(name);
   const rotor=find('Generator magnet rotor'),shaft=find('Generator drive shaft'),wheel=find('Generator drive wheel'),stator=find('Fixed generator stator'),field=find('Rotating magnetic field lines'),trace=find('Generator alternating voltage waveform'),lamp=find('Generator lamp bulb'),out=find('Generator output indicator');
-  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,GENERATOR_TIME(Math.min(scriptTime,GENERATOR_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   const amplitude=()=>{const p=trace.geometry.attributes.position;let lo=Infinity,hi=-Infinity;for(let i=0;i<p.count;i++){lo=Math.min(lo,p.getY(i));hi=Math.max(hi,p.getY(i));}return hi-lo;};
   const initial=stator.rotation.z;
   assert.equal(stator.children.filter(x=>x.name==='Generator fixed copper coil').length,8);
   assert.equal(field.parent,rotor);
   assert.ok(find('Red magnet pole')&&find('Blue magnet pole'));
   for(let replay=0;replay<2;replay++){
-    scene.reset();run(1.5);
+    scene.reset();scene.watch.start();scriptTime=filmTime=0;run(1.5);
     assert.equal(rotor.rotation.z,0);assert.equal(lamp.material.emissiveIntensity,0);
     assert.equal(amplitude(),0);assert.ok(field.visible);
     run(3.9);
@@ -442,6 +447,7 @@ test('Scene 6: stationary coils, rotating magnet, alternating voltage and speed-
     assert.ok(amplitude()>smallWave);
     assert.equal(stator.rotation.z,initial);
   }
+  scene.reset();
   const rotorTap=scene.tapTargets.find(t=>t.id==='generator-rotor');
   assert.equal(rotorTap.cinematic(),GENERATOR_CINEMATIC);rotorTap.onTap({});run(1.8);
   assert.ok(lamp.material.emissiveIntensity<.1);assert.ok(amplitude()<.04);
