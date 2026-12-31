@@ -4,7 +4,8 @@ import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createWestJavaFilm } from './west-java-watch.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { journeyPose } from './camera.js';
@@ -67,7 +68,7 @@ export const BALL_TIMES = Object.freeze({ in: 1.2, out: 1.5, end: 4 });
 export const CAT_TIMES = Object.freeze({ walk: [0, 2], half: [2, 2.8], look: [2.8, 4.8], through: [4.8, 5.6], end: 7.4 });
 
 export function createWestJavaScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'west-java'), ...WEST_JAVA_POSE, renderScene: scene, intro: WEST_JAVA_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'west-java'), ...WEST_JAVA_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0x9ad4f0, fog: [50, 130], fogColor: 0xd8ecdc, hemisphere: [0xfffaf0, 0x7a9a58, 2.2], sun: { color: 0xfff0cc, intensity: 2.2, position: [7, 11, 9] } });
   const yard = createYard(THREE, scene, kit, { sound });
@@ -82,16 +83,17 @@ export function createWestJavaScene({ THREE, scene, audio, reducedMotion = () =>
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = ({ x, z, yaw }, amount = 16) => { const [px, , pz] = doorPoint({ x, z, yaw }, .3); sparkle(px, 1.5, pz, 0xffd0f0, amount); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createWestJavaFilm({ steps: S, resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const walks = [{ trip: TRIPS.nara, plan: IN_AT_A }, { trip: TRIPS.back, plan: IN_AT_B }].map(({ trip, plan }) => ({ trip, plan, clock: createActionClock(trip.end + .5, { onEnd: calm }) }));
   const concert = createActionClock(CONCERT.end, { onEnd: calm }), circles = createActionClock(TRIPS.circles.end + .5, { onEnd: calm }), roll = createActionClock(BALL_TIMES.end), prowl = createActionClock(CAT_TIMES.end);
   const busy = () => circles.active || concert.active || walks.some(walk => walk.clock.active);
   // Nara's taps take turns: in at A, in at B, then the angklung.
   const stories = [...walks, { plan: CONCERT_CINEMATIC, clock: concert }];
   let next = 0;
-  const free = () => clock.settled && !busy() && !nara.busy;
+  const free = () => !film.playing && !busy() && !nara.busy;
   const naraTap = { cinematic: () => (free() ? stories[next].plan : null), onTap() { if (!free()) { nara.onTap(); return; } stories[next].clock.start(); next = (next + 1) % stories.length; } };
-  const bimoTap = createStoryTap({ ready: () => clock.settled && !busy() && !bimo.busy, playing: () => circles.active, start: () => circles.start(), react: () => bimo.onTap() });
+  const bimoTap = createStoryTap({ ready: () => !film.playing && !busy() && !bimo.busy, playing: () => circles.active, start: () => circles.start(), react: () => bimo.onTap() });
   const heading = new Map([[nara, L.nara.yaw], [bimo, L.bimo.yaw]]);
 
   function calm() {
@@ -118,12 +120,12 @@ export function createWestJavaScene({ THREE, scene, audio, reducedMotion = () =>
   function opening(t, dt) {
     doors.forEach((door, i) => { // each door springs up out of the ground
       const u = Math.max(0, Math.min(1, span(t, S.doors[i]))); door.grow = smooth(u) + .12 * Math.sin(Math.PI * u) * u;
-      if (clock.passed(S.doors[i][0] + .2)) { sound('shimmer'); glow([A, B][i], 26); }
+      if (passed(S.doors[i][0] + .2)) { sound('shimmer'); glow([A, B][i], 26); }
     });
-    const go = t - S.bimo; travel(bimo, TRIPS.bimo, go, dt, step => clock.passed(S.bimo + step));
+    const go = t - S.bimo; travel(bimo, TRIPS.bimo, go, dt, step => passed(S.bimo + step));
     const boo = hold(t, S.surprise, .5); bimo.travel.hop = Math.max(boo, hold(t, [S.wave[0] + .2, S.wave[1] - .6], .7) * .6); bimo.travel.cheer = Math.max(boo, hold(t, [.5, 1.4], .5));
     const gone = t - S.nara;
-    if (gone > 0) travel(nara, TRIPS.nara, gone, dt, step => clock.passed(S.nara + step), {});
+    if (gone > 0) travel(nara, TRIPS.nara, gone, dt, step => passed(S.nara + step), {});
     else { // she looks after him into the first door, then turns round: there he is
       const look = t < S.bimo + .5 ? L.nara.yaw : t < S.surprise[0] + .1 ? -2.1 : 1.35;
       heading.set(nara, turnToward(heading.get(nara), look, dt, 4)); Object.assign(nara.travel, { weight: 1, x: L.nara.x, z: L.nara.z, yaw: heading.get(nara) });
@@ -131,8 +133,8 @@ export function createWestJavaScene({ THREE, scene, audio, reducedMotion = () =>
     nara.travel.gasp = Math.max(hold(t, [.6, 1.5], .5), hold(t, [S.surprise[0] + .2, S.surprise[1] - .5], .45)); nara.travel.wave = hold(t, S.wave, .8); bimo.travel.wave = hold(t, S.wave, .8);
     for (const who of [wulan, tono]) { who.travel.gasp = hold(t, [.8, 2.2], .6); who.travel.cheer = hold(t, [S.nara + TRIPS.nara.end - .6, 12.4], .7); }
     teacher.travel.clap = hold(t, [11, 12.8], .7);
-    if (clock.passed(1.3)) sound('gasp'); if (clock.passed(S.bimo)) sound('run');
-    if (clock.passed(S.surprise[0] + .15)) { sound('giggle'); sparkle(L.bimo.x, 1.7, L.bimo.z, 0xfff0a0, 10); } if (clock.passed(S.nara)) sound('steps'); if (clock.passed(S.wave[0] + .2)) sound('cheer');
+    if (passed(1.3)) sound('gasp'); if (passed(S.bimo)) sound('run');
+    if (passed(S.surprise[0] + .15)) { sound('giggle'); sparkle(L.bimo.x, 1.7, L.bimo.z, 0xfff0a0, 10); } if (passed(S.nara)) sound('steps'); if (passed(S.wave[0] + .2)) sound('cheer');
   }
 
   function play(dt) {
@@ -184,24 +186,27 @@ export function createWestJavaScene({ THREE, scene, audio, reducedMotion = () =>
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     for (const door of doors) door.open = 0;
-    const t = clock.update(step);
-    if (!clock.settled) { opening(t, step); ball.move(-1, false); prowling(-1, 0); } else play(step);
+    const t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) { opening(t, step); ball.move(-1, false); prowling(-1, 0); } else play(step);
     const show = smooth(nara.travel.carry); nara.instrument.holder.visible = show > .02; nara.instrument.holder.scale.setScalar(Math.max(.01, show));
+    passed = () => false;
     for (const thing of [...everyone, ...doors, cat, twin, yard, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, ...walks.map(walk => walk.clock), concert, circles, roll, prowl, bimoTap, ...everyone, ...doors, cat, twin, yard]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ ...walks.map(walk => walk.clock), concert, circles, roll, prowl, bimoTap, ...everyone, ...doors, cat, twin, yard]) thing.reset();
     sparkles.clear(); next = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const who of everyone) mergeColoredParts(THREE, who.object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.westJava, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.westJava, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
     ...[...everyone.slice(2), ...doors, ...yard.targets].map(targetOf),
-    { id: 'cat', object: cat.object, hit: catHit, onTap() { if (clock.settled) prowl.start(); sound('meow'); } },
-    { id: 'ball', object: ball.object, hit: ball.hit, onTap() { if (clock.settled) roll.start(); sound('bounce'); } },
-  ].map(toTapTarget) });
+    { id: 'cat', object: cat.object, hit: catHit, onTap() { if (!film.playing) prowl.start(); sound('meow'); } },
+    { id: 'ball', object: ball.object, hit: ball.hit, onTap() { if (!film.playing) roll.start(); sound('bounce'); } },
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
 

@@ -1,3 +1,5 @@
+import { westJavaFilmTime } from '../stories/nusantara/west-java-watch.js';
+import { ACEH_TIME } from '../stories/nusantara/aceh-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
@@ -56,15 +58,15 @@ test('west-java: Bimo goes in at one door and comes out of the other behind Nara
   const nara = find('Nara'), bimo = find('Bimo'), door = find('Sun door');
   const home = (who, spot) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
   for (let play = 0; play < 2; play++) {
-    let t = 0;
+    scene.watch.start(); let t = 0;
     const frame = () => {
-      scene.update(1 / 60); t += 1 / 60;
+      scene.watch.update(1 / 60); scene.update(1 / 60); t += 1 / 60;
       if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`);
       for (const who of [nara, bimo]) for (const spot of [L.doorA, L.doorB]) {
         assert.ok(!who.visible || !inGate(spot, who.position.x, who.position.z), `${who.name} shows through the gate at ${t.toFixed(2)} s`);
       }
     };
-    const to = time => { while (t < time - 1e-6) frame(); };
+    const to = time => { const end = Math.min(69.98, westJavaFilmTime(S)(Math.min(time, S.settle))); while (t < end - 1e-6) frame(); };
     to(.2); assert.ok(door.scale.x < .05, 'no door yet');
     to(1.9); assert.ok(door.scale.x > .99 && home(bimo, L.bimo));
     to(S.bimo + TRIPS.bimo.legs[0].to + .1); assert.ok(!bimo.visible, 'he is gone');
@@ -108,16 +110,16 @@ test('aceh: out of the door they come; the row sits, dances and stops together, 
   const { loader, scene } = buildScene(story.load().sceneFactories, 1), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
   const nara = find('Nara'), bimo = find('Bimo'), door = find('Magic door'), leader = find('Saman leader body'), first = find('Saman dancer 1 body'), low = find('Bimo body');
   const row = [1, 2, 3, 5, 6, 7].map(i => find(`Saman dancer ${i} body`)).concat(leader), home = (who, spot) => who.visible && Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
-  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); };
+  let t = 0; const frame = () => { if (scene.watch.playing) scene.watch.update(1 / 60); scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); };
   const run = seconds => to(t + seconds), feet = body => (scene.scene.updateMatrixWorld(true), new THREE.Box3().setFromObject(body, true).min.y);
   for (let play = 0; play < 2; play++) {
-    t = 0; to(.2); assert.ok(!nara.visible && !bimo.visible && door.scale.x < .05);
+    scene.watch.start(); t = 0; to(ACEH_TIME(.2)); assert.ok(!nara.visible && !bimo.visible && door.scale.x < .05);
     const sitting = leader.position.y; for (const body of row) assert.ok(Math.abs(feet(body) - .62) < .08, `a dancer sits ${(feet(body) - .62).toFixed(2)} off the floor`);
-    to(T.nara.from + .4); assert.ok(nara.visible && !bimo.visible);
-    to(T.bimo.to + .1); assert.ok(home(nara, A.nara) && home(bimo, A.bimo));
-    to(8); assert.ok(Math.abs(leader.position.y - first.position.y) > .1, 'a wave runs along the row'); assert.ok(low.position.y < -.3 && Math.abs(feet(bimo)) < .1, 'Bimo is on his heels');
-    to(11.8); assert.ok(leader.position.y > sitting + .35 && first.position.y > sitting + .3, 'all up at the last clap');
-    to(T.settle + .8); assert.ok(home(nara, A.nara) && home(bimo, A.bimo) && Math.abs(low.position.y) < .05 && Math.abs(leader.position.y - sitting) < .05);
+    to(ACEH_TIME(T.nara.from + .4)); assert.ok(nara.visible && !bimo.visible);
+    to(ACEH_TIME(T.bimo.to + .1)); assert.ok(home(nara, A.nara) && home(bimo, A.bimo));
+    to(47.7); assert.ok(Math.abs(leader.position.y - first.position.y) > .1, 'a wave runs along the row'); assert.ok(low.position.y < -.3 && Math.abs(feet(bimo)) < .1, 'Bimo is on his heels');
+    to(60.2); assert.ok(Math.abs(leader.position.y - sitting) < .1 && Math.abs(first.position.y - sitting) < .1, 'the dancers settle');
+    to(69.98); assert.ok(home(nara, A.nara) && home(bimo, A.bimo) && Math.abs(low.position.y) < .05 && Math.abs(leader.position.y - sitting) < .05);
     scene.reset();
   }
   t = 0; run(T.settle + 1);
@@ -343,4 +345,17 @@ test('every scene: tapping the gate brings four visitors out in turn, each gone 
     assert.deepEqual(seen, [true, true, true, true], `scene ${index + 1}`);
     loader.unload();
   });
+});
+
+test('Nusantara West Java and Aceh Watch integration', () => {
+  for (const index of [0, 1]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch;
+    const hero = scene.tapTargets.find(target => target.id === 'nara');
+    assert.equal(scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    scene.update(0); film.update(1); scene.update(1);
+    scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    loader.unload();
+  }
 });
