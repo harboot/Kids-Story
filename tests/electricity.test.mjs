@@ -1,3 +1,5 @@
+import { CITY_TIME } from '../stories/electricity/city-night-watch.js';
+import { HYDRO_TIME } from '../stories/electricity/hydro-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/electricity/index.js';
@@ -59,12 +61,13 @@ checkCameraClearance(story.id,[
 test('Scene 1 opens in a bright city and ends in blackout with battery flashlights, replayable',()=>{
   const {loader,scene}=buildScene(story.load().sceneFactories,0);
   const find=name=>scene.scene.getObjectByName(name);
-  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,CITY_TIME(Math.min(scriptTime,CITY_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   const bulb=find('City street light bulb'),billboard=find('Billboard screen'),light=find('Blackout street light');
   const torches=[1,2,3].map(i=>({object:find('Battery flashlight '+i),light:find('Battery flashlight light '+i),beam:find('Flashlight beam '+i)}));
   assert.equal(scene.tapTargets.filter(t=>t.id.startsWith('city-person-')).length,5);
   for(let replay=0;replay<2;replay++){
-    scene.reset();const start=find('Niko').position.x,pedStart=find('City pedestrian 1').position.x;run(1);
+    scene.reset();scene.watch.start();scriptTime=filmTime=0;const start=find('Niko').position.x,pedStart=find('City pedestrian 1').position.x;run(1);
     assert.ok(find('Niko').position.x>start&&find('City pedestrian 1').position.x>pedStart);
     assert.ok(light.intensity>10&&bulb.material.emissiveIntensity>2);
     assert.ok(billboard.material.color.r>0);
@@ -81,6 +84,7 @@ test('Scene 1 opens in a bright city and ends in blackout with battery flashligh
     assert.equal(light.intensity,0);assert.equal(bulb.material.emissiveIntensity,0);
     assert.ok(torches.every(t=>t.light.intensity>10),'battery lights remain on after the cinematic');
   }
+  scene.reset();
   const moonlight=scene.scene.children.find(n=>n.isHemisphereLight);
   assert.ok(moonlight.intensity>=.4&&moonlight.intensity<.55,'slightly brighter moonlight, not a powered lamp');
   const flies=find('Flying fireflies');
@@ -111,10 +115,11 @@ test('Scene 1 has a large world, mobile budget, and a valid original score',()=>
 test('Scene 2: water opens first, then the linked turbine and generator produce electricity, replayable',()=>{
   const {loader,scene}=buildScene(story.load().sceneFactories,1);
   const find=name=>scene.scene.getObjectByName(name);
-  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,HYDRO_TIME(Math.min(scriptTime,HYDRO_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   const indicator=find('Generated electricity indicator'),wheel=find('Turbine runner'),shaft=find('Common drive shaft'),rotor=find('Generator rotor');
   for(let replay=0;replay<2;replay++){
-    scene.reset();run(1);
+    scene.reset();scene.watch.start();scriptTime=filmTime=0;run(1);
     assert.equal(wheel.rotation.x,0);
     assert.ok(indicator.material.emissiveIntensity<.01);
     run(2);assert.ok(find('Intake shutter').position.y>.2);
@@ -127,6 +132,7 @@ test('Scene 2: water opens first, then the linked turbine and generator produce 
     assert.ok(find('Village window').material.emissiveIntensity>2);
     assert.equal(wheel.rotation.x,rotor.rotation.x);
   }
+  scene.reset();
   const gate=scene.tapTargets.find(t=>t.id==='gate');
   assert.equal(gate.cinematic(),HYDRO_CINEMATIC);gate.onTap({});run(2);
   assert.ok(indicator.material.emissiveIntensity<.01);

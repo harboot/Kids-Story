@@ -12,9 +12,11 @@ export default Object.freeze({
   scenes: { 'power-outage': {
     title: 'Saat Listrik Padam',
     text: 'Niko dan Lumi berjalan-jalan di kota yang terang pada malam hari. Tiba-tiba listrik padam, dan orang-orang memakai senter untuk melihat dalam gelap! Niko dan Lumi memutuskan untuk mencari tahu dari mana listrik berasal.',
+    narration:["Kota bersinar oleh lampu pada malam hari.","Niko dan Lumi berjalan di alun-alun yang terang.","Lampu jalan dan jendela bersinar di sekeliling mereka.","Tiba-tiba listrik padam!","Orang-orang menyalakan senter agar bisa melihat.","Lumi tetap menyala karena robot itu memakai baterai.","Niko dan Lumi ingin tahu dari mana listrik berasal."],
   }, hydropower: {
     title: 'Listrik dari Air',
     text: 'Niko dan Lumi mengunjungi bendungan besar. Air yang mengalir memutar turbin, lalu turbin memutar generator untuk menghasilkan listrik. Lihat, lampu-lampu di desa menyala!',
+    narration:["Niko dan Lumi mengunjungi bendungan besar.","Air tertahan di belakang bendungan.","Pintu air terbuka untuk mengalirkan air.","Air yang mengalir menuju turbin.","Gerakan air memutar turbin.","Turbin memutar generator untuk menghasilkan listrik.","Lihat! Listrik membuat lampu desa menyala."],
   }, windpower: {
     title: 'Listrik dari Angin',
     text: 'Wusss! Niko dan Lumi melihat angin memutar baling-baling raksasa. Baling-baling memutar generator untuk menghasilkan listrik.',

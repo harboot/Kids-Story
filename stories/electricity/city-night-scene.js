@@ -1,12 +1,13 @@
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
-import { createStoryClock,createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
+import { createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { FAR } from '../../core/outside.js';
 import { createKit } from './props.js';
 import { createNightCity,nightCityGround } from './night-city.js';
 import { createCityPedestrians } from './city-pedestrians.js';
 import { createNiko,createLumi } from './characters.js';
+import { createCityFilm } from './city-night-watch.js';
 import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -48,19 +49,20 @@ function createFireflies(THREE,scene){
 }
 function reaction(){let age=4,amount=0;return {trigger(){age=0;},update(dt){age+=dt;const goal=hold(age,[0,1.65],.7);amount+=Math.max(-dt*2.8,Math.min(dt*2.8,goal-amount));return amount;},reset(){age=4;amount=0;}};}
 export function createCityNightScene({THREE,scene,audio,signal,reducedMotion=()=>false}){
-  const template=createStoryScene({...metadata.scenes[0],...CITY_POSE,orbitGround:nightCityGround,renderScene:scene,intro:CITY_INTRO});
+  const template=createStoryScene({...metadata.scenes[0],...CITY_POSE,orbitGround:nightCityGround,renderScene:scene});
   const kit=createKit(THREE,scene),{hemisphere,sun}=setupSceneLighting(THREE,scene,{sky:0x1c2944,fog:[40,110],fogColor:0x27364e,
     hemisphere:[0xb5caff,0x59677d,1.3],sun:{color:0xa6bbeb,intensity:.65,position:[-10,13,5]}});
   const city=createNightCity(THREE,scene,kit,{signal}),pedestrians=createCityPedestrians(THREE,scene,kit),fireflies=createFireflies(THREE,scene);
   const niko=createNiko(THREE,scene,{x:-.9,z:1.7}),lumi=createLumi(THREE,scene,kit,{x:1.1,z:1.7});
   const sound=createStorySound(audio),react=Object.fromEntries([...city.targets.map(t=>t.id),'niko','lumi'].map(id=>[id,reaction()]));
   const tap=id=>()=>{react[id].trigger();sound(id==='niko'?'hello':id==='lumi'?'robot':id==='city-billboard'?'tv':'lamp');};
-  const clock=createStoryClock({settle:S.settle,reducedMotion}),action=createActionClock(CITY_CINEMATIC.duration);
-  const story=createStoryTap({plan:CITY_CINEMATIC,ready:()=>clock.settled&&!action.active,playing:()=>action.active,start:()=>action.start(),react:tap('niko')});
+  let storyTime=0,passed=()=>false;
+  const film=createCityFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}}),action=createActionClock(CITY_CINEMATIC.duration);
+  const story=createStoryTap({plan:CITY_CINEMATIC,ready:()=>!film.playing&&!action.active,playing:()=>action.active,start:()=>action.start(),react:tap('niko')});
   let time=0;
   function update(dt){
-    time+=dt;const t=clock.update(dt),n=action.update(dt);let power=0,look=0,hello=0,walk=0,blackout=1,elapsed=S.settle;
-    const opening=!clock.settled;
+    time+=dt;const t=storyTime,n=action.update(dt);let power=0,look=0,hello=0,walk=0,blackout=1,elapsed=S.settle;
+    const opening=!!film.playing;
     if(opening){
       power=1-smooth(span(t,[S.outage,S.outage+.8]));
       blackout=smooth(span(t,[S.flashlights,S.flashlights+.9]));elapsed=t;
@@ -69,9 +71,9 @@ export function createCityNightScene({THREE,scene,audio,signal,reducedMotion=()=
       niko.object.position.z=lumi.object.position.z=1.7-.75*(1-progress);
       niko.object.rotation.y=lumi.object.rotation.y=1.12*(1-smooth(span(t,[2.1,3.1])));
       look=hold(t,[6.4,12.0],.7);hello=hold(t,[10.1,12.3],.7);
-      if(clock.passed(S.outage))sound('outage');
-      if(clock.passed(S.flashlights))sound('lamp');
-      if(clock.passed(10.1))sound('hello');
+      if(passed(S.outage))sound('outage');
+      if(passed(S.flashlights))sound('lamp');
+      if(passed(10.1))sound('hello');
     }else{
       niko.object.position.set(-.9,.15,1.7);lumi.object.position.set(1.1,.15,1.7);
       niko.object.rotation.y=lumi.object.rotation.y=0;
@@ -90,10 +92,12 @@ export function createCityNightScene({THREE,scene,audio,signal,reducedMotion=()=
     pedestrians.update(reducedMotion()?0:dt,{elapsed,walkingUntil:5.5,blackout,immediate:reducedMotion()});
     // Residual moonlight keeps the two friends readable against the unlit street.
     hemisphere.intensity=.43+.84*power;sun.intensity=.26+.37*power;
+    passed=()=>false;
     niko.update(dt,{hello:Math.max(hello,react.niko.update(dt)),look,walk});
     lumi.update(dt,Math.max(look*.75,react.lumi.update(dt)));
   }
-  function reset(){time=0;clock.reset();action.reset();story.reset();niko.reset();lumi.reset();pedestrians.reset();for(const r of Object.values(react))r.reset();update(0);}
+  function resetPose(){storyTime=0;passed=()=>false;time=0;action.reset();story.reset();niko.reset();lumi.reset();pedestrians.reset();for(const r of Object.values(react))r.reset();update(0);}
+  function reset(){film.reset();resetPose();}
   mergeColoredParts(THREE,scene);reset();
-  return template.complete({update,reset,music:MUSIC['power-outage'],tapTargets:[...city.targets.map(t=>({...t,onTap:tap(t.id)})),...pedestrians.targets.map(t=>({...t,onTap:()=>{t.onTap();sound('hello');}})),{...niko,onTap:story.onTap,cinematic:story.cinematic},{...lumi,onTap:tap('lumi')}].map(toTapTarget)});
+  return { ...template.complete({update,reset,music:MUSIC['power-outage'],tapTargets:[...city.targets.map(t=>({...t,onTap:tap(t.id)})),...pedestrians.targets.map(t=>({...t,onTap:()=>{t.onTap();sound('hello');}})),{...niko,onTap:story.onTap,cinematic:story.cinematic},{...lumi,onTap:tap('lumi')}].map(toTapTarget)}),watch:film };
 }
