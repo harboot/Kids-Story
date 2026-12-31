@@ -9,7 +9,7 @@ import {buildScene} from './helpers/story-checks.mjs';
 test('Electricity films restore Play and resolve bilingual captions',()=>{
   const previous=getLanguage();
   try {
-    for(const [i,targetId] of [[0,'niko'],[1,'gate'],[2,'wind-turbine'],[3,'solar-panel']]){
+    for(const [i,targetId] of [[0,'niko'],[1,'gate'],[2,'wind-turbine'],[3,'solar-panel'],[4,'steam-heat'],[5,'generator-rotor']]){
       const {loader,scene}=buildScene(story.load().sceneFactories,i),film=scene.watch;
       const entry=story.scenes[i],hero=scene.tapTargets.find(t=>t.id===targetId);
       try {
@@ -51,6 +51,24 @@ test('Electricity films restore Play and resolve bilingual captions',()=>{
           scene.update(1);assert.ok(lamp.material.emissiveIntensity<.5);assert.equal(output.material.emissiveIntensity,0);
           film.update(30);scene.update(1);assert.ok(lamp.material.emissiveIntensity<.5);
           film.update(30);scene.update(1);assert.ok(lamp.material.emissiveIntensity>2.5);assert.ok(output.material.emissiveIntensity>2);
+        }
+        if(i===4){
+          const heater=scene.scene.getObjectByName('Steam heat indicator'),steam=scene.scene.getObjectByName('Steam moving to turbine');
+          const runner=scene.scene.getObjectByName('Steam turbine runner'),rotor=scene.scene.getObjectByName('Steam generator rotor');
+          const output=scene.scene.getObjectByName('Steam electricity indicator'),water=scene.scene.getObjectByName('Condensed water returning');
+          assert.equal(heater.material.emissiveIntensity,0);assert.equal(runner.rotation.x,0);
+          film.update(20);scene.update(1);assert.ok(heater.material.emissiveIntensity>2);assert.equal(runner.rotation.x,0);
+          film.update(20);scene.update(1);assert.ok(steam.visible);assert.notEqual(runner.rotation.x,0);
+          assert.equal(runner.rotation.x,rotor.rotation.x);assert.equal(output.material.emissiveIntensity,0);
+          film.update(25);scene.update(1);assert.ok(output.material.emissiveIntensity>2.5);assert.ok(water.visible);
+        }
+        if(i===5){
+          const rotor=scene.scene.getObjectByName('Generator magnet rotor'),shaft=scene.scene.getObjectByName('Generator drive shaft');
+          const stator=scene.scene.getObjectByName('Fixed generator stator'),lamp=scene.scene.getObjectByName('Generator lamp bulb');
+          const fixed=stator.rotation.z;assert.equal(rotor.rotation.z,0);assert.equal(lamp.material.emissiveIntensity,0);
+          film.update(40);scene.update(1);assert.notEqual(rotor.rotation.z,0);assert.equal(rotor.rotation.z,shaft.rotation.z);
+          const slow=lamp.material.emissiveIntensity;assert.ok(slow>0);assert.equal(stator.rotation.z,fixed);
+          film.update(20);scene.update(1);assert.ok(lamp.material.emissiveIntensity>slow);assert.equal(stator.rotation.z,fixed);
         }
         scene.reset();assert.equal(film.playing,false);assert.ok(hero.cinematic());
       }finally{loader.unload();}
