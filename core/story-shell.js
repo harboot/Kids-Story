@@ -388,6 +388,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const HUMAN_VIEW_FADE = { fadeOut: .48, fadeIn: .62 };
   function switchHumanCamera(change) {
     if (fade.active || picker.open) return false;
+    taps.cancel();
+    orbit?.release();
     if (reducedMotion()) { change(); return true; }
     return fade.start(change, HUMAN_VIEW_FADE);
   }
@@ -541,7 +543,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
-    enabled: () => root.dataset.state === 'playing' && !watching && !ar.busy && Boolean(active) && !active.reading && !fade.active && !picker.open && !drone?.mapping,
+    enabled: () => root.dataset.state === 'playing' && !document.hidden && !pageSuspended && !display.lost && !watching && !ar.busy && Boolean(active) && !active.reading && !fade.active && !menuOpen() && !drone?.mapping,
     runAction(target, hit) {
       loop.boost();
       audio.unlock();
@@ -724,6 +726,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
 
   // The opening cinematic: on every scene start and from the button on the story card.
   function playIntro() {
+    taps.cancel();
+    orbit?.release();
     leaveHumanView();
     focus.stop();
     focusSize = null;
@@ -875,26 +879,32 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     if (active.watch && !drone) startWatching();
     else playIntro();
   });
-  prev.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(-1); });
-  next.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') manager.navigate(1); });
+  function navigateScene(direction) {
+    if (manager.navigate(direction)) { taps.cancel(); orbit?.release(); }
+  }
+  prev.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') navigateScene(-1); });
+  next.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') navigateScene(1); });
+  addEventListener('blur', () => orbit?.release());
   addEventListener('keydown', event => {
     if (puzzleOpen) return;
     if (watching) { if (event.key === 'Escape') stopWatching(true); return; }
-    if (root.dataset.state !== 'playing' || ar.busy || menuOpen() || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
+    if (root.dataset.state !== 'playing' || document.hidden || pageSuspended || display.lost || ar.busy || menuOpen() || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      taps.cancel();
       loop.boost();
       intro.hurry();
       focus.release();
       orbit?.nudge(event.key === 'ArrowLeft' ? KEY_TURN : -KEY_TURN);
       poseCamera();
     } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && orbit?.home) {
+      taps.cancel();
       loop.boost();
       intro.hurry();
       focus.release();
       orbit.nudge(0, event.key === 'ArrowUp' ? KEY_TURN : -KEY_TURN);
       poseCamera();
-    } else if (event.key === 'PageUp' || event.key === 'PageDown') manager.navigate(event.key === 'PageUp' ? -1 : 1);
+    } else if (event.key === 'PageUp' || event.key === 'PageDown') navigateScene(event.key === 'PageUp' ? -1 : 1);
   });
 
   // Deep links (?story=little-mermaid&scene=under-the-sea) skip the picker and resume the linked scene.
