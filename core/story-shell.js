@@ -102,6 +102,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const watchButton = $('#watch-story'), watchCaption = $('#watch-caption');
   let watching = null;
   const watchNarration = createWatchNarration();
+  $('#sound')?.addEventListener('click', () => watchNarration.refreshMute());
   const watchShade = $('#watch-shade');
   let fadeBack = 0; // seconds left of coming back from dark after a film
   function watchCaptions(watch) {

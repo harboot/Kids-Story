@@ -1,0 +1,24 @@
+name: Temporary narration manifest
+on:
+  push:
+    branches: [codex/watch-narration-settings]
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/watch-narration-settings
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/generate-sw.mjs
+      - run: |
+          rm .github/workflows/narration-manifest-temporary.yml
+          git config user.name github-actions\[bot\]
+          git config user.email 41898282+github-actions\[bot\]@users.noreply.github.com
+          git add sw.js .github/workflows/narration-manifest-temporary.yml
+          git commit -m "Generate narration service worker manifest"
+          git push

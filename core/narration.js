@@ -116,6 +116,7 @@ export function createWatchNarration() {
       if (ticket !== generation) return;
       objectUrl = URL.createObjectURL(blob);
       audio = new Audio(objectUrl);
+      audio.muted = storage.get('kids-story-muted') === '1';
       audio.currentTime = Math.max(0, clock());
       if (playing) audio.play().catch(() => {});
     } catch { /* Narration is optional; captions still work. */ }
@@ -123,11 +124,12 @@ export function createWatchNarration() {
   function sync(time) {
     if (audio && Number.isFinite(audio.duration) && Math.abs(audio.currentTime - time) > 0.4) audio.currentTime = Math.min(time, audio.duration);
   }
+  function refreshMute() { if (audio) audio.muted = storage.get('kids-story-muted') === '1'; }
   function setPlaying(value) {
     playing = value;
     if (!audio) return;
     if (value) audio.play().catch(() => {});
     else audio.pause();
   }
-  return { start, stop, sync, setPlaying };
+  return { start, stop, sync, setPlaying, refreshMute };
 }
