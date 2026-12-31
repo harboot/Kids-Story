@@ -1,3 +1,5 @@
+import { TIDY_TIME } from '../stories/good-habits/tidy-watch.js';
+import { NIGHT_TIME } from '../stories/good-habits/goodnight-watch.js';
 import { WASH_TIME } from '../stories/good-habits/wash-watch.js';
 import { SHARE_TIME } from '../stories/good-habits/share-watch.js';
 import { TURN_TIME } from '../stories/good-habits/turn-watch.js';
@@ -354,8 +356,9 @@ const home = one => { const [x, z] = HOMES[one.name.startsWith('Block') ? 'box' 
 test('tidy: a floor full of toys, then everything at home and the ninth flower; twice', () => {
   const b = open(8), momo = b.find('Momo');
   for (let play = 0; play < 2; play++) {
-    b.run(.1); assert.ok(toys(b).every(one => !home(one) && one.position.y < .35), 'on the floor');
-    b.run(YS.settle); assert.ok(toys(b).every(home), 'all at home');
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, TIDY_TIME(Math.min(time, YS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
+    to(.1); assert.ok(toys(b).every(one => !home(one) && one.position.y < .35), 'on the floor');
+    to(YS.settle); assert.ok(toys(b).every(home), 'all at home');
     assert.ok(Math.hypot(momo.position.x, momo.position.z) < .02 && b.find('Momo flower 9').visible && !b.find('Momo flower 10').visible);
     b.scene.reset();
   }
@@ -386,9 +389,10 @@ const picturesOf = b => Array.from({ length: 9 }, (_, i) => b.find(`Picture ${i 
 test('good-night: nine pictures float out and slip back, then the tenth flower shines; twice', () => {
   const b = open(9);
   for (let play = 0; play < 2; play++) {
-    b.run(1); assert.ok(picturesOf(b).every(one => !one.visible) && !b.find('Momo flower 10').visible);
-    b.run(NS.pictures[1]); assert.ok(picturesOf(b).every(one => one.visible && one.position.y > 2), 'the whole day is up');
-    b.run(NS.settle - NS.pictures[1]); assert.ok(picturesOf(b).every(one => !one.visible) && b.find('Momo flower 10').visible && b.find('Flower light 10').visible);
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, NIGHT_TIME(Math.min(time, NS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
+    to(1); assert.ok(picturesOf(b).every(one => !one.visible) && !b.find('Momo flower 10').visible);
+    to(NS.pictures[1] + 1); assert.ok(picturesOf(b).every(one => one.visible && one.position.y > 2), 'the whole day is up');
+    to(NS.settle); assert.ok(picturesOf(b).every(one => !one.visible) && b.find('Momo flower 10').visible && b.find('Flower light 10').visible);
     b.scene.reset();
   }
   b.loader.unload();
@@ -411,8 +415,8 @@ test('good-night: a page shows the next picture, the crown shines, Momo snores, 
 
 test('good-night: after the opening Momo is snug in his blanket with heavy eyes, yawning and nodding, until tomorrow', () => {
   const b = open(9), momo = b.find('Momo'), eye = b.find('Momo eye'), blanket = b.find('Momo blanket'), mouth = b.find('Momo mouth'), arm = b.find('Momo left arm');
-  b.run(3); assert.ok(!blanket.visible && arm.visible);
-  b.run(NS.settle - 2);
+  b.scene.watch.start(); b.scene.watch.update(NIGHT_TIME(3)); b.scene.update(0); assert.ok(!blanket.visible && arm.visible);
+  b.scene.reset();
   let yawned = false, shut = 1, wide = 0;
   for (let i = 0; i < 180; i++) { b.run(.1); assert.ok(blanket.visible && !arm.visible); yawned ||= mouth.visible; if (eye.visible) { shut = Math.min(shut, eye.scale.y); wide = Math.max(wide, eye.scale.y); } assert.ok(momo.position.length() < .02); }
   assert.ok(yawned && wide < .5 && shut < .2, `eyes ${shut} to ${wide}`);
@@ -457,6 +461,18 @@ test('Good habits turn and river Watch integration', () => {
 
 test('Good habits wash and share Watch integration', () => {
   for (const index of [6, 7]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('momo');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Good habits tidy and goodnight Watch integration', () => {
+  for (const index of [8, 9]) {
     const b = open(index), film = b.scene.watch, hero = b.target('momo');
     assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
     assert.ok(hero.cinematic(), 'Play is ready');
