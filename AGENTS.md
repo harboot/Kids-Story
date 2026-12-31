@@ -8,8 +8,7 @@ no arranging, dragging, inventory or score: the child rotates the scene and taps
 objects to see them react.
 
 - Landscape and portrait are both supported. UI words come from `core/i18n.js` (`core/lang/en.js` and `id.js`, same keys): never write UI text in code or only in `index.html`. Story text is English in `metadata.js` and `reading.js`; every story has every language (a test checks it): a translation is `stories/<id>/lang/<code>.js`, listed as `translations` in the story's `index.js`, with its gallery title in `stories/titles.js` (`core/story-text.js`). Change a translation with its English text. English is the first language of every reader (user, 2026-12-24). Readers change it with the language button on the homepage (saved on the device); `?lang=id` opens a link in Indonesian.
-  There is no voice narration (tried with the device's voice on 2026-12-25; the user
-  disliked how it sounded and had it removed).
+  Optional recorded narration is explicitly downloaded per language; device speech is not used for Watch.
 - The app opens with an intentional branded welcome screen: a returning reader can tap Start Reading immediately while update checks/downloads run in the background; a first installation waits for the verified cache (or offers online reading after failure). There is no automatic dismissal. A deep link still opens the requested story after Start Reading.
 - The welcome screen is also the homepage (user, 2026-12-27): Start Reading, AR and Coloring. The last two open
   Choose Story with only the stories in `stories/activities.js` (a card opens the AR or the drawing at once; closing
@@ -116,7 +115,7 @@ objects to see them react.
 
 ## Watch mode
 
-Scenes play as short films (subtitles, no voice) from the cinematic button, instead of an
+Scenes play as short films (subtitles and optional downloaded narration) from the cinematic button, instead of an
 opening cinematic (user, 2026-12-28). Built for The Little Mermaid's all 10 scenes and all 10 Three Little Pigs scenes and all of Pinocchio, and Jack and the Beanstalk's all 10 scenes. Every
 story that gets it follows [docs/WATCH.md](docs/WATCH.md); add it to other scenes or stories
 only when asked. New stories are made with films, not openings.

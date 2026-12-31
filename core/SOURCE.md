@@ -26,6 +26,8 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
 
 ## Local changes after copying
 
+- The homepage Settings uses `language-menu.js` and `narration.js` for per-language optional downloads; the story shell follows its Watch clock when playing the separate offline narration cache.
+
 - `renderer.js` and `audio.js` take their button labels from `i18n.js` and relabel them
   when the language changes (Kids-Story only: `i18n.js`, `lang/`, `language-menu.js`).
 - Kids-Story only: `fullscreen.js` holds the homepage's fullscreen button; `renderer.js` no longer handles fullscreen.
