@@ -1,12 +1,13 @@
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
-import { createStoryClock,createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
+import { createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { FAR } from '../../core/outside.js';
 import { createKit } from './props.js';
 import { createNiko,createLumi } from './characters.js';
 import { createTownModel,TOWN_LAYOUT } from './town-model.js';
 import { createTownWorld } from './town-world.js';
+import { createTownFilm } from './town-watch.js';
 import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -45,7 +46,7 @@ function reaction(){
   let age=3,level=0;return {trigger(){age=0;},update(dt){age+=dt;const want=hold(age,[0,1.6],.7);level+=Math.max(-dt*2.5,Math.min(dt*2.5,want-level));return level;},reset(){age=3;level=0;}};
 }
 export function createTownScene({THREE,scene,audio,reducedMotion=()=>false}){
-  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='townpower'),...TOWN_POSE,orbitGround:townGround,renderScene:scene,intro:TOWN_INTRO});
+  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='townpower'),...TOWN_POSE,orbitGround:townGround,renderScene:scene});
   const kit=createKit(THREE,scene);
   const {hemisphere,sun}=setupSceneLighting(THREE,scene,{sky:0x1c2944,fog:[40,110],fogColor:0x27364e,hemisphere:[0xb5caff,0x59677d,.65],sun:{color:0xa6bbeb,intensity:.37,position:[-10,13,5]}});
   const world=createTownWorld(THREE,scene,kit),model=createTownModel(THREE,scene,kit);
@@ -54,21 +55,22 @@ export function createTownScene({THREE,scene,audio,reducedMotion=()=>false}){
   const sound=createStorySound(audio),react=Object.fromEntries(['town-lamps','town-clinic','town-shop','town-home','town-traffic','town-fountain','niko','lumi'].map(id=>[id,reaction()]));
   const cue={'town-lamps':'restore','town-clinic':'generated','town-shop':'restore','town-home':'restore','town-traffic':'traffic','town-fountain':'water',niko:'hello',lumi:'robot'};
   const tap=id=>()=>{react[id].trigger();if(id==='town-traffic')model.requestSignal(reducedMotion());sound(cue[id]);};
-  const clock=createStoryClock({settle:S.settle,reducedMotion}),action=createActionClock(TOWN_CINEMATIC.duration);
-  const story=createStoryTap({plan:TOWN_CINEMATIC,ready:()=>clock.settled&&!action.active,playing:()=>action.active,start:()=>action.start(),react:tap('town-lamps')});
+  let storyTime=0,passed=()=>false;
+  const film=createTownFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}}),action=createActionClock(TOWN_CINEMATIC.duration);
+  const story=createStoryTap({plan:TOWN_CINEMATIC,ready:()=>!film.playing&&!action.active,playing:()=>action.active,start:()=>action.start(),react:tap('town-lamps')});
   function update(dt){
-    const t=clock.update(dt),n=action.update(dt);
+    const t=storyTime,n=action.update(dt);
     let street=1,buildings=1,trafficPower=1,pump=1,look=0,hello=0;
-    if(!clock.settled){
+    if(!!film.playing){
       street=smooth(span(t,[S.street,S.street+.9]));buildings=smooth(span(t,[S.buildings,S.buildings+.9]));
       trafficPower=smooth(span(t,[S.traffic,S.traffic+.75]));pump=smooth(span(t,[S.pump,S.pump+1.0]));
       look=hold(t,[1.7,9.4],.7);hello=hold(t,[10.5,12.1],.7);
-      if(clock.passed(.45))sound('hello');
-      if(clock.passed(S.street))sound('restore');
-      if(clock.passed(S.buildings))sound('generated');
-      if(clock.passed(S.traffic))sound('traffic');
-      if(clock.passed(S.pump))sound('water');
-      if(clock.passed(10.5))sound('cheer');
+      if(passed(.45))sound('hello');
+      if(passed(S.street))sound('restore');
+      if(passed(S.buildings))sound('generated');
+      if(passed(S.traffic))sound('traffic');
+      if(passed(S.pump))sound('water');
+      if(passed(10.5))sound('cheer');
     }else if(action.active){
       street=1-smooth(span(n,[.04,.7]))+smooth(span(n,[1.6,2.35]));
       buildings=1-smooth(span(n,[.08,.9]))+smooth(span(n,[3.0,3.9]));
@@ -81,15 +83,17 @@ export function createTownScene({THREE,scene,audio,reducedMotion=()=>false}){
       if(action.passed(6.7))sound('water');
     }
     const lights=react['town-lamps'].update(dt),clinic=react['town-clinic'].update(dt),shop=react['town-shop'].update(dt),home=react['town-home'].update(dt),fountain=react['town-fountain'].update(dt);
-    if(clock.settled&&!action.active){street*=1-.65*lights;pump*=1-.70*fountain;}
+    if(!film.playing&&!action.active){street*=1-.65*lights;pump*=1-.70*fountain;}
+    passed=()=>false;
     model.update(reducedMotion()?0:dt,{street,buildings,trafficPower,pump,clinicOn:1-.65*clinic,shopOn:1-.84*shop,homeOn:1-.86*home,immediate:reducedMotion()});
     react['town-traffic'].update(dt);
     world.update(street,buildings);
     hemisphere.intensity=.30+.39*Math.max(street,buildings);sun.intensity=.19+.18*Math.max(street,buildings);
     niko.update(dt,{hello:Math.max(hello,react.niko.update(dt)),look});lumi.update(dt,Math.max(look*.7,react.lumi.update(dt)));
   }
-  function reset(){clock.reset();action.reset();story.reset();model.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
+  function resetPose(){storyTime=0;passed=()=>false;action.reset();story.reset();model.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
+  function reset(){film.reset();resetPose();}
   mergeRigidParts(THREE,scene);reset();
   const targets=model.targets.map(t=>t.id==='town-lamps'?{...t,cinematic:story.cinematic,onTap:story.onTap}:{...t,onTap:tap(t.id)});
-  return template.complete({update,reset,music:MUSIC.townpower,tapTargets:[...targets,{...niko,onTap:tap('niko')},{...lumi,onTap:tap('lumi')}].map(toTapTarget)});
+  return { ...template.complete({update,reset,music:MUSIC.townpower,tapTargets:[...targets,{...niko,onTap:tap('niko')},{...lumi,onTap:tap('lumi')}].map(toTapTarget)}),watch:film };
 }

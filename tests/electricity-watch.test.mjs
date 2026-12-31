@@ -9,7 +9,7 @@ import {buildScene} from './helpers/story-checks.mjs';
 test('Electricity films restore Play and resolve bilingual captions',()=>{
   const previous=getLanguage();
   try {
-    for(const [i,targetId] of [[0,'niko'],[1,'gate'],[2,'wind-turbine'],[3,'solar-panel'],[4,'steam-heat'],[5,'generator-rotor']]){
+    for(const [i,targetId] of [[0,'niko'],[1,'gate'],[2,'wind-turbine'],[3,'solar-panel'],[4,'steam-heat'],[5,'generator-rotor'],[6,'grid-transmission'],[7,'town-lamps']]){
       const {loader,scene}=buildScene(story.load().sceneFactories,i),film=scene.watch;
       const entry=story.scenes[i],hero=scene.tapTargets.find(t=>t.id===targetId);
       try {
@@ -69,6 +69,22 @@ test('Electricity films restore Play and resolve bilingual captions',()=>{
           film.update(40);scene.update(1);assert.notEqual(rotor.rotation.z,0);assert.equal(rotor.rotation.z,shaft.rotation.z);
           const slow=lamp.material.emissiveIntensity;assert.ok(slow>0);assert.equal(stator.rotation.z,fixed);
           film.update(20);scene.update(1);assert.ok(lamp.material.emissiveIntensity>slow);assert.equal(stator.rotation.z,fixed);
+        }
+        if(i===6){
+          const source=scene.scene.getObjectByName('Power station supply indicator'),high=scene.scene.getObjectByName('Transmission energy markers');
+          const low=scene.scene.getObjectByName('Distribution energy markers'),town=scene.scene.getObjectByName('Grid town window');
+          assert.equal(source.material.emissiveIntensity,0);assert.equal(high.visible,false);
+          film.update(30);scene.update(1);assert.ok(source.material.emissiveIntensity>2.3);assert.ok(high.visible);
+          assert.equal(low.visible,false);assert.equal(town.material.emissiveIntensity,0);
+          film.update(30);scene.update(1);assert.ok(low.visible);assert.ok(town.material.emissiveIntensity>2.6);
+        }
+        if(i===7){
+          const street=scene.scene.getObjectByName('Town street lamp bulb'),shop=scene.scene.getObjectByName('Town shop window');
+          const jets=scene.scene.getObjectByName('Powered fountain water jets');
+          assert.equal(street.material.emissiveIntensity,0);assert.equal(shop.material.emissiveIntensity,0);assert.equal(jets.visible,false);
+          film.update(20);scene.update(1);assert.ok(street.material.emissiveIntensity>2.5);assert.equal(shop.material.emissiveIntensity,0);
+          film.update(20);scene.update(1);assert.ok(shop.material.emissiveIntensity>2.5);assert.equal(jets.visible,false);
+          film.update(20);scene.update(1);assert.ok(jets.visible);
         }
         scene.reset();assert.equal(film.playing,false);assert.ok(hero.cinematic());
       }finally{loader.unload();}

@@ -1,12 +1,13 @@
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
-import { createStoryClock,createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
+import { createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { FAR } from '../../core/outside.js';
 import { createKit } from './props.js';
 import { createNiko,createLumi } from './characters.js';
 import { createGridModel,SQUARE_GRID_LAYOUT,SQUARE_GRID_TOWERS,SQUARE_GRID_POLES } from './grid-model.js';
 import { createGridLandscape } from './grid-landscape.js';
+import { createGridFilm } from './grid-watch.js';
 import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -60,7 +61,7 @@ function reaction(){
 }
 
 export function createGridScene({THREE,scene,audio,reducedMotion=()=>false}){
-  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='powerlines'),...GRID_POSE,orbitGround:gridGround,renderScene:scene,intro:GRID_INTRO});
+  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='powerlines'),...GRID_POSE,orbitGround:gridGround,renderScene:scene});
   const kit=createKit(THREE,scene);
   setupSceneLighting(THREE,scene,{sky:0xcce7ee,fog:[53,125],hemisphere:[0xe5f4ff,0xb0c496,2.05],sun:{color:0xffe9c0,intensity:2.08,position:[-9,16,8]}});
   const landscape=createGridLandscape(THREE,scene,kit),model=createGridModel(THREE,scene,kit,{square:true});
@@ -69,21 +70,22 @@ export function createGridScene({THREE,scene,audio,reducedMotion=()=>false}){
   const sound=createStorySound(audio),react=Object.fromEntries(['grid-source','grid-stepup','grid-transmission','grid-stepdown','grid-distribution','grid-town','niko','lumi'].map(id=>[id,reaction()]));
   const cue={'grid-source':'generated','grid-stepup':'grid','grid-transmission':'grid','grid-stepdown':'grid','grid-distribution':'restore','grid-town':'restore',niko:'hello',lumi:'robot'};
   const tap=id=>()=>{react[id].trigger();sound(cue[id]);};
-  const clock=createStoryClock({settle:S.settle,reducedMotion}),action=createActionClock(GRID_CINEMATIC.duration);
-  const story=createStoryTap({plan:GRID_CINEMATIC,ready:()=>clock.settled&&!action.active,playing:()=>action.active,start:()=>action.start(),react:tap('grid-transmission')});
+  let storyTime=0,passed=()=>false;
+  const film=createGridFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}}),action=createActionClock(GRID_CINEMATIC.duration);
+  const story=createStoryTap({plan:GRID_CINEMATIC,ready:()=>!film.playing&&!action.active,playing:()=>action.active,start:()=>action.start(),react:tap('grid-transmission')});
   function update(dt){
-    const t=clock.update(dt),n=action.update(dt);
+    const t=storyTime,n=action.update(dt);
     let supply=1,transmit=1,reduce=1,deliver=1,look=0,hello=0;
-    if(!clock.settled){
+    if(!!film.playing){
       supply=smooth(span(t,[S.source,S.source+.85]));transmit=smooth(span(t,[S.transmit,S.transmit+.85]));
       reduce=smooth(span(t,[S.reduce,S.reduce+.9]));deliver=smooth(span(t,[S.deliver,S.deliver+.9]));
       look=hold(t,[2,9.6],.7);hello=hold(t,[11.2,12.5],.7);
-      if(clock.passed(.45))sound('hello');
-      if(clock.passed(S.source))sound('generated');
-      if(clock.passed(S.transmit))sound('grid');
-      if(clock.passed(S.reduce))sound('grid');
-      if(clock.passed(S.deliver))sound('restore');
-      if(clock.passed(11.2))sound('cheer');
+      if(passed(.45))sound('hello');
+      if(passed(S.source))sound('generated');
+      if(passed(S.transmit))sound('grid');
+      if(passed(S.reduce))sound('grid');
+      if(passed(S.deliver))sound('restore');
+      if(passed(11.2))sound('cheer');
     }else if(action.active){
       supply=1-smooth(span(n,[.02,.65]))+smooth(span(n,[1.5,2.3]));
       transmit=1-smooth(span(n,[.10,.95]))+smooth(span(n,[3.5,4.3]));
@@ -96,13 +98,15 @@ export function createGridScene({THREE,scene,audio,reducedMotion=()=>false}){
       if(action.passed(7.6))sound('restore');
     }
     const source=react['grid-source'].update(dt),up=react['grid-stepup'].update(dt),line=react['grid-transmission'].update(dt),down=react['grid-stepdown'].update(dt),distribution=react['grid-distribution'].update(dt),town=react['grid-town'].update(dt);
-    if(clock.settled&&!action.active){supply*=1-.55*source;transmit*=1-.45*up;reduce*=1-.45*down;deliver*=1-.45*town;}
+    if(!film.playing&&!action.active){supply*=1-.55*source;transmit*=1-.45*up;reduce*=1-.45*down;deliver*=1-.45*town;}
+    passed=()=>false;
     model.update(reducedMotion()?0:dt,{supply,transmit,reduce,deliver,boost:Math.max(line,distribution),immediate:reducedMotion()});
     landscape.update(reducedMotion()?0:dt);
     niko.update(dt,{hello:Math.max(hello,react.niko.update(dt)),look});lumi.update(dt,Math.max(look*.7,react.lumi.update(dt)));
   }
-  function reset(){clock.reset();action.reset();story.reset();model.reset();landscape.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
+  function resetPose(){storyTime=0;passed=()=>false;action.reset();story.reset();model.reset();landscape.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
+  function reset(){film.reset();resetPose();}
   mergeRigidParts(THREE,scene);reset();
   const targets=model.targets.map(t=>t.id==='grid-transmission'?{...t,cinematic:story.cinematic,onTap:story.onTap}:{...t,onTap:tap(t.id)});
-  return template.complete({update,reset,music:MUSIC.powerlines,tapTargets:[...targets,{...niko,onTap:tap('niko')},{...lumi,onTap:tap('lumi')}].map(toTapTarget)});
+  return { ...template.complete({update,reset,music:MUSIC.powerlines,tapTargets:[...targets,{...niko,onTap:tap('niko')},{...lumi,onTap:tap('lumi')}].map(toTapTarget)}),watch:film };
 }
