@@ -208,8 +208,18 @@ test('hatch: she stays under the leaf, and nothing jumps between frames', () => 
 
 test('hatch: the snack, the silk thread and the song take turns', () => {
   const b = open(1), mila = b.target('mila');
-  assert.equal(mila.cinematic(), null, 'not during the opening');
-  b.run(HS.settle + 1); const home = b.at('Mila head').y;
+  assert.equal(mila.cinematic(), HATCH_CINEMATICS.snack, 'Play opens ready without an automatic film');
+  b.scene.watch.start();
+  assert.equal(mila.cinematic(), null, 'taps are locked during Watch');
+  mila.onTap({});
+  const half = b.scene.watch.duration / 2;
+  b.scene.watch.update(half); b.scene.update(half);
+  assert.equal(mila.cinematic(), null, 'taps stay locked as Watch advances');
+  b.scene.watch.update(b.scene.watch.duration - half); b.scene.update(b.scene.watch.duration - half);
+  assert.equal(mila.cinematic(), null, 'Watch remains locked until reset');
+  b.scene.reset();
+  assert.equal(mila.cinematic(), HATCH_CINEMATICS.snack, 'reset restores the first Play reaction');
+  const home = b.at('Mila head').y;
   for (const name of [...HATCH_WONDERS.order, HATCH_WONDERS.order[0]]) {
     assert.equal(mila.cinematic(), HATCH_CINEMATICS[name]); mila.onTap({}); b.run(3);
     for (const [thing, when] of [['Snack', 'snack'], ['Silk thread', 'thread'], ['Notes', 'song']]) assert.equal(b.find(thing).visible, name === when, `${thing} in ${name}`);
