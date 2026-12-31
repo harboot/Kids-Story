@@ -3,9 +3,10 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { spring } from './arrival.js';
+import { createPapuaFilm } from './papua-watch.js';
 import { createStorySound } from './audio.js';
 import { journeyPose } from './camera.js';
 import { DOOR, createDoor, doorPoint } from './door.js';
@@ -65,7 +66,7 @@ function createHome(THREE, door, kit) {
 }
 
 export function createPapuaScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'papua'), ...PAPUA_POSE, renderScene: scene, intro: PAPUA_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'papua'), ...PAPUA_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   const lights = setupSceneLighting(THREE, scene, { sky: 0x2f9cc0, fog: [14, 72], fogColor: 0x2f9cc0, hemisphere: [0xd8fcff, 0x3a6a78, 2.3], sun: { color: 0xeaffff, intensity: 1.9, position: [5, 14, 7] } });
   const lagoon = createLagoon(THREE, scene, kit, { sound }), reef = createReef(THREE, scene, kit);
@@ -92,14 +93,15 @@ export function createPapuaScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createPapuaFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const stories = Object.entries(PAPUA_STORIES).map(([id, story]) => ({ id, ...story, clock: createActionClock(story.end, { onEnd: calm }) })), call = createActionClock(BIMO_TURTLE.end, { onEnd: calm });
   const busy = () => call.active || stories.some(story => story.clock.active);
   // Nara's taps take turns: a swim with the mantas, the carvings light up again, the glowing night sea.
   let next = 0, time = 0;
-  const free = () => clock.settled && !busy() && !nara.busy;
+  const free = () => !film.playing && !busy() && !nara.busy;
   const naraTap = { cinematic: () => (free() ? stories[next].plan : null), onTap() { if (!free()) { nara.onTap(); return; } stories[next].clock.start(); next = (next + 1) % stories.length; } };
-  const bimoTap = createStoryTap({ ready: () => clock.settled && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
+  const bimoTap = createStoryTap({ ready: () => !film.playing && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
   const unfold = (t, times) => Math.max(0, Math.min(1, span(t, times)));
   const cues = (list, passed) => { for (const [time, cue] of list) if (passed(time)) sound(cue); };
   // Where the story has taken them: `ring` 0..1 round a circle with the mantas, `visit` 0..1 over to the door.
@@ -144,12 +146,12 @@ export function createPapuaScene({ THREE, scene, audio, reducedMotion = () => fa
   }
   function opening(t, dt) {
     door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .4) + hold(t, S.home, .5); home.visible = t >= S.home[0] - .2;
-    for (const plan of [S.nara, S.bimo]) if (clock.passed(plan[0] + .05)) { sound('pop'); glow(1.8, 0xd8f8ff, 20); }
+    for (const plan of [S.nara, S.bimo]) if (passed(plan[0] + .05)) { sound('pop'); glow(1.8, 0xd8f8ff, 20); }
     lagoon.night = .8 * hold(t, [S.night[0], 13.6], 1); light((t - S.lights) / S.step);
     bimo.travel.cheer = hold(t, [5.6, 7.2], .5); nara.travel.wave = hold(t, [6, 7.8], .5); yakob.travel.wave = hold(t, [4.6, 6.6], .6);
     for (const who of [nara, bimo]) who.travel.wave = Math.max(who.travel.wave ?? 0, hold(t, [S.home[0] + .2, 13.2], .5));
-    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara[0], 'splash'], [3, 'bubbles'], [4.6, 'bubbles'], [6.6, 'bubbles'], ...Array.from({ length: 10 }, (_, i) => [S.lights + i * S.step, 'carving']), [S.home[0], 'door'], [S.home[0] + .3, 'angklung']], clock.passed);
-    if (clock.passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (clock.passed(S.home[0] + .2)) glow(1.6, 0xffe08a, 30);
+    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara[0], 'splash'], [3, 'bubbles'], [4.6, 'bubbles'], [6.6, 'bubbles'], ...Array.from({ length: 10 }, (_, i) => [S.lights + i * S.step, 'carving']), [S.home[0], 'door'], [S.home[0] + .3, 'angklung']], passed);
+    if (passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (passed(S.home[0] + .2)) glow(1.6, 0xffe08a, 30);
   }
   function play(dt) {
     for (const { clock: one } of stories) one.update(dt);
@@ -180,25 +182,28 @@ export function createPapuaScene({ THREE, scene, audio, reducedMotion = () => fa
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     door.open = 0; time += reducedMotion() ? step * .3 : step;
-    const t = clock.update(step);
-    if (clock.settled) { play(step); place(); } else { opening(t, step); place(i => unfold(t, [S.nara, S.bimo, [2.8, 6.2]][i])); }
+    const t = film.playing ? storyTime : (elapsed += step);
+    if (!film.playing) { play(step); place(); } else { opening(t, step); place(i => unfold(t, [S.nara, S.bimo, [2.8, 6.2]][i])); }
     const { night } = lagoon;
     lights.sun.intensity = 1.9 - 1.2 * night; lights.hemisphere.intensity = 2.3 - 1 * night;
     scene.background.setHex(0x2f9cc0).lerp(dusk, night); scene.fog.color.copy(scene.background);
+    passed = () => false;
     for (const thing of [...everyone, ...mantas, door, lagoon, sparkles]) thing.update(step);
     reef.update(reducedMotion() ? step * .3 : step);
   }
-  function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, ...mantas, door, lagoon, reef]) thing.reset();
-    sparkles.clear(); turns.fill(0); next = 0; time = turn = 0; calm(); light(0); update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ ...stories.map(story => story.clock), call, bimoTap, ...everyone, ...mantas, door, lagoon, reef]) thing.reset();
+    sparkles.clear(); turns.fill(0); next = 0; time = turn = 0; calm(); light(film.playing ? 0 : 10); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const { object } of [...everyone, ...mantas, door, ...lagoon.targets]) mergeColoredParts(THREE, object);
   mergeRigidParts(THREE, scene);
   const swimmerTarget = ({ figure }) => targetOf(figure);
-  return template.complete({ update, reset, music: MUSIC.papua, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.papua, tapTargets: [
     { ...swimmerTarget(swimmers[0]), ...naraTap }, { ...swimmerTarget(swimmers[1]), onTap: bimoTap.onTap },
     swimmerTarget(swimmers[2]), ...[...mantas, door, ...lagoon.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

@@ -45,10 +45,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'riau',
   title: 'Riau: The Pacu Jalur Race',
   text: 'Row, row! In Riau, very long boats race down the Kuantan River. At the front, a child dances to cheer the rowers on!',
+  narration: ["The magic door opens beside the Kuantan River in Riau.","Nara and Bimo arrive to watch the race.","Long jalur boats glide along the river.","At the bow, a child dances for the rowers.","Paddles move together through the water.","The crews row faster as the race continues.","What an exciting Pacu Jalur race!"],
 }), Object.freeze({
   id: 'papua',
   title: 'Southwest Papua: The Magic Sea',
   text: 'Splash! Nara and Bimo snorkel with mantas in Raja Ampat. We love you, Indonesia!',
+  narration: ["The magic door opens beneath the sea at Raja Ampat.","Nara and Bimo swim out with their snorkels.","Manta rays glide nearby over the reef.","They explore the beautiful sea together.","As the water darkens, the reef begins to glow.","The carvings on the magic door light up.","The door opens toward home in West Java."],
 })]);
 export const metadata = Object.freeze({ id: 'nusantara', title: 'Exploring Indonesian Cultures',
   canvasLabel: 'Exploring Indonesian Cultures interactive 3D story', scenes });
