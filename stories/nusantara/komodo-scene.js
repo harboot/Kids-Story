@@ -4,9 +4,10 @@ import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { arrive, planArrival, spring } from './arrival.js';
+import { createKomodoFilm } from './komodo-watch.js';
 import { createStorySound } from './audio.js';
 import { DOOR, createDoor, doorPoint } from './door.js';
 import { createDragons } from './dragons.js';
@@ -76,7 +77,7 @@ function createPrints(THREE, scene, kit) {
 }
 
 export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'komodo'), ...KOMODO_POSE, renderScene: scene, intro: KOMODO_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'komodo'), ...KOMODO_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0xfce8c0, fog: [40, 125], fogColor: 0xf4e4c0, hemisphere: [0xfffaf0, 0x9a8448, 2.1], sun: { color: 0xffe8b8, intensity: 2.3, position: [7, 12, 7] } });
   const savanna = createSavanna(THREE, scene, kit, { sound }), prints = createPrints(THREE, scene, kit);
@@ -96,14 +97,15 @@ export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createKomodoFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const stories = Object.entries(KOMODO_STORIES).map(([id, story]) => ({ id, ...story, clock: createActionClock(story.end, { onEnd: calm }) })), call = createActionClock(BIMO_HUSH.end, { onEnd: calm });
   const busy = () => call.active || stories.some(story => story.clock.active);
   // Nara's taps take turns: a look through the binoculars, the babies up the tree, the deer trot by.
   let next = 0;
-  const free = () => clock.settled && !busy() && !nara.busy;
+  const free = () => !film.playing && !busy() && !nara.busy;
   const naraTap = { cinematic: () => (free() ? stories[next].plan : null), onTap() { if (!free()) { nara.onTap(); return; } stories[next].clock.start(); next = (next + 1) % stories.length; } };
-  const bimoTap = createStoryTap({ ready: () => clock.settled && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
+  const bimoTap = createStoryTap({ ready: () => !film.playing && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
   const heading = new Map();
   const unfold = (t, times) => Math.max(0, Math.min(1, span(t, times)));
   const cues = (list, passed) => { for (const [time, cue] of list) if (passed(time)) sound(cue); };
@@ -134,15 +136,15 @@ export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => f
   }
   function opening(t, dt) {
     door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .5); door.fresh = spring(t, S.medal, .8);
-    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (clock.passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
+    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
     prints.show(unfold(t, S.prints));
     const leg = t < S.home[0] ? 0 : 1, times = leg ? S.home : S.come, u = unfold(t, times), { position: [x, , z], yaw } = walks[leg].progress(smooth(u));
     dragon.object.position.set(x, 0, z); facing = turnToward(facing, t < S.come[0] ? L.hills.yaw : u >= 1 ? (leg ? L.rest.yaw : L.near.yaw) : yaw, dt, 2.6); dragon.object.rotation.y = facing;
     dragon.walk = hold(t, [S.come[0], S.come[1] - .3], .3) + hold(t, [S.home[0], S.home[1] - .3], .3); dragon.look = hold(t, S.taste, .5);
     bimo.travel.point = hold(t, [4, 5.4], .5); nara.travel.gasp = hold(t, [5.8, 7], .5); ranger.travel.wide = hold(t, S.stop, .5); aunt.travel.point = hold(t, [7, 9.2], .6); flo.travel.gasp = hold(t, [8.6, 10], .5);
     for (const who of [nara, bimo]) { who.travel.gaze = .25 * hold(t, [7, 12], .8); who.travel.wave = hold(t, [11.2, 12.8], .6); } flo.travel.wave = hold(t, [11.4, 13], .6);
-    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.prints[0], 'stomp'], [S.come[0] + .4, 'stomp'], [S.come[0] + 1.8, 'stomp'], [S.taste[0] + .1, 'hiss'], [S.home[0] + .4, 'stomp'], [S.medal[0] + .2, 'cheer']], clock.passed);
-    if (clock.passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (clock.passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
+    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.prints[0], 'stomp'], [S.come[0] + .4, 'stomp'], [S.come[0] + 1.8, 'stomp'], [S.taste[0] + .1, 'hiss'], [S.home[0] + .4, 'stomp'], [S.medal[0] + .2, 'cheer']], passed);
+    if (passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
   }
   function play(dt) {
     for (const { clock: one } of stories) one.update(dt);
@@ -170,25 +172,28 @@ export function createKomodoScene({ THREE, scene, audio, reducedMotion = () => f
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     door.open = 0;
-    const t = clock.update(step);
-    if (clock.settled) {
+    const t = film.playing ? storyTime : (elapsed += step);
+    if (!film.playing) {
       const climbing = stories[1].clock.active; if (!climbing) roam += step * .3;
       for (const baby of babies) baby.walk = 1;
       climb(); play(step); stroll(step);
     } else { for (const baby of babies) baby.walk = 1; roam += step * .3; climb(); opening(t, step); }
+    passed = () => false;
     for (const thing of [...everyone, dragon, ...babies, others, door, savanna, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, dragon, ...babies, others, door, savanna]) thing.reset();
-    sparkles.clear(); next = 0; round = pace = roam = 0; calm(); climb(); prints.show(0); dragon.walk = 0; facing = L.hills.yaw; dragon.object.position.set(L.hills.x, 0, L.hills.z); dragon.object.rotation.y = facing; update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ ...stories.map(story => story.clock), call, bimoTap, ...everyone, dragon, ...babies, others, door, savanna]) thing.reset();
+    sparkles.clear(); next = 0; round = pace = roam = 0; calm(); climb(); prints.show(film.playing ? 0 : 1); dragon.walk = 0; const place = film.playing ? L.hills : L.rest; facing = place.yaw; dragon.object.position.set(place.x, 0, place.z); dragon.object.rotation.y = facing; update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const { object } of [...everyone, dragon, ...babies, ...others.all, door, ...savanna.targets]) mergeColoredParts(THREE, object);
   mergeColoredParts(THREE, others.rock);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.komodo, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.komodo, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
     ...[...watchers, dragon, ...babies, ...others.all, door, ...savanna.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

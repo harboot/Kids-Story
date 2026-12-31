@@ -1,3 +1,5 @@
+import { SULAWESI_TIME } from '../stories/nusantara/sulawesi-watch.js';
+import { KOMODO_TIME } from '../stories/nusantara/komodo-watch.js';
 import { sceneText } from '../core/story-text.js';
 import { getLanguage, setLanguage } from '../core/i18n.js';
 import idText from '../stories/nusantara/lang/id.js';
@@ -239,9 +241,9 @@ test('sulawesi: the ship is finished, hauled into the sea and opens seven sails;
   const { loader, scene } = buildScene(story.load().sceneFactories, 6), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
   const nara = find('Nara'), bimo = find('Bimo'), ship = find('Pinisi'), names = ['Jib 1', 'Jib 2', 'Jib 3', 'Main sail', 'Main topsail', 'Mizzen sail', 'Mizzen topsail'];
   const open = () => names.filter(name => find(name).visible && find(name).scale.x > .95).length, near = (who, spot) => Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
-  let t = 0; const frame = () => { scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
+  let t = 0; const frame = () => { if (scene.watch.playing) scene.watch.update(1 / 60); scene.update(1 / 60); t += 1 / 60; if (nara.visible && bimo.visible) assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`); }, to = time => { const end = scene.watch.playing ? Math.min(69.98, SULAWESI_TIME(Math.min(time, Y.settle))) : time; while (t < end - 1e-6) frame(); }, run = seconds => to(t + seconds);
   for (let play = 0; play < 2; play++) {
-    t = 0; to(3); assert.ok(near(ship, X.ship) && open() === 0); to(Y.launch[1] + .2); assert.ok(near(ship, X.afloat));
+    scene.watch.start(); t = 0; to(3); assert.ok(near(ship, X.ship) && open() === 0); to(Y.launch[1] + .2); assert.ok(near(ship, X.afloat));
     to(Y.settle + .8); assert.ok(open() === 7 && near(nara, X.nara) && near(bimo, X.bimo));
     scene.reset();
   }
@@ -262,14 +264,14 @@ test('komodo: the dragon walks in and goes to rest, far from the children; Naraâ
   const { loader, scene } = buildScene(story.load().sceneFactories, 7), find = name => scene.scene.getObjectByName(name), target = id => scene.tapTargets.find(entry => entry.id === id);
   const nara = find('Nara'), bimo = find('Bimo'), dragon = find('Komodo dragon'), baby = find('Baby komodo 1'), deer = find('Deer 1'), near = (who, spot) => Math.hypot(who.position.x - spot.x, who.position.z - spot.z) < .05;
   let t = 0; const frame = () => {
-    scene.update(1 / 60); t += 1 / 60; if (!nara.visible || !bimo.visible) return;
+    if (scene.watch.playing) scene.watch.update(1 / 60); scene.update(1 / 60); t += 1 / 60; if (!nara.visible || !bimo.visible) return;
     assert.ok(Math.hypot(nara.position.x - bimo.position.x, nara.position.z - bimo.position.z) > .62, `they bump at ${t.toFixed(2)} s`);
     for (const who of [nara, bimo]) assert.ok(Math.hypot(who.position.x - dragon.position.x, who.position.z - dragon.position.z) > 3, `too close at ${t.toFixed(2)} s`);
-  }, to = time => { while (t < time - 1e-6) frame(); }, run = seconds => to(t + seconds);
+  }, to = time => { const end = scene.watch.playing ? Math.min(69.98, KOMODO_TIME(Math.min(time, KS.settle))) : time; while (t < end - 1e-6) frame(); }, run = seconds => to(t + seconds);
   for (let play = 0; play < 2; play++) {
-    t = 0; to(3); assert.ok(near(dragon, Z.hills)); to(KS.come[1] + .2); assert.ok(near(dragon, Z.near));
+    scene.watch.start(); t = 0; to(3); assert.ok(near(dragon, Z.hills)); to(KS.come[1] + .2); assert.ok(near(dragon, Z.near));
     to(KS.settle + .8); assert.ok(Math.hypot(dragon.position.x - Z.rest.x, dragon.position.z - Z.rest.z) < .5 && near(nara, Z.nara) && near(bimo, Z.bimo));
-    const was = dragon.position.clone(), small = baby.position.clone(); run(3); assert.ok(dragon.position.distanceTo(was) > .5 && baby.position.distanceTo(small) > .5, 'the dragons walk on');
+    scene.reset(); t = 0; const was = dragon.position.clone(), small = baby.position.clone(); run(3); assert.ok(dragon.position.distanceTo(was) > .5 && baby.position.distanceTo(small) > .5, 'the dragons walk on');
     scene.reset();
   }
   t = 0; run(KS.settle + 1);
@@ -394,10 +396,24 @@ test('Nusantara Kalimantan and Bali Watch integration', () => {
   }
 });
 
+test('Nusantara Sulawesi and Komodo Watch integration', () => {
+  for (const index of [6, 7]) {
+    const { loader, scene } = buildScene(story.load().sceneFactories, index), film = scene.watch;
+    const hero = scene.tapTargets.find(target => target.id === 'nara');
+    assert.equal(scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.equal(idText.scenes[story.scenes[index].id].narration.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    scene.update(0); film.update(1); scene.update(1);
+    scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    loader.unload();
+  }
+});
+
 test('Nusantara Watch captions resolve in English and Indonesian', () => {
   const previous = getLanguage();
   try {
-    for (const entry of story.scenes.slice(0, 6)) {
+    for (const entry of story.scenes.slice(0, 8)) {
       const scene = { id: entry.id, config: entry };
       setLanguage('en');
       assert.equal(entry.narration.length, 7, entry.id);
