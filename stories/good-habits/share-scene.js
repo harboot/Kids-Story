@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createShareFilm } from './share-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -61,7 +62,7 @@ const ORDER = Object.freeze([2, 0, 5, 4, 1, 3]), PLATES = Object.freeze([...GUES
 const COME = createRoute([{ at: S.arrive, path: [[-9, 0, -1.6], [-6, 0, -1], flat(L.alone)], hops: 7, high: .16 }, { at: S.sit, path: [flat(L.alone), flat(SEATS.hedgehog.at)], hops: 3, high: .4 }]);
 
 export function createShareScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'share'), ...SHARE_POSE, framing: { far: FAR }, renderScene: scene, intro: SHARE_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'share'), ...SHARE_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xb4e4f6, hemisphere: [0xfffaf0, 0xb8cc80, 2.2], sun: { color: 0xffe8b4, intensity: 2.1, position: [6, 9, 7] } });
   const sound = createStorySound(audio);
@@ -70,8 +71,10 @@ export function createShareScene({ THREE, scene, audio, reducedMotion = () => fa
   const momo = createMomo(THREE, scene, kit, { sound }), kirana = createPerson(THREE, scene, kit, 'kirana', { x: SEATS.kirana.at[0], z: SEATS.kirana.at[1], yaw: SEATS.kirana.yaw, sound, look: PEOPLE['kirana-day'] }), mates = Object.fromEntries(MATES.map(id => [id, createPlaymate(THREE, scene, kit, id, { sound })]));
   const hands = ['Momo left arm', 'Momo right arm'].map(name => momo.object.getObjectByName(name)), perches = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(SEATS.kirana.at[0], 1.9, SEATS.kirana.at[1])];
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...SHARE_GAMES.order.map(key => SHARE_GAMES[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createShareFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...SHARE_GAMES.order.map(key => SHARE_GAMES[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = SHARE_GAMES.order[0], turned = SEATS.momo.yaw, facing = 1, guests = 0;
   const story = {
     cinematic: () => (ready() ? SHARE_GAME_CINEMATICS[SHARE_GAMES.order[next]] : null),
@@ -97,7 +100,7 @@ export function createShareScene({ THREE, scene, audio, reducedMotion = () => fa
     for (let i = 0; i < SLICES; i++) {
       const to = PLATES[ORDER[i]], at = S.serve[0] + i * .46, u = smooth(part(t, [at, at + .9])), [ox, oz] = cake.out(i);
       cake.put(i, [lerp(cx + ox * .16 * open, to[0] - ox * .3, u), lerp(cy + .1 * Math.sin(Math.PI * open), to[1], u) + arc(u, 1), lerp(cz + oz * .16 * open, to[2] - oz * .3, u)], left);
-      if (clock.passed(at)) sound(i % 2 ? 'hop' : 'pop');
+      if (passed(at)) sound(i % 2 ? 'hop' : 'pop');
     }
     // The hedgehog: all alone, then a big surprise.
     const sad = hold(t, [3.2, 5.6], .5), glad = hold(t, [7.8, 8.8], .3); facing = turnToward(facing, h.moving ? h.yaw : t < S.sit[0] ? .5 : SEATS.hedgehog.yaw, dt, 5);
@@ -106,17 +109,17 @@ export function createShareScene({ THREE, scene, audio, reducedMotion = () => fa
     friends.state.box = hold(t, S.empty, .5); friends.state.feast = hold(t, [9.4, 12.4], .5); treats.show(part(t, S.share));
     Object.assign(kirana.travel, { weight: 1, x: SEATS.kirana.at[0], z: SEATS.kirana.at[1], yaw: SEATS.kirana.yaw, wave: hold(t, [2, 2.8], .6), cheer: hold(t, [8.3, 9.1], .7) + hold(t, [12.6, 13], .5), point: hold(t, [6.4, 7.4], .6), weave: hold(t, [10.4, 11.6], .6) });
 
-    if (clock.passed(.1)) sound('hello');
-    if (clock.passed(S.arrive[0])) sound('steps');
-    if (clock.passed(S.empty[0])) sound('lid');
-    if (clock.passed(3.7)) sound('uhoh');
-    if (clock.passed(S.cut[0])) { sound('slice'); sparkle(cx, cy + .5, cz, 0xffd24a, 14, { spread: .8 }); }
-    if (clock.passed(S.sit[0])) sound('hop');
-    if (clock.passed(S.serve[1] - .4)) { sound('shine'); sparkle(0, 1.6, 1.2, 0xff8fb4, 20); }
-    if (clock.passed(S.eat[0]) || clock.passed(10.7)) sound('munch');
-    if (clock.passed(S.share[0] + .1)) sound('grow');
-    if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xc8a0f0, 22); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1)) sound('hello');
+    if (passed(S.arrive[0])) sound('steps');
+    if (passed(S.empty[0])) sound('lid');
+    if (passed(3.7)) sound('uhoh');
+    if (passed(S.cut[0])) { sound('slice'); sparkle(cx, cy + .5, cz, 0xffd24a, 14, { spread: .8 }); }
+    if (passed(S.sit[0])) sound('hop');
+    if (passed(S.serve[1] - .4)) { sound('shine'); sparkle(0, 1.6, 1.2, 0xff8fb4, 20); }
+    if (passed(S.eat[0]) || passed(10.7)) sound('munch');
+    if (passed(S.share[0] + .1)) sound('grow');
+    if (passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xc8a0f0, 22); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n) {
@@ -141,22 +144,25 @@ export function createShareScene({ THREE, scene, audio, reducedMotion = () => fa
 
   let time = 0;
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step); time += step;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [momo, kirana, ...Object.values(mates), friends, sparkles]) thing.update(step);
     if (guests > 0) hands.forEach((hand, i) => { hand.updateWorldMatrix(true, false); hand.localToWorld(perches[i].set(0, -.44, 0)).y += .14; });
     for (const i of [0, 1, 2]) birds.show(i, guests, perches[i], time, Math.max(0, guests - .9) * 10);
   }
-  function reset() {
-    for (const thing of [clock, trick, momo, kirana, ...Object.values(mates), friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, momo, kirana, ...Object.values(mates), friends]) thing.reset();
     sparkles.clear(); next = time = 0; now = SHARE_GAMES.order[0]; turned = SEATS.momo.yaw; facing = 1.2; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); momo.set({ yaw: SEATS.momo.yaw, flowers: 10, wrap: .5, foam: 1, grin: 1, mud: 1, suds: 1 }); momo.update(0); for (let i = 0; i < SLICES; i++) cake.put(i, [0, .4, 1.8]); for (const i of [0, 1, 2]) birds.show(i, 1, perches[i], 0);
   mergeColoredParts(THREE, scene); // while everything is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC.share, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.share, tapTargets: [
     { id: 'momo', object: momo.object, hit: momo.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[kirana, ...Object.values(mates), ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

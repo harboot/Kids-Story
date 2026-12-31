@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createWashFilm } from './wash-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -57,7 +58,7 @@ const RUN = createRoute([
 const HOLE = [-3, .2, -.3], MOUTH = [.34, .8, 1.3], HANDS = [0, .72, 1.3];
 
 export function createWashScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wash'), ...WASH_POSE, framing: { far: FAR }, renderScene: scene, intro: WASH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'wash'), ...WASH_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xa8e2fa, hemisphere: [0xf8fcff, 0xb0cc88, 2.2], sun: { color: 0xfff0c8, intensity: 2.1, position: [2, 11, 7] } });
   const sound = createStorySound(audio);
@@ -65,8 +66,10 @@ export function createWashScene({ THREE, scene, audio, reducedMotion = () => fal
   const friends = createGardenFriends(THREE, scene, kit, { sound }), carrots = createCarrots(THREE, scene, kit), foam = createFoam(THREE, scene, BASIN), melon = createMelon(THREE, scene, kit, PLATE, MOUTH), animals = createBubbleAnimals(THREE, scene), bubbles = createBubbles(THREE, scene, { count: 26 }), sparkles = createSparkles(THREE, scene, { count: 100 });
   const momo = createMomo(THREE, scene, kit, { sound }), kirana = createPerson(THREE, scene, kit, 'kirana', { ...L.kirana, sound, look: PEOPLE['kirana-day'] });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...WASH_GAMES.order.map(key => WASH_GAMES[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createWashFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...WASH_GAMES.order.map(key => WASH_GAMES[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = WASH_GAMES.order[0], heading = -1.2, turned = .1, bubbly = 0, lather = 0, time = 0;
   const story = {
     cinematic: () => (ready() ? WASH_GAME_CINEMATICS[WASH_GAMES.order[next]] : null),
@@ -89,18 +92,18 @@ export function createWashScene({ THREE, scene, audio, reducedMotion = () => fal
     heading = turnToward(heading, t < S.run[0] ? -1.9 : t < S.want[1] ? -2.4 : t < S.wet[0] ? -1.1 : L.kirana.yaw, dt, 5);
     Object.assign(kirana.travel, { weight: 1, x: L.kirana.x, z: L.kirana.z, yaw: heading, cheer: Math.max(hold(t, [1.7, 2.2], .5), hold(t, [12.6, 13], .5)), giggle: hold(t, [2.9, 3.5], .5), point: hold(t, [4.2, 5.3], .6), weave: hold(t, [6.3, 10], .6), wave: hold(t, S.clean, .6) });
 
-    if (clock.passed(.1) || clock.passed(1.2)) sound('dig');
-    S.pulls.forEach(at => { if (clock.passed(at)) { sound('pop'); sparkle(HOLE[0], .4, HOLE[2], 0x8a5a38, 10, { spread: .5, speed: 1.2, life: .6 }); } });
-    if (clock.passed(S.run[0]) || clock.passed(S.tap[0])) sound('hop');
-    if (clock.passed(3.9)) sound('uhoh');
-    if (clock.passed(S.wet[0]) || clock.passed(S.rinse[0])) sound('shower');
-    if (clock.passed(S.soap[0])) sound('squeeze');
-    if (clock.passed(7.1) || clock.passed(8.3)) sound('scrub');
-    if (clock.passed(7.8)) sound('bubble');
-    if (clock.passed(S.clean[0])) { sound('shine'); for (const s of [-1, 1]) sparkle(s * 1.1, 1.7, .4, 0xffffff, 8, { spread: .5, size: .18 }); }
-    if (clock.passed(S.eat[0])) { sound('crunch'); sparkle(MOUTH[0], MOUTH[1], MOUTH[2], 0xff8a90, 8, { spread: .4, size: .09, life: .7 }); }
-    if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xff7a7a, 22); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1) || passed(1.2)) sound('dig');
+    S.pulls.forEach(at => { if (passed(at)) { sound('pop'); sparkle(HOLE[0], .4, HOLE[2], 0x8a5a38, 10, { spread: .5, speed: 1.2, life: .6 }); } });
+    if (passed(S.run[0]) || passed(S.tap[0])) sound('hop');
+    if (passed(3.9)) sound('uhoh');
+    if (passed(S.wet[0]) || passed(S.rinse[0])) sound('shower');
+    if (passed(S.soap[0])) sound('squeeze');
+    if (passed(7.1) || passed(8.3)) sound('scrub');
+    if (passed(7.8)) sound('bubble');
+    if (passed(S.clean[0])) { sound('shine'); for (const s of [-1, 1]) sparkle(s * 1.1, 1.7, .4, 0xffffff, 8, { spread: .5, size: .18 }); }
+    if (passed(S.eat[0])) { sound('crunch'); sparkle(MOUTH[0], MOUTH[1], MOUTH[2], 0xff8a90, 8, { spread: .4, size: .09, life: .7 }); }
+    if (passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xff7a7a, 22); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n) {
@@ -125,21 +128,24 @@ export function createWashScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step); time += step;
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step); time += step;
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t);
+    passed = () => false;
     for (const thing of [momo, kirana, friends, sparkles]) thing.update(step);
     foam.show(lather, time); bubbles.show(bubbly, step);
   }
-  function reset() {
-    for (const thing of [clock, trick, momo, kirana, friends, bubbles]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, momo, kirana, friends, bubbles]) thing.reset();
     sparkles.clear(); next = time = 0; now = WASH_GAMES.order[0]; heading = -1.9; turned = L.momo.yaw; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); momo.set({ ...L.momo, flowers: 10, wrap: .5, foam: 1, grin: 1, mud: 1, suds: 1 }); momo.update(0); for (const i of [0, 1]) carrots.show(i, .5, HOLE, BARROW); melon.show(1, 0);
   mergeColoredParts(THREE, scene); // while everything is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC.wash, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.wash, tapTargets: [
     { id: 'momo', object: momo.object, hit: momo.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[kirana, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
