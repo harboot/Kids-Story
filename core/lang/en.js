@@ -48,7 +48,7 @@ export default Object.freeze({
   'picker.empty': 'No stories in this category yet.',
   'settings.title': "Settings",
   'settings.audio': "Audio downloads",
-  'settings.download': "Download {language} ({bytes} bytes)",
+  'settings.download': "Download {language} ({size} MB)",
   'settings.auto': "Automatically download new audio",
   'settings.downloading': "Downloading audio…",
   'settings.progress': "Downloading {done} of {total}…",
