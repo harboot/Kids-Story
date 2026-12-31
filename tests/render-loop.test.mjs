@@ -113,9 +113,9 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   const played=[], calls=[];
   const context = {
     root:{dataset:{state:'playing'},inert:false}, document:{hidden:false}, pageSuspended:false,
-    picker:{open:false}, ar:{busy:false}, display:{lost:false}, audioPlaying:false,
+    picker:{open:false}, puzzleOpen:false, ar:{busy:false,state:'idle'}, display:{lost:false}, audioPlaying:false,
     active:{reading:false,ambient:{update:(dt,enabled)=>calls.push(['ambient',dt,enabled])}},
-    audio:{setPlaying: value=>played.push(value)}, taps:{cancel:()=>calls.push('cancel')},
+    audio:{setPlaying: value=>played.push(value), setARActive: value=>calls.push(['arAudio',value])}, taps:{cancel:()=>calls.push('cancel')},
     orbit:{release:()=>calls.push('release')}, loop:{sync:()=>calls.push('sync'),boost:()=>calls.push('boost')},
   };
   const sync=()=>runInNewContext(fn+'\nsyncPlayback();', context);
@@ -129,6 +129,12 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   assert.deepEqual(played,[true,false,true,false,true,false,true,false,true,false,true,false,true,false,true]);
   assert.equal(calls.filter(c=>c==='cancel').length,7);
   assert.equal(calls.filter(c=>c==='boost').length,7);
+  context.ar.busy=true; context.ar.state='active'; sync();
+  assert.deepEqual(calls.filter(c=>Array.isArray(c)&&c[0]==='arAudio').at(-1), ['arAudio',true]);
+  context.document.hidden=true; sync();
+  assert.deepEqual(calls.filter(c=>Array.isArray(c)&&c[0]==='arAudio').at(-1), ['arAudio',false]);
+  context.document.hidden=false; context.ar.state='ending'; sync();
+  assert.deepEqual(calls.filter(c=>Array.isArray(c)&&c[0]==='arAudio').at(-1), ['arAudio',false]);
 });
 
 test('resetClock discards time spent building or uploading a scene without creating another callback', () => {

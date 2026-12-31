@@ -8,6 +8,7 @@ const defaultVolume = 96; // 50% above previous .64 gain.
 const musicDuckRatio = .22;
 const musicVolume = 0.55;
 const maxBandLoops = 3;
+const maxCueVoices = 96; // global bound, including centered and spatial effects
 const sampleRate = 24000;
 const frequency = pitch => 440 * 2 ** ((pitch - 69) / 12);
 
@@ -132,7 +133,8 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   let listener = null;
   let score;
   let track;
-  let playing = false;
+  let playing = false, arActive = false;
+  let speechTimer = 0;
   let rendering = false;
 
   function syncButton() {
@@ -157,6 +159,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
     if (!Number.isFinite(Number(value))) return;
     volume = Math.max(0, Math.min(100, Math.round(Number(value))));
     syncVolume();
+    if (!volume) cancelSpeech();
     try { localStorage.setItem(volumeKey, String(volume)); } catch {}
   }
   function setMusicDuck(active) {
@@ -182,7 +185,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
       else context.resume().then(syncMusic, () => {});
     } catch {
       if (!context) opening?.close?.().catch(() => {});
-      if(button)button.hidden = true;
+      // A transient autoplay/device failure must not hide the retry control.
     }
   }
 
@@ -262,18 +265,37 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   }
 
   function setPlaying(active) {
-    playing = active;
-    if (!active) { stopCues(); setMusicDuck(false); globalThis.speechSynthesis?.cancel?.(); }
+    playing = Boolean(active);
+    if (!playing) resetTransient();
     syncMusic();
   }
 
   function setScore(next) {
+    // The same score can span several scenes; its music continues, not its cues.
+    resetTransient();
     if (score === next) return;
     stopMusic();
-    stopCues();
-    setMusicDuck(false);
     score = next;
     syncMusic();
+  }
+
+  function setARActive(active) {
+    active = Boolean(active);
+    if (arActive === active) return;
+    arActive = active;
+    resetTransient();
+  }
+
+  function cancelSpeech() {
+    clearTimeout(speechTimer);
+    speechTimer = 0;
+    globalThis.speechSynthesis?.cancel?.();
+  }
+
+  function resetTransient() {
+    stopCues();
+    cancelSpeech();
+    setMusicDuck(false);
   }
 
   // The group gain and stereo pan are shared by all notes in one effect.
@@ -301,7 +323,8 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   }
 
   function playCue(notes, source, scope = null) {
-    if (muted || !master || context.state !== 'running') return false;
+    if ((!playing && !arActive) || muted || !master || context.state !== 'running') return false;
+    if (!Array.isArray(notes) || !notes.length || cues.size + notes.length > maxCueVoices) return false;
     const now = context.currentTime + 0.004;
     let group, destination=master;
     if(source){
@@ -378,7 +401,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
         // Keep the in-memory preference for this page.
       }
       syncButton();
-      if (muted) { stopCues(); globalThis.speechSynthesis?.cancel?.(); }
+      if (muted) resetTransient();
       syncVolume();
       unlock();
       syncMusic();
@@ -387,11 +410,10 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
 
   // Speaks a short word with the browser's speech synthesis (ABC Land's letter names),
   // after `delay` seconds. Silent when muted, hidden, or without an English voice.
-  let speechTimer = 0;
   globalThis.speechSynthesis?.getVoices?.(); // some browsers load their voices on first ask
   function speak(text, { lang = 'en', fallback, rate = .8, pitch = 1.15, delay = 0 } = {}) {
     const speech = globalThis.speechSynthesis, Utterance = globalThis.SpeechSynthesisUtterance;
-    if (muted || !playing || !speech || !Utterance || typeof text !== 'string' || !text) return false;
+    if (muted || !volume || !playing || !speech || !Utterance || typeof text !== 'string' || !text) return false;
     const voices = speech.getVoices?.() ?? [], code = v => v.lang?.toLowerCase().replace('_', '-') ?? '';
     const english = () => voices.find(v => code(v) === 'en-us' && v.localService) ?? voices.find(v => code(v) === 'en-us') ?? voices.find(v => code(v).startsWith('en'));
     // Old Android calls its Indonesian voice "in".
@@ -399,18 +421,18 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
     let voice = lang === 'en' ? english() : own();
     if (!voice && fallback) { voice = english(); text = fallback; }
     if (!voice) return false;
-    clearTimeout(speechTimer);
-    speech.cancel();
+    cancelSpeech();
     const say = () => {
-      if (muted || !playing) return;
+      speechTimer = 0;
+      if (muted || !volume || !playing) return;
       const words = new Utterance(text);
-      Object.assign(words, { voice, lang: voice.lang, rate, pitch, volume: Math.max(.2, volume / 100) });
+      Object.assign(words, { voice, lang: voice.lang, rate, pitch, volume: volume / 100 });
       speech.speak(words);
     };
     if (delay > 0) speechTimer = setTimeout(say, delay * 1000); else say();
     return true;
   }
 
-  return { unlock, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, setListener, speak, createAmbientChannel };
+  return { unlock, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, setListener, speak, createAmbientChannel, resetTransient, setARActive };
 }
 
