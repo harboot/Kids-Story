@@ -6,6 +6,7 @@ import {createAnkylosaurus} from './ankylosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createLanceHabitat,lanceHeight,lanceRiverCenter} from './lance.js';
 import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
+import {createAnkylosaurusFilm} from './ankylosaurus-watch.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -38,7 +39,7 @@ export const ANKY_PLANS=Object.freeze([
 export function createAnkylosaurusScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true});
   const meta=metadata.scenes.find(s=>s.id==='ankylosaurus');
-  const template=createStoryScene({...meta,renderScene:scene,...ANKY_POSE,intro:ANKY_INTRO,orbitGround:lanceHeight,lookUpLimit:75});
+  const template=createStoryScene({...meta,renderScene:scene,...ANKY_POSE,orbitGround:lanceHeight,lookUpLimit:75});
   const clearSpots=ANKY_HERD.map(o=>[o.position?.[0]??0,o.position?.[2]??0,2.65*(o.scale??1)]);
   clearSpots.push([ANKY_EXPLORER[0],ANKY_EXPLORER[2],1.4],...behaviorClearSpots(ANKY_HERD,ANKY_PLANS));
   const habitat=createLanceHabitat(THREE,scene,kit,{clearSpots}),sound=createStorySound(audio);
@@ -55,11 +56,21 @@ export function createAnkylosaurusScene({THREE,scene,audio}){
   for(const d of dinosaurs)d.update(0);
   const flyer=scene.getObjectByName('Passing pterosaur'),human=createExplorer(THREE,scene,kit,ANKY_EXPLORER,{flyer,mainHeight:1.8});
   const ambient=createDinosaurAmbient(audio,{behavior,weather:habitat.weather,explorer:human,riverCenter:lanceRiverCenter,flyer});
+  // Watch reconstructs the animal's ancient world without present-day people.
+  function resetPose(){
+    ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();
+    for(const dino of dinosaurs){dino.object.visible=true;dino.update(0);}
+    human.reset();human.object.visible=true;habitat.reset();
+  }
+  const film=createAnkylosaurusFilm({start(){
+    resetPose();human.object.visible=false;
+    for(const dino of dinosaurs.slice(1))dino.object.visible=false;
+  },animal:dinosaurs[0],ground:lanceHeight});
   for(const dino of dinosaurs)batchDinosaurSurfaces(THREE,dino.object);
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
   return {...template.complete({music:MUSIC.ankylosaurus,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){habitat.update(dt);behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,habitat.weather);},
-    unload(){ambient.stop();},reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();habitat.reset();}}),
-    behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
+    update(dt){habitat.update(dt);if(!film.playing)behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);if(!film.playing)human.update(dt,behavior.states,habitat.weather);},
+    unload(){ambient.stop();},reset(){film.reset();resetPose();}}),
+    watch:film,behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
     humanView:{targetId:human.id,object:human.object,position:[ANKY_EXPLORER[0],ANKY_EXPLORER[1]+1.59,ANKY_EXPLORER[2]],target:[0,1.3,0]}};
 }

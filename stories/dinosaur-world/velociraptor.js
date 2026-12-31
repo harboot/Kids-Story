@@ -163,7 +163,7 @@ export function createVelociraptor(THREE,scene,kit,sound,options={}){
     tail.position.y=torso.position.y+.01;
     for(const {arm,forearm,hand,side} of arms){
       arm.position.y=torso.position.y+.032;
-      arm.rotation.z=side*(.10+.66*display+.04*Math.sin(u*1.7));
+      arm.rotation.z=side*(.10+.66*(display+(behavior?.display??0)*blend)+.04*Math.sin(u*1.7));
       arm.rotation.x=.12*call+.12*walk*Math.sin(stride+side)+.10*food;
       forearm.rotation.x=-.12-.15*display+.10*food;
       hand.rotation.x=.08+.08*Math.sin(u*1.4)*blend;

@@ -34,6 +34,7 @@ export default Object.freeze({
       ]) },
     velociraptor: { title: 'Velociraptor',
       text: 'Temui pemburu kecil berbulu di bukit pasir Mongolia purba. Ketuk untuk melihatnya memanggil, merentangkan lengan berbulunya, atau makan.',
+      narration: ["Kenali Velociraptor dari akhir Zaman Kapur.","Panjangnya sekitar 1,8 meter, termasuk ekornya.","Ia berjalan dengan dua kaki di bukit pasir Mongolia purba.","Fosil menunjukkan bulu pada lengannya dan cakar melengkung yang terangkat.","Gigi tajam membantunya memakan hewan lain.","Habitatnya kering, dengan bukit pasir dan sedikit tumbuhan.","Warna dan apakah ia berburu berkelompok belum diketahui."],
       descriptionPages: pages([
         [NAME, 'Velociraptor artinya perampas yang cepat. Ia dinosaurus kecil yang lincah dan berdiri di atas dua kaki.'],
         [WHEN, 'Ia hidup sekitar 74–70 juta tahun lalu pada akhir Zaman Kapur. Fosil Velociraptor mongoliensis berasal dari Mongolia.'],
@@ -45,6 +46,7 @@ export default Object.freeze({
       ]) },
     ankylosaurus: { title: 'Ankylosaurus',
       text: 'Temui Ankylosaurus yang berzirah di dataran banjir purba yang tenang. Ketuk untuk melihat gada ekornya berayun, langkah beratnya, atau gaya makannya.',
+      narration: ["Kenali Ankylosaurus dari akhir Zaman Kapur.","Yang dewasa dan besar mungkin sepanjang enam hingga delapan meter.","Zirah tulang menutupi tubuhnya yang lebar dan rendah.","Paruhnya membantu mengumpulkan tumbuhan pendek.","Ia berjalan dengan empat kaki kuat di dataran rendah berhutan yang hangat.","Gada ekornya yang berat mungkin membantunya melindungi diri.","Banyak rincian zirah dan warnanya masih belum pasti."],
       descriptionPages: pages([
         [NAME, 'Ankylosaurus artinya kadal yang menyatu. Tubuhnya yang lebar tertutup zirah tulang, seperti perisai berjalan.'],
         [WHEN, 'Ia hidup sekitar 68–66 juta tahun lalu, pada akhir Zaman Kapur. Fosilnya dikenal dari Amerika Utara bagian barat.'],
