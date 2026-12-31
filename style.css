@@ -110,7 +110,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #language-list[hidden] { display: none; }
 #language-list button { min-height: 44px; padding: 8px 12px; text-align: left; border: 0; border-radius: 10px; background: transparent;
   color: #225c71; font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; }
-#language-list button[aria-checked="true"] { background: #e5f1f1; }
+#language-list button[aria-pressed="true"] { background: #e5f1f1; }
 .story-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 16px);
   min-height: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(12px, 2vw, 22px); }
 .story-option { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px; border: 1px solid #1d6f9e30;
@@ -574,3 +574,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 @media (prefers-reduced-motion: reduce) {
   .startup-flyers { display: none; }
 }
+
+#language-list { width: min(310px, calc(100vw - 24px)); max-height: 75vh; overflow: auto; gap: 4px; }
+#language-list strong { padding: 8px 12px 2px; }
+#language-list label { display: flex; gap: 8px; align-items: center; padding: 10px 12px; }
+#language-list input { width: 20px; height: 20px; }
+#language-list p { margin: 0; padding: 4px 12px; }
+#language-list button:disabled { opacity: .5; }

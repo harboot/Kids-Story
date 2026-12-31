@@ -22,7 +22,8 @@ import { adaptStoryFraming } from './story-framing.js';
 import { createStoryGallery } from './story-picker.js';
 import { recentStory, rememberStory, visibleStoryIds } from './story-preloader.js';
 import { createDisplayRecovery } from './display-recovery.js';
-import { initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
+import { getLanguage, initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
+import { createWatchNarration } from './narration.js';
 import { sceneText, storyText } from './story-text.js';
 import { captionAt, captionSchedule, CUT, cutShade, shotPose } from './story-watch.js';
 
@@ -100,6 +101,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   // Watch mode (core/story-watch.js): { clock, captions } while the scene's film plays.
   const watchButton = $('#watch-story'), watchCaption = $('#watch-caption');
   let watching = null;
+  const watchNarration = createWatchNarration();
   const watchShade = $('#watch-shade');
   let fadeBack = 0; // seconds left of coming back from dark after a film
   function watchCaptions(watch) {
@@ -126,6 +128,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   function stopWatching(replay) {
     if (!watching) return;
     watching = null;
+    watchNarration.stop();
     root.removeAttribute('data-watch');
     watchCaption.hidden = true;
     watchCaption.textContent = '';
@@ -142,6 +145,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     labelWatch();
     taps.cancel();
     playIntro();
+    watchNarration.start(storyId, active.id, getLanguage(), () => watching?.clock ?? 0);
   }
   watchButton.addEventListener('click', () => {
     audio.unlock();
@@ -154,6 +158,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     }
     if (!active.watch) return;
     watching.clock += dt;
+    watchNarration.sync(watching.clock);
     active.watch.update(dt);
     const caption = captionAt(watching.captions, watching.clock);
     if (watchCaption.textContent !== caption) watchCaption.textContent = caption;
@@ -600,6 +605,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     if (audioPlaying !== playing) {
       audioPlaying = playing;
       audio.setPlaying(playing);
+      watchNarration.setPlaying(playing);
       if (playing && !active?.reading) loop?.boost();
       if (!playing) {
         taps.cancel();
@@ -788,7 +794,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     translatePage(root);
     labelCardToggle();
     labelWatch();
-    if (watching && active?.watch) watching.captions = watchCaptions(active.watch);
+    if (watching && active?.watch) {
+      watching.captions = watchCaptions(active.watch);
+      watchNarration.start(storyId, active.id, getLanguage(), () => watching?.clock ?? 0);
+    }
     if (picker.open) gallery.render();
     showWords();
   });
