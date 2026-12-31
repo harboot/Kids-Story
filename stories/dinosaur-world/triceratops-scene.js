@@ -6,6 +6,7 @@ import {createTriceratops} from './triceratops.js';
 import {createExplorer} from './explorer.js';
 import {createPrehistoricMeadow,meadowHeight,riverCenter} from './environment.js';
 import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
+import {createTriceratopsFilm} from './triceratops-watch.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {TRICERATOPS_BEHAVIORS,createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -29,7 +30,7 @@ export const TRICERATOPS_INTRO=revealIntro([EXPLORER[0],1.05,EXPLORER[2]],TRICER
 export function createTriceratopsScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true});
   const template=createStoryScene({...metadata.scenes[0],renderScene:scene,...TRICERATOPS_POSE,
-    intro:TRICERATOPS_INTRO,orbitGround:triceratopsGround,lookUpLimit:75});
+    orbitGround:triceratopsGround,lookUpLimit:75});
   const clearSpots=HERD.map(o=>[o.position?.[0]??0,o.position?.[2]??0,2.5*(o.scale??1)]);
   clearSpots.push(...behaviorClearSpots(HERD,TRICERATOPS_BEHAVIORS));
   const set=createPrehistoricMeadow(THREE,scene,kit,{clearSpots,movingShadows:true});
@@ -40,19 +41,30 @@ export function createTriceratopsScene({THREE,scene,audio}){
       const px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;createFeedingPatch(THREE,scene,kit,{x:px,z:pz,y:meadowHeight(px,pz),size:options.scale??1});}
     return createTriceratops(THREE,scene,kit,sound,{...options,position:[x,meadowHeight(x,z),z]});
   });
+  createFeedingPatch(THREE,scene,kit,{x:0,z:5,y:meadowHeight(0,5),size:1});
   createBehaviorForage(THREE,scene,kit,HERD,TRICERATOPS_BEHAVIORS,meadowHeight,3.6);
   const behavior=createDinosaurBehavior(dinosaurs,TRICERATOPS_BEHAVIORS,{ground:meadowHeight,explorer:EXPLORER,riverCenter:riverCenter});
   for(const d of dinosaurs)d.update(0);
   const human=createExplorer(THREE,scene,kit,EXPLORER,{flyer:scene.getObjectByName('Passing pterosaur')});
   const ambient=createDinosaurAmbient(audio,{behavior,weather:set.weather,explorer:human,riverCenter:riverCenter,jurassic:false,flyer:scene.getObjectByName('Passing pterosaur')});
+  // Watch is a reconstruction: hide the present-day explorer and other animals.
+  function resetPose(){
+    ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();
+    for(const dino of dinosaurs){dino.object.visible=true;dino.update(0);}
+    human.reset();human.object.visible=true;set.reset();
+  }
+  const film=createTriceratopsFilm({start(){
+    resetPose();human.object.visible=false;
+    for(const dino of dinosaurs.slice(1))dino.object.visible=false;
+  },animal:dinosaurs[0],ground:meadowHeight});
   for(const dino of dinosaurs)batchDinosaurSurfaces(THREE,dino.object);
   batchStaticVegetation(THREE,scene);
   mergeRigidParts(THREE,scene);
   return {...template.complete({music:MUSIC.triceratops,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){set.update(dt);behavior.update(dt,set.weather);for(const dino of dinosaurs)dino.update(dt);human.update(dt,behavior.states,set.weather);},
+    update(dt){set.update(dt);if(!film.playing)behavior.update(dt,set.weather);for(const dino of dinosaurs)dino.update(dt);if(!film.playing)human.update(dt,behavior.states,set.weather);},
     unload(){ambient.stop();},
-    reset(){ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();for(const dino of dinosaurs)dino.update(0);human.reset();set.reset();}}),
-    behavior,weather:set.weather,explorer:human,ambient,descriptionPages:metadata.scenes[0].descriptionPages,
+    reset(){film.reset();resetPose();}}),
+    watch:film,behavior,weather:set.weather,explorer:human,ambient,descriptionPages:metadata.scenes[0].descriptionPages,
     humanView:{targetId:human.id,object:human.object,
       position:[EXPLORER[0],1.59,EXPLORER[2]],target:[0,1.9,0]}};
 }

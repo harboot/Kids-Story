@@ -93,10 +93,12 @@ export const ARGENTINOSAURUS_FACTS=Object.freeze([
 export const scenes = Object.freeze([Object.freeze({
   id: 'triceratops', title: 'Triceratops',
   text: 'Meet Triceratops in a prehistoric floodplain. Tap any dinosaur to watch it move, or tap the explorer to see through human eyes.',
+  narration: ["Meet Triceratops, a dinosaur from the Late Cretaceous.","Its three horns and broad frill shaped its great head.","A large adult could grow about nine metres long.","It walked on four strong legs through warm lowlands.","Its beak clipped plants; its teeth cut tough leaves.","Rivers, wetlands and forests filled its habitat.","Its horns and frill may have helped with defence or display."],
   descriptionPages: TRICERATOPS_FACTS,
 }),Object.freeze({
   id:'stegosaurus',title:'Stegosaurus',
   text:'Explore a Jurassic river valley and meet Stegosaurus. Watch its tall plates, swaying spiked tail and small head as it feeds.',
+  narration: ["Meet Stegosaurus, a dinosaur from the Late Jurassic.","Large adults could grow about nine metres long.","Its back legs were longer than its front legs.","Its small head and beak gathered low-growing plants.","Ferns and conifers grew near rivers in its habitat.","Tall bony plates lined its back; their purpose is uncertain.","Four tail spikes may have helped it defend itself."],
   descriptionPages:STEGOSAURUS_FACTS,
 }),Object.freeze({
   id:'velociraptor',title:'Velociraptor',

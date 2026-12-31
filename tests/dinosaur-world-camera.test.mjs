@@ -110,8 +110,11 @@ for(const [i,previous] of previousPositions.entries())test('Scene '+(i+1)+' orbi
     const target=new THREE.Vector3(...scene.target),offset=new THREE.Vector3(...previous).sub(target);
     const expected=offset.multiplyScalar(.7).add(target);
     assert.ok(expected.distanceTo(new THREE.Vector3(...scene.position))<1e-8);
-    const end=scene.config.intro.keys.at(-1);
-    assert.ok(new THREE.Vector3(end.look[0]+Math.sin(end.angle)*end.distance,end.look[1]+end.height,end.look[2]+Math.cos(end.angle)*end.distance).distanceTo(expected)<1e-8);
+    if(i<2) assert.equal(scene.config.intro,undefined);
+    else {
+      const end=scene.config.intro.keys.at(-1);
+      assert.ok(new THREE.Vector3(end.look[0]+Math.sin(end.angle)*end.distance,end.look[1]+end.height,end.look[2]+Math.cos(end.angle)*end.distance).distanceTo(expected)<1e-8);
+    }
     const hero=scene.tapTargets[0].object;hero.updateWorldMatrix(true,true);
     for(const aspect of [16/9,9/16,390/844]){
       const {framing,distanceScale}=adaptStoryFraming(scene.config.framing,aspect);

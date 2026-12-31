@@ -6,6 +6,7 @@ import {createStegosaurus} from './stegosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createPrehistoricMeadow,jurassicHeight,jurassicRiverCenter} from './environment.js';
 import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
+import {createStegosaurusFilm} from './stegosaurus-watch.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {STEGOSAURUS_BEHAVIORS,createBehaviorForage,behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -30,7 +31,7 @@ export const STEGO_INTRO=revealIntro([STEGO_EXPLORER[0],1.05,STEGO_EXPLORER[2]],
 export function createStegosaurusScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true});
   const meta=metadata.scenes.find(s=>s.id==='stegosaurus');
-  const template=createStoryScene({...meta,renderScene:scene,...STEGO_POSE,intro:STEGO_INTRO,orbitGround:stegosaurusGround,lookUpLimit:75});
+  const template=createStoryScene({...meta,renderScene:scene,...STEGO_POSE,orbitGround:stegosaurusGround,lookUpLimit:75});
   const clearSpots=STEGO_HERD.map(o=>[o.position?.[0]??0,o.position?.[2]??0,2.2*(o.scale??1)]);
   clearSpots.push([STEGO_EXPLORER[0],STEGO_EXPLORER[2],1.4]);
   clearSpots.push(...behaviorClearSpots(STEGO_HERD,STEGOSAURUS_BEHAVIORS));
@@ -49,12 +50,22 @@ export function createStegosaurusScene({THREE,scene,audio}){
   for(const d of dinosaurs)d.update(0);
   const human=createExplorer(THREE,scene,kit,STEGO_EXPLORER,{flyer:scene.getObjectByName('Passing pterosaur'),mainHeight:3.6});
   const ambient=createDinosaurAmbient(audio,{behavior,weather:set.weather,explorer:human,riverCenter:jurassicRiverCenter,jurassic:true,flyer:scene.getObjectByName('Passing pterosaur')});
+  // Watch is a reconstruction: hide the present-day explorer and other animals.
+  function resetPose(){
+    ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();
+    for(const dino of dinosaurs){dino.object.visible=true;dino.update(0);}
+    human.reset();human.object.visible=true;set.reset();
+  }
+  const film=createStegosaurusFilm({start(){
+    resetPose();human.object.visible=false;
+    for(const dino of dinosaurs.slice(1))dino.object.visible=false;
+  },animal:dinosaurs[0],ground:jurassicHeight});
   for(const dino of dinosaurs)batchDinosaurSurfaces(THREE,dino.object);
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
   return {...template.complete({music:MUSIC.stegosaurus,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){set.update(dt);behavior.update(dt,set.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,set.weather);},
+    update(dt){set.update(dt);if(!film.playing)behavior.update(dt,set.weather);for(const d of dinosaurs)d.update(dt);if(!film.playing)human.update(dt,behavior.states,set.weather);},
     unload(){ambient.stop();},
-    reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();set.reset();}}),
-    behavior,weather:set.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
+    reset(){film.reset();resetPose();}}),
+    watch:film,behavior,weather:set.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
     humanView:{targetId:human.id,object:human.object,position:[STEGO_EXPLORER[0],1.59,STEGO_EXPLORER[2]],target:[0,2.05,0]}};
 }

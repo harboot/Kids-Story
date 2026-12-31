@@ -10,6 +10,7 @@ export default Object.freeze({
   scenes: {
     triceratops: { title: 'Triceratops',
       text: 'Kenalan dengan Triceratops di dataran banjir zaman purba. Ketuk dinosaurus untuk melihatnya bergerak, atau ketuk si penjelajah untuk melihat lewat mata manusia.',
+      narration: ["Kenali Triceratops dari akhir Zaman Kapur.","Tiga tanduk dan perisai lebar menghiasi kepalanya.","Yang dewasa dan besar bisa mencapai panjang sekitar sembilan meter.","Ia berjalan dengan empat kaki kuat di dataran rendah yang hangat.","Paruhnya memotong tanaman dan giginya memotong daun yang keras.","Sungai, rawa, dan hutan ada di habitatnya.","Tanduk dan perisainya mungkin membantu bertahan atau pamer."],
       descriptionPages: pages([
         [NAME, 'Triceratops artinya wajah bertanduk tiga. Ia punya dua tanduk panjang di atas matanya dan satu tanduk pendek di hidungnya.'],
         [WHEN, 'Ia hidup sekitar 68–66 juta tahun lalu, menjelang akhir Zaman Kapur. Fosilnya ditemukan di Amerika Utara bagian barat.'],
@@ -21,6 +22,7 @@ export default Object.freeze({
       ]) },
     stegosaurus: { title: 'Stegosaurus',
       text: 'Jelajahi lembah sungai Zaman Jura dan temui Stegosaurus. Lihat lempeng-lempengnya yang tinggi, ekor berdurinya yang berayun, dan kepala kecilnya saat ia makan.',
+      narration: ["Kenali Stegosaurus dari akhir Zaman Jura.","Yang dewasa dan besar bisa mencapai panjang sekitar sembilan meter.","Kaki belakangnya lebih panjang daripada kaki depannya.","Kepala kecil dan paruhnya mengumpulkan tumbuhan pendek.","Pakis dan pohon jarum tumbuh dekat sungai di habitatnya.","Lempeng tulang berjajar di punggungnya; fungsinya belum pasti.","Empat duri pada ekornya mungkin membantunya bertahan."],
       descriptionPages: pages([
         [NAME, 'Stegosaurus artinya kadal beratap. Lempeng tulangnya yang tinggi berdiri dalam dua baris berselang-seling di punggungnya.'],
         [WHEN, 'Ia hidup sekitar 152–145 juta tahun lalu, pada akhir Zaman Jura. Fosilnya dikenal dari Amerika Utara bagian barat.'],
