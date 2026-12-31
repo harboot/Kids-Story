@@ -6,6 +6,7 @@ import {createSpinosaurus} from './spinosaurus.js';
 import {createExplorer} from './explorer.js';
 import {createKemKemHabitat,kemKemHeight,kemKemRiverCenter,kemKemRiverWidth,kemKemWaterAt} from './kem-kem.js';
 import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
+import {createSpinosaurusFilm} from './spinosaurus-watch.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {createStorySound} from './audio.js';
 import {createDinosaurAmbient} from './ambient.js';
@@ -37,7 +38,7 @@ export const SPINO_PLANS=Object.freeze([
 ]);
 export function createSpinosaurusScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true}),meta=metadata.scenes.find(s=>s.id==='spinosaurus');
-  const template=createStoryScene({...meta,renderScene:scene,...SPINO_POSE,intro:SPINO_INTRO,framing:{portraitFovScale:1.08},orbitGround:kemKemHeight,lookUpLimit:82});
+  const template=createStoryScene({...meta,renderScene:scene,...SPINO_POSE,framing:{portraitFovScale:1.08},orbitGround:kemKemHeight,lookUpLimit:82});
   const clearSpots=SPINO_HERD.flatMap((o,i)=>{
     const [x,,z]=o.position??[0,0,0],p=SPINO_PLANS[i].point??[x,z],s=o.scale??1;
     return Array.from({length:7},(_,j)=>[x+(p[0]-x)*j/6,z+(p[1]-z)*j/6,4.8*s]);
@@ -53,11 +54,21 @@ export function createSpinosaurusScene({THREE,scene,audio}){
   for(const d of dinosaurs)d.update(0);
   const flyer=scene.getObjectByName('Passing pterosaur'),human=createExplorer(THREE,scene,kit,SPINO_EXPLORER,{flyer,mainHeight:4.3});
   const ambient=createDinosaurAmbient(audio,{behavior,weather:habitat.weather,explorer:human,riverCenter:kemKemRiverCenter,flyer,callType:'callSpino'});
+  // Watch reconstructs the ancient world without present-day people.
+  function resetPose(){
+    ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();
+    for(const dino of dinosaurs){dino.object.visible=true;dino.update(0);}
+    human.reset();human.object.visible=true;habitat.reset();
+  }
+  const film=createSpinosaurusFilm({start(){
+    resetPose();human.object.visible=false;
+    for(const dino of dinosaurs.slice(1))dino.object.visible=false;
+  },animal:dinosaurs[0],ground:kemKemHeight});
   for(const dino of dinosaurs)batchDinosaurSurfaces(THREE,dino.object);
   batchStaticVegetation(THREE,scene);mergeRigidParts(THREE,scene);
   return {...template.complete({music:MUSIC.spinosaurus,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){habitat.update(dt);behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,habitat.weather);},
-    unload(){ambient.stop();},reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();habitat.reset();}}),
-    behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
+    update(dt){habitat.update(dt);if(!film.playing)behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);if(!film.playing)human.update(dt,behavior.states,habitat.weather);},
+    unload(){ambient.stop();},reset(){film.reset();resetPose();}}),
+    watch:film,behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
     humanView:{targetId:human.id,object:human.object,position:[SPINO_EXPLORER[0],SPINO_EXPLORER[1]+1.59,SPINO_EXPLORER[2]],target:SPINO_POSE.target}};
 }

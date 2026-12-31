@@ -110,7 +110,7 @@ for(const [i,previous] of previousPositions.entries())test('Scene '+(i+1)+' orbi
     const target=new THREE.Vector3(...scene.target),offset=new THREE.Vector3(...previous).sub(target);
     const expected=offset.multiplyScalar(.7).add(target);
     assert.ok(expected.distanceTo(new THREE.Vector3(...scene.position))<1e-8);
-    if(i<6) assert.equal(scene.config.intro,undefined);
+    if(i<8) assert.equal(scene.config.intro,undefined);
     else {
       const end=scene.config.intro.keys.at(-1);
       assert.ok(new THREE.Vector3(end.look[0]+Math.sin(end.angle)*end.distance,end.look[1]+end.height,end.look[2]+Math.cos(end.angle)*end.distance).distanceTo(expected)<1e-8);

@@ -82,6 +82,7 @@ export default Object.freeze({
       ]) },
     brachiosaurus: { title: 'Brachiosaurus',
       text: 'Dongakkan kepala ke Brachiosaurus yang menjulang di dataran banjir Zaman Jura. Lihat leher panjangnya meraih daun dan bandingkan tingginya dengan si penjelajah.',
+      narration: ["Kenali Brachiosaurus dari akhir Zaman Jura.","Brachiosaurus yang besar panjangnya sekitar 22 meter.","Kaki depannya lebih panjang sehingga bahunya tinggi.","Leher panjangnya membantu menjangkau tumbuhan tinggi di pohon.","Ia pemakan tumbuhan dengan empat kaki kuat.","Sungai, dataran banjir, dan pohon jarum ada di habitatnya.","Ilmuwan masih mempelajari cara ia memegang dan menggerakkan lehernya."],
       descriptionPages: pages([
         [NAME, 'Brachiosaurus artinya kadal berlengan. Kaki depannya lebih panjang daripada kaki belakang, sehingga bahunya tinggi.'],
         [WHEN, 'Ia hidup pada akhir Zaman Jura, sekitar 152–145 juta tahun lalu. Fosil Brachiosaurus dikenal dari Amerika Utara bagian barat.'],
@@ -93,6 +94,7 @@ export default Object.freeze({
       ]) },
     spinosaurus: { title: 'Spinosaurus',
       text: 'Jelajahi delta sungai Zaman Kapur dan temui Spinosaurus dengan layar tinggi dan ekor mirip dayung. Lihat ia mencari ikan di sepanjang tepi sungai.',
+      narration: ["Kenali Spinosaurus dari akhir Zaman Kapur.","Yang dewasa dan besar mungkin panjangnya sekitar 14 meter.","Tulang tinggi membentuk layar di atas punggungnya.","Rahang panjang dan gigi berbentuk kerucut menunjukkan ia memakan ikan.","Ia hidup dekat sungai dan delta purba di Afrika Utara.","Ekor lebarnya mungkin membantu di air, tetapi caranya masih diperdebatkan.","Ilmuwan masih berdebat seberapa sering ia berenang."],
       descriptionPages: pages([
         [NAME, 'Spinosaurus artinya kadal berduri. Tulang-tulang panjang di atas tulang punggungnya membentuk layar yang tinggi.'],
         [WHEN, 'Ia hidup sekitar 99–94 juta tahun lalu, pada akhir Zaman Kapur. Fosilnya dikenal dari Afrika bagian utara.'],
