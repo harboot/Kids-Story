@@ -47,10 +47,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'tidy',
   title: 'Toys Go Home',
   text: 'Blocks in the box, bears on the shelf. Choo-choo! Every toy has a home.',
+  narration: ["Toys are scattered all over the playroom.","Oops! Momo trips over a block.","Kirana shows Momo where the toys belong.","The balls go back into their basket.","The teddy bears hop up onto the shelf.","Momo loads the blocks onto the little train.","Choo-choo! The blocks ride home to their box."],
 }), Object.freeze({
   id: 'good-night',
   title: 'Good Night, Momo',
   text: 'One more page, one big yawn. Snug in his blanket, sleepy Momo glows softly. Good night, see you tomorrow!',
+  narration: ["It's bedtime for Momo and Kirana.","Kirana opens their book for one more page.","Pictures from their day float up.","They remember the fun they had together.","The story is almost done.","Momo gives one big sleepy yawn.","Snug in his blanket, Momo glows softly. Good night!"],
 }), closing]);
 export const metadata = Object.freeze({ id: 'good-habits', title: 'Good Daily Habits',
   canvasLabel: 'Good Daily Habits interactive 3D story', scenes });
