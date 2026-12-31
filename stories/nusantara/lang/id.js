@@ -40,8 +40,10 @@ export default Object.freeze({
       text: 'Lihat, naga sungguhan! Komodo adalah kadal terbesar di dunia, jadi ayo kita melihatnya dari jauh.',
       narration: ["Pintu ajaib terbuka di Nusa Tenggara Timur.","Nara dan Bimo menjelajah bersama pemandu.","Lihat jejak kaki besar di tanah!","Pemandu meminta semua berhenti dan mengamati.","Seekor komodo muncul di hadapan mereka.","Komodo adalah kadal terbesar di dunia.","Mereka mengamati dari jarak aman."] },
     riau: { title: 'Riau: Pacu Jalur',
-      text: 'Dayung, dayung! Di Riau, perahu yang panjang sekali berlomba di Sungai Kuantan. Di depan, seorang anak menari menyemangati para pendayung!' },
+      text: 'Dayung, dayung! Di Riau, perahu yang panjang sekali berlomba di Sungai Kuantan. Di depan, seorang anak menari menyemangati para pendayung!',
+      narration: ["Pintu ajaib terbuka di tepi Sungai Kuantan, Riau.","Nara dan Bimo datang untuk menonton lomba.","Perahu jalur yang panjang meluncur di sungai.","Di depan perahu, seorang anak menari menyemangati pendayung.","Dayung bergerak bersama di air.","Para pendayung semakin cepat saat berlomba.","Seru sekali lomba Pacu Jalur!"] },
     papua: { title: 'Papua Barat Daya: Laut Ajaib',
-      text: 'Byur! Nara dan Bimo snorkeling bersama manta di Raja Ampat. Kami cinta Indonesia!' },
+      text: 'Byur! Nara dan Bimo snorkeling bersama manta di Raja Ampat. Kami cinta Indonesia!',
+      narration: ["Pintu ajaib terbuka di bawah laut Raja Ampat.","Nara dan Bimo berenang keluar memakai snorkel.","Pari manta meluncur di atas terumbu karang.","Mereka menjelajahi laut yang indah bersama.","Saat air mulai gelap, terumbu tampak berpendar.","Ukiran pada pintu ajaib menyala.","Pintu terbuka menuju rumah di Jawa Barat."] },
   },
 });

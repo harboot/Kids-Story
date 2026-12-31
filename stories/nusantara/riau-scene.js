@@ -2,9 +2,10 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { arrive, planArrival, spring } from './arrival.js';
+import { createRiauFilm } from './riau-watch.js';
 import { createStorySound } from './audio.js';
 import { DOOR, createDoor, doorPoint } from './door.js';
 import { createJalur } from './jalur.js';
@@ -60,7 +61,7 @@ export const RIAU_STORIES = Object.freeze({
 export const BIMO_JOGET = Object.freeze({ end: 4 });
 
 export function createRiauScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'riau'), ...RIAU_POSE, renderScene: scene, intro: RIAU_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'riau'), ...RIAU_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0xe0f0f4, fog: [42, 120], fogColor: 0xd4e6e4, hemisphere: [0xffffff, 0x8a8a58, 2.1], sun: { color: 0xfff0c8, intensity: 2.2, position: [8, 12, 9] } });
   const river = createKuantan(THREE, scene, kit, { sound });
@@ -79,14 +80,15 @@ export function createRiauScene({ THREE, scene, audio, reducedMotion = () => fal
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createRiauFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const stories = Object.entries(RIAU_STORIES).map(([id, story]) => ({ id, ...story, clock: createActionClock(story.end, { onEnd: calm }) })), call = createActionClock(BIMO_JOGET.end, { onEnd: calm });
   const busy = () => call.active || stories.some(story => story.clock.active);
   // Nara's taps take turns: the dancer's moves, a ride down the whole boat, and the finish.
   let next = 0;
-  const free = () => clock.settled && !busy() && !nara.busy;
+  const free = () => !film.playing && !busy() && !nara.busy;
   const naraTap = { cinematic: () => (free() ? stories[next].plan : null), onTap() { if (!free()) { nara.onTap(); return; } stories[next].clock.start(); next = (next + 1) % stories.length; } };
-  const bimoTap = createStoryTap({ ready: () => clock.settled && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
+  const bimoTap = createStoryTap({ ready: () => !film.playing && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
   const heading = new Map();
   const unfold = (t, times) => Math.max(0, Math.min(1, span(t, times)));
   const cues = (list, passed) => { for (const [time, cue] of list) if (passed(time)) sound(cue); };
@@ -102,13 +104,13 @@ export function createRiauScene({ THREE, scene, audio, reducedMotion = () => fal
   }
   function opening(t, dt) {
     door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .5); door.fresh = spring(t, S.medal, .8);
-    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (clock.passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
+    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
     const surge = hold(t, S.surge, 1); paddle(.6 + .4 * surge); river.speed = 1 + .5 * surge;
     lead(2.5 * hold(t, [6, 13], 2.5));
     for (const who of [nara, bimo]) { who.travel.gaze = .3 * hold(t, S.look, .6); who.travel.cheer = hold(t, [9, 11.4], .6); } bimo.travel.point = hold(t, [4.4, 6], .5); nara.travel.clap = hold(t, [6.4, 8.4], .5);
     boatman.travel.wave = hold(t, [2.6, 4.6], .6); aunt.travel.cheer = hold(t, [8.6, 11], .7); puti.travel.hop = hold(t, [5.4, 9], .6);
-    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.look[0], 'gendang'], [S.look[0] + 1.6, 'splash'], [S.surge[0], 'gendang'], [S.surge[0] + 1.4, 'splash'], [S.surge[0] + 2.8, 'gendang'], [S.surge[1], 'cheer'], [S.medal[0] + .2, 'cheer']], clock.passed);
-    if (clock.passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (clock.passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
+    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.look[0], 'gendang'], [S.look[0] + 1.6, 'splash'], [S.surge[0], 'gendang'], [S.surge[0] + 1.4, 'splash'], [S.surge[0] + 2.8, 'gendang'], [S.surge[1], 'cheer'], [S.medal[0] + .2, 'cheer']], passed);
+    if (passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
   }
   function play(dt) {
     for (const { clock: one } of stories) one.update(dt);
@@ -139,21 +141,24 @@ export function createRiauScene({ THREE, scene, audio, reducedMotion = () => fal
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     door.open = 0;
-    const t = clock.update(step);
-    if (clock.settled) play(step); else opening(t, step);
+    const t = film.playing ? storyTime : (elapsed += step);
+    if (!film.playing) play(step); else opening(t, step);
     river.update(reducedMotion() ? step * .3 : step);
+    passed = () => false;
     for (const thing of [...everyone, ...boats, door, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, ...boats, door, river]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ ...stories.map(story => story.clock), call, bimoTap, ...everyone, ...boats, door, river]) thing.reset();
     sparkles.clear(); next = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const { object } of [...everyone, ...boats, door, ...river.targets]) mergeColoredParts(THREE, object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.riau, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.riau, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
     ...[...watchers, ...boats, door, ...river.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
