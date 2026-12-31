@@ -9,7 +9,10 @@ export function createLanguageMenu({ button, list, select = setLanguage }) {
     list.hidden = !value;
     button.setAttribute('aria-expanded', String(value));
   }
+  const title = document.createElement('h2');
   const heading = document.createElement('strong');
+  const languages = document.createElement('div');
+  languages.className = 'settings-languages';
   const options = LANGUAGES.map(({ code, label }) => {
     const option = document.createElement('button');
     option.type = 'button';
@@ -19,12 +22,26 @@ export function createLanguageMenu({ button, list, select = setLanguage }) {
     option.addEventListener('click', () => { select(code); });
     return option;
   });
+  languages.append(...options);
   const audioHeading = document.createElement('strong');
+  audioHeading.className = 'settings-audio-heading';
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   const downloads = LANGUAGES.map(({ code, label }) => {
     const item = document.createElement('button');
     item.type = 'button';
+    item.className = 'settings-download';
+    const name = document.createElement('span');
+    name.className = 'settings-download-name';
+    name.textContent = label;
+    name.setAttribute('lang', code);
+    const indicator = document.createElement('span');
+    indicator.className = 'settings-download-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    indicator.textContent = '↓';
+    const size = document.createElement('span');
+    size.className = 'settings-download-size';
+    item.append(name, indicator, size);
     item.disabled = !packBytes(code);
     item.addEventListener('click', async () => {
       item.disabled = true;
@@ -35,11 +52,12 @@ export function createLanguageMenu({ button, list, select = setLanguage }) {
       } catch { status.textContent = t('settings.failed'); }
       item.disabled = !packBytes(code);
     });
-    return { item, code, label };
+    return { item, code, label, size };
   });
   const autoLabel = document.createElement('label');
   const auto = document.createElement('input');
   const autoText = document.createElement('span');
+  autoLabel.className = 'settings-auto';
   auto.type = 'checkbox';
   auto.checked = audioAuto();
   auto.addEventListener('change', () => {
@@ -47,14 +65,17 @@ export function createLanguageMenu({ button, list, select = setLanguage }) {
     if (auto.checked) updateDownloadedPacks();
   });
   autoLabel.append(auto, autoText);
-  list.replaceChildren(heading, ...options, audioHeading, ...downloads.map(x => x.item), autoLabel, status);
+  list.replaceChildren(title, heading, languages, audioHeading, ...downloads.map(x => x.item), autoLabel, status);
   const mark = () => {
+    title.textContent = t('settings.title');
     heading.textContent = t('language.choose');
     audioHeading.textContent = t('settings.audio');
     autoText.textContent = t('settings.auto');
     options.forEach((option, index) => option.setAttribute('aria-pressed', String(LANGUAGES[index].code === getLanguage())));
-    downloads.forEach(({ item, code, label }) => {
-      item.textContent = t('settings.download', { language: label, size: (packBytes(code) / 1_000_000).toLocaleString(getLanguage(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
+    downloads.forEach(({ item, code, label, size }) => {
+      const amount = (packBytes(code) / 1_000_000).toLocaleString(getLanguage(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      size.textContent = amount + ' MB';
+      item.setAttribute('aria-label', t('settings.download', { language: label, size: amount }));
     });
   };
   mark();
