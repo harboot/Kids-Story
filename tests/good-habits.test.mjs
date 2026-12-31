@@ -1,3 +1,5 @@
+import { TURN_TIME } from '../stories/good-habits/turn-watch.js';
+import { RIVER_TIME } from '../stories/good-habits/river-watch.js';
 import { BRUSH_TIME } from '../stories/good-habits/brush-watch.js';
 import { MAGIC_TIME } from '../stories/good-habits/magic-watch.js';
 import { MORNING_TIME } from '../stories/good-habits/morning-watch.js';
@@ -206,9 +208,10 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`my-turn: the cameras stay clear o
 test('my-turn: a jam on the slide, a line, one by one, then Momo and the fifth flower; twice', () => {
   const b = open(4), momo = b.find('Momo'), mates = MATES.map(b.find), high = () => [momo, ...mates].filter(({ position }) => position.y > .3).length;
   for (let play = 0; play < 2; play++) {
-    b.run(2.5); assert.equal(high(), 4, 'all on the slide at once');
-    b.run(US.lined - 2.5 + .1); mates.forEach((mate, i) => assert.ok(Math.hypot(mate.position.x - UL.queue[i][0], mate.position.z - UL.queue[i][1]) < .02, `${mate.name} in line`)); assert.ok(momo.position.length() < .02);
-    b.run(US.settle - US.lined); mates.forEach((mate, i) => assert.ok(Math.hypot(mate.position.x - UL.queue[i][0], mate.position.z - UL.queue[i][1]) < .02, `${mate.name} in line again`));
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, TURN_TIME(Math.min(time, US.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
+    to(2.5); assert.equal(high(), 4, 'all on the slide at once');
+    to(US.lined + .1); mates.forEach((mate, i) => assert.ok(Math.hypot(mate.position.x - UL.queue[i][0], mate.position.z - UL.queue[i][1]) < .02, `${mate.name} in line`)); assert.ok(momo.position.length() < .02);
+    to(US.settle); mates.forEach((mate, i) => assert.ok(Math.hypot(mate.position.x - UL.queue[i][0], mate.position.z - UL.queue[i][1]) < .02, `${mate.name} in line again`));
     assert.ok(momo.position.length() < .02 && b.find('Momo flower 5').visible && !b.find('Momo flower 6').visible);
     b.scene.reset();
   }
@@ -248,7 +251,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`river: the cameras stay clear on 
 test('river: the wrapper flies off, is caught, goes into the bin, the fish leap, the sixth flower; twice, and nobody passes the fence', () => {
   const b = open(5), momo = b.find('Momo'), kirana = b.find('Kirana'), wrapper = b.find('Wrapper'), lid = b.find('Bin lid paper'), fish = [1, 2, 3].map(n => b.find(`Fish ${n}`)), away = () => wrapper.position.distanceTo(momo.position);
   for (let play = 0; play < 2; play++) {
-    let leaps = 0; const run = seconds => { for (let i = 0; i < Math.round(seconds * 60); i++) { b.scene.update(1 / 60); assert.ok(momo.position.z > RIVER.fence + 1.2 && kirana.position.z > RIVER.fence + 1); if (fish.some(one => one.visible && one.position.y > 1)) leaps++; } };
+    b.scene.watch.start(); let leaps = 0, story = 0, elapsed = 0; const run = seconds => { story += seconds; const end = Math.min(69.99, RIVER_TIME(Math.min(story, VS.settle))); while (elapsed < end) { const step = Math.min(1 / 60, end - elapsed); b.scene.watch.update(step); b.scene.update(step); elapsed += step; assert.ok(momo.position.z > RIVER.fence + 1.2 && kirana.position.z > RIVER.fence + 1); if (fish.some(one => one.visible && one.position.y > 1)) leaps++; } };
     run(.6); assert.ok(away() < 2); run(3.2); assert.ok(away() > 2.2, 'gone with the wind');
     run(VS.caught + .6 - 3.8); assert.ok(away() < 2, 'caught'); assert.equal(leaps, 0);
     run(VS.drop[0] - VS.caught - .6); assert.ok(lid.rotation.x < -.9, 'the bin is open');
@@ -427,6 +430,18 @@ test('Good habits morning and breakfast Watch integration', () => {
 
 test('Good habits brush and magic Watch integration', () => {
   for (const index of [2, 3]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('momo');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Good habits turn and river Watch integration', () => {
+  for (const index of [4, 5]) {
     const b = open(index), film = b.scene.watch, hero = b.target('momo');
     assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
     assert.ok(hero.cinematic(), 'Play is ready');

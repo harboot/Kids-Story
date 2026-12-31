@@ -3,7 +3,8 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createRiverFilm } from './river-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -59,7 +60,7 @@ const LEAPS = [[-2.4, -4.6, 0], [2.1, -4.7, .5], [.1, -5.2, 1]]; // of the three
 const HEAD = [0, 2.5, .25], bin = i => { const [x, z] = RIVER_PLACES[['paperbin', 'bottlebin', 'leafbin'][i]]; return [x, BIN_TOP - .35, z]; };
 
 export function createRiverScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'river'), ...RIVER_POSE, framing: { far: FAR }, renderScene: scene, intro: RIVER_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'river'), ...RIVER_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xa4e0f8, hemisphere: [0xf4fcff, 0xa8d0a0, 2.2], sun: { color: 0xfff2d0, intensity: 2, position: [-4, 10, 7] } });
   const sound = createStorySound(audio), river = createRiver(THREE, scene, kit);
@@ -67,8 +68,10 @@ export function createRiverScene({ THREE, scene, audio, reducedMotion = () => fa
   const wrapper = createWrapper(THREE, scene, kit, { caught: S.caught, drop: S.drop, bin: bin(0) }), momo = createMomo(THREE, scene, kit, { sound }), kirana = createPerson(THREE, scene, kit, 'kirana', { ...L.kirana, sound, look: PEOPLE['kirana-day'] });
   const step = createPathMover([[L.kirana.x, 0, L.kirana.z], [L.atBin[0], 0, L.atBin[1]]]), arm = momo.object.getObjectByName('Momo left arm'), hand = new THREE.Vector3();
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active;
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createRiverFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active;
   let next = 0, now = PLAYS.order[0], heading = L.kirana.yaw, turned = L.momo.yaw, gale = 0;
   const story = {
     cinematic: () => (ready() ? PLAY_CINEMATICS[PLAYS.order[next]] : null),
@@ -91,23 +94,23 @@ export function createRiverScene({ THREE, scene, audio, reducedMotion = () => fa
     momo.set({ flowers: 5 + smooth(part(t, S.bloom)), x: w.x, y: w.y, z: w.z, yaw: turned, squash: (w.hop ? .1 * Math.cos(w.hop * TAU) * hold(w.hop, [.08, .92], .08) : 0) - .12 * hold(t, S.stretch, .3),
       left: Math.max(joy, reach, .3 * hold(t, [-1, 1.1], .3), .3 * carry, .35 * hold(t, S.drop, .2), .6 * glad), right: Math.max(joy, reach, .6 * glad), joy: Math.max(joy, glad, hold(t, [0, .6], .2), hold(t, [6.5, 7.6], .2)), open: Math.max(.6 * joy, .8 * hold(t, [1.1, 2], .2), .7 * hold(t, [5.8, 6.5], .2)), step: w.moving ? .6 : 0 });
     gale = hold(t, S.gust, .5); friends.state.wind = gale; river.clean(smooth(part(t, S.clear))); friends.state.open[0] = hold(t, S.open, .35);
-    leap(t, S.fish, 1.4, 2.7, clock.passed);
+    leap(t, S.fish, 1.4, 2.7, passed);
     // Kirana points after it, opens the bin and comes back.
     const u = smooth(part(t, S.toBin)) * (1 - smooth(part(t, [10, 10.9]))), place = step.progress(u), out = t > S.toBin[0] && t < S.toBin[1] - .2, home = t > 10 && t < 10.7;
     heading = turnToward(heading, out ? place.yaw : home ? place.yaw + Math.PI - TAU : t < S.gust[0] ? .9 : t < S.toBin[0] ? 1.2 : t < 10 ? -2.9 : L.kirana.yaw, dt, 5);
     Object.assign(kirana.travel, { weight: 1, x: place.position[0], z: place.position[2], yaw: heading, walk: Math.max(hold(t, [S.toBin[0], S.toBin[1] - .3], .3), hold(t, [10, 10.6], .3)), point: hold(t, [1.6, 3.4], .7), lift: hold(t, [5.4, 5.9], .6), weave: hold(t, S.open, .5), cheer: Math.max(hold(t, [11.2, 11.8], .6), hold(t, [12.6, 13], .5)) });
 
-    if (clock.passed(.1)) sound('munch');
-    if (clock.passed(S.gust[0])) { sound('gust'); sound('flutter'); }
-    if (clock.passed(1.3) || clock.passed(2.7) || clock.passed(3.7) || clock.passed(7.1) || clock.passed(S.back[0])) sound('hop');
-    if (clock.passed(3)) sound('flutter');
-    if (clock.passed(4.8)) sound('uhoh');
-    if (clock.passed(S.leap[0])) sound('boing');
-    if (clock.passed(S.caught)) { sound('pop'); sparkle(hand.x, hand.y, hand.z, 0xffd24a, 14, { spread: .5 }); }
-    if (clock.passed(S.open[0])) sound('lid');
-    if (clock.passed(S.drop[1])) { sound('shine'); sparkle(-2.9, 1.6, -1.4, 0x9ae0ff, 16); }
-    if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xffc0d8, 22); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.1)) sound('munch');
+    if (passed(S.gust[0])) { sound('gust'); sound('flutter'); }
+    if (passed(1.3) || passed(2.7) || passed(3.7) || passed(7.1) || passed(S.back[0])) sound('hop');
+    if (passed(3)) sound('flutter');
+    if (passed(4.8)) sound('uhoh');
+    if (passed(S.leap[0])) sound('boing');
+    if (passed(S.caught)) { sound('pop'); sparkle(hand.x, hand.y, hand.z, 0xffd24a, 14, { spread: .5 }); }
+    if (passed(S.open[0])) sound('lid');
+    if (passed(S.drop[1])) { sound('shine'); sparkle(-2.9, 1.6, -1.4, 0x9ae0ff, 16); }
+    if (passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0xffc0d8, 22); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n) {
@@ -141,21 +144,24 @@ export function createRiverScene({ THREE, scene, audio, reducedMotion = () => fa
   }
 
   function update(dt) {
-    const tick = dt > 0 ? dt : 0, t = clock.update(tick);
-    if (!clock.settled) opening(t, tick);
+    const tick = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += tick);
+    if (film.playing) opening(t, tick);
     else if (trick.update(tick) >= 0 && trick.active) work(trick.t);
     for (const thing of [momo, kirana, friends, river, litter, sparkles]) thing.update(tick);
-    wind.show(gale, tick); if (!clock.settled) { arm.updateWorldMatrix(true, false); arm.localToWorld(hand.set(0, -.52, .16)); wrapper.show(t, hand); }
+    passed = () => false;
+    wind.show(gale, tick); if (film.playing) { arm.updateWorldMatrix(true, false); arm.localToWorld(hand.set(0, -.52, .16)); wrapper.show(t, hand); }
   }
-  function reset() {
-    for (const thing of [clock, trick, momo, kirana, friends, river, wind, litter]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, momo, kirana, friends, river, wind, litter]) thing.reset();
     sparkles.clear(); next = 0; now = PLAYS.order[0]; heading = L.kirana.yaw; turned = L.momo.yaw; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); momo.set({ ...L.momo, flowers: 10, wrap: 1, foam: 1, grin: 1 }); momo.update(0); for (const { object } of Object.values(litter.items)) object.visible = true; for (const i of [0, 1, 2]) fish.leap(i, .5); wrapper.object.visible = true; bow.show(1);
   mergeColoredParts(THREE, scene); // while everything is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC.river, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.river, tapTargets: [
     { id: 'momo', object: momo.object, hit: momo.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[kirana, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }

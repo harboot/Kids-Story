@@ -27,10 +27,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'my-turn',
   title: 'My Turn, Your Turn',
   text: 'Everyone wants to slide! One by one, they wait in line. Now it is Momo\'s turn, wheee!',
+  narration: ["Everyone wants to use the slide at once!","Oh dear, they get stuck.","Kirana helps the friends make room.","They wait together in a line.","One by one, the friends take their turns.","Now it's Momo's turn. Wheee!","Everyone cheers, and a flower blooms!"],
 }), Object.freeze({
   id: 'river',
   title: 'Clean Little River',
   text: 'Whoosh, the wind takes the wrapper! Momo catches it and drops it in the bin. The little fish say hooray.',
+  narration: ["Momo finishes his sweet by the river.","Whoosh! The wind carries the wrapper away.","Momo follows it along the safe side of the fence.","He reaches for it near the fence.","Momo catches the wrapper. Kirana opens the bin.","The wrapper goes into the bin.","The little fish cheer for their clean river!"],
 }), Object.freeze({
   id: 'wash',
   title: 'Bubble Hands',
