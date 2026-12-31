@@ -19,7 +19,7 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
   }), activate = askActivation } = {}) {
   const doc = root.ownerDocument;
   const screen = doc.querySelector('#startup-update');
-  const status = screen?.querySelector('[role="status"]');
+  const status = screen?.querySelector(':scope > [role="status"]');
   const progress = screen?.querySelector('progress');
   const choices = [...screen?.querySelectorAll?.('.startup-enter') ?? [screen?.querySelector('#startup-enter')]].filter(Boolean);
   const picker = doc.querySelector('#story-picker');

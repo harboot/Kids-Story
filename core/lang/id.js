@@ -48,7 +48,7 @@ export default Object.freeze({
   'picker.empty': 'Belum ada cerita di kategori ini.',
   'settings.title': "Pengaturan",
   'settings.audio': "Unduhan audio",
-  'settings.download': "Unduh {language} ({bytes} byte)",
+  'settings.download': "Unduh {language} ({size} MB)",
   'settings.auto': "Unduh audio baru secara otomatis",
   'settings.downloading': "Mengunduh audio…",
   'settings.progress': "Mengunduh {done} dari {total}…",

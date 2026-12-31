@@ -54,7 +54,7 @@ export function createLanguageMenu({ button, list, select = setLanguage }) {
     autoText.textContent = t('settings.auto');
     options.forEach((option, index) => option.setAttribute('aria-pressed', String(LANGUAGES[index].code === getLanguage())));
     downloads.forEach(({ item, code, label }) => {
-      item.textContent = t('settings.download', { language: label, bytes: packBytes(code).toLocaleString(getLanguage()) });
+      item.textContent = t('settings.download', { language: label, size: (packBytes(code) / 1_000_000).toLocaleString(getLanguage(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
     });
   };
   mark();
