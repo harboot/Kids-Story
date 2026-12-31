@@ -1,18 +1,14 @@
 name: Deploy to GitHub Pages
 
-# Run by hand from the Actions tab ("Run workflow") and choose:
-#   Full Test    tests first, then the deploy. The plan job picks the tests from what changed.
-#   Small Test   as Full Test, but only the stories that were edited, also when shared code changed.
-#   Deploy Only  the deploy only, without tests.
-# The run's name records the choice: the plan job reads it to find the last tested release.
-run-name: ${{ inputs.mode == 'Deploy Only' && 'Deploy Only' || inputs.mode == 'Small Test' && 'Small Test' || 'Full Test' }}
+# Manual choices run a deploy, the normal full-test plan, or one existing shard.
+run-name: ${{ inputs.mode }}
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Full Test = also tests every story when shared code changed. Small Test = only the edited stories. Deploy Only = no tests.'
+        description: 'Choose an action'
         type: choice
-        options: [Full Test, Small Test, Deploy Only]
+        options: [Deploy Only, Full Test, Test-1, Test-2, Test-3, Test-4, Test-5, Test-6, Test-7, Test-App]
         default: Full Test
 
 permissions: {}
@@ -22,12 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Full Test: compares with the last tested release and decides which tests this one needs
-  # (scripts/test-plan.mjs): none for only pictures, CSS or notes, the changed stories, or
-  # everything when CORE or the app shell changed. Releases made without tests are passed
-  # over, so the next Full Test still covers what they changed. Small Test: the same without
-  # the "everything"; Full Test passes these releases over too, because shared code went untested.
-  # Deploy Only: plans no tests.
+  # Full Test uses the existing incremental plan; single-shard runs do not count as releases.
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -63,14 +54,23 @@ jobs:
             echo "### Tests: none (Deploy Only was chosen). The next Full Test covers these changes." >>"$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          mode=auto
-          skip='["Deploy Only", "Small Test"]'
-          if [[ "$MODE" == 'Small Test' ]]; then
-            mode=stories
-            skip='["Deploy Only"]'
+          if [[ "$MODE" == Test-* ]]; then
+            part=$(printf '%s' "$MODE" | tr '[:upper:]' '[:lower:]')
+            plan=$(node scripts/test-plan.mjs full --print)
+            jq -e --arg part "$part" 'any(.parts[]; .name == $part)' <<<"$plan" >/dev/null || {
+              echo "::error::No test shard named $part"
+              exit 1
+            }
+            {
+              echo "plan=$plan"
+              echo 'count=1'
+              echo "parts=$(jq -cn --arg part "$part" '[ $part ]')"
+            } >>"$GITHUB_OUTPUT"
+            echo "### Test shard: $part (no deployment)" >>"$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=100" --jq "[.workflow_runs[] | select(.display_title as \$title | $skip | index(\$title) | not)][0].head_sha // \"\"")
-          plan=$(node scripts/test-plan.mjs "$mode" --base "$base" --print 2>"$RUNNER_TEMP/plan-error") || {
+          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=100" --jq '[.workflow_runs[] | select(.display_title == "Full Test")][0].head_sha // ""')
+          plan=$(node scripts/test-plan.mjs auto --base "$base" --print 2>"$RUNNER_TEMP/plan-error") || {
             echo "::error::$(cat "$RUNNER_TEMP/plan-error")"
             exit 1
           }
@@ -113,7 +113,7 @@ jobs:
         run: node scripts/test-plan.mjs --part "$PART"
 
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (inputs.mode == 'Deploy Only' || inputs.mode == 'Full Test')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -157,7 +157,7 @@ jobs:
     needs: [plan, test, build]
     # Tests may only be skipped when the plan has none (Deploy Only was chosen, or only pictures, CSS or notes changed).
     if: >-
-      !cancelled() && needs.plan.result == 'success' && needs.build.result == 'success' &&
+      !cancelled() && (inputs.mode == 'Deploy Only' || inputs.mode == 'Full Test') && needs.plan.result == 'success' && needs.build.result == 'success' &&
       (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.plan.outputs.count == '0'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
