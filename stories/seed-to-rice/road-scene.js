@@ -72,6 +72,8 @@ export function createRoadScene({ THREE, scene, audio, reducedMotion = () => fal
   const sound = createStorySound(audio), country = createCountryside(THREE, scene, kit), truck = createRiceTruck(THREE, scene, kit, { sound }), life = createRoadLife(THREE, scene, kit, country, { sound }), egrets = createEgrets(THREE, scene);
   const person = who => createCharacter(THREE, truck.deck, kit, who, { ...L[who === 'pak-tani' ? 'hero' : who], sound }), hero = person('pak-tani'), shania = person('shania');
   const bloom = createBloom(THREE, country), bunch = createBunch(THREE, truck.deck, kit), seeds = createSeeds(THREE, truck.deck, { count: 40 }), sparkles = createSparkles(THREE, scene, { count: 56 });
+  // Keep Shania readable while seated; measure the seat after scaling her uniformly.
+  shania.object.scale.setScalar(1.025);
   // Sitting, the hips rest on the sacks: how high somebody must be lifted for that.
   scene.updateMatrixWorld(true); const seatOf = one => DECK.seat - DECK.y - (one.joint('hips').getWorldPosition(new THREE.Vector3()).y - one.object.getWorldPosition(new THREE.Vector3()).y) + .1 * one.height / 1.82, seats = new Map([[hero, seatOf(hero)], [shania, seatOf(shania)]]);
 
