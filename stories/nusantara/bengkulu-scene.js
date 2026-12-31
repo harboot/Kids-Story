@@ -4,7 +4,8 @@ import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createBengkuluFilm } from './bengkulu-watch.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { arrive, planArrival, spring } from './arrival.js';
 import { createStorySound } from './audio.js';
@@ -60,7 +61,7 @@ export const BENGKULU_STORIES = Object.freeze({
 export const BIMO_SNIFF = Object.freeze({ end: 5.6, walk: errand(L.bimo, SNIFF_SPOT, [.1, 1], [2.7, 3.5]), bend: [1.2, 2], pew: [2.5, 4.4] });
 
 export function createBengkuluScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bengkulu'), ...BENGKULU_POSE, renderScene: scene, intro: BENGKULU_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bengkulu'), ...BENGKULU_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0xbfe4d4, fog: [26, 92], fogColor: 0xcfe8d0, hemisphere: [0xf8fff0, 0x4a8050, 2.2], sun: { color: 0xfff2c0, intensity: 2.2, position: [-5, 12, 8] } });
   const forest = createRainforest(THREE, scene, kit, { sound }), flower = createRafflesia(THREE, scene, kit, { ...F, sound, size: FLOWER_SIZE }), days = createDays(THREE, scene, kit);
@@ -72,14 +73,15 @@ export function createBengkuluScene({ THREE, scene, audio, reducedMotion = () =>
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createBengkuluFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const stories = Object.entries(BENGKULU_STORIES).map(([id, story]) => ({ id, ...story, clock: createActionClock(story.end, { onEnd: calm }) })), sniff = createActionClock(BIMO_SNIFF.end, { onEnd: calm });
   const busy = () => sniff.active || stories.some(story => story.clock.active);
   // Nara's taps take turns: the bud opens again, how wide is it, and here come the flies.
   let next = 0;
-  const free = () => clock.settled && !busy() && !nara.busy && !bimo.busy;
+  const free = () => !film.playing && !busy() && !nara.busy && !bimo.busy;
   const naraTap = { cinematic: () => (free() ? stories[next].plan : null), onTap() { if (!free()) { nara.onTap(); return; } stories[next].clock.start(); next = (next + 1) % stories.length; } };
-  const bimoTap = createStoryTap({ ready: () => clock.settled && !busy() && !bimo.busy, playing: () => sniff.active, start: () => sniff.start(), react: () => bimo.onTap() });
+  const bimoTap = createStoryTap({ ready: () => !film.playing && !busy() && !bimo.busy, playing: () => sniff.active, start: () => sniff.start(), react: () => bimo.onTap() });
   const heading = new Map();
 
   function calm() {
@@ -98,15 +100,15 @@ export function createBengkuluScene({ THREE, scene, audio, reducedMotion = () =>
   function opening(t, dt) {
     door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .5); door.fresh = spring(t, S.medal, .8);
     arrive(nara, S.nara, t, dt, heading); if (t < S.sniff.go[0]) arrive(bimo, S.bimo, t, dt, heading); else run(bimo, S.sniff, t, dt);
-    for (const plan of [S.nara, S.bimo]) if (clock.passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); }
+    for (const plan of [S.nara, S.bimo]) if (passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); }
     flower.bloom = smooth(unfold(t, S.bloom)); days.show = hold(t, S.days, .5); days.turn = unfold(t, S.days);
     flower.smell = .3 * smooth(span(t, [9, 9.6])) + .7 * hold(t, [10.4, 12.8], .5);
     guide.travel.point = hold(t, [3.2, 5.4], .7);
     for (const who of [nara, bimo]) who.travel.gasp = hold(t, [S.bloom[1] - 1.2, S.wow[0] - .2], .6);
     nara.travel.cheer = hold(t, S.wow, .6); bimo.travel.hop = hold(t, [S.wow[0], S.wow[1] - .2], .3); for (const who of watchers) who.travel.clap = hold(t, S.wow, .7);
     bimo.travel.bend = hold(t, S.bend, .45); bimo.travel.pinch = hold(t, S.pew, .7); nara.travel.pinch = hold(t, [12, 13.1], .7); dika.travel.pinch = hold(t, [11.8, 13], .7);
-    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.days[0] + .2, 'days'], [S.bloom[1] - .3, 'cheer'], [S.sniff.go[0], 'steps'], [S.bend[0], 'sniff'], [S.pew[0], 'pew'], [S.pew[0] + 1, 'giggle'], [S.medal[0] + .2, 'cheer']], clock.passed);
-    if (clock.passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (clock.passed(S.bloom[1] - .4)) sparkle(F.x, 1.6, F.z + .4, 0xffe08a, 30); if (clock.passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
+    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.days[0] + .2, 'days'], [S.bloom[1] - .3, 'cheer'], [S.sniff.go[0], 'steps'], [S.bend[0], 'sniff'], [S.pew[0], 'pew'], [S.pew[0] + 1, 'giggle'], [S.medal[0] + .2, 'cheer']], passed);
+    if (passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (passed(S.bloom[1] - .4)) sparkle(F.x, 1.6, F.z + .4, 0xffe08a, 30); if (passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
   }
   function play(dt) {
     for (const { clock: one } of stories) one.update(dt);
@@ -135,24 +137,27 @@ export function createBengkuluScene({ THREE, scene, audio, reducedMotion = () =>
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     door.open = 0;
-    const t = clock.update(step);
-    if (clock.settled) play(step); else opening(t, step);
+    const t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t, step); else play(step);
+    passed = () => false;
     for (const thing of [...everyone, door, forest, flower, days, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), sniff, bimoTap, ...everyone, door, forest, flower, days]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ ...stories.map(story => story.clock), sniff, bimoTap, ...everyone, door, forest, flower, days]) thing.reset();
     sparkles.clear(); next = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   flower.around.y = 1.7; flower.around.z = 1.3;
   for (const { object } of [...everyone, door, flower, ...forest.targets]) mergeColoredParts(THREE, object);
   mergeRigidParts(THREE, scene);
   // A tap on a drum: its drummer plays along.
   const drums = forest.targets.map(target => { const i = ['dol-1', 'dol-2'].indexOf(target.id); return i < 0 ? target : { ...target, onTap() { target.onTap(); drummers[i].onTap(); } }; });
-  return template.complete({ update, reset, music: MUSIC.bengkulu, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.bengkulu, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
     ...[...everyone.slice(2), door, flower, ...drums].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
 
