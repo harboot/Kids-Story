@@ -108,6 +108,7 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 
 - Dinosaur World uses the standard tap-focus camera (30% / 50% double tap); only Human View holds its fixed eye position while triggering reactions.
 
+- Audio lifecycle (2026-12-31): based on [threejs-audio](https://github.com/cesartevisual/threejs-skills/tree/main/skills/threejs-audio); retain the shared Web Audio mixer, existing score format and UI. Scene changes and replay cancel outstanding effects and delayed speech without restarting a shared score. Only active story or visible active AR permits tap effects; ambient and speech remain story-only. Bound active cue voices to 96 and retain the 24 spatial-group limit. No additional AudioContext, Three.js audio listener or runtime dependency.
 - `audio.js` and `story-shell.js`: opt-in scene-scoped ambient cue channels, camera-relative positioning and pause while hidden/in Choose Story. Scene owners stop their own cues on reset/unload; the existing mute and volume controls continue to apply.
 
 - AR (`ar/`): the session, placement, search hint and shadow; how it works is in `docs/AR.md`.

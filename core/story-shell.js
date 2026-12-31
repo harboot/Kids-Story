@@ -326,6 +326,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     arStatus.hidden = true;
     // After a slow download the browser asks for a fresh tap before it opens the camera.
     if (globalThis.navigator?.userActivation?.isActive === false) { showARStatus(t('ar.tapButton')); return; }
+    audio.unlock();
     arId = active.id;
     labelARModel();
     ar.start();
@@ -342,6 +343,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     if (ar.state !== 'active') return;
     const ids = arModelIds(), next = ids[(ids.indexOf(arId) + step + ids.length) % ids.length];
     if (!placement.swap(() => arModels[next]({ THREE, reducedMotion, audio }))) return;
+    audio.resetTransient();
     arId = next;
     labelARModel();
     arMessage.textContent = placementMessages.placed;
@@ -486,7 +488,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       fadeBack = 0;
       shadeWatch(0);
       labelWatch();
-      if (!scene) { syncPlayback(); return; }
+      if (!scene) { audio.setScore(null); syncPlayback(); return; }
       audio.setScore(scene.music ?? null);
       focus.stop();
       moment.stop();
@@ -603,6 +605,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
         active?.ambient?.update(0, false);
       }
     }
+    // AR owns its own render loop: keep its tap cues, but never gallery/hidden cues.
+    audio.setARActive(ar.state === 'active' && !document.hidden && !pageSuspended);
     loop?.sync();
   }
 
@@ -727,6 +731,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     guide.snap(0);
     if (active?.reading) return;
     loop.boost();
+    audio.resetTransient();
     active?.reset?.(); // the scene's own opening (its story actions) starts again with the camera
     if (active?.watch) { // a scene with a film has no opening cinematic
       intro.stop();
