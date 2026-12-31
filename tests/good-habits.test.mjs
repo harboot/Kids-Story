@@ -1,3 +1,5 @@
+import { WASH_TIME } from '../stories/good-habits/wash-watch.js';
+import { SHARE_TIME } from '../stories/good-habits/share-watch.js';
 import { TURN_TIME } from '../stories/good-habits/turn-watch.js';
 import { RIVER_TIME } from '../stories/good-habits/river-watch.js';
 import { BRUSH_TIME } from '../stories/good-habits/brush-watch.js';
@@ -283,7 +285,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`wash: the cameras stay clear in t
 test('wash: mud, water, soap, rinse, and only then the melon and the seventh flower; twice', () => {
   const b = open(6), momo = b.find('Momo'), mud = b.find('Momo mud'), suds = b.find('Momo suds'), jet = b.find('Water jet'), melon = b.find('Melon slice');
   for (let play = 0; play < 2; play++) {
-    const first = {}; for (let i = 0; i < HS.settle * 60 + 6; i++) { b.scene.update(1 / 60); for (const [name, thing] of Object.entries({ jet, suds, melon })) if (thing.visible) first[name] ??= i / 60; if (melon.visible) assert.ok(!mud.visible && !suds.visible, 'he eats with clean hands'); if (i === 180) assert.ok(mud.visible && mud.scale.x > .9); }
+    b.scene.watch.start(); const first = {}; for (let i = 0; i < 69.98 * 60; i++) { b.scene.watch.update(1 / 60); b.scene.update(1 / 60); for (const [name, thing] of Object.entries({ jet, suds, melon })) if (thing.visible) first[name] ??= i / 60; if (melon.visible) assert.ok(!mud.visible && !suds.visible, 'he eats with clean hands'); if (i === Math.round(WASH_TIME(3) * 60)) assert.ok(mud.visible && mud.scale.x > .9); }
     assert.ok(first.jet < first.suds && first.suds < first.melon, JSON.stringify(first)); assert.ok(momo.position.length() < .02 && !mud.visible && !suds.visible && !jet.visible && !melon.visible);
     assert.ok(b.find('Momo flower 7').visible && !b.find('Momo flower 8').visible);
     b.scene.reset();
@@ -311,10 +313,11 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`share: the cameras stay clear at 
 test('share: a whole cake, an empty lunch box, a slice for everyone, the eighth flower; twice', () => {
   const b = open(7), momo = b.find('Momo'), hedgehog = b.find('Hedgehog'), slices = [1, 2, 3, 4, 5, 6].map(n => b.find(`Cake slice ${n}`)), far = (one, other) => Math.hypot(one.position.x - other.position.x, one.position.z - other.position.z);
   for (let play = 0; play < 2; play++) {
-    b.run(2); assert.ok(slices.every(one => one.visible && far(one, slices[0]) < .01), 'one whole cake');
-    b.run(PS.cut[1] - 2 + .1); assert.ok(far(slices[0], slices[3]) > .25, 'cut into slices');
-    b.run(PS.serve[1] - PS.cut[1]); assert.ok(slices.every(one => one.visible) && slices.every((one, i) => slices.every((other, n) => n === i || far(one, other) > .7)), 'a slice for everyone'); assert.ok(slices.some(one => far(one, hedgehog) < 1));
-    b.run(PS.settle - PS.serve[1] + .1); assert.ok(slices.every(one => !one.visible) && momo.position.length() < .02 && b.find('Momo flower 8').visible && !b.find('Momo flower 9').visible);
+    b.scene.watch.start(); let t = 0; const to = time => { const end = Math.min(69.99, SHARE_TIME(Math.min(time, PS.settle))); while (t < end) { const step = Math.min(1 / 60, end - t); b.scene.watch.update(step); b.scene.update(step); t += step; } };
+    to(2); assert.ok(slices.every(one => one.visible && far(one, slices[0]) < .01), 'one whole cake');
+    to(PS.cut[1] + .1); assert.ok(far(slices[0], slices[3]) > .25, 'cut into slices');
+    to(PS.serve[1] + .1); assert.ok(slices.every(one => one.visible) && slices.every((one, i) => slices.every((other, n) => n === i || far(one, other) > .7)), 'a slice for everyone'); assert.ok(slices.some(one => far(one, hedgehog) < 1));
+    to(PS.settle); assert.ok(slices.every(one => !one.visible) && momo.position.length() < .02 && b.find('Momo flower 8').visible && !b.find('Momo flower 9').visible);
     for (const mate of ['hedgehog', 'bunny', 'duck']) { const { position } = b.target(mate).object, seat = PL.seats[mate].at; assert.ok(Math.hypot(position.x - seat[0], position.z - seat[1]) < .02, mate); }
     b.scene.reset();
   }
@@ -442,6 +445,18 @@ test('Good habits brush and magic Watch integration', () => {
 
 test('Good habits turn and river Watch integration', () => {
   for (const index of [4, 5]) {
+    const b = open(index), film = b.scene.watch, hero = b.target('momo');
+    assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
+    assert.ok(hero.cinematic(), 'Play is ready');
+    film.start(); assert.equal(hero.cinematic(), null);
+    b.scene.update(0); film.update(1); b.scene.update(1);
+    b.scene.reset(); assert.equal(film.playing, false); assert.ok(hero.cinematic(), 'Play returns');
+    b.loader.unload();
+  }
+});
+
+test('Good habits wash and share Watch integration', () => {
+  for (const index of [6, 7]) {
     const b = open(index), film = b.scene.watch, hero = b.target('momo');
     assert.equal(b.scene.intro, undefined); assert.equal(film.duration, 70); assert.equal(film.shots.length, 7);
     assert.ok(hero.cinematic(), 'Play is ready');

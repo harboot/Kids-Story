@@ -37,10 +37,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'wash',
   title: 'Bubble Hands',
   text: 'Muddy, muddy hands! Rub the soap between your fingers, then rinse. Now we are ready to eat.',
+  narration: ["Momo digs for carrots in the garden.","Oh! His hands are muddy.","Kirana points to the tap before snack time.","Momo wets his hands with water.","Soap makes bubbles as he rubs between his fingers.","He rinses the soap away.","Clean hands! Now Momo is ready to eat."],
 }), Object.freeze({
   id: 'share',
   title: 'A Slice for Everyone',
   text: 'One big cake, so many friends. Momo cuts it so everyone gets a slice, and it tastes even better.',
+  narration: ["Momo has a big cake at the picnic.","Kirana and their friends gather around.","One friend finds an empty box.","Momo thinks about all his friends.","He cuts the cake into slices.","One slice for each friend, and some for the ants!","They eat together. Sharing tastes even better!"],
 }), Object.freeze({
   id: 'tidy',
   title: 'Toys Go Home',
