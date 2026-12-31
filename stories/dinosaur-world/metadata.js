@@ -103,10 +103,12 @@ export const scenes = Object.freeze([Object.freeze({
 }),Object.freeze({
   id:'velociraptor',title:'Velociraptor',
   text:'Meet a small feathered hunter in the sandy dunes of ancient Mongolia. Tap to watch it call, spread its feathered arms or feed.',
+  narration:["Meet Velociraptor, a dinosaur from the Late Cretaceous.","It was about 1.8 metres long, including its tail.","It walked on two legs across ancient Mongolian dunes.","Fossils show feathers on its arms and a raised curved claw.","Sharp teeth helped it eat other animals.","Its dry habitat had dunes and patches of vegetation.","Its colours and whether it hunted in groups remain unknown."],
   descriptionPages:VELOCIRAPTOR_FACTS,
 }),Object.freeze({
   id:'ankylosaurus',title:'Ankylosaurus',
   text:'Meet the armoured Ankylosaurus on a quiet prehistoric floodplain. Tap to see its tail club swing, a heavy step or a feeding pose.',
+  narration:["Meet Ankylosaurus, a dinosaur from the Late Cretaceous.","A large adult may have reached six to eight metres long.","Bony armour covered its broad, low body.","Its beak helped it gather low-growing plants.","It walked on four strong legs in warm wooded lowlands.","Its heavy tail club may have helped protect it.","Many details of its armour and colours are still uncertain."],
   descriptionPages:ANKYLOSAURUS_FACTS,
 }),Object.freeze({
   id:'parasaurolophus',title:'Parasaurolophus',

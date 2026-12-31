@@ -29,7 +29,7 @@ test('Velociraptor is small, feathered, bipedal, and has two raised sickle claws
     assert.ok(Math.abs(npc.x)>.35,'explorer is off the main camera axis, not hiding the small dinosaur');
     assert.equal(scene.humanView.targetId,'explorer');assert.ok(scene.humanView.position[1]>1.5);
     assert.equal(scene.descriptionPages.length,7);assert.match(scene.descriptionPages[4].text,/feathers/);
-    assert.deepEqual(scene.config.intro.keys.at(-1).look,scene.target);
+    assert.equal(scene.config.intro,undefined);assert.equal(scene.watch.duration,70);
     for(const scale of [1,1.45])assertCameraClear(RAPTOR_INTRO,djadokhtaHeight,16,scale,RAPTOR_POSE);
     const m=measureScene(scene.scene);assert.ok(m.meshes<400&&m.triangles<150000);
   }finally{loader.unload();}
