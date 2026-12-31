@@ -3,7 +3,8 @@ import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createBromoFilm } from './bromo-watch.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { arrive, planArrival, spring } from './arrival.js';
 import { createStorySound } from './audio.js';
@@ -65,7 +66,7 @@ export const BROMO_STORIES = Object.freeze({
 export const BIMO_SHIVER = Object.freeze({ end: 3.6 });
 
 export function createBromoScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bromo'), ...BROMO_POSE, renderScene: scene, intro: BROMO_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'bromo'), ...BROMO_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   const lights = setupSceneLighting(THREE, scene, { sky: 0xf0c8a0, fog: [46, 130], fogColor: 0xf0c8a0, hemisphere: [0xfff2e4, 0x8a7460, 2.1], sun: { color: 0xffd8a0, intensity: 2.3, position: [8, 7, -4] } });
   const bromo = createBromo(THREE, scene, kit, { sound }), smoke = createSmoke(THREE, scene, { x: BROMO.bromo[0], y: CRATER, z: BROMO.bromo[1] });
@@ -93,14 +94,15 @@ export function createBromoScene({ THREE, scene, audio, reducedMotion = () => fa
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };
   const paths = riders.map(([who, , spot]) => ({ to: createPathMover([[L[who.id].x, 0, L[who.id].z], [spot.side[0], 0, spot.side[1]]]), back: createPathMover([[spot.side[0], 0, spot.side[1]], [L[who.id].x, 0, L[who.id].z]]) }));
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createBromoFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const stories = Object.entries(BROMO_STORIES).map(([id, story]) => ({ id, ...story, clock: createActionClock(story.end, { onEnd: calm }) })), shiver = createActionClock(BIMO_SHIVER.end, { onEnd: calm });
   const busy = () => shiver.active || stories.some(story => story.clock.active);
   // Nara's taps take turns: shapes of smoke, a ride on the horses, and the sunrise once more.
   let next = 0;
-  const free = () => clock.settled && !busy() && !nara.busy && !bimo.busy;
+  const free = () => !film.playing && !busy() && !nara.busy && !bimo.busy;
   const naraTap = { cinematic: () => (free() ? stories[next].plan : null), onTap() { if (!free()) { nara.onTap(); return; } stories[next].clock.start(); next = (next + 1) % stories.length; } };
-  const bimoTap = createStoryTap({ ready: () => clock.settled && !busy() && !bimo.busy, playing: () => shiver.active, start: () => shiver.start(), react: () => bimo.onTap() });
+  const bimoTap = createStoryTap({ ready: () => !film.playing && !busy() && !bimo.busy, playing: () => shiver.active, start: () => shiver.start(), react: () => bimo.onTap() });
   const heading = new Map();
   const unfold = (t, times) => Math.max(0, Math.min(1, span(t, times)));
   const cues = (list, passed) => { for (const [time, cue] of list) if (passed(time)) sound(cue); };
@@ -129,13 +131,13 @@ export function createBromoScene({ THREE, scene, audio, reducedMotion = () => fa
 
   function opening(t, dt) {
     door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .5); door.fresh = spring(t, S.medal, .8);
-    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { if (t < S.ride.walk[0]) arrive(who, plan, t, dt, heading); who.sarong.visible = t >= S.sarong; if (clock.passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } if (clock.passed(S.sarong)) sparkle(who.object.position.x, 1.4, who.object.position.z + .3, 0xffe08a, 8); }
+    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { if (t < S.ride.walk[0]) arrive(who, plan, t, dt, heading); who.sarong.visible = t >= S.sarong; if (passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } if (passed(S.sarong)) sparkle(who.object.position.x, 1.4, who.object.position.z + .3, 0xffe08a, 8); }
     trot(S.ride, t, dt);
     bromo.light = smooth(unfold(t, S.dawn)); smoke.gather = hold(t, S.heart, .8);
     const cold = hold(t, S.cold, .35); for (const who of [nara, bimo]) who.travel.gasp = cold; bimo.travel.hop = .5 * cold;
     horseman.travel.wave = hold(t, [4.6, 6.4], .7); horsewoman.travel.point = hold(t, [8, 10], .7); photographer.travel.point = hold(t, [9.6, 11.8], .7); maya.travel.cheer = hold(t, [8.4, 9.8], .6); maya.travel.clap = hold(t, [10.6, 12.8], .6); horsewoman.travel.clap = hold(t, [11, 12.8], .6);
-    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.cold[0] + .1, 'brr'], [S.ride.up[0], 'neigh'], [S.ride.lap[0] + .1, 'hooves'], [S.ride.lap[0] + 2.1, 'hooves'], [S.dawn[0] + 1, 'dawn'], [S.heart[0] + .8, 'gasp'], [S.medal[0] + .2, 'cheer']], clock.passed);
-    if (clock.passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (clock.passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
+    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.cold[0] + .1, 'brr'], [S.ride.up[0], 'neigh'], [S.ride.lap[0] + .1, 'hooves'], [S.ride.lap[0] + 2.1, 'hooves'], [S.dawn[0] + 1, 'dawn'], [S.heart[0] + .8, 'gasp'], [S.medal[0] + .2, 'cheer']], passed);
+    if (passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
   }
   function play(dt) {
     for (const { clock: one } of stories) one.update(dt);
@@ -163,25 +165,28 @@ export function createBromoScene({ THREE, scene, audio, reducedMotion = () => fa
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     door.open = 0;
-    const t = clock.update(step);
-    if (clock.settled) play(step); else opening(t, step);
+    const t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t, step); else play(step);
     lights.hemisphere.intensity = 1.1 + bromo.light; lights.sun.intensity = .4 + 1.9 * bromo.light;
     scene.background.setHex(0x3a4a78).lerp(dawnSky, bromo.light); scene.fog.color.copy(scene.background);
+    passed = () => false;
     for (const thing of [...everyone, ...horses, ...herd, door, bromo, smoke, sparkles]) thing.update(step);
     kick(step);
   }
   const dawnSky = new THREE.Color(0xf0c8a0);
-  function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), shiver, bimoTap, ...everyone, ...horses, ...herd, door, bromo, smoke]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ ...stories.map(story => story.clock), shiver, bimoTap, ...everyone, ...horses, ...herd, door, bromo, smoke]) thing.reset();
     dustTime = 0;
-    sparkles.clear(); next = 0; calm(); bromo.light = 0; for (const who of [nara, bimo]) who.sarong.visible = false; update(0);
+    sparkles.clear(); next = 0; calm(); bromo.light = film.playing ? 0 : 1; for (const who of [nara, bimo]) who.sarong.visible = !film.playing; update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const { object } of [...everyone, ...horses, ...herd, door, ...bromo.targets]) mergeColoredParts(THREE, object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.bromo, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.bromo, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
     ...[...watchers, ...horses, ...herd, door, ...bromo.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
