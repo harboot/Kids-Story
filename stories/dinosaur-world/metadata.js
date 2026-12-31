@@ -133,10 +133,12 @@ export const scenes = Object.freeze([Object.freeze({
 }),Object.freeze({
   id:'tyrannosaurus',title:'Tyrannosaurus rex',
   text:'Meet the mighty T. rex in a wooded Late Cretaceous floodplain. Look closely at its huge head, two-fingered arms and powerful legs.',
+  narration:["Meet Tyrannosaurus rex from the Late Cretaceous.","A large adult was about twelve metres long.","Its huge skull held powerful jaws and thick teeth.","T. rex ate other animals; it may have hunted and scavenged.","It walked on two strong legs, balanced by its long tail.","It lived in warm lowlands with rivers and woodlands.","Its exact colours, calls and social behaviour remain unknown."],
   descriptionPages:TYRANNOSAURUS_FACTS,
 }),Object.freeze({
   id:'argentinosaurus',title:'Argentinosaurus',
   text:'Meet one of the largest land animals ever in ancient Patagonia. Compare its colossal body with your explorer and watch it browse the trees.',
+  narration:["Meet Argentinosaurus from the Late Cretaceous.","Its length is estimated at about 35 metres, but fossils are incomplete.","Its enormous body stood on four strong legs.","A long neck helped it reach plants over a wide area.","It ate vegetation in ancient Patagonia.","Rivers, sandy channels and warm floodplains formed its habitat.","Scientists still study its size, proportions and neck posture."],
   descriptionPages:ARGENTINOSAURUS_FACTS,
 })]);
 export const metadata = Object.freeze({ id: 'dinosaur-world', title: 'Discovering Dinosaurs',

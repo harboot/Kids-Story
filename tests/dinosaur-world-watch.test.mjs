@@ -9,7 +9,7 @@ import {buildScene} from './helpers/story-checks.mjs';
 test('Dinosaur documentaries start and restore Play with bilingual captions',()=>{
   const previous=getLanguage();
   try {
-    for(const i of [0,1,2,3,4,5,6,7]){
+    for(const i of [0,1,2,3,4,5,6,7,8,9]){
       const {loader,scene}=buildScene(story.load().sceneFactories,i),film=scene.watch;
       const entry=story.scenes[i],hero=scene.tapTargets[0],human=scene.tapTargets.find(t=>t.id==='explorer');
       try {
