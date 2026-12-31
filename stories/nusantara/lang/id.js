@@ -3,8 +3,10 @@ export default Object.freeze({
   title: 'Ragam Budaya Nusantara Indonesia',
   canvasLabel: 'Cerita interaktif 3D Ragam Budaya Nusantara Indonesia',
   ar: {
-    'west-java': { character: 'lima angklung', place: 'Taruh Angklung', placed: 'Ketuk angklung untuk membunyikan nadanya.' },
-    aceh: { character: 'para penari Saman', place: 'Taruh Penari' },
+    'west-java': { character: 'lima angklung', place: 'Taruh Angklung', placed: 'Ketuk angklung untuk membunyikan nadanya.',
+      narration: ["Nara dan Bimo tinggal di Jawa Barat, daerah asal angklung bambu.","Lihat! Dua pintu ajaib muncul di halaman.","Bimo berlari masuk ke pintu pertama.","Kejutan! Bimo keluar melalui pintu yang lain.","Sekarang Nara mencoba pintu ajaib.","Masuk lewat satu pintu, keluar lewat yang lain!","Penemuan ajaib di rumah mereka!"] },
+    aceh: { character: 'para penari Saman', place: 'Taruh Penari',
+      narration: ["Pintu ajaib muncul di dataran tinggi Gayo, Aceh.","Nara dan Bimo melangkah keluar untuk menjelajah.","Lihat para penari Saman duduk dalam barisan rapat.","Mereka bertepuk dan bergerak bersama.","Gerakan mereka menjalar seperti gelombang.","Bimo mencoba mengikuti para penari!","Medali baru bersinar di pintu ajaib."] },
     bengkulu: { character: 'bunga raksasa', place: 'Taruh Bunga', placed: 'Ketuk bunganya.' },
     bromo: { character: 'Gunung Bromo', place: 'Taruh Gunung', placed: 'Ketuk gunungnya.' },
     kalimantan: { character: 'induk orang utan', place: 'Taruh Orang Utan', placed: 'Ketuk untuk tingkah lucu berikutnya.' },

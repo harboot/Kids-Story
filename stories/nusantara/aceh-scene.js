@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold } from '../../core/story-timeline.js';
+import { createAcehFilm } from './aceh-watch.js';
+import { createActionClock, createStoryTap, hold } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { arrive, planArrival, spring } from './arrival.js';
 import { createStorySound } from './audio.js';
@@ -60,7 +61,7 @@ export const ACEH_DANCES = Object.freeze({
 export const BIMO_DANCE = Object.freeze({ end: 5.4, kneel: [0, 4.4], dance: Object.freeze([[.7, 2.3, 'claps'], [2.3, 4.2, 'wave']]) });
 
 export function createAcehScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'aceh'), ...ACEH_POSE, renderScene: scene, intro: ACEH_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'aceh'), ...ACEH_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0xcfe4e8, fog: [34, 112], fogColor: 0xe8e4dc, hemisphere: [0xfff6ee, 0x6a9468, 2.2], sun: { color: 0xffe2b8, intensity: 2.2, position: [9, 9, 8] } });
   const highland = createHighland(THREE, scene, kit, { sound });
@@ -78,15 +79,16 @@ export function createAcehScene({ THREE, scene, audio, reducedMotion = () => fal
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false, danceTime = -1, dancePassed = () => false;
+  const film = createAcehFilm({ resetPose, render(t, cues, dance, danceCues) { storyTime = t; passed = cues; danceTime = dance; dancePassed = danceCues; } });
   const stories = Object.values(ACEH_DANCES).map(story => ({ ...story, cues: samanCues(story.dance), clock: createActionClock(story.end, { onEnd: calm }) }));
   const solo = createActionClock(BIMO_DANCE.end, { onEnd: calm }), soloCues = samanCues(BIMO_DANCE.dance), openingCues = samanCues(S.dance);
   const busy = () => solo.active || stories.some(story => story.clock.active);
   // Nara's taps take turns: clap and answer, the wave, then the fastest dance of all.
   let next = 0;
-  const free = () => clock.settled && !busy() && !nara.busy;
+  const free = () => !film.playing && !busy() && !nara.busy;
   const naraTap = { cinematic: () => (free() ? stories[next].plan : null), onTap() { if (!free()) { nara.onTap(); return; } stories[next].clock.start(); next = (next + 1) % stories.length; } };
-  const bimoTap = createStoryTap({ ready: () => clock.settled && !busy() && !bimo.busy, playing: () => solo.active, start: () => solo.start(), react: () => bimo.onTap() });
+  const bimoTap = createStoryTap({ ready: () => !film.playing && !busy() && !bimo.busy, playing: () => solo.active, start: () => solo.start(), react: () => bimo.onTap() });
   const heading = new Map(), followers = new Map([bimo, ...row].map(who => [who, createFollower()]));
 
   function calm() {
@@ -101,16 +103,16 @@ export function createAcehScene({ THREE, scene, audio, reducedMotion = () => fal
 
   function opening(t, dt) {
     door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .5); door.fresh = spring(t, S.medal, .8);
-    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (clock.passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
-    perform(S.dance, t, dt); copy(S.dance, t, dt, hold(t, S.join, .8));
+    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
+    perform(S.dance, danceTime, dt); copy(S.dance, danceTime, dt, hold(t, S.join, .8));
     nara.travel.gasp = hold(t, [S.nara.to + .1, S.nara.to + 1], .45); nara.travel.clap = hold(t, [6.4, 11.4], .7); nara.travel.cheer = hold(t, [12.3, 13], .6); bimo.travel.hop = hold(t, [12.9, 13.2], .4);
     for (const who of watchers) who.travel.clap = hold(t, [9.2, 12.6], .7);
     for (const who of [aman, sari]) who.travel.gasp = hold(t, [.7, 1.9], .5);
-    if (clock.passed(S.door[0] + .2)) { sound('shimmer'); glow(1.4, 0xffd0f0, 26); } if (clock.passed(S.open[0])) sound('door');
-    if (clock.passed(S.nara.from + .2)) sound('steps'); if (clock.passed(S.join[0] + .4)) sound('giggle');
-    hear(openingCues, clock.passed);
-    if (clock.passed(S.dance.at(-1)[0] + .1)) sparkle(0, 2.6, floor.z + .8, 0xfff0a0, 26);
-    if (clock.passed(S.medal[0] + .2)) { sound('cheer'); glow(2.1, 0xffe08a, 24); }
+    if (passed(S.door[0] + .2)) { sound('shimmer'); glow(1.4, 0xffd0f0, 26); } if (passed(S.open[0])) sound('door');
+    if (passed(S.nara.from + .2)) sound('steps'); if (passed(S.join[0] + .4)) sound('giggle');
+    hear(openingCues, dancePassed);
+    if (passed(S.dance.at(-1)[0] + .1)) sparkle(0, 2.6, floor.z + .8, 0xfff0a0, 26);
+    if (passed(S.medal[0] + .2)) { sound('cheer'); glow(2.1, 0xffe08a, 24); }
   }
   function play(dt) {
     const story = stories.find(one => one.clock.active); let dance = [], t = -1;
@@ -135,20 +137,23 @@ export function createAcehScene({ THREE, scene, audio, reducedMotion = () => fal
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     door.open = 0;
-    const t = clock.update(step);
-    if (clock.settled) play(step); else opening(t, step);
+    const t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t, step); else play(step);
+    passed = () => false;
     for (const thing of [...everyone, door, highland, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), solo, bimoTap, ...followers.values(), ...everyone, door, highland]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false; danceTime = -1; dancePassed = () => false;
+    for (const thing of [ ...stories.map(story => story.clock), solo, bimoTap, ...followers.values(), ...everyone, door, highland]) thing.reset();
     sparkles.clear(); next = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const { object } of [...everyone, door, ...highland.targets]) mergeColoredParts(THREE, object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.aceh, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.aceh, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
     ...[...everyone.slice(2), door, ...highland.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
