@@ -6,6 +6,7 @@ import {createVelociraptor} from './velociraptor.js';
 import {createExplorer} from './explorer.js';
 import {createDjadokhta,djadokhtaHeight} from './djadokhta.js';
 import {revealIntro,dinosaurCameraPose} from './dinosaur-engine.js';
+import {createVelociraptorFilm} from './velociraptor-watch.js';
 import {createDinosaurBehavior} from './dinosaur-behavior.js';
 import {behaviorClearSpots} from './behavior-plans.js';
 import {createStorySound} from './audio.js';
@@ -38,7 +39,7 @@ export const RAPTOR_PLANS=Object.freeze([
 export function createVelociraptorScene({THREE,scene,audio}){
   const kit=createSceneKit(THREE,scene,{flatShading:true});
   const meta=metadata.scenes.find(s=>s.id==='velociraptor');
-  const template=createStoryScene({...meta,renderScene:scene,...RAPTOR_POSE,intro:RAPTOR_INTRO,orbitGround:djadokhtaHeight,lookUpLimit:75});
+  const template=createStoryScene({...meta,renderScene:scene,...RAPTOR_POSE,orbitGround:djadokhtaHeight,lookUpLimit:75});
   const clearSpots=RAPTOR_HERD.map(o=>[o.position?.[0]??0,o.position?.[2]??0,1.05*(o.scale??1)]);
   clearSpots.push([RAPTOR_EXPLORER[0],RAPTOR_EXPLORER[2],.9],...behaviorClearSpots(RAPTOR_HERD,RAPTOR_PLANS));
   const habitat=createDjadokhta(THREE,scene,kit,{clear:(x,z)=>clearSpots.some(([px,pz,r])=>Math.hypot(x-px,z-pz)<r)});
@@ -48,11 +49,21 @@ export function createVelociraptorScene({THREE,scene,audio}){
   for(const d of dinosaurs)d.update(0);
   const flyer=scene.getObjectByName('Passing pterosaur'),human=createExplorer(THREE,scene,kit,RAPTOR_EXPLORER,{flyer,mainHeight:.84});
   const ambient=createDinosaurAmbient(audio,{behavior,weather:habitat.weather,explorer:human,arid:true,flyer});
+  // Watch reconstructs the animal's ancient world without present-day people.
+  function resetPose(){
+    ambient.reset();for(const dino of dinosaurs)dino.reset();behavior.reset();
+    for(const dino of dinosaurs){dino.object.visible=true;dino.update(0);}
+    human.reset();human.object.visible=true;habitat.reset();
+  }
+  const film=createVelociraptorFilm({start(){
+    resetPose();human.object.visible=false;
+    for(const dino of dinosaurs.slice(1))dino.object.visible=false;
+  },animal:dinosaurs[0],ground:djadokhtaHeight});
   for(const dino of dinosaurs)batchDinosaurSurfaces(THREE,dino.object);
   mergeRigidParts(THREE,scene);
   return {...template.complete({music:MUSIC.velociraptor,tapTargets:[...dinosaurs.map(d=>({...d,onTap:()=>behavior.tap(d.id)})),human].map(toTapTarget),
-    update(dt){habitat.update(dt);behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);human.update(dt,behavior.states,habitat.weather);},
-    unload(){ambient.stop();},reset(){ambient.reset();for(const d of dinosaurs)d.reset();behavior.reset();for(const d of dinosaurs)d.update(0);human.reset();habitat.reset();}}),
-    behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
+    update(dt){habitat.update(dt);if(!film.playing)behavior.update(dt,habitat.weather);for(const d of dinosaurs)d.update(dt);if(!film.playing)human.update(dt,behavior.states,habitat.weather);},
+    unload(){ambient.stop();},reset(){film.reset();resetPose();}}),
+    watch:film,behavior,weather:habitat.weather,explorer:human,ambient,descriptionPages:meta.descriptionPages,
     humanView:{targetId:human.id,object:human.object,position:[RAPTOR_EXPLORER[0],RAPTOR_EXPLORER[1]+1.59,RAPTOR_EXPLORER[2]],target:[0,.57,0]}};
 }
