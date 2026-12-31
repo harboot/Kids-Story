@@ -44,9 +44,11 @@ export default Object.freeze({
   }, homepower: {
     title: 'Listrik di Rumah',
     text: 'Listrik sampai ke rumah melalui meteran. Listrik menyalakan lampu, komputer, kipas, televisi, kulkas, microwave dan mesin cuci. Niko dan Lumi menemukan manfaat listrik di setiap ruangan!',
+    narration:["Listrik sampai ke rumah melalui meteran.","Meteran mencatat listrik yang digunakan rumah.","Di kamar tidur, listrik menyalakan lampu dan komputer.","Di ruang keluarga, listrik menyalakan kipas dan televisi.","Di dapur ada kulkas dan microwave.","Saat pintu kulkas dibuka, lampu di dalamnya menyala.","Di ruang cuci, listrik menjalankan mesin cuci."],
   }, 'saving-energy': {
     title: 'Menghemat Energi',
     text: 'Niko dan Lumi membuka tirai agar sinar matahari masuk. Mereka mematikan lampu, TV dan kipas saat tidak digunakan. Menggunakan listrik dengan bijak membantu menghemat energi dan menjaga bumi!',
+    narration:["Niko dan Lumi memikirkan cara menghemat energi.","Mereka membuka tirai.","Cahaya matahari menerangi ruangan.","Mereka mematikan lampu saat tidak diperlukan.","Mereka mematikan televisi saat tidak ada yang menonton.","Mereka mematikan kipas saat tidak diperlukan.","Menggunakan listrik dengan bijak membantu menghemat energi."],
   } },
   reading: {
     cardText: 'Baca seluruh perjalanan listrik dan cari tahu bagaimana listrik sampai ke rumah kita.',
