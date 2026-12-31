@@ -581,3 +581,21 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #language-list input { width: 20px; height: 20px; }
 #language-list p { margin: 0; padding: 4px 12px; }
 #language-list button:disabled { opacity: .5; }
+
+/* Compact homepage settings, with independently scrolling content on short screens. */
+#language-list { box-sizing: border-box; width: min(292px, calc(100vw - 24px)); max-height: min(75vh, 480px); padding: 12px; gap: 4px; overscroll-behavior: contain; }
+#language-list h2 { margin: 0 0 4px; color: #174c61; font: 800 17px/1.25 system-ui, sans-serif; }
+#language-list strong { padding: 4px 2px 2px; color: #527582; font: 700 12px/1.25 system-ui, sans-serif; }
+#language-list .settings-languages { display: flex; gap: 4px; padding: 3px; border-radius: 11px; background: #edf5f4; }
+#language-list .settings-languages button { flex: 1 1 0; min-width: 0; padding: 6px; text-align: center; font-size: 13px; }
+#language-list .settings-languages button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 5px #225c7125; color: #174c61; }
+#language-list .settings-audio-heading { margin-top: 6px; border-top: 1px solid #e1eded; padding-top: 10px; }
+#language-list .settings-download { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; font-size: 13px; }
+#language-list .settings-download-name { flex: 1; min-width: 0; }
+#language-list .settings-download-indicator { flex: none; color: #258e89; font-size: 17px; }
+#language-list .settings-download-size { flex: none; white-space: nowrap; color: #527582; font-size: 12px; }
+#language-list .settings-auto { min-height: 44px; padding: 4px 8px; gap: 8px; color: #365f6c; font: 600 13px/1.25 system-ui, sans-serif; }
+#language-list .settings-auto input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: #258e89; }
+#language-list p { color: #365f6c; font: 600 12px/1.3 system-ui, sans-serif; }
+#language-list p:empty { display: none; }
+#language-list button:focus-visible, #language-list input:focus-visible { outline: 2px solid #278c9a; outline-offset: 2px; }
