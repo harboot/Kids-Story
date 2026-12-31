@@ -28,9 +28,11 @@ export default Object.freeze({
   }, steampower: {
     title: 'Listrik dari Uap',
     text: 'Niko dan Lumi melihat bagaimana panas mengubah air menjadi uap. Uap memutar turbin yang terhubung ke generator untuk menghasilkan listrik. Setelah uap mendingin kembali menjadi air, air dapat digunakan lagi!',
+    narration:["Niko dan Lumi menjelajahi model pembangkit uap.","Panas mulai menghangatkan air.","Air menjadi cukup panas untuk menghasilkan uap.","Uap mengalir menuju turbin.","Uap yang bergerak memutar turbin.","Turbin memutar generator untuk menghasilkan listrik.","Uap mendingin kembali menjadi air dan dapat digunakan lagi."],
   }, generator: {
     title: 'Generator Listrik',
     text: 'Yuk, lihat bagian dalam generator bersama Niko dan Lumi! Magnet yang berputar mengubah medan magnet pada kumparan tembaga yang diam, sehingga menghasilkan listrik. Ketika magnet berputar lebih cepat, lampu kecil bersinar lebih terang.',
+    narration:["Niko dan Lumi melihat bagian dalam model generator.","Penggerak akan mulai memutar generator.","Penggerak mulai memutar magnet.","Magnet berputar di dalam kumparan tembaga yang diam.","Medan magnet yang bergerak berubah melalui kumparan.","Perubahan ini menghasilkan listrik; putaran lebih cepat menambah keluarannya.","Lampu semakin terang saat generator berputar lebih cepat."],
   }, powerlines: {
     title: 'Jaringan Saluran Listrik',
     text: 'Niko dan Lumi mengikuti perjalanan listrik dari pembangkit melalui saluran listrik yang tinggi. Transformator menaikkan tegangan agar listrik dapat dikirim secara efisien ke tempat yang jauh, lalu menurunkannya untuk kota. Lihat, saluran listrik yang lebih kecil membawa energi ke gedung-gedung!',
