@@ -3,9 +3,10 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { arrive, planArrival, spring } from './arrival.js';
+import { createSulawesiFilm } from './sulawesi-watch.js';
 import { createStorySound } from './audio.js';
 import { DOOR, createDoor, doorPoint } from './door.js';
 import { metadata } from './metadata.js';
@@ -82,7 +83,7 @@ function createGear(THREE, scene) {
 }
 
 export function createSulawesiScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'sulawesi'), ...SULAWESI_POSE, renderScene: scene, intro: SULAWESI_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'sulawesi'), ...SULAWESI_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0xcfeefa, fog: [42, 130], fogColor: 0xd4eef8, hemisphere: [0xffffff, 0xb0986a, 2.1], sun: { color: 0xfff0c8, intensity: 2.2, position: [-7, 12, 8] } });
   const shore = createShore(THREE, scene, kit, { sound }), ship = createPinisi(THREE, scene, kit, { x: L.ship.x, z: L.ship.z, size: SHIP_SIZE, sound }), gear = createGear(THREE, scene);
@@ -95,14 +96,15 @@ export function createSulawesiScene({ THREE, scene, audio, reducedMotion = () =>
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createSulawesiFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const stories = Object.entries(SULAWESI_STORIES).map(([id, story]) => ({ id, ...story, clock: createActionClock(story.end, { onEnd: calm }) })), call = createActionClock(BIMO_HEAVE.end, { onEnd: calm });
   const busy = () => call.active || stories.some(story => story.clock.active);
   // Nara's taps take turns: the sails open one by one, the pegs are knocked in, the ship sails out among dolphins.
   let next = 0;
-  const free = () => clock.settled && !busy() && !nara.busy;
+  const free = () => !film.playing && !busy() && !nara.busy;
   const naraTap = { cinematic: () => (free() ? stories[next].plan : null), onTap() { if (!free()) { nara.onTap(); return; } stories[next].clock.start(); next = (next + 1) % stories.length; } };
-  const bimoTap = createStoryTap({ ready: () => clock.settled && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
+  const bimoTap = createStoryTap({ ready: () => !film.playing && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
   const heading = new Map();
   const unfold = (t, times) => Math.max(0, Math.min(1, span(t, times)));
   const cues = (list, passed) => { for (const [time, cue] of list) if (passed(time)) sound(cue); };
@@ -128,7 +130,7 @@ export function createSulawesiScene({ THREE, scene, audio, reducedMotion = () =>
   }
   function opening(t, dt) {
     door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .5); door.fresh = spring(t, S.medal, .8);
-    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (clock.passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
+    for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
     ship.lay = smooth(unfold(t, S.plank)); sailTo(smooth(unfold(t, S.launch)));
     const pull = hold(t, S.pull, .5); haul(smooth(unfold(t, S.launch)), pull, t < S.pull[1]);
     ship.open = i => unfold(t, [S.sails[0] + i * .24, S.sails[0] + i * .24 + .6]);
@@ -136,8 +138,8 @@ export function createSulawesiScene({ THREE, scene, audio, reducedMotion = () =>
     for (const who of [nara, bimo]) { who.travel.gaze = hold(t, [10, 12.8], .8); who.travel.cheer = hold(t, [9.4, 11], .5); }
     nara.travel.point = hold(t, [4.2, 6], .6); bimo.travel.clap = hold(t, [5, 6.4], .5); bimo.travel.hop = hold(t, [7.6, 9.2], .5);
     aunt.travel.clap = hold(t, [7.4, 10.4], .7); andi.travel.hop = hold(t, [9.6, 11.6], .6);
-    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.plank[1] - .2, 'knock'], [S.knock[0] + .7, 'knock'], [S.pull[0], 'heave'], [S.pull[0] + 1.5, 'heave'], [S.launch[1] - .8, 'splash'], [S.sails[0], 'sail'], [S.sails[0] + 1.2, 'sail'], [S.medal[0] + .2, 'cheer']], clock.passed);
-    if (clock.passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (clock.passed(S.launch[1] - .7)) sparkle(L.afloat.x, .5, L.afloat.z + 2, 0xd8f8ff, 30); if (clock.passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
+    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.plank[1] - .2, 'knock'], [S.knock[0] + .7, 'knock'], [S.pull[0], 'heave'], [S.pull[0] + 1.5, 'heave'], [S.launch[1] - .8, 'splash'], [S.sails[0], 'sail'], [S.sails[0] + 1.2, 'sail'], [S.medal[0] + .2, 'cheer']], passed);
+    if (passed(S.door[0] + .2)) glow(1.4, 0xffd0f0, 26); if (passed(S.launch[1] - .7)) sparkle(L.afloat.x, .5, L.afloat.z + 2, 0xd8f8ff, 30); if (passed(S.medal[0] + .2)) glow(2.1, 0xffe08a, 24);
   }
   function play(dt) {
     for (const { clock: one } of stories) one.update(dt);
@@ -167,20 +169,23 @@ export function createSulawesiScene({ THREE, scene, audio, reducedMotion = () =>
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     door.open = 0;
-    const t = clock.update(step);
-    if (clock.settled) play(step); else opening(t, step);
+    const t = film.playing ? storyTime : (elapsed += step);
+    if (!film.playing) play(step); else opening(t, step);
+    passed = () => false;
     for (const thing of [...everyone, ship, door, shore, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, ship, door, shore]) thing.reset();
-    sparkles.clear(); next = 0; calm(); sailTo(0); haul(0, 0, true); ship.lay = 0; ship.open = () => 0; update(0);
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ ...stories.map(story => story.clock), call, bimoTap, ...everyone, ship, door, shore]) thing.reset();
+    sparkles.clear(); next = 0; calm(); if (film.playing) { sailTo(0); haul(0, 0, true); ship.lay = 0; ship.open = () => 0; } update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const { object } of [...everyone, ship, door, ...shore.targets]) mergeColoredParts(THREE, object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.sulawesi, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.sulawesi, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
     ...[...watchers, ship, door, ...shore.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
