@@ -16,10 +16,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'windpower',
   title: 'Power from Wind',
   text: 'Whoosh! Niko and Lumi watch the wind spin the giant blades. The blades turn a generator to make electricity.',
+  narration:["Niko and Lumi visit a wind farm.","The turbine waits for the wind.","A breeze begins to blow across the farm.","The moving air turns the turbine blades.","The blades turn a shaft connected to a generator.","The generator makes electricity as it turns.","The power station's indicator begins to glow."],
 }), Object.freeze({
   id: 'solarpower',
   title: 'Power from the Sun',
   text: 'Solar panels turn sunlight directly into electricity, without a spinning turbine. Passing clouds reduce the electricity they make. Niko and Lumi watch the little lamp brighten as the sun comes out!',
+  narration:["Niko and Lumi visit a solar farm.","A cloud shades the panels, so they make less electricity.","The cloud begins to pass.","More sunlight reaches the solar panels.","Solar cells turn sunlight directly into electricity.","The output grows as the sunlight returns.","Look! The demonstration lamp shines brighter."],
 }), Object.freeze({
   id: 'steampower',
   title: 'Power from Steam',

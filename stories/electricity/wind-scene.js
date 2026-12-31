@@ -1,11 +1,12 @@
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
-import { createStoryClock,createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
+import { createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { FAR } from '../../core/outside.js';
 import { createKit } from './props.js';
 import { createNiko,createLumi } from './characters.js';
 import { createWindFarm,FARM_LAYOUT,VIEW_DECK,FARM_TURBINES } from './wind-farm.js';
+import { createWindFilm } from './wind-watch.js';
 import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -47,7 +48,7 @@ function reaction(){
 }
 
 export function createWindScene({THREE,scene,audio,reducedMotion=()=>false}){
-  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='windpower'),...WIND_POSE,orbitGround:windGround,renderScene:scene,intro:WIND_INTRO});
+  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='windpower'),...WIND_POSE,orbitGround:windGround,renderScene:scene});
   const kit=createKit(THREE,scene);
   setupSceneLighting(THREE,scene,{sky:0xc6e6f4,fog:[50,120],hemisphere:[0xe3f4ff,0xb0c58c,2.05],sun:{color:0xffebc6,intensity:2.1,position:[-8,14,8]}});
   const farm=createWindFarm(THREE,scene,kit);
@@ -57,20 +58,21 @@ export function createWindScene({THREE,scene,audio,reducedMotion=()=>false}){
   const sound=createStorySound(audio),react=Object.fromEntries(['wind-turbine','wind-generator','windsock','wind-station','niko','lumi'].map(id=>[id,reaction()]));
   const cue={'wind-turbine':'turbine','wind-generator':'generated',windsock:'breeze','wind-station':'restore',niko:'hello',lumi:'robot'};
   const tap=id=>()=>{react[id].trigger();sound(cue[id]);};
-  const clock=createStoryClock({settle:S.settle,reducedMotion}),action=createActionClock(WIND_CINEMATIC.duration);
-  const story=createStoryTap({plan:WIND_CINEMATIC,ready:()=>clock.settled&&!action.active,playing:()=>action.active,start:()=>action.start(),react:tap('wind-turbine')});
+  let storyTime=0,passed=()=>false;
+  const film=createWindFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}}),action=createActionClock(WIND_CINEMATIC.duration);
+  const story=createStoryTap({plan:WIND_CINEMATIC,ready:()=>!film.playing&&!action.active,playing:()=>action.active,start:()=>action.start(),react:tap('wind-turbine')});
   function update(dt){
-    const t=clock.update(dt),n=action.update(dt);
+    const t=storyTime,n=action.update(dt);
     let wind=.78,power=.95,look=0,hello=0;
-    if(!clock.settled){
+    if(!!film.playing){
       wind=.78*smooth(span(t,[S.breeze,S.breeze+1.5]));
       power=smooth(span(t,[S.power,S.power+.9]));
       look=hold(t,[2.1,9.2],.7);hello=hold(t,[10,11.6],.7);
-      if(clock.passed(.45))sound('hello');
-      if(clock.passed(S.breeze))sound('breeze');
-      if(clock.passed(4.2))sound('turbine');
-      if(clock.passed(S.power))sound('generated');
-      if(clock.passed(10.3))sound('cheer');
+      if(passed(.45))sound('hello');
+      if(passed(S.breeze))sound('breeze');
+      if(passed(4.2))sound('turbine');
+      if(passed(S.power))sound('generated');
+      if(passed(10.3))sound('cheer');
     }else if(action.active){
       wind=.78*(1-smooth(span(n,[.10,1.2]))+smooth(span(n,[2.2,3.6])));
       power=.95*(1-smooth(span(n,[.15,1.2]))+smooth(span(n,[5.1,6.1])));
@@ -81,15 +83,17 @@ export function createWindScene({THREE,scene,audio,reducedMotion=()=>false}){
     }
     const gust=Math.max(react['wind-turbine'].update(dt),react.windsock.update(dt));
     const gen=react['wind-generator'].update(dt),station=react['wind-station'].update(dt);
-    if(clock.settled&&!action.active)wind=Math.min(1,wind+.22*gust);
+    if(!film.playing&&!action.active)wind=Math.min(1,wind+.22*gust);
     // Output is illustrative; no bright operating indicators without wind and a turning rotor.
     power=Math.min(power,wind/.75)*Math.min(1,.86+.14*gen+.14*station);
+    passed=()=>false;
     farm.update(dt,wind,power,reducedMotion());
     niko.update(dt,{hello:Math.max(hello,react.niko.update(dt)),look});
     lumi.update(dt,Math.max(look*.70,react.lumi.update(dt)));
   }
-  function reset(){clock.reset();action.reset();story.reset();farm.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
+  function resetPose(){storyTime=0;passed=()=>false;action.reset();story.reset();farm.reset();niko.reset();lumi.reset();for(const r of Object.values(react))r.reset();update(0);}
+  function reset(){film.reset();resetPose();}
   mergeRigidParts(THREE,scene);reset();
   const targets=[...farm.hero.targets,...farm.targets].map(t=>t.id==='wind-turbine'?{...t,cinematic:story.cinematic,onTap:story.onTap}:{...t,onTap:tap(t.id)});
-  return template.complete({update,reset,music:MUSIC.windpower,tapTargets:[...targets,{...niko,onTap:tap('niko')},{...lumi,onTap:tap('lumi')}].map(toTapTarget)});
+  return { ...template.complete({update,reset,music:MUSIC.windpower,tapTargets:[...targets,{...niko,onTap:tap('niko')},{...lumi,onTap:tap('lumi')}].map(toTapTarget)}),watch:film };
 }
