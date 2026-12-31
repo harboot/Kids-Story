@@ -1,12 +1,13 @@
 import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
-import { createStoryClock,createActionClock,createStoryTap,hold } from '../../core/story-timeline.js';
+import { createActionClock,createStoryTap,hold } from '../../core/story-timeline.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { FAR } from '../../core/outside.js';
 import { createKit } from './props.js';
 import { createNeighborhood } from './neighborhood.js';
 import { createNiko,createLumi } from './characters.js';
 import { createSavingModel,SAVING_LAYOUT,SAVING_STEPS,SAVING_FINAL,savingSequence } from './saving-model.js';
+import { createSavingFilm } from './saving-watch.js';
 import { createStorySound } from './audio.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -39,39 +40,42 @@ export const SAVING_CINEMATIC=Object.freeze({duration:11.7,absolute:true,fromPos
   key(10.3,[-1.65,1.55,1.65],-.15,7.5,2.9),
 ]});
 export function createSavingScene({THREE,scene,audio,reducedMotion=()=>false}){
-  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='saving-energy'),...SAVING_POSE,orbitGround:savingGround,renderScene:scene,intro:SAVING_INTRO});
+  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='saving-energy'),...SAVING_POSE,orbitGround:savingGround,renderScene:scene});
   const kit=createKit(THREE,scene);
   const {hemisphere,sun}=setupSceneLighting(THREE,scene,{sky:0x8abde1,fog:[40,110],fogColor:0xb7d4db,hemisphere:[0xffebd5,0x9ab3a2,1.4],sun:{color:0xffe4ae,intensity:1.0,position:[-6,10,6]}});
   createNeighborhood(THREE,scene,kit,{daylight:true});
   const model=createSavingModel(THREE,scene,kit),niko=createNiko(THREE,scene,L.niko),lumi=createLumi(THREE,scene,kit,L.lumi),sound=createStorySound(audio);
   let desired={...SAVING_FINAL},overrides={},helloAge=4,lumiAge=4,displayAge=4;
-  const clock=createStoryClock({settle:S.settle,reducedMotion,onSettle:()=>{desired={...SAVING_FINAL,...overrides};}}),action=createActionClock(SAVING_CINEMATIC.duration,{onEnd:()=>{desired={...SAVING_FINAL};}});
-  const story=createStoryTap({plan:SAVING_CINEMATIC,ready:()=>clock.settled&&!action.active&&!reducedMotion(),playing:()=>action.active,start:()=>action.start(),react:()=>{helloAge=0;sound('hello');}});
+  let storyTime=0,passed=()=>false;
+  const film=createSavingFilm({resetPose,render(t,cues){storyTime=t;passed=cues;}}),action=createActionClock(SAVING_CINEMATIC.duration,{onEnd:()=>{desired={...SAVING_FINAL};}});
+  const story=createStoryTap({plan:SAVING_CINEMATIC,ready:()=>!film.playing&&!action.active&&!reducedMotion(),playing:()=>action.active,start:()=>action.start(),react:()=>{helloAge=0;sound('hello');}});
   const cues={curtains:'breeze',lamp:'lamp',tv:'tv',fan:'fan'};
   function tap(id){
     if(id==='saving-display'){displayAge=0;sound('generated');return;}
     const k=id==='saving-curtains'?'curtains':id;
     // A touch on an appliance ends the automated demo and leaves the chosen switch state persistent.
     if(action.active){const snapshot=savingSequence(action.t);action.stop();desired=Object.fromEntries(Object.entries(snapshot).map(([key,v])=>[key,Number(v>=.5)]));}
-    if(!clock.settled){overrides[k]=1-Number((overrides[k]??savingSequence(clock.t)[k])>=.5);}
+    if(!!film.playing){overrides[k]=1-Number((overrides[k]??savingSequence(storyTime)[k])>=.5);}
     else desired[k]=1-desired[k];
     sound(cues[k]);
   }
   function update(dt){
-    const t=clock.update(dt),n=action.update(dt);
+    const t=storyTime,n=action.update(dt);
     helloAge+=dt;lumiAge+=dt;displayAge+=dt;
-    const opening=!clock.settled,playing=action.active,at=opening?t:n;
+    const opening=!!film.playing,playing=action.active,at=opening?t:n;
     let wanted=desired,look=0,hello=hold(helloAge,[0,1.65],.7);
     if(opening||playing){
       wanted={...savingSequence(at),...(opening?overrides:{})};look=hold(at,[1.2,9.2],.7);hello=Math.max(hello,hold(at,[10.1,11.6],.7));
-      for(const [k,cue] of Object.entries(cues))if((opening?clock:action).passed(S[k]))sound(cue);
-      if((opening?clock:action).passed(10.3))sound('cheer');
+      for(const [k,cue] of Object.entries(cues))if((opening?passed:action.passed)(S[k]))sound(cue);
+      if((opening?passed:action.passed)(10.3))sound('cheer');
     }
+    passed=()=>false;
     const daylight=model.update(reducedMotion()?0:dt,wanted,{immediate:reducedMotion(),highlight:hold(displayAge,[0,1.7],.65)});
     hemisphere.intensity=1.08+.65*daylight;sun.intensity=.65+.7*daylight;
     niko.update(dt,{hello,look});lumi.update(dt,Math.max(look*.65,hold(lumiAge,[0,1.65],.7)));
   }
-  function reset(){clock.reset();action.reset();story.reset();model.reset();desired={...SAVING_FINAL};overrides={};helloAge=lumiAge=displayAge=4;niko.reset();lumi.reset();update(0);}
+  function resetPose(){storyTime=0;passed=()=>false;action.reset();story.reset();model.reset();desired={...SAVING_FINAL};overrides={};helloAge=lumiAge=displayAge=4;niko.reset();lumi.reset();if(!film.playing)model.update(0,desired,{immediate:true});update(0);}
+  function reset(){film.reset();resetPose();}
   mergeRigidParts(THREE,scene);reset();
-  return template.complete({update,reset,music:MUSIC['saving-energy'],tapTargets:[...model.targets.map(a=>({...a,onTap:()=>tap(a.id)})),{...niko,onTap:story.onTap,cinematic:story.cinematic},{...lumi,onTap:()=>{lumiAge=0;sound('robot');}}].map(toTapTarget)});
+  return { ...template.complete({update,reset,music:MUSIC['saving-energy'],tapTargets:[...model.targets.map(a=>({...a,onTap:()=>tap(a.id)})),{...niko,onTap:story.onTap,cinematic:story.cinematic},{...lumi,onTap:()=>{lumiAge=0;sound('robot');}}].map(toTapTarget)}),watch:film };
 }
