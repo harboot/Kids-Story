@@ -46,10 +46,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'homepower',
   title: 'Electricity at Home',
   text: 'Electricity reaches our home through a meter. It powers lamps, computers, fans, televisions, refrigerators, microwaves and washing machines. Niko and Lumi discover how electricity helps us in every room!',
+  narration:["Electricity reaches a home through a meter.","The meter records the electricity the home uses.","In the bedroom, electricity powers a lamp and computer.","In the living room, it powers the fan and television.","The kitchen has a refrigerator and microwave.","Opening the refrigerator door turns on its inside light.","In the laundry room, electricity runs the washing machine."],
  }), Object.freeze({
   id: 'saving-energy',
   title: 'Saving Energy',
   text: 'Niko and Lumi open the curtains to let sunshine in. They turn off the lights and the TV and fan when no one needs them. Using electricity wisely helps save energy and care for our planet!',
+  narration:["Niko and Lumi think about saving energy.","They open the curtains.","Sunshine brightens the room.","They switch off the lamp when it is not needed.","They turn off the television when no one is watching.","They turn off the fan when no one needs it.","Using electricity wisely helps save energy."],
 }), closing]);
 
 export const metadata = Object.freeze({

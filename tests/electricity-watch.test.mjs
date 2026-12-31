@@ -9,7 +9,7 @@ import {buildScene} from './helpers/story-checks.mjs';
 test('Electricity films restore Play and resolve bilingual captions',()=>{
   const previous=getLanguage();
   try {
-    for(const [i,targetId] of [[0,'niko'],[1,'gate'],[2,'wind-turbine'],[3,'solar-panel'],[4,'steam-heat'],[5,'generator-rotor'],[6,'grid-transmission'],[7,'town-lamps']]){
+    for(const [i,targetId] of [[0,'niko'],[1,'gate'],[2,'wind-turbine'],[3,'solar-panel'],[4,'steam-heat'],[5,'generator-rotor'],[6,'grid-transmission'],[7,'town-lamps'],[8,'niko'],[9,'niko']]){
       const {loader,scene}=buildScene(story.load().sceneFactories,i),film=scene.watch;
       const entry=story.scenes[i],hero=scene.tapTargets.find(t=>t.id===targetId);
       try {
@@ -86,7 +86,28 @@ test('Electricity films restore Play and resolve bilingual captions',()=>{
           film.update(20);scene.update(1);assert.ok(shop.material.emissiveIntensity>2.5);assert.equal(jets.visible,false);
           film.update(20);scene.update(1);assert.ok(jets.visible);
         }
+        if(i===8){
+          const meter=scene.scene.getObjectByName('Home meter display'),lamp=scene.scene.getObjectByName('Room lamp light');
+          const fridge=scene.scene.getObjectByName('Refrigerator door'),inside=scene.scene.getObjectByName('Refrigerator interior bulb'),drum=scene.scene.getObjectByName('Washing drum');
+          assert.equal(meter.material.emissiveIntensity,0);assert.equal(lamp.intensity,0);
+          film.update(40);scene.update(1);assert.ok(meter.material.emissiveIntensity>1);assert.ok(lamp.intensity>10);
+          film.update(10);scene.update(1);assert.ok(fridge.rotation.y>.5);assert.ok(inside.material.emissiveIntensity>2);
+          film.update(15);scene.update(1);assert.notEqual(drum.rotation.z,0);
+        }
+        if(i===9){
+          const lamp=scene.scene.getObjectByName('Room lamp light'),screen=scene.scene.getObjectByName('Television picture');
+          const curtain=scene.scene.getObjectByName('Curtain panel'),fan=scene.scene.getObjectByName('Usage indicator fan');
+          assert.ok(lamp.intensity>10);assert.ok(screen.visible);assert.equal(curtain.scale.x,1);
+          film.update(20);scene.update(1);assert.ok(curtain.scale.x<.4);
+          film.update(20);scene.update(1);assert.equal(lamp.intensity,0);
+          film.update(20);scene.update(1);assert.equal(screen.visible,false);assert.equal(fan.material.emissiveIntensity,0);
+        }
         scene.reset();assert.equal(film.playing,false);assert.ok(hero.cinematic());
+        if(i===9){
+          const lamp=scene.scene.getObjectByName('Room lamp light'),toggle=scene.tapTargets.find(t=>t.id==='lamp');
+          assert.equal(lamp.intensity,0);toggle.onTap({});scene.update(1);assert.ok(lamp.intensity>10);
+          scene.update(3);assert.ok(lamp.intensity>10,'Play switch remains on');
+        }
       }finally{loader.unload();}
     }
   }finally{setLanguage(previous);}

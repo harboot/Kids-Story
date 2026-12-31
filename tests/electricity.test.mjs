@@ -1,3 +1,5 @@
+import { HOUSE_TIME } from '../stories/electricity/house-watch.js';
+import { SAVING_TIME } from '../stories/electricity/saving-watch.js';
 import { GRID_TIME } from '../stories/electricity/grid-watch.js';
 import { TOWN_TIME } from '../stories/electricity/town-watch.js';
 import { STEAM_TIME } from '../stories/electricity/steam-watch.js';
@@ -624,9 +626,11 @@ test('Scene 8 AR: town automatically lights up, fountain starts and traffic work
 
 test('Scene 9: appliances start in sequence, replay and respond to taps',()=>{
   const {loader,scene}=buildScene(story.load().sceneFactories,8);
-  const find=name=>scene.scene.getObjectByName(name),run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  const find=name=>scene.scene.getObjectByName(name);
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,HOUSE_TIME(Math.min(scriptTime,HOUSE_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   for(let replay=0;replay<2;replay++){
-    scene.reset();run(2);
+    scene.reset();scene.watch.start();scriptTime=filmTime=0;run(2);
     assert.ok(find('Home meter display').material.emissiveIntensity>1);
     assert.equal(find('Washing drum').rotation.z,0);
     assert.equal(find('Room lamp light').intensity,0);
@@ -638,6 +642,7 @@ test('Scene 9: appliances start in sequence, replay and respond to taps',()=>{
     assert.notEqual(find('Washing drum').rotation.z,0);
     assert.equal(find('Refrigerator door').rotation.y,0);
   }
+  scene.reset();
   const tap=id=>scene.tapTargets.find(t=>t.id===id).onTap({});
   tap('home-fridge');run(1);assert.ok(find('Refrigerator door').rotation.y>.5);
   run(3);assert.equal(find('Refrigerator door').rotation.y,0);
@@ -711,11 +716,12 @@ test('Scene 9: square four-sided home, full central orbit, lit fridge only when 
     assert.equal(object.parent.parent,quadrants[room]);
   }
   const bulb=find('Refrigerator interior bulb'),light=find('Refrigerator interior light'),door=find('Refrigerator door');
-  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,HOUSE_TIME(Math.min(scriptTime,HOUSE_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   assert.equal(bulb.material.emissiveIntensity,0);assert.equal(light.intensity,0);
-  run(9);assert.ok(door.rotation.y>.5&&bulb.material.emissiveIntensity>2&&light.intensity>2);
+  scene.watch.start();run(9);assert.ok(door.rotation.y>.5&&bulb.material.emissiveIntensity>2&&light.intensity>2);
   run(5.3);assert.equal(door.rotation.y,0);assert.equal(bulb.material.emissiveIntensity,0);assert.equal(light.intensity,0);
-  scene.tapTargets.find(t=>t.id==='home-fridge').onTap({});run(1);
+  scene.reset();scene.tapTargets.find(t=>t.id==='home-fridge').onTap({});run(1);
   assert.ok(door.rotation.y>.5&&bulb.material.emissiveIntensity>2&&light.intensity>2);
   run(3);assert.equal(bulb.material.emissiveIntensity,0);assert.equal(light.intensity,0);
   loader.unload();
@@ -739,10 +745,12 @@ test('Scene 9 AR: working appliances, floor shadow and reduced motion',()=>{
 
 test('Scene 10: daylight, persistent appliance switches, demand display and replay',()=>{
   const {loader,scene}=buildScene(story.load().sceneFactories,9);
-  const find=name=>scene.scene.getObjectByName(name),run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  const find=name=>scene.scene.getObjectByName(name);
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,SAVING_TIME(Math.min(scriptTime,SAVING_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   const lamp=find('Room lamp light'),screen=find('Television picture'),rotor=find('Fan rotor'),curtain=find('Curtain panel'),meter=id=>find('Usage indicator '+id).material.emissiveIntensity;
   for(let replay=0;replay<2;replay++){
-    scene.reset();run(1);
+    scene.reset();scene.watch.start();scriptTime=filmTime=0;run(1);
     assert.ok(lamp.intensity>10&&screen.visible&&meter('fan')>1);
     assert.equal(curtain.scale.x,1);
     run(2);assert.ok(curtain.scale.x<.4);assert.ok(lamp.intensity>10);
@@ -752,6 +760,7 @@ test('Scene 10: daylight, persistent appliance switches, demand display and repl
     assert.equal(meter('fan'),0);assert.ok(find('Energy saving leaf indicator').material.emissiveIntensity>1.5);
     const phase=rotor.rotation.z;run(.4);assert.equal(rotor.rotation.z,phase);
   }
+  scene.reset();
   const tap=id=>scene.tapTargets.find(t=>t.id===id).onTap({});
   tap('lamp');run(4);assert.ok(lamp.intensity>10&&meter('lamp')>1);
   tap('lamp');run(4);assert.equal(lamp.intensity,0);
@@ -762,7 +771,7 @@ test('Scene 10: daylight, persistent appliance switches, demand display and repl
   const hero=scene.tapTargets.find(t=>t.id==='niko');
   assert.equal(hero.cinematic(),SAVING_CINEMATIC);hero.onTap({});run(1);assert.ok(lamp.intensity>10);
   run(11);assert.equal(lamp.intensity,0);
-  scene.reset();run(7);tap('tv');run(7);assert.equal(screen.visible,true); // opening taps persist
+  scene.reset();run(7);tap('tv');run(7);assert.equal(screen.visible,true); // Play switches persist
   const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
   assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));
   assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
