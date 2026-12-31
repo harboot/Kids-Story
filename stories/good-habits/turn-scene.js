@@ -3,7 +3,8 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createTurnFilm } from './turn-watch.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -67,7 +68,7 @@ const ride = I => createRoute([upMomo(I.climb), { at: I.slide, slide: [0, 1] }, 
 const RIDES = Object.freeze({ slide: ride(GAMES.slide), train: ride(GAMES.train) }), TRAIN = L.mates.map((_, i) => createRoute([...turn(i, GAMES.train.turns[i]), back(i, GAMES.train.turns[i] + 2.7)]));
 
 export function createTurnScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'my-turn'), ...TURN_POSE, framing: { far: FAR }, renderScene: scene, intro: TURN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'my-turn'), ...TURN_POSE, framing: { far: FAR }, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x9adcfa, hemisphere: [0xf4fcff, 0xa8d088, 2.2], sun: { color: 0xfff2d0, intensity: 2, position: [5, 10, 7] } });
   const sound = createStorySound(audio);
@@ -76,8 +77,10 @@ export function createTurnScene({ THREE, scene, audio, reducedMotion = () => fal
   const momo = createMomo(THREE, scene, kit, { sound }), kirana = createPerson(THREE, scene, kit, 'kirana', { ...L.kirana, sound, look: PEOPLE['kirana-day'] }), mates = L.mates.map(id => createPlaymate(THREE, scene, kit, id, { sound }));
   const enter = createPathMover([[6.4, 0, 2.4], [4.4, 0, 1.4], [L.kirana.x, 0, L.kirana.z]]);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm }), trick = createActionClock(Math.max(...GAMES.order.map(key => GAMES[key].end)), { onEnd: calm });
-  const ready = () => clock.settled && !trick.active, WAIT = .4; // how they stand in line
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createTurnFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  const trick = createActionClock(Math.max(...GAMES.order.map(key => GAMES[key].end)), { onEnd: calm });
+  const ready = () => !film.playing && !trick.active, WAIT = .4; // how they stand in line
   let next = 0, now = GAMES.order[0], heading = -1.4, turned = .85; const faces = [.85, .85, .85];
   const story = {
     cinematic: () => (ready() ? GAME_CINEMATICS[GAMES.order[next]] : null),
@@ -108,18 +111,18 @@ export function createTurnScene({ THREE, scene, audio, reducedMotion = () => fal
     heading = turnToward(heading, walking || t < .4 ? place.yaw : t < S.free + .4 ? -2.2 : t < S.lined ? -1.1 : t < S.slide[1] ? -1.9 : L.kirana.yaw, dt, 5);
     Object.assign(kirana.travel, { weight: 1, x: place.position[0], z: place.position[2], yaw: heading, walk: hold(t, [.4, 2.3], .3), wave: hold(t, [2.7, 3.2], .5), point: hold(t, [3.6, 4.8], .6), lift: hold(t, [6.8, 8.6], .8), cheer: hold(t, [10, 11], .7) + hold(t, [12.4, 13], .5) });
 
-    if (clock.passed(.05)) sound('wheee');
-    if (clock.passed(S.jam[1])) sound('squeak');
-    if (clock.passed(2.4)) sound('uhoh');
-    if (clock.passed(S.free)) sound('pop');
-    if (clock.passed(3.7) || clock.passed(4.5)) sound('hop');
-    if (clock.passed(S.lined - .2)) sound('hello');
-    for (const at of S.turns) { if (clock.passed(at)) sound('hop'); if (clock.passed(at + 1.2)) sound('wheee'); if (clock.passed(at + 2.15)) sound('land'); }
-    if (clock.passed(S.climb[0] + .1)) sound('grow');
-    if (clock.passed(S.slide[0])) sound('wheee');
-    if (clock.passed(S.slide[1])) { sound('land'); sparkle(END[0], .6, END[2], 0xffe6a0, 16); }
-    if (clock.passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0x7ac4f4, 22); }
-    if (clock.passed(S.cheer[0])) sound('cheer');
+    if (passed(.05)) sound('wheee');
+    if (passed(S.jam[1])) sound('squeak');
+    if (passed(2.4)) sound('uhoh');
+    if (passed(S.free)) sound('pop');
+    if (passed(3.7) || passed(4.5)) sound('hop');
+    if (passed(S.lined - .2)) sound('hello');
+    for (const at of S.turns) { if (passed(at)) sound('hop'); if (passed(at + 1.2)) sound('wheee'); if (passed(at + 2.15)) sound('land'); }
+    if (passed(S.climb[0] + .1)) sound('grow');
+    if (passed(S.slide[0])) sound('wheee');
+    if (passed(S.slide[1])) { sound('land'); sparkle(END[0], .6, END[2], 0xffe6a0, 16); }
+    if (passed(S.bloom[0] + .1)) { sound('bloom'); sparkle(0, 2, .5, 0x7ac4f4, 22); }
+    if (passed(S.cheer[0])) sound('cheer');
   }
 
   function work(n, dt) {
@@ -144,20 +147,23 @@ export function createTurnScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   function update(dt) {
-    const step = dt > 0 ? dt : 0, t = clock.update(step);
-    if (!clock.settled) opening(t, step);
+    const step = dt > 0 ? dt : 0, t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t, step);
     else if (trick.update(step) >= 0 && trick.active) work(trick.t, step);
+    passed = () => false;
     for (const thing of [momo, kirana, ...mates, friends, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, trick, momo, kirana, ...mates, friends]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [trick, momo, kirana, ...mates, friends]) thing.reset();
     sparkles.clear(); next = 0; now = GAMES.order[0]; calm(); heading = -1.4; turned = .7; faces.fill(.7); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   calm(); momo.set({ ...L.momo, flowers: 10, wrap: 1, foam: 1, grin: 1 }); momo.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
   reset();
-  return template.complete({ update, reset, music: MUSIC['my-turn'], tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC['my-turn'], tapTargets: [
     { id: 'momo', object: momo.object, hit: momo.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[kirana, ...mates, ...friends.targets].map(({ id, object, hit, onTap }) => ({ id, object, hit, onTap })),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
