@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts, mergeRigidParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createKalimantanFilm } from './kalimantan-watch.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { arrive, planArrival, spring } from './arrival.js';
 import { createStorySound } from './audio.js';
@@ -58,7 +59,7 @@ export const KALIMANTAN_STORIES = Object.freeze({
 export const BIMO_CALL = Object.freeze({ end: 4.4 });
 
 export function createKalimantanScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'kalimantan'), ...KALIMANTAN_POSE, renderScene: scene, intro: KALIMANTAN_INTRO });
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'kalimantan'), ...KALIMANTAN_POSE, renderScene: scene });
   const kit = createKit(THREE, scene), sound = createStorySound(audio);
   setupSceneLighting(THREE, scene, { sky: 0xcfe8dc, fog: [30, 100], fogColor: 0xd4e8d4, hemisphere: [0xf8fff4, 0x5a7a48, 2.2], sun: { color: 0xfff0c4, intensity: 2.2, position: [-6, 12, 9] } });
   const river = createRiver(THREE, scene, kit, { sound }), boat = createKlotok(THREE, scene, kit, { ...L.boat, deck: D, sound });
@@ -76,14 +77,15 @@ export function createKalimantanScene({ THREE, scene, audio, reducedMotion = () 
   const sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(point, { x, y, z }), { amount, spread: 1.3, tint });
   const glow = (y, tint, amount) => { const [x, , z] = doorPoint(L.door, .35); sparkle(x, y, z, tint, amount); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => everyone.every(who => !who.busy) || reducedMotion(), onSettle: calm });
+  let storyTime = 0, elapsed = S.settle, passed = () => false;
+  const film = createKalimantanFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const stories = Object.entries(KALIMANTAN_STORIES).map(([id, story]) => ({ id, ...story, clock: createActionClock(story.end, { onEnd: calm }) })), call = createActionClock(BIMO_CALL.end, { onEnd: calm });
   const busy = () => call.active || stories.some(story => story.clock.active);
   // Nara's taps take turns: mother swings, the rain comes back, the hornbills fly over.
   let next = 0;
-  const free = () => clock.settled && !busy() && !nara.busy;
+  const free = () => !film.playing && !busy() && !nara.busy;
   const naraTap = { cinematic: () => (free() ? stories[next].plan : null), onTap() { if (!free()) { nara.onTap(); return; } stories[next].clock.start(); next = (next + 1) % stories.length; } };
-  const bimoTap = createStoryTap({ ready: () => clock.settled && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
+  const bimoTap = createStoryTap({ ready: () => !film.playing && !busy() && !bimo.busy, playing: () => call.active, start: () => call.start(), react: () => bimo.onTap() });
   const heading = new Map();
   const unfold = (t, times) => Math.max(0, Math.min(1, span(t, times)));
   const cues = (list, passed) => { for (const [time, cue] of list) if (passed(time)) sound(cue); };
@@ -102,14 +104,14 @@ export function createKalimantanScene({ THREE, scene, audio, reducedMotion = () 
     boat.object.position.x = L.boat.x - behind; boat.sail = hold(t, [S.sail[0], S.sail[1] - .5], .5);
     for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) {
       if (t < S.sail[0]) arrive(who, plan, t, dt, heading); else Object.assign(who.travel, { weight: 1, x: L[who.id].x - behind, z: L[who.id].z, yaw: L[who.id].yaw, walk: 0 });
-      if (clock.passed(plan.from + .05)) { sound('pop'); glow(1.9, 0xffd0f0, 16); }
+      if (passed(plan.from + .05)) { sound('pop'); glow(1.9, 0xffd0f0, 16); }
     }
     Object.assign(boatman.travel, { weight: 1, x: L.boatman.x - behind, z: L.boatman.z, yaw: L.boatman.yaw });
     river.rustle = hold(t, S.rustle, .4); baby.peek = smooth(unfold(t, S.peek)); baby.wave = hold(t, [8, 9], .5); river.rain = hold(t, S.rain, .8); mum.lift = hold(t, S.leaf, .7); male.lift = 0;
     for (const who of [nara, bimo]) { who.travel.gaze = hold(t, [6.4, 12.4], .8); who.travel.gasp = hold(t, [7.6, 8.8], .5); }
     bimo.travel.point = hold(t, [6.6, 7.5], .4); nara.travel.cheer = hold(t, [12.6, 13.3], .6); boatman.travel.point = hold(t, [6, 7.6], .7); child.travel.wave = hold(t, [4.6, 6.6], .7); ranger.travel.point = hold(t, [7.4, 9.6], .7); aunt.travel.gasp = hold(t, [8, 9.2], .6);
-    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.sail[0], 'klotok'], [S.sail[0] + 2.2, 'klotok'], [S.rustle[0], 'leaves'], [S.peek[0], 'orangutan'], [S.rain[0], 'drizzle'], [S.rain[0] + 1.9, 'drizzle'], [S.medal[0] + .2, 'cheer']], clock.passed);
-    if (clock.passed(S.door[0] + .2)) glow(1.8, 0xffd0f0, 26); if (clock.passed(S.medal[0] + .2)) glow(2.5, 0xffe08a, 24);
+    cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.sail[0], 'klotok'], [S.sail[0] + 2.2, 'klotok'], [S.rustle[0], 'leaves'], [S.peek[0], 'orangutan'], [S.rain[0], 'drizzle'], [S.rain[0] + 1.9, 'drizzle'], [S.medal[0] + .2, 'cheer']], passed);
+    if (passed(S.door[0] + .2)) glow(1.8, 0xffd0f0, 26); if (passed(S.medal[0] + .2)) glow(2.5, 0xffe08a, 24);
   }
   function play(dt) {
     for (const { clock: one } of stories) one.update(dt);
@@ -140,20 +142,23 @@ export function createKalimantanScene({ THREE, scene, audio, reducedMotion = () 
   function update(dt) {
     const step = dt > 0 ? dt : 0;
     door.open = 0;
-    const t = clock.update(step);
-    if (clock.settled) play(step); else opening(t, step);
+    const t = film.playing ? storyTime : (elapsed += step);
+    if (film.playing) opening(t, step); else play(step);
+    passed = () => false;
     for (const thing of [...everyone, ...apes, boat, door, river, sparkles]) thing.update(step);
   }
-  function reset() {
-    for (const thing of [clock, ...stories.map(story => story.clock), call, bimoTap, ...everyone, ...apes, boat, door, river]) thing.reset();
+  function resetPose() {
+    storyTime = 0; elapsed = S.settle; passed = () => false;
+    for (const thing of [ ...stories.map(story => story.clock), call, bimoTap, ...everyone, ...apes, boat, door, river]) thing.reset();
     sparkles.clear(); next = 0; calm(); update(0);
   }
+  function reset() { film.reset(); resetPose(); }
   reset();
   for (const { object } of [...everyone, ...apes, boat, door, ...river.targets]) mergeColoredParts(THREE, object);
   mergeRigidParts(THREE, scene);
-  return template.complete({ update, reset, music: MUSIC.kalimantan, tapTargets: [
+  return { ...template.complete({ update, reset, music: MUSIC.kalimantan, tapTargets: [
     { ...targetOf(nara), ...naraTap }, { ...targetOf(bimo), onTap: bimoTap.onTap },
     ...[...everyone.slice(2), ...apes, boat, door, ...river.targets].map(targetOf),
-  ].map(toTapTarget) });
+  ].map(toTapTarget) }), watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

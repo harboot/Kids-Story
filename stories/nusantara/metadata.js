@@ -25,10 +25,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'kalimantan',
   title: 'Central Kalimantan: Orangutans',
   text: 'Shh, who is up in the trees? In Central Kalimantan, a baby orangutan peeks out, and Mum makes an umbrella from a big leaf.',
+  narration: ["The magic door opens in Central Kalimantan.","Nara and Bimo step out by the river.","They board a klotok boat with their guide.","The boat travels along the river.","Shh! Something moves high in the trees.","A baby orangutan peeks out beside its mother.","Rain begins; Mum lifts a big leaf as an umbrella."],
 }), Object.freeze({
   id: 'bali',
   title: 'Bali: The Kecak Dance',
   text: 'Cak, cak, cak! At sunset in Bali, the dancers sing in a big circle. Then Hanuman, the white monkey hero, jumps in!',
+  narration: ["The magic door brings Nara and Bimo to Bali.","They step onto the terrace as evening comes.","The sun sets behind the temple and lake.","A circle of Kecak performers begins to move.","Together, their voices and gestures fill the air.","Hanuman, the white monkey hero, leaps in!","Everyone enjoys the performance at sunset."],
 }), Object.freeze({
   id: 'sulawesi',
   title: 'South Sulawesi: The Pinisi Ship',
