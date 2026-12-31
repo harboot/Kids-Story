@@ -1,3 +1,5 @@
+import { WIND_TIME } from '../stories/electricity/wind-watch.js';
+import { SOLAR_TIME } from '../stories/electricity/solar-watch.js';
 import { CITY_TIME } from '../stories/electricity/city-night-watch.js';
 import { HYDRO_TIME } from '../stories/electricity/hydro-watch.js';
 import assert from 'node:assert/strict';
@@ -164,9 +166,10 @@ test('Scene 3: wind starts before the linked direct-drive generator, and the dem
   const main=scene.scene.getObjectByName('Main wind turbine'),find=name=>main.getObjectByName(name);
   const blade=find('Wind blades'),shaft=find('Wind drive shaft'),rotor=find('Wind generator rotor'),indicator=find('Wind electricity indicator');
   const station=scene.scene.getObjectByName('Substation indicator');
-  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,WIND_TIME(Math.min(scriptTime,WIND_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   for(let replay=0;replay<2;replay++){
-    scene.reset();run(1);
+    scene.reset();scene.watch.start();scriptTime=filmTime=0;run(1);
     assert.equal(blade.rotation.z,0);
     assert.equal(indicator.material.emissiveIntensity,0);
     assert.equal(station.material.emissiveIntensity,0);
@@ -177,6 +180,7 @@ test('Scene 3: wind starts before the linked direct-drive generator, and the dem
     assert.ok(indicator.material.emissiveIntensity>2);
     assert.ok(station.material.emissiveIntensity>2);
   }
+  scene.reset();
   const hub=scene.tapTargets.find(t=>t.id==='wind-turbine');
   assert.equal(hub.cinematic(),WIND_CINEMATIC);hub.onTap({});run(2);
   assert.ok(indicator.material.emissiveIntensity<.1);
@@ -318,12 +322,13 @@ test('Scene 4: sunlight, shade, electricity and lamp reactions replay without a 
   const {loader,scene}=buildScene(story.load().sceneFactories,3);
   const find=name=>scene.scene.getObjectByName(name);
   const lamp=find('Solar lamp bulb'),output=find('Solar inverter output'),cloud=find('Passing cloud'),rays=find('Sunlight travelling toward panels'),flow=find('Solar electrical flow');
-  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,SOLAR_TIME(Math.min(scriptTime,SOLAR_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   assert.ok(rays.isInstancedMesh&&flow.isInstancedMesh);
   assert.ok(!find('Turbine runner')&&!find('Wind blade hub'));
   assert.ok(scene.scene.children.filter(x=>x.name==='Solar panel rack').length>=20);
   for(let replay=0;replay<2;replay++){
-    scene.reset();run(1);
+    scene.reset();scene.watch.start();scriptTime=filmTime=0;run(1);
     const shaded=cloud.position.clone();
     assert.ok(lamp.material.emissiveIntensity<.5);
     assert.equal(output.material.emissiveIntensity,0);
@@ -335,6 +340,7 @@ test('Scene 4: sunlight, shade, electricity and lamp reactions replay without a 
     assert.ok(lamp.material.emissiveIntensity>2.5);
     assert.ok(output.material.emissiveIntensity>2);
   }
+  scene.reset();
   const panel=scene.tapTargets.find(t=>t.id==='solar-panel');
   assert.equal(panel.cinematic(),SOLAR_CINEMATIC);panel.onTap({});run(2.2);
   assert.ok(lamp.material.emissiveIntensity<.5);
