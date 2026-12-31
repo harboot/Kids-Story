@@ -6,10 +6,12 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'power-outage',
   title: 'A World Without Electricity',
   text: 'Niko and Lumi walk through the brightly lit city at night. Suddenly the electricity goes out, and people use flashlights to see in the dark! Niko and Lumi decide to find out where electricity comes from.',
+  narration:["The city glows with lights at night.","Niko and Lumi walk through the bright plaza.","Streetlights and windows shine all around them.","Suddenly the electricity goes out!","People switch on flashlights to see in the dark.","Lumi stays lit because the robot uses a battery.","Niko and Lumi wonder where electricity comes from."],
 }), Object.freeze({
   id: 'hydropower',
   title: 'Power from Water',
   text: 'Niko and Lumi visit a big dam. Flowing water spins a turbine, which turns a generator to make electricity. Look, the lights in the village are glowing!',
+  narration:["Niko and Lumi visit a big dam.","Water is held behind the dam.","The gate opens for the water.","Flowing water travels toward the turbine.","The moving water spins the turbine.","The turbine turns a generator to make electricity.","Look! Electricity makes the village lights glow."],
 }), Object.freeze({
   id: 'windpower',
   title: 'Power from Wind',
