@@ -1,3 +1,5 @@
+import { GRID_TIME } from '../stories/electricity/grid-watch.js';
+import { TOWN_TIME } from '../stories/electricity/town-watch.js';
 import { STEAM_TIME } from '../stories/electricity/steam-watch.js';
 import { GENERATOR_TIME } from '../stories/electricity/generator-watch.js';
 import { WIND_TIME } from '../stories/electricity/wind-watch.js';
@@ -485,12 +487,13 @@ test('Scene 7: station, high-voltage transmission, step-down, distribution and t
   const {loader,scene}=buildScene(story.load().sceneFactories,6);
   const find=name=>scene.scene.getObjectByName(name);
   const source=find('Power station supply indicator'),up=find('Step-up transformer indicator'),high=find('Transmission energy markers'),down=find('Step-down transformer indicator'),low=find('Distribution energy markers'),town=find('Grid town window');
-  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,GRID_TIME(Math.min(scriptTime,GRID_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   assert.ok(high.isInstancedMesh&&low.isInstancedMesh);
   assert.ok(find('Main transmission tower')&&find('Local distribution pole'));
   assert.ok(find('High-voltage transmission cable')&&find('Local distribution cable'));
   for(let replay=0;replay<2;replay++){
-    scene.reset();run(.7);assert.equal(source.material.emissiveIntensity,0);assert.equal(high.visible,false);
+    scene.reset();scene.watch.start();scriptTime=filmTime=0;run(.7);assert.equal(source.material.emissiveIntensity,0);assert.equal(high.visible,false);
     run(1.7);assert.ok(source.material.emissiveIntensity>2.3);assert.equal(up.material.emissiveIntensity,0);
     run(2.0);assert.ok(high.visible&&up.material.emissiveIntensity>2.1);assert.equal(low.visible,false);
     const before=new THREE.Matrix4(),after=new THREE.Matrix4();high.getMatrixAt(0,before);run(.15);high.getMatrixAt(0,after);
@@ -500,6 +503,7 @@ test('Scene 7: station, high-voltage transmission, step-down, distribution and t
     assert.equal(town.material.emissiveIntensity,0);
     run(GRID_STEPS.settle-7.75+.15);assert.ok(town.material.emissiveIntensity>2.6);
   }
+  scene.reset();
   const tower=scene.tapTargets.find(t=>t.id==='grid-transmission');
   assert.equal(tower.cinematic(),GRID_CINEMATIC);tower.onTap({});run(1.3);
   assert.ok(town.material.emissiveIntensity<.02);
@@ -532,9 +536,10 @@ test('Scene 8: street lights, buildings, traffic and fountain turn on in order a
   const {loader,scene}=buildScene(story.load().sceneFactories,7);
   const find=name=>scene.scene.getObjectByName(name);
   const street=find('Town street lamp bulb'),shop=find('Town shop window'),clinic=find('Town clinic window'),home=find('Town home window'),distant=find('Distant town window'),jets=find('Powered fountain water jets'),car=find('Moving town car east'),green=find('Traffic green lamp');
-  const run=seconds=>{for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
+  let scriptTime=0,filmTime=0;
+  const run=seconds=>{if(scene.watch.playing){scriptTime+=seconds;const end=Math.min(69.98,TOWN_TIME(Math.min(scriptTime,TOWN_STEPS.settle)));while(filmTime<end-1e-6){scene.watch.update(1/60);scene.update(1/60);filmTime+=1/60;}}else for(let i=0;i<Math.round(seconds*60);i++)scene.update(1/60);};
   for(let replay=0;replay<2;replay++){
-    scene.reset();run(1);
+    scene.reset();scene.watch.start();scriptTime=filmTime=0;run(1);
     assert.equal(street.material.emissiveIntensity,0);assert.equal(shop.material.emissiveIntensity,0);assert.equal(green.material.emissiveIntensity,0);assert.equal(jets.visible,false);
     const carX=car.position.x;
     run(2.1);assert.ok(street.material.emissiveIntensity>2.5);assert.equal(shop.material.emissiveIntensity,0);assert.equal(car.position.x,carX);
@@ -545,6 +550,7 @@ test('Scene 8: street lights, buildings, traffic and fountain turn on in order a
     const before=new THREE.Matrix4(),after=new THREE.Matrix4();jets.getMatrixAt(0,before);run(.1);jets.getMatrixAt(0,after);assert.notDeepEqual(before.elements,after.elements);
     run(TOWN_STEPS.settle-8.8+.2);assert.ok(street.material.emissiveIntensity>2.8);
   }
+  scene.reset();
   const lamps=scene.tapTargets.find(t=>t.id==='town-lamps');
   assert.equal(lamps.cinematic(),TOWN_CINEMATIC);lamps.onTap({});run(1.3);
   assert.ok(street.material.emissiveIntensity<.02);assert.ok(shop.material.emissiveIntensity<.02);
@@ -576,9 +582,7 @@ test('Scene 8: same midnight sky as Scene 1, lit residential windows and unobstr
   const trees=root.getObjectByName('Town surrounding streets').userData.treeLots;
   assert.ok(trees.length>40);
   for(const [x,z,margin] of trees)assert.ok(townRoadClear(x,z,margin));
-  assert.ok(windows.every(w=>w.material.emissiveIntensity===0));
-  for(let i=0;i<5*60;i++)scene.update(1/60);
-  assert.ok(windows.every(w=>w.material.emissiveIntensity>2.2));
+  assert.ok(windows.every(w=>w.material.emissiveIntensity>2.2),'settled Play opens with the town lit');
   const moonlight=root.children.find(n=>n.isHemisphereLight);
   assert.ok(moonlight.intensity<.8,'night remains dark enough for emissive windows');
   town.loader.unload();night.loader.unload();
