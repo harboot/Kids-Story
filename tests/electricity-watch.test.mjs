@@ -9,7 +9,7 @@ import {buildScene} from './helpers/story-checks.mjs';
 test('Electricity films restore Play and resolve bilingual captions',()=>{
   const previous=getLanguage();
   try {
-    for(const [i,targetId] of [[0,'niko'],[1,'gate']]){
+    for(const [i,targetId] of [[0,'niko'],[1,'gate'],[2,'wind-turbine'],[3,'solar-panel']]){
       const {loader,scene}=buildScene(story.load().sceneFactories,i),film=scene.watch;
       const entry=story.scenes[i],hero=scene.tapTargets.find(t=>t.id===targetId);
       try {
@@ -26,7 +26,7 @@ test('Electricity films restore Play and resolve bilingual captions',()=>{
           const light=scene.scene.getObjectByName('Blackout street light');
           assert.ok(light.intensity>10);
           film.update(40);scene.update(1);assert.equal(light.intensity,0);
-        }else{
+        }else if(i===1){
           const indicator=scene.scene.getObjectByName('Generated electricity indicator');
           const runner=scene.scene.getObjectByName('Turbine runner');
           const rotor=scene.scene.getObjectByName('Generator rotor');
@@ -35,6 +35,22 @@ test('Electricity films restore Play and resolve bilingual captions',()=>{
           assert.notEqual(runner.rotation.x,0);assert.equal(runner.rotation.x,rotor.rotation.x);
           assert.ok(indicator.material.emissiveIntensity<.01);
           film.update(20);scene.update(1);assert.ok(indicator.material.emissiveIntensity>2);
+        }
+        if(i===2){
+          const main=scene.scene.getObjectByName('Main wind turbine');
+          const blades=main.getObjectByName('Wind blades'),shaft=main.getObjectByName('Wind drive shaft');
+          const rotor=main.getObjectByName('Wind generator rotor'),indicator=main.getObjectByName('Wind electricity indicator');
+          assert.equal(blades.rotation.z,0);assert.equal(indicator.material.emissiveIntensity,0);
+          film.update(40);scene.update(1);assert.notEqual(blades.rotation.z,0);
+          assert.equal(blades.rotation.z,shaft.rotation.z);assert.equal(blades.rotation.z,rotor.rotation.z);
+          assert.equal(indicator.material.emissiveIntensity,0);
+          film.update(20);scene.update(1);assert.ok(indicator.material.emissiveIntensity>2);
+        }
+        if(i===3){
+          const lamp=scene.scene.getObjectByName('Solar lamp bulb'),output=scene.scene.getObjectByName('Solar inverter output');
+          scene.update(1);assert.ok(lamp.material.emissiveIntensity<.5);assert.equal(output.material.emissiveIntensity,0);
+          film.update(30);scene.update(1);assert.ok(lamp.material.emissiveIntensity<.5);
+          film.update(30);scene.update(1);assert.ok(lamp.material.emissiveIntensity>2.5);assert.ok(output.material.emissiveIntensity>2);
         }
         scene.reset();assert.equal(film.playing,false);assert.ok(hero.cinematic());
       }finally{loader.unload();}

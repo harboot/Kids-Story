@@ -20,9 +20,11 @@ export default Object.freeze({
   }, windpower: {
     title: 'Listrik dari Angin',
     text: 'Wusss! Niko dan Lumi melihat angin memutar baling-baling raksasa. Baling-baling memutar generator untuk menghasilkan listrik.',
+    narration:["Niko dan Lumi mengunjungi ladang angin.","Turbin menunggu angin bertiup.","Angin mulai bertiup melintasi ladang.","Udara yang bergerak memutar bilah turbin.","Bilah memutar poros yang terhubung ke generator.","Generator menghasilkan listrik saat berputar.","Indikator di gardu mulai menyala."],
   }, solarpower: {
     title: 'Listrik dari Matahari',
     text: 'Panel surya mengubah sinar matahari langsung menjadi listrik tanpa turbin berputar. Saat awan lewat, listrik yang dihasilkan berkurang. Niko dan Lumi melihat lampu kecil semakin terang ketika matahari muncul!',
+    narration:["Niko dan Lumi mengunjungi ladang surya.","Awan menaungi panel sehingga listrik yang dihasilkan berkurang.","Awan mulai berlalu.","Lebih banyak sinar matahari mencapai panel surya.","Sel surya mengubah sinar matahari langsung menjadi listrik.","Listrik yang dihasilkan bertambah saat sinar kembali.","Lihat! Lampu peraga menyala lebih terang."],
   }, steampower: {
     title: 'Listrik dari Uap',
     text: 'Niko dan Lumi melihat bagaimana panas mengubah air menjadi uap. Uap memutar turbin yang terhubung ke generator untuk menghasilkan listrik. Setelah uap mendingin kembali menjadi air, air dapat digunakan lagi!',
