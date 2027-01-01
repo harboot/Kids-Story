@@ -49,7 +49,10 @@ export function createGoldenHen(THREE, scene, kit, sound, position) {
       wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * weight * .43 * Math.sin(t * 14); });
     }, () => { henBody.position.y = 0; wings.forEach(wing => { wing.rotation.z = 0; }); });
 
-  return { hen, henBody, henTap, step };
+  let flapping = false;
+  /** `amount` 0..1 of beating wings (in a film, on top of her tap). */
+  const flap = (time, amount) => { if (amount > .001 || flapping) wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * amount * (.5 + .45 * Math.sin(time * 15)); }); flapping = amount > .001; };
+  return { hen, henBody, henTap, step, flap };
 }
 
 /** The golden egg itself; its centre is .242 above whatever it lies on. */
@@ -63,7 +66,7 @@ export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
   const { mesh, matte, round, box } = kit;
   const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z);
   const bright = matte(0xfff0b4);
-  const { hen, henBody, henTap, step } = createGoldenHen(THREE, scene, kit, sound, layout.hen);
+  const { hen, henBody, henTap, step, flap } = createGoldenHen(THREE, scene, kit, sound, layout.hen);
   const egg = group('Golden egg', layout.hen.x - .46, layout.hen.y + .225, layout.hen.z + .46);
   const eggBody = group('Golden egg wobble', 0, 0, 0, egg);
   addGoldenEggShape(kit, eggBody);
@@ -87,6 +90,11 @@ export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
   for (const side of [-1, 1]) { for (let k = 0; k < 4; k++) carved.add(ball, k % 2 ? GOLD : DEEP, { at: [head[0] + side * (.15 - k * .008), head[1] - .02 - k * .075, head[2]], scale: [.05, .055, .06] }); carved.add(box, 0x6b4416, { at: [head[0] + side * .055, head[1] + .02, head[2] + .158], turn: [0, side * .3, side * -.15], scale: [.055, .012, .012] }).add(ball, 0xf0a064, { at: [head[0] + side * .08, head[1] - .045, head[2] + .135], scale: [.028, .018, .015] }); }
   carved.add(ball, LIGHT, { at: [head[0], head[1] - .025, head[2] + .165], scale: [.017, .026, .02] }).add(ball, 0xb9553c, { at: [head[0], head[1] - .085, head[2] + .148], scale: [.032, .013, .014] });
   carved.mesh('Carved golden frame', harp, { flatShading: true });
+  // Awake: open eyes over the painted lashes, and a mouth that sings.
+  const awake = group('Harp waking eyes', ...head, harp), eyes = createPainter(THREE), lips = group('Harp singing mouth', head[0], head[1] - .088, head[2] + .15, harp);
+  for (const side of [-1, 1]) eyes.add(ball, 0xfffaf0, { at: [side * .055, .024, .14], scale: [.034, .036, .022] }).add(ball, 0x5b3a1a, { at: [side * .053, .024, .158], scale: [.018, .022, .01] });
+  eyes.mesh('Open eyes', awake, { flatShading: true });
+  createPainter(THREE).add(ball, 0x8d3a30, { at: [0, 0, 0], scale: [.03, .036, .016] }).mesh('Open mouth', lips, { flatShading: true });
   const strings = [];
   for (let i = 0; i < 8; i++) {
     const x = -.43 + i * .122, low = .19 + i * .059, high = 1.68 - i * .05;
@@ -102,6 +110,8 @@ export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
     return note;
   });
   const musicPose = (phase, amount) => {
+    awake.visible = lips.visible = amount > .04;
+    lips.scale.set(1, .35 + .65 * Math.abs(Math.sin(phase * 5.3)), 1);
     strings.forEach((string, i) => { string.rotation.x = amount * .081 * Math.sin(phase * 12 - i * .72); });
     notes.forEach((note, i) => {
       const rise = (phase * .61 + i * .255) % 1;
@@ -115,7 +125,7 @@ export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
     () => sound('goldHarp'), (weight, t) => { pluck = weight; tapTime = t * 3; }, () => { pluck = tapTime = 0; });
 
   return {
-    hen, egg, harp, step, props: [henTap, eggTap, harpTap],
+    hen, egg, harp, step, flap, props: [henTap, eggTap, harpTap],
     update(dt, time, orchestra, laying) {
       for (const prop of this.props) prop.update(dt);
       henBody.rotation.x = -.2 * hold(laying, [.16, .4], .21);

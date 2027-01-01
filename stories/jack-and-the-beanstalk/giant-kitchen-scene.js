@@ -65,7 +65,7 @@ export function kitchenGround(x, z) {
   if (Math.abs(x) < 3.31 && Math.abs(z - L.table.z) < 1.53) return 2.32;
   if (Math.hypot(x - L.kettle.x, z - L.kettle.z) < 1.42) return 2.08;
   if (Math.hypot(x - L.chair.x, z - L.chair.z) < 1.38) return 3.43;
-  for (const [cx, cz] of [[-5.88, 4.1], [4.76, 2.31], [5.85, 4.84]]) {
+  for (const [cx, cz] of [[-6, 4.25], [4.76, 2.31], [5.85, 4.84]]) {
     if (Math.hypot(x - cx, z - cz) < 1.15) return 1.33;
   }
   return 0;

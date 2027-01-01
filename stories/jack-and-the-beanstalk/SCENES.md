@@ -55,9 +55,17 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 - Film 78 detik, detiknya sendiri (`KITCHEN_FILM`, `KITCHEN_STEPS`). Jalur Jack (`jackHides`) lewat di antara cangkir dan teko; test memeriksa ia tidak menyentuh teko.
 - Nama pakaian raksasa dipakai halaman Coloring. Scene memanggil `unnameClothes(giant)` sebelum `mergeColoredParts` supaya pakaiannya tergabung (136 mesh menjadi sekitar 70).
 
+### Scene 6: The Singing Harp (`singing-harp`)
+
+- Ruangan dan harta sama dengan scene 5; harpa berdiri lebih dekat ke tepi meja (`harpRest`). Harpa membuka mata dan mulut saat bernyanyi (`musicPose`), ayam mengepak lewat `treasures.flap`.
+- Film 77 detik, detiknya sendiri (`SINGING_FILM`, `SINGING_STEPS`). Jalan lari Jack lewat di antara meja laci dan cangkir; peti dekat pintu harus tetap di luar jalan itu.
+- `createEscapeDoor` dipakai juga di scene 7 (`beyond: 'hall'`); daun pintunya berputar (`open`).
+
 ### Scene 7: Run Across the Clouds (`cloud-run`)
 
-- `cloud-run-scene.js` melihat kastel dari sisi lain jembatan; awannya di `bouncy-clouds.js`, batangnya di `sky-vine.js`.
+- `cloud-run-scene.js` melihat kastel dari sisi lain jembatan; awannya di `bouncy-clouds.js` (satu mesh cat per awan, naik turun dengan pegas), batangnya di `sky-vine.js`.
+- Film 76 detik, detiknya sendiri (`RUN_FILM`, `RUN_STEPS`: lima lompatan Jack, tiga langkah raksasa, tarikan, bersin). Test film memakai `RUN_STEPS` untuk saat mendarat. Sebelum `F.follow` raksasa disembunyikan di dalam kastel.
+- Gumpalan `Nose wisp` hanya tampil di film; di Play bersin dimulai dari ketukan raksasa (`SNEEZE_STEPS`).
 
 ### Scene 8: Down the Beanstalk (`down-beanstalk`)
 
