@@ -134,7 +134,7 @@ export function createTempleScene({ THREE, scene, audio }) {
     const riding = r < off[0] ? onK : 1 - offK;
     Object.assign(wukong.travel, { weight: riding, x: cx, z: cz, yaw: rideYaw,
       surf: hold(r, [on[1] - .2, off[0] + .2], .3) });
-    wukong.object.position.y = (cy + .26) * riding + (r < on[1] ? leapArc(span(r, on), .9) : r > off[0] ? leapArc(span(r, off), .9) : 0);
+    wukong.object.position.y = (cy + .26) * riding + (r < on[1] ? leapArc(smooth(span(r, on)), .9) : r > off[0] ? leapArc(smooth(span(r, off)), .9) : 0);
   }
 
   function update(dt) {
@@ -154,7 +154,7 @@ export function createTempleScene({ THREE, scene, audio }) {
         kungfu: hold(t, S.kungfu, .5), kick: hold(t, S.kick, .3),
         cheer: hold(t, [S.leap[0] - .1, S.leap[1] + .1], .3), lookUp: .5 * hold(t, [S.on[0], S.off[1]], .5), surf: 0,
       });
-      wukong.object.position.y = templeTerrain(c.x, c.z) * (t < S.climb[1] ? 1 : 0) + (t > S.leap[0] && t < S.leap[1] ? leapArc(span(t, S.leap), 2.6) : 0);
+      wukong.object.position.y = templeTerrain(c.x, c.z) * (t < S.climb[1] ? 1 : 0) + (t > S.leap[0] && t < S.leap[1] ? leapArc(smooth(span(t, S.leap)), 2.6) : 0);
       if (passed(S.bow[0])) sound('bow');
       if (passed(S.kick[0])) sound('hiya');
       if (passed(S.bird[0])) shapes.shift('bird');
