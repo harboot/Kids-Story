@@ -11,8 +11,11 @@ Add it to another story only when asked. Do not copy the screen into a story.
   fixed order, with a small counter above the box.
 - **Box** (bottom left): large and white; the item shows in full color, seen from a little above, turning slowly.
   It is empty while the item is out. Let go in a wrong place, the item glides back.
-- **Silhouettes:** one flat soft shape with a glowing edge, nothing of the inside showing and no
-  black outline. Only the place of the item being held pulses.
+- **Silhouettes:** one flat soft shape with a thin, steady outline, nothing of the inside showing.
+  All unplaced silhouettes look identical throughout dragging: no pulse, glow, color change,
+  or correct-position highlight. The carried item follows the finger at constant size without
+  magnetic snapping. Check the drop only on release; let the child find the position unaided
+  (user, 2027-01-01).
 - **Action:** an item plays its action (about two seconds, with its sound) as soon as it is placed.
   The next item never waits for it. A tap on a placed item plays it again.
 - **All placed:** everything moves together for a moment, the background joins in, with one sound.

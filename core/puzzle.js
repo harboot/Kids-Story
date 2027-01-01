@@ -275,17 +275,14 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     const screenOf = event => { const r = canvas.getBoundingClientRect(); return [event.clientX - r.left, event.clientY - r.top]; };
     function dragTo(event) {
       if (!drag || drag.id !== event.pointerId) return;
-      const item = items[index];
       [drag.x, drag.y] = screenOf(event);
       if (event.pointerType === 'touch') drag.y -= 26; // above the finger, so it stays in sight
-      middle(item, point).project(camera);
-      drag.near = Math.hypot(drag.x - (point.x + 1) * width / 2, drag.y - (1 - point.y) * height / 2) < (config.snapPixels ?? 90);
     }
     tray.addEventListener('pointerdown', event => {
       if (index >= items.length || drag) return;
       event.preventDefault(); tray.setPointerCapture(event.pointerId);
       const item = items[index];
-      drag = { id: event.pointerId, near: false, x: 0, y: 0, age: 0 };
+      drag = { id: event.pointerId, x: 0, y: 0 };
       item.returning = -1;
       dragTo(event);
       carryTo(item, drag.x, drag.y, DRAG_DEPTH, item.carrier.position);
@@ -295,7 +292,15 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     tray.addEventListener('pointermove', dragTo);
     function finish(event, accept) {
       if (!drag || drag.id !== event.pointerId) return;
-      const item = items[index], placed = accept && drag.near;
+      // Judge the drop only on release: no glow, magnetic preview or other clue
+      // while searching for the right silhouette.
+      if (accept && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) dragTo(event);
+      const item = items[index];
+      let placed = false;
+      if (accept) {
+        middle(item, point).project(camera);
+        placed = Math.hypot(drag.x - (point.x + 1) * width / 2, drag.y - (1 - point.y) * height / 2) < (config.snapPixels ?? 90);
+      }
       drag = null;
       if (!placed) { // glides back into the box
         item.returning = 0; item.from.copy(item.carrier.position); item.fromScale = item.carrier.scale.x;
@@ -345,11 +350,10 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     function moveItem(item, dt) {
       const { carrier } = item;
       if (drag && item === items[index]) {
-        drag.age += dt;
-        const scale = drag.near ? 1 : DRAG_DEPTH, k = 1 - Math.exp(-dt * (drag.near ? 14 : 30));
-        if (drag.near) goal.set(0, 0, 0); else carryTo(item, drag.x, drag.y, DRAG_DEPTH, goal);
+        const k = 1 - Math.exp(-dt * 30);
+        carryTo(item, drag.x, drag.y, DRAG_DEPTH, goal);
         carrier.position.lerp(goal, k);
-        carrier.scale.setScalar(carrier.scale.x + (scale - carrier.scale.x) * k);
+        carrier.scale.setScalar(DRAG_DEPTH);
       } else if (item.returning >= 0) {
         item.returning += dt / PUZZLE_TIMES.returning;
         const k = smooth(item.returning), scale = item.fromScale * (1 - .7 * k);
@@ -369,7 +373,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       const fade = item.placedAt < 0 ? 1 : 1 - clamp((time - item.placedAt) / PUZZLE_TIMES.fade);
       const held = Boolean(drag) && item === items[index];
       item.silhouette.visible = fade > 0;
-      item.mask.color.setRGB(fade, held ? fade : 0, 0);
+      item.mask.color.setRGB(fade, 0, 0);
       setCovers(item, held || item.placedAt >= 0);
     }
 
@@ -404,7 +408,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
         const auto = renderer.autoClear;
         try {
           renderer.autoClear = false;
-          if (showing) glow.draw(renderer, calm() ? .6 : .6 + .4 * Math.sin(time * 5));
+          if (showing) glow.draw(renderer);
           if (index < items.length) box.render(renderer, trayRect, width, height, !drag && items[index].returning < 0);
         } finally { renderer.autoClear = auto; }
       }
