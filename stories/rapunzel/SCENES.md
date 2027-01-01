@@ -109,6 +109,10 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 - File: `found-scene.js`.
 - `createValley` di `valley.js`, tanpa menara. Kamera berdiri di satu titik dan berputar di tempat (`rotateInPlace`).
 - Rapunzel tidak memakai `addLongBraid` karena rambutnya sudah pendek. Pangeran memegang tongkat (`Walking stick` di `grip`), yang diarahkan lurus ke bawah setiap frame.
+- Langkah `FOUND_STEPS` memakai detik film. Perpindahan saat ganti shot hanya di `F.ride`: mereka langsung duduk di pelana, tidak memanjat di udara.
+- `valley-farm.js`: jemuran, sarang lebah, kebun sayur, kereta jerami, dermaga, dan kincir angin; semua yang diam menjadi satu mesh per benda (`createPainter`). Domba memakai `createSheep` (`critters.js`), satu bentuk bulu untuk semua domba, juga di scene 1 dan 10.
+- Jalur kuda lewat di antara danau dan domba: jaga z sekitar -1,3 di x 5, karena tepi danau ada di z -2,2.
+- Close-up saat diketuk: `FOUND_CLOSEUPS`. Mengetuk Rapunzel memutar `TEARS_REPLAY`.
 
 ### Scene 10: Home at Last (`home`)
 

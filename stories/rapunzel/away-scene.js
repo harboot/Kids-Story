@@ -18,6 +18,7 @@ import { addClothBundle } from './garden-props.js';
 import { metadata } from './metadata.js';
 import { createPainter } from './painted.js';
 import { puffed } from './room-things.js';
+import { addSongNotes } from './song-notes.js';
 import { addSkyDome, addStars } from './sky.js';
 import { createValley, VALLEY, valleyGround, WILD_PROPS } from './valley.js';
 
@@ -149,14 +150,7 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
   });
   stalks.mesh('Flower stalks', patch);
   // Her song, drifting off over the hills.
-  const notes = [0, 1, 2, 3, 4].map(i => {
-    const note = addGroup(THREE, scene, 'Song note');
-    const ink = new THREE.MeshBasicMaterial({ color: [0xe0559a, 0x7a5ae0, 0xf2b630][i % 3] });
-    mesh(round, ink, 0, 0, 0, .11, .09, .07, note);
-    mesh(box, ink, .09, .2, 0, .025, .4, .025, note);
-    mesh(box, ink, .15, .37, 0, .12, .04, .025, note).rotation.z = -.5;
-    return note;
-  });
+  const notes = addSongNotes(THREE, scene, kit, 5);
   // The warm window once her home is ready.
   const windowLight = new THREE.PointLight(0xffb860, 0, 6, 1.4);
   windowLight.name = 'Window light';

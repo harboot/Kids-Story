@@ -14,6 +14,7 @@ import { addClearingHorizon } from './clearing-nature.js';
 import { closeUpPlan, createCloseUps } from './closeups.js';
 import { createHorse } from './horse.js';
 import { metadata } from './metadata.js';
+import { addSongNotes } from './song-notes.js';
 import { addSkyDome, addSunbeams } from './sky.js';
 import { bridgeHeight, createWoods, WOODS, woodsGround } from './woods.js';
 
@@ -83,14 +84,7 @@ export function createSongScene({ THREE, scene, audio, reducedMotion = () => fal
   prince.object.position.set(0, .06 - hipHeight, -.05);
   prince.object.rotation.set(0, 0, 0);
   // Bright song notes drifting in from the far tower (the same notes as scene 2's).
-  const notes = [0, 1, 2, 3, 4, 5].map(i => {
-    const note = addGroup(THREE, scene, 'Song note');
-    const ink = new THREE.MeshBasicMaterial({ color: [0xe0559a, 0x7a5ae0, 0xf2b630][i % 3] });
-    mesh(round, ink, 0, 0, 0, .11, .09, .07, note);
-    mesh(box, ink, .09, .2, 0, .025, .4, .025, note);
-    mesh(box, ink, .15, .37, 0, .12, .04, .025, note).rotation.z = -.5;
-    return note;
-  });
+  const notes = addSongNotes(THREE, scene, kit, 6);
   const tower = WOODS.farTower;
   const toTower = Math.hypot(tower.x - L.stop[0], tower.z - L.stop[1]);
   const songDir = [(tower.x - L.stop[0]) / toTower, (tower.z - L.stop[1]) / toTower];
