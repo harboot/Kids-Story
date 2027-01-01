@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { shapesOf } from './bazaar.js';
 import { addLawn } from './garden.js';
+import { addHideoutLand } from './hideout-land.js';
 import { TAU, chance, createInstances, createPropSet, lambert } from './props.js';
 
 // The magician's hideout (scene 9): an old temple floor in the desert under a green-blue night,
@@ -14,11 +15,10 @@ export const HIDEOUT = Object.freeze({
 export const CHAIR = Object.freeze({ x: 2.05, z: -1.45, yaw: -.5, seat: .44 });
 const HEIGHTS = Object.freeze({ cauldron: [1.5, 2.2], owl: [1.4, 3.9], books: [1.5, 2.3], potions: [1.6, 2.9], crystal: [1.3, 2.4], snake: [1.3, 2], cactus: [1.6, 2.7], jerboas: [1.5, 1], camel: [2, 2.1] });
 /** The height the camera must clear. */
-export const hideoutGround = (x, z) => { for (const [id, [r, high]] of Object.entries(HEIGHTS)) if (Math.hypot(x - HIDEOUT[id][0], z - HIDEOUT[id][1]) < r) return high; return Math.hypot(x - CHAIR.x, z - CHAIR.z) < 1.1 ? 2.7 : Math.hypot(x, z) > 12.8 && z < 6.2 ? 8 : .3; };
+export const hideoutGround = (x, z) => { for (const [id, [r, high]] of Object.entries(HEIGHTS)) if (Math.hypot(x - HIDEOUT[id][0], z - HIDEOUT[id][1]) < r) return high; return Math.hypot(x - CHAIR.x, z - CHAIR.z) < 1.1 ? 2.7 : Math.hypot(x, z) > 11.6 ? (z < 6.2 ? 8 : 1.1) : .5; };
 
 function buildRuins(THREE, place, scene, kit) {
-  const { mesh, matte } = kit, white = matte(0xffffff); addLawn(THREE, place, { grass: 0xc4a078, moss: 0xb48c6c, soil: 0x96745e }); mesh(new THREE.CylinderGeometry(125, 125, .1, 40), matte(0xb08c74), 0, -.3, 0, 1, 1, 1, place);
-  const n = 26, dunes = createInstances(THREE, place, 'Dunes', new THREE.SphereGeometry(1, 14, 8), white, n); for (let i = 0; i < n; i++) { const a = i / n * TAU, r = 48 + 22 * chance(i); dunes.put(i, [Math.sin(a) * r, -1.5, Math.cos(a) * r], [10 + 7 * chance(i + 2), 3.5 + 5 * chance(i + 5), 8], [0, a, 0]); dunes.color(i, [0xb08a78, 0x9a7a78, 0xc49a7c][i % 3]); }
+  const { mesh, matte } = kit, white = matte(0xffffff); addLawn(THREE, place, { grass: 0xc4a078, moss: 0xb48c6c, soil: 0x96745e });
   // The temple floor: rings of old slabs with some missing, and a sun and moon in the middle.
   const slabs = []; for (let r = 1.9, ring = 0; r < 7.6; r += 1.15, ring++) { const m = Math.round(TAU * r / 1.4); for (let i = 0; i < m; i++) if (ring < 3 || chance(ring * 50 + i) > .22) slabs.push([(i + ring % 2 / 2) / m * TAU, r, TAU * (r - .5) / m * .95, ring]); }
   const floor = createInstances(THREE, place, 'Temple slabs', new THREE.BoxGeometry(1, .1, 1.08), white, slabs.length); slabs.forEach(([a, r, wide, ring], i) => { floor.put(i, [Math.sin(a) * r, -.06, Math.cos(a) * r], [wide, 1, 1], [0, a, 0]); floor.color(i, ring === 2 ? (i % 2 ? 0x3a9a98 : 0xe0d0b0) : [0xc8b8a4, 0xb8a898, 0xd8c8ac][i % 3]); }); [[1.36, .0, 0x2a7a88], [1.05, .015, 0xe8d8b0], [.6, .03, 0xe0a840]].forEach(([r, y, tint]) => mesh(new THREE.CylinderGeometry(r, r, .08, 28), matte(tint), 0, y - .05, 0, 1, 1, 1, place));
@@ -77,6 +77,6 @@ function addThings(THREE, kit, own, prop) {
 }
 
 export function createHideout(THREE, scene, kit, { sound = () => {} } = {}) {
-  const place = addGroup(THREE, scene, 'Hideout'), set = createPropSet(THREE, scene, sound), sky = buildRuins(THREE, place, scene, kit); addThings(THREE, kit, shapesOf(THREE, kit), set.prop); let time = 0;
-  return { targets: set.targets, update(dt) { time += dt; sky(time); set.update(dt); }, reset() { time = 0; sky(0); set.reset(); } };
+  const place = addGroup(THREE, scene, 'Hideout'), set = createPropSet(THREE, scene, sound), sky = buildRuins(THREE, place, scene, kit), torches = addHideoutLand(THREE, place); addThings(THREE, kit, shapesOf(THREE, kit), set.prop); let time = 0;
+  return { targets: set.targets, update(dt) { time += dt; sky(time); torches(time); set.update(dt); }, reset() { time = 0; sky(0); torches(0); set.reset(); } };
 }
