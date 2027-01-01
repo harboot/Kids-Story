@@ -33,6 +33,7 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 - Perbaikan 2027-01-01 (pengguna: model, lingkungan, dan animasi dulu, lalu film; satu scene per tahap): alat bersama di bawah ini dipakai semua scene; jangan membuat salinan baru.
 - `leaves.js`: bentuk daun, bilah, bunga, dan gumpalan (`leafShape(THREE, kit, 'lump' | 'blade' | 'tuft' | 'bloom' | 'heart' | 'frond')`).
 - `nature.js`: `addNature(…, { season, hills, open, woods, sun })` = hutan di bukit, punggung bukit jauh, awan, rumput, dan bunga liar untuk semua set luar; `hills` harus daftar yang sama dengan `addHills`. `addButterflies`, `addSwallows` (burung layang-layang di langit), `scatter` (instanced).
+- `water.js`: `addPools` (kolam dan rawa: satu mesh air, kilau instanced) dan `shore` (titik di tepinya).
 - `idle.js`: `restless(waktu, seed)` = gerak kecil burung saat diam di Play. `eggs.js`: telur dengan retakan yang menjalar.
 - Benda kecil atau jauh yang diketuk memakai `createCloseUps` (CORE); sudutnya dicek `tests/ugly-duckling-close-ups.test.mjs`. Bayangan memakai `createSunShadows` (CORE), dipanggil setelah penggabungan mesh.
 - Set statis digabung dengan `batchStaticMeshes` di akhir pembuatannya: benda yang bergerak harus berada di luar grup itu.
@@ -67,6 +68,8 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 - File: `marsh-scene.js`, `marsh-watch.js`, `marsh.js`. Pose Play berada di batang kayu; reset film juga memulihkan posisi bebek liar.
 - `MARSH.pools` (air sedikit emissive) dan `MARSH.clumps` (alang-alang). Pagar tua punya celah di bawah palang; matahari rendah di barat.
+- Bangau, siput, dan kunang-kunang di `marsh-life.js`; katak dari `moat-life.js`. Kunang-kunang menyala mengikuti `glow` (senja).
+- Senja turun di akhir film lewat `createNightfall` (`nightfall.js`: `set(k)` menggelapkan langit, memunculkan bintang dan bulan di timur); Play memakai k .5.
 
 ### Scene 5: The Old Cottage (`cottage`)
 
