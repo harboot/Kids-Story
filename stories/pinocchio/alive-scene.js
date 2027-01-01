@@ -168,7 +168,7 @@ export function createAliveScene({ THREE, scene, audio, reducedMotion = () => fa
   const pinocchioTarget = {
     ...pinocchio,
     cinematic() {
-      if (clock - lastMoment < DANCE_CINEMATIC.duration || flight >= 0 || closeUps.playing) return null; // not twice at once, nor during Stella's magic
+      if (film.playing || clock - lastMoment < DANCE_CINEMATIC.duration || flight >= 0 || closeUps.playing) return null; // not twice at once, nor during Stella's magic
       lastMoment = clock;
       return DANCE_CINEMATIC;
     },
