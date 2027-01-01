@@ -17,7 +17,7 @@ import { createTowerFilm, TOWER_FILM as F } from './tower-watch.js';
 import { metadata } from './metadata.js';
 import { addSkyDome, addSunbeams, softLayer } from './sky.js';
 import { createTowerClearing, TOWER, towerGround } from './tower.js';
-import { addBraidCoil, createBraid } from './tower-braid.js';
+import { addBraidCoil, createBraid, handOverHand } from './tower-braid.js';
 
 // Scene 2: the tall tower in a pine clearing on a misty morning. Rapunzel sings at the one
 // window and the birds come to listen. Dame Gothel walks in with a basket and calls up,
@@ -232,7 +232,7 @@ export function createTowerScene({ THREE, scene, audio, reducedMotion = () => fa
     });
 
     // Dame Gothel comes with her basket, calls up, takes hold and climbs hand over hand.
-    const u = part(t, S.climb), pull = u * PULLS, height = FILM_CLIMB * smooth(Math.min(1, u * 12)) * (u - .75 * Math.sin(pull * Math.PI * 2) / (PULLS * Math.PI * 2));
+    const u = part(t, S.climb), rise = handOverHand(u, PULLS), height = FILM_CLIMB * rise.up;
     let spot = L.gothel.call, facing = CALL_YAW, up = 0;
     if (settled) { spot = L.gothel.braid; facing = CLIMB_YAW; up = CLIMBED; }
     else if (inside) { [spot, up] = [[L.gothel.inside[0], 0, L.gothel.inside[2]], L.gothel.inside[1]]; facing = -.72; }
@@ -253,7 +253,7 @@ export function createTowerScene({ THREE, scene, audio, reducedMotion = () => fa
       hold: basket.visible ? .32 * (1 - calling) : 0,
       lookUp: Math.max(calling, .6 * climbing, act([S.call[0] - .8, S.fall[0] + 3], .6)), open: .45 * calling,
       climb: climbing * (settled ? .9 + .1 * Math.sin(idle * 1.6) : 1),
-      haul: settled ? .25 * Math.sin(idle * .8) : u > 0 ? Math.cos(pull * Math.PI) * smooth(u * 14) : 0,
+      haul: settled ? .25 * Math.sin(idle * .8) : rise.haul,
       wag: warning, bow: .12 * (inside ? 1 : 0), cross: inside ? .9 * smooth((t - S.warn[1]) / .7) : 0,
       look: .2 * warning * Math.sin(idle * 1.3),
       talking: calling > .5 || (warning > .5 && t < S.warn[1] - .4), expression: calling > .3 ? undefined : inside ? 'angry' : 'smile',

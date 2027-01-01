@@ -66,8 +66,10 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ### Scene 4: The Prince Climbs (`climb`)
 
-- File: `climb-scene.js`.
-- `createTowerClearing` dengan warna senja dan `roomGlow`. Sungai kecil (`CLIMB_LAYOUT.stream`) melingkar di barat dan belakang menara; Dame Gothel menghilang di semak tepi timur. Kepang memakai `glow: 1.9` agar tetap emas di senja.
+- File: `climb-scene.js`, `climb-watch.js`, `climb-dusk.js` (semak berbunga, burung hantu, bulan, kelelawar, kehidupan di sungai; `addFlowerBush`, `addOwlTree`, `addMoon`, dan `addBats` bisa dipakai scene lain).
+- Film 73 detik memakai detiknya sendiri (`CLIMB_STEPS`, tanpa timeMap). Pada `top` pangeran langsung berada di bawah jendela saat layar gelap. Saat diam ia menggantung di kepang (`PRINCE_CLIMBED`).
+- `createTowerClearing` dengan warna senja dan `roomGlow`. Sungai kecil (`CLIMB_LAYOUT.stream`, x harus terus naik) melingkar di barat dan belakang menara; Dame Gothel menghilang di semak tepi timur. Kepang memakai `glow: 1.9` agar tetap emas di senja.
+- Irama memanjat: `handOverHand(u, tarikan)` di `tower-braid.js`, juga untuk scene 2 dan 8.
 
 ### Scene 5: A Friend in the Tower (`friend`)
 
