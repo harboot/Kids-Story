@@ -5,6 +5,8 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createWalkCycle, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { createPainter } from './painted.js';
+import { addPlaitAlong, hairMaterial } from './tower-braid.js';
 import { dressFather, dressGothel, dressMother, dressPrince, dressRapunzel, shapeCap, swingClothes } from './wardrobe.js';
 
 // The cast of Rapunzel: original designs (not a film's look). Every figure is a
@@ -140,27 +142,39 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
   };
 }
 
+/** The way of the braid indoors, from her shoulders to the floor and round into a loose coil. */
+const BRAID_FALL = [[0, 0, 0], [0, -.35, -.03], [.01, -.75, -.1], [0, -1, -.24], [-.02, -1.085, -.45]];
+const BRAID_COIL = Array.from({ length: 26 }, (_, i) => {
+  const a = Math.PI * .5 + i * .5, r = .2 + i * .0105;
+  return [Math.cos(a) * r - .05 * (1 - i / 25), -1.085 + .03 * (i > 12 ? 1 : i / 12), -.72 + Math.sin(a) * r];
+});
+
 /**
  * Rapunzel's long braid indoors: from the back of her head down to the floor, where it
- * lies in a big coil behind her. `cut` (a named group) is everything below her
- * shoulders, so a scene can snip it off and leave a short bob.
+ * lies in a big loose coil behind her. `cut` (a named group) is everything below her
+ * shoulders, so a scene can snip it off and leave a short bob; `follow(dt, heading)` lets
+ * it trail after her when she turns. `reset()` puts it straight behind her.
  */
 export function addLongBraid(THREE, kit, person) {
-  const { mesh, round } = kit;
-  const { gold, light } = braidMaterials(THREE);
-  const top = addGroup(THREE, person.object, 'Braid at her neck', 0, 1.42, -.13);
-  for (let i = 0; i < 3; i++) mesh(round, i % 2 ? light : gold, 0, -i * .09, -.02, .075, .06, .07, top);
-  const cut = addGroup(THREE, person.object, 'Long braid', 0, 1.16, -.17);
-  const links = 11;
-  for (let i = 0; i < links; i++) {
-    const y = -i * 1.05 / links, z = -.02 - .3 * (i / links) ** 2;
-    mesh(round, i % 2 ? light : gold, i % 2 ? .02 : -.02, y, z, .08, .07, .075, cut);
-  }
-  for (let ring = 0; ring < 3; ring++) {
-    const coil = mesh(new THREE.TorusGeometry(.26 + ring * .14, .07, 5, 14), ring % 2 ? light : gold, 0, -1.1 + ring * .02, -.65, 1, 1, 1, cut);
-    coil.rotation.x = Math.PI / 2;
-  }
-  return { top, cut };
+  const lobe = new THREE.SphereGeometry(1, 7, 5), hair = hairMaterial(1), curve = points => new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  const top = addGroup(THREE, person.object, 'Braid at her neck', 0, 1.42, -.13), neck = createPainter(THREE);
+  addPlaitAlong(neck, lobe, curve([[0, .06, .02], [0, -.1, -.03], [0, -.27, -.04]]), 4, .085);
+  neck.mesh('Plaited hair', top, hair);
+  const cut = addGroup(THREE, person.object, 'Long braid', 0, 1.16, -.17), long = createPainter(THREE);
+  addPlaitAlong(long, lobe, curve(BRAID_FALL), 17, .095);
+  addPlaitAlong(long, lobe, curve([BRAID_FALL.at(-1), ...BRAID_COIL]), 74, .1);
+  long.mesh('Plaited hair', cut, hair);
+  let behind = null;
+  return {
+    top, cut,
+    follow(dt, heading) {
+      if (behind === null) behind = heading;
+      const gap = Math.atan2(Math.sin(heading - behind), Math.cos(heading - behind));
+      behind = heading - Math.max(-1.1, Math.min(1.1, gap * Math.exp(-2.2 * dt)));
+      cut.rotation.y = behind - heading;
+    },
+    reset() { behind = null; cut.rotation.y = 0; },
+  };
 }
 
 /**

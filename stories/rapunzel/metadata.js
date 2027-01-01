@@ -48,17 +48,17 @@ const scenes = Object.freeze([Object.freeze({
   id: 'friend',
   title: 'A Friend in the Tower',
   text: 'Rapunzel was surprised, but the prince was kind. Each evening he brought silk thread, and she wove a ladder to climb down.',
-  narration: Object.freeze(['The prince climbed in through the window.', 'Oh! Rapunzel was very surprised.', 'But he was kind, and soon she smiled.', 'He had brought her some silk thread.', 'Rapunzel took the soft silk in her hands.', 'She carried it over to the window.', 'Then she began to weave a ladder.', 'Each evening the ladder grew longer.']),
+  narration: Object.freeze(['The prince climbed in through the window.', 'Oh! Rapunzel had only ever met the witch.', '“Please do not be afraid,” he said kindly.', 'Soon she smiled, and they talked and talked.', '“I wish I could see the world,” she said.', 'So the prince brought her some silk thread.', '“I can weave a ladder!” said Rapunzel.', 'Over and under, she wove the soft silk.', 'Night after night, the moon looked in.', 'And rung by rung, the ladder grew.', 'Soon it would reach all the way down.']),
 }), Object.freeze({
   id: 'snip',
   title: 'The Witch Finds Out',
   text: '“The prince climbs faster than you,” Rapunzel said by mistake. The witch frowned and cut off her long hair. Then she sent Rapunzel far away.',
-  narration: Object.freeze(['One sunny day, the witch climbed in.', 'She walked into the little room.', '“The prince climbs faster than you,” said Rapunzel.', 'Oops! She had not meant to say that.', 'The witch frowned at the silk ladder.', 'Snip! She cut off the long braid.', 'Rapunzel looked sadly at her hair.', 'Then the witch sent her far away.']),
+  narration: Object.freeze(['One sunny day, the witch climbed up again.', 'She set down her basket, just as always.', '“The prince climbs faster than you!” said Rapunzel.', 'Oops! She had not meant to say that.', '“A prince?” said the witch, and she frowned.', 'Then she saw the ladder of silk.', 'Snip! She cut off the long golden braid.', 'Down it fell, all soft and heavy.', 'Rapunzel touched her short hair and felt sad.', '“You must go far, far away,” said the witch.', 'Rapunzel took one last look at her little room.']),
 }), Object.freeze({
   id: 'away',
   title: 'Far, Far Away',
   text: 'Far away, Rapunzel made a little home. She missed the prince, but she was brave, and every evening she sang.',
-  narration: Object.freeze(['Far away, Rapunzel walked into a quiet valley.', 'She missed the prince, but she was brave.', '“I will make a new home here,” she said.', 'Tap, tap! Up went the walls and the roof.', 'Soon she had a little house of her own.', 'A small sparrow flew down to her hand.', 'Every evening, Rapunzel sang her song.', 'Her sweet voice floated far across the land.']),
+  narration: Object.freeze(['Rapunzel walked and walked, far, far away.', 'Her hair was short, and she was all alone.', 'Then she came to a quiet green valley.', '“I will make my home here,” she said.', 'She gathered stones, and she gathered wood.', 'Tap, tap, tap! Up went the walls.', 'Then came the roof, the door and a window.', 'It was small, but it was all her own.', 'A little sparrow flew down to her hand.', 'She missed the prince, but she was brave.', 'So every evening, Rapunzel sang her song.', 'And the song drifted far over the hills.']),
 }), Object.freeze({
   id: 'fall',
   title: 'The Prince Falls',

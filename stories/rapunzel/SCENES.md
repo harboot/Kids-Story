@@ -73,19 +73,24 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ### Scene 5: A Friend in the Tower (`friend`)
 
-- File: `friend-scene.js`, `room.js`.
-- `createTowerRoom`: kamar lebih besar daripada menara dari luar, supaya kamera bisa berdiri di dalam dan berputar di tempat. Jendela menghadap -z, meja lilin di `ROOM.table`, pasak tangga sutra di samping kanan jendela setinggi tangan (`ROOM.peg`). Pemandangan luar jendela lebar (12 m) supaya tetap terisi dilihat dari samping.
+- File: `friend-scene.js`, `friend-watch.js`, `room.js` (dinding, lantai, atap, jendela, tirai, tangga sutra), `room-things.js` (perabot dan hiasan), `room-view.js` (pemandangan luar jendela).
+- Film 71 detik memakai detiknya sendiri (`FRIEND_STEPS`, tanpa timeMap). Tempat orang berganti saat layar gelap (`CUTS`). Saat diam keduanya di dekat jendela dengan tangga.
+- `createTowerRoom`: kamar lebih besar daripada menara dari luar, supaya kamera bisa berdiri di dalam. Jendela lengkung menghadap -z, meja lilin di `ROOM.table`, pasak tangga sutra di kanan jendela (`ROOM.peg`). Kamera film harus tetap di dalam jari-jari 3,75 juga pada skala potret 1,45.
+- Pemandangan luar hanya setengah lingkaran di depan jendela. Bulan (`set.moon`) dipasang per shot agar terlihat dari kamera: lihat `EVENINGS`.
+- Benda diam dicat dalam satu mesh (`painted.js`, `within` untuk benda di dinding); hanya yang bergerak atau bisa disentuh punya grup sendiri.
 - Cahaya malam: hemisfer ungu redup, cahaya bulan biru dari jendela, dua PointLight hangat (meja lilin dan lilin ambang yang diletakkan di sisi kamar agar wajah Rapunzel terang saat menganyam). Nyala lilin memakai lingkar cahaya transparan.
-- `addLongBraid` (characters.js): kepang Rapunzel di dalam ruangan, dari tengkuk sampai lantai dan melingkar di belakangnya. Bahan emas bercahaya sendiri (`braidMaterials`). Grup `Long braid` bisa digunting di scene 6.
+- `addLongBraid` (characters.js): kepang Rapunzel di dalam ruangan, dari tengkuk sampai lantai dan melingkar di belakangnya, jalinan yang sama dengan kepang di luar menara (`addPlaitAlong`). `follow(dt, arah)` membuatnya terseret saat ia berputar. Grup `Long braid` bisa digunting di scene 6.
 
 ### Scene 6: The Witch Finds Out (`snip`)
 
-- File: `snip-scene.js`.
-- `createTowerRoom({ day: true })`. Tangga sutra kini delapan anak tangga (scene 5: sembilan).
+- File: `snip-scene.js`, `snip-watch.js`.
+- Film 69 detik memakai detiknya sendiri (`SNIP_STEPS`, tanpa timeMap). Tempat orang berganti saat layar gelap (`CUTS`). Kepang runtuh ke lantai pada `S.cut`, lalu diganti `Cut braid` saat layar gelap di `fall`.
+- `createTowerRoom({ day: true })`, cahaya jendela dari `addWindowLight` dan `addWindowBeam`. Tangga sutra kini delapan anak tangga (scene 5: sembilan).
 
 ### Scene 7: Far, Far Away (`away`)
 
-- File: `away-scene.js`.
+- File: `away-scene.js`, `away-watch.js`, `cottage.js` (pondok Rapunzel dan sumur, dipakai juga di scene 9; `paintFlower` untuk bunga berkelopak).
+- Film 76 detik memakai detiknya sendiri (`AWAY_STEPS`, tanpa timeMap). Rapunzel berganti tempat saat layar gelap di `gather`, `build`, `home`, dan `bird`.
 - `createValley(..., { quiet: true })`: lembah scene 9 tanpa hewan ternak dan perabot kebun. Bagian pondok (`cottageParts`: walls, roof, trim) muncul saat dibangun.
 - Hanya di sini (`addWildLife`, `WILD_PROPS`): benda liar di sekitar lembah. Tumpukan kayu dan batu bangunan berkurang saat pondok dibangun.
 

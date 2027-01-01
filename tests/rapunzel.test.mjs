@@ -6,17 +6,14 @@ import { GARDEN_CLOSEUPS, GARDEN_LAYOUT, GARDEN_POSE, GARDEN_STEPS, STERN_REPLAY
 import { CLIMBED, SING_REPLAY, TOWER_CLOSEUPS, TOWER_LAYOUT, TOWER_POSE, TOWER_STEPS, towerSceneGround } from '../stories/rapunzel/tower-scene.js';
 import { LISTEN_REPLAY, SONG_CLOSEUPS, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '../stories/rapunzel/song-scene.js';
 import { CLIMB_CLOSEUPS, CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
-import { FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
-import { SCISSORS_REPLAY, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
-import { AWAY_LAYOUT, AWAY_POSE, AWAY_STEPS, EVENING_SONG_REPLAY, SING_YAW, awayGround } from '../stories/rapunzel/away-scene.js';
+import { FRIEND_CLOSEUPS, FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
+import { SCISSORS_REPLAY, SNIP_CLOSEUPS, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
+import { AWAY_CLOSEUPS, AWAY_LAYOUT, AWAY_POSE, AWAY_STEPS, EVENING_SONG_REPLAY, SING_YAW, awayGround } from '../stories/rapunzel/away-scene.js';
 import { FALL_LAYOUT, FALL_POSE, FALL_STEPS, FEEL_REPLAY, LOST_YAW, TOP_CLIMB, fallGround } from '../stories/rapunzel/fall-scene.js';
 import { FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, RIDE_YAW, TEARS_REPLAY, foundGround } from '../stories/rapunzel/found-scene.js';
 import { DANCE_REPLAY, HOME_LAYOUT, HOME_POSE, HOME_REST, HOME_STEPS, homeGround } from '../stories/rapunzel/home-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-import { FRIEND_FILM_MAP } from '../stories/rapunzel/friend-watch.js';
-import { SNIP_FILM_MAP } from '../stories/rapunzel/snip-watch.js';
-import { AWAY_FILM_MAP } from '../stories/rapunzel/away-watch.js';
 import { FALL_FILM_MAP } from '../stories/rapunzel/fall-watch.js';
 import { FOUND_FILM_MAP } from '../stories/rapunzel/found-watch.js';
 import { HOME_FILM_MAP } from '../stories/rapunzel/home-watch.js';
@@ -203,7 +200,7 @@ test('The witch walks off, the prince peeks and calls, the braid comes down, and
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Tower room cameras stay inside the walls at scale ${scale}`, () => {
-  for (const plan of [WEAVE_REPLAY]) assertCameraClear(plan, friendGround, 30, scale, FRIEND_POSE);
+  for (const plan of [WEAVE_REPLAY, ...Object.values(FRIEND_CLOSEUPS)]) assertCameraClear(plan, friendGround, 30, scale, FRIEND_POSE);
 });
 
 test('The prince climbs in, Rapunzel is startled then smiles, takes the silk and weaves the ladder', () => {
@@ -215,18 +212,18 @@ test('The prince climbs in, Rapunzel is startled then smiles, takes the silk and
   const rungs = scene.scene.getObjectsByProperty('name', 'Ladder rung');
   const shown = () => rungs.filter(rung => rung.visible).length;
   assert.ok(scene.scene.getObjectByName('Tower room') && scene.scene.getObjectByName('Long braid'));
-  const clock = { t: 0 };
+  const clock = { t: 0 }, SCRIPT = [[0, 0], [FRIEND_STEPS.settle, FRIEND_STEPS.settle]]; // the film's own seconds
   scene.watch.start();
   scene.update(1 / 60);
   assert.ok(prince.position.y < 0, 'he starts below the window, outside');
   assert.equal(shown(), RUNGS.before);
-  watchTo(scene, clock, FRIEND_FILM_MAP, FRIEND_STEPS.startle[1]);
+  watchTo(scene, clock, SCRIPT, FRIEND_STEPS.startle[1]);
   assert.ok(Math.abs(prince.position.z - FRIEND_LAYOUT.prince.inside[2]) < 1e-6, 'he is in the room');
   assert.ok(cues.includes(SOUNDS.gasp));
-  watchTo(scene, clock, FRIEND_FILM_MAP, FRIEND_STEPS.gift[1]);
+  watchTo(scene, clock, SCRIPT, FRIEND_STEPS.gift[1]);
   let holder = spool.parent; while (holder && !['Rapunzel', 'Prince'].includes(holder.name)) holder = holder.parent;
   assert.equal(holder.name, 'Rapunzel', 'she has the silk');
-  watchTo(scene, clock, FRIEND_FILM_MAP, FRIEND_STEPS.settle);
+  watchTo(scene, clock, SCRIPT, FRIEND_STEPS.settle - .1);
   assert.equal(shown(), RUNGS.after, 'the ladder has grown');
   scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'rapunzel');
@@ -240,7 +237,7 @@ test('The prince climbs in, Rapunzel is startled then smiles, takes the silk and
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Daytime room cameras stay inside the walls at scale ${scale}`, () => {
-  for (const plan of [SCISSORS_REPLAY]) assertCameraClear(plan, snipGround, 30, scale, SNIP_POSE);
+  for (const plan of [SCISSORS_REPLAY, ...Object.values(SNIP_CLOSEUPS)]) assertCameraClear(plan, snipGround, 30, scale, SNIP_POSE);
 });
 
 test('Rapunzel lets it slip, the witch frowns at the ladder and snips off the long braid', () => {
@@ -250,18 +247,18 @@ test('Rapunzel lets it slip, the witch frowns at the ladder and snips off the lo
   const longBraid = scene.scene.getObjectByName('Long braid');
   const fallen = scene.scene.getObjectByName('Cut braid');
   const scissors = scene.scene.getObjectByName('Big scissors');
-  const clock = { t: 0 };
+  const clock = { t: 0 }, SCRIPT = [[0, 0], [SNIP_STEPS.settle, SNIP_STEPS.settle]]; // the film's own seconds
   scene.watch.start();
   scene.update(1 / 60);
   assert.ok(longBraid.visible && !fallen.visible && !scissors.visible);
-  watchTo(scene, clock, SNIP_FILM_MAP, SNIP_STEPS.snip[0]);
+  watchTo(scene, clock, SCRIPT, SNIP_STEPS.cut - .5);
   assert.ok(scissors.visible, 'the witch has her scissors out');
   assert.ok(cues.includes(SOUNDS.gasp) && cues.includes(SOUNDS.caught));
-  watchTo(scene, clock, SNIP_FILM_MAP, SNIP_STEPS.snip[1] + .2);
+  watchTo(scene, clock, SCRIPT, SNIP_STEPS.sad[0]);
   assert.ok(!longBraid.visible && fallen.visible, 'the braid lies on the floor');
   assert.ok(Math.abs(fallen.position.y) < 1e-6);
   assert.ok(cues.includes(SOUNDS.snip));
-  watchTo(scene, clock, SNIP_FILM_MAP, SNIP_STEPS.settle);
+  watchTo(scene, clock, SCRIPT, SNIP_STEPS.settle - .1);
   scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'gothel');
   assert.ok(target.cinematic());
@@ -274,7 +271,7 @@ test('Rapunzel lets it slip, the witch frowns at the ladder and snips off the lo
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Far valley cameras clear the cottage, well and trees at scale ${scale}`, () => {
-  for (const plan of [EVENING_SONG_REPLAY]) assertCameraClear(plan, awayGround, 30, scale, AWAY_POSE);
+  for (const plan of [EVENING_SONG_REPLAY, ...Object.values(AWAY_CLOSEUPS)]) assertCameraClear(plan, awayGround, 30, scale, AWAY_POSE);
 });
 
 test('Rapunzel walks into the empty valley, builds her home, a sparrow lands on her hand, and she sings', () => {
@@ -286,23 +283,23 @@ test('Rapunzel walks into the empty valley, builds her home, a sparrow lands on 
   const [walls, roof, trim] = ['Cottage walls', 'Cottage roof', 'Cottage trim'].map(find);
   assert.equal(find('Long braid'), undefined, 'her hair is short');
   assert.equal(find('Sheep'), undefined, 'the valley is quiet');
-  const clock = { t: 0 };
+  const clock = { t: 0 }, SCRIPT = [[0, 0], [AWAY_STEPS.settle, AWAY_STEPS.settle]]; // the film's own seconds
   scene.watch.start();
   scene.update(1 / 60);
   assert.ok(!walls.visible && !roof.visible && !trim.visible, 'there is no house yet');
   assert.ok(find('Bundle').visible && !find('Mallet').visible);
   const isAt = spot => Math.hypot(rapunzel.position.x - spot[0], rapunzel.position.z - spot[2]) < 1e-6;
-  watchTo(scene, clock, AWAY_FILM_MAP, AWAY_STEPS.look[0] + .3);
+  watchTo(scene, clock, SCRIPT, AWAY_STEPS.look[0] + .3);
   assert.ok(isAt(AWAY_LAYOUT.stop), 'she stops in the meadow');
-  watchTo(scene, clock, AWAY_FILM_MAP, (AWAY_STEPS.build[0] + AWAY_STEPS.build[1]) / 2);
+  watchTo(scene, clock, SCRIPT, AWAY_STEPS.roof[0] + 1);
   assert.ok(isAt(AWAY_LAYOUT.work) && find('Mallet').visible, 'she builds');
   assert.ok(walls.visible && roof.visible && !trim.visible, 'the walls stand and the roof comes on');
   assert.ok(cues.includes(SOUNDS.hammer));
-  watchTo(scene, clock, AWAY_FILM_MAP, AWAY_STEPS.build[1] + .1);
+  watchTo(scene, clock, SCRIPT, AWAY_STEPS.trim[1] + .1);
   assert.ok(trim.visible && trim.scale.x === 1 && roof.position.y === 0, 'her home is ready');
   assert.equal(sparrow.visible, false);
   const closed = bud.scale.x;
-  watchTo(scene, clock, AWAY_FILM_MAP, AWAY_STEPS.settle);
+  watchTo(scene, clock, SCRIPT, AWAY_STEPS.settle - .1);
   const hand = rapunzel.getObjectByName('Rapunzel’s hand').getWorldPosition(sparrow.position.clone());
   assert.ok(sparrow.visible && sparrow.position.distanceTo(hand) < .1, 'the sparrow sits on her hand');
   assert.ok(bud.scale.x > closed * 2, 'the flowers have opened to her song');
