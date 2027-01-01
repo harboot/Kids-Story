@@ -4,6 +4,8 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
+import { strandGeometry } from './finish.js';
+import { starGeometry } from './characters.js';
 
 // Bruno's puppet theatre (scene 4): an open-air stage booth on the village square
 // with a striped canopy, a gold frame and red curtains, the stage puppets (a clown,
@@ -12,7 +14,7 @@ const TAU = Math.PI * 2;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
 const ease = (value, target, dt, rate = 7, speed = 2.4) => value + Math.max(-dt * speed, Math.min(dt * speed, (target - value) * Math.min(1, dt * rate)));
-const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
+const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 const part = (THREE, parent, geometry, material, [x, y, z] = [0, 0, 0], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0, 0, 0], name = '') => {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.rotation.set(rx, ry, rz);
@@ -35,7 +37,8 @@ export function createPuppetStage({ THREE, scene, kit, sound = () => {}, sparkle
   const wood = matte(0x9a6a40), boards = matte(0xb8875a), red = matte(0xd8403a), cream = matte(0xf6ecd8), gold = matte(0xe8b840), dark = matte(0x3a1a2a);
   const W = width / 2, D = depth / 2, top = floor + height;
   // Platform, front skirt with painted stars, steps at the side.
-  mesh(kit.box, boards, 0, floor - .05, 0, width, .1, depth, shell);
+  for (let k = 0; k < 9; k++) mesh(kit.box, k % 2 ? boards : matte(0xa97a50), 0, floor - .05, -D + (k + .5) * depth / 9, width, .1, depth / 9 - .015, shell); // planks
+  mesh(kit.box, gold, 0, floor - .06, D + .02, width + .1, .1, .06, shell);
   mesh(kit.box, wood, 0, (floor - .1) / 2, 0, width - .1, floor - .1, depth - .1, shell);
   for (let k = 0; k < 6; k++) mesh(kit.box, k % 2 ? red : cream, -W + .55 + k * (width - 1.1) / 5, floor * .45, D - .03, .5, floor * .6, .03, shell);
   for (let k = 0; k < 3; k++) mesh(kit.box, wood, W + .35, (k + .5) * floor / 3, D - .5 - k * .3, .7, (k + 1) * floor / 3, .3, shell);
@@ -46,7 +49,16 @@ export function createPuppetStage({ THREE, scene, kit, sound = () => {}, sparkle
   for (const s of [-1, 1]) mesh(kit.box, gold, s * (W - .15), floor + height / 2, D, .3, height, .14, shell);
   mesh(kit.box, gold, 0, top - .2, D, width, .4, .14, shell);
   mesh(kit.box, dark, 0, top - .2, D + .08, width * .5, .3, .02, shell);
-  for (let k = 0; k < 7; k++) mesh(kit.facet, gold, -width * .2 + k * width * .4 / 6, top - .2, D + .1, .07, .07, .02, shell); // a row of gold stars on the sign
+  const star = starGeometry(THREE, .5, .21, .12);
+  for (let k = 0; k < 7; k++) mesh(star, gold, -width * .2 + k * width * .4 / 6, top - .2, D + .1, k === 3 ? .3 : .19, k === 3 ? .3 : .19, .2, shell); // a row of gold stars on the sign
+  for (const s of [-1, 1]) { // turned gold columns with a knob, and a big star over the middle
+    mesh(new THREE.LatheGeometry([[.2, 0], [.2, .1], [.13, .16], [.11, .5], [.13, height * .5], [.1, height - .62], [.17, height - .5], [.2, height - .42]].map(([a, h]) => new THREE.Vector2(a, h)), 12), gold, s * (W - .15), floor, D + .1, 1, 1, 1, shell);
+    mesh(kit.round, red, s * (W - .15), floor + height * .5, D + .1, .15, .06, .15, shell);
+  }
+  mesh(star, gold, 0, top + .28, D + .12, .9, .9, .5, shell);
+  // A scalloped red valance along the top, edged in gold.
+  const scallop = new THREE.CylinderGeometry(.5, .5, 1, 12, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2);
+  for (let k = 0; k < 9; k++) { const sx = -W + .42 + (k + .5) * (width - .84) / 9; mesh(scallop, gold, sx, top - .4, D + .01, .66, .5, .03, shell); mesh(scallop, red, sx, top - .39, D + .03, .6, .42, .03, shell); }
   // A peaked canopy: striped slopes front and back, gold bobbles along the front.
   const slope = Math.hypot(depth / 2 + .3, 1.2), tilt = Math.atan2(1.2, depth / 2 + .3);
   for (const s of [-1, 1]) for (let k = 0; k < stripes; k++) {
@@ -64,7 +76,10 @@ export function createPuppetStage({ THREE, scene, kit, sound = () => {}, sparkle
   }
   // Painted backdrop: a hilly landscape with a sun, so the stage reads from the square.
   mesh(kit.box, matte(0x9ad0f0), 0, floor + height * .55, -D + .1, width - .6, height * .9, .02, shell);
-  for (let k = 0; k < 4; k++) mesh(kit.round, matte(k % 2 ? 0x8ab86a : 0x6aa05a), -W + .9 + k * 1.5, floor + .5, -D + .13, 1.1, .7, .02, shell);
+  for (let k = 0; k < 4; k++) mesh(kit.round, matte(k % 2 ? 0xa8cc86 : 0x8cb874), -W + 1.2 + k * 1.35, floor + .75, -D + .12, 1, .8, .02, shell);
+  for (let k = 0; k < 4; k++) mesh(kit.round, matte(k % 2 ? 0x7aae5a : 0x5f964e), -W + .9 + k * 1.5, floor + .4, -D + .14, 1.1, .7, .02, shell);
+  for (const [cx, cy] of [[-1.6, .78], [-1.2, .84], [.3, .7], [.7, .74]]) mesh(kit.round, matte(0xffffff), cx, floor + height * cy, -D + .125, .36, .15, .02, shell); // painted clouds
+  for (const [hx, tint] of [[-.9, 0xf2d08a], [-.35, 0xf0b070], [.9, 0xf6e0b0]]) { mesh(kit.box, matte(tint), hx, floor + .78, -D + .16, .34, .4, .02, shell); mesh(new THREE.ConeGeometry(.5, 1, 4), matte(0xc8643c), hx, floor + 1.1, -D + .16, .5, .26, .03, shell); } // little painted houses
   mesh(kit.round, matte(0xf6d040), W - 1.2, floor + height * .75, -D + .13, .35, .35, .02, shell);
   batchStaticMeshes(THREE, shell);
   // Flags on the poles.
@@ -75,7 +90,9 @@ export function createPuppetStage({ THREE, scene, kit, sound = () => {}, sparkle
   });
   // The red curtains: two halves gathered at the sides; they slide shut on a tap.
   const velvet = lambert(THREE, 0xa8283a, { side: THREE.DoubleSide });
-  const curtainGeometry = new THREE.BoxGeometry(1, height - .45, .05, 6, 1, 1).translate(0, -(height - .45) / 2, 0);
+  const curtainGeometry = new THREE.PlaneGeometry(1, height - .45, 36, 6).translate(0, -(height - .45) / 2, 0), folds = curtainGeometry.attributes.position;
+  for (let i = 0; i < folds.count; i++) { const u = folds.getX(i) + .5, down = -folds.getY(i) / (height - .45); folds.setZ(i, Math.sin(u * TAU * 6) * (.045 + .035 * down)); }
+  curtainGeometry.computeVertexNormals();
   const halves = [-1, 1].map(s => {
     const pivot = addGroup(THREE, root, 'Curtain half', s * (W - .3), top - .4, D - .08);
     const cloth = part(THREE, pivot, curtainGeometry, velvet, [-s * .5, 0, 0], [1, 1, 1], [0, 0, 0], 'Curtain cloth');
@@ -154,13 +171,15 @@ export function createStagePuppet({ THREE, scene, sound = () => {}, reducedMotio
   } else if (kind === 'knight') {
     part(THREE, head, new THREE.CylinderGeometry(.15 * k, .15 * k, .14 * k, 10, 1, true), lambert(THREE, 0xc0c8d8, { side: THREE.DoubleSide }), [0, .21 * k, 0]);
     part(THREE, head, new THREE.IcosahedronGeometry(.15 * k, 1), lambert(THREE, 0xc0c8d8), [0, .28 * k, 0], [1, .6, 1]);
-    part(THREE, head, new THREE.ConeGeometry(.05 * k, .25 * k, 5), lambert(THREE, 0xe8404a), [0, .44 * k, -.04 * k], [1, 1, 1], [-.4, 0, 0]); // plume
+    part(THREE, head, strandGeometry(THREE, [[0, .33 * k, 0], [0, .45 * k, -.03 * k], [0, .48 * k, -.12 * k], [0, .4 * k, -.19 * k]], [.02 * k, .05 * k, .05 * k, .008 * k], { sides: 8 }), lambert(THREE, 0xe8404a)); // plume
+    part(THREE, chest, new THREE.LatheGeometry([[.13, -.05], [.135, .04], [.11, .12], [.06, .135]].map(([a, h]) => new THREE.Vector2(a * H / 1.1, h * H)), 16), lambert(THREE, 0xc0c8d8, { side: THREE.DoubleSide }), [0, 0, 0], [1, 1, .74]); // breastplate
     part(THREE, chest, new THREE.IcosahedronGeometry(H * .07, 0), lambert(THREE, 0xe8b840), [0, H * .02, H * .1], [1, 1.2, .3]); // a shield badge
     prop = addGroup(THREE, character.joints.get('rightWrist'), 'Wooden sword', 0, -.05, .02);
     part(THREE, prop, new THREE.BoxGeometry(.03, .45, .015), lambert(THREE, 0xd8d8e0), [0, -.25, 0]);
     part(THREE, prop, new THREE.BoxGeometry(.14, .03, .03), lambert(THREE, 0xe8b840), [0, -.02, 0]);
   } else {
-    part(THREE, hips, new THREE.CylinderGeometry(H * .08, H * .24, H * .07, 14), lambert(THREE, 0xffd0e0, { transparent: true, opacity: .9 }), [0, -H * .04, 0]); // tutu
+    part(THREE, hips, (() => { const tulle = new THREE.CylinderGeometry(H * .075, H * .25, H * .06, 40, 2, true), p = tulle.attributes.position; for (let i = 0; i < p.count; i++) { const out = Math.hypot(p.getX(i), p.getZ(i)) / (H * .25); p.setY(i, p.getY(i) + Math.sin(Math.atan2(p.getX(i), p.getZ(i)) * 10) * H * .022 * out); } tulle.computeVertexNormals(); return tulle; })(), lambert(THREE, 0xffd0e0, { side: THREE.DoubleSide }), [0, -H * .03, 0]); // tutu
+    part(THREE, chest, starGeometry(THREE, H * .03, H * .013, H * .012), lambert(THREE, 0xe8b840), [0, H * .05, H * .1]);
     part(THREE, head, new THREE.TorusGeometry(.13 * k, .012 * k, 4, 12, Math.PI), lambert(THREE, 0xe8b840), [0, .18 * k, .02 * k], [1, 1, 1], [-.5, 0, 0]); // tiara
   }
   const hit = createHitBox(THREE, root, { radius: .72, y: H * .5, name: `${kind} puppet hit area` });
