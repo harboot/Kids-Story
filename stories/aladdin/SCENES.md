@@ -38,6 +38,7 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
   yang bisa diketuk. `sky.js`, `props.js`, `crowd.js` — pembantu kecil.
 - `market.js` — tenda kain, barang dagangan, dan layar peneduh.
 - `silks.js` — pita sutra, kain bintang, bola benang, dan koin; semuanya digambar dari rumus.
+- `desert-land.js` — pelengkap gurun (jalan tua, pohon, obor, kafilah) dan `sandHeight`, tinggi pasir.
 - `desert.js` — `createDesert` (pasir, batu merah, kemah penyihir) dan pintu batu: `door.open`, `door.glow`, `door.shake` (0..1).
   `lamp.js` — `createLamp`, lampu tua untuk semua scene. `wonders.js` — percikan sihir, balon pikiran, dan tiga kejutan scene 2.
 - `cavern.js` — `createCavern` (gua, lima pohon permata, `lights` per pohon, `beam`), untuk scene 3 dan 4. `jewels.js` — kupu-kupu permata,
@@ -65,7 +66,7 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 
 ### Scene 2: The Stone Door (`stone-door`)
 
-- Pintu dan batu merah berada di z < -7,4, di luar putaran kamera. Setelah pembukaan pintu tetap terbuka; ketukan menutupnya sebentar.
+- Pintu dan batu merah berada di z < -7,4, di luar putaran kamera. Di mode Main pintu selalu terbuka; ketukan menutupnya sebentar.
 - Pasir datar sampai jarak 13,5, lalu bergelombang: benda yang lebih jauh harus mengikuti tingginya.
 
 ### Scene 3: The Jewel Garden (`jewel-garden`)

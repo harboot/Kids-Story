@@ -6,9 +6,9 @@ import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/aladdin/music.js';
 import { BAZAAR } from '../stories/aladdin/bazaar.js';
 import { BAZAAR_CLOSE_UPS, BAZAAR_LAYOUT as L, BAZAAR_POSE, BAZAAR_STEPS as S, TRICKS, TRICK_CINEMATICS, bazaarGround } from '../stories/aladdin/bazaar-scene.js';
-import { DOOR_LAYOUT, DOOR_POSE, DOOR_STEPS as D, TRICKS as DOOR_TRICKS, TRICK_CINEMATICS as DOOR_CINEMATICS, doorGround } from '../stories/aladdin/stone-door-scene.js';
+import { DOOR_CLOSE_UPS, DOOR_LAYOUT, DOOR_POSE, DOOR_STEPS as D, TRICKS as DOOR_TRICKS, TRICK_CINEMATICS as DOOR_CINEMATICS, doorGround } from '../stories/aladdin/stone-door-scene.js';
 import { BAZAAR_FILM } from '../stories/aladdin/bazaar-watch.js';
-import { DOOR_STEPS as doorTime } from '../stories/aladdin/stone-door-watch.js';
+import { DOOR_FILM } from '../stories/aladdin/stone-door-watch.js';
 import { DESERT } from '../stories/aladdin/desert.js';
 import { GARDEN_POSE, GARDEN_STEPS as G, TRICKS as GARDEN_TRICKS, TRICK_CINEMATICS as GARDEN_CINEMATICS, gardenGround } from '../stories/aladdin/jewel-garden-scene.js';
 import { GENIE_LAYOUT, GENIE_POSE, GENIE_STEPS as H, TRICKS as GENIE_TRICKS, TRICK_CINEMATICS as GENIE_CINEMATICS, genieGround } from '../stories/aladdin/hello-genie-scene.js';
@@ -40,7 +40,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkCol
 // The magician is taller than Aladdin because of his hat, and the genie is a giant,
 // so both are measured as scenery.
 checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon|(ruby|sapphire|emerald|amber|pearl)-tree|treasure-chest|geode|crystal-pool|glow-mushrooms|crystal-organ|bats|lamp-stand|genie|feast-table|stork|laundry|roof-cats|orange-trees|roof-drums|kite|pillows|samovar|elephant|peacock|rose-arch|pavilion|gazelles|lotus-pond|turtles|butterfly-bush|palace|donkey-cart|firefly-tree|crickets|star-globe|moon-flowers|moon-well|hedgehogs|sheep|moon-clock|harp|armour|mice|candles|vases|hourglass|fishbowl|cauldron|owl|spell-books|potions|crystal-ball|snake-basket|cactus-choir|jerboas|sleeping-camel|guests|party-cake|lantern-boat|swan-boat|frog-band|lotus-light|dolphins|party-camel|party-boat-\d+|easel|paint-table|library|parrot|treasure)$/ });
-for (const id of ['bazaar']) checkColorMerge(story, id);
+for (const id of ['bazaar', 'stone-door']) checkColorMerge(story, id);
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the stalls, the people and the houses (scale ${scale})`, () => {
@@ -48,7 +48,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the sta
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`stone-door: the cameras clear the rocks, the magician and his camp (scale ${scale})`, () => {
-  for (const plan of [...Object.values(DOOR_CINEMATICS)]) assertCameraClear(plan, doorGround, 30, scale, DOOR_POSE);
+  for (const plan of [...Object.values(DOOR_CINEMATICS), ...Object.values(DOOR_CLOSE_UPS)]) assertCameraClear(plan, doorGround, 30, scale, DOOR_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`jewel-garden: the cameras clear the trees and the cave (scale ${scale})`, () => {
@@ -156,7 +156,7 @@ test('bazaar: ribbons, the star cloth and the yarn take turns, and all are put a
   b.loader.unload();
 });
 
-for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], 0, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], D.settle, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], G.settle, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], H.settle, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], F.settle, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], K.settle, COURT_TRICKS], [6, 'new-palace', ['Aladdin', 'Mother', 'Genie'], N.settle, PALACE_TRICKS], [7, 'lamp-gone', ['Aladdin', 'Magician', 'Old lamp', 'Paint brush', 'Palette'], Q.settle, GONE_TRICKS], [8, 'sleepy-magician', ['Aladdin', 'Princess Badra', 'Magician', 'Old lamp'], W.settle, SLEEPY_TRICKS], [9, 'lantern-party', ['Aladdin', 'Princess Badra', 'Mother', 'Magician', 'Own lantern'], Y.settle, PARTY_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], 0, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], 0, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], G.settle, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], H.settle, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], F.settle, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], K.settle, COURT_TRICKS], [6, 'new-palace', ['Aladdin', 'Mother', 'Genie'], N.settle, PALACE_TRICKS], [7, 'lamp-gone', ['Aladdin', 'Magician', 'Old lamp', 'Paint brush', 'Palette'], Q.settle, GONE_TRICKS], [8, 'sleepy-magician', ['Aladdin', 'Princess Badra', 'Magician', 'Old lamp'], W.settle, SLEEPY_TRICKS], [9, 'lantern-party', ['Aladdin', 'Princess Badra', 'Mother', 'Magician', 'Own lantern'], Y.settle, PARTY_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = names.map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh && !node.name.startsWith('Carried')) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -189,12 +189,12 @@ test('bazaar: with reduced motion the scene opens on the settled pose', () => {
 test('stone-door: the magic words open the door, and he thinks of the lamp; twice', () => {
   const b = open(1), leaf = b.find('Door half'), magician = b.find('Magician');
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, doorTime);
-    to(D.walk[1] + .4); assert.ok(Math.abs(leaf.position.x) < .9, 'closed'); assert.ok(Math.hypot(magician.position.x - DOOR_LAYOUT.magician.x, magician.position.z - DOOR_LAYOUT.magician.z) < .05);
-    to((D.spell[0] + D.spell[1]) / 2); assert.ok(b.find('Magic sparks').visible && !b.find('Thought of the lamp').visible);
+    const to = filmTo(b.scene);
+    to(D.arrive[1] + 1); assert.ok(Math.abs(leaf.position.x) < .9, 'closed');
+    to(D.spell[0] + 3); assert.ok(b.find('Magic sparks').visible && !b.find('Thought of the lamp').visible);
     to(D.open[1] + .1); assert.ok(Math.abs(leaf.position.x) > DESERT.door.half + DESERT.door.half / 2 - .2, 'open');
     to((D.thought[0] + D.thought[1]) / 2); assert.ok(b.find('Thought of the lamp').visible);
-    to(D.settle);
+    to(DOOR_FILM.end - .1); assert.ok(b.find('Aladdin').position.z < DESERT.door.z && magician.position.z > DESERT.door.z, 'he is inside, the magician waits');
     b.scene.reset();
     assert.ok(!b.scene.watch.playing && !b.find('Thought of the lamp').visible && !b.find('Magic sparks').visible && Math.abs(leaf.position.x) > 2, 'Play resumes with the door open');
   }
@@ -203,7 +203,7 @@ test('stone-door: the magic words open the door, and he thinks of the lamp; twic
 
 test('stone-door: the echo, the sand palace and the beetles take turns, and all are put away', () => {
   const b = open(1), hero = b.target('aladdin'), shown = { echo: 'Echo rings', palace: 'Sand palace walls', beetles: 'Golden beetles' }, cap = b.find('Stitched cap'), home = cap.position.y;
-  b.run(D.settle + 1);
+  b.run(1);
   for (const name of [...DOOR_TRICKS.order, DOOR_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), DOOR_CINEMATICS[name]); hero.onTap({}); b.run(2.4);
     for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
