@@ -9,7 +9,7 @@ import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
 import { createSquareFilm } from './square-watch.js';
-import { mergeRigidParts } from './merge-parts.js';
+import { mergeColoredParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { pinocchioPose } from './camera.js';
@@ -359,7 +359,7 @@ export function createSquareScene({ THREE, scene, audio, reducedMotion = () => f
       story = 0; filmAt = 0; settled = false; gHeading = STALL_SPOT.yaw; pHeading = WAIT_SPOT.yaw;
     },
   });
-  mergeRigidParts(THREE, scene); // fewer draw calls on phones
+  mergeColoredParts(THREE, scene); // fewer draw calls on phones
   opening.reset();
   return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),

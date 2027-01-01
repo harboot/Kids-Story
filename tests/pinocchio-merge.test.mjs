@@ -34,3 +34,5 @@ test('the merge cuts the draw calls of every scene', () => {
 
 // These scenes with many characters merge parts of different colours too (mergeColoredParts).
 for (const id of ['show', 'playtime', 'home']) checkColorMerge(story, id, { faces: true });
+
+checkColorMerge(story, 'square');

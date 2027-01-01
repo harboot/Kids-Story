@@ -44,7 +44,8 @@ test('readers start in English; a saved choice changes it, and a link wins over 
 });
 
 test('choosing a language saves it, tells listeners and marks it in the menu', () => {
-  const element = () => ({ attributes: {}, listeners: {}, hidden: false,
+  const element = () => ({ attributes: {}, listeners: {}, hidden: false, children: [],
+    append(...items) { this.children.push(...items); },
     setAttribute(name, value) { this.attributes[name] = value; },
     addEventListener(name, run) { this.listeners[name] = run; }, focus() {} });
   const button = element(), list = Object.assign(element(), { children: [], replaceChildren(...items) { this.children = items; },
@@ -57,11 +58,17 @@ test('choosing a language saves it, tells listeners and marks it in the menu', (
   assert.equal(list.hidden, true);
   button.listeners.click();
   assert.equal(list.hidden, false);
-  list.children[1].listeners.click();
-  assert.equal(list.hidden, true);
+  const options = list.children[2].children;
+  assert.equal(options[0].attributes['aria-pressed'], 'true');
+  options[1].listeners.click();
+  assert.equal(list.hidden, false);
   assert.equal(saved.getItem(LANGUAGE_KEY), 'id');
   assert.deepEqual(seen, ['id']);
-  assert.equal(list.children[1].attributes['aria-checked'], 'true');
+  assert.equal(options[0].attributes['aria-pressed'], 'false');
+  assert.equal(options[1].attributes['aria-pressed'], 'true');
+  list.listeners.keydown({ key: 'Escape', preventDefault() {}, stopPropagation() {} });
+  assert.equal(list.hidden, true);
+  assert.equal(button.attributes['aria-expanded'], 'false');
   assert.equal(setLanguage('xx'), false);
   stop();
   reset();
