@@ -3,12 +3,13 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/pinocchio/index.js';
 import { buildScene } from './helpers/story-checks.mjs';
+import { SHOW_CLOSE_UPS } from '../stories/pinocchio/show-scene.js';
 import { SQUARE_CLOSE_UPS } from '../stories/pinocchio/square-scene.js';
 
 // Every close-up of a small or far thing (stories/pinocchio/close-up.js) has a free line of
 // sight, in landscape and in portrait, and its thing is in the middle of the picture.
 // Scenes 1 and 2 have their own checks (pinocchio-workshop, pinocchio-alive).
-const SCENES = { square: SQUARE_CLOSE_UPS };
+const SCENES = { square: SQUARE_CLOSE_UPS, show: SHOW_CLOSE_UPS };
 const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
 for (const [id, specs] of Object.entries(SCENES)) test(`${id}: every close-up sees its thing`, () => {
   const factories = story.load().sceneFactories, { loader, scene } = buildScene(factories, factories.findIndex(entry => entry.id === id));

@@ -59,7 +59,9 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 
 ### Scene 4: Bruno's Puppet Show (`show`)
 
-- Memakai bayangan yang bergerak (`scene.userData.liveShadows`).
+- Wajah Bruno digerakkan `travel.talk`, `joy`, `clap`, `look`; bagian wajahnya bernama (`Bear mouth`, `Bear brow`, `Bear eyelid`), jadi tidak ikut digabung walau scene ini memakai `faces: true`.
+- Film masih memakai langkah cerita di `show-scene.js` lewat `SHOW_FILM_MAP`; lompatan ke panggung harus tetap sekitar 0,75 detik (jangan diregangkan), ekspresi ditambahkan di `show-watch.js`.
+- Payung penonton berdiri di luar bangku supaya tidak menutupi panggung di ponsel tegak.
 
 ### Scene 7: Big Blue Under the Moon (`shore`)
 
