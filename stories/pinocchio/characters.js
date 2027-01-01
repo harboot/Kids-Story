@@ -67,21 +67,24 @@ function carvedFace(THREE, r) {
 // `lie` (scene 5): four long steps; twigs and leaves at 3, two sparrows at 4.
 function createNose(THREE, parent, { r, wood, leafColor, lie = false, maxSteps = lie ? 4 : 3, leafAt = 3, birdAt = lie ? 4 : leafAt }) {
   const pivot = addGroup(THREE, parent, 'Nose', 0, -r * .05, r * .92);
-  const peg = part(THREE, pivot, new THREE.CylinderGeometry(r * .1, r * .13, 1, 7).rotateX(Math.PI / 2).translate(0, 0, .5), wood, [0, 0, 0], [1, 1, r * .42], [0, 0, 0], 'Nose peg');
-  const tip = part(THREE, pivot, new THREE.IcosahedronGeometry(r * .1, 1), wood, [0, 0, r * .42], [1, 1, 1], [0, 0, 0], 'Nose tip');
+  const peg = part(THREE, pivot, new THREE.CylinderGeometry(r * .095, r * .13, 1, 12, lie ? 8 : 1).rotateX(Math.PI / 2).translate(0, 0, .5), wood, [0, 0, 0], [1, 1, r * .42], [0, 0, 0], 'Nose peg');
+  const tip = part(THREE, pivot, new THREE.IcosahedronGeometry(r * .1, 2), wood, [0, 0, r * .42], [1, 1, 1], [0, 0, 0], 'Nose tip');
   const sprig = addGroup(THREE, pivot, 'Nose leaves');
-  const leaf = lambert(THREE, leafColor), leafShape = new THREE.ConeGeometry(r * .09, r * .3, 4).rotateZ(Math.PI / 2);
+  const leaf = lambert(THREE, leafColor), leafShape = leafGeometry(THREE, r * .36, r * .2).rotateZ(-Math.PI / 2);
+  leaf.side = THREE.DoubleSide;
   for (const [a, y] of [[.6, .05], [-.5, .08], [2.4, .02]]) part(THREE, sprig, leafShape, leaf, [Math.cos(a) * r * .1, r * .1 + y * r, 0], [1, .35, 1], [0, a, .5]);
   sprig.visible = false;
   const bird = addGroup(THREE, pivot, 'Sparrow');
-  const brown = lambert(THREE, 0x9a6a44), cream = lambert(THREE, 0xf2dcb4), beak = lambert(THREE, 0xf0b030), dark = lambert(THREE, 0x222222);
-  part(THREE, bird, new THREE.IcosahedronGeometry(r * .2, 1), brown, [0, r * .2, 0], [1, .9, 1.3]);
-  part(THREE, bird, new THREE.IcosahedronGeometry(r * .15, 1), cream, [0, r * .14, r * .08], [.9, .8, 1]);
-  part(THREE, bird, new THREE.IcosahedronGeometry(r * .13, 1), brown, [0, r * .4, r * .12]);
-  part(THREE, bird, new THREE.ConeGeometry(r * .04, r * .1, 4).rotateX(Math.PI / 2), beak, [0, r * .38, r * .27]);
-  for (const s of [-1, 1]) part(THREE, bird, new THREE.IcosahedronGeometry(r * .028, 0), dark, [s * r * .07, r * .44, r * .2]);
-  const wings = [-1, 1].map(s => part(THREE, bird, new THREE.BoxGeometry(r * .02, r * .14, r * .26), brown, [s * r * .18, r * .24, -r * .02], [1, 1, 1], [0, 0, s * .3], 'Sparrow wing'));
-  part(THREE, bird, new THREE.BoxGeometry(r * .12, r * .02, r * .2), brown, [0, r * .26, -r * .3], [1, 1, 1], [-.4, 0, 0]);
+  const brown = lambert(THREE, 0xa87448), leafBrown = lambert(THREE, 0x7a4e30, { side: THREE.DoubleSide }), cream = lambert(THREE, 0xf2dcb4), beak = lambert(THREE, 0xf0b030), dark = lambert(THREE, 0x222222);
+  part(THREE, bird, strandGeometry(THREE, [[0, .27, -.24], [0, .2, -.12], [0, .18, .03], [0, .25, .13], [0, .34, .16]].map(p => p.map(n => n * r)), [.05, .14, .185, .15, .1].map(n => n * r), { sides: 10 }), brown); // a plump little body
+  part(THREE, bird, new THREE.IcosahedronGeometry(r * .15, 2), cream, [0, r * .15, r * .1], [.85, .85, .9]);
+  part(THREE, bird, new THREE.IcosahedronGeometry(r * .135, 2), brown, [0, r * .4, r * .14]);
+  part(THREE, bird, new THREE.IcosahedronGeometry(r * .085, 1), cream, [0, r * .355, r * .2], [1.1, .8, .8]);
+  part(THREE, bird, new THREE.ConeGeometry(r * .038, r * .11, 6).rotateX(Math.PI / 2), beak, [0, r * .39, r * .31]);
+  for (const s of [-1, 1]) { part(THREE, bird, new THREE.IcosahedronGeometry(r * .028, 1), dark, [s * r * .08, r * .435, r * .24]); part(THREE, bird, new THREE.CylinderGeometry(r * .012, r * .012, r * .1, 4), beak, [s * r * .05, r * .04, r * .03]); }
+  const feather = leafGeometry(THREE, r * .34, r * .17).rotateX(-Math.PI / 2 - .25), tailFeather = leafGeometry(THREE, r * .34, r * .13).rotateX(-Math.PI / 2 + .35);
+  const wings = [-1, 1].map(s => part(THREE, bird, feather, leafBrown, [s * r * .15, r * .28, r * .12], [1, 1, 1], [0, 0, s * .3], 'Sparrow wing'));
+  for (const s of [-1, 1]) part(THREE, bird, tailFeather, leafBrown, [0, r * .24, -r * .2], [1, 1, 1], [0, s * .16, 0]);
   bird.visible = false;
   // The lie extras: side twigs with leaves, and a second bird.
   let twigs = null, bird2 = null;
@@ -126,6 +129,7 @@ function createNose(THREE, parent, { r, wood, leafColor, lie = false, maxSteps =
       flap += dt * 14;
       const landing = 1 - perch;
       bird.position.set(0, r * .08 + landing * r * 1.6, total * .92 - landing * r * .6);
+      bird.rotation.y = Math.sin(flap * .11) * .5 * perch; bird.position.y += Math.max(0, Math.sin(flap * .23) - .8) * r * .5 * perch; // looks about, hops
       for (const [k, w] of wings.entries()) w.rotation.z = (k ? 1 : -1) * (.3 + Math.sin(flap) * .8 * landing);
       popping = Math.max(0, popping - dt * 3);
       tip.scale.setScalar(1 + Math.sin(Math.PI * popping) * .5);
@@ -138,7 +142,7 @@ function createNose(THREE, parent, { r, wood, leafColor, lie = false, maxSteps =
         const away = 1 - perch2;
         bird2.visible = perch2 > .02;
         bird2.position.set(r * .2 + away * r * 1.2, r * .4 + away * r * 2, total * .55);
-        bird2.rotation.y = -.5;
+        bird2.rotation.y = -.5 - Math.sin(flap * .09 + 2) * .5 * perch2; bird2.position.y -= r * .2 * perch2;
         for (const [k, w] of wings2.entries()) w.rotation.z = (k ? 1 : -1) * (.3 + Math.sin(flap + 1) * .8 * away);
       }
     },

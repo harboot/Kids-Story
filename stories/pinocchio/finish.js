@@ -189,3 +189,40 @@ export function createHalo(THREE, parent, { color = 0xfff2b0, size = 1, opacity 
   parent.add(halo);
   return halo;
 }
+
+/**
+ * Bakes parts into one geometry with vertex colours (for a material with `vertexColors`).
+ * Each part is { geometry, color, low?, at?, turn?, size? }: `low` is the colour at its foot,
+ * blending up to `color` at its top; `at`, `turn` (Euler) and `size` place it.
+ */
+export function paintedGeometry(THREE, parts) {
+  const position = [], normal = [], color = [], a = new THREE.Color(), b = new THREE.Color(), c = new THREE.Color(), spot = new THREE.Object3D();
+  for (const { geometry, color: top, low = top, at = [0, 0, 0], turn = [0, 0, 0], size = 1 } of parts) {
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+    spot.position.set(...at); spot.rotation.set(...turn); spot.scale.set(...(Array.isArray(size) ? size : [size, size, size])); spot.updateMatrix();
+    flat.applyMatrix4(spot.matrix);
+    flat.computeBoundingBox();
+    const { min, max } = flat.boundingBox, p = flat.attributes.position, n = flat.attributes.normal;
+    a.set(low); b.set(top);
+    for (let i = 0; i < p.count; i++) {
+      position.push(p.getX(i), p.getY(i), p.getZ(i)); normal.push(n.getX(i), n.getY(i), n.getZ(i));
+      c.copy(a).lerp(b, (p.getY(i) - min.y) / (max.y - min.y || 1)); color.push(c.r, c.g, c.b);
+    }
+    flat.dispose();
+  }
+  const baked = new THREE.BufferGeometry();
+  for (const [key, list] of [['position', position], ['normal', normal], ['color', color]]) baked.setAttribute(key, new THREE.Float32BufferAttribute(list, 3));
+  return baked;
+}
+
+/** One lobe of a leafy crown: a ball with a soft, bumpy outline (radius 1). */
+export function lobeGeometry(THREE, seed = 1, detail = 3) {
+  const geometry = new THREE.IcosahedronGeometry(1, detail), p = geometry.attributes.position, n = geometry.attributes.normal, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    const bump = Math.sin(v.x * 7 + seed) * Math.sin(v.y * 8 + seed * 2.1) * Math.sin(v.z * 7 + seed * 1.3), fine = Math.sin(v.x * 15 - seed) * Math.cos(v.z * 14 + v.y * 11);
+    p.setXYZ(i, ...v.clone().multiplyScalar(1 + bump * .17 + fine * .05).toArray());
+    n.setXYZ(i, ...v.toArray()); // (round shading over a bumpy outline: soft, never faceted)
+  }
+  return geometry;
+}
