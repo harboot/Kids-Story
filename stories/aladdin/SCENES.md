@@ -46,7 +46,8 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
   `cavern-land.js` — bagian gua yang jauh (lebih dari 12,4 dari tengah) dan `caveHeight`, tinggi lantainya. `jewels.js` — kupu-kupu permata,
   cincin kristal, dan sinar lampu.
 - `smoke.js` — gambar dari asap dan awan tunggangan (scene 4).
-- `rooftop.js` — `createRooftop` (teras, atap kota, lentera, bintang; istana dari `city.js`). `feast.js` — meja, hidangan, dan tiga kejutan scene 5.
+- `rooftop.js` — `createRooftop` (teras, atap kota, lentera, bintang; istana dari `city.js`). `rooftop-home.js` — isi
+  teras, atap tetangga, jalan di bawah, dan kota jauh. `feast.js` — meja, hidangan, dan tiga kejutan scene 5.
 - `garden.js` — `createGarden` (pelataran, kolam panjang, istana, hewan; `bloom` membuka bunga). `jewel-magic.js` — permata hadiah, bunga raksasa,
   kelopak, dan pelangi.
 - `new-palace.js` — `createNewPalace`, istana mini, bola cat, dan takhta. `night-hill.js` — `createNightHill` (bukit di atas kota, malam ke pagi,
@@ -88,6 +89,7 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 ### Scene 5: The Big Feast (`big-feast`)
 
 - Teras atap rumah mereka; benda tinggi hanya di atap tetangga (jarak 9,5 atau lebih). Atap tetangga setinggi y = -0,06, jadi benda di sana berdiri di y = 0.
+- Benda di teras sendiri lebih rendah dari tembok (0,6), karena kamera berputar di atasnya.
 - Hidangan (`Dish 1` sampai `Dish 10`) dan mangkuk kosong diatur satu angka, `feast.show(arrive, from)`; `roof.evening` menyalakan lentera dan bintang.
 
 ### Scene 6: Princess Badra (`princess`)
