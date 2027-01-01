@@ -28,7 +28,7 @@ const near = (object, [x, z], within = .05) => Math.hypot(object.position.x - x,
 // The grey duckling is not the largest figure (Mother Duck, swans and people are
 // bigger): a documented exception the user approved (2026-12-20). Close-ups and a low
 // camera keep him the centre of every scene instead.
-checkScaleAndTempo(story, { scenery: /^(burdock|frog|dragonfly|water-lilies|bucket|reeds|snail|fireflies|fire|ball-of-wool|leaves|fish|otter|firewood|fox|sparrow|lamb|rabbit|butterfly|bird-nest|ripples|feather|apple-tree|paper-boat)$/ });
+checkScaleAndTempo(story, { scenery: /^(burdock|frog|dragonfly|water-lilies|bucket|reeds|snail|fireflies|fire|ball-of-wool|leaves|fish|otter|firewood|fox|sparrow|lamb|rabbit|butterfly|bird-nest|ripples|feather|bird-feeder|apple-tree|paper-boat)$/ });
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Moat bank cameras clear the nest, burdock and willow at scale ${scale}`, () => {

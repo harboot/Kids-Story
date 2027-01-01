@@ -89,8 +89,11 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 ### Scene 7: Winter (`winter`)
 
-- File: `winter-scene.js`, `winter-watch.js`, `winter.js`.
-- `createLake` dengan `winter: true`; pondok petani dan benda musim dingin di `winter.js`.
+- File: `winter-scene.js`, `winter-watch.js`, `winter.js` (pondok, cemara, manusia salju, pagar, tempat makan burung), `winter-life.js` (rubah, burung, kereta luncur, salju turun), `winter-clothes.js` (baju musim dingin petani dan anaknya, dipasang lewat `people.js`).
+- `createLake` dengan `winter: true`; panggil `set.air.update/reset`.
+- Syal merah ada di tiga bentuk bergantian: di leher petani (`farmer.scarf`), terlipat di tangannya (`Folded scarf`), lalu di leher si itik (`Red scarf`). Di Play hanya yang terakhir yang tampak.
+- Itik digendong mengikuti grup `Farmer’s arms` (turun saat petani berlutut). Senja lewat `createNightfall`.
+- Tempat makan burung harus jauh dari [-2.6, 2.2]: di sana tiangnya menutupi petani pada shot 2 sampai 4.
 
 ### Scene 8: Spring Wings (`spring`)
 

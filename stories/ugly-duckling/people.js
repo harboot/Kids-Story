@@ -6,6 +6,7 @@ import { createHitBox } from '../../core/story-scene.js';
 import { createWalkCycle, walkPose } from '../../core/story-travel.js';
 import { dressOldWoman } from './old-woman.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { dressForWinter } from './winter-clothes.js';
 
 // The people of The Ugly Duckling (original designs): the old woman of the cottage
 // (scene 5), the farmer and his child (scene 7) and two children at the park lake
@@ -56,17 +57,11 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
     mesh(skirt, matte(dress), 0, -.36 * s, 0, 1, 1, .82, hips);
     mesh(new THREE.CylinderGeometry(.335 * s, .34 * s, .06, 12), matte(0xf4ead6), 0, -.76 * s, 0, 1, 1, .82, hips);
   }
+  let scarf = null;
   if (id === 'oldWoman') {
     dressOldWoman(THREE, kit, { hips, chest, head }, s);
-  } else if (id === 'farmer') {
-    // A red knitted scarf and a brown wool cap.
-    mesh(new THREE.TorusGeometry(.12, .045, 5, 10), matte(0xc83a32), 0, .2, 0, 1, 1, 1, chest).rotation.x = Math.PI / 2;
-    mesh(round, matte(0x7a5a3e), 0, .17, -.01, .14, .08, .14, head);
-  } else if (id === 'child') {
-    mesh(new THREE.TorusGeometry(.1, .04, 5, 10), matte(0xc83a32), 0, .19, 0, 1, 1, 1, chest).rotation.x = Math.PI / 2;
-    mesh(round, matte(0xc83a32), 0, .16, -.01, .13, .09, .13, head);
-    mesh(round, matte(0xf4ead6), 0, .27, -.02, .045, .045, .045, head);
-  } else if (id === 'girl') {
+  } else if (winter) scarf = dressForWinter(THREE, kit, id, rig.joints, s).scarf;
+  else if (id === 'girl') {
     mesh(round, matte(0xe85a6a), .09, .14, -.05, .05, .03, .05, head);
   } else if (id === 'boy') {
     mesh(box, matte(0x5a8ac8), 0, .16, .02, .24, .04, .26, head);
@@ -77,7 +72,7 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
   let time = 0, needles = 0, waving = 0, nodTo = 0, nod = 0;
   const tap = createTapReaction({ duration: 2.3, apply(p) { nodTo = pulse(p); }, rest() { nodTo = 0; } });
   return {
-    id, object, rig, grip, head, height: height * PERSON_SCALE,
+    id, object, rig, grip, head, scarf, height: height * PERSON_SCALE,
     hit: createHitBox(THREE, object, { y: height * PERSON_SCALE * .5, radius: height * PERSON_SCALE * .32 }),
     get busy() { return tap.active; },
     onTap() { tap.trigger(); sound(tapSound); },
