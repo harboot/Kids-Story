@@ -126,8 +126,8 @@ export function createHeavenScene({ THREE, scene, audio }) {
         munch: hold(t, S.munch, .35),
         palms: hold(t, S.hair, .35), cheer: hold(t, [S.about[0], S.about[1] - .9], .8),
       });
-      wukong.object.position.y = (fy + .26) * riding + (t > S.hop[0] && t < S.hop[1] ? leapArc(span(t, S.hop), .8) : 0)
-        + (t > S.reach[0] + .3 && t < S.reach[1] - .1 ? leapArc(span(t, [S.reach[0] + .3, S.reach[1] - .1]), .45) : 0);
+      wukong.object.position.y = (fy + .26) * riding + (t > S.hop[0] && t < S.hop[1] ? leapArc(smooth(span(t, S.hop)), .8) : 0)
+        + (t > S.reach[0] + .3 && t < S.reach[1] - .1 ? leapArc(smooth(span(t, [S.reach[0] + .3, S.reach[1] - .1])), .45) : 0);
       peachShown = t > S.pick && t < S.munch[1];
       if (passed(S.hop[0])) sound('leap');
       if (passed(S.pick)) { sound('peach'); set.peachTree.onTap(); }
@@ -150,7 +150,7 @@ export function createHeavenScene({ THREE, scene, audio }) {
         soldier.object.position.set(sx, 0, sz);
         soldier.object.rotation.y = soldierYaw[i];
         Object.assign(soldier.act, {
-          run: Math.max(hold(t, [S.run[0], S.run[1] - .2], .3), bumper ? hold(t, [S.dash[0], S.dash[1] - .1], .2) : 0),
+          run: .75 * Math.max(hold(t, [S.run[0], S.run[1] - .2], .3), bumper ? hold(t, [S.dash[0], S.dash[1] - .1], .2) : 0),
           alarm: hold(t, [S.run[0] + .4, S.clone], .4),
           look: hold(t, [S.clone, bumper ? S.dash[0] : S.facepalm[1]], .4),
           sit: bumper ? hold(t, S.sit, .3) : 0,
