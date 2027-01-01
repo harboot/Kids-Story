@@ -37,6 +37,13 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 - `market-road.js` (tanah pasar, kota kecil di radius 14 sampai 18, papan, gerobak), `market-fair.js` (kios, umbul-umbul, posisi orang), `market-people.js` (orang pasar), `market-clutter.js`. Alamnya `createCountryside` dari `farm-land.js`.
 - Film 75 detik, detiknya sendiri (`MARKET_FILM`, `MARKET_STEPS`). Kamera selalu di depan: sapi di kiri, Jack di tengah, pedagang di kanan. Kacang masuk ke tas Jack (handle `pocket`).
 
+### Scene 3: The Beanstalk Grows (`beanstalk`)
+
+- Film 77 detik, detiknya sendiri (`GROWTH_FILM`, `GROWTH_STEPS`). `growth-sky.js` mengubah langit, cahaya, kabut, bulan, dan bintang: `pose(dim, light)` dari sore ke malam ke pagi. Lampu jendela: `farm.lamp`.
+- Pohon kacang di `beanstalk.js`: batang melilit satu mesh (`growingTube`), daun `beanLeaf` dipakai bersama; tunas pertama `First sprout` tampil pada growth 0 sampai .16. AR memakai model yang sama, jadi jaga budget AR.
+- `magic-yard.js`: enam benda ajaib, hanya tampil di luar film. Jamur dan awan bersin di (2.95, 1.45) supaya tidak masuk tajuk pohon ek.
+- `span` tidak menjepit nilai; gunakan `part` untuk gerak rata 0 sampai 1.
+
 ### Scene 7: Run Across the Clouds (`cloud-run`)
 
 - `cloud-run-scene.js` melihat kastel dari sisi lain jembatan; awannya di `bouncy-clouds.js`, batangnya di `sky-vine.js`.
