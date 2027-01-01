@@ -17,7 +17,7 @@ export function createGrowthFilm({ at, start }) {
     { at: F.plop, look: [2.25, .4, -1.8], angle: .2, distance: 2.9, height: 1.3 },
     { at: F.night, look: [.3, 2.6, -1.8], angle: .1, distance: 9.4, height: -.4 },
     { at: F.glow, look: [2.25, .3, -1.8], angle: -.05, distance: 3.3, height: 1.25 },
-    { at: F.crack, look: [2.25, .45, -1.8], angle: .3, distance: 2.8, height: 1.4 },
+    { at: F.crack, look: [2.25, .45, -1.8], angle: .02, distance: 2.7, height: 1.2 },
     { at: F.grow, look: [1.9, 2.5, -1.8], angle: .25, distance: 8.2, height: -.1 },
     { at: F.tall, look: [1.6, 7.2, -1.6], angle: .15, distance: 12, height: -2 },
     { at: F.morning, look: [.9, 1.45, -1], angle: .42, distance: 5.2, height: .9 },
