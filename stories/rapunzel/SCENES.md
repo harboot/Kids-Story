@@ -83,8 +83,9 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ### Scene 6: The Witch Finds Out (`snip`)
 
-- File: `snip-scene.js`.
-- `createTowerRoom({ day: true })`. Tangga sutra kini delapan anak tangga (scene 5: sembilan).
+- File: `snip-scene.js`, `snip-watch.js`.
+- Film 69 detik memakai detiknya sendiri (`SNIP_STEPS`, tanpa timeMap). Tempat orang berganti saat layar gelap (`CUTS`). Kepang runtuh ke lantai pada `S.cut`, lalu diganti `Cut braid` saat layar gelap di `fall`.
+- `createTowerRoom({ day: true })`, cahaya jendela dari `addWindowLight` dan `addWindowBeam`. Tangga sutra kini delapan anak tangga (scene 5: sembilan).
 
 ### Scene 7: Far, Far Away (`away`)
 

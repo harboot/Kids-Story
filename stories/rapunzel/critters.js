@@ -313,3 +313,18 @@ export function createFlyingBird(THREE, kit, parent, name, { color = 0x9a6a44, b
     },
   };
 }
+
+/** A butterfly that flies: move `fly`, and call `flap(time)` to beat its wings. */
+export function createButterfly(THREE, kit, parent, color = 0xf2a03a) {
+  const { mesh, matte, round } = kit, fly = addGroup(THREE, parent, 'Butterfly'), edge = new THREE.Color(color).multiplyScalar(.62).getHex();
+  mesh(round, matte(0x2a2420), 0, 0, 0, .009, .009, .045, fly);
+  const wings = [-1, 1].map(side => {
+    const wing = addGroup(THREE, fly, 'Butterfly wing');
+    mesh(round, matte(edge), side * .052, 0, .022, .052, .003, .04, wing);
+    mesh(round, matte(color), side * .048, .002, .022, .04, .004, .03, wing);
+    mesh(round, matte(color), side * .038, 0, -.03, .036, .003, .03, wing);
+    mesh(round, matte(0xfff6e0), side * .07, .005, .03, .01, .003, .01, wing);
+    return { wing, side };
+  });
+  return { fly, flap(time) { for (const { wing, side } of wings) wing.rotation.z = side * (.45 + .6 * Math.sin(time * 12)); } };
+}

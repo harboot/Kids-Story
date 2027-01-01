@@ -208,6 +208,21 @@ export function addWindowLight(THREE, room, { color, opacity, x = 0, near = -3.5
   });
 }
 
+/** A faint beam of daylight, the shape of the window, from the arch down to `far` on the floor. */
+export function addWindowBeam(THREE, room, { color, opacity, far = -1.4 }) {
+  const arch = new THREE.Shape(), half = R.window.width / 2 - .03, low = R.window.sill + .02, spring = R.window.top - R.window.width / 2;
+  arch.moveTo(-half, low); arch.lineTo(-half, spring); arch.absarc(0, spring, half, Math.PI, 0, true); arch.lineTo(half, low); arch.closePath();
+  const near = -R.radius + .3, geometry = new THREE.ExtrudeGeometry(arch, { depth: 1, steps: 1, bevelEnabled: false, curveSegments: 10 }), at = geometry.attributes.position;
+  for (let i = 0; i < at.count; i++) { // the light slants down to the floor and fades there
+    const k = at.getZ(i), y = at.getY(i);
+    at.setXYZ(i, at.getX(i) * (1 + .1 * k), y * (1 - k) + .03 * k, near + k * (1.2 + (y - low) / (R.window.top - low) * (far - near - 1.2)));
+  }
+  const beam = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }));
+  beam.name = 'Window beam';
+  room.add(beam);
+  return beam;
+}
+
 /** A sparrow with wings, a tail and a beak, built on `parent` (it hops on a tap). */
 export function addSparrow(THREE, kit, parent) {
   const { mesh, matte, round, facet } = kit;
