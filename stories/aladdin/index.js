@@ -10,6 +10,7 @@ import { createLampGoneScene } from './lamp-gone-scene.js';
 import { createPalaceScene } from './palace-scene.js';
 import { createPartyScene } from './party-scene.js';
 import { createPrincessScene } from './princess-scene.js';
+import { createAladdinPuzzle } from './puzzle.js';
 import { reading } from './reading.js';
 import { createSleepyScene } from './sleepy-scene.js';
 import { createStoneDoorScene } from './stone-door-scene.js';
@@ -20,6 +21,7 @@ export default {
   translations: { id },
   arModels: { 'full-story': createGenieAR },
   coloring: { 'full-story': createAladdinColoring },
+  puzzle: { 'full-story': createAladdinPuzzle },
   arText: { character: 'the Genie', place: 'Place the lamp' },
   load() {
     return { sceneFactories: [
