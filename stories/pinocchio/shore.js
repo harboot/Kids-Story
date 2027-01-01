@@ -83,8 +83,10 @@ export function createLighthouse({ THREE, scene, sound = () => {}, reducedMotion
 /**
  * A little wooden fishing boat in one mesh: a clinker hull with a raised bow (+z), ribs, benches,
  * a floor, oars and (optional) a mast with its sail rolled up. `kit` is not used any more.
+ * `half` 1 or -1 makes only the bow or the stern half, splintered at z 0 (scene 9's broken boat).
  */
-export function buildBoat(THREE, kit, parent, color, { mast = true } = {}) {
+export function buildBoat(THREE, kit, parent, color, { mast = true, half = 0 } = {}) {
+  const from = half > 0 ? 0 : -1, to = half < 0 ? 0 : 1, has = z => !half || Math.sign(z) === half;
   const tone = (k, hex = color) => new THREE.Color(hex).multiplyScalar(k).getHex(), LONG = 1.85;
   const line = (u, v) => { // u -1 (stern) to 1 (bow), v 0 (keel) to 1 (rail)
     const full = u > 0 ? (1 - u ** 2.4) ** .75 : 1 - .28 * u * u, belly = Math.sin(Math.PI / 2 * (.18 + .82 * v) ** .8);
@@ -92,21 +94,22 @@ export function buildBoat(THREE, kit, parent, color, { mast = true } = {}) {
   };
   const strake = (v0, v1, out, c, side) => { // one plank along the hull
     const positions = [], index = [], n = 16;
-    for (let i = 0; i <= n; i++) for (const v of [v0, v1]) { const [x, y, z] = line(i / n * 2 - 1, v); positions.push(side * (x + out * (v === v0 ? 1 : .3)), y, z); }
+    for (let i = 0; i <= n; i++) for (const v of [v0, v1]) { const [x, y, z] = line(from + (to - from) * i / n, v); positions.push(side * (x + out * (v === v0 ? 1 : .3)), y, z); }
     for (let i = 0; i < n; i++) { const a = i * 2; if (side > 0) index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); else index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); g.setIndex(index); g.computeVertexNormals();
     return { geometry: g, color: c };
   };
-  const rail = s => Array.from({ length: 13 }, (_, i) => { const [x, y, z] = line(i / 6 - 1, 1); return [s * x, y, z]; }), wood = 0x9a6c42, pale = 0xd8b07a;
+  const rail = s => Array.from({ length: 13 }, (_, i) => { const [x, y, z] = line(from + (to - from) * i / 12, 1); return [s * x, y, z]; }), wood = 0x9a6c42, pale = 0xd8b07a;
   const stern = new THREE.Shape([...[0, .25, .5, .75, 1].map(v => line(-1, v)), ...[1, .75, .5, .25, 0].map(v => { const [x, y, z] = line(-1, v); return [-x, y, z]; })].map(([x, y]) => new THREE.Vector2(x, y)));
   const width = (u, v) => line(u, v)[0] * 2;
   addPainted(THREE, parent, 'Boat shape', [
     ...[-1, 1].flatMap(s => [[0, .3, .6], [.3, .55, .85], [.55, .8, 1], [.8, 1, 1.12]].map(([a, b, k]) => strake(a, b, .03, tone(k), s))),
     ...[-1, 1].map(s => ({ geometry: strandGeometry(THREE, rail(s), Array(13).fill(.042), { sides: 6 }), color: 0xfff2dc, low: 0xe0c8a8 })),
-    { geometry: new THREE.ShapeGeometry(stern), color: tone(.9), at: [0, 0, -LONG] }, { geometry: strandGeometry(THREE, [[0, -.3, .9], [0, -.2, 1.5], [0, .2, 1.84], [0, .72, 1.95]], [.05, .06, .055, .05], { sides: 6 }), color: 0xfff2dc },
-    { geometry: new THREE.BoxGeometry(width(0, .2) * .92, .04, 2.6), color: pale, low: pale, at: [0, -.1, -.3] },
-    ...[[.55, .55], [-.35, .6], [-1.25, .6]].map(([z, v]) => ({ geometry: new THREE.BoxGeometry(width(z / LONG, v) * .98, .06, .3), color: pale, low: wood, at: [0, .14, z] })),
-    ...[-1, 1].flatMap(s => [{ geometry: new THREE.TorusGeometry(.06, .016, 5, 10), color: 0x5a5a68, at: [s * .84, .44, -.1], turn: [0, Math.PI / 2, 0] },
+    ...(half > 0 ? [] : [{ geometry: new THREE.ShapeGeometry(stern), color: tone(.9), at: [0, 0, -LONG] }]), ...(half < 0 ? [] : [{ geometry: strandGeometry(THREE, [[0, -.3, .9], [0, -.2, 1.5], [0, .2, 1.84], [0, .72, 1.95]], [.05, .06, .055, .05], { sides: 6 }), color: 0xfff2dc }]),
+    { geometry: new THREE.BoxGeometry(width(0, .2) * .92, .04, half > 0 ? 1 : half ? 1.6 : 2.6), color: pale, low: pale, at: [0, -.1, half > 0 ? .5 : half ? -.8 : -.3] },
+    ...[[.55, .55], [-.35, .6], [-1.25, .6]].filter(([z]) => has(z)).map(([z, v]) => ({ geometry: new THREE.BoxGeometry(width(z / LONG, v) * .98, .06, .3), color: pale, low: wood, at: [0, .14, z] })),
+    ...(half ? Array.from({ length: 11 }, (_, k) => { const s = k < 5.5 ? -1 : 1, v = Math.abs(k - 5) / 5, [x, y] = line(0, v); return { geometry: new THREE.ConeGeometry(.085, .26 + (k % 3) * .13, 4).rotateX(-half * Math.PI / 2), color: 0xf0cc94, low: 0xc89a68, at: [s * x, y, -half * .05], size: [1, .5, 1] }; }) : []), // the splinters
+    ...(half ? [] : [-1, 1]).flatMap(s => [{ geometry: new THREE.TorusGeometry(.06, .016, 5, 10), color: 0x5a5a68, at: [s * .84, .44, -.1], turn: [0, Math.PI / 2, 0] },
       { geometry: rod(THREE, .026, 1.9, 6), color: pale, at: [s * .62, .42, -.3], turn: [1.42, 0, s * .1] }, { geometry: ball(THREE, .1), color: pale, at: [s * .71, .58, -1.28], size: [.7, .22, 2], turn: [-.15, 0, 0] }]),
     ...(mast ? [{ geometry: rod(THREE, .035, 2.4, 8, .05), color: wood, at: [0, 1.25, .55] }, { geometry: rod(THREE, .025, 1.7, 6).rotateX(Math.PI / 2), color: wood, at: [0, .95, -.25] }, { geometry: strandGeometry(THREE, [[0, 1.04, .5], [0, 1.06, .1], [0, 1.05, -.4], [0, 1.02, -1]], [.07, .13, .12, .05], { sides: 8 }), color: 0xfff6e4, low: 0xd8c8b4 },
       ...[.2, -.25, -.65].map(z => ({ geometry: new THREE.TorusGeometry(.125, .012, 4, 10), color: wood, at: [0, 1.05, z] })), { geometry: strandGeometry(THREE, [[0, 2.42, .55], [0, 1.5, 1.35], [0, .74, 1.92]], [.01, .01, .01], { sides: 3 }), color: 0xe0c890 }, { geometry: leafGeometry(THREE, .4, .2).rotateX(Math.PI / 2), color: 0xf06a5a, at: [0, 2.35, .55], turn: [Math.PI, 0, 0] }] : []),
@@ -317,9 +320,10 @@ export function createSeaMaterial(THREE, { color, emissive, span = 300, size = 7
   return { material, flow(dt) { ripples.offset.x = (ripples.offset.x + dt * .02) % 1; ripples.offset.y = (ripples.offset.y + dt * .035) % 1; }, reset() { ripples.offset.set(0, 0); } };
 }
 
-/** Far land at night, one mesh: round hills [x, z, width, height, depth] and snow-capped mountains [x, z, width, height]. */
-export function createNightLand(THREE, scene, { hills = [], peaks = [] }) {
-  const parts = hills.map(([x, z, w, h, d], k) => ({ geometry: lobeGeometry(THREE, k * 1.7 + 1, 2), color: 0x4a6076, low: 0x2c3c58, at: [x, -1.2, z], size: [w, h, d], turn: [0, k, 0] }));
+/** Far land (the colours are a night's; `colors` for another hour), one mesh: round hills [x, z, width, height, depth] and snow-capped mountains [x, z, width, height]. */
+export function createNightLand(THREE, scene, { hills = [], peaks = [], colors = {} }) {
+  const { hill = [0x4a6076, 0x2c3c58], rock = [0x54668c, 0x4a5a80, 0x5c6c94], foot = 0x2c3a5c, snow = [0xf0f4ff, 0xa8b8d8] } = colors;
+  const parts = hills.map(([x, z, w, h, d], k) => ({ geometry: lobeGeometry(THREE, k * 1.7 + 1, 2), color: hill[0], low: hill[1], at: [x, -1.2, z], size: [w, h, d], turn: [0, k, 0] }));
   peaks.forEach(([x, z, w, h], k) => {
     const rough = (from, to, low, high, grow) => { // one slice of the mountain, its ridges running down
       const rows = 4, sides = 11, g = new THREE.CylinderGeometry(w * Math.max(0, 1 - to) ** 1.25 + .01, w * (1 - from) ** 1.25 * grow, h * (to - from), sides, rows, true), p = g.attributes.position;
@@ -327,7 +331,7 @@ export function createNightLand(THREE, scene, { hills = [], peaks = [] }) {
       g.computeVertexNormals();
       return { geometry: g, color: high, low, at: [x, -1.5 + h * (from + to) / 2, z] };
     };
-    parts.push(rough(0, 1, 0x2c3a5c, [0x54668c, 0x4a5a80, 0x5c6c94][k % 3], 1), rough(.66, 1, 0xa8b8d8, 0xf0f4ff, 1.06));
+    parts.push(rough(0, 1, foot, rock[k % 3], 1), rough(.66, 1, snow[1], snow[0], 1.06));
   });
   return addPainted(THREE, scene, 'Night scenery', parts);
 }

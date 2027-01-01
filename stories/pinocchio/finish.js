@@ -258,3 +258,11 @@ export function loftGeometry(THREE, sections, tint, { sides = 20 } = {}) {
   geometry.computeVertexNormals();
   return geometry;
 }
+
+/** The boards of a wooden crate `w` x `h` x `d` standing on y 0, as painted parts (addPainted). */
+export function crateParts(THREE, w, h, d) {
+  const board = (bw, bh, bd, color, at) => ({ geometry: new THREE.BoxGeometry(bw, bh, bd), color, low: 0x8a5c36, at }), tone = k => (k % 2 ? 0xb8804e : 0xd8a870);
+  return [board(w * .92, h * .94, d * .92, 0x8a5c36, [0, h / 2, 0]),
+    ...[0, 1, 2].flatMap(k => [-1, 1].flatMap(s => [board(w, h * .28, .03, tone(k), [0, h * (.17 + k * .32), s * d * .48]), board(.03, h * .28, d * .96, tone(k), [s * w * .48, h * (.17 + k * .32), 0])])),
+    ...[-1, 0, 1].map(k => board(w, .03, d * .31, tone(k + 1), [0, h - .015, k * d * .33]))];
+}

@@ -8,8 +8,8 @@ import { createSceneOrbit } from '../core/scene-orbit.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
 import { BELLY } from '../stories/pinocchio/belly.js';
-import { BELLY_LAYOUT, BELLY_STEPS, BELLY_VIEW, BIG_SNEEZE, SNEEZE, SNEEZE_CINEMATIC } from '../stories/pinocchio/belly-scene.js';
-import { BELLY_FILM_MAP } from '../stories/pinocchio/belly-watch.js';
+import { BELLY_LAYOUT, BELLY_VIEW, BIG_SNEEZE, SNEEZE, SNEEZE_CINEMATIC } from '../stories/pinocchio/belly-scene.js';
+import { BELLY_FILM, BELLY_FILM_STEPS, TICKLE_SPOT } from '../stories/pinocchio/belly-watch.js';
 
 // Scene 8, inside Big Blue: a doll's-house cutaway (the camera never passes a wall),
 // the hug, and three tickles that make the whale sneeze the boat out and back.
@@ -21,16 +21,11 @@ const build = () => {
   return { loader, played, scene: loader.load(FACTORIES[index], index) };
 };
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
-// Plays the film up to story second `s`; call again to go on.
+// Plays the film up to second `s`; call again to go on.
 const film = scene => {
   let now = 0;
   scene.watch.start();
-  return s => {
-    let i = 1;
-    while (i < BELLY_FILM_MAP.length - 1 && s > BELLY_FILM_MAP[i][1]) i++;
-    const [a, from] = BELLY_FILM_MAP[i - 1], [b, to] = BELLY_FILM_MAP[i], t = a + (b - a) * (s - from) / (to - from);
-    for (; now < t; now += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); }
-  };
+  return s => { for (; now < s; now += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
 };
 const find = (scene, name) => { let found; scene.scene.traverse(n => { if (!found && n.name === name) found = n; }); return found; };
 
@@ -104,22 +99,29 @@ test('belly: Geppetto hugs and lifts Pinocchio; the third tickle sneezes the boa
   pinocchio.onTap({}); run(scene, 2.4);
   assert.ok(played.includes(SOUNDS.tickle) && !played.includes(SOUNDS.ahChoo), 'a tickle, no sneeze');
   assert.equal(pinocchio.cinematic(), SNEEZE_CINEMATIC, 'then the story tap again');
-  assert.ok(BELLY_STEPS.hug < BELLY_STEPS.tickle && BELLY_STEPS.tickle < BELLY_STEPS.sneeze);
   loader.unload();
 });
 
-test('belly: the film walks Pinocchio in from the mouth, then the hug and the big sneeze', () => {
-  const { loader, scene, played } = build();
-  const body = find(scene, 'Pinocchio'), boat = find(scene, "Geppetto's boat"), to = film(scene);
-  const home = boat.position.x;
-  to(BELLY_STEPS.walk[0]);
+test('belly: in the film he walks in, hugs his papa, tickles a rib, and the sneeze sends everyone out to sea in the boat', () => {
+  const { loader, scene, played } = build(), S = BELLY_FILM_STEPS;
+  const body = find(scene, 'Pinocchio'), papa = find(scene, 'Geppetto'), boat = find(scene, "Geppetto's boat"), to = film(scene);
+  const apart = (a, x, z) => Math.hypot(a.position.x - x, a.position.z - z), home = boat.position.x;
+  to(S.walk[0] + .1);
   assert.ok(body.position.x < -5, `at the mouth at first (${body.position.x.toFixed(2)})`);
-  to(BELLY_STEPS.walk[1] + .1);
-  assert.ok(Math.hypot(body.position.x - BELLY_LAYOUT.pinocchio.x, body.position.z - BELLY_LAYOUT.pinocchio.z) < .05, 'by the candlelight');
-  let furthest = home;
-  for (let s = BELLY_STEPS.sneeze; s <= 13; s += .1) { to(s); furthest = Math.min(furthest, boat.position.x); }
-  assert.ok(played.includes(SOUNDS.heart) && played.includes(SOUNDS.ahChoo), 'the hug and the sneeze');
-  assert.ok(furthest < home - 6, 'the boat blown out of the mouth');
-  assert.ok(Math.abs(boat.position.x - home) < .01, 'and back again');
+  to(S.walk[1] + .1);
+  assert.ok(apart(body, BELLY_LAYOUT.pinocchio.x, BELLY_LAYOUT.pinocchio.z) < .05, 'by the candlelight');
+  to(S.hug[0] + 2);
+  assert.ok(Math.abs(apart(body, papa.position.x, papa.position.z) - .47) < .02, 'in his arms');
+  assert.ok(played.includes(SOUNDS.heart));
+  to(S.tickle[0] + 1);
+  assert.ok(apart(body, TICKLE_SPOT.x, TICKLE_SPOT.z) < .02, 'at the rib');
+  to(BELLY_FILM.out);
+  assert.ok(played.includes(SOUNDS.ahChoo), 'the sneeze');
+  to(BELLY_FILM.end - .1);
+  assert.ok(boat.position.x < home - 6, 'the boat is out at sea');
+  for (const who of [body, papa]) assert.ok(apart(who, boat.position.x, boat.position.z) < 1, `${who.name} is aboard`);
+  scene.reset();
+  run(scene, .1);
+  assert.ok(Math.abs(boat.position.x - home) < .01 && apart(body, BELLY_LAYOUT.pinocchio.x, BELLY_LAYOUT.pinocchio.z) < .01, 'at rest: together by the candle');
   loader.unload();
 });
