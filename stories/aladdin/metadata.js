@@ -151,13 +151,16 @@ export const scenes = Object.freeze([Object.freeze({
   title: 'The Lantern Party',
   text: 'That evening, the whole city came to a party. Aladdin let his lantern go, and hundreds more floated up to the stars. And from that day on, Aladdin, his mother, the princess and the genie were the happiest of friends.',
   narration: [
-    "That evening, the city gathers for a party by the water.",
-    "Aladdin brings his lantern to his friends on the quay.",
-    "The genie blows a tiny light into the lantern.",
-    "Aladdin lifts the glowing lantern and lets it go.",
-    "They look up as his lantern climbs into the night.",
-    "Hundreds of lanterns follow it and shine like stars.",
-    "Aladdin, his mother, Badra, and the genie celebrate together as friends.",
+    "That evening the whole city comes to a party by the water.",
+    "Aladdin brings a paper lantern. His mother and Badra are waiting for him.",
+    "There is a cake as big as a boat, and everybody gets a piece!",
+    "The genie blows softly. Look, a little light in the lantern!",
+    "Aladdin lifts it up high. “Fly, little lantern!”",
+    "It climbs higher and higher into the night.",
+    "Then hundreds of lanterns follow, like stars in the sky!",
+    "And the magician? He sleeps through it all in his little boat. Krrr!",
+    "Fireworks draw pictures in the sky. Everybody cheers!",
+    "From that day on, Aladdin, his mother, Badra and the genie are the happiest of friends.",
   ],
 })]);
 

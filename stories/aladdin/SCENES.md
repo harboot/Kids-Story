@@ -134,6 +134,7 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 - Istana dari `new-palace.js` dipindahkan dan dibesarkan sebagai latar; ia bukan target ketuk di sini.
 - Pesta harus ramai (pengguna, 2026-12-24): `party-boats.js` berisi `FLEET`, perahu dengan 2 sampai 5 orang, dan orang di tepi pantai.
   Semuanya instanced; `boats.cheer` membuat semua orang bersorak. Perahu baru harus lulus tes jarak di `tests/aladdin.test.mjs`.
+- `bay-land.js`: bukit, tepi kota, dan meja pesta; benda di dermaga lebih rendah dari 0,6. Perahu baru juga perlu sisi kamera dekat (`BOAT_SIDES`).
 - Permukaan air ada di `WATER` (-0,5); semua benda yang bisa diketuk mengapung di sana.
 
 ## Penutup dan AR

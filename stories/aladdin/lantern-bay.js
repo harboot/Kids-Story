@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { addBayLand } from './bay-land.js';
 import { shapesOf } from './bazaar.js';
 import { fleetGround } from './party-boats.js';
 import { TAU, chance, createInstances, createPropSet, lambert } from './props.js';
@@ -17,7 +18,7 @@ export const bayGround = (x, z) => { for (const [id, [r, high]] of Object.entrie
 
 function buildShore(THREE, bay, kit) {
   const { mesh, matte } = kit, white = matte(0xffffff), gold = lambert(THREE, 0xffc93c, { emissive: 0x6a4000, emissiveIntensity: .5 });
-  mesh(new THREE.CylinderGeometry(33, 33, .1, 48), lambert(THREE, 0x2a5a98, { emissive: 0x101c48, emissiveIntensity: .7 }), 0, WATER - .05, 0, 1, 1, 1, bay).name = 'Bay water'; mesh(new THREE.RingGeometry(32, 125, 48).rotateX(-Math.PI / 2), matte(0x7a6480), 0, WATER + .25, 0, 1, 1, 1, bay); mesh(new THREE.CylinderGeometry(33, 33, 1, 48, 1, true), lambert(THREE, 0x9a7c8c, { side: THREE.BackSide }), 0, WATER - .22, 0, 1, 1, 1, bay);
+  mesh(new THREE.CylinderGeometry(33, 33, .1, 48), lambert(THREE, 0x2a5a98, { emissive: 0x101c48, emissiveIntensity: .7 }), 0, WATER - .05, 0, 1, 1, 1, bay).name = 'Bay water'; mesh(new THREE.CylinderGeometry(33, 33, 1, 48, 1, true), lambert(THREE, 0x9a7c8c, { side: THREE.BackSide }), 0, WATER - .22, 0, 1, 1, 1, bay);
   // The quay: rings of stones round a golden star, a low rim, and posts with ropes of light.
   mesh(new THREE.CylinderGeometry(7.4, 7.7, 1.2, 40), matte(0xb8a0b0), 0, -.72, 0, 1, 1, 1, bay); const stones = []; for (let r = 1.9, ring = 0; r < 7.3; r += 1.05, ring++) { const m = Math.round(TAU * r / 1.25); for (let i = 0; i < m; i++) stones.push([(i + ring % 2 / 2) / m * TAU, r, TAU * (r - .45) / m * .95, ring]); }
   const paving = createInstances(THREE, bay, 'Quay stones', new THREE.BoxGeometry(1, .1, .98), white, stones.length); stones.forEach(([a, r, wide, ring], i) => { paving.put(i, [Math.sin(a) * r, -.06, Math.cos(a) * r], [wide, 1, 1], [0, a, 0]); paving.color(i, ring === 2 ? (i % 2 ? 0xe0486e : 0xffe0b0) : ring === 5 ? (i % 2 ? 0x4a88c8 : 0xe8d8e4) : [0xe0ccd0, 0xd0bcc8, 0xecdcd8][i % 3]); });
@@ -84,6 +85,6 @@ function addThings(THREE, kit, own, prop) {
 }
 
 export function createLanternBay(THREE, scene, kit, { sound = () => {} } = {}) {
-  const bay = addGroup(THREE, scene, 'Lantern bay'), set = createPropSet(THREE, scene, sound), shine = addLights(THREE, bay, scene, kit); buildShore(THREE, bay, kit); addThings(THREE, kit, shapesOf(THREE, kit), set.prop); let time = 0;
+  const bay = addGroup(THREE, scene, 'Lantern bay'), set = createPropSet(THREE, scene, sound), shine = addLights(THREE, bay, scene, kit); buildShore(THREE, bay, kit); addBayLand(THREE, bay, WATER); addThings(THREE, kit, shapesOf(THREE, kit), set.prop); let time = 0;
   return { targets: set.targets, update(dt) { time += dt; shine(time); set.update(dt); }, reset() { time = 0; shine(0); set.reset(); } };
 }
