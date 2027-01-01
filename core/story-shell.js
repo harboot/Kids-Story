@@ -90,6 +90,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const badge = createSceneBadge($('#scene-badge'));
   const loader = createSceneLoader(THREE, { services: { audio, reducedMotion, badge } });
   const intro = createStoryIntro();
+  let shown = null; // the camera pose on screen (orbit, cinematics and focus together)
   const moment = createStoryIntro(); // a tap cinematic (a target's `cinematic()` plan), played over the orbit
   const focus = createTapFocus();
   const guide = createCinematicGuide(THREE); // only for a scene with a free orbit
@@ -436,6 +437,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     const planned = moment.apply(intro.apply(orbit.home?.() ?? orbit.pose(), orbit.distanceScale), orbit.distanceScale);
     const pose = orbit.home ? guide.apply(orbit, planned) : planned;
     const { position, target } = focus.apply(pose);
+    shown = { position, target };
     view.camera.up.set(...(pose.up ?? [0, 1, 0]));
     view.camera.position.set(...position);
     view.camera.lookAt(...target);
@@ -559,8 +561,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       if (active?.directTap || savedOrbit) { intro.hurry(); react(); return; }
       // A target with a tap cinematic (`cinematic()` returns a plan, or null for a plain tap)
       // plays it from the current camera pose and back, while the reaction starts at once.
-      const plan = reducedMotion() ? null : target.cinematic?.();
-      if (plan && !drone) { intro.hurry(); focus.stop(); moment.setIntro(plan); moment.play(); react(); return; }
+      // The view lets a scene choose its shot: what the camera shows now, and the pose it returns to.
+      const from = orbit && !orbit.home ? shown : null;
+      const plan = reducedMotion() ? null : target.cinematic?.({ from, orbit: orbit?.pose(), scale: orbit?.distanceScale });
+      if (plan && !drone) { intro.hurry(); focus.stop(); moment.setIntro(plan); moment.play(from); react(); return; }
       // During the opening cinematic or with reduced motion the reaction starts at once.
       if (drone || intro.active || reducedMotion()) { intro.hurry(); react(); return; }
       // Otherwise the camera moves 30% toward the object (more for a small one), the

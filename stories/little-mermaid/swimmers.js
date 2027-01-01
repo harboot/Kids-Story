@@ -7,6 +7,7 @@ import { surface } from './sculpt.js';
 // Fish and jellyfish of "Life Under the Sea". Models face +Z. Each factory
 // returns { id, root, hit, onTap, update(dt, time), reset() }.
 const TAU = Math.PI * 2;
+const DART = 2; // seconds a tapped fish darts or loops
 
 /** One fish: the painted body, the tail fin on its own pivot and the point of its mouth. `fine` is for AR. */
 export function buildFish({ THREE }, parent, kind, name, { fine = false } = {}) {
@@ -36,7 +37,7 @@ export function createFishSchool(ctx, { id, kind, count = 1, radius, height, spe
   const leader = fish[0];
   const hit = createHitBox(THREE, leader.body, { radius: .55, name: `${id} hit area` });
   let gathered = null, angle = phase, boost = 0, wagBoost = 0, loop = 0, wag = 0;
-  const reaction = createTapReaction({ duration: 2, variations: 2,
+  const reaction = createTapReaction({ duration: DART, variations: 2,
     apply(t, variation) {
       boost = pulse(t) * (reducedMotion() ? .5 : variation ? .8 : 2.6);
       wagBoost = pulse(t) * 2;
@@ -60,6 +61,19 @@ export function createFishSchool(ctx, { id, kind, count = 1, radius, height, spe
     id, root, object: leader.root, hit,
     /** Circles `center` at `radius` (Watch mode) until called with nothing. */
     gather(center = null, radius = 1.3) { gathered = center && { center, radius }; },
+    /**
+     * Where the leader will be ({ x, y, z, yaw }) `seconds` from now when it is tapped at
+     * the times `taps` from now: a tap's camera moment travels along with it.
+     */
+    ahead(seconds, taps = []) {
+      let way = seconds;
+      taps.forEach((at, i) => {
+        const strength = (reaction.variation + 1 + i) % 2 ? .8 : 2.6; // as in the reaction
+        way += strength * DART / Math.PI * (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, (seconds - at) / DART))));
+      });
+      const a = angle + speed / radius * way, direction = Math.sign(speed);
+      return { x: Math.sin(a) * radius, y: height, z: Math.cos(a) * radius, yaw: Math.atan2(Math.cos(a) * direction, -Math.sin(a) * direction), angle: a };
+    },
     onTap() {
       const variation = reaction.trigger();
       for (const member of fish) bubbles.emit(member.mouth.getWorldPosition(mouthPoint), { amount: 5, speed: 1.2, spread: .05, size: .05 });

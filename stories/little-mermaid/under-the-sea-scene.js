@@ -8,6 +8,7 @@ import { createSeaCreatures } from './sea-creatures.js';
 import { createMermaids, MERMAIDS } from './mermaids.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createUnderTheSeaFilm } from './under-the-sea-watch.js';
+import { createTapStage } from './under-the-sea-taps.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { playPose } from './camera.js';
@@ -15,10 +16,10 @@ import { playPose } from './camera.js';
 const SCENE = metadata.scenes.find(scene => scene.id === 'under-the-sea');
 const TAU = Math.PI * 2;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
-const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
 const HERO = MERMAIDS.find(m => m.id === 'little-mermaid');
 const home = look => [look.x, look.y, look.z];
 
+// Every tap is a small cinematic (under-the-sea-taps.js; user, 2026-12-30).
 // The story tap on the Little Mermaid (every other tap): "come and play!" She leads a
 // big swim once round the coral garden and back, the fish darting along, and the
 // camera swims beside her (from the current camera and back).
@@ -61,51 +62,25 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
   const creatures = createSeaCreatures(context);
   const mermaids = createMermaids(context);
   const hero = mermaids.find(m => m.id === 'little-mermaid'), sisters = mermaids.filter(m => m !== hero);
-  const creature = id => creatures.tapTargets.find(t => t.id === id);
-  const fish = creatures.tapTargets.filter(t => /fish$|tang$/.test(t.id));
+  const stage = createTapStage({ hero, sisters, creatures: creatures.creatures, plants: sea.tapTargets, ground: sea.height, sound, reducedMotion,
+    swim: { plan: PLAY_CINEMATIC, at: swimAt, end: PLAY_SWIM.end }, pose: UNDER_THE_SEA_POSE });
   let time = 0;
-
-  // The story tap on the Little Mermaid: every other tap she leads a swim round the
-  // coral garden (PLAY_CINEMATIC); the taps in between play her usual reactions.
-  let play = -1, swimNext = true;
-  const playing = {
-    update(dt) {
-      if (play < 0) return;
-      play += dt;
-      const { position, yaw } = swimAt(play);
-      hero.travel.position.set(...position); hero.travel.yaw = yaw;
-      hero.travel.weight = hold(play, PLAY_SWIM.start - .5, PLAY_SWIM.end, .5);
-      hero.travel.swim = hold(play, PLAY_SWIM.start - .3, PLAY_SWIM.end - .3, .6);
-      if (play > PLAY_SWIM.end + .6) { play = -1; hero.travel.weight = hero.travel.swim = 0; }
-    },
-    reset() { play = -1; swimNext = true; },
-  };
-  const heroTarget = {
-    ...hero,
-    cinematic: () => (swimNext && play < 0 ? PLAY_CINEMATIC : null),
-    onTap() {
-      if (play >= 0) { swimNext = true; hero.onTap(); return; } // mid-swim: her usual spin or cheer
-      if (swimNext) { play = 0; swimNext = false; sound('swimOn'); for (const school of fish) school.onTap({}); return; }
-      swimNext = true; hero.onTap();
-    },
-  };
-  const mermaidTargets = [heroTarget, ...sisters];
   const film = createUnderTheSeaFilm({ hero, sisters, sea, creatures: creatures.creatures, sound });
 
   return Object.assign(template.complete({
     tapTargets: [
-      ...mermaidTargets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
+      ...mermaids.map(({ id, object, hit }) => ({ id, object, pickObject: object, hitArea: hit })),
       ...creatures.tapTargets,
       ...sea.tapTargets,
-    ],
+    ].map(stage.target),
     music: MUSIC.underTheSea,
     update(dt) {
-      playing.update(dt);
+      stage.update(dt);
       sea.update(dt);
       creatures.update(dt);
       time += dt;
       for (const mermaid of mermaids) mermaid.update(dt, time);
     },
-    reset() { time = 0; sea.reset(); creatures.reset(); for (const mermaid of mermaids) mermaid.reset(); playing.reset(); film.reset(); },
+    reset() { time = 0; sea.reset(); creatures.reset(); for (const mermaid of mermaids) mermaid.reset(); stage.reset(); film.reset(); },
   }), { watch: film });
 }

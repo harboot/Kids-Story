@@ -16,7 +16,8 @@
 //
 // A tap cinematic (a camera moment played on a tap, see `cinematic` on a tap target
 // in core/story-shell.js) sets `fromPose: true`: it starts from wherever the camera
-// is (keys then begin after t = 0) and ends there again. With `absolute: true` key
+// is (keys then begin after t = 0) and ends on the normal pose; `play(pose)` starts it from
+// a pose away from the orbit (a tap during another moment), so the view never jumps. With `absolute: true` key
 // angles are world angles (0 = looking from +z) rather than relative to the orbit;
 // the camera takes the shorter way round to them.
 const TAU = Math.PI * 2;
@@ -72,6 +73,7 @@ function sample(points, time) {
 
 export function createStoryIntro(intro = DEFAULT_INTRO, { skip = INTRO_SKIP } = {}) {
   let plan = validateIntro(intro), time = Infinity, rate = 1;
+  let start = null, startAngle = 0; // `play(pose)`: where a fromPose plan starts, and its last angle from the orbit's
 
   return {
     get active() { return time < plan.duration; },
@@ -79,8 +81,11 @@ export function createStoryIntro(intro = DEFAULT_INTRO, { skip = INTRO_SKIP } = 
     get progress() { return Math.min(1, time / plan.duration); },
     /** Use another scene's cinematic (stops the current one). */
     setIntro(next = DEFAULT_INTRO) { plan = validateIntro(next ?? DEFAULT_INTRO); time = Infinity; },
-    /** Start (or restart) the cinematic from its first frame. */
-    play() { time = 0; rate = 1; },
+    /**
+     * Start (or restart) the cinematic from its first frame. A `fromPose` plan starts at
+     * `from` ({ position, target }, what the camera shows now), or at the orbit's pose.
+     */
+    play(from = null) { time = 0; rate = 1; start = from && { position: [...from.position], target: [...from.target] }; startAngle = 0; },
     /** Finish quickly (about `skip` seconds) instead of cutting to the end. */
     hurry() { if (time < plan.duration) rate = Math.max(rate, (plan.duration - time) / skip); },
     stop() { time = Infinity; },
@@ -97,7 +102,11 @@ export function createStoryIntro(intro = DEFAULT_INTRO, { skip = INTRO_SKIP } = 
       const angleOf = key => (plan.absolute ? wrap(key.angle - base) : key.angle);
       const point = key => ({ t: key.t, v: [angleOf(key), key.distance * scale, key.height * scale, ...key.look] });
       const points = plan.keys.map(point);
-      if (plan.fromPose) points.unshift({ t: 0, v: [0, Math.hypot(dx, dz), position[1] - target[1], ...target] });
+      if (plan.fromPose && start) {
+        const sx = start.position[0] - start.target[0], sz = start.position[2] - start.target[2];
+        startAngle += wrap(Math.atan2(sx, sz) - base - startAngle); // followed while the orbit turns, never flipping round
+        points.unshift({ t: 0, v: [startAngle, Math.hypot(sx, sz), start.position[1] - start.target[1], ...start.target] });
+      } else if (plan.fromPose) points.unshift({ t: 0, v: [0, Math.hypot(dx, dz), position[1] - target[1], ...target] });
       points.push({ t: plan.duration, v: [plan.endAngle ?? 0, Math.hypot(dx, dz), position[1] - target[1], ...target] });
       // World angles turn the short way from each key to the next (so a moment can
       // circle all the way round), and back to the normal pose the short way too.
