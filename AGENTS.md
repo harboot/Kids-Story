@@ -184,6 +184,11 @@ Kids-World
 (user, 2026-12-29); no story links to it. Its page module is a bundle entry and its files are kept offline. Turning is
 limited to above the ground (`turntable.js`).
 
+## Music page
+
+`music/` is the page story.harboot.com/music: music videos, apart from the stories and from Watch mode; no story links
+to it. Read [docs/MUSIC.md](docs/MUSIC.md) before changing it. Never commit a song: this repository is public.
+
 ## New stories
 
 Follow [docs/NEW-STORY.md](docs/NEW-STORY.md): files, registration, a scene built on the

@@ -1,0 +1,37 @@
+# Music page
+
+`music/` is a page of its own (user, 2027-01-01): it shares `core/` helpers but no story, story shell or
+Watch code. Do not touch `core/story-watch.js` or `core/narration.js` for it.
+
+## Rules (user, 2027-01-01)
+
+- Only the song the user uploaded. No other, generated or added music.
+- **A song is not published until the user approves that song's publication in so many words.** The
+  repository is public, so a commit on any branch publishes it. `music/songs/` is git-ignored; a preview with sound
+  is a private page outside the repository. Without the file the page says the song is coming. The same
+  goes for the user's reference pictures.
+- The song's second is the only clock. Everything drawn is a function of that second (no state from frame to
+  frame, seeded randomness), so pause, seek and replay show the same picture.
+- Left and right in the words are the viewer's: "kiri" is -x.
+- The words are shown like the subtitles of Watch mode and cannot be switched off.
+- Movement follows the words; the beat only helps (knee dips, landings). Flowers lean by the bar. Jumps last about
+  half a second, the camera always glides slowly.
+- Reduced motion: a still camera and small movements, the song unchanged.
+
+## Kimci
+
+A chibi child: long white hair, blue eyes, white dress with fur trim, two long **rabbit ears** (never feathers or
+antennae). The moth wings of the reference picture are left out (not in the user's description).
+She has her own rig in `model.js`, because the humanoid builder has no such proportions.
+
+## Files
+
+- `index.html`, `music.css`, `page.js`: the page. `player.js`: Web Audio playback and the clock, with the speaker's
+  delay taken off. `mold.js`: shapes merged into one mesh per part.
+- `kimci/song.js`: the beat grid, words and the part that has a picture (`CLIP`). Correct a cue here.
+  The grid is measured; the word times are estimated from the sung notes and need the user's ear.
+- `kimci/dance.js` (pose at a second), `model.js`, `world.js`, `camera.js`, `film.js` (`show(t, aspect)`).
+
+## Checks
+
+`node --test tests/music.test.mjs`, then `node scripts/generate-sw.mjs`.

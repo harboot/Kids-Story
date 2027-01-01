@@ -40,6 +40,9 @@ test('looks, tooling and a single test file need only the fast checks and the te
   const model = quick('models/racing-duck/model.js', 'racing-duck.html');
   assert.equal(model.mode, 'quick');
   assert.ok(model.files.includes('tests/racing-duck.test.mjs'), 'a model page runs its own test');
+  const music = quick('music/kimci/dance.js');
+  assert.equal(music.mode, 'quick');
+  assert.ok(music.files.includes('tests/music.test.mjs') && !music.files.includes('tests/racing-duck.test.mjs'), 'the music page too');
 });
 
 test('the deploy runs no tests for only pictures, CSS and notes, and picks quick or full for the rest', () => {

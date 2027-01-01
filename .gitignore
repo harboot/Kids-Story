@@ -1,2 +1,4 @@
 node_modules/
 status.json
+# The repository is public: a song goes in only when the user approves publishing it (docs/MUSIC.md).
+music/songs/
