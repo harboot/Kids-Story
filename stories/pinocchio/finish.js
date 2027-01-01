@@ -171,3 +171,21 @@ export function leafGeometry(THREE, length = 1, width = .36) {
   geometry.computeVertexNormals();
   return geometry;
 }
+
+/** A soft round glow that always faces the camera (a wand, a star, a candle). `opacity` is its strength. */
+export function createHalo(THREE, parent, { color = 0xfff2b0, size = 1, opacity = .5, position = [0, 0, 0] } = {}) {
+  const side = 32, bytes = new Uint8Array(side * side * 4);
+  for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+    const d = Math.min(1, Math.hypot(x - 15.5, y - 15.5) / 15.5), value = Math.round(255 * (1 - d) ** 2.2);
+    bytes.set([value, value, value, 255], (y * side + x) * 4);
+  }
+  const map = new THREE.DataTexture(bytes, side, side, THREE.RGBAFormat);
+  map.magFilter = map.minFilter = THREE.LinearFilter; map.needsUpdate = true;
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  halo.name = 'Halo';
+  halo.scale.set(size, size, 1);
+  halo.position.set(...position);
+  halo.raycast = () => {};
+  parent.add(halo);
+  return halo;
+}

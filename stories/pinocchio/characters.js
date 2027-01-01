@@ -309,8 +309,10 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   // `hush` (0..1) stops the never-ending stage dance (scene 4) while the story moves him.
   // `tilt` (0..1) turns his head a little to his left, also as a still puppet.
   // `talk`, `joy` and `sad` (0..1) are his face: a chattering mouth, a laugh, a small sad mouth.
-  const travel = { weight: 0, x, z, yaw, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0, hush: 0, talk: 0, joy: 0, sad: 0, tilt: 0 };
-  let walkClock = 0, travelled = false, lifted = false, open = 0, gloom = 0, talkClock = 0;
+  // `look` (-1..1) turns his head (+ = his left), `up` (-1..1) lifts or lowers it; `marvel` (0..1)
+  // both hands before his eyes, turned this way and that; `hug` (0..1) his arms round a grown-up who kneels.
+  const travel = { weight: 0, x, z, yaw, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0, hush: 0, talk: 0, joy: 0, sad: 0, tilt: 0, look: 0, up: 0, marvel: 0, hug: 0 };
+  let walkClock = 0, travelled = false, lifted = false, waking = alive ? 1 : 0, open = 0, gloom = 0, talkClock = 0;
   let breathe = x * 1.3 + z, danceClock = 0, blinkClock = 2 + x, w = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0, cover: 0, knees: 0, kicks: 0 }, want = { ...w }, sorryClock = -1, slumped = false, slump = 0, skipClock = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, v) {
@@ -339,9 +341,9 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     becomePuppet() { setLook(false); },
     /** Not alive (scene 1): a tap and the puppet flops down in a heap; another tap and he stands up again. */
     get slumped() { return slumped; },
-    /** The story sets the puppet down in a heap or up on his feet (`instant`: no easing). */
     /** The story raises him itself: 1 in a heap, 0 on his feet (someone lifts him). */
     setHeap(k) { slumped = k > .5; slump = k; lifted = true; },
+    /** The story sets the puppet down in a heap or up on his feet (`instant`: no easing). */
     setSlumped(on, instant = false) { slumped = on; if (instant) slump = on && !alive ? 1 : 0; },
     onTap() { if (!alive) slumped = !slumped; const v = reaction.trigger(); sound(!alive ? (slumped ? 'clatter' : 'creak') : lively ? 'clack' : lie ? (v ? 'giggle' : 'sorry') : book && !v ? 'pages' : v ? 'giggle' : 'clack'); },
     /** He hides his face, ashamed ("I'm sorry, I told a lie"), for about 2.4 s. */
@@ -362,7 +364,8 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       character.reset();
       breathe += dt * 1.5;
       blinkClock -= dt;
-      const life = alive ? 1 : 0;
+      waking = ease(waking, alive ? 1 : 0, dt, 5, 2.5); // he comes to life softly, never in one frame
+      const life = waking;
       let blink = w.blink;
       if (alive && blinkClock < .14) blink = Math.max(blink, Math.sin(Math.PI * Math.max(0, blinkClock) / .14));
       if (blinkClock < 0) blinkClock = 3 + (Math.abs(Math.sin(breathe)) * 2);
@@ -381,8 +384,8 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       brows.forEach((brow, k) => { const s = k ? 1 : -1; brow.position.y = r * (.47 + .07 * open + .03 * gloom); brow.rotation.z = -s * (.15 - .5 * gloom); });
       // Idle: alive, a little bounce and sway; a puppet hangs still with a slight droop.
       turn('spine', Math.sin(breathe) * .02 * calm * life);
-      turn('head', (alive ? -.05 : .12) + Math.sin(breathe * .6) * .04 * calm * life, Math.sin(breathe * .35) * .2 * calm * life + .5 * travel.tilt, w.tilt * .35 - .16 * travel.tilt);
-      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.05, 0, sign * (alive ? .2 : .08)); turn(`${side}Elbow`, alive ? -.3 : -.1); }
+      turn('head', .12 - .17 * life + Math.sin(breathe * .6) * .04 * calm * life, Math.sin(breathe * .35) * .2 * calm * life + .5 * travel.tilt, w.tilt * .35 - .16 * travel.tilt);
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.05, 0, sign * (.08 + .12 * life)); turn(`${side}Elbow`, -.1 - .2 * life); }
       // Jump and dance: knees up in turn, arms swinging, joints clacking.
       danceClock += dt * 5;
       const dance = Math.max(w.dance, show && alive ? .45 * (1 - travel.hush) : 0); // on stage (scene 4) he never stops dancing
@@ -453,6 +456,13 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
         turn(`${side}Shoulder`, -1 * travel.carry, 0, -sign * .15 * travel.carry);
         turn(`${side}Elbow`, -.9 * travel.carry);
       }
+      turn('head', -.4 * travel.up + .3 * travel.marvel, .8 * travel.look + Math.sin(danceClock * .32) * .3 * travel.marvel * calm);
+      if (travel.marvel > .001) for (const [side, sign] of [['left', 1], ['right', -1]]) { // his own two hands!
+        const near = Math.sin(danceClock * .32) * sign * .12;
+        turn(`${side}Shoulder`, (-.34 - near) * travel.marvel, -sign * .24 * travel.marvel, -sign * .33 * travel.marvel); turn(`${side}Elbow`, -1.2 * travel.marvel);
+        turn(`${side}Wrist`, 0, Math.sin(danceClock * .7 + sign) * .7 * travel.marvel * calm, 0);
+      }
+      if (travel.hug > .001) { const k = travel.hug; turn('leftShoulder', -1.3 * k, -.16 * k, -.16 * k); turn('leftElbow', -.74 * k); turn('rightShoulder', -.7 * k, .19 * k, -.08 * k); turn('rightElbow', -1.08 * k); turn('head', .05 * k, .3 * k, .22 * k); }
       if (travel.wave > .001) { turn('leftShoulder', -2.3 * travel.wave, 0, .4 * travel.wave); turn('leftElbow', -.6 * travel.wave - Math.sin(danceClock * 1.2) * .3 * travel.wave); }
       // Collapsed (a puppet with nobody holding him): sitting in a heap, leaning over,
       // head dropped to one side, arms limp.
@@ -469,7 +479,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     },
     reset() {
       reaction.reset(); nose.reset(); sorryClock = -1; slumped = false; slump = 0; character.root.rotation.z = 0; for (const k of Object.keys(w)) w[k] = want[k] = 0;
-      Object.assign(travel, { weight: 0, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0, hush: 0, talk: 0, joy: 0, sad: 0, tilt: 0 }); open = gloom = 0;
+      Object.assign(travel, { weight: 0, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0, hush: 0, talk: 0, joy: 0, sad: 0, tilt: 0, look: 0, up: 0, marvel: 0, hug: 0 }); open = gloom = 0; waking = alive ? 1 : 0;
       if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
       if (stoneStep) { stoneStep.position.set(0, 0, 0); stoneStep.rotation.y = 0; }
     },
@@ -574,8 +584,9 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
   // gently up and down; `lean` (0..1) bends him forward; `look` (-1..1) turns his head (+ = his left).
   // His face: `talk`, `joy` (a smile, raised brows) and `hope` (soft, tilted brows), 0..1, where the
   // scene asks for an `expressive` face (never with a merge of `faces`).
+  // `kneel` (0..1) down on both knees, `hug` (0..1) his arms round a child (spot: about .46 in front of him).
   // `sit` (0..1) down on a seat `seat` high; `sleep` (0..1) eyes shut, head nodding.
-  const travel = { weight: 0, x, z, yaw, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0, sit: 0, sleep: 0, seat: .5, grip: 0, lift: 0, reach: 0, stroke: 0, lean: 0, talk: 0, joy: 0, hope: 0, look: 0 };
+  const travel = { weight: 0, x, z, yaw, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0, sit: 0, sleep: 0, seat: .5, grip: 0, lift: 0, reach: 0, stroke: 0, lean: 0, talk: 0, joy: 0, hope: 0, look: 0, kneel: 0, hug: 0 };
   character.root.updateMatrixWorld(true);
   const hipHeight = character.joints.get('leftHip').getWorldPosition(new THREE.Vector3()).y - y, face = createNpcFace(character);
   let walkClock = 0, travelled = false, away = 0, asleep = false, shaved = false, mood = { joy: 0, hope: 0, talk: 0 };
@@ -692,6 +703,13 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       turn('spine', -.12 * travel.wish); turn('head', -.45 * travel.wish + .15 * travel.wipe);
       turn('rightShoulder', -1.85 * travel.wipe, 0, -.25 * travel.wipe); turn('rightElbow', -2.1 * travel.wipe + Math.sin(clock * 3) * .08 * travel.wipe);
       turn('rightShoulder', -2.4 * travel.wave, 0, -.5 * travel.wave); turn('rightElbow', -.5 * travel.wave + Math.sin(clock * 5) * .35 * travel.wave);
+      // Down on his knees, and his arms round his boy.
+      if (travel.kneel > .001) {
+        const u = travel.kneel, arc = Math.sin(Math.PI * u), forward = .9 * arc, knee = 1.57 * u + .7 * arc, shin = knee - forward;
+        for (const side of ['left', 'right']) { turn(`${side}Hip`, -forward); turn(`${side}Knee`, knee); turn(`${side}Ankle`, 1.3 * u ** 3 - shin * (1 - u) * .8); }
+        character.root.position.y += hipHeight * (.448 * Math.cos(forward) + Math.max(.073, .448 * Math.cos(shin) + .104) - 1); // his knees or his feet on the floor, whichever is lower
+      }
+      if (travel.hug > .001) { const k = travel.hug, pat = Math.max(0, Math.sin(clock * 2.6)) * .1 * k * calm; turn('spine', .18 * k); turn('head', .12 * k, -.3 * k, -.2 * k); turn('leftShoulder', -.73 * k, -.86 * k, .19 * k); turn('leftElbow', -1.12 * k); turn('rightShoulder', -.63 * k, .88 * k + pat, -.02 * k); turn('rightElbow', -.75 * k); }
       // Sitting: thighs level, hands in his lap. Asleep: chin down, slow breathing.
       const sit = travel.sit, doze = travel.sleep, rest = sit * (1 - Math.max(w.rub, w.dance));
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
@@ -708,7 +726,7 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
     },
     reset() {
       reaction.reset(); cue = null; for (const key of Object.keys(w)) w[key] = want[key] = 0;
-      Object.assign(travel, { weight: 0, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0, sit: 0, sleep: 0, grip: 0, lift: 0, reach: 0, stroke: 0, lean: 0, talk: 0, joy: 0, hope: 0, look: 0 }); for (const key in mood) mood[key] = 0; away = 0; face.reset(); asleep = false;
+      Object.assign(travel, { weight: 0, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0, sit: 0, sleep: 0, grip: 0, lift: 0, reach: 0, stroke: 0, lean: 0, talk: 0, joy: 0, hope: 0, look: 0, kneel: 0, hug: 0 }); for (const key in mood) mood[key] = 0; away = 0; face.reset(); asleep = false;
       if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
     },
   };
@@ -759,39 +777,56 @@ export function createChirp({ THREE, scene, sound = () => {}, reducedMotion = ()
     }
   }
   const body = addGroup(THREE, root, 'Cricket', 0, top, 0);
-  const torso = addGroup(THREE, body, 'Cricket body', 0, .3, 0);
-  part(THREE, torso, new THREE.IcosahedronGeometry(.16, 1), green, [0, 0, 0], [.85, 1.25, .8]);
-  part(THREE, torso, new THREE.IcosahedronGeometry(.12, 1), light, [0, -.02, .07], [.8, 1.1, .6]);
-  const wings = [-1, 1].map(s => part(THREE, torso, new THREE.BoxGeometry(.11, .3, .02), dark, [s * .05, -.02, -.12], [1, 1, 1], [.2, 0, s * .12], 'Cricket wing'));
-  const scarf = lambert(THREE, 0x3f9a3a);
-  part(THREE, torso, new THREE.TorusGeometry(.09, .03, 4, 10).rotateX(Math.PI / 2), scarf, [0, .17, 0]);
-  part(THREE, torso, new THREE.ConeGeometry(.05, .2, 4), scarf, [.07, .07, .1], [1, 1, .3], [0, 0, .35]); // the leaf end
+  const torso = addGroup(THREE, body, 'Cricket body', 0, .3, 0), soft = { flatShading: false };
+  for (const material of [green, light, dark, white, black]) material.flatShading = false;
+  const scarf = lambert(THREE, 0xd8683a, { ...soft, side: THREE.DoubleSide }), frame = lambert(THREE, 0x8a6a3a, soft);
+  // A pear-shaped body with a pale, ringed tummy.
+  part(THREE, torso, new THREE.LatheGeometry([[0, -.21], [.07, -.195], [.125, -.13], [.14, -.05], [.118, .05], [.082, .13], [.06, .2], [0, .22]].map(([r, h]) => new THREE.Vector2(r, h)), 14), green, [0, 0, 0], [1, 1, .92]);
+  part(THREE, torso, new THREE.IcosahedronGeometry(.125, 2), light, [0, -.035, .034], [.82, 1.12, .8]);
+  for (const [h, r] of [[-.1, .083], [-.04, .092], [.02, .08]]) part(THREE, torso, new THREE.TorusGeometry(r, .005, 4, 12, Math.PI), green, [0, h, .05], [1, 1, .9], [Math.PI / 2, 0, 0]);
+  const wingLeaf = leafGeometry(THREE, .34, .13).rotateX(Math.PI).translate(0, .1, 0);
+  const wings = [-1, 1].map(s => part(THREE, torso, wingLeaf, dark, [s * .045, .03, -.115], [1, 1, 1], [.12, 0, s * .12], 'Cricket wing'));
+  dark.side = THREE.DoubleSide;
+  // A knitted scarf with two loose ends.
+  part(THREE, torso, new THREE.TorusGeometry(.075, .03, 6, 14).rotateX(Math.PI / 2), scarf, [0, .17, .004], [1, .85, 1]);
+  for (const [s, drop] of [[.055, .15], [.09, .11]]) part(THREE, torso, strandGeometry(THREE, [[s * .6, .16, .075], [s, .13, .112], [s * 1.15, .16 - drop * .6, .128], [s * 1.2, .16 - drop, .125]], [.02, .024, .026, .022], { sides: 6, flat: .4 }), scarf);
   const head = addGroup(THREE, torso, 'Cricket head', 0, .3, .02);
-  part(THREE, head, new THREE.IcosahedronGeometry(.13, 1), green, [0, 0, 0], [1, .95, .95]);
+  part(THREE, head, new THREE.IcosahedronGeometry(.13, 2), green, [0, .005, 0], [1.06, .96, .95]);
+  part(THREE, head, new THREE.IcosahedronGeometry(.07, 2), light, [0, -.055, .075], [1.15, .62, .75]);
+  const lids = [];
   for (const s of [-1, 1]) {
-    part(THREE, head, new THREE.IcosahedronGeometry(.055, 1), white, [s * .055, .03, .1]);
-    part(THREE, head, new THREE.IcosahedronGeometry(.03, 1), black, [s * .052, .03, .14]);
-    part(THREE, head, new THREE.TorusGeometry(.05, .007, 4, 12), lambert(THREE, 0x8a6a3a), [s * .055, .03, .15]); // reading glasses
+    part(THREE, head, new THREE.IcosahedronGeometry(.056, 2), white, [s * .056, .038, .088], [1, 1.12, .8]);
+    part(THREE, head, new THREE.IcosahedronGeometry(.03, 2), black, [s * .05, .036, .118], [.9, 1.1, .6]);
+    part(THREE, head, new THREE.IcosahedronGeometry(.009, 1), white, [s * .05 + .009, .05, .136]);
+    lids.push(part(THREE, head, new THREE.IcosahedronGeometry(.06, 2), green, [s * .056, .085, .086], [1.04, .3, .86], [0, 0, 0], 'Cricket eyelid'));
+    part(THREE, head, new THREE.TorusGeometry(.058, .006, 5, 18), frame, [s * .058, .034, .14], [1, 1.05, 1]); // reading glasses
+    part(THREE, head, strandGeometry(THREE, [[s * .03, .115, .1], [s * .058, .13, .098], [s * .088, .118, .085]], [.006, .01, .004], { sides: 5 }), dark); // brows
   }
-  part(THREE, head, new THREE.TorusGeometry(.04, .01, 4, 8, Math.PI), black, [0, -.05, .11], [1, 1, 1], [-.3, 0, Math.PI]);
+  part(THREE, head, new THREE.CylinderGeometry(.005, .005, .02, 5).rotateZ(Math.PI / 2), frame, [0, .04, .142]);
+  const smile = part(THREE, head, new THREE.TorusGeometry(.036, .007, 5, 12, Math.PI), black, [0, -.045, .124], [1, 1, 1], [-.3, 0, Math.PI], 'Cricket smile');
+  const mouth = part(THREE, head, new THREE.IcosahedronGeometry(.03, 1), lambert(THREE, 0x8a3a34, soft), [0, -.06, .118], [1.1, .7, .5], [0, 0, 0], 'Cricket mouth');
+  mouth.visible = false;
+  const feeler = strandGeometry(THREE, [[0, 0, 0], [0, .2, -.01], [0, .38, .035], [0, .48, .1], [0, .5, .16]], [.011, .009, .007, .006, .014], { sides: 5 });
   const antennae = [-1, 1].map(s => {
     const pivot = addGroup(THREE, head, 'Antenna', s * .04, .1, .04);
-    part(THREE, pivot, new THREE.CylinderGeometry(.006, .009, .55, 4).translate(0, .27, 0), dark);
-    part(THREE, pivot, new THREE.IcosahedronGeometry(.02, 0), dark, [0, .55, 0]);
+    part(THREE, pivot, feeler, dark);
     pivot.rotation.set(-.35, 0, -s * .35);
     return { pivot, s };
   });
-  const limb = new THREE.CylinderGeometry(.018, .015, .2, 5).translate(0, -.1, 0);
-  const arms = [-1, 1].map(s => { const a = addGroup(THREE, torso, 'Cricket arm', s * .12, .08, .02); part(THREE, a, limb, green); a.rotation.z = s * .5; return a; });
+  const limb = strandGeometry(THREE, [[0, 0, 0], [0, -.09, .012], [0, -.17, .05], [0, -.2, .07]], [.02, .016, .014, .024], { sides: 6 });
+  const arms = [-1, 1].map(s => { const a = addGroup(THREE, torso, 'Cricket arm', s * .1, .09, .02); part(THREE, a, limb, green); a.rotation.z = s * .5; return a; });
   for (const s of [-1, 1]) {
     const leg = addGroup(THREE, body, 'Cricket leg', s * .07, .16, 0);
-    part(THREE, leg, new THREE.CylinderGeometry(.022, .018, .18, 5).translate(0, -.08, 0), green);
-    part(THREE, leg, new THREE.IcosahedronGeometry(.035, 0), dark, [0, -.16, .03], [1, .5, 1.5]);
-    // The big hind legs (folded) that make him jump.
-    part(THREE, body, new THREE.CylinderGeometry(.025, .015, .3, 5), green, [s * .13, .2, -.06], [1, 1, 1], [-.7, 0, s * .2]);
+    part(THREE, leg, strandGeometry(THREE, [[0, 0, 0], [s * .01, -.08, .01], [s * .01, -.14, 0]], [.026, .019, .016], { sides: 6 }), green);
+    part(THREE, leg, strandGeometry(THREE, [[s * .01, -.145, -.03], [s * .012, -.142, .03], [s * .016, -.146, .085]], [.018, .022, .006], { sides: 6, flat: .7 }), dark);
+    // The big hind legs, folded, that make him jump: a strong thigh up and back, a thin shin down.
+    part(THREE, body, strandGeometry(THREE, [[s * .1, .19, -.02], [s * .15, .25, -.07], [s * .18, .34, -.13], [s * .185, .38, -.16]], [.03, .046, .03, .018], { sides: 7 }), green);
+    part(THREE, body, strandGeometry(THREE, [[s * .185, .385, -.16], [s * .19, .2, -.15], [s * .19, .03, -.12], [s * .19, .015, -.03]], [.017, .012, .012, .005], { sides: 6 }), dark);
   }
   const hit = createHitBox(THREE, root, { radius: .5, y: top + .4, name: 'Chirp hit area' });
   const at = new THREE.Vector3();
+  // What the film asks of him (0..1): `talk`, `cheer` (both arms up), `look` (-1..1, + = his left).
+  const act = { talk: 0, cheer: 0, look: 0 }, eased = { ...act };
   let clock = x + z, w = { chirp: 0, glasses: 0, jump: 0 }, want = { ...w }, noteWait = 0;
   const reaction = createTapReaction({ duration: 2.2, variations: 2,
     apply(t, v) {
@@ -801,7 +836,7 @@ export function createChirp({ THREE, scene, sound = () => {}, reducedMotion = ()
     },
     rest() { want = { chirp: 0, glasses: 0, jump: 0 }; } });
   return {
-    id: 'chirp', root, object: root, hit,
+    id: 'chirp', root, object: root, hit, act,
     onTap() { const v = reaction.trigger(); sound(v ? 'boing' : 'chirp'); },
     update(dt) {
       reaction.update(dt);
@@ -813,12 +848,20 @@ export function createChirp({ THREE, scene, sound = () => {}, reducedMotion = ()
       torso.rotation.z = Math.sin(clock * 1.4) * .04 * calm;
       for (const { pivot, s } of antennae) pivot.rotation.set(-.35 + Math.sin(clock * 2 + s) * .1 * calm - w.jump * .5, 0, -s * (.35 + w.jump * .3));
       for (const [k, wing] of wings.entries()) wing.rotation.z = (k ? 1 : -1) * (.12 + Math.abs(Math.sin(clock * 22)) * .25 * w.chirp);
-      arms[1].rotation.set(-1.6 * w.glasses, 0, -.5 + .3 * w.glasses);
-      arms[0].rotation.set(-.6 * w.chirp, 0, .5 + .8 * w.jump);
+      arms[1].rotation.set(-1.6 * w.glasses, 0, .5 - .3 * w.glasses);
+      arms[0].rotation.set(-.6 * w.chirp, 0, -.5 - .8 * w.jump);
+      for (const key in act) eased[key] = ease(eased[key], act[key], dt, 7, 3);
+      arms.forEach((arm, i) => { arm.rotation.z += (i ? 1 : -1) * 1.9 * eased.cheer; });
+      arms[1].rotation.x -= (.9 + Math.sin(clock * 4) * .25) * eased.talk;
+      head.rotation.set(-.08 * w.chirp + Math.sin(clock * .7) * .04 * calm, Math.sin(clock * .45) * .16 * calm + .8 * eased.look, Math.sin(clock * .9) * .05 * calm);
+      const chat = Math.max(eased.talk, w.chirp) * (.4 + .6 * Math.abs(Math.sin(clock * 10)));
+      mouth.visible = chat > .1; mouth.scale.y = .25 + .65 * chat; smile.visible = !mouth.visible;
+      const wink = (clock % 4.3) < .16 ? Math.sin(Math.PI * (clock % 4.3) / .16) : 0;
+      for (const lid of lids) { lid.scale.y = .3 + .9 * wink; lid.position.y = .085 - .045 * wink; }
       noteWait -= dt;
       if (notes && w.chirp > .5 && noteWait <= 0) { noteWait = .35; notes.emit(head.localToWorld(at.set(0, .15, .1))); }
     },
-    reset() { reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+    reset() { reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0; for (const key in act) act[key] = eased[key] = 0; },
   };
 }
 
@@ -835,9 +878,10 @@ export function starGeometry(THREE, outer = .12, inner = .05, depth = .03) {
  * floats. Tap: she twirls and sprinkles stardust (`onSparkle(point)`), or waves
  * her wand in a wide arc.
  */
-export function createStella({ THREE, scene, sound = () => {}, reducedMotion = () => false, onSparkle = () => {} }, { x = 0, y = 0, z = 0, yaw = 0, float = .5, wings: wingSize = 1, parent = scene } = {}) {
+export function createStella({ THREE, scene, sound = () => {}, reducedMotion = () => false, onSparkle = () => {} }, { x = 0, y = 0, z = 0, yaw = 0, float = .5, wings: wingSize = 1, expressive = false, parent = scene } = {}) {
   const look = LOOKS.stella;
-  const skin = glow(THREE, 0xbff2ea, .35);
+  const smoothGlow = (color, intensity, extra = {}) => new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: intensity, ...extra });
+  const skin = smoothGlow(0xbff2ea, .3);
   const character = createHumanoidCharacter({
     version: 1, id: 'stella',
     body: { preset: 'female', height: look.height, headSize: 1.35 },
@@ -849,42 +893,71 @@ export function createStella({ THREE, scene, sound = () => {}, reducedMotion = (
   const body = addGroup(THREE, root, 'Stella floating', 0, float, 0);
   body.add(character.root);
   const turn = createRigRotator(character), H = look.height, k = H / 1.82 * 1.35;
-  const head = character.joints.get('head'), hips = character.joints.get('hips'), chest = character.joints.get('chest');
-  // Hair like soft flames of light, rising and flickering.
-  const flame = glow(THREE, look.hair, 1), flames = [];
-  for (let i = 0; i < 9; i++) {
-    const a = i / 9 * TAU, f = part(THREE, head, new THREE.ConeGeometry(.045 * k, .2 * k, 5), flame, [Math.sin(a) * .08 * k, .22 * k, Math.cos(a) * .07 * k - .02 * k], [1, 1, 1], [Math.cos(a) * -.35, 0, Math.sin(a) * .35], 'Hair flame');
+  const J = name => character.joints.get(name), head = J('head'), hips = J('hips'), chest = J('chest'), spine = J('spine');
+  const bodyPart = (name, joint) => character.meshes.find(m => m.name === name && m.parent === joint);
+  // Hair of light: a smooth cap and tapered locks that rise and curl back like a soft flame
+  // (they flicker), a curl at each cheek.
+  const light = smoothGlow(look.hair, .8), flames = [];
+  part(THREE, head, new THREE.IcosahedronGeometry(.13 * k, 2), light, [0, .158 * k, -.03 * k], [1.07, .76, 1]);
+  const lock = [1, .74].map(size => strandGeometry(THREE, [[0, -.03, 0], [0, .06, -.012], [.006, .14, -.05], [.004, .2, -.11], [-.008, .225, -.17], [-.014, .215, -.205]].map(p => p.map(n => n * k * size)), [.05, .056, .046, .03, .014, .002].map(n => n * k * size), { sides: 7, flat: .7 }));
+  for (const [a, tier, lean] of [[0, 0, .15], [-.62, 0, .1], [.62, 0, .1], [-1.15, 1, .25], [1.15, 1, .25], [-1.9, 1, .5], [1.9, 1, .5], [-2.7, 1, .7], [2.7, 1, .7]]) {
+    const f = part(THREE, head, lock[tier], light, [Math.sin(a) * .085 * k, (.2 - (tier ? .03 : 0)) * k, (Math.cos(a) * .05 - .035) * k], [1, 1, 1], [-lean * .6, 0, -Math.sin(a) * .55], 'Hair flame');
     flames.push({ f, a });
   }
-  part(THREE, head, new THREE.IcosahedronGeometry(.13 * k, 1), flame, [0, .16 * k, -.02 * k], [1, .7, 1]);
-  // A soft glowing dress, wider at the hem.
-  const dress = glow(THREE, look.dress, .45);
-  part(THREE, hips, new THREE.CylinderGeometry(H * .09, H * .22, H * .34, 10, 1, true).translate(0, -H * .14, 0), new THREE.MeshLambertMaterial({ color: look.dress, emissive: look.dress, emissiveIntensity: .45, flatShading: true, side: THREE.DoubleSide }));
-  part(THREE, chest, new THREE.IcosahedronGeometry(H * .03, 0), glow(THREE, look.star, 1), [0, H * .07, H * .08], [1, 1, .4], [0, 0, 0], 'Star brooch');
-  void dress;
-  // Firefly wings: four see-through glowing leaves on her back.
-  const wingMaterial = new THREE.MeshBasicMaterial({ color: look.light, transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false });
-  const wingShape = new THREE.CircleGeometry(.5, 10).scale(.42, 1, 1).translate(0, .45, 0);
+  for (const s of [-1, 1]) part(THREE, head, strandGeometry(THREE, [[s * .108, .17, .05], [s * .134, .12, .052], [s * .136, .07, .04], [s * .12, .035, .05], [s * .104, .045, .062]].map(p => p.map(n => n * k)), [.016, .018, .014, .009, .002].map(n => n * k), { sides: 6 }), light);
+  // A thin gold tiara with a star over her brow.
+  const gold = smoothGlow(look.star, .55);
+  part(THREE, head, new THREE.TorusGeometry(.128 * k, .006 * k, 5, 22).rotateX(Math.PI / 2), gold, [0, .185 * k, -.004 * k], [1.02, 1, .96], [-.2, 0, 0]);
+  part(THREE, head, starGeometry(THREE, .034 * k, .015 * k, .012 * k), gold, [0, .212 * k, .118 * k], [1, 1, 1], [-.25, 0, 0], 'Tiara star');
+  // Her dress is a flower: a fitted bodice with a leaf collar, and two rows of petals over a soft skirt.
+  const petal = smoothGlow(look.dress, .32, { side: THREE.DoubleSide }), under = smoothGlow(0xd8fff4, .4, { side: THREE.DoubleSide });
+  const waist = rowsOf(bodyPart('waist', spine), { grow: 1.07 }), bust = rowsOf(bodyPart('top', chest), { grow: 1.07, to: H * .085 });
+  part(THREE, spine, shellGeometry(THREE, waist), petal); part(THREE, chest, shellGeometry(THREE, bust), petal);
+  part(THREE, hips, new THREE.TorusGeometry(1, .07, 5, 20).rotateX(Math.PI / 2), gold, [0, H * .078, 0], [H * .077, H * .075, H * .066]); // a gold cord
+  part(THREE, hips, shellGeometry(THREE, [[-H * .27, H * .17, H * .15], [-H * .2, H * .145, H * .127], [-H * .1, H * .118, H * .1], [0, H * .098, H * .08], [H * .08, H * .078, H * .064]], { segments: 16 }), under);
+  const petals = (count, length, width, flare, y0, turned, material) => {
+    const shape = leafGeometry(THREE, length, width).rotateZ(Math.PI).rotateX(-flare);
+    for (let i = 0; i < count; i++) { const a = (i + turned) / count * TAU; part(THREE, hips, shape, material, [Math.sin(a) * H * .07, y0, Math.cos(a) * H * .058], [1, 1, 1], [0, a, 0]); }
+  };
+  petals(8, H * .36, H * .17, .3, H * .07, .5, petal); petals(7, H * .24, H * .15, .5, H * .08, 0, petal);
+  const collar = leafGeometry(THREE, H * .11, H * .06).rotateZ(Math.PI).rotateX(-.95);
+  for (let i = 0; i < 7; i++) { const a = (i - 3) * .62; part(THREE, chest, collar, under, [Math.sin(a) * H * .035, H * .118, Math.cos(a) * H * .03], [1, 1, 1], [0, a, 0]); }
+  part(THREE, chest, starGeometry(THREE, H * .03, H * .013, H * .012), gold, [0, H * .062, H * .108], [1, 1, 1], [-.1, 0, 0], 'Star brooch');
+  for (const side of ['left', 'right']) { // puffed sleeves, pointed slippers
+    part(THREE, J(`${side}Shoulder`), new THREE.IcosahedronGeometry(H * .047, 2), petal, [0, -H * .022, 0], [1, 1.1, 1]);
+    part(THREE, J(`${side}Ankle`), strandGeometry(THREE, [[0, .012, -.045], [0, -.004, .01], [0, -.012, .07], [0, -.004, .125], [0, .03, .15]], [.026, .05, .046, .022, .002], { sides: 8, flat: .72 }), petal);
+  }
+  // Firefly wings: four leaves of light on her back, clear in the middle and bright at the rim.
+  const wingMaterial = new THREE.MeshBasicMaterial({ color: look.light, transparent: true, opacity: .75, side: THREE.DoubleSide, depthWrite: false, vertexColors: true });
+  const wingShape = leafGeometry(THREE, .95, .5), tints = [];
+  for (let i = 0; i < wingShape.attributes.position.count; i++) tints.push(1, 1, 1, i % 3 === 1 ? .22 : .85);
+  wingShape.setAttribute('color', new THREE.Float32BufferAttribute(tints, 4));
   const wings = [];
   for (const s of [-1, 1]) for (const [tilt, size] of [[.75, .9], [2.1, .6]]) {
     const wing = new THREE.Mesh(wingShape, wingMaterial);
+    wing.name = 'Firefly wing';
     wing.scale.setScalar(size * H * .5 * wingSize);
     wing.position.set(s * .04, H * .02, -H * .07);
     chest.add(wing);
     wings.push({ wing, s, tilt });
   }
-  // The twig wand with a star (right hand).
-  const wand = addGroup(THREE, character.joints.get('rightWrist'), 'Wand', 0, -.08, .03);
-  part(THREE, wand, new THREE.CylinderGeometry(.01, .014, .4, 5).translate(0, .2, 0), lambert(THREE, 0x8a6a44), [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
-  const star = part(THREE, wand, starGeometry(THREE, .09, .04, .025), glow(THREE, look.star, 1), [0, 0, .42], [1, 1, 1], [0, 0, 0], 'Wand star');
+  // The twig wand with a star and two little leaves (right hand).
+  const wand = addGroup(THREE, J('rightWrist'), 'Wand', 0, -.08, .03), twig = lambert(THREE, 0x8a6a44, { flatShading: false });
+  part(THREE, wand, strandGeometry(THREE, [[0, 0, -.08], [.006, .004, .05], [-.004, .008, .2], [.003, 0, .33], [0, 0, .42]], [.012, .014, .012, .01, .007], { sides: 6 }), twig);
+  for (const [s, at] of [[1, .24], [-1, .3]]) part(THREE, wand, leafGeometry(THREE, .08, .035), lambert(THREE, 0x7ec850, { side: THREE.DoubleSide }), [0, .006, at], [1, 1, 1], [Math.PI / 3, 0, s * -.9]);
+  const star = part(THREE, wand, starGeometry(THREE, .09, .04, .025), glow(THREE, look.star, 1), [0, 0, .44], [1, 1, 1], [0, 0, 0], 'Wand star');
   const hit = createHitBox(THREE, root, { radius: H * .5, y: float + H * .55, name: 'Stella hit area' });
   const at = new THREE.Vector3();
+  const face = expressive ? createNpcFace(character, { initialPhase: 1.3 }) : null; // (never with a merge of `faces`)
+  // What the film asks of her (0..1): `talk`, `point` (the wand stretched out before her, its star at
+  // chest height), `clasp` (hands together, moved), `open` (arms wide, a welcome), `look` (-1..1, + = her left).
+  const act = { talk: 0, point: 0, clasp: 0, open: 0, look: 0 }, eased = { ...act };
   let clock = x + z, w = { twirl: 0, wave: 0 }, want = { ...w }, spin = 0, sparkleWait = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, v) { want = { twirl: v ? 0 : hold(t, 0, .85), wave: v ? hold(t, 0, .8) : 0 }; },
     rest() { want = { twirl: 0, wave: 0 }; } });
   return {
-    id: 'stella', root, object: root, hit, character, wandStar: star,
+    id: 'stella', root, object: root, hit, character, wandStar: star, act,
     /** True while a tap reaction plays (story cues wait for it). */
     get busy() { return reaction.active; },
     onTap() { reaction.trigger(); sound('fairy'); },
@@ -907,10 +980,17 @@ export function createStella({ THREE, scene, sound = () => {}, reducedMotion = (
       turn('leftKnee', .5); turn('leftHip', -.25); turn('rightKnee', .25); // floating with her toes pointed
       turn('rightShoulder', -1.6 * w.wave - .8 * w.twirl, Math.sin(clock * 3) * .6 * w.wave, -.6 * w.wave - .6 * w.twirl); turn('rightElbow', -.3 * w.wave);
       turn('leftShoulder', -.6 * w.twirl, 0, .6 * w.twirl);
+      for (const key in act) eased[key] = ease(eased[key], act[key], dt, 5, 2.2);
+      const { point, clasp, open, talk } = eased, pose = (side, k, [a, b, c, e]) => { const s = side === 'left' ? 1 : -1; turn(`${side}Shoulder`, (a + .2) * k, b * k, (c - s * .35) * k); turn(`${side}Elbow`, (e + .5) * k); };
+      pose('right', point, [-.86, .14, .2, -1.01]); turn('rightWrist', .7 * point); wand.rotation.x = .8 * point; // (its star dips toward what she points at)
+      pose('left', Math.max(point * .5, talk * .6, open) * (1 - clasp), [-.35, .52, .4, -1.47]); pose('right', open * (1 - clasp) * (1 - point), [-.35, -.52, -.4, -1.47]);
+      pose('left', clasp, [-.11, -.7, .21, -2.06]); pose('right', clasp * (1 - point), [-.11, .7, -.2, -2.06]);
+      turn('spine', .12 * point, 0, Math.sin(clock * .9) * .03 * calm); turn('head', .06 * point + Math.sin(clock * 3.1) * .05 * talk, .7 * eased.look, .12 * clasp + Math.sin(clock * 1.7) * .05 * talk);
+      face?.update(dt, { expression: 'smile', talking: act.talk > .5, lookYaw: eased.look * .6, lookPitch: -.5 * point });
       sparkleWait -= dt;
       if ((w.twirl > .4 || w.wave > .4) && sparkleWait <= 0) { sparkleWait = .12; onSparkle(star.getWorldPosition(at)); }
     },
-    reset() { reaction.reset(); spin = 0; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+    reset() { face?.reset(); for (const key in act) act[key] = eased[key] = 0; reaction.reset(); spin = 0; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
   };
 }
 
