@@ -294,7 +294,7 @@ versions the current files; `tests/pwa.test.mjs` fails otherwise. Offline instal
 24 continuously refilled slots for verified downloads and reuse from the previous cache
 (user, 2026-12-26); prioritize thumbnails, shared modules and linked stories. Do not
 activate a partial release. Show update progress in the opening and Choose Story footer, counting only files
-downloaded from the network, not files reused from the previous cache (user, 2026-12-28); no gameplay HUD. Activate only on the visible opening/library or through the normal no-client worker lifecycle; never reload during a scene or when hidden. Pin older live clients to their release and retain their caches across activation. Use exact cache matches for static assets; only navigations
+downloaded from the network, not files reused from the previous cache (user, 2026-12-28); no gameplay HUD. Activate automatically on the visible opening (including returning home)/library or through the normal no-client worker lifecycle; retry deferred activation while safe without requiring a menu tap; never reload during a scene or when hidden. Pin older live clients to their release and retain their caches across activation. Use exact cache matches for static assets; only navigations
 need query-string fallback.
 
 Shared story checks live in `tests/helpers/story-checks.mjs` (not run on their own).

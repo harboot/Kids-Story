@@ -96,8 +96,9 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 - `pwa.js` checks for updates at startup and reports asset download progress from
   the installing worker. Returning readers may enter immediately; the first install waits
   for the verified cache or offers online reading on failure. Updates wait until the opening
-  or library is visible; the worker retains/pins live clients to their old release to avoid
-  mixing bundles.
+  or library is visible; returning to the homepage reopens the activation gate immediately.
+  Deferred activation is retried while safe, without another menu tap. The worker's single-window
+  gate and live-client release pins prevent interrupting play or mixing bundles (2027-01-01).
 
 - The installed worker reports the public story-count release number when available.
 
