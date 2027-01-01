@@ -61,5 +61,5 @@ export const facing = (from, to) => { const [ax, az] = Array.isArray(from) ? fro
  * A close-up of a thing that stands round the place and faces its middle: the camera glides to
  * the middle's side of it, `side` radians off the straight line.
  */
-export const closeUpOf = ([x, z], { y = 1.1, distance = 3.8, height = .9, side = .18, stay = 2.5, look = [x, y, z], ...options } = {}) =>
-  closeUpPlan({ look, angle: Math.atan2(-x, -z) + side, distance, height, stay, arrive: 1.25, back: 1.35, ...options });
+export const closeUpOf = ([x, z], { y = 1.1, distance = 3.8, height = .9, side = .18, stay = 2.5, look = [x, y, z], angle = Math.atan2(-x, -z) + side, ...options } = {}) =>
+  closeUpPlan({ look, angle, distance, height, stay, arrive: 1.25, back: 1.35, ...options });
