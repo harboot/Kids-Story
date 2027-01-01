@@ -31,14 +31,17 @@ export function surfaceHeight(x, z, t, swell = 1) {
  * `dawn` (scene 10) the sky glows orange and pink, the stars are gone and the moon
  * becomes the rising sun: a tap lifts it a little and its rays shine out.
  */
-export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { storm = false, dawn = false } = {}) {
+export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { storm = false, dawn = false, pilot = false } = {}) {
   const random = seededRandom(storm ? 4 : 15);
   const baseSwell = storm ? 2.3 : 1;
   let swell = baseSwell, surge = 0;
   // Water: one faceted plane whose vertices follow surfaceHeight. Flat shading comes
   // from the material, so no normals are recomputed per frame.
   const waterGeometry = new THREE.PlaneGeometry(90, 90, 60, 60).rotateX(-Math.PI / 2);
-  const water = new THREE.Mesh(waterGeometry, new THREE.MeshLambertMaterial({ color: storm ? STORM.water : dawn ? DAWN.water : NIGHT.water, emissive: dawn ? 0x2a1c2a : 0x06142a, flatShading: true }));
+  const waterOptions = { color: storm ? STORM.water : dawn ? DAWN.water : NIGHT.water, emissive: dawn ? 0x2a1c2a : 0x06142a, flatShading: true };
+  const water = new THREE.Mesh(waterGeometry, pilot
+    ? new THREE.MeshPhongMaterial({ ...waterOptions, shininess: 32, specular: 0x547aa5 })
+    : new THREE.MeshLambertMaterial(waterOptions));
   water.name = 'Sea surface';
   water.frustumCulled = false;
   scene.add(water);
@@ -88,7 +91,7 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
   moon.lookAt(0, .4, 0);
   moon.visible = !storm;
   const moonMaterial = new THREE.MeshBasicMaterial({ color: dawn ? DAWN.sun : 0xfff1c9, fog: false });
-  moon.add(new THREE.Mesh(new THREE.IcosahedronGeometry(6.5, 2), moonMaterial));
+  moon.add(new THREE.Mesh(pilot ? new THREE.SphereGeometry(6.5, 32, 20) : new THREE.IcosahedronGeometry(6.5, 2), moonMaterial));
   for (const [x, y, s] of [[-2, 2.6, 1.3], [1.9, 1.2, 1], [.4, 4.4, .7], [-3.6, .8, .6]]) {
     const crater = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), new THREE.MeshBasicMaterial({ color: 0xe8d9ae, fog: false }));
     crater.position.set(x, y, Math.sqrt(Math.max(0, 6.5 ** 2 - x * x - y * y)) - .3);
@@ -96,7 +99,12 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
     moon.add(crater);
   }
   const haloMaterial = new THREE.MeshBasicMaterial({ color: dawn ? 0xffb070 : 0xfff3c4, transparent: true, opacity: .14, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-  const halo = new THREE.Mesh(new THREE.IcosahedronGeometry(10, 1), haloMaterial);
+  const haloGeometry = pilot
+    ? fadedPlane(THREE, 23, 23, 16, 16, (x, y) => Math.max(0, 1 - Math.hypot(x, y)) ** 1.5)
+    : new THREE.IcosahedronGeometry(10, 1);
+  haloMaterial.vertexColors = pilot;
+  const halo = new THREE.Mesh(haloGeometry, haloMaterial);
+  if (pilot) { halo.position.z = -.5; haloMaterial.side = THREE.DoubleSide; }
   halo.name = 'Moon halo';
   moon.add(halo);
   const moonHit = createHitBox(THREE, moon, { radius: 7, y: 2.5, name: `${dawn ? 'sun' : 'moon'} hit area` });
@@ -120,8 +128,12 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
     const along = .12 + random() ** .8 * .82, side = (random() - .5) * (1 - along * .7) * 5;
     return { x: moonSpot.x * (1 - along) + side * .9, z: moonSpot.z * (1 - along) - side * .42, size: .25 + random() * .45, phase: random() * TAU, rate: .8 + random() * 1.2 };
   });
-  const glintMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, .35).rotateX(-Math.PI / 2),
+  const glintGeometry = pilot
+    ? fadedPlane(THREE, 1, .35, 4, 2, (x, y) => Math.max(0, 1 - x * x) * Math.max(0, 1 - y * y))
+    : new THREE.PlaneGeometry(1, .35);
+  const glintMesh = new THREE.InstancedMesh(glintGeometry.rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: dawn ? 0xffd27a : 0xfff0b8, transparent: true, opacity: dawn ? .7 : .55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), Math.max(1, glintCount));
+  glintMesh.material.vertexColors = pilot;
   glintMesh.name = 'Moonlight path';
   glintMesh.visible = !storm;
   glintMesh.frustumCulled = false;
@@ -247,6 +259,17 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
       ...(dawn ? [] : [{ id: 'sky', object: skyHit, pickObject: skyHit, hitArea: skyHit, onTap: skyBurst }]),
     ],
   };
+}
+
+// A static vertex-alpha gradient, avoiding extra textures and full-screen bloom.
+function fadedPlane(THREE, width, height, nx, ny, alpha) {
+  const geometry = new THREE.PlaneGeometry(width, height, nx, ny);
+  const p = geometry.attributes.position, colors = new Float32Array(p.count * 4);
+  for (let i = 0; i < p.count; i++) {
+    colors.set([1, 1, 1, alpha(p.getX(i) / (width / 2), p.getY(i) / (height / 2))], i * 4);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 4));
+  return geometry;
 }
 
 // Storm clouds (low poly clusters that drift), rain streaks (one instanced mesh)

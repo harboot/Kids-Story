@@ -3,6 +3,7 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { createFigure } from './figure.js';
+import { createTreasureFinish } from './treasure-finish.js';
 
 // Scene 3's sailing ship, strung with lanterns, and the young prince on its deck.
 // Original designs: a navy hull with a gold rail, cream sails and red pennants.
@@ -24,7 +25,7 @@ function hullGeometry(THREE) {
 }
 
 /** The prince's look, shared by every scene he appears in: a blue coat with gold cords and a red sash. */
-export function createPrinceCharacter({ expression = 'smile' } = {}) {
+export function createPrinceCharacter({ expression = 'smile', pilot = false } = {}) {
   return createFigure({
     version: 1, id: 'prince',
     body: { preset: 'slim', height: 1.75, headSize: 1.1 },
@@ -32,7 +33,7 @@ export function createPrinceCharacter({ expression = 'smile' } = {}) {
     skin: { color: '#e3b08c' },
     hair: { style: 'side_parted', color: '#3b2a1f' },
     clothing: { top: { style: 'jacket', color: '#2f5fb3', trimColor: '#e8b84a' }, bottom: { style: 'trousers', color: '#f1ead8' }, footwear: { style: 'boots', color: '#4a3024' } },
-  }, { buttons: 0xffd873, braidRows: true, epaulettes: 0xe8b84a, ribbonSash: 0xc93a45, belt: 0x5a3a28, stripe: 0xe8b84a, cuffs: 0x7a5238 });
+  }, { buttons: 0xffd873, braidRows: true, epaulettes: 0xe8b84a, ribbonSash: 0xc93a45, belt: 0x5a3a28, stripe: 0xe8b84a, cuffs: 0x7a5238 }, { pilot });
 }
 
 /**
@@ -40,12 +41,18 @@ export function createPrinceCharacter({ expression = 'smile' } = {}) {
  * lanterns; a tap then makes it lean further with flapping sails. `prince: false`
  * leaves the deck empty.
  */
-export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck = true }) {
+export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck = true, pilot = false }) {
   const { THREE, scene, kit, sea, sound = () => {}, reducedMotion = () => false } = ctx;
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Ship', x, 0, z, yaw);
   const body = addGroup(THREE, root, 'Ship body');
-  const navy = matte(0x27406b), gold = matte(0xe0b04a), deckWood = matte(0xb48a5a), cream = new THREE.MeshLambertMaterial({ color: 0xf3ead2, side: THREE.DoubleSide, flatShading: true });
+  const finish = pilot ? createTreasureFinish(THREE) : null;
+  const navy = finish?.wood(0x27406b) ?? matte(0x27406b);
+  const gold = finish?.metal(0xe0b04a) ?? matte(0xe0b04a);
+  const deckWood = finish?.wood(0xb48a5a) ?? matte(0xb48a5a);
+  const cream = pilot
+    ? new THREE.MeshStandardMaterial({ color: 0xf3ead2, side: THREE.DoubleSide, roughness: .92 })
+    : new THREE.MeshLambertMaterial({ color: 0xf3ead2, side: THREE.DoubleSide, flatShading: true });
   mesh(hullGeometry(THREE), navy, 0, 0, 0, 1, 1, 1, body);
   mesh(kit.box, deckWood, 0, 1.62, 0, 5.8, .1, 2.1, body);
   for (const side of [-1, 1]) mesh(kit.box, gold, -.1, 1.95, side * 1.08, 5.6, .08, .08, body); // gold rails
@@ -55,13 +62,21 @@ export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck =
   mesh(kit.box, navy, -2.6, 2.15, 0, 1.4, 1, 2, body);
   mesh(kit.box, gold, -2.6, 2.7, 0, 1.55, .1, 2.15, body);
   for (const side of [-1, 1]) for (const wx of [-2.95, -2.25]) mesh(kit.box, glow, wx, 2.2, side * 1.01, .32, .36, .04, body);
+  // One warm fill attached to the deck, not a light per lantern. No shadow pass.
+  if (pilot) {
+    const fill = new THREE.PointLight(0xffbd70, 15, 7, 2);
+    fill.name = 'Birthday lantern fill';
+    fill.position.set(-1.4, 3.4, 1.1);
+    body.add(fill);
+  }
   // Masts, sails, crow's nest and pennants.
   const masts = [], sails = [];
   for (const [mx, h, sail] of [[.6, 6, 1], [2.5, 4.6, .8]]) {
     const mast = addGroup(THREE, body, 'Ship mast', mx, 1.6, 0);
     mesh(new THREE.CylinderGeometry(.08, .11, 1, 6).translate(0, .5, 0), deckWood, 0, 0, 0, 1, h, 1, mast);
     for (const [y, w, hh] of [[h * .42, 2.2 * sail, 1.6 * sail], [h * .75, 1.7 * sail, 1.1 * sail]]) {
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 2, 1), cream);
+      const s = new THREE.Mesh(pilot ? birthdaySail(THREE) : new THREE.PlaneGeometry(1, 1, 2, 1), cream);
+      if (pilot) s.name = 'Curved birthday sail';
       s.scale.set(w, hh, 1);
       sails.push({ sail: s, w });
       s.position.set(0, y, 0);
@@ -113,7 +128,7 @@ export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck =
     rest() { ripple = -1; blink = 0; flutter = 0; lean = 0; } });
 
   // The prince: a Universal Humanoid in a blue jacket on the deck.
-  const prince = onDeck ? createPrinceCharacter() : null;
+  const prince = onDeck ? createPrinceCharacter({ pilot }) : null;
   const princeRoot = onDeck ? addGroup(THREE, body, 'Prince', -.6, 1.67, .55, .35) : null;
   if (onDeck) princeRoot.add(prince.root);
   const turn = onDeck ? createRigRotator(prince) : null;
@@ -172,4 +187,16 @@ export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck =
     },
     reset() { reaction.reset(); princeReaction.reset(); },
   };
+}
+
+// A modest curved cloth silhouette. Static geometry; existing mast animation stays intact.
+function birthdaySail(THREE) {
+  const geometry = new THREE.PlaneGeometry(1, 1, 8, 4);
+  const p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const u = p.getX(i) + .5, v = p.getY(i) + .5;
+    p.setZ(i, .32 * Math.sin(Math.PI * u) * Math.sin(Math.PI * v));
+  }
+  geometry.computeVertexNormals();
+  return geometry;
 }
