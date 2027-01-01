@@ -102,6 +102,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ### Scene 4: The Fairy Godmother (`godmother`)
 
+- Film baru.
 - File: `godmother-scene.js`. Kereta berdiri di luar jari-jari kamera (7,1). Dua tikus pertama (`mice.crew[0]`, `[1]`) menjadi kuda dan tetap
   tersembunyi setelah itu; empat lainnya tetap tikus.
 - Tongkat ibu peri ada di tangan kanannya; `cast` sekitar .3 berarti siap, 1 berarti mengayun.

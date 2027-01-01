@@ -50,7 +50,7 @@ export const WONDER_CINEMATICS = Object.freeze({
 /** Close-ups of what is small or far away. */
 const near = (look, angle, distance, height, more) => closeUpPlan({ look, angle, distance, height, from: GOODBYE_POSE, ...more });
 export const GOODBYE_CLOSE_UPS = Object.freeze({
-  coach: near([1, -1.1, -16.4], -.08, 13.7, 3.7), horses: near([4.3, -1.2, -16.4], -.25, 14.1, 3.7), bed: near([-4.6, .8, -2], .75, 3.3, 1.4), washstand: near([-2.75, 1, -3.6], .3, 2.7, 1.3), mirror: near([4.9, 1.35, -3], -.6, 3.1, .5),
+  coach: near([1, -1.1, -16.4], -.08, 13.7, 3.7), horses: near([4.3, -1.2, -16.4], -.2, 14, 4), bed: near([-4.6, .8, -2], .75, 3.3, 1.4), washstand: near([-2.75, 1, -3.6], .3, 2.7, 1.3), mirror: near([4.9, 1.35, -3], -.6, 3.1, .5),
   sewing: near([5.4, .95, -.6], -1, 3, 1.1), trunk: near([2.5, .6, -3.4], .1, 2.9, 1.2), chair: near([4.5, .8, 1.7], -.75, 3, .9), shelf: near([-6, 1.2, 1.3], 1.15, 3, .8), lantern: near([-1.75, 3.5, -2.8], .25, 3.2, -.3), nest: near([3.3, 4.6, -3.8], -.15, 3.2, -.5), cat: near([-2.7, .5, -.85], .45, 2.5, 1.1), mice: near([.9, .35, -1.2], .5, 2.4, 1.2),
 });
 

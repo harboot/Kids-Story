@@ -5,7 +5,7 @@ import { PUMPKIN_TIME as pumpkinTime } from '../stories/cinderella/pumpkin-watch
 import { GOWN_TIME as gownTime } from '../stories/cinderella/gown-watch.js';
 import { BALL_TIME as ballTime } from '../stories/cinderella/ball-watch.js';
 import { GOODBYE_FILM as BF, GOODBYE_STEPS as BS } from '../stories/cinderella/goodbye-watch.js';
-import { GODMOTHER_TIME as godmotherTime } from '../stories/cinderella/godmother-watch.js';
+import { GODMOTHER_STEPS as GS } from '../stories/cinderella/godmother-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
@@ -51,7 +51,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`goodbye: the cameras clear the fu
   }
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`godmother: the cameras clear the garden (scale ${scale})`, () => {
-  for (const plan of Object.values(GM.WONDER_CINEMATICS)) assertCameraClear(plan, GM.godmotherGround, 30, scale, GM.GODMOTHER_POSE);
+  for (const plan of [...Object.values(GM.WONDER_CINEMATICS), ...Object.values(GM.GODMOTHER_CLOSE_UPS)]) assertCameraClear(plan, GM.godmotherGround, 30, scale, GM.GODMOTHER_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`gown: the cameras clear the pond (scale ${scale})`, () => {
   for (const plan of Object.values(GW.WONDER_CINEMATICS)) assertCameraClear(plan, GW.gownGround, 30, scale, GW.GOWN_POSE);
@@ -254,21 +254,21 @@ test('goodbye: reduced motion starts with everybody in place', () => {
 });
 
 test('godmother: she appears, a pumpkin becomes a coach and two mice become horses; twice', () => {
-  const b = open(3), { GODMOTHER_STEPS: T } = GM, horses = () => b.target('coach').object.children.filter(node => node.name === 'Mouse horse'), shown = () => b.mice().filter(mouse => mouse.visible).length;
+  const b = open(3), T = GS, horses = () => b.target('coach').object.children.filter(node => node.name === 'Mouse horse'), shown = () => b.mice().filter(mouse => mouse.visible).length;
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, godmotherTime);
-    to(1); assert.ok(!b.find('Fairy godmother').visible && !b.find('Coach trimmings').visible && horses().every(horse => !horse.visible)); assert.equal(shown(), 6); assert.ok(b.find('Skirt').scale.y < .7, 'she kneels');
+    const to = filmTo(b.scene, same);
+    to(4.5); assert.ok(!b.find('Fairy godmother').visible && !b.find('Coach trimmings').visible && horses().every(horse => !horse.visible)); assert.equal(shown(), 6); assert.ok(b.find('Skirt').scale.y < .7, 'she kneels');
     to(T.appear[1] + .1); assert.ok(b.find('Fairy godmother').visible && Math.abs(b.at('Fairy godmother').y) < .02, 'the godmother has landed');
     to(T.cast[0]); const readyTip = b.at('Wand star').y;
     let highestTip = readyTip;
-    for (let beat = .24; beat <= 1.4; beat += .06) {
+    for (let beat = .24; beat <= 3; beat += .08) {
       to(T.cast[0] + beat);
       highestTip = Math.max(highestTip, b.at('Wand star').y);
     }
     assert.ok(highestTip > readyTip + .8, `the wand rises during the stroke (${readyTip.toFixed(2)} to ${highestTip.toFixed(2)})`);
     to(T.grow[1] + .1); assert.ok(b.find('Coach trimmings').scale.x > .99, 'a coach');
     to(T.horses[0]); b.mice().slice(0, 2).forEach((mouse, i) => { const at = horses()[i].getWorldPosition(new THREE.Vector3()); assert.ok(Math.hypot(mouse.position.x - at.x, mouse.position.z - at.z) < .1, `mouse ${i} is in the harness`); });
-    to(T.settle + .3); assert.ok(horses().every(horse => horse.visible && horse.scale.x > .99)); assert.equal(shown(), 4);
+    to(T.joy[1]); assert.ok(horses().every(horse => horse.visible && horse.scale.x > .99)); assert.equal(shown(), 4);
     b.scene.reset();
     assert.ok(!b.scene.watch.playing && b.target('cinderella').cinematic(), 'Play tap is ready after Watch');
   }

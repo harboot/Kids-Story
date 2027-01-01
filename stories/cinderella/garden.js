@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createPatternGround, distanceToPath, hash2, pickTone, waves } from '../../core/terrain.js';
+import { createGreenery } from './greenery.js';
 import { createFarPalace } from './palace.js';
 import { TAU, createInstances, createPropSet, createReaction, lambert } from './props.js';
 
@@ -34,9 +35,11 @@ export function createGarden(THREE, scene, kit, { sound = () => {} } = {}) {
   const pickets = createInstances(THREE, scene, 'Fence pickets', new THREE.BoxGeometry(.2, 1.1, .08), cream, 160), tips = createInstances(THREE, scene, 'Fence tips', new THREE.ConeGeometry(.15, .22, 4).rotateY(Math.PI / 4), cream, 160);
   for (let i = 0; i < 160; i++) { const side = i % 4, k = (Math.floor(i / 4) + .5) / 40 * 2 - 1, d = k * G.fence, [x, z, yaw] = [[d, -G.fence, 0], [G.fence, d, Math.PI / 2], [d, G.fence, 0], [-G.fence, d, Math.PI / 2]][side], s = side === 3 && Math.abs(d + .6) < 1.6 ? .001 : 1; pickets.put(i, [x, .55, z], s, [0, yaw, 0]); tips.put(i, [x, 1.2, z], [s, s, s * .5], [0, yaw, 0]); }
   for (const s of [-1, 1]) for (const y of [.35, .8]) { mesh(box, cream, 0, y, s * G.fence, G.fence * 2, .09, .06); if (s > 0) mesh(box, cream, G.fence, y, 0, .06, .09, G.fence * 2); else for (const [z0, z1] of [[-G.fence, -2.3], [1.1, G.fence]]) mesh(box, cream, -G.fence, y, (z0 + z1) / 2, .06, .09, z1 - z0); }
-  const trunks = createInstances(THREE, scene, 'Night tree trunks', drum(.22, .34, 1, 7), dark, 24), crowns = createInstances(THREE, scene, 'Night tree crowns', new THREE.IcosahedronGeometry(1, 1), matte(0x3f7a68), 72);
-  for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + .15 * hash2(i, 2), r = 20 + 9 * hash2(i, 6), x = Math.sin(a) * r, z = Math.cos(a) * r, h = 2.4 + 1.5 * hash2(i, 1), s = Math.abs(Math.atan2(x + 1, -z) + .36) < .2 || (x > 6 && Math.abs(z + 12) < 7) ? .001 : 1; trunks.put(i, [x, h / 2, z], [s, h * s, s]); [[0, .8, 0, 1.8], [1, .1, .2, 1.25], [-1, .2, -.2, 1.3]].forEach(([dx, dy, dz, q], j) => crowns.put(i * 3 + j, [x + dx, h + dy, z + dz], q * s)); }
-
+  const beds = [[G.pumpkins, 2.5], [G.cabbages, 2], [G.barrow, 1.2], [G.hives, 1.2], [G.bath, .8], [G.scarecrow, .4], [G.tree, .8], [[G.coach[0] + 2, G.coach[1]], 3.4]];
+  createGreenery(THREE, scene, { season: 'night', from: 18, count: 210, tufts: 1700, reach: 21, pines: .3, near: [[-12.2, -11.6, 4.6], [-10.6, 11.4, 4.2], [11.6, 11.2, 4.4, 'poplar'], [12, 8.6, 5, 'poplar']],
+    open: (x, z) => Math.hypot(x, z) > 3.3 && distanceToPath(PATH, x, z) > 1.1 && Math.abs(Math.max(Math.abs(x), Math.abs(z)) - G.fence) > .35 && !(x > 9.5 && z < -9.5) && beds.every(([[px, pz], r]) => Math.hypot(x - px, z - pz) > r),
+    // Free: the way to the palace, and the house.
+    trees: (x, z) => Math.abs(Math.atan2(x + 1, -z) + .36) > .2 && !(x > 6 && Math.abs(z + 14) < 9) && Math.hypot(x + 20, z + 1) > 4 });
   // The back of the house with its warm windows: a tap makes them blink.
   prop('house', 'House at night', [15.5, -15.5], -.72, { y: 3.4, radius: 2.6 }, 'shutters', object => {
     mesh(box, matte(0x9a8ca4), 0, 2.7, 0, 9, 5.4, 4.6, object); for (const s of [-1, 1]) mesh(box, matte(0x7a4a5a), 0, 6.6, s * 1.35, 9.8, .24, 3.9, object).rotation.x = s * .8; mesh(drum(1.3, 1.4, 7.2, 12), matte(0xa898b0), -4.9, 3.6, .8, 1, 1, 1, object); mesh(new THREE.ConeGeometry(1.8, 3, 12), matte(0x7a4a5a), -4.9, 8.7, .8, 1, 1, 1, object); for (const x of [-4.4, -1.5, 1.5, 4.4]) mesh(box, dark, x, 2.7, 2.31, .22, 5.4, .1, object); mesh(box, dark, 0, 2.85, 2.32, 9, .22, .1, object); mesh(box, dark, 0, 1.1, 2.33, 1.1, 2.2, .08, object);
