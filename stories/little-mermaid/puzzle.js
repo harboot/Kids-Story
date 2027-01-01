@@ -1,15 +1,15 @@
 import { createSceneKit } from '../../core/scene-kit.js';
 import { disposeObjectTree } from '../../core/scene-loader.js';
-import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStorySound } from './audio.js';
-import { createGrotto, grottoHeight } from './puzzle-grotto.js';
+import { createPuzzleFloor, createPuzzleSea } from './puzzle-sea.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
+import { lightSea } from './under-the-sea-scene.js';
 import { createCrab, createStarfish } from './seabed-creatures.js';
 import { createChest, createMirror, createMusicBox, createSpoon } from './treasures.js';
 
-// The puzzle of the closing page: seven things of scene 2 go back to their places in the
-// Little Mermaid's treasure grotto. Each is the scene's own live model, so a placed item
-// plays the same reaction as in the story (the mermaid, the chest and the mirror add to it here).
+// The puzzle of the closing page: seven things of scene 2 go back to their places on the
+// sea floor (puzzle-sea.js). Each is the scene's own live model, so a placed item
+// plays the same reaction as in the story (the mermaid, the chest, the mirror and the spoon have their own here).
 const TAU = Math.PI * 2;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - (b - edge)) / edge));
@@ -24,17 +24,19 @@ export const PUZZLE_PLACES = Object.freeze({
   starfish: { at: [1.05, 1.5], size: 1.3, rotation: [1, 0, 0] },
   hero: { at: [0, -.75], size: 3, rotation: [0, 0, 0], float: .2 },
 });
+const LEVEL = Object.values(PUZZLE_PLACES).map(({ at: [x, z], size, float }) => ({ x, z, r: float ? .6 : size * .42 }));
+export const puzzleFloor = createPuzzleFloor(LEVEL);
 export const SWIM_TIME = 2.6;
 
 export function createMermaidPuzzle({ THREE, audio, reducedMotion = () => false }) {
   const scene = new THREE.Scene();
   try {
     const kit = createSceneKit(THREE, scene, { flatShading: true });
-    setupSceneLighting(THREE, scene, { sky: 0x35428a, hemisphere: [0xdffaff, 0x6a6fb0, 2.3], sun: { color: 0xfff0d0, intensity: 2, position: [-3, 9, 7] } });
+    lightSea(THREE, scene);
     const play = createStorySound(audio);
     let quiet = false; // one sound for everybody when all move together
     const sound = key => { if (!quiet) play(key); };
-    const grotto = createGrotto({ THREE, scene, kit, sound, reducedMotion }), { bubbles, sparkles } = grotto;
+    const surround = createPuzzleSea({ THREE, scene, kit, sound, reducedMotion }, { height: puzzleFloor, places: LEVEL }), { bubbles, sparkles } = surround;
     // Each model stands at the middle of its own group, on a floor of height 0. Its bubbles
     // come from here (the models would send them from their place in the story).
     const models = {};
@@ -55,10 +57,11 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion = () => false 
 
     // The mermaid swims one round and waves; the chest opens wide and lets its bubbles out.
     const { hero, chest } = models, lid = chest.root.getObjectByName('Chest lid'), travel = hero.travel;
-    let swim = -1, open = -1, ajar = 0, puffs = 0, shine = -1;
+    let swim = -1, open = -1, ajar = 0, puffs = 0, shine = -1, turn = 0, turned = 0;
     const actions = {
       hero() { swim = 0; sound('mermaid'); },
       chest() { open = 0; puffs = 0; sound('chest'); },
+      spoon() { turned += TAU; sound('spoon'); }, // one more whole turn, so it always ends lying as its silhouette
       mirror() { shine = 0; models.mirror.onTap(); }, // it turns with its beam of light
     };
     function updateHero(dt) {
@@ -94,6 +97,13 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion = () => false 
         models.mirror.model.rotation.y = Math.sin(shine * TAU) * .6 * Math.sin(shine * Math.PI) * (reducedMotion() ? .3 : 1);
         if (shine === 1) shine = -1;
       }
+      if (turn !== turned) {
+        const left = turned - turn;
+        turn = left < .004 ? turned : turn + Math.min(left * 2.4, 5) * dt;
+        models.spoon.model.rotation.y = turn;
+        models.spoon.model.position.y = .45 * smooth((turned - turn) / 2) * smooth((TAU - left) / .8 + .15) * (reducedMotion() ? .3 : 1);
+        if (turn === turned) turn = turned = 0;
+      }
       updateChest(dt); // after the chest's own idle pose
     };
     update(1 / 60, 0); // the pose the silhouettes are made from
@@ -101,7 +111,7 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion = () => false 
     const pieces = Object.entries(PUZZLE_PLACES).map(([id, { at: [x, z], size, rotation, float = 0 }]) => {
       const { model, root, onTap, reset } = models[id], at = new THREE.Vector3();
       return {
-        id, model, size, rotation, position: [x, grottoHeight(x, z) + float, z],
+        id, model, size, rotation, position: [x, puzzleFloor(x, z) + float, z],
         act({ together = false } = {}) {
           quiet = together;
           try { (actions[id] ?? onTap)(); } finally { quiet = false; }
@@ -114,10 +124,10 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion = () => false 
     });
     return {
       scene, pieces, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 1.5, -.4], fit: [4.15, 2.95], yawLimit: .4 },
-      update(dt, time) { grotto.update(dt); update(dt, time); },
-      celebrate() { play('cheer'); grotto.celebrate(); },
-      reset() { swim = open = shine = -1; ajar = 0; models.mirror.model.rotation.y = 0; travel.weight = travel.swim = travel.greet = 0; grotto.reset(); },
+      camera: { direction: [0, .21, 1], target: [0, 1.5, -.4], fit: [4.15, 2.95], yawLimit: .4, fog: [3, 36] },
+      update(dt, time) { surround.update(dt); update(dt, time); },
+      celebrate() { quiet = true; try { surround.celebrate(); } finally { quiet = false; } play('cheer'); },
+      reset() { swim = open = shine = -1; turn = turned = 0; models.spoon.model.rotation.y = models.spoon.model.position.y = 0; ajar = 0; models.mirror.model.rotation.y = 0; travel.weight = travel.swim = travel.greet = 0; surround.reset(); },
     };
   } catch (error) { disposeObjectTree(scene); throw error; }
 }

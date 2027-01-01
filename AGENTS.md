@@ -5,7 +5,7 @@
 Kids Story is an interactive 3D story for young children. Each story (for example
 Little Mermaid) has a few scenes, and each scene is one moment of the story. There is
 no arranging, dragging, inventory or score: the child rotates the scene and taps
-objects to see them react. The one exception is the puzzle on a closing page (`core/puzzle.js`; user, 2027-01-01).
+objects to see them react. The one exception is the puzzle on a closing page ([docs/PUZZLE.md](docs/PUZZLE.md); user, 2027-01-01).
 
 - Landscape and portrait are both supported. UI words come from `core/i18n.js` (`core/lang/en.js` and `id.js`, same keys): never write UI text in code or only in `index.html`. Story text is English in `metadata.js` and `reading.js`; every story has every language (a test checks it): a translation is `stories/<id>/lang/<code>.js`, listed as `translations` in the story's `index.js`, with its gallery title in `stories/titles.js` (`core/story-text.js`). Change a translation with its English text. English is the first language of every reader (user, 2026-12-24). Readers change it with the language button on the homepage (saved on the device); `?lang=id` opens a link in Indonesian.
   Optional recorded narration is explicitly downloaded per language; device speech is not used for Watch.

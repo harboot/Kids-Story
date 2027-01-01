@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/little-mermaid/index.js';
 import { SOUNDS } from '../stories/little-mermaid/audio.js';
-import { createMermaidPuzzle, PUZZLE_PLACES } from '../stories/little-mermaid/puzzle.js';
-import { grottoHeight } from '../stories/little-mermaid/puzzle-grotto.js';
+import { createMermaidPuzzle, puzzleFloor, PUZZLE_PLACES } from '../stories/little-mermaid/puzzle.js';
 import { framePuzzle, openPuzzle, placePiece, PUZZLE_TIMES } from '../core/puzzle.js';
 
 const SCREENS = [[844, 390], [390, 844], [1180, 820], [820, 1180], [667, 375]];
@@ -43,7 +42,7 @@ test('the camera never enters the floor and the decoration leaves the places fre
   const config = createMermaidPuzzle({ THREE }), camera = new THREE.PerspectiveCamera();
   for (const [width, height] of SCREENS) for (const yaw of [-config.camera.yawLimit, 0, config.camera.yawLimit]) {
     framePuzzle(THREE, camera, config.camera, { width, height, yaw });
-    assert.ok(camera.position.y > grottoHeight(camera.position.x, camera.position.z) + 1);
+    assert.ok(camera.position.y > puzzleFloor(camera.position.x, camera.position.z) + 1);
   }
 });
 
@@ -62,6 +61,10 @@ test('every item plays a visible action of about two seconds and comes back to i
     for (; time < 5; time += 1 / 30) config.update(1 / 30, time);
     assert.ok(new THREE.Box3().setFromObject(item.model, true).getCenter(new THREE.Vector3()).toArray().every(Number.isFinite));
   }
+  // Started again halfway, the spoon still ends lying as its silhouette.
+  const spoon = config.pieces[0], rest = shape(spoon.model);
+  for (const pause of [.7, 1.1, 5]) { spoon.act(); for (let t = 0; t < pause; t += 1 / 30) config.update(1 / 30, t); }
+  assert.ok(far(shape(spoon.model), rest) < .03);
   played.length = 0;
   config.celebrate();
   for (const item of config.pieces) item.act({ together: true });
@@ -95,7 +98,7 @@ test('items go home one by one, come alive at once, can be tapped again and can 
   for (const piece of config.pieces) { const act = piece.act; piece.act = options => { acted.push([piece.id, options.together]); act(options); }; }
   const celebrate = config.celebrate; config.celebrate = () => { celebrated++; celebrate(); };
   openPuzzle({ THREE, root: page.root, view: page.view, config, onClose: () => closed++ });
-  const overlay = page.root.children.at(-1), [, surface, back, corner, replay] = overlay.children, [progress, tray] = corner.children;
+  const overlay = page.root.children.at(-1), [, surface, logo, back, corner, replay] = overlay.children, [progress, tray] = corner.children;
   const camera = new THREE.PerspectiveCamera();
   framePuzzle(THREE, camera, config.camera, { width: 844, height: 390 });
   const place = id => {
@@ -104,6 +107,8 @@ test('items go home one by one, come alive at once, can be tapped again and can 
   };
   page.run(.2);
   assert.equal(progress.textContent, '0 / 7');
+  assert.match(logo.src, /harboot-story-logo\.webp$/);
+  assert.ok(replay['aria-label'] && !replay.textContent, 'play again is an icon');
   // Let go in the wrong place: it glides back into the box.
   tray.fire('pointerdown', { clientX: 60, clientY: 300 }); tray.fire('pointermove', { clientX: 800, clientY: 20 });
   page.run(.2); tray.fire('pointerup'); page.run(.6);

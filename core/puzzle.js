@@ -1,6 +1,7 @@
 import { disposeObjectTree } from './scene-loader.js';
 import { createPuzzleGlow, MODEL_LAYER, SILHOUETTE_LAYER } from './puzzle-glow.js';
 import { t } from './i18n.js';
+import { siteUrl } from './site-url.js';
 
 // A puzzle: the child drags items out of a white box onto their silhouettes, one at a
 // time. A placed item comes to life and plays its action at once, while the next one can
@@ -54,7 +55,7 @@ export function placePiece(THREE, scene, { id, model, position, rotation = [0, 0
 /**
  * Frames the place on any screen: far enough that `fit` ([half width, half height] around
  * the target) is visible, with a wider view on an upright screen. `yaw` turns the camera
- * round the target. On a wide screen the picture moves right, clear of the box.
+ * round the target. `fog` ([near, far]) counts from the target. On a wide screen the picture moves right, clear of the box.
  */
 export function framePuzzle(THREE, camera, { direction, target, fit, fov = [38, 56] }, { width, height, yaw = 0 }) {
   const aspect = width / Math.max(height, 1), wide = aspect >= 1;
@@ -155,9 +156,13 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   const back = element('button', { position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', left: 'calc(12px + env(safe-area-inset-left))', width: '56px', height: '56px',
     fontSize: '28px', borderRadius: '50%', color: '#1d3557', background: 'white', border: '0', boxShadow: '0 3px 10px #06284a44' }, t('puzzle.back'));
   back.textContent = '←';
-  const replay = element('button', { position: 'absolute', bottom: 'calc(22px + env(safe-area-inset-bottom))', left: '50%', transform: 'translateX(-50%)', font: 'bold 22px sans-serif',
-    color: '#1d3557', border: '0', borderRadius: '24px', padding: '14px 28px', background: 'white', boxShadow: '0 4px 14px #06284a55' });
-  replay.textContent = t('puzzle.again');
+  // Play again: an icon only, beside Back (user, 2027-01-01).
+  const replay = element('button', { position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', left: 'calc(80px + env(safe-area-inset-left))', width: '56px', height: '56px',
+    padding: '14px', borderRadius: '50%', color: '#1d3557', background: 'white', border: '0', boxShadow: '0 3px 10px #06284a44' }, t('puzzle.again'));
+  replay.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.6h-4.6"/></svg>';
+  const logo = element('img', { position: 'absolute', right: 'calc(12px + env(safe-area-inset-right))', bottom: 'calc(12px + env(safe-area-inset-bottom))', width: 'clamp(78px,11vw,118px)', maxHeight: '46px',
+    objectFit: 'contain', opacity: '.82', pointerEvents: 'none', userSelect: 'none' });
+  logo.src = siteUrl('assets/harboot-story-logo.webp'); logo.alt = 'Harboot Interactive Story'; logo.draggable = false;
   replay.hidden = true;
   corner.append(progress, tray);
 
@@ -202,12 +207,15 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
 
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', visibility: 'visible', pointerEvents: 'none' });
     mounted = true;
-    overlay.append(canvas, surface, back, corner, replay); root.append(overlay);
+    overlay.append(canvas, surface, logo, back, corner, replay); root.append(overlay);
     inertStates = Array.from(root.children).filter(node => node !== overlay).map(node => [node, node.inert]);
     for (const [node] of inertStates) node.inert = true;
     window.addEventListener('pagehide', onPageHide);
 
-    const pose = () => framePuzzle(THREE, camera, config.camera, { width, height, yaw });
+    const pose = () => {
+      const distance = framePuzzle(THREE, camera, config.camera, { width, height, yaw }), haze = config.camera.fog;
+      if (scene.fog && haze) { scene.fog.near = distance + haze[0]; scene.fog.far = distance + haze[1]; } // equally clear on every screen
+    };
     const measureBox = () => {
       const r = tray.getBoundingClientRect(), o = overlay.getBoundingClientRect();
       trayRect = { left: r.left - o.left + tray.clientLeft, top: r.top - o.top + tray.clientTop, width: tray.clientWidth, height: tray.clientHeight };
@@ -385,7 +393,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       last = now;
       const { renderer } = view, showing = items.some(item => item.silhouette.visible);
       if (showing) glow.mask(renderer, scene, camera);
-      if (view.render(scene, true, camera)) {
+      if (view.render(scene, true, camera, true)) {
         const auto = renderer.autoClear;
         try {
           renderer.autoClear = false;

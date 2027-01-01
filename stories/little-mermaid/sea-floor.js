@@ -34,9 +34,10 @@ export function seaFloorHeight(x, z) {
 /**
  * The undersea diorama, shared by the Little Mermaid's sea-floor scenes. `seed`
  * varies the layout; `clear` lists circles ({ x, z, r }) kept free of kelp, coral
- * and pebbles for a scene's own set pieces (scenery there moves outward).
+ * and pebbles for a scene's own set pieces (scenery there moves outward). `height` shapes
+ * another floor (the puzzle's slope), `segments` how finely.
  */
-export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { seed = 7, clear = [] } = {}) {
+export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { seed = 7, clear = [], height = seaFloorHeight, segments = 56 } = {}) {
   const { matte, mesh } = kit;
   const random = seededRandom(seed);
   const blocked = (x, z, pad = 0) => clear.some(c => Math.hypot(x - c.x, z - c.z) < c.r + pad);
@@ -65,7 +66,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   // Sand with soft ripples; darker and greener toward the cliffs.
   const sand = new THREE.Color(0xeedb9f), ripple = new THREE.Color(0xd6c088), moss = new THREE.Color(0x7f9d7a);
   const floor = createGroundMesh(THREE, {
-    size: [64, 64], segments: [56, 56], height: seaFloorHeight, name: 'Sea floor',
+    size: [64, 64], segments: [segments, segments], height, name: 'Sea floor',
     tint(x, z, color) {
       const r = Math.hypot(x, z);
       color.copy(sand).lerp(ripple, .5 + .5 * Math.sin(x * 1.6 + z * 1.1 + Math.sin(z * .7) * 2));
@@ -79,7 +80,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   const cliffs = addGroup(THREE, scene, 'Rock cliffs');
   for (let i = 0; i < 22; i++) {
     const a = i / 22 * TAU + between(-.08, .08), r = SEA.cliffRadius + between(-1, 1.6);
-    const x = Math.sin(a) * r, z = Math.cos(a) * r, base = seaFloorHeight(x, z);
+    const x = Math.sin(a) * r, z = Math.cos(a) * r, base = height(x, z);
     const w = between(3.4, 5), h = between(3.5, 6.5);
     mesh(kit.facet, matte(cliffColors[i % 4]), x, base + h * .45, z, w, h, w * .8, cliffs).rotation.set(between(-.2, .2), a, between(-.15, .15));
     if (i % 2 === 0) mesh(kit.facet, matte(cliffColors[(i + 1) % 4]), x * .97, base + h * 1.05, z * .97, w * .65, h * .6, w * .55, cliffs).rotation.y = a + 1;
@@ -89,7 +90,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   for (let i = 0; i < 12; i++) {
     const a = i / 12 * TAU + between(0, .4), r = freeRadius(a, between(4.6, 8.2), .5);
     const x = Math.sin(a) * r, z = Math.cos(a) * r, s = between(.25, .7);
-    mesh(kit.facet, matte(cliffColors[i % 4]), x, seaFloorHeight(x, z) + s * .3, z, s * 1.3, s * .8, s, pebbles).rotation.y = a;
+    mesh(kit.facet, matte(cliffColors[i % 4]), x, height(x, z) + s * .3, z, s * 1.3, s * .8, s, pebbles).rotation.y = a;
   }
 
   // Coral gardens: six patches spread around, each mixing a few coral shapes.
@@ -137,7 +138,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     for (let k = 0; k < 4; k++) {
       const x = between(-.9, .9), z = between(-.6, .6);
       const coral = makers[(p + k) % 4](patch, coralColors[(p * 2 + k) % coralColors.length]);
-      coral.position.set(x, seaFloorHeight(patch.position.x + x, patch.position.z + z), z);
+      coral.position.set(x, height(patch.position.x + x, patch.position.z + z), z);
       coral.scale.setScalar(between(.8, 1.3));
       coral.rotation.y = between(0, TAU);
     }
@@ -146,7 +147,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     const reaction = createTapReaction({ duration: 1.6, variations: 1,
       apply(t) { const e = pulse(t) * (reducedMotion() ? .3 : 1); patch.scale.set(1 - e * .08, 1 + e * .18, 1 - e * .08); },
       rest() { patch.scale.setScalar(1); } });
-    taps.push({ id: `coral-${p + 1}`, object: patch, hit, reaction, sound: 'coral', emitAt: { x: patch.position.x, y: seaFloorHeight(patch.position.x, patch.position.z) + .6, z: patch.position.z } });
+    taps.push({ id: `coral-${p + 1}`, object: patch, hit, reaction, sound: 'coral', emitAt: { x: patch.position.x, y: height(patch.position.x, patch.position.z) + .6, z: patch.position.z } });
   }
 
   // Kelp: tall segmented stems that sway from the root up. The joints are plain
@@ -160,7 +161,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     let a = (i + .5) / 16 * TAU;
     for (let k = 0; k < 40 && blocked(Math.sin(a) * r, Math.cos(a) * r, .5); k++) a += way * .08;
     const x = Math.sin(a) * r, z = Math.cos(a) * r;
-    const tuft = addGroup(THREE, scene, 'Kelp', x, seaFloorHeight(x, z), z);
+    const tuft = addGroup(THREE, scene, 'Kelp', x, height(x, z), z);
     kelpTufts.push(tuft);
     plants.push(tuft);
     const sway = { boost: 0, clock: 0, tilt: 0 };
@@ -196,7 +197,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   placeKelp();
 
   // The sea king's palace, far behind the cliffs and softened by fog.
-  const palace = addGroup(THREE, scene, 'Sea palace', 0, seaFloorHeight(0, -27), -27);
+  const palace = addGroup(THREE, scene, 'Sea palace', 0, height(0, -27), -27);
   const palaceStone = matte(0x8fc4cf), palaceRoof = matte(0x5ea3b5);
   palace.scale.setScalar(1.4);
   mesh(kit.box, palaceStone, 0, 2.2, 0, 7, 4.4, 3, palace);
@@ -229,13 +230,13 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   const bubbles = createBubbles(THREE, scene, { count: 64, ceiling: 10 });
   const vents = Array.from({ length: 5 }, (_, i) => {
     const a = i / 5 * TAU + 1.1, r = between(4.5, 7.5), x = Math.sin(a) * r, z = Math.cos(a) * r;
-    return { x, y: seaFloorHeight(x, z) + .1, z, wait: between(.3, 3) };
+    return { x, y: height(x, z) + .1, z, wait: between(.3, 3) };
   });
 
   let time = 0;
   return {
     bubbles,
-    height: seaFloorHeight,
+    height,
     /**
      * Hides the kelp and coral that would stand between a still camera and what it films
      * (within `width` of the line from `eye` to `look`); `clearView()` brings them back.
