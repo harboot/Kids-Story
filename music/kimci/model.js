@@ -9,7 +9,7 @@ import { createMold, sheet, strand } from '../mold.js';
 const { Group, Mesh, Vector3, Quaternion, Matrix4 } = THREE;
 export const WAIST = .86, HEAD = { y: .72, size: [.4, .36, .37] }, EAR = { length: .8, x: .17, y: .3 };
 const SHOULDER = [.17, .29, 0], ARM = [.25, .25], HIP = [.1, .72], LEG = [.335, .325], ANKLE = .1, FINGERS = [-.036, -.012, .012, .036];
-const INK = { skin: 0xffe3d3, blush: 0xf7a8a0, hair: 0xf7f3f5, shade: 0xe3dbe8, cream: 0xf3dfb4, fur: 0xfffaf3, dress: 0xf4eee8, fold: 0xe6dcd8, belt: 0x352a2c, gold: 0xd9a748,
+const INK = { skin: 0xffeadd, blush: 0xf7a8a0, hair: 0xf7f3f5, shade: 0xe3dbe8, cream: 0xf3dfb4, fur: 0xfffaf3, dress: 0xf4eee8, fold: 0xe6dcd8, belt: 0x352a2c, gold: 0xd9a748,
   tights: 0xf1e6e2, shoe: 0x241f24, lash: 0x3b2b36, iris: 0x3f8fe0, deep: 0x1d3f86, light: 0x9fdcff, mouth: 0x9c3442, tongue: 0xf08a8a, ear: 0xfaf5f3, inner: 0xf3b0ae };
 
 /** A place on the front of the face at (x, y) from the head's middle, `lift` above the skin, and the turn that lays a flat thing on it. */
@@ -74,7 +74,7 @@ export function createKimci() {
   const legs = [-1, 1].map(side => {
     const thigh = group(object, 0, 0, 0), shin = group(object, 0, 0, 0), foot = group(object, 0, 0, 0), name = side < 0 ? 'right' : 'left';
     part(thigh, `${name} thigh`, createMold().loft(INK.tights, [[-.335, .062, .063], [-.15, .078, .08], [.02, .088, .09]], 10));
-    part(shin, `${name} shin`, createMold().loft(INK.tights, [[-.325, .044, .045], [-.12, .064, .067], [.01, .062, .063]], 10));
+    part(shin, `${name} shin`, createMold().loft(INK.tights, [[-.325, .044, .045], [-.12, .064, .067], [0, .066, .067]], 10).smooth(INK.tights, [0, 0, 0], [.068, .068, .069]));
     part(foot, `${name} shoe`, createMold()
       .fur(INK.fur, .055, .06, .06, .05, 9)
       .loft(INK.shoe, [[-.1, .062, .118, .045], [-.07, .07, .125, .045], [-.035, .058, .085, .02], [-.01, .046, .05, 0]], 12)
@@ -110,11 +110,11 @@ export function createKimci() {
   const smile = part(mouth, 'smile', createMold().add(new THREE.TorusGeometry(.042, .0075, 5, 12, Math.PI * .8), INK.mouth, { p: [0, .025, .006], r: [0, 0, Math.PI * 1.1] }), soft);
   const sing = part(mouth, 'open mouth', createMold().smooth(INK.mouth, [0, 0, .002], [.047, .05, .012]).smooth(INK.tongue, [0, -.02, .008], [.029, .02, .01]), soft);
 
-  const cap = createMold().smooth((x, y, z) => (Math.sin(Math.atan2(x, z) * 11) > .5 ? INK.shade : INK.hair), [0, .065, -.06], [.425, .375, .415]);
+  const cap = createMold().smooth((x, y, z) => (Math.sin(Math.atan2(x, z) * 11) > .5 ? INK.shade : INK.hair), [0, .065, -.06], [.425, .395, .415]);
   // The fringe: strands from the crown down to just above the eyes, longer at the temples.
   for (const [x, drop, w] of [[-.29, -.05, .085], [-.19, .045, .088], [-.085, .035, .08], [.02, .06, .078], [.12, .04, .085], [.22, .045, .085], [.3, -.05, .08]]) {
     const low = onFace(x, drop, .02).p, mid = onFace(x * .86, .17, .05).p;
-    cap.add(strand([[x * .35, .41, .1], mid, low], u => w * (1 - .75 * u ** 2.2), u => .028 * (1 - .6 * u), [1, 0, -x * 1.5]), INK.hair);
+    cap.add(strand([[x * .3, .33, -.12], [x * .6, .395, .1], mid, low], u => w * Math.min(1, .55 + u * 1.5) * (1 - .75 * u ** 2.2), u => .028 * (1 - .6 * u), [1, 0, -x * 1.5]), INK.hair);
   }
   // A lock in front of each shoulder.
   for (const side of [-1, 1])
@@ -147,7 +147,7 @@ export function createKimci() {
     x.copy(ref).addScaledVector(y, -y.dot(ref)).normalize();
     return q.setFromRotationMatrix(basis.makeBasis(x, y, z.crossVectors(x, y)));
   };
-  const RIGHT = new Vector3(1, 0, 0), UP = new Vector3(0, 1, 0), ZERO = new Vector3(), up = new Vector3();
+  const palm = new Vector3(), UP = new Vector3(0, 1, 0), ZERO = new Vector3(), up = new Vector3();
   /** Two straight parts from `from` to `to`, bent toward `hint`; the end stays within reach. */
   function limb(first, second, from, to, hint, [a, b], backward = false) {
     S.set(...from); H.set(...to);
@@ -165,7 +165,8 @@ export function createKimci() {
   }
 
   function update(pose) {
-    object.position.set(pose.x, pose.y, 0);
+    object.position.set(pose.x, pose.y, pose.z);
+    object.rotation.y = pose.yaw;
     torso.position.set(pose.hips, -pose.dip, 0);
     torso.rotation.z = pose.lean * .4;
     chest.rotation.set(pose.pitch * .5, 0, pose.lean);
@@ -180,16 +181,25 @@ export function createKimci() {
       arm.hand.position.copy(H);
       // Along the forearm, or (facing 1) fingers up and spread toward the viewer.
       up.subVectors(H, E).normalize().multiplyScalar(1 - pose.facing * .5).addScaledVector(UP, pose.facing);
-      aim(arm.hand.quaternion, ZERO, up, hinge.normalize().lerp(RIGHT, pose.facing));
+      aim(arm.hand.quaternion, ZERO, up, hinge.normalize().lerp(palm.set(Math.cos(pose.palms * Math.PI / 2), 0, arm.side * Math.sin(pose.palms * Math.PI / 2)), pose.facing));
       const shown = arm.side < 0 ? pose.fingers : 4.2;
       arm.fingers.forEach((finger, i) => { finger.rotation.x = 2.5 * (1 - Math.max(0, Math.min(1, shown - i))) + .12; });
       arm.thumb.rotation.x = arm.side < 0 ? 1.1 * (1 - Math.max(0, Math.min(1, shown - 3.5))) : .1;
     }
     for (const leg of legs) {
       const tuck = pose.air * .1, ankle = [leg.side * .105, ANKLE + tuck, -tuck * .5];
+      let toes = pose.air * .5;
+      if (pose.steps !== null) {
+        // One foot stands still on the ground while the body passes over it, the other swings forward.
+        const half = ((pose.steps + (leg.side < 0 ? 1 : 0)) % 2 + 2) % 2, reach = pose.stride / 2;
+        const swing = half - 1;
+        ankle[0] *= .6;
+        ankle[2] = half < 1 ? reach - half * pose.stride : -reach + swing * swing * (3 - 2 * swing) * pose.stride;
+        if (half >= 1) { const lift = Math.sin(Math.PI * swing); ankle[1] += lift * .2; toes = lift * .8 * (1 - swing); }
+      }
       limb(leg.thigh, leg.shin, [leg.side * HIP[0] + pose.hips, HIP[1] - pose.dip, 0], ankle, [leg.side * .12, 0, 1], LEG);
       leg.foot.position.copy(H);
-      leg.foot.rotation.set(pose.air * .5, leg.side * .18, 0);
+      leg.foot.rotation.set(toes, leg.side * .18, 0);
     }
     for (const eye of eyes) {
       const shut = Math.max(pose.blink, pose.joy, eye.side > 0 ? pose.wink : 0), happy = Math.max(pose.joy, eye.side > 0 ? pose.wink : 0) >= pose.blink;
@@ -202,11 +212,11 @@ export function createKimci() {
     sing.visible = open > .12;
     smile.visible = !sing.visible;
     sing.scale.set(1 + pose.joy * .25, Math.max(.15, open), 1);
-    loose((h, out) => { out.x = -side1 * h * h * .55 - pose.headRoll * h * .35; out.y = Math.max(0, -rise) * h * h * .9; out.z = (-Math.max(0, -rise) * .8 - .02) * h * h; }, -1);
+    loose((h, out) => { out.x = -side1 * h * h * .55 - pose.headRoll * h * .35; out.y = Math.max(0, -rise) * h * h * .9; out.z = (-Math.max(0, -rise) * .8 - .02 - pose.blow * .9) * h * h; }, -1);
     for (const { side: s, bend } of ears) bend((h, out) => {
       out.x = (-side1 * .5 - s * pose.earHeart * .3) * h * h + s * (pose.earHeart * .42 - Math.min(0, -rise) * .6) * Math.sin(Math.PI * Math.min(1, h)) * .5;
       out.y = -Math.max(0, rise) * .5 * h * h - pose.earHeart * .09 * h * h;
-      out.z = -Math.max(0, rise) * 1.1 * h * h;
+      out.z = (-Math.max(0, rise) * 1.1 - pose.blow * .8) * h * h;
     }, 1);
   }
   return { object, update };

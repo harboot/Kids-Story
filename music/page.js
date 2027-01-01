@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createGraphicsQuality } from '../core/graphics-quality.js';
 import { initLanguage, t, translatePage } from '../core/i18n.js';
 import { createFilm } from './kimci/film.js';
-import { CLIP, SONG, lineAt } from './kimci/song.js';
+import { CLIP, POSTER, SONG, lineAt } from './kimci/song.js';
 import { createPlayer } from './player.js';
 
 const SHOW_CONTROLS = 2600;
@@ -63,7 +63,7 @@ function start(root) {
       if (!playing && !dirty) return;
       dirty = false;
       const time = player.time(dt), next = root.hasAttribute('data-started') ? lineAt(time) : '';
-      film.show(time, canvas.clientWidth / Math.max(1, canvas.clientHeight), { calm: calm.matches });
+      film.show(root.hasAttribute('data-started') ? time : POSTER, canvas.clientWidth / Math.max(1, canvas.clientHeight), { calm: calm.matches });
       renderer.render(film.scene, film.camera);
       if (next !== line) words.textContent = line = next;
       if (!dragging) seek.value = time;
