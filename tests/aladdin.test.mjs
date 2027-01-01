@@ -28,10 +28,10 @@ import { GONE_CLOSE_UPS, GONE_POSE, GONE_STEPS as Q, TRICKS as GONE_TRICKS, TRIC
 import { HALL, STAND } from '../stories/aladdin/moon-hall.js';
 import { SLEEPY_CLOSE_UPS, SLEEPY_POSE, SLEEPY_STEPS as W, TRICKS as SLEEPY_TRICKS, TRICK_CINEMATICS as SLEEPY_CINEMATICS, sleepyGround } from '../stories/aladdin/sleepy-scene.js';
 import { SLEEPY_FILM } from '../stories/aladdin/sleepy-watch.js';
-import { PARTY_STEPS as partyTime } from '../stories/aladdin/party-watch.js';
+import { PARTY_FILM } from '../stories/aladdin/party-watch.js';
 import { HIDEOUT } from '../stories/aladdin/hideout.js';
 import { FLEET } from '../stories/aladdin/party-boats.js';
-import { PARTY_POSE, PARTY_STEPS as Y, TRICKS as PARTY_TRICKS, TRICK_CINEMATICS as PARTY_CINEMATICS, partyGround } from '../stories/aladdin/party-scene.js';
+import { BOAT_CLOSE_UPS, PARTY_CLOSE_UPS, PARTY_POSE, PARTY_STEPS as Y, TRICKS as PARTY_TRICKS, TRICK_CINEMATICS as PARTY_CINEMATICS, partyGround } from '../stories/aladdin/party-scene.js';
 import { BAY } from '../stories/aladdin/lantern-bay.js';
 import { CAVERN } from '../stories/aladdin/cavern.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
@@ -40,7 +40,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkCol
 // The magician is taller than Aladdin because of his hat, and the genie is a giant,
 // so both are measured as scenery.
 checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon|(ruby|sapphire|emerald|amber|pearl)-tree|treasure-chest|geode|crystal-pool|glow-mushrooms|crystal-organ|bats|lamp-stand|genie|feast-table|stork|laundry|roof-cats|orange-trees|roof-drums|kite|pillows|samovar|elephant|peacock|rose-arch|pavilion|gazelles|lotus-pond|turtles|butterfly-bush|palace|donkey-cart|firefly-tree|crickets|star-globe|moon-flowers|moon-well|hedgehogs|sheep|moon-clock|harp|armour|mice|candles|vases|hourglass|fishbowl|cauldron|owl|spell-books|potions|crystal-ball|snake-basket|cactus-choir|jerboas|sleeping-camel|guests|party-cake|lantern-boat|swan-boat|frog-band|lotus-light|dolphins|party-camel|party-boat-\d+|easel|paint-table|library|parrot|treasure)$/ });
-for (const id of ['bazaar', 'stone-door', 'jewel-garden', 'hello-genie', 'big-feast', 'princess', 'new-palace', 'lamp-gone', 'sleepy-magician']) checkColorMerge(story, id);
+for (const id of ['bazaar', 'stone-door', 'jewel-garden', 'hello-genie', 'big-feast', 'princess', 'new-palace', 'lamp-gone', 'sleepy-magician', 'lantern-party']) checkColorMerge(story, id);
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the stalls, the people and the houses (scale ${scale})`, () => {
@@ -80,7 +80,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`sleepy-magician: the cameras clea
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`lantern-party: the cameras clear the friends, the genie and the boats (scale ${scale})`, () => {
-  for (const plan of [...Object.values(PARTY_CINEMATICS)]) assertCameraClear(plan, partyGround, 30, scale, PARTY_POSE);
+  for (const plan of [...Object.values(PARTY_CINEMATICS), ...Object.values(PARTY_CLOSE_UPS), ...Object.values(BOAT_CLOSE_UPS)]) assertCameraClear(plan, partyGround, 30, scale, PARTY_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -156,7 +156,7 @@ test('bazaar: ribbons, the star cloth and the yarn take turns, and all are put a
   b.loader.unload();
 });
 
-for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], 0, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], 0, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], 0, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], 0, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], 0, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], 0, COURT_TRICKS], [6, 'new-palace', ['Aladdin', 'Mother', 'Genie'], 0, PALACE_TRICKS], [7, 'lamp-gone', ['Aladdin', 'Magician', 'Old lamp', 'Paint brush', 'Palette'], 0, GONE_TRICKS], [8, 'sleepy-magician', ['Aladdin', 'Princess Badra', 'Magician', 'Old lamp'], 0, SLEEPY_TRICKS], [9, 'lantern-party', ['Aladdin', 'Princess Badra', 'Mother', 'Magician', 'Own lantern'], Y.settle, PARTY_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], 0, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], 0, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], 0, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], 0, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], 0, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], 0, COURT_TRICKS], [6, 'new-palace', ['Aladdin', 'Mother', 'Genie'], 0, PALACE_TRICKS], [7, 'lamp-gone', ['Aladdin', 'Magician', 'Old lamp', 'Paint brush', 'Palette'], 0, GONE_TRICKS], [8, 'sleepy-magician', ['Aladdin', 'Princess Badra', 'Magician', 'Old lamp'], 0, SLEEPY_TRICKS], [9, 'lantern-party', ['Aladdin', 'Princess Badra', 'Mother', 'Magician', 'Own lantern'], 0, PARTY_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = names.map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh && !node.name.startsWith('Carried')) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -456,10 +456,10 @@ test('sleepy-magician: his things stay off the ring where the camera turns, and 
 test('lantern-party: his lantern lights up and flies, and hundreds follow; twice', () => {
   const b = open(9), own = b.find('Own lantern'), glow = own.getObjectByName('Lantern paper').material;
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, partyTime);
-    to(1.5); assert.ok(own.position.y < 2 && Math.hypot(own.position.x, own.position.z) < 1 && glow.emissiveIntensity === 0 && !b.find('Sky lanterns').visible, 'in his hands');
+    const to = filmTo(b.scene);
+    to(PARTY_FILM.light); assert.ok(own.position.y < 2 && Math.hypot(own.position.x, own.position.z) < 1 && glow.emissiveIntensity === 0 && !b.find('Sky lanterns').visible, 'in his hands');
     to(Y.lift[0]); assert.ok(glow.emissiveIntensity > .9);
-    to(Y.settle); assert.ok(own.position.y > 12 && b.find('Sky lanterns').visible);
+    to(PARTY_FILM.end - .1); assert.ok(own.position.y > 12 && b.find('Sky lanterns').visible);
     b.scene.reset();
     assert.ok(!b.scene.watch.playing && b.target('aladdin').cinematic(), 'Play tap is available after Watch');
   }
@@ -468,7 +468,7 @@ test('lantern-party: his lantern lights up and flies, and hundreds follow; twice
 
 test('lantern-party: the whale, the pictures and the ribbons take turns and are put away', () => {
   const b = open(9), hero = b.target('aladdin'), shown = { whale: 'Light whale', pictures: 'Fire pictures', ribbons: 'Light ribbons' };
-  b.run(Y.settle + 1);
+  b.run(1);
   for (const name of [...PARTY_TRICKS.order, PARTY_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), PARTY_CINEMATICS[name]); hero.onTap({}); b.run(4);
     for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
