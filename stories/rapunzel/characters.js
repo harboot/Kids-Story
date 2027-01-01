@@ -5,6 +5,7 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createWalkCycle, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { dressFather, dressGothel, dressMother, swingClothes } from './wardrobe.js';
 
 // The cast of Rapunzel: original designs (not a film's look). Every figure is a
 // Universal Humanoid with a dress, cloak, hat or apron of its own on the rig's joints.
@@ -47,14 +48,17 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
   });
   const object = addGroup(THREE, scene, name, x, 0, z, yaw);
   object.add(rig.root);
-  const { mesh, matte, box, round, facet } = kit;
+  const { mesh, matte, box, round } = kit;
   const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
   const scale = height / 1.82;
-  if (dress) {
+  const joints = Object.fromEntries(['hips', 'spine', 'chest', 'head', 'rightKnee'].map(key => [key, rig.joints.get(key)]));
+  const DRESS = { mother: dressMother, father: dressFather, gothel: dressGothel };
+  const clothes = DRESS[id]?.(THREE, kit, joints, scale) ?? {};
+  if (id === 'rapunzel') {
     // A long skirt from the waist to just above the ankles, with a hem band.
     const skirt = new THREE.CylinderGeometry(.19 * scale, .33 * scale, .84 * scale, 12);
     mesh(skirt, matte(dress), 0, -.36 * scale, 0, 1, 1, .82, hips);
-    mesh(new THREE.CylinderGeometry(.335 * scale, .34 * scale, .06, 12), matte(id === 'gothel' ? 0x2f2236 : 0xe9dcb8),
+    mesh(new THREE.CylinderGeometry(.335 * scale, .34 * scale, .06, 12), matte(0xe9dcb8),
       0, -.76 * scale, 0, 1, 1, .82, hips);
   }
   if (id === 'rapunzel') {
@@ -62,14 +66,6 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
     mesh(box, matte(0xf1e4c4), 0, -.32, .17, .3, .66, .03, hips).rotation.x = -.18;
     for (let i = 0; i < 3; i++) mesh(box, matte(0xd8b46a), 0, .04 - i * .07, .13, .12, .012, .012, chest);
     mesh(round, matte(0xf1e4c4), 0, .16, -.13, .05, .05, .04, head);
-  } else if (id === 'gothel') {
-    // A deep hood lying on her shoulders, a cloak down her back, and a silver clasp.
-    const cloak = matte(0x3e2a46);
-    mesh(round, cloak, 0, .02, -.1, .25, .22, .17, chest);
-    mesh(box, cloak, 0, -.3, -.14, .44, .7, .05, chest).rotation.x = .08;
-    mesh(new THREE.CylinderGeometry(.13, .19, .12, 10, 1, true), cloak, 0, .16, -.02, 1, 1, 1, chest);
-    mesh(round, matte(0xc9cdd4), 0, .17, .12, .04, .04, .02, chest);
-    mesh(round, matte(0x8c868d), 0, .21, -.1, .1, .07, .09, head);
   } else if (id === 'prince') {
     // A feathered cap (left off with `hat: false`, when a scene moves it on its own),
     // a short brick-red cape and a gold belt.
@@ -80,14 +76,6 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
     mesh(new THREE.CylinderGeometry(.2, .26, .5, 9, 1, true, Math.PI / 2, Math.PI), cape, 0, -.17, -.05, 1, 1, .7, chest).rotation.x = .2;
     mesh(new THREE.TorusGeometry(.16, .035, 4, 10, Math.PI), matte(0x8c3a30), 0, .11, -.02, 1, 1, .75, chest).rotation.set(-Math.PI / 2, 0, Math.PI);
     mesh(box, matte(0xd6aa55), 0, .02, 0, .36, .05, .24, hips);
-  } else if (id === 'father') {
-    // A leather vest and a straw-coloured cap.
-    mesh(box, matte(0x6a4a30), 0, -.07, .1, .32, .38, .04, chest);
-    mesh(round, matte(0xc9a86a), 0, .2, -.01, .15, .07, .15, head);
-  } else if (id === 'mother') {
-    // A white apron and a headscarf.
-    mesh(box, matte(0xf4ead6), 0, -.32, .15, .3, .6, .03, hips).rotation.x = -.15;
-    mesh(round, matte(0xd8c19a), 0, .16, -.05, .16, .1, .16, head);
   }
   // Something carried in the right hand (a lantern, a bundle of leaves): scenes add to it.
   const grip = addGroup(THREE, rig.joints.get('rightWrist'), `${name}’s hand`, 0, -.09, .03);
@@ -124,6 +112,10 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
       openHand.forEach(part => { part.visible = !pointer.visible; });
       const nod = reaction;
       rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk, { armFree: 1 - Math.max(cross, climb, hold) });
+      swingClothes(clothes, { walk, phase: gait.phase, time });
+      // Nobody stands like a statue: a slow shift of weight and a small glance now and then.
+      turn('spine', 0, .02 * Math.sin(time * .53), .012 * Math.sin(time * .71));
+      turn('head', 0, .05 * Math.sin(time * .37) * (1 - Math.min(1, Math.abs(look) * 3)));
       turn('chest', .09 * bow + .25 * crouch + .3 * reach + .015 * Math.sin(time * 2.2));
       turn('spine', .12 * bow + .2 * reach);
       turn('head', .2 * bow + .1 * nod * Math.sin(waving) - .32 * lookUp - .2 * crouch + .1 * cheek, .7 * look, .14 * cheek);

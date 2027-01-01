@@ -1,5 +1,5 @@
 // Checks a story's Watch mode shots as a phone held upright sees them (docs/WATCH.md),
-// without a browser: node scripts/check-watch.mjs <story-id> "Name,Name,…" [aspect]
+// without a browser: node scripts/check-watch.mjs <story-id> "Name,Name,…" [aspect] [scene-id]
 // For each shot and named object: where it lies in the frame (x and y run -1 to 1;
 // beyond that it is cut off; the subtitles cover about y -0.9 to -0.5) and how much of
 // it something else hides.
@@ -8,14 +8,14 @@ import { createSceneLoader } from '../core/scene-loader.js';
 import { shotPose, shotIndex } from '../core/story-watch.js';
 import { adaptStoryFraming } from '../core/story-framing.js';
 
-const [id, list, aspect = '.61'] = process.argv.slice(2);
-if (!id || !list) { console.error('usage: node scripts/check-watch.mjs <story-id> "Name,Name" [aspect]'); process.exit(1); }
+const [id, list, aspect = '.61', only] = process.argv.slice(2);
+if (!id || !list) { console.error('usage: node scripts/check-watch.mjs <story-id> "Name,Name" [aspect] [scene-id]'); process.exit(1); }
 const names = list.split(list.includes(';') ? ';' : ','), A = +aspect; // ';' for names with a comma
 const story = (await import(`../stories/${id}/index.js`)).default;
 const f = story.load().sceneFactories;
 const shown=n=>{for(;n;n=n.parent) if(!n.visible) return false; return true};
 const under=(n,a)=>{for(;n;n=n.parent) if(n===a) return true; return false};
-for (let i = 0; i < f.length; i++) { if (story.scenes[i].kind === 'reading') continue; const s=createSceneLoader(THREE,{services:{audio:{playCue:()=>true}}}).load(f[i],i);
+for (let i = 0; i < f.length; i++) { if (story.scenes[i].kind === 'reading' || (only && story.scenes[i].id !== only)) continue; const s=createSceneLoader(THREE,{services:{audio:{playCue:()=>true}}}).load(f[i],i);
  if (!s.watch) continue;
  s.reset(); s.watch.start(); const {shots,duration}=s.watch; const {framing,distanceScale}=adaptStoryFraming(s.config.framing,A);
  const cam=new THREE.PerspectiveCamera(framing.verticalFov,A,.1,300); const acc={};

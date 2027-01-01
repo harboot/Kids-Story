@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/rapunzel/index.js';
 import { SOUNDS } from '../stories/rapunzel/audio.js';
-import { GARDEN_LAYOUT, GARDEN_POSE, GARDEN_STEPS, STERN_REPLAY, gardenSceneGround } from '../stories/rapunzel/garden-scene.js';
+import { GARDEN_CLOSEUPS, GARDEN_LAYOUT, GARDEN_POSE, GARDEN_STEPS, STERN_REPLAY, gardenSceneGround } from '../stories/rapunzel/garden-scene.js';
 import { CLIMBED, SING_REPLAY, TOWER_LAYOUT, TOWER_POSE, TOWER_STEPS, towerSceneGround } from '../stories/rapunzel/tower-scene.js';
 import { LISTEN_REPLAY, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '../stories/rapunzel/song-scene.js';
 import { CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
@@ -14,7 +14,6 @@ import { FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, RIDE_YAW, TEARS_REPLAY, foundGro
 import { DANCE_REPLAY, HOME_LAYOUT, HOME_POSE, HOME_REST, HOME_STEPS, homeGround } from '../stories/rapunzel/home-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-import { GARDEN_FILM_MAP } from '../stories/rapunzel/garden-watch.js';
 import { TOWER_FILM_MAP } from '../stories/rapunzel/tower-watch.js';
 import { FRIEND_FILM_MAP } from '../stories/rapunzel/friend-watch.js';
 import { SNIP_FILM_MAP } from '../stories/rapunzel/snip-watch.js';
@@ -39,7 +38,7 @@ checkScaleAndTempo(story, { scenery: /^(rapunzel-bed|scarecrow|wall-cat|well|gar
 checkMergeSafety(story);
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Garden cameras clear the walls, cottage and hedge at scale ${scale}`, () => {
-  for (const plan of [STERN_REPLAY]) assertCameraClear(plan, gardenSceneGround, 30, scale, GARDEN_POSE);
+  for (const plan of [STERN_REPLAY, ...Object.values(GARDEN_CLOSEUPS)]) assertCameraClear(plan, gardenSceneGround, 30, scale, GARDEN_POSE);
 });
 
 test('Father climbs the wall and picks the leaves, Dame Gothel steps out and folds her arms, and he bows', () => {
@@ -53,20 +52,27 @@ test('Father climbs the wall and picks the leaves, Dame Gothel steps out and fol
   assert.ok(scene.scene.getObjectByName('Thatched cottage') && scene.scene.getObjectByName('Witch’s stone house'));
   assert.equal(gothel.visible, false, 'the witch waits out of sight behind the hedge');
   assert.equal(bundle.visible, false);
-  const clock = { t: 0 };
-  watchTo(scene, clock, GARDEN_FILM_MAP, (GARDEN_STEPS.climb[0] + GARDEN_STEPS.climb[1]) / 2);
+  const clock = { t: 0 }, SCRIPT = [[0, 0], [GARDEN_STEPS.settle, GARDEN_STEPS.settle]]; // the film's own seconds
+  watchTo(scene, clock, SCRIPT, GARDEN_STEPS.peek[0]);
   assert.ok(father.position.y > .9, 'Father is up on the wall');
   assert.ok(cues.includes(SOUNDS.longing) && cues.includes(SOUNDS.climb));
-  watchTo(scene, clock, GARDEN_FILM_MAP, GARDEN_STEPS.pick[1]);
+  watchTo(scene, clock, SCRIPT, GARDEN_STEPS.pick[1]);
   assert.ok(Math.abs(father.position.y) < 1e-6);
   assert.ok(father.position.z < -2, 'he is inside the garden');
   assert.ok(bundle.visible, 'he holds the leaves');
-  watchTo(scene, clock, GARDEN_FILM_MAP, GARDEN_STEPS.stern[0] + .5);
+  watchTo(scene, clock, SCRIPT, GARDEN_STEPS.stern[0] + .8);
   assert.ok(gothel.visible);
   const spot = GARDEN_LAYOUT.gothel.path.at(-1);
   assert.ok(Math.hypot(gothel.position.x - spot[0], gothel.position.z - spot[2]) < .3, 'she stands before him');
   assert.ok(cues.includes(SOUNDS.caught));
-  watchTo(scene, clock, GARDEN_FILM_MAP, GARDEN_STEPS.settle);
+  watchTo(scene, clock, SCRIPT, GARDEN_STEPS.leave[1]);
+  assert.ok(father.position.z > -1.2, 'she lets him go out through the gate');
+  const [baby, carried] = ['Baby girl', 'Baby girl with the witch'].map(name => scene.scene.getObjectByName(name));
+  watchTo(scene, clock, SCRIPT, GARDEN_STEPS.rock[0] + 2);
+  assert.ok(baby.visible && !carried.visible && !gothel.visible, 'a baby girl is born');
+  watchTo(scene, clock, SCRIPT, GARDEN_STEPS.carry[1]);
+  assert.ok(carried.visible && gothel.visible && !baby.visible, 'the witch carries her away');
+  watchTo(scene, clock, SCRIPT, GARDEN_STEPS.settle - .1);
   scene.reset();
   run(scene, 1);
   assert.ok(cues.includes(SOUNDS.sorry));
