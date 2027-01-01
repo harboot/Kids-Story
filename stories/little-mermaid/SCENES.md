@@ -34,8 +34,8 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
   or composer. Existing coral and creature layout remains intact.
 - Tuned existing hemisphere / key light, one 512² PCF shadow map on sand for
   mermaids only, CORE shadow clock (~30 Hz), shadow intensity .42.
-- The quality option was initially active only here; Scenes 2–4 now opt in below.
-  Scenes 5–10, AR, coloring and Puzzle keep the legacy default until individually approved.
+- The quality option was initially active only here; Scenes 2–5 now opt in below.
+  Scenes 6–10, AR, coloring and Puzzle keep the legacy default until individually approved.
 - Baseline vs pilot (Node, same buildScene/measureScene helper; sample after initial
   update, every 0.5 s of 16 s play, every 1 s of Watch): 266 → 266 visible meshes;
   99,846 → 144,974 visible triangles; 111 → 111 visible materials; 0 → 1 texture;
@@ -96,6 +96,7 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
   These are scene-tree counts, not measured GPU draw calls or Android FPS.
   Median warm CPU-only build sample 132 → 188 ms; noisy, not device load time.
   No browser/GPU screenshot or FPS validation.
+- Firework centers (sky tap, prince, Watch) now use world y=6.25–6.9, near the moon's top, without changing any cue or camera.
 - Watch duration 65.454545 s at tempo 1.1; six shot cuts, subtitles, narration,
   sound cues and audio bytes unchanged.
 
@@ -122,6 +123,27 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
   Not a GPU draw-call/FPS measurement; no actual device screenshot or FPS check.
 - Watch effective duration 67.826087 s at tempo 1.15; eight cut times,
   narration, caption, sound cues and recorded audio bytes unchanged.
+
+### Scene 5: Saved on the Shore (`beach`)
+
+- Reuse the refined mermaid and prince from previous scenes plus the opt-in
+  kind girl model; preserve placement, rescue routes, poses, sizes and taps.
+- One 128×128 repeating sRGB sand-grain map, smoother sand normals, turquoise
+  coastal shallows fading to blue, moving foam-like color band on the opaque
+  72×48 Phong water grid. Same beach height and wave function; no overlapping
+  water plane or per-frame normal recomputation.
+- Rounder rising sun, 24 cloud puffs in one instanced mesh, curved tapered palm
+  fronds in static batches, wood finish on the wreck. Existing morning key
+  light with one fitted 512² PCF shadow map on sand for the girl, prince and
+  orange tree, managed by CORE. No new lights or full-screen pass.
+- Node scene-tree baseline → final: 214 → 191 visible meshes, 68,874 → 104,080
+  triangles, 59 → 60 materials, 0 → 2 textures, 1 → 1 counted lights,
+  10 → 10 tap targets. Peak counts equal these samples. Warm CPU-only build
+  median 77 → 162 ms (noisy), not a device load-time or actual GPU FPS measure.
+  Actual screen appearance, shadows and Android FPS still need review.
+- Effective Watch duration 67.2 s, tempo 1.25, seven shots, same recorded
+  narration, captions, cut times and audio bytes. Scene 6 coast keeps its
+  legacy visual defaults.
 
 ### Scene 6: The Palace by the Sea (`palace`)
 

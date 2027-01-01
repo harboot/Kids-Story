@@ -33,7 +33,7 @@ export function beachHeight(x, z, shore = BEACH.shore, top = 2) {
  * position in the sky) and `rock` (the big shore rock, or null for none).
  */
 export function createBeach({ THREE, scene, kit, reducedMotion = () => false },
-  { palette = BEACH, shore = BEACH.shore, top = 2, sun: sunAt = [55, 9, -20], sunColor = 0xfff0b8, rock: rockAt = { x: 4.4, z: 2.2 }, seed = 5 } = {}) {
+  { palette = BEACH, shore = BEACH.shore, top = 2, sun: sunAt = [55, 9, -20], sunColor = 0xfff0b8, rock: rockAt = { x: 4.4, z: 2.2 }, seed = 5, pilot = false } = {}) {
   const { mesh, matte } = kit;
   const random = seededRandom(seed);
   const height = (x, z) => beachHeight(x, z, shore, top);
@@ -45,15 +45,29 @@ export function createBeach({ THREE, scene, kit, reducedMotion = () => false },
       return color.lerp(grass, Math.max(0, Math.min(1, (-x - 5) / 4)) * .8);
     },
   });
+  if (pilot) {
+    // Fine tonal grain across the same sand/grass mesh; keep existing height.
+    ground.material.map = sandGrain(THREE);
+    ground.material.flatShading = false;
+  }
   scene.add(ground);
 
   // The sea: a gently rolling plane at the waterline (the land rises above it).
-  const waterGeometry = new THREE.PlaneGeometry(90, 90, 48, 48).rotateX(-Math.PI / 2);
-  const water = new THREE.Mesh(waterGeometry, new THREE.MeshLambertMaterial({ color: palette.sea, emissive: palette.seaGlow ?? 0x0b2a3a, flatShading: true }));
+  const waterGeometry = new THREE.PlaneGeometry(90, 90, pilot ? 72 : 48, 48).rotateX(-Math.PI / 2);
+  const waterOptions = { color: palette.sea, emissive: palette.seaGlow ?? 0x0b2a3a, flatShading: true };
+  const water = new THREE.Mesh(waterGeometry, pilot
+    ? new THREE.MeshPhongMaterial({ ...waterOptions, color: 0xffffff, vertexColors: true, shininess: 35, specular: 0x91c6cd })
+    : new THREE.MeshLambertMaterial(waterOptions));
   water.name = 'Morning sea';
   water.frustumCulled = false;
   scene.add(water);
   const wp = waterGeometry.attributes.position;
+  const waterColors = pilot ? new THREE.BufferAttribute(new Float32Array(wp.count * 3), 3).setUsage(THREE.DynamicDrawUsage) : null;
+  const deepWater = new THREE.Color(palette.sea), shallow = new THREE.Color(0x74d8cb), foam = new THREE.Color(0xf0f7e9);
+  if (waterColors) {
+    for (let i = 0; i < wp.count; i++) waterColors.setXYZ(i, deepWater.r, deepWater.g, deepWater.b);
+    waterGeometry.setAttribute('color', waterColors);
+  }
 
   // Morning sky with the sun just above the sea.
   const domeGeometry = new THREE.SphereGeometry(80, 24, 12);
@@ -65,13 +79,24 @@ export function createBeach({ THREE, scene, kit, reducedMotion = () => false },
   dome.name = 'Morning sky';
   dome.renderOrder = -1;
   scene.add(dome);
-  const sun = new THREE.Mesh(new THREE.IcosahedronGeometry(3.5, 1), new THREE.MeshBasicMaterial({ color: sunColor, fog: false }));
+  const sun = new THREE.Mesh(pilot ? new THREE.SphereGeometry(3.5, 24, 16) : new THREE.IcosahedronGeometry(3.5, 1), new THREE.MeshBasicMaterial({ color: sunColor, fog: false }));
   sun.name = 'Rising sun';
   sun.position.set(...sunAt);
   scene.add(sun);
+  const puffs = pilot ? new THREE.InstancedMesh(kit.round, new THREE.MeshLambertMaterial({ color: palette.cloud ?? 0xfff4ea }), 24) : null;
+  const matrix = new THREE.Matrix4(), puff = new THREE.Object3D();
+  if (puffs) { puffs.name = 'Instanced morning clouds'; scene.add(puffs); }
   for (let i = 0; i < 6; i++) { // a few soft morning clouds
     const cloud = addGroup(THREE, scene, 'Morning cloud', -30 + i * 14, 16 + random() * 6, -40 + random() * 15);
-    for (let k = 0; k < 4; k++) mesh(kit.facet, matte(palette.cloud ?? 0xfff4ea), (k - 1.5) * 2, random(), random(), 2.4, 1.1, 1.6, cloud);
+    for (let k = 0; k < 4; k++) {
+      const x = (k - 1.5) * 2, y = random(), z = random();
+      if (puffs) {
+        puff.position.set(cloud.position.x + x, cloud.position.y + y, cloud.position.z + z);
+        puff.scale.set(2.4, 1.1, 1.6); puff.updateMatrix();
+        puffs.setMatrixAt(i * 4 + k, matrix.copy(puff.matrix));
+      } else mesh(kit.facet, matte(palette.cloud ?? 0xfff4ea), x, y, z, 2.4, 1.1, 1.6, cloud);
+    }
+    if (puffs) scene.remove(cloud);
   }
 
   // The big rock at the water's edge (the Little Mermaid hides behind it).
@@ -94,12 +119,42 @@ export function createBeach({ THREE, scene, kit, reducedMotion = () => false },
     seaHeight: (x, z) => surfaceHeight(x, z, t, .6),
     update(dt) {
       t += reducedMotion() ? dt * .4 : dt;
-      for (let i = 0; i < wp.count; i++) wp.setY(i, surfaceHeight(wp.getX(i), wp.getZ(i), t, .6) - .02);
+      for (let i = 0; i < wp.count; i++) {
+        const x = wp.getX(i), z = wp.getZ(i), h = surfaceHeight(x, z, t, .6) - .02;
+        wp.setY(i, h);
+        if (waterColors) {
+          // The coastal color band lives on the water grid, not an overlapping plane.
+          const near = Math.max(0, Math.min(1, 1 - (x - shore) / 8));
+          const edge = shore + .9 + h * 2.5;
+          const white = Math.max(0, 1 - Math.abs(x - edge) / 1.25) * .85;
+          c.copy(deepWater).lerp(shallow, near).lerp(foam, white * white);
+          waterColors.setXYZ(i, c.r, c.g, c.b);
+        }
+      }
+      if (waterColors) waterColors.needsUpdate = true;
       wp.needsUpdate = true;
       splash.update(dt); sparkles.update(dt);
     },
     reset() { t = 0; splash.clear(); sparkles.clear(); },
   };
+}
+
+// Small deterministic sRGB grain tile, shared by the sand/grass surface.
+function sandGrain(THREE) {
+  const size = 128, bytes = new Uint8Array(size * size * 4), random = seededRandom(21);
+  for (let i = 0; i < size * size; i++) {
+    const v = 216 + Math.round(random() * 39);
+    bytes.set([v, v, v, 255], i * 4);
+  }
+  const map = new THREE.DataTexture(bytes, size, size, THREE.RGBAFormat);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(24, 24);
+  map.generateMipmaps = true;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.magFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  return map;
 }
 
 /** The small white chapel; its bell swings and rings when the tower is tapped. */
@@ -184,7 +239,7 @@ export function createOrangeTree({ THREE, scene, kit, sound = () => {}, reducedM
  * Trees and houses stand beyond the portrait camera (r > 16.5) or well inside the
  * orbit; everything is baked into instanced batches.
  */
-export function createShoreScenery({ THREE, scene, kit }, { rocks = [], seed = 9, shore = BEACH.shore, top = 2, village = true } = {}) {
+export function createShoreScenery({ THREE, scene, kit }, { rocks = [], seed = 9, shore = BEACH.shore, top = 2, village = true, pilot = false } = {}) {
   const { mesh, matte } = kit;
   const random = seededRandom(seed);
   const height = (x, z) => beachHeight(x, z, shore, top), shift = shore - BEACH.shore; // the land and its things follow the shore line
@@ -203,14 +258,14 @@ export function createShoreScenery({ THREE, scene, kit }, { rocks = [], seed = 9
     mesh(kit.facet, stone[i % 4], x, height(x, z) + s * .3, z, s * 1.3, s, s, group);
   }
   // Trees: palms and round trees.
-  const trunk = matte(0x8a6440), palmLeaf = [0x3f9a52, 0x4fae5c].map(matte), crownLeaf = [0x3f8f4e, 0x55a85c, 0x357d44].map(matte);
-  const frond = new THREE.ConeGeometry(.35, 2.2, 4).rotateZ(Math.PI / 2).translate(1.1, 0, 0);
+  const trunk = matte(0x8a6440), palmLeaf = [0x3f9a52, 0x4fae5c].map(color => pilot ? new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }) : matte(color)), crownLeaf = [0x3f8f4e, 0x55a85c, 0x357d44].map(matte);
+  const frond = pilot ? palmBlade(THREE) : new THREE.ConeGeometry(.35, 2.2, 4).rotateZ(Math.PI / 2).translate(1.1, 0, 0);
   const palm = (x, z, h) => {
     const y = height(x, z), lean = (random() - .5) * .4;
     for (let k = 0; k < 4; k++) mesh(kit.round, trunk, x + lean * k * .3, y + h * (k + .5) / 4, z, .16 - k * .015, h / 7, .16 - k * .015, group);
     const top = { x: x + lean * 1.2, y: y + h, z };
     for (let k = 0; k < 7; k++) {
-      const leaf = mesh(frond, palmLeaf[k % 2], top.x, top.y, top.z, 1, .25, 1, group);
+      const leaf = mesh(frond, palmLeaf[k % 2], top.x, top.y, top.z, 1, pilot ? 1 : .25, 1, group);
       leaf.rotation.set(0, k / 7 * TAU, -.35);
     }
   };
@@ -241,6 +296,19 @@ export function createShoreScenery({ THREE, scene, kit }, { rocks = [], seed = 9
   }
   batchStaticMeshes(THREE, group);
   return group;
+}
+
+// A small indexed leaf with tapered edges and a gently arching midrib.
+function palmBlade(THREE) {
+  const geometry = new THREE.PlaneGeometry(2.2, .65, 8, 2);
+  const p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const u = Math.max(0, Math.min(1, (p.getX(i) + 1.1) / 2.2)), v = p.getY(i) / .325;
+    p.setXYZ(i, u * 2.2, .4 * Math.sin(Math.PI * u) - .25 * u * u - Math.abs(v) * .08 * Math.sin(Math.PI * u), v * .325 * Math.max(.02, Math.sin(Math.PI * u) ** .8));
+  }
+  // The original plane normals point +Z, now oriented by the leaf coordinates.
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
 /** A pelican on a rock. Taps: it spreads its wings and beats them slowly, then opens its big beak and gulps. */

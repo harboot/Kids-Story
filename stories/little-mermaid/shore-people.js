@@ -15,8 +15,8 @@ const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 -
  * Idle: slow breathing. Taps alternate: he slowly lifts his head and looks round at
  * the girl, then he lifts a hand.
  */
-export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x, z }) {
-  const prince = createPrinceCharacter({ expression: 'neutral' });
+export function createLyingPrince({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x, z, pilot = false }) {
+  const prince = createPrinceCharacter({ expression: 'neutral', pilot });
   // Feet at the root; the holder lays the standing rig on its back (face up, head −Z),
   // the root's yaw turns the head toward −X.
   const root = addGroup(THREE, scene, 'Prince on the sand', x, beachHeight(x, z) + .14, z, Math.PI / 2);
@@ -85,7 +85,7 @@ export const KIND_GIRL = Object.freeze({
 });
 
 /** The kind girl as a figure: a blue tunic skirt with an apron, a ribbon and a flower in her hair. */
-export const createKindGirl = () => createFigure(KIND_GIRL, { tunic: 0x7fb3d9, trim: 0x4f83b9, apron: 0xfff6e2, sash: 0xe8846a, collar: 0xffffff, lace: 0xffffff, ribbon: 0xe8846a, flower: 0xffd6e4 });
+export const createKindGirl = ({ pilot = false } = {}) => createFigure(KIND_GIRL, { tunic: 0x7fb3d9, trim: 0x4f83b9, apron: 0xfff6e2, sash: 0xe8846a, collar: 0xffffff, lace: 0xffffff, ribbon: 0xe8846a, flower: 0xffd6e4 }, { pilot });
 
 /**
  * The kind girl from the chapel: a cream blouse, a sky-blue skirt over trousers, an
@@ -93,8 +93,8 @@ export const createKindGirl = () => createFigure(KIND_GIRL, { tunic: 0x7fb3d9, t
  * him with a gentle sway. Taps alternate: she hurries a step closer and kneels to
  * help him up, then she waves and calls for help.
  */
-export function createGirl({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, toward = 0 }) {
-  const character = createKindGirl();
+export function createGirl({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, toward = 0, pilot = false }) {
+  const character = createKindGirl({ pilot });
   const root = addGroup(THREE, scene, 'Kind girl', x, beachHeight(x, z), z, yaw);
   root.add(character.root);
   const turn = createRigRotator(character);
