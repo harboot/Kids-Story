@@ -19,7 +19,7 @@ function start(root) {
   seek.min = FILM.from;
   seek.max = FILM.to;
   seek.value = FILM.from;
-  let last = 0, hide = 0, dirty = true, dragging = false, line = '';
+  let last = 0, hide = 0, dirty = true, dragging = false, line = '', rehearsed = 0;
 
   function controls() {
     root.toggleAttribute('data-controls', root.hasAttribute('data-started'));
@@ -57,15 +57,18 @@ function start(root) {
     new ResizeObserver(resize).observe(canvas);
     resize();
     canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); player.pause(); });
-    canvas.addEventListener('webglcontextrestored', () => { screen.reset(); resize(); dirty = true; });
+    canvas.addEventListener('webglcontextrestored', () => { resize(); rehearsed = 0; dirty = true; });
     renderer.setAnimationLoop(stamp => {
       const dt = Math.min(.1, Math.max(0, (stamp - last) / 1000)), playing = player.state === 'playing';
       last = stamp;
       if (graphics.sample(stamp, playing)) resize();
+      const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+      // Every shot is drawn once under the still picture, so nothing has to be prepared at a cut.
+      if (!playing && rehearsed < film.rehearsal.length) { screen.draw(film, film.rehearsal[rehearsed++], aspect); dirty = true; }
       if (!playing && !dirty) return;
       dirty = false;
       const time = player.time(dt), next = root.hasAttribute('data-started') ? lineAt(time) : '';
-      screen.draw(film, root.hasAttribute('data-started') ? time : POSTER, canvas.clientWidth / Math.max(1, canvas.clientHeight), { calm: calm.matches });
+      screen.draw(film, root.hasAttribute('data-started') ? time : POSTER, aspect, { calm: calm.matches });
       if (next !== line) words.textContent = line = next;
       if (!dragging) seek.value = time;
     });
