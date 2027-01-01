@@ -115,6 +115,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   }
   const watchNarration = createWatchNarration({
     onClear: clearNarrationNotice,
+    onDucking: audio.setMusicDuck,
+    getVolume: audio.narrationVolume,
     onMissing() {
       if (!watching) return;
       clearNarrationNotice();
@@ -125,7 +127,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       narrationNoticeTimer = setTimeout(clearNarrationNotice, 5000);
     },
   });
-  $('#sound')?.addEventListener('click', () => watchNarration.refreshMute());
+  audio.onVolumeChange(() => watchNarration.refreshMute());
   const watchShade = $('#watch-shade');
   let fadeBack = 0; // seconds left of coming back from dark after a film
   function watchCaptions(watch) {
