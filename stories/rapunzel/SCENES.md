@@ -99,12 +99,20 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 - File: `fall-scene.js`.
 - `createTowerClearing` warna malam. Malam berangin tanpa petir. Kamera melihat dari timur.
 - Kepang yang sudah digunting diikat Dame Gothel pada kait di jendela (`createBraid` dipasang di `Window hook`). Topi pangeran dibuat terpisah (`addPrinceHat`, `createPerson(..., { hat: false })`) supaya bisa terbang.
+- Langkah `FALL_STEPS` memakai detik film. Pangeran berpindah tempat hanya saat ganti shot (`CUTS`): puncak menara, meluncur, dan semak.
+- Ia jatuh pelan dan duduk di semak mawar. Jangan memperlihatkan luka: cukup mata terpejam, tangan di pipi, lalu meraba jalan dengan ranting.
+- Semak = `addFlowerBush` + ranting berduri (`Thorny canes`). Daun dan kelopak yang tertiup angin masing-masing satu instanced mesh.
+- Close-up saat diketuk: `FALL_CLOSEUPS` (penyihir, kuda, semak, topi, burung hantu). Mengetuk pangeran memutar `FEEL_REPLAY`.
 
 ### Scene 9: Found by a Song (`found`)
 
 - File: `found-scene.js`.
 - `createValley` di `valley.js`, tanpa menara. Kamera berdiri di satu titik dan berputar di tempat (`rotateInPlace`).
 - Rapunzel tidak memakai `addLongBraid` karena rambutnya sudah pendek. Pangeran memegang tongkat (`Walking stick` di `grip`), yang diarahkan lurus ke bawah setiap frame.
+- Langkah `FOUND_STEPS` memakai detik film. Perpindahan saat ganti shot hanya di `F.ride`: mereka langsung duduk di pelana, tidak memanjat di udara.
+- `valley-farm.js`: jemuran, sarang lebah, kebun sayur, kereta jerami, dermaga, dan kincir angin; semua yang diam menjadi satu mesh per benda (`createPainter`). Domba memakai `createSheep` (`critters.js`), satu bentuk bulu untuk semua domba, juga di scene 1 dan 10.
+- Jalur kuda lewat di antara danau dan domba: jaga z sekitar -1,3 di x 5, karena tepi danau ada di z -2,2.
+- Close-up saat diketuk: `FOUND_CLOSEUPS`. Mengetuk Rapunzel memutar `TEARS_REPLAY`.
 
 ### Scene 10: Home at Last (`home`)
 

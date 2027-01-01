@@ -1,26 +1,26 @@
-// The film of scene 9 (docs/WATCH.md): the prince walks with his eyes shut, hears the
-// song, Rapunzel runs to him, her happy tears let him see and they ride off together.
-// found-scene.js plays the story's own steps; the film says how fast.
-import { createFilm, timeMap } from '../../core/story-watch.js';
+// The film of scene 9 (docs/WATCH.md): at sunrise the prince walks with his eyes shut, hears
+// the song, Rapunzel runs to him, her happy tears let him see, and they ride off together.
+// The acting is in found-scene.js (FOUND_STEPS), in the film's own seconds.
+import { createFilm } from '../../core/story-watch.js';
 
-/** When each part starts (seconds). */
-export const FOUND_FILM = Object.freeze({ walk: 0, hear: 11, run: 20, hug: 29, tears: 37, see: 46, horse: 55, ride: 65, end: 77 });
+/** When each shot starts (seconds). At `hug` they already hold each other; at `ride` they sit in the saddle. */
+export const FOUND_FILM = Object.freeze({ walk: 0, sun: 7, song: 13, knows: 19.5, sees: 25.5, run: 31.5, hug: 37.5, tears: 43.5, see: 50, smile: 56.5, horse: 62.5, ride: 69, end: 78 });
 const F = FOUND_FILM;
-/** [film seconds, story seconds]. */
-export const FOUND_FILM_MAP = Object.freeze([[0, 0], [11, 3.6], [20, 4.6], [23.5, 6.2], [37, 7.1], [43, 8.3], [46, 8.6], [55, 9.2], [59, 10.4], [65, 11.3], [72, 12.8], [77, 13]]);
-export const foundStoryAt = timeMap(FOUND_FILM_MAP);
 
 export function createFoundFilm({ at, start }) {
   const shots = [
-    { at: F.walk, look: [3.2, 1.45, 1.3], angle: -1.3, distance: 3.4, height: 0.3 },
-    { at: F.hear, look: [.5, 1.6, .25], angle: -1.1, distance: 2.2, height: 0.1 },
-    { at: F.run, look: [-2, 1.35, -.6], angle: .4, distance: 3.8, height: 0.3 },
-    { at: F.hug, look: [0, 1.5, .2], angle: .6, distance: 2.2, height: 0.1 },
-    { at: F.tears, look: [0, 1.6, .2], angle: .3, distance: 1.6, height: 0.05 },
-    { at: F.see, look: [.15, 1.65, .2], angle: -.55, distance: 1.6, height: 0.05 },
-    { at: F.horse, look: [1.1, 1.4, -.1], angle: .35, distance: 3.8, height: 0.35 },
-    { at: F.ride, look: [.4, 1.9, 0], angle: -.25, distance: 3.8, height: 0.2 },
+    { at: F.walk, look: [4, 1.5, 1.55], angle: -.5, distance: 6.4, height: .4, drift: .12 },
+    { at: F.sun, look: [2.02, 1.62, .88], angle: -1.15, distance: 2.5, height: .1, push: .12 },
+    { at: F.song, look: [-3.55, 1.6, -1.8], angle: .75, distance: 3.6, height: .15, drift: .12 },
+    { at: F.knows, look: [1.85, 1.62, .83], angle: -1.05, distance: 2.2, height: .05, push: .12 },
+    { at: F.sees, look: [-3.65, 1.6, -1.85], angle: 1, distance: 2.2, height: .05, push: .1 },
+    { at: F.run, look: [-1.3, 1.3, -.4], angle: .42, distance: 4.9, height: .35, drift: .12 },
+    { at: F.hug, look: [0, 1.5, .2], angle: .6, distance: 2.4, height: .1, push: .1 },
+    { at: F.tears, look: [0, 1.62, .2], angle: .25, distance: 1.7, height: .05, push: .1 },
+    { at: F.see, look: [.15, 1.65, .2], angle: -.6, distance: 1.7, height: .05, push: .1 },
+    { at: F.smile, look: [-.12, 1.62, .2], angle: .6, distance: 1.8, height: .05, push: .1 },
+    { at: F.horse, look: [1.3, 1.35, -.2], angle: .25, distance: 4.7, height: .4, drift: .12 },
+    { at: F.ride, look: [2, 1.75, 2.3], angle: .08, distance: 6, height: .4, drift: .12 },
   ];
-  return createFilm({ drift: .16, duration: F.end, shots, act: t => { at(t); }, start,
-    captionTimes: [F.walk, F.hear, F.run, F.hug, F.tears, F.see, F.horse, F.ride] });
+  return createFilm({ drift: .14, duration: F.end, shots, act: t => { at(t); }, start, captionTimes: shots.map(shot => shot.at) });
 }

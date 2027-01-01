@@ -63,12 +63,12 @@ const scenes = Object.freeze([Object.freeze({
   id: 'fall',
   title: 'The Prince Falls',
   text: 'The prince climbed up, but the witch was waiting. “Rapunzel is gone!” He fell into the thorny bushes and could not see, and he wandered sadly away.',
-  narration: Object.freeze(['One windy night, the prince called up again.', 'Down came the long golden braid.', 'Up and up the prince climbed.', 'But the witch was waiting at the window.', '“Rapunzel has gone!” she said.', 'The prince slid down and had to let go.', 'Plop! He fell into a thorny bush.', 'He could not see, and walked sadly away.']),
+  narration: Object.freeze(['One windy night, the prince came back.', '“Rapunzel, Rapunzel, let down your hair!”', 'Down came the long golden braid.', 'Up and up he climbed, hand over hand.', 'But it was not Rapunzel at the window!', '“Rapunzel is gone!” said the witch.', 'Gone? The prince could not believe it.', 'He slid down, and he had to let go.', 'Plop! He landed in a thorny rose bush.', 'Now the prince could not see at all.', 'He found a branch to feel his way.', 'And he wandered sadly off into the night.']),
 }), Object.freeze({
   id: 'found',
   title: 'Found by a Song',
   text: 'At last he heard the song again. Rapunzel’s happy tears fell on his eyes, and he could see! Then they rode away together.',
-  narration: Object.freeze(['The prince walked on, unable to see.', 'Then he heard it: that sweet, sweet song!', 'Rapunzel saw him and ran as fast as she could.', 'She hugged him tight.', 'Two happy tears fell on his eyes.', 'He could see again!', 'His horse came trotting up.', 'And off they rode together.']),
+  narration: Object.freeze(['The prince walked on and on, unable to see.', 'He felt the warm sun on his face.', 'Then, across the valley, someone was singing.', 'He knew that song. He knew that voice!', 'Rapunzel looked up. “My prince!”', 'She ran to him as fast as she could.', 'And she hugged him very, very tight.', 'Two happy tears fell on his eyes.', 'He blinked, and he could see again!', 'The first thing he saw was her smile.', 'Then his horse came trotting up.', 'And off they rode together.']),
 }), Object.freeze({
   id: 'home',
   title: 'Home at Last',

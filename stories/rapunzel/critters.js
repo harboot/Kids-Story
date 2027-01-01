@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createPainter } from './painted.js';
 
 // Small still props and animals that fill a set so it feels lived in: hens, sheep, deer,
 // rabbits, ducks, a hedgehog, frogs, snails, songbirds and butterflies, plus flower
@@ -27,18 +28,38 @@ export function addChick(THREE, kit, parent, x, z, yaw) {
   return chick;
 }
 
+const flocks = new WeakMap(); // one fleece for every sheep of a scene
+
+/** A sheep in a curly fleece with a dark face; its `head` (and neck) turns at the shoulder. */
+export function createSheep(THREE, kit, parent, x, z, yaw, scale = 1) {
+  if (!flocks.has(kit)) {
+    const ball = new THREE.SphereGeometry(1, 8, 6), leg = new THREE.CylinderGeometry(.034, .028, 1, 6), wool = [0xf6f2e8, 0xebe5d6, 0xfffcf4], face = 0x3f3733;
+    const fleece = createPainter(THREE), head = createPainter(THREE);
+    fleece.add(ball, wool[1], { at: [0, .62, 0], scale: [.3, .28, .44] });
+    for (let i = 0; i < 46; i++) { // curls over the whole back and sides
+      const up = 1 - (i + .5) / 46 * 1.72, a = i * 2.39996, r = Math.sqrt(1 - up * up);
+      fleece.add(ball, wool[i % 3], { at: [Math.cos(a) * r * .29, .62 + up * .26, Math.sin(a) * r * .43], turn: [a, 0, 0], scale: [.105, .095, .105] });
+    }
+    for (const [lx, lz] of [[-.15, .27], [.15, .27], [-.15, -.27], [.15, -.27]]) fleece.add(leg, face, { at: [lx, .21, lz], scale: [1, .42, 1] }).add(ball, 0x2a2422, { at: [lx, .03, lz + .012], scale: [.042, .032, .052] });
+    fleece.add(ball, wool[0], { at: [0, .6, -.48], turn: [0, .5, 0], scale: [.07, .11, .07] });
+    head.add(ball, wool[1], { at: [0, 0, .02], scale: [.14, .15, .15] })
+      .add(ball, face, { at: [0, .07, .17], turn: [0, .5, 0], scale: [.095, .1, .17] }).add(ball, 0x54494a, { at: [0, 0, .29], scale: [.06, .05, .06] });
+    for (const [cx, cy, cz] of [[0, .18, .1], [-.06, .17, .06], [.06, .17, .06], [0, .18, .02], [0, .14, .17]]) head.add(ball, wool[(cx > 0) + (cz > .08)], { at: [cx, cy, cz], scale: [.062, .055, .062] });
+    for (const side of [-1, 1]) head.add(ball, face, { at: [side * .135, .1, .1], turn: [side * .3, 0, side * -.35], scale: [.075, .024, .04] }).add(ball, 0xffffff, { at: [side * .074, .11, .225], scale: [.024, .028, .02] }).add(ball, 0x17120f, { at: [side * .086, .11, .24], scale: [.014, .018, .014] });
+    flocks.set(kit, { fleece: fleece.geometry(), head: head.geometry(), coat: new THREE.MeshLambertMaterial({ vertexColors: true }) });
+  }
+  const shape = flocks.get(kit), one = addGroup(THREE, parent, 'Sheep', x, 0, z, yaw);
+  one.scale.setScalar(scale);
+  one.add(new THREE.Mesh(shape.fleece, shape.coat));
+  const head = addGroup(THREE, one, 'Sheep head', 0, .7, .42);
+  head.add(new THREE.Mesh(shape.head, shape.coat));
+  return { one, head };
+}
+
 export function addSheep(THREE, kit, parent, x, z, yaw, { grazing = false } = {}) {
-  const { mesh, matte, round, box } = kit;
-  const sheep = addGroup(THREE, parent, 'Sheep', x, 0, z, yaw);
-  const wool = matte(0xf4f0e6), face = matte(0x3a3532);
-  mesh(round, wool, 0, .5, 0, .34, .28, .44, sheep);
-  for (let i = 0; i < 5; i++) mesh(round, wool, Math.cos(i * 1.3) * .22, .66 + (i % 2) * .05, Math.sin(i * 1.3) * .3, .16, .14, .16, sheep);
-  const head = grazing ? [0, .28, .5] : [0, .58, .46];
-  mesh(round, face, head[0], head[1], head[2], .11, .13, .15, sheep);
-  mesh(round, wool, head[0], head[1] + .1, head[2] - .04, .1, .06, .09, sheep);
-  for (const side of [-1, 1]) mesh(box, face, side * .12, head[1] + .04, head[2] - .04, .1, .03, .05, sheep);
-  for (const [lx, lz] of [[-.15, .26], [.15, .26], [-.15, -.26], [.15, -.26]]) mesh(box, face, lx, .14, lz, .06, .28, .06, sheep);
-  return sheep;
+  const { one, head } = createSheep(THREE, kit, parent, x, z, yaw, .92);
+  if (grazing) { head.rotation.x = 1.15; head.position.y = .52; }
+  return one;
 }
 
 export function addDeer(THREE, kit, parent, x, z, yaw, { scale = 1, drinking = false } = {}) {
