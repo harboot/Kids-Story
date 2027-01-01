@@ -13,6 +13,7 @@ import { createReflectionScene } from './reflection-scene.js';
 import { createHomeScene } from './home-scene.js';
 import { createUglyDucklingAR } from './ar-adapter.js';
 import { createUglyDucklingColoring } from './coloring.js';
+import { createUglyDucklingPuzzle } from './puzzle.js';
 import id from './lang/id.js';
 
 export default {
@@ -20,6 +21,7 @@ export default {
   translations: { id },
   arModels: { 'full-story': createUglyDucklingAR },
   coloring: { 'full-story': createUglyDucklingColoring },
+  puzzle: { 'full-story': createUglyDucklingPuzzle },
   arText: { character: 'the Ugly Duckling', place: 'Place Duckling' },
   load() {
     return { sceneFactories: [

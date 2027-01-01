@@ -257,6 +257,7 @@ async function openStory() {
     root.inert = true;
     translatePage(screen);
     screen.hidden = false;
+    offline.returnHome(); // activate an already-ready update without another menu tap
     languageMenu?.refreshAudioIndicator();
     const next = await chooseStart();
     screen.hidden = true;

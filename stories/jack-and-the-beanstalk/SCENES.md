@@ -80,10 +80,13 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 
 ### Scene 10: A Happy Home (`happy-home`)
 
-- `happy-home-scene.js`: tunggul tetap ada, dengan satu tunas.
+- Kebun scene 9 (`FIELD_LAYOUT`) pada pagi cerah; meja pesta, sarang, umbul-umbul, dan tunas ada di `happy-home-scene.js`. Kaki kamera pulang-datang sapi berada di sisi halaman (sudut sekitar 3) supaya wajahnya terlihat; tiang pagar di x 0, z 4,3 jangan sampai menutupi sarang.
+- Film 77 detik, detiknya sendiri (`HOME_FILM`, `HOME_STEPS`). Tarian film dan tarian ketukan sama-sama `poseDance` (`DANCE_STEPS`). Telur pertama hilang setelah `F.plan` karena dipakai menebus sapi.
 
 ## Penutup dan AR
 
 - `reading.js` dan `ar-adapter.js`; cara kerja AR ada di `docs/AR.md`.
 
 - Coloring mode pada penutup mengikuti `docs/COLORING.md`: hanya Raksasa (kulit, rambut dan janggut, baju, rompi, celana, sepatu dan sabuk), dengan muka tetap (permintaan pengguna, 2026-12-28). Play di jembatan depan istana raksasa di atas awan, bersama ayam emas; putaran bebas. Shadow hanya di bawah Raksasa, meredup saat ia melompat.
+
+- Puzzle pada penutup (`puzzle.js`, `puzzle-farm.js`) mengikuti `docs/PUZZLE.md`, susunan petak umpet: bukit kecil di padang depan pondok Jack. Urutan sesuai cerita: sapi, pedagang, pohon kacang, ayam emas, harpa, Ibu, Jack. Yang bersembunyi (pedagang, ayam, Ibu, Jack) melompat ke `out`. Tempat sembunyi adalah semak, tong, dan jerami dari `farm.js`. Raksasa sengaja tidak ada karena dalam cerita ia tidak pernah turun ke kebun.
