@@ -70,8 +70,8 @@ export function createMagic(scene, stage, creatures) {
   stage.add(petals, hearts, heart);
 
   return {
-    update(t, { shot, pose, calm = false }) {
-      const world = (x, y, z) => toWorld(shot.spot, x, y, z), night = dusk(t), up = floatAt(t), size = calm ? .3 : 1;
+    update(t, { shot, of, pose, calm = false }) {
+      const world = (x, y, z) => toWorld(shot.spot, x, y, z), night = dusk(t), up = floatAt(t, of), size = calm ? .3 : 1;
       shine.opacity = .2 * (1 - night * .75);
       for (const { mesh, x, z, i } of beams) { mesh.position.set(x, 5.6, z); mesh.rotation.z = -.42 + .03 * Math.sin(t * .4 + i); }
       dust.begin(); stars.begin();
@@ -83,9 +83,9 @@ export function createMagic(scene, stage, creatures) {
       air.forEach(({ p, a, v }) => stars.add(world(p[0] + Math.sin(t * v + a) * .5, up + p[1] + Math.sin(t * v * .8 + a * 2) * .3, p[2] + Math.cos(t * v + a) * .4), PEARL, .28 * Math.sin(t * 1.1 + a) ** 2));
       // Each fairy shines and leaves a trail that sinks and goes out.
       creatures.fairies.forEach(({ color }, i) => {
-        dust.add(world(...creatures.flight(i, t)), color, .8);
+        dust.add(world(...creatures.flight(i, t, of)), color, .8);
         for (let k = 1; k < 22; k++) {
-          const then = Math.max(shot.since, t - k * .05), q = creatures.flight(i, then), old = t - then;
+          const then = Math.max(shot.since, t - k * .05), q = creatures.flight(i, then, of), old = t - then;
           if (then === shot.since && k * .05 > t - shot.since + .05) break;
           stars.add(world(q[0] + Math.sin(k * 5.1) * .05 * k * .2, q[1] - old * old * .35 - .1 + Math.sin(k * 3.7) * .05, q[2]), k % 2 ? color : PEARL, (1 - k / 22) * (.5 + .5 * Math.sin(t * 9 + k * 2)));
         }
@@ -95,7 +95,7 @@ export function createMagic(scene, stage, creatures) {
         const fly = 1 - Math.exp(-age * 5), dim = (1 - age / life) ** 1.3;
         for (let i = 0; i < amount; i++) { const { a, up, out, s } = bits[i]; stars.add(world(x + Math.sin(a) * out * far * fly, y + up * far * fly * .8 - age * age * .5, z + Math.cos(a) * out * far * fly * .5), i % 3 ? color : PEARL, dim * s); }
       };
-      const own = chorusTime(t);
+      const own = chorusTime(t, of);
       if (own !== null) {
         // A ring for "yey".
         burst(own - beat(36), [0, 1.7, .1], 1.7, 1.6, GOLD, 64);
@@ -125,7 +125,7 @@ export function createMagic(scene, stage, creatures) {
       if (night) for (let i = 0; i < 64; i++) { const { a, out, s } = bits[i], u = ((t * .12 * s + a) % 1 + 1) % 1; dust.add(world(Math.sin(a * 7) * 3 * out, u * 4.2, -1.2 - out * 3 * Math.cos(a) ** 2), i % 2 ? GOLD : [.8, .65, 1], night * Math.sin(Math.PI * u) * .7); }
       dust.end(); stars.end();
 
-      const age = petalTime(t);
+      const age = petalTime(t, of);
       petals.visible = own !== null && age > 0 && age < 3.2;
       if (petals.visible) {
         const fly = 1 - Math.exp(-age * 2.6), gone = 1 - smooth((age - 2) / 1.2);
@@ -138,7 +138,7 @@ export function createMagic(scene, stage, creatures) {
         });
         petals.instanceMatrix.needsUpdate = true;
       }
-      const love = heartAt(t);
+      const love = heartAt(t, of);
       heart.visible = love.size > .002;
       heart.position.set(pose.x + love.x, love.y, love.z);
       heart.scale.setScalar(Math.max(.001, love.size * 1.5));

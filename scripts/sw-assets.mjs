@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 export const root = new URL('..', import.meta.url).pathname;
-const RUNTIME_ROOTS = ['index.html', 'racing-duck.html', 'style.css', 'story.js', 'manifest.webmanifest', 'assets', 'core', 'models', 'music', 'stories', 'vendor'];
+const RUNTIME_ROOTS = ['index.html', 'racing-duck.html', 'style.css', 'story.js', 'manifest.webmanifest', 'assets', 'core', 'models', 'stories', 'vendor'];
 const RUNTIME_EXTENSIONS = /\.(html|css|js|webmanifest|png|jpg|jpeg|webp|svg|json)$/;
 
 function walk(path) {
@@ -13,9 +13,14 @@ function walk(path) {
   return readdirSync(path).sort().flatMap(name => walk(join(path, name)));
 }
 
-/** Runtime files as site-relative paths (`./core/audio.js`), sorted. */
-export function runtimeAssets(base = root) {
-  return RUNTIME_ROOTS.flatMap(entry => walk(join(base, entry)))
+// Pages of their own that the app does not download: they load from the network when they are opened (user, 2027-01-01).
+const PAGE_ROOTS = ['music'];
+
+/** Files of those pages, as `runtimeAssets`. */
+export const pageAssets = (base = root) => runtimeAssets(base, PAGE_ROOTS);
+/** Runtime files that the app keeps offline, as site-relative paths (`./core/audio.js`), sorted. */
+export function runtimeAssets(base = root, roots = RUNTIME_ROOTS) {
+  return roots.flatMap(entry => walk(join(base, entry)))
     .map(path => relative(base, path).split('\\').join('/'))
     .filter(path => RUNTIME_EXTENSIONS.test(path) && path !== 'sw.js')
     .sort()
@@ -246,8 +251,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   // Optional narration has its own explicit-download cache and is never a release asset.
   if (/\\/narration\\/.*\\.mp3$/.test(new URL(request.url).pathname)) return;
-  // Songs of the music page are large and are not kept offline.
-  if (/\\/music\\/songs\\//.test(new URL(request.url).pathname)) return;
+  // The music page and its songs are not part of the app's download: the network answers.
+  if (/\\/music(\\/|$)/.test(new URL(request.url).pathname)) return;
   // The status page and its figures always come from the network and are not kept offline.
   if (/\\/status\\.(html|json)$/.test(new URL(request.url).pathname)) return;
   event.respondWith((async () => {
@@ -260,10 +265,6 @@ self.addEventListener('fetch', event => {
         else delete state.pins[event.resultingClientId];
         await persistRoutes(state);
       }
-      // The music page is a folder: give its own page, not the stories' (and keep its relative links right).
-      const { pathname } = new URL(request.url);
-      if (pathname.endsWith('/music')) return Response.redirect(new URL('./music/', self.registration.scope).href);
-      if (pathname.endsWith('/music/')) return (await cache.match('./music/index.html')) ?? fetch(request);
       return (await cache.match(request, { ignoreSearch: true })) ?? (await cache.match('./index.html')) ?? fetch(request);
     }
     const pinned = state.pins[event.clientId] ?? state.fallback;

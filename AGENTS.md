@@ -187,7 +187,7 @@ limited to above the ground (`turntable.js`).
 ## Music page
 
 `music/` is the page story.harboot.com/music: music videos, apart from the stories and from Watch mode; no story links
-to it. Read [docs/MUSIC.md](docs/MUSIC.md) before changing it. Never commit a song: this repository is public.
+to it. Read [docs/MUSIC.md](docs/MUSIC.md) before changing it. Never commit a song the user has not approved for publishing: this repository is public.
 
 ## New stories
 

@@ -5,6 +5,7 @@ import { createGraphicsQuality } from '../core/graphics-quality.js';
 import { initLanguage, t, translatePage } from '../core/i18n.js';
 import { createFilm } from './kimci/film.js';
 import { CLIP, FILM, POSTER, SONG, lineAt } from './kimci/song.js';
+import { createSounds } from './kimci/sounds.js';
 import { createPlayer } from './player.js';
 import { createScreen } from './screen.js';
 
@@ -15,7 +16,9 @@ function start(root) {
   translatePage(document.body);
   const $ = id => document.getElementById(id), canvas = $('picture'), words = $('words'), seek = $('seek'), toggle = $('toggle'), notice = $('notice');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const player = createPlayer({ clip: FILM, song: CLIP, createContext: () => new (window.AudioContext ?? window.webkitAudioContext)(), onChange: show });
+  let sounds = null;
+  const effects = () => (sounds ??= createSounds());
+  const player = createPlayer({ clip: FILM, song: CLIP, effects, createContext: () => new (window.AudioContext ?? window.webkitAudioContext)(), onChange: show });
   seek.min = FILM.from;
   seek.max = FILM.to;
   seek.value = FILM.from;
@@ -95,6 +98,8 @@ function start(root) {
   window.addEventListener('keydown', event => { if (event.key === ' ' && root.hasAttribute('data-started') && !event.target.closest?.('button')) { event.preventDefault(); flip(); } controls(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) player.pause(); });
   calm.addEventListener('change', () => { dirty = true; });
+
+  setTimeout(effects, 300); // made before the first press, so that the press is answered at once
 
   // The song is published only when the user says so: without the file the page says it is coming.
   fetch(new URL(SONG.src, document.baseURI)).then(async response => {
