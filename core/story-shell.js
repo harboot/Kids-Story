@@ -284,7 +284,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       const { openPuzzle } = await import('./puzzle.js');
       const config = create({ THREE, audio, reducedMotion });
       openPuzzle({ THREE, root, view, config, onClose:closePuzzle });
-    } catch (error) { closePuzzle(); console.error(error); showARStatus('Puzzle tidak dapat dibuka'); }
+    } catch (error) { closePuzzle(); console.error(error); showARStatus(t('puzzle.failed')); }
   });
   const colorButton = $('#enter-coloring');
   let colorPages = {}, coloring = null, colorLoading = false;
@@ -614,8 +614,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
         active?.ambient?.update(0, false);
       }
     }
-    // AR owns its own render loop: keep its tap cues, but never gallery/hidden cues.
-    audio.setARActive(ar.state === 'active' && !document.hidden && !pageSuspended);
+    // AR and the puzzle own their render loop: keep their tap cues, but never gallery/hidden cues.
+    audio.setARActive((ar.state === 'active' || puzzleOpen) && !document.hidden && !pageSuspended);
     loop?.sync();
   }
 

@@ -142,6 +142,10 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
   in `docs/COLORING.md`. The shell loads it on the first tap of its button. Play reuses the
   shared tap focus for 30%/50% approach and return (user, 2026-12-27).
 
+- `puzzle.js`, `puzzle-glow.js` (local): the puzzle of a story's closing page (`puzzle` in the story's `index.js`).
+  The core owns the box, the silhouettes, dragging and taps; the story gives the place, the live models and their
+  `act()` (contract above `openPuzzle`). Its words are `puzzle.*` in `core/lang`. While it is open the shell plays taps' sounds, not music.
+
 - AR placement updates the text inside the Place button so its illustration stays visible. Coloring loads the eraser and undo icons from app-relative WebP assets.
 
 ## Copied but not used by the app
