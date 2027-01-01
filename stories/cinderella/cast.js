@@ -134,7 +134,7 @@ export const LOOKS = Object.freeze({
       return { ...worn, fan, update: bounce(locks) };
     } },
   // Tall and stiff, in bottle green, with a wide feathered hat.
-  stepmother: { name: 'Stepmother', height: 1.8, headSize: 1.12, skin: '#ecc4a8', hair: { style: 'bun', color: '#8a4a34' }, expression: 'angry',
+  stepmother: { name: 'Stepmother', height: 1.77, headSize: 1.12, skin: '#ecc4a8', hair: { style: 'bun', color: '#8a4a34' }, expression: 'angry',
     face: { preset: 'oval', expression: 'neutral', noseShape: 'straight', noseSize: 1.1, eyebrowShape: 'arched', eyeColor: '#4a5a4a' }, clothing: sleeves('#2f6a52', '#26483c', '#3a2a24'),
     reactions: ['wag', 'hips'], sounds: ['no', 'hmph'],
     dress(tools) {
@@ -162,15 +162,21 @@ export const LOOKS = Object.freeze({
     reactions: ['cast', 'laugh'], sounds: ['wand', 'merry'],
     dress(tools) {
       const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), gold = lambert(THREE, 0xf6d060, { emissive: 0x6a4a08 }), night = lambert(THREE, 0x4a3a94, { side: THREE.DoubleSide, emissive: 0x0a0824 }), shine = lambert(THREE, 0xfff0a0, { emissive: 0xd8a828 });
-      const worn = skirt(tools, { color: 0xa884d0, hem: 0xf6d060, top: .2, wide: .5, pleats: 11, layers: [[0xc4a4e4, 0, .34, .05], [0xf6d060, .32, .35, .055]] });
-      mesh(round, matte(0xa884d0), 0, -.06 * k, .015 * k, .185 * k, .17 * k, .15 * k, chest); for (const y of [.09, .01, -.07]) mesh(round, gold, 0, y * k, .155 * k, .018 * k, .018 * k, .012 * k, chest);
-      // The cloak hangs from her shoulders, open in front, with stars sewn on.
-      const cloak = addGroup(THREE, chest, 'Star cloak', 0, .2 * k, -.02 * k), cloth = new THREE.CylinderGeometry(.15 * k, .5 * k, 1.02 * k, 24, 2, true, 1, TAU - 2); mesh(cloth, night, 0, -.51 * k, 0, 1, 1, .9, cloak);
-      for (let i = 0; i < 12; i++) { const a = 1.25 + i / 11 * (TAU - 2.5), d = .25 + .62 * (i * 5 % 7) / 7, r = (.15 + .35 * d / 1.02) * k + .012; mesh(new THREE.OctahedronGeometry(.03, 0), shine, Math.sin(a) * r, -d * k, Math.cos(a) * r * .9, 1, 1.4, .6, cloak).rotation.y = a; }
-      for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; mesh(round, matte(0xf8f2ff), Math.sin(a) * .14 * k, .19 * k, Math.cos(a) * .105 * k, .055 * k, .035 * k, .05 * k, chest); } mesh(round, gold, 0, .16 * k, .15 * k, .035 * k, .035 * k, .02 * k, chest);
-      // Round spectacles, rosy cheeks and a little crown of stars.
-      for (const side of [-1, 1]) { mesh(new THREE.TorusGeometry(.036 * s, .006 * s, 5, 14), gold, side * .047 * s, .018 * s, .128 * s, 1, 1, 1, head); mesh(round, matte(0xf0a090), side * .075 * s, -.035 * s, .1 * s, .022 * s, .016 * s, .01 * s, head); }
-      for (let i = 0; i < 5; i++) { const a = (i - 2) * .42; mesh(new THREE.OctahedronGeometry(.03 * s, 0), shine, Math.sin(a) * .108 * s, (.125 + (i === 2 ? .03 : 0)) * s, Math.cos(a) * .096 * s, .8, i === 2 ? 1.9 : 1.3, .6, head); }
+      const { on, part } = tailor(tools), cream = 0xf8f2ff, violet = 0x7a5ab8;
+      // A lilac gown with a scalloped overskirt, a violet bodice and bell sleeves.
+      const worn = skirt(tools, { color: 0xe4d4f4, hem: 0xf6d060, top: .2, wide: .52, pleats: 13, curve: .55, layers: [[0xa884d0, 0, .6, .04, 0, .1], [0xf6d060, .55, .605, .045, 0, .1], [0xc4a4e4, 0, .3, .08, 0, .09]] });
+      const { chest: top } = bodice(tools, { color: 0xa884d0, panel: violet, neck: .15, ruffle: cream, cuff: cream, band: 0xf6d060, grow: .034 }); for (const y of [.07, .0, -.07]) { const [, h, z] = top.spot(y, 0, .05); mesh(new THREE.OctahedronGeometry(.022 * k, 0), gold, 0, h, z, 1, 1.2, .6, chest); }
+      for (const side of ['left', 'right']) on(`${side}Shoulder`, [[-.16, .08, .084], [-.08, .112, .112], [0, .112, .106], [.055, .062, .06]], 0xc4a4e4, { folds: 8, amp: .07 });
+      // The cloak hangs from her shoulders in deep folds, open in front, with stars sewn on, and a hood behind.
+      const cloak = addGroup(THREE, chest, 'Star cloak', 0, .2 * k, -.02 * k), rings = [[-1.02, .52, .46, -.06], [-.7, .43, .38, -.05], [-.35, .33, .27, -.035], [-.1, .255, .2, -.02], [.02, .17, .135, -.005]], open = { from: 1, to: TAU - 1, folds: 15, amp: .045, segments: 60 };
+      on(cloak, rings, night, open); on(cloak, [[-1.04, .525, .465, -.06], [-.97, .505, .447, -.058]], 0xf6d060, { ...open, off: .006 }); on(cloak, [[-.16, .2, .13, -.16], [-.06, .225, .15, -.14], [.05, .19, .12, -.1], [.1, .12, .08, -.06]], 0x5a4aa8, { folds: 7, amp: .04, taper: false });
+      for (let i = 0; i < 16; i++) { const a = 1.25 + i / 15 * (TAU - 2.5), d = .2 + .7 * (i * 5 % 8) / 8, r = .24 + .29 * d, big = i % 3 ? .024 : .036; mesh(new THREE.OctahedronGeometry(big, 0), shine, Math.sin(a) * r * k, -d * k, (Math.cos(a) * r * .88 - .045) * k, 1, 1.5, .6, cloak).rotation.y = a; }
+      mesh(new THREE.OctahedronGeometry(.045 * k, 0), gold, 0, .15 * k, .17 * k, 1, 1.25, .5, chest);
+      // Round spectacles, rosy cheeks, soft white curls and a little crown of stars.
+      const white = matte(0xf2eef6), pearl = matte(0xdcd4ea); makeUp(tools, head, { lash: 0x6a5a80, blush: 0xf0a090, lips: 0xd0707a });
+      for (const side of [-1, 1]) { mesh(new THREE.TorusGeometry(.036 * s, .0055 * s, 6, 18), gold, side * .05 * s, .012 * s, .122 * s, 1, 1, 1, head); mesh(new THREE.CylinderGeometry(.004 * s, .004 * s, .11 * s, 5).rotateX(Math.PI / 2), gold, side * .09 * s, .016 * s, .07 * s, 1, 1, 1, head).rotation.y = side * .25; for (let i = 0; i < 4; i++) mesh(round, i % 2 ? pearl : white, side * (.115 + .008 * (i % 2)) * s, (.075 - .045 * i) * s, (.03 - .012 * i) * s, .034 * s, .032 * s, .036 * s, head); } mesh(new THREE.CylinderGeometry(.004 * s, .004 * s, .03 * s, 5).rotateZ(Math.PI / 2), gold, 0, .018 * s, .125 * s, 1, 1, 1, head);
+      for (let i = 0; i < 9; i++) { const a = (i - 4) * .3; mesh(round, i % 2 ? white : pearl, Math.sin(a) * .1 * s, (.103 + .012 * Math.cos(a * 2)) * s, Math.cos(a) * .088 * s, .03 * s, .027 * s, .028 * s, head); } for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; mesh(round, i % 2 ? pearl : white, Math.sin(a) * .045 * s, .185 * s, (-.05 + Math.cos(a) * .045) * s, .035 * s, .036 * s, .035 * s, head); }
+      for (let i = 0; i < 5; i++) { const a = (i - 2) * .42; mesh(new THREE.OctahedronGeometry(.03 * s, 0), shine, Math.sin(a) * .108 * s, (.14 + (i === 2 ? .03 : 0)) * s, Math.cos(a) * .096 * s, .8, i === 2 ? 1.9 : 1.3, .6, head); }
       const wand = addGroup(THREE, joint('rightWrist'), 'Magic wand', 0, -.09 * k, .02 * k); mesh(new THREE.CylinderGeometry(.012, .018, .5, 7), matte(0xf8f2ff), 0, -.22, 0, 1, 1, 1, wand); const tip = addGroup(THREE, wand, 'Wand star', 0, -.52, 0); for (let i = 0; i < 3; i++) mesh(new THREE.OctahedronGeometry(.1, 0), shine, 0, 0, 0, .32, 1, .32, tip).rotation.z = i * Math.PI / 3;
       return { ...worn, tip, update(time, lively, swing) { tip.rotation.z = time * .9; tip.scale.setScalar(1 + .14 * Math.sin(time * 4)); cloak.rotation.x = .05 + .03 * Math.sin(time * 1.2) + .05 * lively * Math.sin(swing); } };
     } },
