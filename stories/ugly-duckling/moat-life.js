@@ -39,10 +39,10 @@ export function createDragonfly(THREE, scene, kit, { x, z } = MOAT.dragonfly) {
 
 // The frog sits on top of its stone (stone top about .5; moat.js addStone size .6, y -.1), not sunk into it.
 const FROG_Y = .46;
-/** The frog on its stone; a tap makes it leap with a full turn in the air. */
-export function createFrog(THREE, scene, kit) {
+/** A frog (by default the one on the moat's stone); a tap makes it leap with a full turn in the air. */
+export function createFrog(THREE, scene, kit, { x: fx = MOAT.frogStone.x, y: fy = FROG_Y, z: fz = MOAT.frogStone.z, yaw = .9, parent = scene } = {}) {
   const { mesh, matte, round } = kit;
-  const object = addGroup(THREE, scene, 'Frog', MOAT.frogStone.x, FROG_Y, MOAT.frogStone.z, .9);
+  const object = addGroup(THREE, parent, 'Frog', fx, fy, fz, yaw);
   const green = matte(0x5fa84a);
   mesh(round, green, 0, .14, 0, .24, .15, .27, object);
   mesh(round, green, 0, .2, .16, .19, .11, .15, object);
@@ -67,8 +67,8 @@ export function createFrog(THREE, scene, kit) {
       breath += dt;
       throat.scale.set(.15, .09 + .025 * Math.max(0, Math.sin(breath * 3.1)) * Math.sin(breath * .7) ** 2, .15);
       const f = leap.update(dt), k = f < 0 ? 0 : hold(f, [0, 1.8], .35);
-      object.position.y = FROG_Y + .7 * k * Math.sin(Math.PI * Math.min(1, Math.max(0, f / 1.8)));
-      object.rotation.y = .9 + (f < 0 ? 0 : Math.PI * 2 * smooth(f / 2.2)); // a full turn in the air
+      object.position.y = fy + .7 * k * Math.sin(Math.PI * Math.min(1, Math.max(0, f / 1.8)));
+      object.rotation.y = yaw + (f < 0 ? 0 : Math.PI * 2 * smooth(f / 2.2)); // a full turn in the air
     } };
 }
 
