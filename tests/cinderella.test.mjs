@@ -14,7 +14,7 @@ import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/cinderella/music.js';
 import { HEARTH_CLOSE_UPS, HEARTH_LAYOUT as L, HEARTH_POSE, TOWER, WONDERS, WONDER_CINEMATICS, createHearthScene, hearthGround } from '../stories/cinderella/hearth-scene.js';
 import { HEARTH_FILM as HF, HEARTH_STEPS as S } from '../stories/cinderella/hearth-watch.js';
-import { INVITATION_STEPS as invitationTime } from '../stories/cinderella/invitation-watch.js';
+import { INVITATION_FILM as IF, INVITATION_STEPS as IS } from '../stories/cinderella/invitation-watch.js';
 import * as INV from '../stories/cinderella/invitation-scene.js';
 import * as BYE from '../stories/cinderella/goodbye-scene.js';
 import * as GM from '../stories/cinderella/godmother-scene.js';
@@ -41,7 +41,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`hearth: the cameras clear the kit
   for (const plan of [...Object.values(WONDER_CINEMATICS), ...Object.values(HEARTH_CLOSE_UPS)]) assertCameraClear(plan, hearthGround, 30, scale, HEARTH_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`invitation: the cameras clear the yard (scale ${scale})`, () => {
-  for (const plan of [...Object.values(INV.WONDER_CINEMATICS)]) assertCameraClear(plan, INV.invitationGround, 30, scale, INV.INVITATION_POSE);
+  for (const plan of [...Object.values(INV.WONDER_CINEMATICS), ...Object.values(INV.INVITATION_CLOSE_UPS)]) assertCameraClear(plan, INV.invitationGround, 30, scale, INV.INVITATION_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`goodbye: the cameras clear the furniture and the roof (scale ${scale})`, () => {
   for (const plan of Object.values(BYE.WONDER_CINEMATICS)) {
@@ -174,15 +174,17 @@ test('hearth: reduced motion starts with everybody in place', () => {
 const wrist = (b, id, side, part = 'Wrist') => { let found; b.target(id).object.traverse(node => { if (node.name.startsWith(`${side}${part}`)) found ??= node; }); b.scene.scene.updateMatrixWorld(true); return found.getWorldPosition(new THREE.Vector3()); };
 
 test('invitation: the messenger rides in, the stepmother gets the letter and says no; twice', () => {
-  const b = open(1), { INVITATION_LAYOUT: P, INVITATION_STEPS: T } = INV, off = id => { const { x, z } = b.target(id).object.position; return Math.hypot(x - P[id].x, z - P[id].z); };
+  const b = open(1), T = IS, { INVITATION_LAYOUT: P } = INV, off = id => { const { x, z } = b.target(id).object.position; return Math.hypot(x - P[id].x, z - P[id].z); };
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, invitationTime);
+    const to = filmTo(b.scene, same);
     to(.1); assert.ok(b.at('Palace horse').x > 14, 'the horse is at the gate'); for (const id of ['stepmother', 'prunella', 'marigold']) assert.ok(b.target(id).object.position.z < -8.5, `${id} is indoors`);
     to(T.fanfare[0] + .8); assert.ok(off('horse') < .02 && b.find('Trumpet').visible, 'he blows his trumpet');
     assert.ok(wrist(b, 'herald', 'right').distanceTo(b.at('Trumpet')) < .5, 'which is in his hand');
     to((T.give[0] + T.give[1]) / 2); assert.ok(b.at('Invitation').y > 2, 'the letter flies');
     to(T.give[1] + .1); assert.ok(b.at('Invitation').distanceTo(wrist(b, 'stepmother', 'right')) < .25, 'to the stepmother');
     for (const id of ['stepmother', 'prunella', 'marigold']) { assert.ok(off(id) < .05, id); assert.equal(Math.round(b.target(id).object.position.y * 100), 0); }
+    to(T.plead[0] + 1); assert.ok(b.at('Cinderella').distanceTo(b.at('Stepmother')) < 1.6, 'she asks her stepmother');
+    to(T.bow[0] + 2); assert.ok(b.find('Horse body').rotation.x > .25, 'the horse bows to her');
     to(T.settle);
     b.scene.reset(); assert.ok(off('cinderella') < .01 && !b.find('Trumpet').visible); assert.ok(b.at('Invitation').distanceTo(wrist(b, 'stepmother', 'right')) < .25, 'she keeps it');
     assert.ok(!b.scene.watch.playing && b.target('cinderella').cinematic(), 'Play tap is ready after Watch');
@@ -192,7 +194,7 @@ test('invitation: the messenger rides in, the stepmother gets the letter and say
 
 test('invitation: the messenger sits in the saddle, at a trot and in a bow', () => {
   const b = open(1), gap = () => { let hips; b.target('herald').object.traverse(node => { if (/^hips/i.test(node.name)) hips ??= node; }); b.scene.scene.updateMatrixWorld(true); return hips.getWorldPosition(new THREE.Vector3()).distanceTo(b.at('Saddle')); };
-  filmTo(b.scene, invitationTime)(1.5); assert.ok(gap() < .12); b.scene.reset();
+  filmTo(b.scene, same)(IF.ride + 2); assert.ok(gap() < .12); b.scene.reset();
   const foot = wrist(b, 'herald', 'left', 'Ankle'), other = wrist(b, 'herald', 'right', 'Ankle'); assert.ok(foot.distanceTo(other) > .5 && foot.y > .6, 'astride');
   for (let i = 0; i < 2; i++) { b.target('cinderella').onTap({}); b.run(10); }
   b.target('cinderella').onTap({}); b.run(2); assert.ok(gap() < .12); b.loader.unload();

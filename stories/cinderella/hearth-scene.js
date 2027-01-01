@@ -12,7 +12,7 @@ import { MOUSE_COUNT, createCat, createMice } from './animals.js';
 import { createStorySound } from './audio.js';
 import { cinderellaPose } from './camera.js';
 import { ROOM, createCookroom, createFireDream, createWindowView, roomGround } from './cookroom.js';
-import { createPart, playCues } from './blocking.js';
+import { createPart, playCues, withCloseUps } from './blocking.js';
 import { HEARTH_FILM as F, HEARTH_STEPS, createHearthFilm } from './hearth-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
@@ -209,10 +209,9 @@ export function createHearthScene({ THREE, scene, audio }) {
   mergeColoredParts(THREE, scene);
   // One soft shadow map for the people, the animals and the furniture; the walls throw none.
   shadows = createSunShadows({ THREE, scene }, sun, { center: [0, -1], half: 6.8, height: .5, intensity: .5, keep: node => node.parent !== scene });
-  const target = one => { const plan = HEARTH_CLOSE_UPS[one.id]; if (!plan) return targetOf(one); const close = closeUps.target(plan, one.onTap); return { ...targetOf(one), onTap: close.onTap, cinematic: () => (film.playing || wonder.active ? null : close.cinematic()) }; };
+  const target = withCloseUps(closeUps, HEARTH_CLOSE_UPS, () => film.playing || wonder.active);
   return Object.assign(template.complete({ update, reset, music: MUSIC.hearth, tapTargets: [
-    { ...targetOf(heroine), cinematic: story.cinematic, onTap: story.onTap },
+    { id: heroine.id, object: heroine.object, hit: heroine.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...[prunella, marigold, mice, cat, ...room.targets].map(target),
   ].map(toTapTarget) }), { watch: film });
 }
-const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

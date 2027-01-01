@@ -31,6 +31,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
   kalau salah satunya diubah, hitung ulang.
 - `horse.js` — kuda istana (`walk`, `bow`, `low`, `look`). `COACH_HORSE` adalah kuda kereta keluarga. `mount(THREE, seat, rider, yaw)`
   mendudukkan tokoh di `horse.saddle` atau kursi kereta; pakai pose `ride`.
+  Badan, leher, dan kaki kuda dibuat dengan `loft`.
   Kuda boleh lebih besar dari Cinderella, jadi di tes ia dihitung `scenery`.
 - `animals.js` — `createMice`: enam tikus, satu bidang ketuk. Scene memberi tujuan dengan `mice.go(i => ({ x, y, z, yaw }))` dan mereka
   berlari sendiri; `place()` langsung menempatkan. `createCat`.
@@ -51,6 +52,8 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ## Modul bersama
 
+- `greenery.js` — alam di sekitar scene luar: `createGreenery(season: 'day' | 'night' | 'dawn', open, trees)` (rumput, bunga, semak, tiga jenis
+  pohon, dua deret bukit; semuanya instance). `open` tempat rumput, `trees` tempat pohon; sisakan celah ke istana jauh.
 - `masonry.js` — lantai batu (`flagstones`) dan dinding plester tidak rata (`plasterWall`).
 
 - `cookroom.js` — dapur (`ROOM`, `roomGround`), pemandangan jendela dengan istana jauh, dan `createFireDream` (percikan api yang menggambar).
@@ -83,6 +86,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ### Scene 2: The Royal Invitation (`invitation`)
 
+- Film baru, sama seperti scene 1.
 - File: `invitation-scene.js`. Kamera berputar penuh; benda tinggi harus di luar jari-jari 7,6 dari Cinderella (layar tegak memakai 6,5).
 - `WONDERS`: `gown` (seprai dibawa merpati menjadi gaun), `letter` (undangan menjadi burung kertas), `bow` (kuda memberi hormat).
 - Undangan mengikuti pergelangan tangan yang memegangnya, jadi `carry` dipanggil setelah semua tokoh diperbarui. Setelah opening, ibu tiri tetap
