@@ -95,6 +95,9 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 ### Scene 6: Princess Badra (`princess`)
 
 - Permata hadiah adalah satu objek (`Gift jewel`, `place()`): di atas tangan Aladdin, menjadi liontin di dada Badra, lalu pelukis pelangi.
+- `garden-land.js` berisi kebun di luar pelataran, hiasan depan istana, dan kota di luar tembok. Di dalam jarak 14,6 semua benda diam lebih rendah dari 0,5.
+- Pemain film berdiri di dalam pelataran (jarak < 5,7): di luarnya ada petak bunga.
+- Film memanggil reaksi merak dan gajah lewat `garden.targets`.
 - Saat menari keduanya berputar mengelilingi `dance.centre`; Aladdin mulai dan berakhir tepat di (0, 0).
 - Rumput lebih gelap daripada daun, dengan bercak tanah (keputusan pengguna untuk semua cerita).
 
