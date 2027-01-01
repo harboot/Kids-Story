@@ -198,7 +198,11 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     items = config.pieces.map(piece => {
       const placed = placePiece(THREE, scene, piece), mask = new THREE.MeshBasicMaterial({ color: 0xff0000, side: THREE.DoubleSide, fog: false,
         polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 }); // behind its own item, once that is in place
-      placed.silhouette.traverse(node => { if (node.isMesh) { node.material = mask; node.layers.set(SILHOUETTE_LAYER); } });
+      placed.silhouette.traverse(node => {
+        if (!node.isMesh) return;
+        node.material = mask; node.layers.set(SILHOUETTE_LAYER);
+        if (node.isInstancedMesh) node.instanceColor = null; // or the colors of its parts would show in the flat shape
+      });
       // Only its solid parts hide a silhouette behind it; not its light beams or hit areas.
       const solid = [];
       piece.model.traverse(node => { if (node.isMesh && shown(node) && ![node.material].flat().some(m => m.transparent)) solid.push(node); });

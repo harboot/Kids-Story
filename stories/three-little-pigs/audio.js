@@ -81,6 +81,7 @@ export const SOUNDS = Object.freeze({
   sticksFall: [...[0, .2, .35, .55, .7, .9, 1.1, 1.3].map((t, k) => noise(70 - k, 62 - k, .1, .035, t, 2, .02)), ...bell([74, 70, 67], .025, { step: .25, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + 1.7])],
   sticksRebuild: [...[0, .15, .3, .45, .6, .75].map((t, k) => noise(62 + k * 2, 70 + k * 2, .08, .03, t, 2, .02)), ...bell([67, 71, 74, 79], .03, { step: .2, duration: .4, wave: 'sine' }).map(n => [n[0], n[1], n[2] + 1.4])],
   leafWhirl: [noise(66, 80, 1.8, .035, 0, 1, .5), ...bell([84, 88, 91], .02, { step: .2, duration: .3, wave: 'sine' }).map(n => [n[0], n[1], n[2] + 1])],
+  cheer: [tone(72, 84, .25, .045), ...bell([76, 79, 84, 88, 91], .04, { step: .09 }).map(n => [n[0], n[1], n[2] + .2])], // the puzzle: everybody at once
   wheat: [noise(68, 80, 1.6, .03, 0, 1.2, .5)],
 });
 
