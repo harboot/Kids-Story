@@ -95,7 +95,10 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 
 ### Scene 9: The Brave Swim (`swim`)
 
-- Semua benda di laut ikut naik turun lewat `createRoughSea`; pantainya `createHomeShore`.
+- Semua benda di laut ikut naik turun lewat `createRoughSea` (warna dan normal ombak dihitung per frame di CPU, riaknya dari `createSeaMaterial`); pantainya `createHomeShore`.
+- Perahunya sama dengan scene 8: `buildBoat` dengan `half` 1 dan -1. Dayung (`boat.row`) hanya ada di film, sebelum perahu pecah.
+- Digabung dengan `mergeColoredParts` tanpa `faces`, supaya wajah Geppetto tetap berekspresi.
+- Film: lompatan dan jatuhnya memakai waktu sebenarnya (lihat `SWIM_FILM_MAP`); saatnya ada di `splashes.swim` pada tes film. Close-up: `SWIM_CLOSE_UPS`.
 
 ### Scene 10: A Real Boy (`home`)
 

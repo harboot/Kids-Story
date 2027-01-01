@@ -18,7 +18,7 @@ const build = () => {
 };
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
 // Plays the film up to `story` seconds of the story (SWIM_STEPS).
-const filmAt = story => { let lo = 0, hi = 75; while (hi - lo > .001) { const mid = (lo + hi) / 2; if (swimStoryAt(mid) < story) lo = mid; else hi = mid; } return lo; };
+const filmAt = story => { let lo = 0, hi = 74; while (hi - lo > .001) { const mid = (lo + hi) / 2; if (swimStoryAt(mid) < story) lo = mid; else hi = mid; } return lo; };
 const film = scene => { let now = 0; scene.watch.start(); return story => { const to = filmAt(story); for (; now < to; now += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } }; };
 const find = (scene, name) => { let found; scene.scene.traverse(n => { if (!found && n.name === name) found = n; }); return found; };
 const where = node => { node.updateWorldMatrix(true, false); return node.getWorldPosition(new THREE.Vector3()); };

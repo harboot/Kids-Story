@@ -6,6 +6,7 @@ import { buildScene } from './helpers/story-checks.mjs';
 import { SHOW_CLOSE_UPS } from '../stories/pinocchio/show-scene.js';
 import { PLAYTIME_CLOSE_UPS } from '../stories/pinocchio/playtime-scene.js';
 import { BELLY_CLOSE_UPS } from '../stories/pinocchio/belly-scene.js';
+import { SWIM_CLOSE_UPS } from '../stories/pinocchio/swim-scene.js';
 import { SHORE_CLOSE_UPS } from '../stories/pinocchio/shore-scene.js';
 import { TREEHOUSE_CLOSE_UPS } from '../stories/pinocchio/treehouse-scene.js';
 import { SQUARE_CLOSE_UPS } from '../stories/pinocchio/square-scene.js';
@@ -13,7 +14,7 @@ import { SQUARE_CLOSE_UPS } from '../stories/pinocchio/square-scene.js';
 // Every close-up of a small or far thing (stories/pinocchio/close-up.js) has a free line of
 // sight, in landscape and in portrait, and its thing is in the middle of the picture.
 // Scenes 1 and 2 have their own checks (pinocchio-workshop, pinocchio-alive).
-const SCENES = { square: SQUARE_CLOSE_UPS, show: SHOW_CLOSE_UPS, treehouse: TREEHOUSE_CLOSE_UPS, playtime: PLAYTIME_CLOSE_UPS, shore: SHORE_CLOSE_UPS, belly: BELLY_CLOSE_UPS };
+const SCENES = { square: SQUARE_CLOSE_UPS, show: SHOW_CLOSE_UPS, treehouse: TREEHOUSE_CLOSE_UPS, playtime: PLAYTIME_CLOSE_UPS, shore: SHORE_CLOSE_UPS, belly: BELLY_CLOSE_UPS, swim: SWIM_CLOSE_UPS };
 const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
 for (const [id, specs] of Object.entries(SCENES)) test(`${id}: every close-up sees its thing`, () => {
   const factories = story.load().sceneFactories, { loader, scene } = buildScene(factories, factories.findIndex(entry => entry.id === id));
