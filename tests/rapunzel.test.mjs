@@ -6,7 +6,7 @@ import { GARDEN_CLOSEUPS, GARDEN_LAYOUT, GARDEN_POSE, GARDEN_STEPS, STERN_REPLAY
 import { CLIMBED, SING_REPLAY, TOWER_CLOSEUPS, TOWER_LAYOUT, TOWER_POSE, TOWER_STEPS, towerSceneGround } from '../stories/rapunzel/tower-scene.js';
 import { LISTEN_REPLAY, SONG_CLOSEUPS, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '../stories/rapunzel/song-scene.js';
 import { CLIMB_CLOSEUPS, CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
-import { FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
+import { FRIEND_CLOSEUPS, FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
 import { SCISSORS_REPLAY, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
 import { AWAY_LAYOUT, AWAY_POSE, AWAY_STEPS, EVENING_SONG_REPLAY, SING_YAW, awayGround } from '../stories/rapunzel/away-scene.js';
 import { FALL_LAYOUT, FALL_POSE, FALL_STEPS, FEEL_REPLAY, LOST_YAW, TOP_CLIMB, fallGround } from '../stories/rapunzel/fall-scene.js';
@@ -14,7 +14,6 @@ import { FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, RIDE_YAW, TEARS_REPLAY, foundGro
 import { DANCE_REPLAY, HOME_LAYOUT, HOME_POSE, HOME_REST, HOME_STEPS, homeGround } from '../stories/rapunzel/home-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-import { FRIEND_FILM_MAP } from '../stories/rapunzel/friend-watch.js';
 import { SNIP_FILM_MAP } from '../stories/rapunzel/snip-watch.js';
 import { AWAY_FILM_MAP } from '../stories/rapunzel/away-watch.js';
 import { FALL_FILM_MAP } from '../stories/rapunzel/fall-watch.js';
@@ -203,7 +202,7 @@ test('The witch walks off, the prince peeks and calls, the braid comes down, and
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Tower room cameras stay inside the walls at scale ${scale}`, () => {
-  for (const plan of [WEAVE_REPLAY]) assertCameraClear(plan, friendGround, 30, scale, FRIEND_POSE);
+  for (const plan of [WEAVE_REPLAY, ...Object.values(FRIEND_CLOSEUPS)]) assertCameraClear(plan, friendGround, 30, scale, FRIEND_POSE);
 });
 
 test('The prince climbs in, Rapunzel is startled then smiles, takes the silk and weaves the ladder', () => {
@@ -215,18 +214,18 @@ test('The prince climbs in, Rapunzel is startled then smiles, takes the silk and
   const rungs = scene.scene.getObjectsByProperty('name', 'Ladder rung');
   const shown = () => rungs.filter(rung => rung.visible).length;
   assert.ok(scene.scene.getObjectByName('Tower room') && scene.scene.getObjectByName('Long braid'));
-  const clock = { t: 0 };
+  const clock = { t: 0 }, SCRIPT = [[0, 0], [FRIEND_STEPS.settle, FRIEND_STEPS.settle]]; // the film's own seconds
   scene.watch.start();
   scene.update(1 / 60);
   assert.ok(prince.position.y < 0, 'he starts below the window, outside');
   assert.equal(shown(), RUNGS.before);
-  watchTo(scene, clock, FRIEND_FILM_MAP, FRIEND_STEPS.startle[1]);
+  watchTo(scene, clock, SCRIPT, FRIEND_STEPS.startle[1]);
   assert.ok(Math.abs(prince.position.z - FRIEND_LAYOUT.prince.inside[2]) < 1e-6, 'he is in the room');
   assert.ok(cues.includes(SOUNDS.gasp));
-  watchTo(scene, clock, FRIEND_FILM_MAP, FRIEND_STEPS.gift[1]);
+  watchTo(scene, clock, SCRIPT, FRIEND_STEPS.gift[1]);
   let holder = spool.parent; while (holder && !['Rapunzel', 'Prince'].includes(holder.name)) holder = holder.parent;
   assert.equal(holder.name, 'Rapunzel', 'she has the silk');
-  watchTo(scene, clock, FRIEND_FILM_MAP, FRIEND_STEPS.settle);
+  watchTo(scene, clock, SCRIPT, FRIEND_STEPS.settle - .1);
   assert.equal(shown(), RUNGS.after, 'the ladder has grown');
   scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'rapunzel');

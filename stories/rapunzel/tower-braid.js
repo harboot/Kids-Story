@@ -14,7 +14,19 @@ function addPlait(painter, lobe, length, rows, wide, { at = [0, 0, 0], turn = [0
   }
 }
 
-const hairMaterial = glow => ({ emissive: 0x4a3000, emissiveIntensity: glow });
+/** A piece of plait along `curve` (any THREE.Curve), `rows` crossings long: on the floor, over a shoulder. */
+export function addPlaitAlong(painter, lobe, curve, rows, wide) {
+  const step = curve.getLength() / rows, point = curve.getPoint(0), way = curve.getPoint(0);
+  for (let row = 0; row < rows; row++) for (const side of [-1, 1]) {
+    const u = (row + (side > 0 ? .25 : .75)) / rows;
+    curve.getPointAt(u, point);
+    curve.getTangentAt(u, way);
+    const yaw = Math.hypot(way.x, way.z) < .05 ? 0 : Math.atan2(way.x, way.z), pitch = Math.acos(Math.max(-1, Math.min(1, way.y)));
+    painter.add(lobe, GOLD[(row * 2 + (side > 0 ? 0 : 1)) % 3], { at: [point.x + side * Math.cos(yaw) * wide * .42, point.y, point.z - side * Math.sin(yaw) * wide * .42], turn: [pitch, yaw, side * .62], scale: [wide * .6, step * .82, wide * .72] });
+  }
+}
+
+export const hairMaterial = glow => ({ emissive: 0x4a3000, emissiveIntensity: glow });
 
 /**
  * The braid hangs from her head over the window sill and down the tower. `setLength(metres)`
