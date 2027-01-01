@@ -4,6 +4,7 @@ import { createStoryScene, createHitBox } from '../../core/story-scene.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { addGroup } from '../../core/geometry.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
+import { smooth, hold as holdFor } from '../../core/story-timeline.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { seededRandom } from '../../core/random.js';
@@ -13,6 +14,9 @@ import { mergeColoredParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { clearRound, pinocchioPose } from './camera.js';
+import { createSunShadows } from './light.js';
+import { createCloseUps } from './close-up.js';
+import { addPainted, lobeGeometry, turnedGeometry } from './finish.js';
 import { createChirp, createMusicNotes, createPinocchio } from './characters.js';
 import { createVillager } from './folk.js';
 import { createMoon, createStarrySky } from './workshop.js';
@@ -21,7 +25,6 @@ import { createBalloonCart, createCarousel, createDonkeyBits, createFairDecor, c
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'playtime');
 const TAU = Math.PI * 2;
-const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const toward = (x, z, [tx, tz]) => Math.atan2(tx - x, tz - z);
 const polar = (a, r) => [Math.sin(a) * r, Math.cos(a) * r];
 // A bright, friendly night: deep blue sky, moonlight, and the fair's own lights.
@@ -75,6 +78,7 @@ export const FERRIS_CINEMATIC = Object.freeze({
 });
 // Pinocchio's big trampoline leap (his first kind of tap): how high and how long.
 export const LEAP = Object.freeze({ height: 2.6, time: 1.5 });
+export const FILM_LEAP = 1.15; // (the film's leaps are lower, so they stay in the picture)
 // The camera on his leap: low in front of the trampoline, looking up after him to the
 // top of the leap and down again.
 export const LEAP_CINEMATIC = Object.freeze({
@@ -101,6 +105,19 @@ export const HOME_CINEMATIC = Object.freeze({
   ]),
 });
 
+/** Where the camera goes for a tap on something small, high up or far off (close-up.js). */
+export const PLAYTIME_CLOSE_UPS = Object.freeze({
+  chirp: { look: [L.chirp.x, .95, L.chirp.z], angle: .1, distance: 2.1, height: .35 },
+  carousel: { look: [L.carousel.x, 2, L.carousel.z], angle: 1, distance: 5.6, height: .9, hold: 2.6 },
+  lollipops: { look: [L.lollipops.x, 2.8, L.lollipops.z], angle: -.35, distance: 4, height: .2 },
+  balloons: { look: [L.balloons.x, 3.4, L.balloons.z], angle: L.balloons.yaw - .2, distance: 5.4, height: .1, hold: 2.5 },
+  fireworks: { look: [L.fireworks.x, 7.6, L.fireworks.z - 4], angle: -.1, distance: 11, height: -4.5, hold: 3.2 },
+  boat: { look: [boatX, 1.9, boatZ], angle: DOCK + Math.PI - .35, distance: 7, height: 1.6, lead: 1.2, hold: 2.5 },
+  castle: { look: [L.castle.x, 1.3, L.castle.z], angle: .15, distance: 4.4, height: .8 },
+  seesaw: { look: [L.seesaw.x, 1, L.seesaw.z], angle: 1.3, distance: 3.9, height: .7 },
+  clown: { look: [L.clown.x, 1.3, L.clown.z], angle: L.clown.yaw + .2, distance: 3, height: .3 },
+});
+
 export const PLAYTIME_POSE = Object.freeze({
   ...pinocchioPose({ ...L.pinocchio, y: .5 }),
   orbitGround: clearRound(L.pinocchio, [{ ...L.carousel, r: 3.1 }, { ...L.maypole, r: 1.7 }, { ...L.lollipops, r: 1.7 }, { ...L.castle, r: 2.4 }, { ...L.balloons, r: 1.4 }], 7.4), // in front of the rides, inside the ring of light poles
@@ -110,12 +127,12 @@ export const PLAYTIME_POSE = Object.freeze({
 // lights until donkey ears pop out; Pinocchio laughs "hee-haw" and wants to go home.
 export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, ...PLAYTIME_POSE });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
+  const kit = createSceneKit(THREE, scene);
   const { mesh, matte } = kit;
-  setupSceneLighting(THREE, scene, {
+  const { sun } = setupSceneLighting(THREE, scene, {
     sky: NIGHT_FAIR.sky, fog: [32, 100], fogColor: NIGHT_FAIR.fog,
-    hemisphere: [0xb8c4ff, 0x6a5a8a, 2],
-    sun: { color: 0xc8d8ff, intensity: 1.4, position: [10, 14, -12] }, // moonlight
+    hemisphere: [0xb4c0ff, 0x7a5a86, 1.75],
+    sun: { color: 0xc8d8ff, intensity: 1.9, position: [11, 15, 10] }, // moonlight, over the viewer's shoulder
   });
   const sound = createStorySound(audio);
   const sparkles = createSparkles(THREE, scene, { count: 110 });
@@ -124,15 +141,18 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   const at = new THREE.Vector3();
 
   // The island: grass round a paved plaza, a sandy beach, sloping down into the sea.
-  const grass = new THREE.Color(NIGHT_FAIR.grass), plaza = new THREE.Color(NIGHT_FAIR.plaza), sand = new THREE.Color(NIGHT_FAIR.sand);
+  const grass = new THREE.Color(NIGHT_FAIR.grass), plaza = new THREE.Color(NIGHT_FAIR.plaza), sand = new THREE.Color(NIGHT_FAIR.sand), rose = new THREE.Color(0xe0a4b8);
+  const pools = [...L.poles.map(([px, pz], i) => [px, pz, new THREE.Color([0xff8aa4, 0xffd98a, 0x8ae4f6, 0xc8b0ff, 0xb0ee80, 0xffb060][i % 6]), 2.6, .55]), [L.carousel.x, L.carousel.z, new THREE.Color(0xffc880), 4.6, .8], [L.lollipops.x, L.lollipops.z, new THREE.Color(0xff9ac0), 2.6, .5], ...L.stalls.map(({ x, z }) => [x, z, new THREE.Color(0xffc880), 2.8, .6])];
   const height = (x, z) => { const r = Math.hypot(x, z); return r < L.island ? 0 : -Math.min(1.6, (r - L.island) * .45); };
   scene.add(createGroundMesh(THREE, {
-    size: [150, 150], segments: [75, 75], name: 'Playtime Island', height,
+    size: [150, 150], segments: [120, 120], name: 'Playtime Island ground', height, flatShading: false,
     tint(x, z, color) {
-      const r = Math.hypot(x, z);
-      if (r > L.island - 1.5) return color.copy(sand);
-      if (r < 7) return color.copy(plaza).lerp(grass, (Math.sin(x * 2.1) * Math.sin(z * 2.3) + 1) * .08 + (r > 6.2 ? .5 : 0));
-      return color.copy(grass).lerp(sand, .1 + .1 * Math.sin(x * .7) * Math.sin(z * .6));
+      const r = Math.hypot(x, z), a = Math.atan2(x, z);
+      if (r > L.island - 1.5) color.copy(sand).multiplyScalar(.94 + .08 * Math.sin(x * 1.7) * Math.sin(z * 1.9));
+      else if (r < 7.2) color.copy(plaza).lerp(rose, (Math.floor(r / 1.45) + Math.floor((a + Math.PI) / TAU * 12)) % 2 ? .42 : 0); // rings of paving in two colours
+      else color.copy(grass).lerp(sand, .1 + .1 * Math.sin(x * .7) * Math.sin(z * .6));
+      for (const [px, pz, c, reach, strength] of pools) { const d = Math.hypot(x - px, z - pz) / reach; if (d < 1) color.lerp(c, strength * (1 - d) ** 2); } // pools of coloured light round the lamps
+      return color;
     },
   }));
   const sea = mesh(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: NIGHT_FAIR.sea, emissive: NIGHT_FAIR.deep, flatShading: true }), 0, -.4, 0, 1, 1, 1);
@@ -210,6 +230,13 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   for (let k = 0; k < 4; k++) for (const sx of [-3.1, -1.7]) mesh(new THREE.CylinderGeometry(.09, .09, 1.4, 5), plank, sx, -.5, L.island - .2 + k * 1.2, 1, 1, 1, dock);
   for (const sx of [-3.1, -1.7]) { mesh(new THREE.CylinderGeometry(.06, .06, 1.2, 5), plank, sx, .6, L.island + 3.6, 1, 1, 1, dock); mesh(kit.round, new THREE.MeshBasicMaterial({ color: 0xffc870 }), sx, 1.3, L.island + 3.6, .12, .15, .12, dock); }
 
+  // Smooth stones along the beach.
+  const pebbles = new THREE.InstancedMesh(lobeGeometry(THREE, 2, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), 46), stoneColor = new THREE.Color();
+  for (let i = 0; i < 46; i++) { const a = random() * TAU, r = 15.9 + random() * 1.8, size = .12 + random() * .3, out = Math.abs(Math.atan2(Math.sin(a - DOCK), Math.cos(a - DOCK))) < .3 ? 0 : 1; pebbles.setMatrixAt(i, matrix.compose(p.set(Math.sin(a) * r, .02, Math.cos(a) * r), q.setFromAxisAngle(s.set(0, 1, 0), a * 3), s.set(size * 1.3, size * .6, size).multiplyScalar(out))); pebbles.setColorAt(i, stoneColor.set([0x9a98b4, 0xb8a8b0, 0x8890a8][i % 3])); }
+  q.identity();
+  pebbles.name = 'Beach stones';
+  scene.add(pebbles);
+
   // Pinocchio on his trampoline, Wick, Chirp on a drum, and the kids chasing.
   const notes = createMusicNotes(THREE, scene, { count: 10, color: 0xfff2a8 });
   const P = L.pinocchio;
@@ -219,10 +246,9 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   const ears = createDonkeyBits(THREE, pinocchio.head, pinocchio.character.joints.get('hips'), { r: .22, y: .1, x: .2, tailY: -.03, tailZ: -.12 });
   const wick = createWick(ctx, L.wick);
   const drum = addGroup(THREE, scene, 'Chirp drum', L.chirp.x, 0, L.chirp.z, L.chirp.yaw);
-  mesh(new THREE.CylinderGeometry(.42, .42, .62, 14), matte(0xe8404a), 0, .31, 0, 1, 1, 1, drum);
-  mesh(new THREE.CylinderGeometry(.43, .43, .05, 14), matte(0xf2c23a), 0, .6, 0, 1, 1, 1, drum);
-  mesh(new THREE.CylinderGeometry(.43, .43, .05, 14), matte(0xf2c23a), 0, .03, 0, 1, 1, 1, drum);
-  mesh(new THREE.CylinderGeometry(.41, .41, .02, 14), matte(0xf6f0e6), 0, .63, 0, 1, 1, 1, drum);
+  addPainted(THREE, drum, 'Drum', [{ geometry: turnedGeometry(THREE, [[.4, .04], [.42, .3], [.4, .58]], 20), color: 0xf0506a, low: 0xb03050 }, { geometry: new THREE.CircleGeometry(.41, 20).rotateX(-Math.PI / 2), color: 0xfff6e8, at: [0, .635, 0] },
+    ...[.05, .6].map(y => ({ geometry: new THREE.TorusGeometry(.415, .035, 6, 22).rotateX(Math.PI / 2), color: 0xffd98a, at: [0, y, 0] })),
+    ...Array.from({ length: 12 }, (_, k) => { const a = k / 12 * TAU; return { geometry: new THREE.CylinderGeometry(.012, .012, .56, 4), color: 0xfff6e8, at: [Math.sin(a) * .425, .32, Math.cos(a) * .425], turn: [0, a, k % 2 ? .2 : -.2] }; })]);
   const chirp = createChirp({ ...ctx, notes }, { x: 0, y: .64, z: 0, perch: false, parent: drum });
   // Chirp chirps a warning: time to go home.
   const chirpTarget = { ...chirp, object: drum, hit: createHitBox(THREE, drum, { radius: .72, y: .8, name: 'Chirp drum hit area' }),
@@ -260,7 +286,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   const pinocchioTarget = {
     ...pinocchio, object: jumper,
     cinematic: () => {
-      if (film.playing || homeClock >= 0) return null;
+      if (film.playing || homeClock >= 0 || closeUps.playing) return null;
       if (homeNext && ready()) return HOME_CINEMATIC;
       // (the bouncer takes turns: the leap, then the hee-haw or giggle)
       return settled && !pinocchio.busy && !bouncer.active && (bouncer.variation + 1) % 2 === 0 ? LEAP_CINEMATIC : null;
@@ -295,7 +321,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
       hop += dt * (3 + bounce * .6);
       // A very high leap: one big slow arc up from the trampoline and back down.
       let high = 0, idle = 1;
-      if (leap >= 0) { leap += dt; const u = leap / LEAP.time; high = u < 1 ? (film.playing ? (1 - Math.cos(2 * Math.PI * u)) / 2 : Math.sin(Math.PI * u)) * LEAP.height * calm : 0; idle = film.playing ? 1 - .8 * Math.max(0, (1 - Math.cos(2 * Math.PI * u)) / 2) : .2; if (u >= 1) leap = -1; } // (the film's leap starts and lands softly)
+      if (leap >= 0) { leap += dt; const u = leap / (film.playing ? FILM_LEAP : LEAP.time); high = u < 1 ? 4 * u * (1 - u) * LEAP.height * (film.playing ? .62 : 1) * calm : 0; idle = .2; if (u >= 1) leap = -1; } // a thrown body's arc, in the time it really takes
       const up = (Math.abs(Math.sin(hop)) * (.08 + bounce * .25) * calm * idle + high) * (1 - ride);
       // (in the opening he arrives on foot: `ride` hands his height to the story)
       pinocchio.root.position.y = (trampoline.top + up) * (1 - ride) + rideY * ride;
@@ -313,14 +339,16 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   const deckP = new THREE.Vector3(1.4, .64, -.6), deckW = new THREE.Vector3(2, .64, -.6); // boat-local deck spots (the dock side)
   const dockP = onDock(-2.2, 19.6), dockW = onDock(-2.2, 19), offP = onDock(-2.2, 17.2), offW = onDock(-2.4, 16.6);
   const runP = createPathMover([[5.6, 0, -2.9], [3.4, 0, -.9], [2.6, 0, 1.3]]);
-  const runW = createPathMover([[4.4, 0, 1.2], [2.4, 0, 4.1], [L.wick.x, 0, L.wick.z]]);
+  const runW = createPathMover([[4.7, 0, -3.2], [2.9, 0, -.9], [.7, 0, .35], [-.7, 0, 1.3], [L.wick.x, 0, L.wick.z]]);
   const W = L.wick;
   const world = new THREE.Vector3(), local = new THREE.Vector3();
   const span = (t, [a, b]) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-  const hold = (t, [a, b], edge = .7) => smooth((t - a) / edge) * (1 - smooth((t - b + edge) / edge));
+  const hold = (t, [a, b], edge = .7) => holdFor(t, [a, b - edge], edge);
   const shortest = (a, b, u) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * u;
   const ease = (v, to, dt) => v + (to - v) * Math.min(1, dt * 5);
   let story = 0, filmAt = 0, pRun = 0, wRun = 0;
+  const pace = () => { let px = null, pz = null; return (spot, dt) => { const v = px === null || !dt ? 0 : Math.hypot(spot.x - px, spot.z - pz) / dt; px = spot.x; pz = spot.z; return Math.min(1, v / .5); }; }; // legs run only while he moves
+  const pPace = pace(), wPace = pace();
   const opening = {
     update(dt) {
       const before = story;
@@ -356,13 +384,13 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
       if (p) {
         jumper.updateMatrixWorld();
         jumper.worldToLocal(local.set(p.x, 0, p.z));
-        Object.assign(pinocchio.travel, { weight: 1, x: local.x, z: local.z, yaw: p.yaw - jumper.rotation.y, skip: pRun = ease(pRun, p.run ? 1 : 0, dt), wave: hold(t, S.wave) });
+        Object.assign(pinocchio.travel, { weight: 1, x: local.x, z: local.z, yaw: p.yaw - jumper.rotation.y, skip: pRun = ease(pRun, (p.run ? 1 : 0) * pPace(p, dt), dt), wave: hold(t, S.wave) });
         ride = 1; rideY = p.y;
       } else if (ride > 0) { // on the trampoline: let go of his height softly
         ride = Math.max(0, ride - dt * 2);
         Object.assign(pinocchio.travel, { weight: ride, skip: pRun = ease(pRun, 0, dt), wave: 0 });
       }
-      if (w) Object.assign(wick.travel, { weight: 1, x: w.x, z: w.z, yaw: w.yaw, y: w.y, run: wRun = ease(wRun, w.run ? 1 : 0, dt) });
+      if (w) Object.assign(wick.travel, { weight: 1, x: w.x, z: w.z, yaw: w.yaw, y: w.y, run: wRun = ease(wRun, (w.run ? 1 : 0) * wPace(w, dt), dt) });
       else if (wick.travel.weight > 0) Object.assign(wick.travel, { weight: 0, y: 0, run: 0 });
       if (passed(S.hop[0])) sound('boing');
       if (passed(S.leap) && !reducedMotion()) { leap = 0; sound('boing'); }
@@ -393,6 +421,7 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   };
 
   const film = createPlaytimeFilm({
+    hero: pinocchio, wick, ears, fireworks: fireworksCart, carousel, lollipops, castle, kids: kidTargets, sound, leapUp: () => { if (leap < 0 && !reducedMotion()) { leap = 0; sound('boing'); } },
     chirp, others: [...maypole.kids, clown, ...bridge.walkers], pinocchio: L.pinocchio, boat: [boatX, boatZ], dock: dockP,
     at: seconds => { filmAt = seconds; },
     start() { // still out at sea, with no donkey ears yet
@@ -405,9 +434,12 @@ export function createPlaytimeScene({ THREE, scene, audio, reducedMotion = () =>
   // At rest the story has happened: the boat at the dock, the donkey ears on.
   const rest = () => { story = S.settle; settled = true; boat.sail(1); ears.show(); wick.donkey.show(); };
   const ferrisTarget = { ...ferris, cinematic: () => FERRIS_CINEMATIC };
-  const targets = [pinocchioTarget, wick, chirpTarget, ...kidTargets, carousel, lollipops, balloons, fireworksCart, boat, ferrisTarget, castle, seesaw, ...maypole.kids, clown, ...bridge.walkers];
+  const closeUps = createCloseUps({ ready: () => !film.playing && settled && homeClock < 0 });
+  const targets = [pinocchioTarget, wick, chirpTarget, ...kidTargets, carousel, lollipops, balloons, fireworksCart, boat, ferrisTarget, castle, seesaw, ...maypole.kids, clown, ...bridge.walkers]
+    .map(target => (PLAYTIME_CLOSE_UPS[target.id] ? closeUps.wrap(target, PLAYTIME_CLOSE_UPS[target.id]) : target));
   const things = [opening, homeLook, jumping, pinocchio, ears, wick, chirp, chasing, carousel, lollipops, balloons, fireworksCart, boat, ferris, seaLife, bridge, castle, seesaw, maypole, clown, bunches, skyShow];
-  mergeColoredParts(THREE, scene, { faces: true }); // fewer draw calls on phones (about 18 characters; no face here blinks or talks)
+  mergeColoredParts(THREE, scene, { faces: true }); // fewer draw calls on phones (about 18 characters; the villagers' faces stay still)
+  things.push(closeUps, createSunShadows(ctx, sun, { center: [-.2, 0], half: 9, height: 1, intensity: .5, keep: node => !/balloon|bunting/i.test(`${node.name} ${node.parent?.name}`) }));
   rest();
   return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),

@@ -70,6 +70,14 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 - Stella keluar dari jendela sekecil kunang-kunang lalu membesar; di film ia memakai `stella.act`, bukan reaksi tap.
 - Benda kecil dan jauh punya close-up di `TREEHOUSE_CLOSE_UPS`; bayangan dari `createSunShadows`.
 
+### Scene 6: Playtime Island (`playtime`)
+
+- Wahana, kereta, kapal, dan stan di `playtime.js` dan `playtime-fair.js` dibangun dengan `addPainted` (`finish.js`): satu mesh per bagian yang bergerak. Bagian yang menyala memakai `lit: false`.
+- Wick punya `act` {talk, joy, gasp, wave, point, still, look}; dipakai juga di Scene 10.
+- Lompatan trampolin memakai busur alami (4u(1-u)); di film lebih rendah (`FILM_LEAP`) dan diulang pada `FILM_LEAPS`. Detik lepas dan mendarat didaftarkan di `splashes` pada `tests/pinocchio-watch.test.mjs`.
+- Kaki hanya berlari saat posisinya berpindah (`pace`). Wick dan Pinocchio berlari dari titik yang berdekatan.
+- Lingkaran cahaya di tanah adalah warna verteks (`pools`), bukan lampu. Close-up di `PLAYTIME_CLOSE_UPS`.
+
 ### Scene 7: Big Blue Under the Moon (`shore`)
 
 - Setelah berenang di pembukaan, Pinocchio kembali ke batunya (keputusan pengguna).

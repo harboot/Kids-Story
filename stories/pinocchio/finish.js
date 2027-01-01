@@ -226,3 +226,14 @@ export function lobeGeometry(THREE, seed = 1, detail = 3) {
   }
   return geometry;
 }
+
+/** One mesh from painted parts (see `paintedGeometry`); `lit: false` shines by itself (bulbs, lamps). */
+export function addPainted(THREE, parent, name, parts, { double = false, lit = true } = {}) {
+  const look = { vertexColors: true, side: double ? THREE.DoubleSide : THREE.FrontSide };
+  const mesh = new THREE.Mesh(paintedGeometry(THREE, parts), lit ? new THREE.MeshLambertMaterial(look) : new THREE.MeshBasicMaterial(look));
+  mesh.name = name;
+  parent.add(mesh);
+  return mesh;
+}
+/** A turned shape from [radius, y] points, for `addPainted`. */
+export const turnedGeometry = (THREE, points, segments = 16, from = 0, to = TAU) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), segments, from, to);
