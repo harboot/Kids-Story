@@ -1,38 +1,45 @@
 import { createFilm } from '../../core/story-watch.js';
 
-export const YARD_FILM = Object.freeze({ gate: 0, stumble: 10, laugh: 20, giggle: 30, pond: 40, alone: 50, comfort: 60, end: 70 });
+export const YARD_FILM = Object.freeze({ gate: 0, greet: 8, trip: 16, laugh: 24, giggle: 33, pond: 41, alone: 49, comfort: 58, love: 67, end: 76 });
 const F = YARD_FILM;
 export const YARD_STEPS = Object.freeze({
-  parade: [.5, 18.4], stumble: [13.5, 14.25], laugh: [20.8, 34.3], puff: [24.3, 29.6],
-  giggle: [31.7, 36.3], leave: [35.8, 45.8], alone: [45.7, 62.7],
-  back: [55.3, 63.7], shelter: [63.8, 69.9], lookUp: [64.8, 69.9], settle: F.end,
+  parade: [.6, 22.6], crow: [8.8, 10.8], greet: [9, 15.6], stumble: [18.3, 19.1],
+  laugh: [24.5, 32.2], puff: [26.2, 31.2], giggle: [33.5, 36.6], leave: [36.2, 44.6], play: [43.6, 48.8],
+  alone: [33.4, 61], feet: [50.4, 54.2], sink: [54.4, 60.6], back: [52.6, 61.4], shelter: [61.4, 75.4], lookUp: [63.4, 75.4], settle: F.end,
 });
 
 export function createYardFilm({ layout, resetPose, setTime, sound }) {
   const S = YARD_STEPS;
-  const [x,,z] = layout.grey;
+  const [x, , z] = layout.grey;
   const shots = [
-    { at: F.gate, look: [-6.4, .65, 4.7], angle: .73, distance: 5.3, height: 1.45 },
-    { at: F.stumble, look: [-3.7, .64, 3.0], angle: .71, distance: 5.5, height: 1.52 },
-    { at: F.laugh, look: [-2.95, .85, -.64], angle: 1.12, distance: 5.7, height: 1.42 },
-    { at: F.giggle, look: [1.24, .66, 1.05], angle: .07, distance: 5.15, height: 1.61 },
-    { at: F.pond, look: [3.67, .65, -.99], angle: -.08, distance: 5.75, height: 1.55 },
-    { at: F.alone, look: [x, .76, z], angle: .41, distance: 3.25, height: 1.31 },
-    { at: F.comfort, look: [x-.52, .79, z+.28], angle: .39, distance: 3.68, height: 1.44 },
+    { at: F.gate, look: [-5.9, .68, 4.4], angle: .6, distance: 4.6, height: 1.42 },
+    { at: F.greet, look: [-2.75, .84, -.1], angle: .6, distance: 5.2, height: 1.66 },
+    { at: F.trip, look: [-1.85, .62, 2.1], angle: .5, distance: 3.9, height: 1.34 },
+    { at: F.laugh, look: [-2.6, .84, -.1], angle: 1.05, distance: 5, height: 1.4 },
+    { at: F.giggle, look: [1, .62, .95], angle: .05, distance: 4.5, height: 1.5 },
+    { at: F.pond, look: [3.9, .6, -1.4], angle: -.12, distance: 4.9, height: 1.56 },
+    { at: F.alone, look: [x, .68, z], angle: .36, distance: 2.9, height: 1.25 },
+    { at: F.comfort, look: [x - .7, .76, z + .3], angle: .42, distance: 3.9, height: 1.36 },
+    { at: F.love, look: [x - .72, .82, z + .36], angle: .2, distance: 3.5, height: 1.24 },
   ];
   return createFilm({
-    duration: F.end, shots, captionTimes: shots.map(s => s.at), drift: .15, start: resetPose,
+    duration: F.end, shots, captionTimes: shots.map(s => s.at), drift: .17, start: resetPose,
     act(t, passed) {
       setTime(t);
       if (passed(S.parade[0] + .6)) sound('quack');
-      if (passed(S.stumble[0] + .23)) sound('stumble');
-      if (passed(S.laugh[0] + .35) || passed(29.1)) sound('laugh');
+      if (passed(S.parade[0] + 3.2)) sound('peeps');
+      if (passed(S.crow[0])) sound('crow');
+      if (passed(13.2)) sound('gobble');
+      if (passed(S.stumble[0] + .2)) sound('stumble');
+      if (passed(S.stumble[1] + .8)) sound('cheep');
+      if (passed(S.laugh[0] + .35) || passed(29.4)) sound('laugh');
       if (passed(S.puff[0] + .4)) sound('gobble');
-      if (passed(22.9)) sound('crow');
       if (passed(S.giggle[0] + .4)) sound('giggle');
-      if (passed(43.7)) sound('splash');
-      if (passed(S.alone[0] + .6)) sound('sad');
-      if (passed(S.shelter[0] + .3)) sound('comfort');
+      if (passed(S.leave[1] - 2.2) || passed(S.play[0] + 1.6)) sound('splash');
+      if (passed(S.play[0] + .8)) sound('peeps');
+      if (passed(S.feet[0] + .6)) sound('sad');
+      if (passed(S.shelter[0] + .5)) sound('comfort');
+      if (passed(S.lookUp[0] + 5)) sound('cheep');
     },
   });
 }

@@ -25,7 +25,7 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 - Reaksi ketuk: tubuh memantul, sayap mengepak, paruh membuka, suara (`tapSound`). `react()` = reaksi tanpa suara (sekelompok burung menjawab satu ketukan). Nilai reaksi mengikuti targetnya dengan halus, jadi ketukan di tengah reaksi tidak membuat sendi melompat.
 - Ukuran: anak itik abu-abu bukan tokoh terbesar (Induk Bebek, angsa, dan manusia lebih besar). Pengecualian ini disetujui pengguna (2026-12-20); kamera rendah dan close-up membuatnya tetap menonjol. Semua tokoh yang bisa diketuk tetap ≥ 1,4.
 - Alis burung (birds.js): dalam keadaan biasa ujung dalam alis sedikit naik, supaya wajah tidak terlihat marah.
-- `farm-animals.js`: `createChicken` (ayam jago; `hen: true` ayam betina cokelat), `createTurkey` (kalkun dengan ekor kipas yang mengembang, `puff`), `createCat` (kucing oranye gemuk; dipakai scene 5). Kanal pose: ayam walk, crow, laugh, proud, peck, look; kalkun puff, laugh, look; kucing arch, purr, look, talk. Reaksi ketuk halus seperti burung.
+- `poultry.js`: `createChicken` (ayam jago; `hen: true` ayam betina cokelat) dan `createTurkey` (ekor kipas mengembang, `puff`), badan loft dan bulu seperti bebek. `farm-animals.js`: `createPig` (anak babi; `adult: true` induk babi tidur) dan `createCat` (kucing oranye gemuk; scene 5). Kanal pose: ayam walk, crow, laugh, proud, peck, look, tilt, flap; kalkun puff, laugh, look, tilt; babi roll, sniff, glad; kucing arch, purr, look, talk. Reaksi ketuk halus lewat `tapper.js`.
 - `people.js`: `createPerson(THREE, scene, kit, id, x, z, yaw, sound)` untuk nenek (`oldWoman`: sanggul abu-abu, selendang rajut, kacamata bundar, celemek), petani (`farmer`: jaket musim dingin, syal merah, topi wol, janggut), anak petani (`child`), dan dua anak di taman (`girl`, `boy`). Universal Humanoid diperbesar `PERSON_SCALE` (1,45) supaya burung tetap seukuran mainan di sampingnya. Kanal pose: walk, sit, knit, beckon, point, crouch, carry, clap, throw, look, lookUp, bow, expression, talking. `grip` = grup di tangan kanan.
 
 ## Modul bersama
@@ -61,6 +61,7 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 - File: `yard-scene.js`, `yard-watch.js`, `yard.js`. Play menampilkan si abu-abu bersama Ibu Bebek setelah film.
 - `YARD.pond`: kolam bebek. Pagar melingkar dengan gerbang di barat daya.
+- `createFarmyard` mengembalikan `{ pond, air }`; `air.update/reset` menggerakkan air, jemuran, penunjuk angin, induk babi, awan, kupu-kupu, dan burung layang-layang. Scene ini sekitar 570 mesh: jangan menambah benda lepas.
 
 ### Scene 4: Running Away (`marsh`)
 
