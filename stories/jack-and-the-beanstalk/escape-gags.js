@@ -93,18 +93,31 @@ export function createSingingGags(context) {
   });
 }
 
+export const DESCENT_CLOSE_UPS = Object.freeze({
+  'golden-hen': closeUpPlan({ look: [.75, 1.2, 1.15], angle: -.2, distance: 3.4, height: 1, arrive: 1.5, back: 1.6 }),
+  'seed-parachutes': closeUpPlan({ look: [3.81, .9, -1.11], angle: -.1, distance: 3.9, height: 1.2, arrive: 1.5, back: 1.6 }),
+  'acorn-elevator': closeUpPlan({ look: [-3.53, .85, 2.12], angle: .1, distance: 3.3, height: .9, arrive: 1.5, back: 1.6 }),
+  'hopping-stones': closeUpPlan({ look: [3.47, .4, 2.93], angle: .05, distance: 3.1, height: 1.1, arrive: 1.3, back: 1.4 }),
+});
+
 export function createDescentGags(context) {
-  return gagYard(context, 'Beanstalk yard jokes', ({ THREE, mesh, matte, box, round, facet, group, prop }) => {
-    const green = matte(0x83a946), pale = matte(0xeddda2), brown = matte(0x9c6b4b);
-    const seed = matte(0xd7ae62), red = matte(0xb8594c), dark = matte(0x5d493d);
+  return gagYard(context, 'Beanstalk yard jokes', ({ THREE, box, round, facet, group, prop }) => {
+    const paint = (name, parent, draw) => paintPart(THREE, name, parent, draw), dome = new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+    const GREEN = 0x83b04a, LIME = 0xb9d668, SEED = 0xd7ae62, RED = 0xc9604f, PALE = 0xf6e9bd, DARK = 0x5d493d, WOOD = 0x9c6b4b;
     const leaf = group('Parachute leaf', 3.81, .22, -1.11);
-    mesh(round, green, 0, .06, 0, .56, .09, .29, leaf);
+    paint('Leaf', leaf, add => {
+      add(new THREE.SphereGeometry(1, 16, 8), (x, _y, z) => (Math.abs(z) < .1 || Math.abs((x * 5 + Math.abs(z) * 3) % 1) < .16 ? LIME : GREEN), [0, .05, 0], [.64, .07, .34]);
+      add(new THREE.ConeGeometry(1, 1, 7), GREEN, [-.7, .06, 0], [.12, .22, .05], [0, 0, 1.57]); add(box, 0x6f9a3c, [.72, .02, 0], [.3, .04, .04], [0, 0, -.25]);
+      for (const k of [-1, 0, 1]) add(round, 0xcfeaf0, [k * .3, .125, .18 * (k || .9)], [.03, .024, .03]);
+    });
     const parachutes = [-1, 0, 1].map((side, i) => {
       const chute = group('Parachute seed', side * .22, .12, 0, leaf);
-      const silk = group('Seed parachute canopy', 0, .31, 0, chute);
-      mesh(round, i === 1 ? red : pale, 0, .083, 0, .2, .09, .18, silk);
-      for (const sign of [-1, 1]) mesh(box, pale, sign * .07, -.071, 0, .015, .22, .015, silk).rotation.z = -sign * .24;
-      mesh(round, seed, 0, 0, 0, .075, .095, .059, chute);
+      const silk = group('Seed parachute canopy', 0, .31, 0, chute), tone = [0xf0b24e, RED, 0x7fb0c4][i];
+      paint('Canopy', silk, add => {
+        add(dome, (x, _y, z) => (Math.floor((Math.atan2(x, z) + Math.PI) / (Math.PI / 4)) % 2 ? tone : PALE), [0, .03, 0], [.23, .16, .23]);
+        for (let k = 0; k < 4; k++) { const a = k * 1.571 + .6; add(box, PALE, [Math.sin(a) * .1, -.1, Math.cos(a) * .1], [.008, .27, .008], [-Math.cos(a) * .68, 0, Math.sin(a) * .68]); }
+      });
+      paint('Seed', chute, add => { add(round, SEED, [0, 0, 0], [.08, .1, .065]); add(round, WOOD, [0, .075, 0], [.055, .035, .05]); paintEyes(add, round, .028, .02, .053, .018); add(round, DARK, [0, -.025, .062], [.016, .009, .008]); });
       return { chute, silk, side };
     });
     const parachuteTap = prop('seed-parachutes', leaf, .19, .48, 'seedChutes', (_weight, t) => {
@@ -117,15 +130,16 @@ export function createDescentGags(context) {
     });
 
     const elevator = group('Acorn lift', -3.53, 0, 2.12);
-    mesh(box, brown, 0, .108, 0, .54, .21, .49, elevator);
+    paint('Lift post', elevator, add => {
+      add(new THREE.CylinderGeometry(.34, .4, .2, 10), WOOD, [0, .1, 0]); add(new THREE.CylinderGeometry(.3, .3, .02, 14), 0xd9b184, [0, .205, 0]); for (const r of [.1, .2]) add(new THREE.TorusGeometry(r, .008, 4, 16), 0xb98a5c, [0, .218, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+      for (const x of [-.34, .34]) { add(box, WOOD, [x, .95, 0], [.05, 1.9, .05]); add(round, GREEN, [x, 1.2, .03], [.08, .03, .06], [0, 0, x]); } add(box, WOOD, [0, 1.9, 0], [.8, .06, .07]); add(new THREE.TorusGeometry(.07, .022, 6, 14), 0xe9c068, [0, 1.83, 0]);
+    });
     const cabin = group('Acorn cabin', 0, .4, 0, elevator);
-    mesh(round, seed, 0, 0, 0, .25, .3, .24, cabin);
+    paint('Acorn', cabin, add => { add(new THREE.SphereGeometry(1, 16, 10), (x, y) => (Math.abs(x) < .1 && y < .5 ? 0xe5c27a : SEED), [0, 0, 0], [.25, .29, .24]); add(new THREE.ConeGeometry(.05, .08, 8), DARK, [0, -.3, 0], [1, 1, 1], [Math.PI, 0, 0]); add(round, 0xfff3cf, [0, .02, .225], [.07, .08, .02]); });
     const hatch = group('Acorn hatch', 0, .127, 0, cabin);
-    mesh(round, brown, 0, 0, 0, .275, .138, .268, hatch);
-    mesh(box, brown, .026, .144, 0, .058, .11, .06, hatch).rotation.z = -.38;
+    paint('Acorn cap', hatch, add => { add(dome, (x, y, z) => pickTone([WOOD, 0xad7a56, 0x8a5c3e], hash2(Math.round(Math.atan2(x, z) * 4), Math.round(y * 6))), [0, -.02, 0], [.29, .17, .28]); add(box, DARK, [.026, .18, 0], [.045, .1, .045], [0, 0, -.38]); });
     const bug = group('Acorn lift passenger', 0, .12, .092, cabin);
-    mesh(round, red, 0, .05, 0, .108, .107, .081, bug);
-    for (const x of [-.042, .042]) mesh(round, dark, x, .077, .069, .021, .024, .016, bug);
+    paint('Ladybird', bug, add => { add(round, RED, [0, .05, 0], [.11, .11, .085]); add(round, DARK, [0, .13, .03], [.07, .055, .06]); for (const side of [-1, 1]) { add(round, DARK, [side * .06, .07, .06], [.02, .022, .016]); add(box, DARK, [side * .04, .2, .03], [.008, .06, .008], [0, 0, -side * .4]); add(round, DARK, [side * .053, .23, .03], [.014, .014, .014]); } paintEyes(add, round, .03, .14, .082, .018); });
     const acornTap = prop('acorn-elevator', elevator, .46, .41, 'acornLift', (_weight, t) => {
       const lift = hold(t, [.1, .64], .24), peek = hold(t, [.34, .63], .16);
       cabin.position.y = .4 + .88 * lift;
@@ -135,9 +149,10 @@ export function createDescentGags(context) {
     });
 
     const rocks = group('Skipping stones in dry grass', 3.47, 0, 2.93);
+    paint('Dry grass', rocks, add => { for (let k = 0; k < 22; k++) { const a = k * 2.4, far = .45 + .35 * hash2(k, 1); add(new THREE.ConeGeometry(.02, .2 + .14 * hash2(k, 2), 4), pickTone([0xd6bf72, 0xb9b45a, 0xe2cf8c], hash2(k, 3)), [Math.cos(a) * far * 1.3, .1, Math.sin(a) * far * .8], [1, 1, 1], [.4 * hash2(k, 4) - .2, 0, .5 * hash2(k, 5) - .25]); } });
     const stepping = [-1, 0, 1].map((side, i) => {
-      const stone = group('Hopping stone', side * .39, .11, i % 2 * .11, rocks);
-      mesh(facet, matte([0x8e8d7d, 0xa5a192, 0x8c9e93][i]), 0, 0, 0, .27, .15, .25, stone);
+      const stone = group('Hopping stone', side * .39, .11, i % 2 * .11, rocks), tone = [0x9a998a, 0xb3ae9d, 0x94a79b][i];
+      paint('Stone', stone, add => { add(new THREE.IcosahedronGeometry(1, 1), tone, [0, 0, 0], [.2, .13, .18], [0, i, 0]); add(facet, 0x8fb35c, [-.06, .1, -.05], [.09, .04, .08]); paintEyes(add, round, .05, .035, .15, .026); add(round, DARK, [0, -.025, .172], [.026, .012, .01]); for (const x of [-1, 1]) add(round, 0xe0a694, [x * .1, -.01, .145], [.022, .014, .012]); });
       return stone;
     });
     const rocksTap = prop('hopping-stones', rocks, .18, .55, 'stoneHop', (_weight, t) => {

@@ -11,7 +11,9 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = v => { const k = clamp(v); return k * k * (3 - 2 * k); };
 /** While dragged, an item floats this far from the camera (share of its place's distance), so nothing covers it. */
 const DRAG_DEPTH = .6;
-export const PUZZLE_TIMES = Object.freeze({ fade: .45, returning: .3, celebrate: 1.8, replay: 4.4 });
+export const PUZZLE_TIMES = Object.freeze({ fade: .45, returning: .3, celebrate: 1.8, replay: 4.4, hide: .3, jump: .75 });
+/** Held this near the left or right edge (share of the width), an item makes the camera turn along. */
+const EDGE = .14;
 
 const shown = node => [node.material].flat().some(material => material && material.visible !== false);
 
@@ -54,24 +56,30 @@ export function placePiece(THREE, scene, { id, model, position, rotation = [0, 0
 
 /**
  * Frames the place on any screen: far enough that `fit` ([half width, half height] around
- * the target) is visible, with a wider view on an upright screen. `yaw` turns the camera
- * round the target. `fog` ([near, far]) counts from the target. On a wide screen the picture moves right, clear of the box.
+ * the target) is visible, with a wider view on an upright screen. The camera stands still and
+ * looks to the sides from there (user, 2027-01-01): `yaw` turns it, above 0 to the right.
+ * `fog` ([near, far]) counts from the target. On a wide screen the picture moves right, clear of the box.
+ * Returns the distance to the target, `limit`: how far it may turn so that `spread` (half the
+ * width of the whole place) comes into view, at most `yawLimit`, and `across`: the angle of the screen's width.
  */
-export function framePuzzle(THREE, camera, { direction, target, fit, fov = [38, 56] }, { width, height, yaw = 0 }) {
+export function framePuzzle(THREE, camera, { direction, target, fit, fov = [38, 56], spread = fit[0] * 1.5, yawLimit = 0 }, { width, height, yaw = 0 }) {
   const aspect = width / Math.max(height, 1), wide = aspect >= 1;
   camera.fov = wide ? fov[0] : fov[1];
   camera.aspect = aspect;
   const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const shift = wide ? Math.min(70, width * .075) : 0;
-  const distance = Math.max(fit[1] / half, fit[0] / (half * (aspect - 2 * shift / height)));
+  const shift = wide ? Math.min(80, width * .1) : 0;
+  const side = half * (aspect - 2 * shift / height); // half the width in sight, beside the box, per unit of distance
+  const distance = Math.max(fit[1] / half, fit[0] / side);
   const aim = new THREE.Vector3(...target);
-  camera.position.set(...direction).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).multiplyScalar(distance).add(aim);
+  camera.position.set(...direction).normalize().multiplyScalar(distance).add(aim);
   camera.lookAt(aim);
+  if (yaw) camera.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -yaw);
   if (shift) camera.setViewOffset(width, height, -shift, 0, width, height);
   else camera.clearViewOffset();
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
-  return distance;
+  const limit = Math.min(yawLimit, Math.max(.1, Math.atan(spread / distance) - Math.atan(side)));
+  return { distance, limit, across: 2 * Math.atan(half * aspect) };
 }
 
 /** The white box: its own little stage, drawn by the same renderer inside the button's frame. */
@@ -100,7 +108,7 @@ function createBox(THREE) {
       turn.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(stand, true), size = box.getSize(new THREE.Vector3());
       stand.position.sub(box.getCenter(new THREE.Vector3()));
-      const radius = Math.max(size.y, Math.hypot(size.x, size.z)) / 2, distance = radius / Math.sin(Math.PI / 12) * 1.04;
+      const radius = Math.max(size.y, Math.hypot(size.x, size.z)) / 2, distance = radius / Math.sin(Math.PI / 12);
       camera.position.set(0, .32, 1).normalize().multiplyScalar(distance);
       camera.lookAt(0, 0, 0);
       camera.near = distance * .05; camera.far = distance * 3;
@@ -132,9 +140,12 @@ function createBox(THREE) {
 
 /**
  * config: { scene, camera (see framePuzzle, with yawLimit), snapPixels,
- *   pieces: [{ id, model, position, rotation, size, act({ together }), reset() }],
- *   update(dt, time), celebrate(), reset(), dispose(), reducedMotion() }.
+ *   pieces: [{ id, model, position, rotation, size, act({ together, first }), reset(), out, moved(k, height) }],
+ *   covers: [Object3D], update(dt, time), celebrate(), reset(), dispose(), reducedMotion() }.
  * `model` is the live model: the story animates it in `update`, whether it is placed or not.
+ * `covers` are the scenery that may stand in front of a silhouette: it then hides that part.
+ * `out` ([x, y, z]) is where an item that hid jumps to once placed, and stays; `moved` tells
+ * the story how far it is (0 to 1) and how high it jumps. `act` is `first` when it is placed.
  */
 export function openPuzzle({ THREE, root, view, config, onClose }) {
   const canvas = view.renderer.domElement;
@@ -149,10 +160,10 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   const overlay = element('section', { position: 'fixed', inset: '0', zIndex: '10000', touchAction: 'none', background: '#16456b', overflow: 'hidden' }, t('puzzle.title'));
   const surface = element('div', { position: 'absolute', inset: '0', touchAction: 'none' }, t('puzzle.look'));
   const corner = element('div', { position: 'absolute', left: 'calc(16px + env(safe-area-inset-left))', bottom: 'calc(16px + env(safe-area-inset-bottom))',
-    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', pointerEvents: 'none' });
-  const tray = element('button', { width: 'clamp(124px,35vmin,200px)', height: 'clamp(124px,35vmin,200px)', boxSizing: 'border-box', padding: '0', background: 'transparent',
+    display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none' });
+  const tray = element('button', { width: 'clamp(150px,40vmin,230px)', height: 'clamp(150px,40vmin,230px)', boxSizing: 'border-box', padding: '0', background: 'transparent',
     border: '9px solid white', borderRadius: '28px', boxShadow: '0 6px 22px #06284a66', touchAction: 'none', pointerEvents: 'auto', cursor: 'grab' }, t('puzzle.drag'));
-  const progress = element('div', { background: 'white', color: '#1d3557', borderRadius: '18px', padding: '4px 16px', font: 'bold 20px sans-serif', boxShadow: '0 3px 10px #06284a44' });
+  const progress = element('div', { position: 'relative', zIndex: '1', marginBottom: '-14px', background: 'white', color: '#1d3557', borderRadius: '18px', padding: '4px 16px', font: 'bold 20px sans-serif', boxShadow: '0 3px 10px #06284a44' });
   const back = element('button', { position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', left: 'calc(12px + env(safe-area-inset-left))', width: '56px', height: '56px',
     padding: '14px', borderRadius: '50%', color: '#1d3557', background: 'white', border: '0', boxShadow: '0 3px 10px #06284a44' }, t('puzzle.back'));
   // Play again: an icon only, beside Back (user, 2027-01-01).
@@ -165,6 +176,14 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   }
   const logo = element('img', { position: 'absolute', right: 'calc(12px + env(safe-area-inset-right))', bottom: 'calc(12px + env(safe-area-inset-bottom))', width: 'clamp(78px,11vw,118px)', maxHeight: '46px',
     objectFit: 'contain', opacity: '.82', pointerEvents: 'none', userSelect: 'none' });
+  // Shown while a held item belongs outside the view: that way (user, 2027-01-01).
+  const arrows = [-1, 1].map(side => {
+    const arrow = element('div', { position: 'absolute', top: '50%', [side < 0 ? 'left' : 'right']: side < 0 ? 'calc(10px + env(safe-area-inset-left))' : 'calc(10px + env(safe-area-inset-right))',
+      width: '0', height: '0', borderStyle: 'solid', borderWidth: '20px', borderColor: 'transparent', [side < 0 ? 'borderRightColor' : 'borderLeftColor']: 'white',
+      filter: 'drop-shadow(0 2px 5px #06284a99)', pointerEvents: 'none', opacity: '0' });
+    arrow.setAttribute('aria-hidden', 'true');
+    return arrow;
+  });
   logo.src = siteUrl('assets/harboot-story-logo.webp'); logo.alt = 'Harboot Interactive Story'; logo.draggable = false;
   replay.hidden = true;
   corner.append(progress, tray);
@@ -173,7 +192,8 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
   let frame = 0, observer = null, closed = false, mounted = false, glow = null, box = null, inertStates = [];
   let items = [], index = 0, drag = null, press = null, yaw = 0, aimYaw = 0, last = 0, time = 0, finished = -1, celebrated = false;
-  let width = 1, height = 1, trayRect = { left: 0, top: 0, width: 0, height: 0 };
+  let width = 1, height = 1, limit = 0, across = 1, trayRect = { left: 0, top: 0, width: 0, height: 0 };
+  const point = new THREE.Vector3();
   const onPageHide = () => cleanup(true);
 
   function cleanup(notify) {
@@ -209,18 +229,23 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       // Only its solid parts hide a silhouette behind it; not its light beams or hit areas.
       const solid = [];
       piece.model.traverse(node => { if (node.isMesh && shown(node) && ![node.material].flat().some(m => m.transparent)) solid.push(node); });
-      return { piece, ...placed, mask, solid, covers: false, placedAt: -1, returning: -1, from: new THREE.Vector3(), fromScale: 1 };
+      // From the hiding place to where it jumps, in the holder's own space.
+      const leap = new THREE.Vector3();
+      if (piece.out) placed.holder.worldToLocal(leap.fromArray(piece.out).sub(point.fromArray(piece.position)).add(placed.holder.position));
+      return { piece, ...placed, mask, solid, leap, out: 0, covers: false, placedAt: -1, returning: -1, from: new THREE.Vector3(), fromScale: 1 };
     });
 
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', visibility: 'visible', pointerEvents: 'none' });
     mounted = true;
-    overlay.append(canvas, surface, logo, back, corner, replay); root.append(overlay);
+    overlay.append(canvas, surface, logo, back, corner, replay, ...arrows); root.append(overlay);
     inertStates = Array.from(root.children).filter(node => node !== overlay).map(node => [node, node.inert]);
     for (const [node] of inertStates) node.inert = true;
     window.addEventListener('pagehide', onPageHide);
 
     const pose = () => {
-      const distance = framePuzzle(THREE, camera, config.camera, { width, height, yaw }), haze = config.camera.fog;
+      const shot = framePuzzle(THREE, camera, config.camera, { width, height, yaw }), { distance } = shot, haze = config.camera.fog;
+      ({ limit, across } = shot);
+      aimYaw = clamp(aimYaw, -limit, limit);
       if (scene.fog && haze) { scene.fog.near = distance + haze[0]; scene.fog.far = distance + haze[1]; } // equally clear on every screen
     };
     const measureBox = () => {
@@ -241,6 +266,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       item.covers = on;
       for (const node of item.solid) { if (on) node.layers.enable(MODEL_LAYER); else node.layers.disable(MODEL_LAYER); }
     };
+    for (const cover of config.covers ?? []) cover.traverse(node => { if (node.isMesh && shown(node) && ![node.material].flat().some(m => m.transparent)) node.layers.enable(MODEL_LAYER); });
     function next() {
       progress.textContent = index + ' / ' + items.length;
       tray.hidden = index >= items.length;
@@ -253,6 +279,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       for (const item of items) {
         item.piece.reset?.();
         item.placedAt = item.returning = -1;
+        item.out = 0; item.piece.moved?.(0, 0);
         item.carrier.visible = false;
         item.carrier.position.set(0, 0, 0); item.carrier.scale.setScalar(1);
         setCovers(item, false);
@@ -260,7 +287,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       next();
     }
 
-    const point = new THREE.Vector3(), normal = new THREE.Vector3(), plane = new THREE.Plane(), ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    const normal = new THREE.Vector3(), plane = new THREE.Plane(), ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
     const aim = (x, y) => { ndc.set(x / width * 2 - 1, 1 - y / height * 2); ray.setFromCamera(ndc, camera); };
     const middle = (item, target) => item.holder.localToWorld(target.copy(item.center));
     // Where the carrier goes so the item shows at (x, y) on the screen, held near the camera.
@@ -308,7 +335,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       }
       item.placedAt = time;
       index++;
-      item.piece.act?.({ together: false });
+      item.piece.act?.({ together: false, first: true });
       if (index === items.length) finished = time;
       next();
     }
@@ -323,11 +350,12 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     });
     surface.addEventListener('pointermove', event => {
       if (press?.id !== event.pointerId) return;
-      const dx = event.clientX - press.x, limit = config.camera.yawLimit ?? 0;
+      const dx = event.clientX - press.x;
       if (Math.hypot(dx, event.clientY - press.y) > 10) press.moved = true;
-      if (press.moved) aimYaw = clamp(press.start - dx * 1.2 / width, -limit, limit);
+      if (press.moved) aimYaw = clamp(press.start - dx * across / width, -limit, limit);
     });
-    const hitPoint = new THREE.Vector3();
+    const hitPoint = new THREE.Vector3(), reach = new THREE.Box3();
+    const boundsOf = item => reach.copy(item.bounds).translate(point.fromArray(item.piece.out ?? item.piece.position).sub(hitPoint.fromArray(item.piece.position)).multiplyScalar(item.out));
     surface.addEventListener('pointerup', event => {
       if (press?.id !== event.pointerId) return;
       const tap = !press.moved;
@@ -336,7 +364,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       aim(...screenOf(event));
       let best = null, nearest = Infinity;
       for (const item of items) {
-        if (item.placedAt < 0 || !ray.ray.intersectBox(item.bounds, hitPoint)) continue;
+        if (item.placedAt < 0 || !ray.ray.intersectBox(boundsOf(item), hitPoint)) continue;
         const distance = hitPoint.distanceTo(camera.position);
         if (distance < nearest) { nearest = distance; best = item; }
       }
@@ -367,6 +395,13 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
         carrier.scale.setScalar(carrier.scale.x + (pop - carrier.scale.x) * k);
         // It grows round its middle, not out of the ground.
         goal.copy(item.center).multiplyScalar(1 - carrier.scale.x);
+        if (item.piece.out) { // first home into its silhouette, then out of its hiding place in one jump
+          const jump = clamp((age - PUZZLE_TIMES.hide) / PUZZLE_TIMES.jump), up = Math.sin(Math.PI * jump);
+          item.out = smooth(jump);
+          goal.addScaledVector(item.leap, item.out);
+          goal.y += up * .45 / item.holder.scale.y;
+          item.piece.moved?.(item.out, up);
+        }
         carrier.position.lerp(goal, k);
       }
       // The silhouette melts away behind its item, which now covers what is behind it.
@@ -377,8 +412,23 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       setCovers(item, held || item.placedAt >= 0);
     }
 
+    /** A held item near the edge turns the camera; an arrow shows the way to a place out of sight. */
+    function lookAlong(dt) {
+      const item = drag && items[index];
+      let way = 0;
+      if (item && limit > 0) {
+        const overBox = drag.x < trayRect.left + trayRect.width && drag.y > trayRect.top, zone = width * EDGE;
+        const push = overBox ? 0 : clamp(1 - (width - drag.x) / zone) - clamp(1 - drag.x / zone);
+        aimYaw = clamp(aimYaw + push * limit * 1.1 * dt, -limit, limit);
+        middle(item, point).project(camera);
+        way = point.x < -.94 ? -1 : point.x > .94 ? 1 : 0;
+      }
+      arrows.forEach((arrow, i) => { arrow.style.opacity = way === i * 2 - 1 ? String(calm() ? .9 : .65 + .3 * Math.sin(time * 4)) : '0'; });
+    }
+
     function step(dt) {
       time += dt;
+      lookAlong(dt);
       if (yaw !== aimYaw) {
         yaw += (aimYaw - yaw) * (1 - Math.exp(-dt * 9));
         if (Math.abs(aimYaw - yaw) < 1e-4) yaw = aimYaw;
