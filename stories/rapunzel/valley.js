@@ -1,6 +1,8 @@
 import { addGroup } from '../../core/geometry.js';
-import { addBush, addButterfly, addCat, addChick, addDeer, addFern, addFlowerClump, addFrog, addGoat, addHedgehog, addHen, addRabbit, addRock, addSongbird } from './critters.js';
+import { addRapunzelCottage, addStoneWell, paintFlower } from './cottage.js';
+import { addBush, addButterfly, addCat, addChick, addDeer, addDuck, addFern, addFlowerClump, addFrog, addGoat, addHedgehog, addHen, addRabbit, addRock, addSongbird } from './critters.js';
 import { distanceToPath } from '../../core/terrain.js';
+import { createPainter } from './painted.js';
 import { addValleyTree, createValleyLand, valleyHeight } from './valley-land.js';
 
 // The set of scenes 7 and 9: a wide meadow in a faraway valley with Rapunzel's little
@@ -66,50 +68,14 @@ export function createValley(THREE, scene, kit, { quiet = false } = {}) {
   const path = quiet ? TRAIL : WORN_PATH;
   const { clouds } = createValleyLand(THREE, scene, kit, { lake: V.lake, cottage: V.cottage, path, worn: !quiet, open: (x, z) => meadowOpen(x, z, path) });
 
-  // Rapunzel's little cottage: stone walls, a turf roof with flowers, a round door.
-  const c = V.cottage;
-  const cottage = addGroup(THREE, scene, 'Rapunzel’s cottage', c.x, 0, c.z, c.yaw);
-  const walls = addGroup(THREE, cottage, 'Cottage walls'), roof = addGroup(THREE, cottage, 'Cottage roof'), trim = addGroup(THREE, cottage, 'Cottage trim');
-  addCottageWalls(THREE, kit, walls);
-  addCottageRoof(THREE, kit, roof);
-  addCottageTrim(THREE, kit, trim);
-  // The round-topped plank door, hinged on its left side.
-  const door = addGroup(THREE, cottage, 'Cottage door', -.92, 0, 1.33);
-  const arch = new THREE.CylinderGeometry(.42, .42, .06, 14, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2);
-  mesh(arch, matte(0x8a5a38), .42, 1.1, 0, 1, 1, 1, door);
-  mesh(box, matte(0x8a5a38), .42, .55, 0, .84, 1.1, .06, door);
-  for (const x of [.14, .42, .7]) mesh(box, matte(0x6e4630), x, .62, .035, .02, 1.2, .01, door);
-  for (const y of [.3, 1]) mesh(box, matte(0x3f3a3a), .38, y, .04, .66, .05, .02, door);
-  mesh(round, matte(0xd6aa55), .72, .66, .07, .035, .035, .035, door);
+  const c = V.cottage, { cottage, cottageParts, door, pane } = addRapunzelCottage(THREE, scene, c), { trim } = cottageParts;
   const smoke = [0, 1, 2].map(i => {
     const puff = mesh(round, matte(0xe8e4dc), 0, 0, 0, .2, .2, .2, scene);
     puff.name = 'Chimney smoke';
     return { puff, phase: i / 3 };
   });
-  const chimneyTop = new THREE.Vector3(.9, 3.5, -.4).applyAxisAngle(new THREE.Vector3(0, 1, 0), c.yaw).add(new THREE.Vector3(c.x, 0, c.z));
-  // A bench by the cottage.
-  mesh(box, matte(0x7a5a3e), -1.6, .4, 1.9, 1.2, .1, .4, trim);
-  for (const x of [-2.1, -1.1]) mesh(box, matte(0x6a4a34), x, .2, 1.9, .1, .4, .3, trim);
-
-  // The lake with ducks.
-  const L = V.lake;
-  const water = new THREE.MeshLambertMaterial({ color: 0x8ac0d0, transparent: true, opacity: .9 });
-  const lake = addGroup(THREE, scene, 'Valley lake', L.x, 0, L.z);
-  mesh(new THREE.CylinderGeometry(1, 1, .04, 20), water, 0, .01, 0, L.rx, 1, L.rz, lake);
-  mesh(new THREE.CylinderGeometry(1, 1, .03, 20), matte(0xb8aa84), 0, -.005, 0, L.rx + .25, 1, L.rz + .25, lake);
-  for (let i = 0; i < 6; i++) mesh(box, matte(0xf8e8b8), -1.6 + i * .6, .035, -.4 + (i % 2) * .5, .4, .005, .04, lake);
-  for (let i = 0; i < 8; i++) {
-    const a = i * .8;
-    mesh(box, matte(0x6a8a44), Math.cos(a) * (L.rx + .2), .35, Math.sin(a) * (L.rz + .2), .04, .7, .04, lake);
-  }
-  const ducks = addGroup(THREE, lake, 'Lake ducks', 0, .03, 0);
-  [0, 1, 2].forEach(i => {
-    const duck = addGroup(THREE, ducks, 'Duck', Math.cos(i * 2.1) * 1.2, 0, Math.sin(i * 2.1) * .7, i * 2.1 + Math.PI / 2);
-    const size = i ? .65 : 1;
-    mesh(round, matte(i ? 0xe8d070 : 0xf1ece2), 0, .1 * size, 0, .16 * size, .11 * size, .24 * size, duck);
-    mesh(round, matte(i ? 0xe8d070 : 0x3a7a4a), 0, .25 * size, .15 * size, .09 * size, .09 * size, .09 * size, duck);
-    mesh(facet, matte(0xe8963a), 0, .24 * size, .26 * size, .04 * size, .02 * size, .06 * size, duck);
-  });
+  const chimneyTop = new THREE.Vector3(.9, 3.75, -.4).applyAxisAngle(new THREE.Vector3(0, 1, 0), c.yaw).add(new THREE.Vector3(c.x, 0, c.z));
+  const { lake, ducks, ripple } = addLake(THREE, scene, kit);
 
   // Sheep (fluffy, with dark faces).
   const sheep = (quiet ? [] : V.sheep).map(([x, z, yaw], i) => {
@@ -126,13 +92,16 @@ export function createValley(THREE, scene, kit, { quiet = false } = {}) {
   // Wild flowers.
   const flowers = addGroup(THREE, scene, 'Meadow flowers', V.flowers.x, 0, V.flowers.z);
   const blooms = [];
-  for (let i = 0; i < 14; i++) {
-    const a = i * 2.3, r = .2 + (i % 5) * .2;
-    mesh(box, matte(0x5a8a44), Math.cos(a) * r, .15, Math.sin(a) * r, .02, .3, .02, flowers);
-    const bloom = addGroup(THREE, flowers, 'Meadow bloom', Math.cos(a) * r, .32, Math.sin(a) * r);
-    mesh(round, matte([0xf2d060, 0xe86a8a, 0xffffff, 0x9a7ae0, 0xf29a4a][i % 5]), 0, 0, 0, .065, .05, .065, bloom);
+  const ball = new THREE.SphereGeometry(1, 7, 5), stalk = new THREE.CylinderGeometry(.009, .012, 1, 5), stems = createPainter(THREE);
+  for (let i = 0; i < 18; i++) {
+    const a = i * 2.4, r = .12 + .16 * Math.sqrt(i) * 1.1, h = .24 + (i % 4) * .05, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    stems.add(stalk, 0x5a8a44, { at: [x, h / 2, z], scale: [1, h, 1] }).add(ball, 0x6f9c4e, { at: [x + .05, h * .4, z], turn: [0, 0, .7], scale: [.06, .014, .025] });
+    const bloom = addGroup(THREE, flowers, 'Meadow bloom', x, h, z), head = createPainter(THREE);
+    paintFlower(head, ball, 0, 0, 0, .1, [0xf2d060, 0xe86a8a, 0xffffff, 0x9a7ae0, 0xf29a4a][i % 5], i % 5 ? 0xf6e08a : 0xb8743a, true);
+    head.mesh('Petals', bloom);
     blooms.push(bloom);
   }
+  stems.mesh('Flower stalks', flowers);
   addLakeside(THREE, scene, kit);
   // Trees round the edge, and the rising sun.
   const trees = addGroup(THREE, scene, 'Valley trees');
@@ -142,103 +111,50 @@ export function createValley(THREE, scene, kit, { quiet = false } = {}) {
     mesh(new THREE.CircleGeometry(4, 18), new THREE.MeshBasicMaterial({ color: 0xffd47a, fog: false }), 0, 0, 0, 1, 1, 1, sun);
     sun.lookAt(0, 3, 0);
   }
-  // A little garden in front of the cottage: a picket fence and rows of flowers, and
-  // a lit window.
-  const garden = addGroup(THREE, trim, 'Cottage garden', 0, 0, 2.3);
-  // The fence is open where the path comes in.
-  for (let i = 0; i < 9; i++) if (i !== 5 && i !== 6) mesh(box, matte(0xf1e8d8), -1.6 + i * .4, .3, .55, .08, .6, .05, garden);
-  for (const [x, w] of [[-.8, 1.7], [1.4, .5]]) mesh(box, matte(0xf1e8d8), x, .45, .55, w, .06, .04, garden);
-  for (let i = 0; i < 14; i++) {
-    const x = -1.5 + (i % 7) * .5, z = i < 7 ? -.2 : .2;
-    if (x > .3 && x < 1.1) continue; // the path
-    mesh(round, matte(0x5a8a44), x, .12, z, .14, .12, .14, garden);
-    mesh(round, matte([0xf06a8a, 0xf2d060, 0xb88ad8, 0xffffff][i % 4]), x, .26, z, .07, .06, .07, garden);
-  }
   // Birds flying high over the meadow.
   const birds = addGroup(THREE, scene, 'Flying birds', 0, 9, -8);
-  for (let i = 0; i < 4; i++) {
-    const bird = addGroup(THREE, birds, 'Bird', i * 1.4 - 2, (i % 2) * .6, i * .5);
-    for (const side of [-1, 1]) mesh(box, matte(0x4a4038), side * .14, 0, 0, .28, .03, .07, bird).rotation.z = side * .35;
-  }
-  const { well, bucket } = addValleyWell(THREE, scene, kit);
+  const flock = Array.from({ length: 5 }, (_, i) => {
+    const bird = addGroup(THREE, birds, 'Bird', -Math.abs(i - 2) * .9, (i % 2) * .3, (i - 2) * 1.1, Math.PI / 2);
+    mesh(round, matte(0x4a4038), 0, 0, 0, .05, .05, .17, bird);
+    return [-1, 1].map(side => {
+      const wing = addGroup(THREE, bird, 'Bird wing', side * .03, .02, 0);
+      mesh(round, matte(0x5a4e44), side * .17, 0, .02, .18, .015, .07, wing);
+      mesh(round, matte(0x4a4038), side * .38, 0, -.03, .13, .012, .04, wing);
+      return { wing, side, phase: i * 1.3 };
+    });
+  }).flat();
+  const flyBirds = time => {
+    birds.position.x = -18 + ((time * 1.6) % 40);
+    flock.forEach(({ wing, side, phase }) => { wing.rotation.z = side * (.12 + .5 * Math.sin(time * 5 + phase)); });
+  };
+  const { well, bucket } = addStoneWell(THREE, scene, VALLEY_PROPS[10][0], VALLEY_PROPS[10][1]);
   const life = quiet ? addWildLife(THREE, scene, kit) : addValleyLife(THREE, scene, kit, cottage);
-  return { cottage, cottageParts: { walls, roof, trim }, door, smoke, chimneyTop, lake, ducks, sheep, flowers, blooms, birds, clouds, well, bucket, ...life };
+  return { cottage, cottageParts, door, pane, smoke, chimneyTop, lake, ducks, ripple, sheep, flowers, blooms, flyBirds, clouds, well, bucket, ...life };
 }
 
-// The cottage: field-stone walls with timber corners and gables, a thick turf roof with
-// flowers, and (its trim) framed windows with shutters, a flower box and a climbing rose.
-function addCottageWalls(THREE, kit, walls) {
-  const { mesh, matte, box, facet } = kit;
-  const plaster = matte(0xd9ccb0), timber = matte(0x6a4c36), stones = [matte(0xb3a78f), matte(0xa3977f), matte(0xc2b69e)];
-  mesh(box, plaster, 0, 1, 0, 3, 2, 2.6, walls);
-  const gable = new THREE.Shape();
-  gable.moveTo(-1.24, 0); gable.lineTo(1.24, 0); gable.lineTo(0, .92); gable.closePath();
-  mesh(new THREE.ExtrudeGeometry(gable, { depth: 3, bevelEnabled: false }).rotateY(Math.PI / 2), plaster, -1.5, 2, 0, 1, 1, 1, walls);
-  // A foot of field stones all round, higher at the corners, leaving the doorway free.
-  for (let k = 0; k < 13; k++) for (const side of [-1, 1]) {
-    const x = -1.44 + k * .24, tall = k % 12 < 2 || k > 10;
-    if (side > 0 && x > -1 && x < 0) continue;
-    for (let row = 0; row < (tall ? 4 : 2); row++) mesh(facet, stones[(k + row) % 3], x + (row % 2) * .08, .12 + row * .2, side * 1.3, .15, .12, .07, walls);
-  }
-  for (let k = 0; k < 11; k++) for (const side of [-1, 1]) for (let row = 0; row < 2 + (k % 3 === 0 ? 1 : 0); row++) mesh(facet, stones[(k + row + 1) % 3], side * 1.5, .12 + row * .2, -1.2 + k * .24, .07, .12, .15, walls);
-  for (const x of [-1.47, 1.47]) for (const z of [-1.27, 1.27]) mesh(box, timber, x, 1, z, .16, 2, .16, walls);
-  for (const side of [-1, 1]) {
-    mesh(box, timber, 0, 1.94, side * 1.31, 3.05, .12, .06, walls);
-    mesh(box, timber, side * 1.51, 1.98, 0, .06, .12, 2.6, walls);
-    mesh(box, timber, side * 1.51, 2.4, 0, .06, .8, .1, walls);
-  }
-}
-
-function addCottageRoof(THREE, kit, roof) {
-  const { mesh, matte, box, round, facet } = kit;
-  const turf = [0x6d8f42, 0x7b9c4a, 0x8aa954];
-  for (const side of [-1, 1]) {
-    mesh(box, matte(0x6a4c36), 0, 2.44, side * .74, 3.5, .1, 1.98, roof).rotation.x = side * .65;
-    mesh(box, matte(side < 0 ? 0x648540 : 0x6d8f42), 0, 2.56, side * .72, 3.4, .24, 1.9, roof).rotation.x = side * .65;
-    // Tufts of turf in rows down each slope, so the roof is not one flat plane.
-    for (let row = 0; row < 4; row++) for (let k = 0; k < 9; k++) {
-      const down = .16 + row * .42;
-      mesh(facet, matte(turf[(k * 2 + row) % 3]), -1.52 + k * .38 + (row % 2) * .1, 3.2 - down * .605, side * down * .796, .24, .1, .22, roof);
-    }
-  }
-  for (let k = 0; k < 9; k++) mesh(facet, matte(turf[(k + 1) % 3]), -1.55 + k * .39, 3.24, 0, .25, .13, .2, roof);
-  for (let i = 0; i < 16; i++) {
-    const down = .25 + (i % 4) * .36;
-    mesh(round, matte([0xf2d060, 0xe86a8a, 0xffffff, 0xa98ae0][i % 4]), -1.45 + i * .19, 3.33 - down * .605, down * .796, .055, .05, .055, roof);
-  }
-  // A stone chimney with a cap.
-  mesh(box, matte(0x9a9080), .9, 2.95, -.4, .42, 1.1, .42, roof);
-  for (let k = 0; k < 8; k++) mesh(facet, matte(k % 2 ? 0xb0a592 : 0x857b6c), .9 + (k % 2 ? .2 : -.2), 3 + Math.floor(k / 2) * .14, -.4 + (k % 4 < 2 ? .2 : -.2), .09, .08, .09, roof);
-  mesh(box, matte(0x7d7466), .9, 3.5, -.4, .54, .08, .54, roof);
-}
-
-function addCottageTrim(THREE, kit, trim) {
-  const { mesh, matte, box, round, facet } = kit;
-  const frame = matte(0x6a4c36), shutter = matte(0x5f8f8a), glass = new THREE.MeshBasicMaterial({ color: 0xffd88a });
-  mesh(box, glass, .75, 1.2, 1.32, .55, .52, .03, trim);
-  for (const y of [.92, 1.48]) mesh(box, frame, .75, y, 1.35, .68, .06, .06, trim);
-  for (const x of [.44, .75, 1.06]) mesh(box, frame, x, 1.2, 1.35, x === .75 ? .035 : .06, .56, .06, trim);
-  mesh(box, frame, .75, 1.2, 1.35, .56, .035, .05, trim);
-  for (const x of [.27, 1.23]) mesh(box, shutter, x, 1.2, 1.35, .24, .56, .04, trim);
-  mesh(box, frame, .75, .82, 1.45, .74, .14, .2, trim);
-  for (let i = 0; i < 7; i++) mesh(round, matte([0xe86a8a, 0xffffff, 0xf2d060][i % 3]), .45 + i * .1, .95 + (i % 2) * .05, 1.47, .06, .06, .06, trim);
-  // The doorway's posts and lintel, and a doorstep.
-  for (const x of [-.98, -.02]) mesh(box, frame, x, .6, 1.33, .1, 1.2, .1, trim);
-  for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI; mesh(box, frame, -.5 + Math.cos(a) * .48, 1.12 + Math.sin(a) * .48, 1.33, .1, .27, .1, trim).rotation.z = a; }
-  mesh(box, matte(0xa3977f), -.5, .05, 1.62, .9, .1, .46, trim);
-  // A rose climbing beside the door.
-  for (let k = 0; k < 10; k++) {
-    const y = .2 + k * .19, x = .12 + .07 * Math.sin(k * 1.4);
-    mesh(facet, matte(k % 2 ? 0x55803f : 0x668f48), x, y, 1.37, .14, .13, .08, trim);
-    if (k % 2) mesh(round, matte(0xe0607e), x + .05, y + .05, 1.45, .055, .055, .045, trim);
-  }
+// The lake: clear shallows, deeper blue in the middle, glints that come and go, and a family of ducks.
+function addLake(THREE, scene, kit) {
+  const L = V.lake, lake = addGroup(THREE, scene, 'Valley lake', L.x, 0, L.z), water = createPainter(THREE);
+  [[1.06, 0xc2b48c], [1, 0x9fd0d4], [.9, 0x86c0cc], [.74, 0x6eadc4], [.52, 0x5a9abb]].forEach(([k, color], i) => {
+    const shape = new THREE.CircleGeometry(1, 40), at = shape.attributes.position;
+    for (let n = 1; n < at.count; n++) { const a = Math.atan2(at.getY(n), at.getX(n)), r = k * (1 + .03 * Math.sin(a * 3 + i) + .02 * Math.sin(a * 5)); at.setXY(n, Math.cos(a) * r, Math.sin(a) * r); }
+    water.add(shape, color, { at: [0, .004 + i * .006, 0], turn: [-Math.PI / 2, 0, 0], scale: [L.rx, L.rz, 1] });
+  });
+  water.mesh('Lake water', lake);
+  const glints = [0, 1].map(set => {
+    const light = createPainter(THREE), drop = new THREE.CircleGeometry(1, 8);
+    for (let i = 0; i < 9; i++) { const a = i * 2.4 + set, r = .2 + .075 * i; light.add(drop, 0xffffff, { at: [Math.cos(a) * L.rx * r, .036, Math.sin(a) * L.rz * r], turn: [-Math.PI / 2, 0, 0], scale: [.2 + .05 * (i % 3), .018, 1] }); }
+    return light.mesh('Water glints', lake, { transparent: true, opacity: .5, depthWrite: false });
+  });
+  const ducks = addGroup(THREE, lake, 'Lake ducks', 0, .01, 0);
+  [[0, 1.25, {}], [-.45, 1.2, { small: true }], [-.72, 1.3, { small: true }], [-.98, 1.16, { small: true }], [2.9, 1.1, { drake: true }]].forEach(([a, r, kind]) => addDuck(THREE, kit, ducks, Math.cos(a) * r, 0, -Math.sin(a) * r, a + Math.PI, kind));
+  return { lake, ducks, ripple(time) { glints.forEach((glint, i) => { glint.material.opacity = .15 + .4 * Math.sin(time * .9 + i * Math.PI / 2) ** 2; glint.position.x = .08 * Math.sin(time * .4 + i); }); } };
 }
 
 // The lake's edge: stones, reeds and lily pads.
 function addLakeside(THREE, scene, kit) {
   const { mesh, matte, box, facet, round } = kit, L = V.lake;
   const side = addGroup(THREE, scene, 'Lakeside');
-  mesh(new THREE.CylinderGeometry(1, 1, .02, 20), matte(0x6aa6bf), L.x, .021, L.z, L.rx * .62, 1, L.rz * .6, side); // deeper water
   for (let i = 0; i < 22; i++) {
     const a = i * .2856 + .1 * Math.sin(i * 5), s = .1 + .09 * ((i * .618) % 1);
     mesh(facet, matte([0x9c968a, 0x87827a, 0xb2aa9a][i % 3]), L.x + Math.cos(a) * (L.rx + .18), s * .35, L.z + Math.sin(a) * (L.rz + .18), s * 1.3, s * .8, s, side).rotation.y = i;
@@ -258,7 +174,7 @@ function addLakeside(THREE, scene, kit) {
 // What is taller in the quiet valley only: [x, z, radius, height].
 export const WILD_PROPS = Object.freeze([
   [5.8, 4.4, 1, 1], [-6.9, 2.6, .9, .9], // fallen log, mossy boulders
-  [8.8, 1.4, .9, 1.7], [9.8, .5, .7, 1.2], // a doe and her fawn
+  [8.4, 5.9, .9, 1.7], [9.5, 6.6, .7, 1.2], // a doe and her fawn
   [-8, -1.8, .8, 1.2], [-6.9, -6.4, .8, 1.2], [.9, -7.6, .8, 1.2], [9, -1.2, .8, 1.2], [-5.6, 6.6, .8, 1.2], // bushes
 ]);
 
@@ -283,22 +199,6 @@ function addWildLife(THREE, scene, kit) {
   addSongbird(THREE, kit, wild, W[0][0] - .5, .46, W[0][1] + .3, -2.4);
   for (const [x, z, color] of [[-1.1, 2.6, 0xf2a03a], [2.9, 2.2, 0x6a9ae8], [-3.2, 3.4, 0xf2e07a]]) addButterfly(THREE, kit, wild, x, .6, z, x * 2, color);
   return {};
-}
-
-// An old stone well beside the cottage, its bucket on a rope.
-function addValleyWell(THREE, scene, kit) {
-  const { mesh, matte, box, facet } = kit;
-  const wood = matte(0x7a5a3e), [x, z] = VALLEY_PROPS[10];
-  const well = addGroup(THREE, scene, 'Well', x, 0, z, .4);
-  for (let k = 0; k < 10; k++) mesh(facet, matte(k % 2 ? 0xa8a090 : 0x948c80), Math.cos(k * .63) * .55, .25, Math.sin(k * .63) * .55, .3, .5, .24, well).rotation.y = -k * .63;
-  mesh(new THREE.CircleGeometry(.45, 12), matte(0x3a5a7a), 0, .4, 0, 1, 1, 1, well).rotation.x = -Math.PI / 2;
-  for (const side of [-1, 1]) mesh(box, wood, side * .6, .8, 0, .07, 1.1, .07, well);
-  mesh(new THREE.ConeGeometry(.85, .45, 4), matte(0xa8523a), 0, 1.55, 0, 1, 1, .7, well).rotation.y = Math.PI / 4;
-  mesh(new THREE.CylinderGeometry(.06, .06, 1.2, 8), wood, 0, 1.15, 0, 1, 1, 1, well).rotation.z = Math.PI / 2;
-  const bucket = addGroup(THREE, well, 'Well bucket', 0, .85, 0);
-  mesh(new THREE.CylinderGeometry(.1, .08, .16, 8), matte(0x8a6a48), 0, 0, 0, 1, 1, 1, bucket);
-  mesh(box, matte(0xc8bfa8), 0, .2, 0, .02, .28, .02, bucket);
-  return { well, bucket };
 }
 
 // The busier valley (user, 2026-12-19): hens and chicks by the cottage, a washing line

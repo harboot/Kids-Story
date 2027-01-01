@@ -8,13 +8,12 @@ import { LISTEN_REPLAY, SONG_CLOSEUPS, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songG
 import { CLIMB_CLOSEUPS, CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
 import { FRIEND_CLOSEUPS, FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
 import { SCISSORS_REPLAY, SNIP_CLOSEUPS, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
-import { AWAY_LAYOUT, AWAY_POSE, AWAY_STEPS, EVENING_SONG_REPLAY, SING_YAW, awayGround } from '../stories/rapunzel/away-scene.js';
+import { AWAY_CLOSEUPS, AWAY_LAYOUT, AWAY_POSE, AWAY_STEPS, EVENING_SONG_REPLAY, SING_YAW, awayGround } from '../stories/rapunzel/away-scene.js';
 import { FALL_LAYOUT, FALL_POSE, FALL_STEPS, FEEL_REPLAY, LOST_YAW, TOP_CLIMB, fallGround } from '../stories/rapunzel/fall-scene.js';
 import { FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, RIDE_YAW, TEARS_REPLAY, foundGround } from '../stories/rapunzel/found-scene.js';
 import { DANCE_REPLAY, HOME_LAYOUT, HOME_POSE, HOME_REST, HOME_STEPS, homeGround } from '../stories/rapunzel/home-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-import { AWAY_FILM_MAP } from '../stories/rapunzel/away-watch.js';
 import { FALL_FILM_MAP } from '../stories/rapunzel/fall-watch.js';
 import { FOUND_FILM_MAP } from '../stories/rapunzel/found-watch.js';
 import { HOME_FILM_MAP } from '../stories/rapunzel/home-watch.js';
@@ -272,7 +271,7 @@ test('Rapunzel lets it slip, the witch frowns at the ladder and snips off the lo
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Far valley cameras clear the cottage, well and trees at scale ${scale}`, () => {
-  for (const plan of [EVENING_SONG_REPLAY]) assertCameraClear(plan, awayGround, 30, scale, AWAY_POSE);
+  for (const plan of [EVENING_SONG_REPLAY, ...Object.values(AWAY_CLOSEUPS)]) assertCameraClear(plan, awayGround, 30, scale, AWAY_POSE);
 });
 
 test('Rapunzel walks into the empty valley, builds her home, a sparrow lands on her hand, and she sings', () => {
@@ -284,23 +283,23 @@ test('Rapunzel walks into the empty valley, builds her home, a sparrow lands on 
   const [walls, roof, trim] = ['Cottage walls', 'Cottage roof', 'Cottage trim'].map(find);
   assert.equal(find('Long braid'), undefined, 'her hair is short');
   assert.equal(find('Sheep'), undefined, 'the valley is quiet');
-  const clock = { t: 0 };
+  const clock = { t: 0 }, SCRIPT = [[0, 0], [AWAY_STEPS.settle, AWAY_STEPS.settle]]; // the film's own seconds
   scene.watch.start();
   scene.update(1 / 60);
   assert.ok(!walls.visible && !roof.visible && !trim.visible, 'there is no house yet');
   assert.ok(find('Bundle').visible && !find('Mallet').visible);
   const isAt = spot => Math.hypot(rapunzel.position.x - spot[0], rapunzel.position.z - spot[2]) < 1e-6;
-  watchTo(scene, clock, AWAY_FILM_MAP, AWAY_STEPS.look[0] + .3);
+  watchTo(scene, clock, SCRIPT, AWAY_STEPS.look[0] + .3);
   assert.ok(isAt(AWAY_LAYOUT.stop), 'she stops in the meadow');
-  watchTo(scene, clock, AWAY_FILM_MAP, (AWAY_STEPS.build[0] + AWAY_STEPS.build[1]) / 2);
+  watchTo(scene, clock, SCRIPT, AWAY_STEPS.roof[0] + 1);
   assert.ok(isAt(AWAY_LAYOUT.work) && find('Mallet').visible, 'she builds');
   assert.ok(walls.visible && roof.visible && !trim.visible, 'the walls stand and the roof comes on');
   assert.ok(cues.includes(SOUNDS.hammer));
-  watchTo(scene, clock, AWAY_FILM_MAP, AWAY_STEPS.build[1] + .1);
+  watchTo(scene, clock, SCRIPT, AWAY_STEPS.trim[1] + .1);
   assert.ok(trim.visible && trim.scale.x === 1 && roof.position.y === 0, 'her home is ready');
   assert.equal(sparrow.visible, false);
   const closed = bud.scale.x;
-  watchTo(scene, clock, AWAY_FILM_MAP, AWAY_STEPS.settle);
+  watchTo(scene, clock, SCRIPT, AWAY_STEPS.settle - .1);
   const hand = rapunzel.getObjectByName('Rapunzel’s hand').getWorldPosition(sparrow.position.clone());
   assert.ok(sparrow.visible && sparrow.position.distanceTo(hand) < .1, 'the sparrow sits on her hand');
   assert.ok(bud.scale.x > closed * 2, 'the flowers have opened to her song');

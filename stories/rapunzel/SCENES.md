@@ -89,7 +89,8 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ### Scene 7: Far, Far Away (`away`)
 
-- File: `away-scene.js`.
+- File: `away-scene.js`, `away-watch.js`, `cottage.js` (pondok Rapunzel dan sumur, dipakai juga di scene 9; `paintFlower` untuk bunga berkelopak).
+- Film 76 detik memakai detiknya sendiri (`AWAY_STEPS`, tanpa timeMap). Rapunzel berganti tempat saat layar gelap di `gather`, `build`, `home`, dan `bird`.
 - `createValley(..., { quiet: true })`: lembah scene 9 tanpa hewan ternak dan perabot kebun. Bagian pondok (`cottageParts`: walls, roof, trim) muncul saat dibangun.
 - Hanya di sini (`addWildLife`, `WILD_PROPS`): benda liar di sekitar lembah. Tumpukan kayu dan batu bangunan berkurang saat pondok dibangun.
 
