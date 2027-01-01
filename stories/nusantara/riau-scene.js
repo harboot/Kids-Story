@@ -106,7 +106,9 @@ export function createRiauScene({ THREE, scene, audio, reducedMotion = () => fal
     door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .5); door.fresh = spring(t, S.medal, .8);
     for (const [who, plan] of [[nara, S.nara], [bimo, S.bimo]]) { arrive(who, plan, t, dt, heading); if (passed(plan.from + .05)) { sound('pop'); glow(1.5, 0xffd0f0, 16); } }
     const surge = hold(t, S.surge, 1); paddle(.6 + .4 * surge); river.speed = 1 + .5 * surge;
-    lead(2.5 * hold(t, [6, 13], 2.5));
+    // Keep the original long acceleration, then ease back before the film ends.
+    // The last story second spans over six film seconds, so no abrupt jump.
+    lead(2.5 * smooth((t - 6) / 2.5) * (1 - smooth((t - 13) / (S.settle - 13))));
     for (const who of [nara, bimo]) { who.travel.gaze = .3 * hold(t, S.look, .6); who.travel.cheer = hold(t, [9, 11.4], .6); } bimo.travel.point = hold(t, [4.4, 6], .5); nara.travel.clap = hold(t, [6.4, 8.4], .5);
     boatman.travel.wave = hold(t, [2.6, 4.6], .6); aunt.travel.cheer = hold(t, [8.6, 11], .7); puti.travel.hop = hold(t, [5.4, 9], .6);
     cues([[S.door[0] + .2, 'shimmer'], [S.open[0], 'door'], [S.nara.from + .2, 'steps'], [S.look[0], 'gendang'], [S.look[0] + 1.6, 'splash'], [S.surge[0], 'gendang'], [S.surge[0] + 1.4, 'splash'], [S.surge[0] + 2.8, 'gendang'], [S.surge[1], 'cheer'], [S.medal[0] + .2, 'cheer']], passed);
