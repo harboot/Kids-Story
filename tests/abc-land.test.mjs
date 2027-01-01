@@ -65,7 +65,7 @@ test('the space scene keeps the camera on its spot: turning and tilting move onl
 });
 
 test('every ABC Land scene stops looking up at 45° so the view never swings overhead', () => {
-  const factories = story.load().sceneFactories;
+  const factories = story.load().sceneFactories.slice(0, -1); // the last one is the reading page
   assert.equal(factories.length, 8);
   factories.forEach((_, i) => {
     const { loader, scene } = buildScene(factories, i);

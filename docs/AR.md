@@ -62,6 +62,9 @@ user can test on a real phone: never claim that a model was validated there.
 - The Journey of a Water Drop: a small cloud that rains on Plip and Plop, with rings where the
   drops land.
 - Leonardo da Vinci: only Leonardo on a chair painting at his easel (2026-12-26).
+- ABC Land: an endless parade of the letters A to Z only (no numbers, no kid, robot or alien), out of the
+  right portal and into the left one, so A walks in front and it reads A B C (2027-01-01). Invisible boxes
+  (`colorWrite: false`) behind the portals hide the letters that are not on their way.
 - Bees and Honey: a hive on a branch, open in front like a doll's house, and a flower that Bibi
   visits (2026-12-25).
 - Christopher Columbus: the Santa María rocking on a small round slab of sea, a big wave and a
