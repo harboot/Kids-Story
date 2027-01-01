@@ -147,7 +147,7 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
   The core owns the box, the silhouettes, dragging and taps; the story gives the place, the live models and their
   `act()`; see `docs/PUZZLE.md`. `renderer.js` `render` takes `keepFog` for it. Its words are `puzzle.*` in `core/lang`. While it is open the shell plays taps' sounds, not music.
 
-- AR placement updates the text inside the Place button so its illustration stays visible. Coloring loads the eraser and undo icons from app-relative WebP assets.
+- UI icon buttons use the shared transparent WebP assets under `assets/icons/` (user, 2027-01-01). Settings and Puzzle have their own icons; the closing page reuses homepage AR and Coloring icons. Puzzle Back/Replay use app-relative navigation icons, and the separate music page reuses Play/Pause/Replay. AR Place/Cancel Move keep localized text in child spans so the illustrations stay visible. Coloring loads the eraser and undo icons from app-relative WebP assets.
 
 ## Copied but not used by the app
 
