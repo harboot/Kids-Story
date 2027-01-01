@@ -92,7 +92,12 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
     retryTimer = setTimeout(() => { retryTimer = null; maybeActivate(); }, activationRetryMs);
   }
   async function maybeActivate() {
-    if (reloadIfSafe() || reloading || !safe() || !cached || changedController) return;
+    if (reloadIfSafe() || reloading || !cached || changedController) return;
+    if (!safe()) {
+      // Stop a deferred retry the moment the app becomes hidden or enters play.
+      clearTimeout(retryTimer); retryTimer = null;
+      return;
+    }
     const waiting = registration?.waiting ?? (watched?.state === 'installed' ? watched : null);
     if (!waiting || requested === waiting) return;
     clearTimeout(retryTimer); retryTimer = null;

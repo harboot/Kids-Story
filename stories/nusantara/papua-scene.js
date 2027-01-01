@@ -145,7 +145,10 @@ export function createPapuaScene({ THREE, scene, audio, reducedMotion = () => fa
     door.grow = door.fresh = 1; lagoon.night = 0; home.visible = false; ring = visit = 0; light(10);
   }
   function opening(t, dt) {
-    door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .4) + hold(t, S.home, .5); home.visible = t >= S.home[0] - .2;
+    door.grow = spring(t, S.door, .12); door.open = hold(t, S.open, .4) + hold(t, S.home, .5);
+    // The home view stays through the closing animation, then disappears with
+    // the aperture; the final still pose has the door closed and carvings lit.
+    home.visible = t >= S.home[0] - .2 && t < S.home[1] + .5;
     for (const plan of [S.nara, S.bimo]) if (passed(plan[0] + .05)) { sound('pop'); glow(1.8, 0xd8f8ff, 20); }
     lagoon.night = .8 * hold(t, [S.night[0], 13.6], 1); light((t - S.lights) / S.step);
     bimo.travel.cheer = hold(t, [5.6, 7.2], .5); nara.travel.wave = hold(t, [6, 7.8], .5); yakob.travel.wave = hold(t, [4.6, 6.6], .6);

@@ -104,8 +104,15 @@ test('multi-window deferral unlocks the library to continue reading', async () =
   const h = setup({ activation: 'deferred' });
   await h.session.ready; h.session.beginReading();
   h.register(); await flush();
-  h.installed(); h.openPicker(); await flush();
-  assert.equal(h.activations, 1);
-  assert.equal(h.picker.inert, false);
-  assert.equal(h.reloads, 0);
+  try {
+    h.installed(); h.openPicker(); await flush();
+    assert.equal(h.activations, 1);
+    assert.equal(h.picker.inert, false);
+    assert.equal(h.reloads, 0);
+  } finally {
+    // Model the window leaving the visible library; a deferred activation is
+    // deliberately retried while safe, so the test must not leave it open.
+    h.doc.visibilityState = 'hidden';
+    h.doc.dispatchEvent(new Event('visibilitychange'));
+  }
 });
