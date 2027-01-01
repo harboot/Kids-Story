@@ -182,6 +182,8 @@ export function createFarmSet({ THREE, scene, kit, sound }, layout, { interactiv
   return {
     clouds, life,
     window: windowTarget,
+    /** Lamplight behind the panes, for a night. */
+    lamp(amount) { glass.emissive.setHex(0xf5c36b); glass.emissiveIntensity = amount; },
     pail: tipping,
     cottage: reactiveProp('cottage', house, undefined, () => sound('door'),
       weight => { door.rotation.y = -.78 * weight; }, () => { door.rotation.y = 0; }, time => { drawSmoke(time); life.update(time); clouds.rotation.y = time * .0012; }),
