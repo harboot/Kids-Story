@@ -102,6 +102,9 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 
 ### Scene 10: A Real Boy (`home`)
 
+- Film menempatkan Pinocchio dan Geppetto sendiri lewat `stage`; saat bermain `place` yang mengaturnya. Perpindahan ke gantungan mantel dan kembali terjadi tepat di cut. Ia tetap boneka kayu sepanjang film.
+- Digabung tanpa `faces`, supaya wajah Geppetto dan Stella berekspresi; jumlah mesh sekitar 656 dari batas 700, jadi jangan menambah mesh lepas di sini.
+- Mantel baru adalah mantel lama yang diwarnai ulang (`NEW`). Bayangan dari `createWorkshopShadows`, close-up `HOME_CLOSE_UPS`.
 - Kamera lebih dekat (`HOME_VIEW`) dan dinding kiri serta kanannya juga garis (`openSides`), supaya para sahabat di luar terlihat.
 
 ## Penutup dan AR

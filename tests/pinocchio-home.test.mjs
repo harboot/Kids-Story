@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
-import { BACK, CHANGE, CHANGE_CINEMATIC, HOME_LAYOUT, HOME_STEPS } from '../stories/pinocchio/home-scene.js';
+import { BACK, CHANGE, CHANGE_CINEMATIC, GIVE_SPOT, HOME_LAYOUT, HOME_STEPS } from '../stories/pinocchio/home-scene.js';
 import { homeStoryAt } from '../stories/pinocchio/home-watch.js';
 
 // Scene 10, the last morning: Pinocchio becomes a real boy only when the child taps
@@ -91,7 +91,7 @@ test('home: the film walks Pinocchio in with the folded coat, gives it, the coat
   assert.equal(holder(folded), 'Pinocchio', 'carrying the folded coat');
   to(HOME_STEPS.give + .1);
   assert.equal(holder(folded), 'Geppetto', 'given to Geppetto');
-  assert.ok(Math.hypot(body.position.x - HOME_LAYOUT.pinocchio.x, body.position.z - HOME_LAYOUT.pinocchio.z) < .01, 'in his place');
+  assert.ok(Math.hypot(body.position.x - GIVE_SPOT.x, body.position.z - GIVE_SPOT.z) < .01, 'beside his papa');
   to(HOME_STEPS.coat + .4);
   assert.equal(folded.visible, false, 'the coat goes up on its peg');
   let highest = 0;
