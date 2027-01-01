@@ -175,17 +175,23 @@ test('before the song she floats down under a flower and hides in the leaves; af
 
 test('every cut has a transition and the film opens and closes softly', () => {
   for (const shot of SHOTS.slice(1)) {
-    assert.equal(!!film.passage(shot.at + .01, 1).cut, !shot.flows, shot.name);
-    assert.equal(film.passage(shot.end - .05, 1).cut, null, 'over before the next one');
+    const before = film.passage(shot.at - .001, 1).cut, after = film.passage(shot.at + .001, 1).cut;
+    assert.equal(!!before && !!after, !shot.flows, shot.name);
+    if (!shot.flows) assert.ok(before.part > -.01 && after.part < .01 && before.way === after.way, 'the light covers the cut');
+    assert.equal(film.passage((shot.at + shot.end) / 2, 1).cut, null, 'the picture is clear in between');
   }
   assert.equal(film.passage(FILM.from, 1).veil, 1);
   assert.ok(film.passage(-5, 1).veil === 0 && film.passage(30, 1).heart > 8 && film.passage(FILM.to, .46).heart < .25);
-  // The kept picture is drawn once for a cut, whatever the number of frames.
-  const drawn = [], target = [];
-  const renderer = { autoClear: true, getDrawingBufferSize: v => v.set(90, 160), setRenderTarget: to => { target[0] = to; }, render: scene => drawn.push(target[0] ? 'kept' : scene === film.scene ? 'film' : 'cover') };
+  // One drawing of the scene a frame, and she never stops moving, also round a cut (user: it looked stuck).
+  const drawn = [], renderer = { autoClear: true, render: scene => drawn.push(scene === film.scene ? 'film' : 'cover') };
   const screen = createScreen(renderer), cut = SHOTS[4].at;
-  for (const t of [cut - .02, cut + .01, cut + .03, cut + 1]) screen.draw(film, t, .5);
-  assert.deepEqual(drawn, ['film', 'kept', 'film', 'cover', 'film', 'cover', 'film']);
+  for (const t of [cut - .5, cut - .02, cut + .01, cut + 1]) screen.draw(film, t, .5);
+  assert.deepEqual(drawn, ['film', 'film', 'cover', 'film', 'cover', 'film']);
+  for (const shot of SHOTS.slice(1)) for (let t = shot.at - .3; t < shot.at + .4; t += 1 / 30) {
+    const look = () => [...film.camera.matrixWorld.elements];
+    show(t); const first = look(); show(t + 1 / 30);
+    assert.notDeepEqual(look(), first, `still at ${t.toFixed(2)}`);
+  }
   assert.equal(renderer.autoClear, true);
 });
 

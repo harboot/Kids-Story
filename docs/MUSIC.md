@@ -15,7 +15,9 @@ Watch code. Do not touch `core/story-watch.js` or `core/narration.js` for it.
 - A silent opening runs before the song (she floats down under a flower and hides in the leaves) and a silent ending
   after it (she floats away). `FILM` is what is seen, `CLIP` what sounds; the seconds before the song are negative.
 - "Satu, dua, tiga" is the backing singer's: she does not act it out or mouth it.
-- Every cut has a soft camera transition (`screen.js`), except where a shot goes on (`flows`).
+- Every cut has a soft camera transition (`screen.js`), except where a shot goes on (`flows`). Both shots keep
+  moving under it and the scene is drawn once a frame: a frozen picture of the old shot looked stuck on a phone
+  (user, 2027-01-01). `rehearsal` draws every shot once before the film starts.
 - The app's logo is at the top right.
 - Left and right in the words are the viewer's: "kiri" is -x.
 - The words are shown like the subtitles of Watch mode and cannot be switched off.
