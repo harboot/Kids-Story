@@ -157,10 +157,11 @@ export function updateDownloadedPacks() {
   if (audioAuto()) for (const lang of packs()) downloadPack(lang).catch(() => {});
 }
 /** Plays cached audio only. Absence, revoked playback permission and cache errors are silent. */
-export function createWatchNarration() {
+export function createWatchNarration({ onMissing = () => {}, onClear = () => {} } = {}) {
   let audio = null, objectUrl = null, generation = 0, playing = true;
   function stop() {
     generation++;
+    onClear();
     if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null; }
     if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
   }
@@ -168,10 +169,16 @@ export function createWatchNarration() {
     stop();
     const ticket = generation;
     const item = (NARRATION[language] || []).find(entry => entry.scene === scene && entry.file.startsWith('stories/' + story + '/'));
-    if (!item || !globalThis.caches) return;
+    if (!item) return;
+    const missing = () => {
+      if (ticket === generation && playing && storage.get('kids-story-muted') !== '1') onMissing();
+    };
+    if (!globalThis.caches) { missing(); return; }
+    let response;
+    try { response = await (await caches.open(CACHE)).match(url(item)); }
+    catch { missing(); return; }
+    if (!response) { missing(); return; }
     try {
-      const response = await (await caches.open(CACHE)).match(url(item));
-      if (!response) return;
       const blob = await response.blob();
       if (ticket !== generation) return;
       objectUrl = URL.createObjectURL(blob);
@@ -184,9 +191,10 @@ export function createWatchNarration() {
   function sync(time) {
     if (audio && Number.isFinite(audio.duration) && Math.abs(audio.currentTime - time) > 0.4) audio.currentTime = Math.min(time, audio.duration);
   }
-  function refreshMute() { if (audio) audio.muted = storage.get('kids-story-muted') === '1'; }
+  function refreshMute() { if (audio) audio.muted = storage.get('kids-story-muted') === '1'; if (storage.get('kids-story-muted') === '1') onClear(); }
   function setPlaying(value) {
     playing = value;
+    if (!value) onClear();
     if (!audio) return;
     if (value) audio.play().catch(() => {});
     else audio.pause();

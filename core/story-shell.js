@@ -101,7 +101,30 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   // Watch mode (core/story-watch.js): { clock, captions } while the scene's film plays.
   const watchButton = $('#watch-story'), watchCaption = $('#watch-caption');
   let watching = null;
-  const watchNarration = createWatchNarration();
+  const narrationNotice = document.createElement('p');
+  narrationNotice.id = 'watch-narration-notice';
+  narrationNotice.setAttribute('role', 'status');
+  narrationNotice.hidden = true;
+  root.append(narrationNotice);
+  let narrationNoticeTimer = null;
+  function clearNarrationNotice() {
+    clearTimeout(narrationNoticeTimer);
+    narrationNoticeTimer = null;
+    narrationNotice.hidden = true;
+    narrationNotice.textContent = '';
+  }
+  const watchNarration = createWatchNarration({
+    onClear: clearNarrationNotice,
+    onMissing() {
+      if (!watching) return;
+      clearNarrationNotice();
+      narrationNotice.textContent = getLanguage() === 'id'
+        ? 'Unduh audio narasi melalui Beranda > Pengaturan.'
+        : 'Download narration audio from Home > Settings.';
+      narrationNotice.hidden = false;
+      narrationNoticeTimer = setTimeout(clearNarrationNotice, 5000);
+    },
+  });
   $('#sound')?.addEventListener('click', () => watchNarration.refreshMute());
   const watchShade = $('#watch-shade');
   let fadeBack = 0; // seconds left of coming back from dark after a film
