@@ -49,6 +49,12 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 - `cloud-castle.js` (juga scene 7 dan Play di Coloring): lautan awan, pulau jauh, pulau istana, jembatan, dinding, gerbang. `gate(open, shake, time)` membuka dan menggetarkan pintu di film. Kamera Coloring mengitari jembatan, jadi jangan menaruh benda lebih tinggi dari 4,2 di dekatnya.
 - Film 78 detik, detiknya sendiri (`CLOUD_FILM`, `CLOUD_STEPS`); tarikan memanjat di `pulls`. Tangan Jack bergerak hanya selama tingginya berubah (`hauling` di `characters.js`).
 
+### Scene 5: In the Giant's Kitchen (`giant-kitchen`)
+
+- `giant-kitchen-set.js` (juga scene 6): lantai, dinding, lorong raksasa di dinding kanan (`GIANT_ARCH`), meja, kursi (`chair` bisa digeser), perapian. `kitchenCaster` memilih benda yang memberi bayangan. Panggil `update(time)` untuk api dan panci.
+- Film 78 detik, detiknya sendiri (`KITCHEN_FILM`, `KITCHEN_STEPS`). Jalur Jack (`jackHides`) lewat di antara cangkir dan teko; test memeriksa ia tidak menyentuh teko.
+- Nama pakaian raksasa dipakai halaman Coloring. Scene memanggil `unnameClothes(giant)` sebelum `mergeColoredParts` supaya pakaiannya tergabung (136 mesh menjadi sekitar 70).
+
 ### Scene 7: Run Across the Clouds (`cloud-run`)
 
 - `cloud-run-scene.js` melihat kastel dari sisi lain jembatan; awannya di `bouncy-clouds.js`, batangnya di `sky-vine.js`.
