@@ -113,3 +113,6 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 
 - Mewarnai pada penutup saja: `coloring.js`, mengikuti `docs/COLORING.md`. Hanya boneka kayu Pinocchio (bukan bentuk manusia) yang diwarnai; pose depan, hidung pendek, wajah tetap. Play menggunakan bengkel scene 1, Pinocchio berdiri di atas karpet, Geppetto dan Chirp tidak diwarnai. Shadow di atas karpet mengikuti tinggi lompatan; klik hidung boleh memanjang di mode ini.
 - Pemetaan bagian memakai nama mesh dan grup model asli; perubahan kostum atau hierarki harus menjaga tes `tests/pinocchio-coloring.test.mjs`.
+- Puzzle (aturan umum di `docs/PUZZLE.md`): `puzzle.js` dan tempatnya `puzzle-square.js`, yaitu alun-alun scene 3 tanpa tenda boneka; anak memasang tenda itu kembali. Urutan: tenda, Geppetto, Pinocchio, Stella, Bruno, Wick, kuda goyang. Semua memakai reaksi tap cerita; hidung Pinocchio tidak tumbuh di sini.
+- Alun-alunnya naik landai lewat opsi `height` pada `buildSquareSet`, dan datar lagi sebelum deretan rumah (r 14). Opsi `houses` membuka celah di depan, tempat kamera ponsel tegak berada. Ukuran tokoh di `PUZZLE_PLACES` mengikuti tinggi masing-masing supaya skalanya sama.
+- Saat selesai: lonceng sekolah, jemuran, Chirp dan bebek ikut bergerak.
