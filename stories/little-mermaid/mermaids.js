@@ -52,7 +52,7 @@ function buildWonderBubble(THREE, parent, y) {
  * between two reactions: the Little Mermaid spins and waves, then cheers with both
  * arms up; a sister somersaults, then twirls and waves.
  */
-export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null, sound = () => {}, reducedMotion = () => false }, look, { reaction: style = 'spin', water = null, carry = null, comfort: comfortAt = null, fine = false } = {}) {
+export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null, sound = () => {}, reducedMotion = () => false }, look, { reaction: style = 'spin', water = null, carry = null, comfort: comfortAt = null, fine = false, pilot = false } = {}) {
   const character = createFigure({
     version: 1, id: look.id,
     body: { preset: 'female', height: look.height, headSize: look.headSize },
@@ -60,13 +60,13 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
     skin: { color: look.skin },
     hair: look.hair,
     clothing: { top: { style: 'sleeveless_vest', color: look.top }, bottom: { style: 'underwear', color: '#' + look.tail.toString(16).padStart(6, '0') }, footwear: { style: 'barefoot' } },
-  }, look.costume, { fine });
+  }, look.costume, { fine, pilot });
   const root = addGroup(THREE, scene, look.name, look.x, look.y, look.z, look.yaw);
   // Hold the rig with its hips at the root, so the tail hangs below. (A holder group,
   // because rig.reset() restores the rig root's own transform every frame.)
   const holder = addGroup(THREE, root, `${look.name} body`, 0, -character.joints.get('hips').position.y, 0);
   holder.add(character.root);
-  const tail = buildTail(character.joints.get('hips'), look, look.height, { fine });
+  const tail = buildTail(character.joints.get('hips'), look, look.height, { fine, pilot });
   const hit = createHitBox(THREE, root, { radius: look.height * .5, y: .1, name: `${look.id} hit area` });
   const turn = createRigRotator(character);
   // Styles: spin (scene 1), flip (sisters), wonder (scene 2), surface (scene 3: she
@@ -267,12 +267,19 @@ export function createMermaid({ THREE, scene, sea = null, bubbles, splash = null
       // When she rises (scene 3) the tail curls back so its fin flicks up out of the water.
       tail.joints.forEach((joint, s) => { joint.rotation.x = .05 + Math.sin(phase + swim - s * .6) * amplitude * (s ? 1 : .4) + (s >= 2 ? .38 * rise : 0); });
       tail.fin.rotation.x = Math.sin(phase + swim - TAIL_SEGMENTS * .6) * amplitude * 1.4;
+      // A smaller lateral flex follows the same phase as the existing kick.
+      // This adds secondary movement without touching any cue or travel position.
+      if (pilot) {
+        const flow = (.035 + .045 * travel.swim) * calm;
+        tail.joints.forEach((joint, s) => { joint.rotation.z = Math.sin(phase + swim - s * .6 + .8) * flow * s / TAIL_SEGMENTS; });
+        tail.fin.rotation.y = Math.sin(phase + swim - TAIL_SEGMENTS * .6 + .8) * flow * 1.5;
+      }
     },
-    reset() { reaction.reset(); for (const key of ['weight', 'swim', 'hold', 'point', 'reach', 'think', 'nod', 'tilt', 'lean', 'shut', 'greet']) travel[key] = 0; },
+    reset() { reaction.reset(); if (pilot) { swim = wave = 0; for (const joint of tail.joints) joint.rotation.z = 0; tail.fin.rotation.y = 0; } for (const key of ['weight', 'swim', 'hold', 'point', 'reach', 'think', 'nod', 'tilt', 'lean', 'shut', 'greet']) travel[key] = 0; },
   };
 }
 
-export function createMermaids(ctx) {
+export function createMermaids(ctx, { pilot = false } = {}) {
   const reactions = { 'little-mermaid': 'spin', 'sister-1': 'flip', 'sister-2': 'flip' };
-  return MERMAIDS.map(look => createMermaid(ctx, look, { reaction: reactions[look.id] }));
+  return MERMAIDS.map(look => createMermaid(ctx, look, { reaction: reactions[look.id], pilot }));
 }

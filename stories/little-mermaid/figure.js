@@ -70,9 +70,9 @@ export function dressSkirt(rows, { color, low = color, trim, fine = false }) {
  * `starfish`, `ribbon`, `crown`, `glasses`, `earrings`, `beard`. Colours are 0xrrggbb.
  * The character gets `life(dt)`: blinking and hair that swings a little.
  */
-export function createFigure(config, costume = {}, { fine = false } = {}) {
-  const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .78, flatShading: !fine, side: THREE.DoubleSide });
-  const n = (coarse, smooth) => fine ? smooth : coarse;
+export function createFigure(config, costume = {}, { fine = false, pilot = false } = {}) {
+  const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: pilot ? .68 : .78, flatShading: !fine && !pilot, side: THREE.DoubleSide });
+  const n = (coarse, smooth) => fine ? smooth : pilot ? Math.min(smooth, Math.ceil(coarse * 1.25)) : coarse;
   const blob = (at, size, color, options) => ellipsoid(at, size, color, { nu: n(8, 20), nv: n(5, 12), ...options });
   const tube = (points, width, thick, color, options) => sweep(points, width, thick, color, { nu: n(5, 12), nv: n(6, 24), ...options });
   let scales, paint, head;

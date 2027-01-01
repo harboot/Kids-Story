@@ -21,6 +21,36 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
 
 ## Scene
 
+### Scene 1: Visual pilot — Life Under the Sea (2027-01-01)
+
+- Opt-in only in `createUnderTheSeaScene`: character body/face/hair and tail use
+  modestly denser sculpt meshes and smooth normals, unchanged colors, design,
+  sizes, joints and tap targets. Tail lateral flex follows the existing swim
+  phase; no changes to film action cues, narration, tempo, camera cuts or positions.
+- Kelp uses one instanced curved blade geometry with a shaded midrib. The sand
+  has one 128×128 repeating sRGB caustic DataTexture (64 KiB base + mipmaps),
+  moving UVs only, still in reduced motion and reset to zero on replay. Existing
+  light rays fade at both ends through vertex alpha; no added full-screen shader
+  or composer. Existing coral and creature layout remains intact.
+- Tuned existing hemisphere / key light, one 512² PCF shadow map on sand for
+  mermaids only, CORE shadow clock (~30 Hz), shadow intensity .42.
+- Keep the defaults for other scene builders, AR, coloring and Puzzle unchanged;
+  they can adopt the quality option separately after pilot review.
+- Baseline vs pilot (Node, same buildScene/measureScene helper; sample after initial
+  update, every 0.5 s of 16 s play, every 1 s of Watch): 266 → 266 visible meshes;
+  99,846 → 144,974 visible triangles; 111 → 111 visible materials; 0 → 1 texture;
+  1 → 1 directional light; 38 → 38 targets. Counts are conservative scene tree
+  measurements, not actual GPU draw calls, and exclude the extra shadow pass.
+  The 500k triangle / 700 mesh budget remains satisfied. Warm scene creation
+  samples were 114–236 ms before / 154–299 ms after, noisy CPU-only measurements,
+  not loading time on Android. No real GPU/frame-time or screenshot comparison:
+  local Chromium executable was unavailable. Check visual result, shadow quality,
+  FPS and narration sync on a phone before adopting broadly.
+- Watch is unchanged: effective 65.217391 s at tempo 1.15, same six shot cuts,
+  captions and audio bytes. See `tests/watch-timeline-lock.test.mjs` and
+  `tests/little-mermaid-pilot.test.mjs`.
+
+
 ### Scene 2: Treasures from Above (`treasures`)
 
 - Saat bermain putri duyung tidak mengangkat benda (benda bereaksi saat ia tiba); di filmnya ia mengangkat sendok.
