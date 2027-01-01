@@ -118,7 +118,14 @@ test('items go home one by one, come alive at once, can be tapped again and can 
   for (const [i, id] of ids.entries()) {
     const at = place(id);
     tray.fire('pointerdown', { clientX: 60, clientY: 300 }); tray.fire('pointermove', at);
-    page.run(.1); tray.fire('pointerup', at);
+    page.run(.1);
+    const held = at.holder.children[0], silhouette = at.holder.children[1];
+    assert.ok(held.scale.x !== 1 && held.position.length() > .01, 'no magnetic snap before release');
+    silhouette.traverse(node => {
+      if (node.isMesh) assert.equal(node.material.color.getHex(), 0xff0000, 'held silhouette remains the same red-only mask');
+    });
+    assert.equal(progress.textContent, `${i} / 7`, 'hovering is not a correct placement');
+    tray.fire('pointerup', at);
     assert.deepEqual(acted.at(-1), [id, false], `${id} acts at once`);
     assert.equal(progress.textContent, `${i + 1} / 7`);
     page.run(.08); // the next one follows without waiting
