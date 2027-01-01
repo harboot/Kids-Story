@@ -120,3 +120,7 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 - `ar-adapter.js`: AR hanya di halaman terakhir (`full-story`), program 45 detik.
 - Anak itik dan angsa bertukar di dalam telur bercahaya yang tidak tembus pandang (`CHANGE_SWAP`). Efek dan waktunya di `transformation.js`, dipakai AR dan mewarnai.
 - `coloring.js` (pengguna, 2026-12-27: dua model, anak itik dan angsa, dengan transformasi seperti AR): di kertas keduanya bertumpuk dan menoleh sedikit supaya sayap, leher, dan ekor terlihat. Di Play keduanya satu tokoh di tepi parit scene 1 (`createMoatBank` dengan `keep`, tanpa pohon di depan kamera); berubah sendiri dan saat diketuk. Gambar dibuat setelah `pose(.5)`, karena pada detik 0 matanya berkedip.
+- Puzzle: petak umpet menurut `docs/PUZZLE.md`: `puzzle.js` dan tempatnya `puzzle-moat.js`. Urutan kotak mengikuti cerita: telur besar di sarangnya, Induk Bebek, si itik, ayam jago, kucing, anak perempuan di taman, lalu angsa. Telur dan angsa tidak bersembunyi.
+- Tempatnya tepi parit scene 1 (`createMoatBank`, digeser `MOAT_AT`). Set itu datar; `raise` menaikkan padang di utara mengikuti `createMoatRise`. Segitiga tanahnya lebar (0,85), jadi baris depan tetap di tinggi 0 dan lereng baru mulai di belakangnya, supaya kaki dan bayangan tidak tenggelam.
+- `bare(x, z)` di `createMoatBank` mengosongkan rumput, bunga, dan pagar; hanya dipakai puzzle.
+- Gerak tiap benda ada di `ITEMS`, bukan reaksi ketuk cerita; semuanya kembali ke pose siluetnya.
