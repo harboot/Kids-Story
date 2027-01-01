@@ -81,6 +81,10 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 ### Scene 7: Big Blue Under the Moon (`shore`)
 
 - Setelah berenang di pembukaan, Pinocchio kembali ke batunya (keputusan pengguna).
+- Tokoh, perahu, mercusuar, kepiting, ombak: `shore.js`; paus `createBigBlue` di `characters.js` (`act`: `glad`, `look`; rahang, mata, sirip dan ekor bergerak sendiri). `buildBoat` juga dipakai scene 8. Laut: `createSeaMaterial` (riak dari normal map kecil); daratan jauh: `createNightLand`.
+- Badan paus harus sebagian di bawah air (`float`) dan kepalanya sedikit naik (`lift`), supaya matanya di atas air.
+- Film: lompatan dan renang berjalan dengan jamnya sendiri (`OPEN_SWIM`), tidak diperlambat; kapan ia terjun dicatat di `SHORE_FILM_SPLASH`. Di air badannya rebah (`pitch`) dengan gaya bebas.
+- Close-up: `SHORE_CLOSE_UPS`.
 
 ### Scene 9: The Brave Swim (`swim`)
 

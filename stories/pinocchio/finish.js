@@ -237,3 +237,24 @@ export function addPainted(THREE, parent, name, parts, { double = false, lit = t
 }
 /** A turned shape from [radius, y] points, for `addPainted`. */
 export const turnedGeometry = (THREE, points, segments = 16, from = 0, to = TAU) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), segments, from, to);
+
+/**
+ * A rounded body along z from cross-sections [z, half width, top, bottom, y?] (a whale, a hull),
+ * with a colour per point: `tint(x, y, z, angle)` returns a hex; angle 0 is the top.
+ */
+export function loftGeometry(THREE, sections, tint, { sides = 20 } = {}) {
+  const positions = [], colors = [], index = [], c = new THREE.Color();
+  sections.forEach(([z, w, top, bottom, y0 = 0], row) => {
+    for (let i = 0; i <= sides; i++) {
+      const a = i / sides * TAU, up = Math.cos(a), x = Math.sin(a) * w, y = y0 + up * (up > 0 ? top : bottom);
+      positions.push(x, y, z); c.set(tint(x, y, z, a)); colors.push(c.r, c.g, c.b);
+      if (row && i) { const p = (row - 1) * (sides + 1) + i - 1, q = p + sides + 1; index.push(p, q, p + 1, p + 1, q, q + 1); }
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
