@@ -5,7 +5,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { seededRandom } from '../../core/random.js';
 import { smooth } from '../../core/story-timeline.js';
 import { blade, createMold, sheet, strand } from '../mold.js';
-import { bloomSway, dusk } from './dance.js';
+import { AIR, bloomSway, dusk } from './dance.js';
 import { GIANT, SPOTS, inTheWay } from './shots.js';
 
 const MIST = 0x7fa9a0, DAY = new THREE.Color(MIST), EVENING = new THREE.Color(0x6f6fa6), SUNNY = new THREE.Color(0xffe7bd), ROSY = new THREE.Color(0xffc3a8);
@@ -191,7 +191,9 @@ export function createWorld(scene) {
         list.forEach((item, i) => place(item, i, 0, bloomSway(t, item.shift) * 1.5 * size));
         mesh.instanceMatrix.needsUpdate = true;
       }
-      foliage.list.forEach((item, i) => foliage.place(item, i, bloomSway(t, item.shift + 1) * .8 * size));
+      // The leaves she hides behind rustle when she goes in and when she comes out.
+      const rustle = [AIR.hide, 1.7].reduce((sum, at) => sum + (t > at ? Math.sin((t - at) * 21) * Math.exp(-(t - at) * 3.2) * .2 : 0), 0) * size;
+      foliage.list.forEach((item, i) => foliage.place(item, i, bloomSway(t, item.shift + 1) * .8 * size + (i < 21 ? rustle * (i % 2 ? 1 : -.8) : 0)));
       foliage.mesh.instanceMatrix.needsUpdate = true;
       drops.forEach(({ leaf, u, x: across }, i) => {
         foliage.mesh.getMatrixAt(leaves.indexOf(leaf), local);

@@ -1,20 +1,22 @@
 // The music page (music/): the picture follows from the song's second alone.
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { runtimeAssets } from '../scripts/sw-assets.mjs';
 import { createFilm } from '../music/kimci/film.js';
 import { SHOTS, cameraAt, shotAt } from '../music/kimci/shots.js';
-import { HOPS, poseAt, running } from '../music/kimci/dance.js';
+import { AIR, HOPS, floatAt, poseAt, running } from '../music/kimci/dance.js';
 import { strand } from '../music/mold.js';
-import { BEAT, CHORUS, CHORUS_2, CLAPS, CLIP, LINES, SONG, beat, lineAt } from '../music/kimci/song.js';
+import { BEAT, CHORUS, CHORUS_2, CLAPS, CLIP, FILM, LINES, SONG, beat, beatAt, lineAt } from '../music/kimci/song.js';
 import { createPlayer, createSmoothClock } from '../music/player.js';
+import { createScreen } from '../music/screen.js';
 import { groundAt } from '../music/kimci/world.js';
 
 const film = createFilm(), SHAPES = [16 / 9, 9 / 19.5];
 const show = (t, aspect = 16 / 9, options) => { film.show(t, aspect, options); film.scene.updateMatrixWorld(true); film.camera.updateMatrixWorld(true); };
 const named = name => film.scene.getObjectByName(name);
-const seconds = step => Array.from({ length: Math.floor((CLIP.to - CLIP.from) / step) }, (_, i) => CLIP.from + i * step);
+const seconds = step => Array.from({ length: Math.floor((FILM.to - FILM.from) / step) }, (_, i) => FILM.from + i * step);
 
 test('the cues lie on the measured beat grid', () => {
   assert.equal(CHORUS_2 - CHORUS, 48);
@@ -23,7 +25,7 @@ test('the cues lie on the measured beat grid', () => {
   assert.equal(lineAt(beat(27)), 'Lompat kiri, lompat kanan.');
   assert.ok(CLIP.to - CLIP.from > 57, 'the whole song');
   assert.ok(SHOTS.length > 12 && new Set(SHOTS.map(shot => shot.spot)).size > 5, 'seen from many sides');
-  SHOTS.forEach((shot, i) => assert.ok(shot.end - shot.at > 1.2 && (!i || shot.spot !== SHOTS[i - 1].spot), shot.name));
+  SHOTS.forEach((shot, i) => assert.ok(shot.end - shot.at > 1.2 && (!i || shot.flows === (shot.spot === SHOTS[i - 1].spot)), shot.name));
   LINES.forEach((line, i) => assert.ok(!i || line.at - LINES[i - 1].at > .7, line.text));
 });
 
@@ -41,9 +43,9 @@ test('a second always looks the same, whatever was shown before', () => {
     walk(film.scene);
     return [...out, ...film.camera.matrixWorld.elements];
   };
-  for (const n of [3, 27.6, 36.7, 40.3, 47, 58, 84, 100]) {
+  for (const n of [-16, -6, 112, 124, 3, 27.6, 36.7, 40.3, 47, 58, 84, 100]) {
     show(beat(n)); const first = print();
-    for (const other of [39, 36.2, 44, 104]) show(beat(other));
+    for (const other of [39, 36.2, 44, -12, 104, 120]) show(beat(other));
     show(beat(n)); const again = print();
     assert.equal(first.length, again.length);
     assert.equal(first.findIndex((v, i) => v !== again[i]), -1, `beat ${n}`);
@@ -66,8 +68,9 @@ test('feet stand on the ground between jumps and never slide', () => {
   for (const t of seconds(1 / 30)) {
     show(t);
     const { air, hidden, yaw } = poseAt(t), turning = Math.abs(poseAt(t + .04).yaw - yaw) > 1e-4 || Math.abs(yaw - poseAt(t - .04).yaw) > 1e-4;
-    if (shotAt(t) !== shot || hidden) { at = {}; shot = shotAt(t); }
-    if (hidden) continue;
+    const up = floatAt(t) > 0 || poseAt(t - .04).hidden || poseAt(t + .04).hidden;
+    if (shotAt(t) !== shot || hidden || up) { at = {}; shot = shotAt(t); }
+    if (hidden || up) continue;
     const low = [];
     for (const name of ['left shoe', 'right shoe']) {
       sole.setFromObject(named(name), true);
@@ -89,7 +92,7 @@ test('no part of her jumps from one frame to the next, and nothing is NaN', () =
     let before = null, shot = null;
     for (const t of seconds(1 / 60)) {
       show(t, 16 / 9, { calm });
-      if (shotAt(t) !== shot) { before = null; shot = shotAt(t); } // a cut
+      if (shotAt(t) !== shot) { if (!shotAt(t).flows) before = null; shot = shotAt(t); } // a cut
       const now = names.map(name => named(name).matrixWorld.clone());
       if (before) now.forEach((m, i) => {
         const moved = Math.max(...m.elements.map((v, k) => Math.abs(v - before[i].elements[k])));
@@ -107,12 +110,12 @@ test('all of her stays on screen through the dance, upright phones too, and the 
     let last = null, shot = null;
     for (const t of seconds(.1)) {
       show(t, aspect);
-      if (shotAt(t) !== shot) { last = null; shot = shotAt(t); }
+      if (shotAt(t) !== shot) { if (!shotAt(t).flows) last = null; shot = shotAt(t); }
       const eye = film.camera.position.clone();
       assert.ok(eye.y > groundAt(eye.x, eye.z) + .5);
-      if (last) assert.ok(eye.distanceTo(last) < .1, `camera ${(eye.distanceTo(last) * 10).toFixed(2)} a second at ${t.toFixed(2)}`);
+      if (last) assert.ok(eye.distanceTo(last) < (t < 0 || t > CLIP.to ? .13 : .1), `camera ${(eye.distanceTo(last) * 10).toFixed(2)} a second at ${t.toFixed(2)}`);
       last = eye;
-      if (poseAt(t).hidden) continue;
+      if (poseAt(t).hidden || (t > AIR.cut - .01 && t < AIR.cut + 1.2)) continue; // she comes into that picture from above
       for (const name of ['left ear', 'right ear', 'left palm', 'right palm', ...(/chorus|jumps|run|spin/.test(shot.name) ? ['left shoe', 'right shoe'] : [])]) {
         const { position } = named(name).geometry.attributes;
         for (let i = 0; i < position.count; i += 5) {
@@ -125,7 +128,7 @@ test('all of her stays on screen through the dance, upright phones too, and the 
   }
 });
 
-test('her face, ears, counting fingers and heart are in plain sight', () => {
+test('her face, ears and heart are in plain sight', () => {
   const ray = new THREE.Raycaster(), target = new THREE.Vector3(), all = [];
   film.scene.traverse(node => { if (node.isMesh && !/sunbeam|petals|small hearts|butterfl/.test(node.name)) all.push(node); });
   const seen = (name, t, aspect) => {
@@ -142,22 +145,48 @@ test('her face, ears, counting fingers and heart are in plain sight', () => {
     return hits / tried;
   };
   for (const aspect of SHAPES) {
-    for (const t of [5.8, 9.5, 15.5, 18.5, 22.5, 28.3, 31, 35.2, 38.6, 51.5, 52.8, 56.6, 61, 62, 68, 76.2, 83, 87.5, 92, 97, 101].map(beat)) {
+    for (const t of [5.8, 9.5, 15.5, 18.5, 22.5, 28.3, 31, 34, 38.6, 51.5, 52.8, 56.6, 61, 62, 68, 76.2, 83, 87.5, 92, 97, 101, beatAt(-8.3), beatAt(-3.4), beatAt(-1.5), beatAt(59.4), beatAt(63.3)].map(beat)) {
       assert.ok(seen('left eye', t, aspect) > .25 && seen('right eye', t, aspect) > .25, `eyes at ${t.toFixed(2)}`);
-      assert.ok(seen('left ear', t, aspect) > .3 && seen('right ear', t, aspect) > .3, `ears at ${t.toFixed(2)}`);
+      const ears = floatAt(t) ? .08 : .3; // the flower hangs over their tips
+      assert.ok(seen('left ear', t, aspect) > ears && seen('right ear', t, aspect) > ears, `ears at ${t.toFixed(2)}`);
     }
     for (const t of [38.5, 41, 86.5, 89].map(beat)) assert.ok(seen('heart', t, aspect) > .3, `heart at ${t.toFixed(2)}`);
   }
   for (const aspect of SHAPES) assert.ok(seen('left ear', beat(2.2), aspect) > .1 && seen('right ear', beat(2.2), aspect) > .1, 'her ears come up first');
-  // One, two, three: as many fingertips above the palm as she counts.
-  const fingers = t => {
+});
+
+test('before the song she floats down under a flower and hides in the leaves; after it she floats away', () => {
+  const y = t => { show(t); return named('Kimci').position.y; };
+  for (const [a, b, way] of [[FILM.from, AIR.cut - .05, -1], [AIR.cut, AIR.land, -1], [AIR.off + .1, AIR.sky - .05, 1], [AIR.sky, FILM.to, 1]])
+    for (let t = a + .2; t < b; t += .2) assert.ok((y(t) - y(t - .2)) * way >= 0, `height at ${t.toFixed(2)}`);
+  assert.ok(poseAt(-.1).hidden && poseAt(.1).hidden && !poseAt(AIR.land).hidden);
+  show(-4); assert.ok(named('parasol').visible);
+  show(beat(30)); assert.ok(!named('parasol').visible);
+  // The stem is in her hand and the flower above her ears.
+  for (const t of [-8, -3, 61, 65]) {
     show(t);
-    const palm = new THREE.Box3().setFromObject(named('right palm'), true);
-    let up = 0;
-    film.scene.traverse(node => { if (node.name === 'right finger' && new THREE.Box3().setFromObject(node, true).max.y > palm.max.y + .05) up++; });
-    return up;
-  };
-  assert.deepEqual([beat(33.3), beat(34.3), beat(35.05)].map(fingers), [1, 2, 3]);
+    const hand = named('left palm').getWorldPosition(new THREE.Vector3()), flower = new THREE.Box3().setFromObject(named('parasol'), true), ear = new THREE.Box3().setFromObject(named('left ear'), true);
+    assert.ok(named('parasol').getWorldPosition(new THREE.Vector3()).distanceTo(hand) < .02);
+    assert.ok(flower.max.y > ear.max.y && flower.max.x - flower.min.x > 1.8, `flower at ${t}`);
+  }
+  assert.equal(lineAt(-5) + lineAt(CLIP.to + 1), '', 'no words without the song');
+  for (const n of [33, 34, 35]) assert.ok(poseAt(beat(n + .06)).mouth < .05 && !('fingers' in poseAt(beat(n))), 'the count is the backing singer’s');
+});
+
+test('every cut has a transition and the film opens and closes softly', () => {
+  for (const shot of SHOTS.slice(1)) {
+    assert.equal(!!film.passage(shot.at + .01, 1).cut, !shot.flows, shot.name);
+    assert.equal(film.passage(shot.end - .05, 1).cut, null, 'over before the next one');
+  }
+  assert.equal(film.passage(FILM.from, 1).veil, 1);
+  assert.ok(film.passage(-5, 1).veil === 0 && film.passage(30, 1).heart > 8 && film.passage(FILM.to, .46).heart < .25);
+  // The kept picture is drawn once for a cut, whatever the number of frames.
+  const drawn = [], target = [];
+  const renderer = { autoClear: true, getDrawingBufferSize: v => v.set(90, 160), setRenderTarget: to => { target[0] = to; }, render: scene => drawn.push(target[0] ? 'kept' : scene === film.scene ? 'film' : 'cover') };
+  const screen = createScreen(renderer), cut = SHOTS[4].at;
+  for (const t of [cut - .02, cut + .01, cut + .03, cut + 1]) screen.draw(film, t, .5);
+  assert.deepEqual(drawn, ['film', 'kept', 'film', 'cover', 'film', 'cover', 'film']);
+  assert.equal(renderer.autoClear, true);
 });
 
 test('her hands meet on every clap of the song', () => {
@@ -253,6 +282,23 @@ test('play, pause, seek and replay keep the picture at the second that is heard'
   assert.equal(player.time(0), 22);
 });
 
-test('no song is published or kept offline', () => {
+test('the song starts after the silent opening and the ending plays on without it', async () => {
+  const played = [], param = { setValueAtTime() {}, linearRampToValueAtTime() {} };
+  const context = { state: 'running', currentTime: 2, destination: {}, decodeAudioData: async () => ({}), createGain: () => ({ gain: param, connect: node => node }),
+    createBufferSource: () => ({ connect: node => node, disconnect() {}, stop() {}, start: (when, from, long) => played.push({ when, from, long }) }) };
+  const player = createPlayer({ clip: FILM, song: CLIP, createContext: () => context });
+  player.ready(new ArrayBuffer(8));
+  await player.play();
+  assert.ok(Math.abs(played[0].when - (2.04 - FILM.from)) < 1e-9 && played[0].from === 0 && played[0].long === CLIP.to);
+  for (let i = 0; i < 300; i++) { context.currentTime += 1 / 60; player.time(1 / 60); }
+  assert.ok(Math.abs(player.time(0) - (FILM.from + 5 - .04)) < .03);
+  await player.seek(60);
+  assert.equal(played.length, 1, 'nothing sounds after the song');
+  for (let i = 0; i < 600; i++) { context.currentTime += 1 / 60; player.time(1 / 60); }
+  assert.deepEqual([player.state, player.time(0)], ['ended', FILM.to]);
+});
+
+test('only the song the user approved is in the repository, and songs are not kept offline', () => {
+  assert.deepEqual(readdirSync(new URL('../music/songs/', import.meta.url)), ['kimci-ceria.mp3']);
   assert.ok(!runtimeAssets().some(path => /\.(mp3|m4a|ogg|wav)$|music\/songs\//.test(path)));
 });

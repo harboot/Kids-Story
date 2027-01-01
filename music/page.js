@@ -4,8 +4,9 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createGraphicsQuality } from '../core/graphics-quality.js';
 import { initLanguage, t, translatePage } from '../core/i18n.js';
 import { createFilm } from './kimci/film.js';
-import { CLIP, POSTER, SONG, lineAt } from './kimci/song.js';
+import { CLIP, FILM, POSTER, SONG, lineAt } from './kimci/song.js';
 import { createPlayer } from './player.js';
+import { createScreen } from './screen.js';
 
 const SHOW_CONTROLS = 2600;
 
@@ -14,10 +15,10 @@ function start(root) {
   translatePage(document.body);
   const $ = id => document.getElementById(id), canvas = $('picture'), words = $('words'), seek = $('seek'), toggle = $('toggle'), notice = $('notice');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const player = createPlayer({ clip: CLIP, createContext: () => new (window.AudioContext ?? window.webkitAudioContext)(), onChange: show });
-  seek.min = CLIP.from;
-  seek.max = CLIP.to;
-  seek.value = CLIP.from;
+  const player = createPlayer({ clip: FILM, song: CLIP, createContext: () => new (window.AudioContext ?? window.webkitAudioContext)(), onChange: show });
+  seek.min = FILM.from;
+  seek.max = FILM.to;
+  seek.value = FILM.from;
   let last = 0, hide = 0, dirty = true, dragging = false, line = '';
 
   function controls() {
@@ -36,7 +37,7 @@ function start(root) {
   }
   show('loading');
 
-  let renderer, film;
+  let renderer, film, screen;
   try {
     const touch = window.matchMedia('(pointer: coarse)').matches;
     renderer = new THREE.WebGLRenderer({ canvas, antialias: !touch || (window.devicePixelRatio || 1) < 2, powerPreference: 'high-performance' });
@@ -45,6 +46,7 @@ function start(root) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
     film = createFilm();
+    screen = createScreen(renderer);
     const graphics = createGraphicsQuality({ touch, nativeRatio: window.devicePixelRatio || 1 });
     const resize = () => {
       if (!canvas.clientWidth || !canvas.clientHeight) return;
@@ -55,7 +57,7 @@ function start(root) {
     new ResizeObserver(resize).observe(canvas);
     resize();
     canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); player.pause(); });
-    canvas.addEventListener('webglcontextrestored', () => { resize(); dirty = true; });
+    canvas.addEventListener('webglcontextrestored', () => { screen.reset(); resize(); dirty = true; });
     renderer.setAnimationLoop(stamp => {
       const dt = Math.min(.1, Math.max(0, (stamp - last) / 1000)), playing = player.state === 'playing';
       last = stamp;
@@ -63,8 +65,7 @@ function start(root) {
       if (!playing && !dirty) return;
       dirty = false;
       const time = player.time(dt), next = root.hasAttribute('data-started') ? lineAt(time) : '';
-      film.show(root.hasAttribute('data-started') ? time : POSTER, canvas.clientWidth / Math.max(1, canvas.clientHeight), { calm: calm.matches });
-      renderer.render(film.scene, film.camera);
+      screen.draw(film, root.hasAttribute('data-started') ? time : POSTER, canvas.clientWidth / Math.max(1, canvas.clientHeight), { calm: calm.matches });
       if (next !== line) words.textContent = line = next;
       if (!dragging) seek.value = time;
     });
@@ -77,7 +78,7 @@ function start(root) {
   $('start').addEventListener('click', () => player.play());
   const flip = () => (player.state === 'playing' ? player.pause() : player.play());
   toggle.addEventListener('click', flip);
-  $('replay').addEventListener('click', async () => { await player.seek(CLIP.from); player.play(); });
+  $('replay').addEventListener('click', async () => { await player.seek(FILM.from); player.play(); });
   // While the finger drags, the picture follows in silence; the song goes on from where it is let go.
   let resume = false;
   seek.addEventListener('input', () => {

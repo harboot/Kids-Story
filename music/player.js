@@ -17,10 +17,11 @@ export function createSmoothClock({ jump = .12, pull = .08 } = {}) {
 }
 
 /**
- * `clip` is the part of the song that plays, in seconds. `createContext` makes the audio
+ * `clip` is what is seen, in the song's seconds: it may start before the song (`song.from`) and end after it
+ * (`song.to`), in silence. `createContext` makes the audio
  * context; it is made at the first press, as browsers ask. Loading never plays anything.
  */
-export function createPlayer({ clip, createContext, fade = .2, onChange = () => {} }) {
+export function createPlayer({ clip, song = clip, createContext, fade = .2, onChange = () => {} }) {
   const clock = createSmoothClock();
   let bytes = null, buffer = null, context = null, source = null, state = 'loading', place = clip.from, startedAt = 0, startedFrom = clip.from, turn = 0;
   const set = next => { if (next !== state) { state = next; onChange(state); } };
@@ -44,16 +45,17 @@ export function createPlayer({ clip, createContext, fade = .2, onChange = () => 
     if (mine !== turn) return; // paused or moved while it was being prepared
     if (place >= clip.to - .05) place = clip.from;
     silence();
-    const level = context.createGain();
-    source = context.createBufferSource();
-    source.buffer = buffer;
-    source.connect(level).connect(context.destination);
     startedAt = context.currentTime + .04;
     startedFrom = place;
-    const end = startedAt + clip.to - place;
-    level.gain.setValueAtTime(1, Math.max(startedAt, end - fade));
-    level.gain.linearRampToValueAtTime(0, end);
-    source.start(startedAt, place, clip.to - place);
+    if (place < song.to) {
+      const level = context.createGain(), from = Math.max(place, song.from), begin = startedAt + from - place, end = startedAt + song.to - place;
+      source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(level).connect(context.destination);
+      level.gain.setValueAtTime(1, Math.max(begin, end - fade));
+      level.gain.linearRampToValueAtTime(0, end);
+      source.start(begin, from, song.to - from);
+    }
     clock.set(place);
     set('playing');
   }

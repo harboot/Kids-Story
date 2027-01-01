@@ -9,8 +9,10 @@ export const beat = n => OFFSET + n * BEAT;
 export const beatAt = t => (t - OFFSET) / BEAT;
 export const CHORUS = 18, VERSE = 42, CHORUS_2 = 66, OUTRO = 90, REPEAT = CHORUS_2 - CHORUS;
 
-/** What plays, in seconds: the whole song. The still picture before it starts is POSTER. */
+/** What sounds, in seconds: the whole song. The still picture before it starts is POSTER. */
 export const CLIP = Object.freeze({ from: 0, to: 57.3 });
+/** What is seen: a silent opening before the song and a silent ending after it (user, 2027-01-01). */
+export const FILM = Object.freeze({ from: -10.4, to: 67.8 });
 export const POSTER = beat(38.6);
 /** The three claps are the three hits in the gap of the verse. */
 export const CLAPS = [57, 57.5, 58];
@@ -40,4 +42,4 @@ export const LINES = Object.freeze([
 ].map(([at, text, syllables]) => Object.freeze({ at: beat(at), text, syllables: syllables.map(beat) })));
 
 /** The line on screen at `time`. */
-export const lineAt = time => LINES.reduce((text, line) => (time >= line.at ? line.text : text), '');
+export const lineAt = time => time > CLIP.to ? '' : LINES.reduce((text, line) => (time >= line.at ? line.text : text), '');
