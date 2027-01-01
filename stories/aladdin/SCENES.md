@@ -23,7 +23,8 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 
 - Penyihir lebih tinggi dari Aladdin karena topinya (pengecualian ukuran); di tes ia dihitung sebagai `scenery`.
 - Jin Lampu (`genie.js`, `createGenie`): asap ungu dan emas, janggut awan, tutup lampu sebagai topi. Jauh lebih besar dari Aladdin
-  (pengecualian ukuran, `scenery` di tes). Scene mengatur `grow`, `hips`, `yaw`, `size`, `spout`, `smoke`, dan `pose`.
+  (pengecualian ukuran, `scenery` di tes). Scene mengatur `grow`, `hips`, `yaw`, `size`, `spout`, `smoke`, `look` (arah mata), dan `pose`.
+  Warna dan nama grupnya dipakai `coloring.js` untuk mengenali bagian; bagian baru harus memakai bahan yang sudah ada.
 - Topi Aladdin (`Stitched cap`) boleh melompat; scene yang memakainya harus mengembalikan `position.y`.
 
 ## Film
