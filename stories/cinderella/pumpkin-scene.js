@@ -56,7 +56,7 @@ export function createPumpkinScene({ THREE, scene, audio }) {
   const rainbow = addGroup(THREE, scene, 'Slipper rainbow', home.x, .1, home.z - 1); BANDS.forEach((color, i) => { const band = new THREE.Mesh(new THREE.TorusGeometry(3.3 - i * .13, .065, 5, 44, Math.PI), new THREE.MeshBasicMaterial({ color, fog: false, transparent: true, opacity: .8, depthWrite: false })); band.name = 'Rainbow band'; rainbow.add(band); });
   ball.object.updateWorldMatrix(true, true); const seated = 1.43 - ball.joint('hips').getWorldPosition(new THREE.Vector3()).y; // on the coachman's seat
 
-  const atFeet = i => { const a = .3 + i * .28, r = 1.3 + .16 * (i % 2); return { x: home.x + Math.sin(a) * r, z: home.z + Math.cos(a) * r, yaw: a + Math.PI }; };
+  const atFeet = i => { const a = .3 + i * .28, r = 1.0 + .12 * (i % 2); return { x: home.x + Math.sin(a) * r, z: home.z + Math.cos(a) * r, yaw: a + Math.PI }; };
   const hand = new THREE.Vector3(), other = new THREE.Vector3(), point = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, options) => sparkles.emit(Object.assign(point, { x, y, z }), options);
   /** From the coach's own space to the world; `back` is how far it still has to go. */
   const aboard = (x, z, back = 0) => [K.x + x * DIR[1] + (z - back) * DIR[0], K.z - x * DIR[0] + (z - back) * DIR[1]];
