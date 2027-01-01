@@ -97,8 +97,9 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 ### Scene 8: Spring Wings (`spring`)
 
-- File: `spring-scene.js`, `spring-watch.js`, `orchard.js`.
-- `orchard.js`: bukit kecil (`knoll`) di utara; danau taman dengan angsa ada di bawahnya. Tepian batu, pepohonan, dan jembatan memakai set yang sama dengan scene 9–10. Pintu lumbung terbuka ke timur.
+- File: `spring-scene.js`, `spring-watch.js`, `orchard.js`, `spring-life.js` (domba, kelinci, sarang, kupu-kupu, lebah, kelopak), `spring-clothes.js` (baju musim semi; dipakai lewat `createPerson(..., { season: 'spring' })`, juga baju anak-anak scene 9 dan 10).
+- `orchard.js`: bukit kecil (`knoll`) di utara; danau taman dengan angsa ada di bawahnya, memakai set yang sama dengan scene 9 dan 10. Pintu lumbung terbuka ke timur.
+- Terbangnya terdiri dari empat jalur (`rise`, `over`, `toLake`, `landing`), satu per shot; posisi berpindah tepat di potongan gelap.
 - Anak itik memakai `growth: .55`: lebih besar, leher tiga ruas, bulu abu-abu keputihan.
 
 ### Scene 9: A Beautiful Swan (`reflection`)
