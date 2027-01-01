@@ -7,9 +7,12 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createGroundMesh } from '../../core/terrain.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
+import { createShadowClock } from '../../core/shadow-clock.js';
 import { seededRandom } from '../../core/random.js';
 import { metadata } from './metadata.js';
 import { mergeRigidParts } from './merge-parts.js';
+import { woodMaterial } from './finish.js';
+import { createCloseUps } from './close-up.js';
 import { createWorkshopRoom } from './rooms.js';
 import { createStorySound } from './audio.js';
 import { createWorkshopFilm } from './workshop-watch.js';
@@ -73,6 +76,14 @@ export const WISH_CINEMATIC = Object.freeze({
 });
 const WISH_TAP_LEAD = .4; // the tap moment starts this long before he sets off
 
+// The small things on the walls get a camera moment of their own (close-up.js); their hosts
+// (scenes 1 and 2) wrap the targets. The sight lines are checked in tests/pinocchio-workshop.
+export const WORKSHOP_CLOSE_UPS = Object.freeze({
+  'cuckoo-clock': { look: [L.clock.x, L.clock.y - .1, L.clock.z + .1], angle: -.1, distance: 2.1, height: .12 },
+  'toy-ship': { look: [L.shelf.x - .05, 2.1, L.shelf.z - .1], angle: -.95, distance: 1.9, height: .15 },
+  marionettes: { look: [L.marionettes.x, L.marionettes.y - .5, L.marionettes.z + .1], angle: .3, distance: 2.3, height: .25 },
+});
+
 /** A slim Italian cypress: a flame-shaped column (this story's own tree). */
 export function cypressGeometry(THREE) {
   const profile = [[0, 0], [.12, 0], [.12, .25], [.42, .3], [.55, .5], [.58, .7], [.5, .85], [.34, .95], [0, 1]];
@@ -89,6 +100,7 @@ export function cypressGeometry(THREE) {
 export function buildWorkshopSet(ctx, { night = false, palette = null, openSides = false, barrel = null } = {}) {
   const { THREE, scene, kit, sound, sparkles, reducedMotion } = ctx;
   const { mesh, matte } = kit;
+  kit.wood ??= woodMaterial(THREE);
   const random = seededRandom(11);
   const at = new THREE.Vector3();
   const P = palette ?? (night ? NIGHT : GOLDEN);
@@ -138,13 +150,41 @@ export function buildWorkshopSet(ctx, { night = false, palette = null, openSides
   scene.add(glow);
 
   // A sunbeam (by night a moonbeam) slanting in through the round window. Tap: the window lights up.
-  const beamMaterial = new THREE.MeshBasicMaterial({ color: night ? 0xa8c8ff : 0xffe2a0, transparent: true, opacity: .12, depthWrite: false, blending: THREE.AdditiveBlending });
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.62, 1, 2.6, 12, 1, true).translate(0, -1.3, 0), beamMaterial);
+  const beamMaterial = new THREE.MeshBasicMaterial({ color: night ? 0xa8c8ff : 0xffe2a0, transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexColors: true });
+  // It falls through the window onto the floor: the patch of light lies where the beam ends.
+  const from = new THREE.Vector3(WINDOW.x, WINDOW.y, WINDOW.z + .12), patchAt = new THREE.Vector3(WINDOW.x + (night ? 1 : -1) * 1.62, .109, WINDOW.z + 3.35), along = patchAt.clone().sub(from), length = along.length();
+  const beamGeometry = new THREE.CylinderGeometry(.66, .8, length, 20, 1, true).translate(0, -length / 2, 0), fade = [];
+  for (let i = 0; i < beamGeometry.attributes.position.count; i++) { const k = 1 + beamGeometry.attributes.position.getY(i) / length * .85; fade.push(k, k, k); } // it thins out on its way down
+  beamGeometry.setAttribute('color', new THREE.Float32BufferAttribute(fade, 3));
+  const beam = new THREE.Mesh(beamGeometry, beamMaterial);
   beam.name = night ? 'Moonbeam' : 'Sunbeam';
   beam.raycast = () => {};
-  beam.position.set(WINDOW.x, WINDOW.y, WINDOW.z + .15);
-  beam.rotation.x = -.9;
+  beam.position.copy(from);
+  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), along.clone().normalize());
   scene.add(beam);
+  const patchMaterial = new THREE.MeshBasicMaterial({ color: night ? 0x8fb0f0 : 0xffc878, transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending });
+  const patch = addGroup(THREE, scene, 'Window light on the floor', patchAt.x, patchAt.y, patchAt.z);
+  const quarter = new THREE.CircleGeometry(.66, 8, .05, Math.PI / 2 - .1).rotateX(-Math.PI / 2); // four panes, between the window's bars
+  for (let k = 0; k < 4; k++) { const pane = new THREE.Mesh(quarter, patchMaterial); pane.rotation.y = k * Math.PI / 2; pane.raycast = () => {}; pane.name = 'Pane of light'; patch.add(pane); }
+  patch.rotation.y = Math.atan2(along.x, along.z); patch.scale.z = 1.35;
+  // Dust that drifts slowly in the light.
+  const dust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.011, 0), new THREE.MeshBasicMaterial({ color: night ? 0xdfe8ff : 0xfff0c8, transparent: true, opacity: .75, depthWrite: false }), 26);
+  dust.name = 'Dust in the light'; dust.raycast = () => {}; dust.frustumCulled = false;
+  scene.add(dust);
+  const motes = Array.from({ length: 26 }, () => ({ u: random(), a: random() * TAU, d: Math.sqrt(random()) * .6, speed: .012 + random() * .016, size: .6 + random() * .9 }));
+  const mote = new THREE.Matrix4(), side = new THREE.Vector3(along.z, 0, -along.x).normalize(), over = new THREE.Vector3().crossVectors(side, along).normalize();
+  let dustClock = 0;
+  const drift = dt => {
+    dustClock += dt * (reducedMotion() ? .3 : 1);
+    motes.forEach((m, i) => {
+      const u = (m.u + dustClock * m.speed) % 1, a = m.a + dustClock * .12;
+      at.copy(from).addScaledVector(along, u).addScaledVector(side, Math.cos(a) * m.d).addScaledVector(over, Math.sin(a) * m.d);
+      const size = m.size * Math.sin(Math.PI * u);
+      dust.setMatrixAt(i, mote.makeScale(size, size, size).setPosition(at));
+    });
+    dust.instanceMatrix.needsUpdate = true;
+  };
+  drift(0);
   const windowHit = createHitBox(THREE, room.roundWindow.object, { radius: .95, name: 'round window hit area' });
   let shine = 0, shineWant = 0;
   const windowReaction = createTapReaction({ duration: 2.4, variations: 1, apply(t) { shineWant = pulse(t); }, rest() { shineWant = 0; } });
@@ -158,7 +198,9 @@ export function buildWorkshopSet(ctx, { night = false, palette = null, openSides
     update(dt) {
       windowReaction.update(dt);
       shine += (shineWant - shine) * Math.min(1, dt * 8);
-      beamMaterial.opacity = .12 + shine * .22;
+      beamMaterial.opacity = .1 + shine * .16;
+      patchMaterial.opacity = .3 + shine * .3;
+      drift(dt);
       room.roundWindow.object.scale.setScalar(1 + shine * .05);
       star.scale.setScalar(1 + shine * .8);
       if (moon) { moon.smile.scale.set(1 + shine * .4, 1 + shine * 1.2, 1); moon.root.scale.setScalar(1 + shine * .12); }
@@ -215,6 +257,37 @@ export function buildWorkshopSet(ctx, { night = false, palette = null, openSides
   };
 }
 
+/**
+ * The soft key light of the workshop's scenes: it comes in through the open front and
+ * gives everyone and everything in the room a shadow on the floor, the bench and the
+ * walls (one map, fitted to the room). Call it last, after the merge; `update(dt)` per frame.
+ */
+export function createWorkshopShadows({ THREE, scene }, { color = 0xffe6c4, intensity = 1.3, position = [-2.6, 6.2, 6.4] } = {}) {
+  const key = new THREE.DirectionalLight(color, intensity);
+  key.name = 'Workshop key light';
+  key.position.set(R.x + position[0], position[1], R.z + position[2]);
+  key.target.position.set(R.x, 1, R.z);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -4.4, right: 4.4, top: 3.6, bottom: -3.4, near: 2, far: 15 });
+  key.shadow.bias = -.0006; key.shadow.normalBias = .03; key.shadow.intensity = .55;
+  scene.add(key, key.target);
+  const inside = new THREE.Box3(new THREE.Vector3(R.x - R.width / 2, 0, R.z - R.depth / 2), new THREE.Vector3(R.x + R.width / 2, R.height, R.z + R.depth / 2 + .8)), at = new THREE.Vector3();
+  const BUILT = /^(Workshop (walls|roof|floor|beams)|Side window|Round window)/;
+  scene.updateMatrixWorld(true);
+  scene.traverse(node => {
+    if (!node.isMesh) return;
+    const { material } = node;
+    let built = false;
+    for (let n = node; n; n = n.parent) if (BUILT.test(n.name)) built = true;
+    if (built) { node.castShadow = false; node.receiveShadow = !/roof/.test(node.parent.name); return; }
+    if (material.visible === false || material.transparent || material.isMeshBasicMaterial || material.emissive?.getHex()) { node.castShadow = node.receiveShadow = false; return; }
+    node.castShadow = node.isInstancedMesh ? /^Workshop (decor|details)/.test(node.name) : inside.containsPoint(node.getWorldPosition(at));
+    if (node.isInstancedMesh) node.receiveShadow = node.castShadow;
+  });
+  return createShadowClock(scene, key);
+}
+
 // Scene 1: on a golden afternoon Geppetto carves a puppet in his workshop (a doll's
 // house with its front wall drawn only as lines) and names him Pinocchio; the first
 // evening star shines over the village roofs.
@@ -224,8 +297,8 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: GOLDEN.sky, fog: [30, 95], fogColor: GOLDEN.fog,
-    hemisphere: [0xfff0d8, 0x8a7a5a, 1.8],
-    sun: { color: 0xffc888, intensity: 2.1, position: [6, 7, -12] }, // a low sun behind the round window
+    hemisphere: [0xfff0d8, 0x8a6f50, 1.5],
+    sun: { color: 0xffc07a, intensity: 2.1, position: [6, 7, -12] }, // a low sun behind the round window: a warm edge on everyone
   });
   const sound = createStorySound(audio);
   const sparkles = createSparkles(THREE, scene, { count: 60 });
@@ -238,7 +311,7 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
   // (In the opening the puppet first sits in a heap until Geppetto stands him up.)
   const notes = createMusicNotes(THREE, scene, { count: 10, color: 0x6a3a2a });
   const pinocchio = createPinocchio({ ...ctx, notes }, { ...L.pinocchio, y: bench.top, alive: false });
-  const geppetto = createGeppetto({ ...ctx, notes }, L.geppetto);
+  const geppetto = createGeppetto({ ...ctx, notes, onShave: point => sparkles.emit(point, { amount: 2, spread: .05, speed: .5, size: .05, life: .9, tint: 0xf3d9a4 }) }, { ...L.geppetto, expressive: true });
   // Tap the puppet and he flops down in a heap, clattering (Geppetto scratches his head);
   // tap again and he stands up by himself, as if he were alive.
   let puzzle = -1;
@@ -282,15 +355,16 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
     reset() { walkClock = null; heading = G.yaw; Object.assign(geppetto.travel, { weight: 0, walk: 0, wish: 0 }); },
   };
 
+  const closeUps = createCloseUps({ ready: () => !film.playing && !walker.active });
   // Watch mode's film (workshop-watch.js).
   let wishNext = true;
-  const film = createWorkshopFilm({ pinocchio, geppetto, walker, set, sound, layout: L, window: WINDOW,
+  const film = createWorkshopFilm({ pinocchio, geppetto, set, sound, layout: L, spot: WISH_SPOT, window: WINDOW,
     sparkle: () => sparkles.emit(pinocchio.root.localToWorld(at.set(0, .8, 0)), { amount: 14, spread: .4, speed: .6, size: .08, life: 1.4, tint: 0xffe6a0 }),
-    start() { for (const thing of [set, geppetto, pinocchio, walker, people]) thing.reset(); pinocchio.setSlumped(true, true); } }); // a heap of pine wood on the bench
+    start() { for (const thing of [set, geppetto, pinocchio, walker, people, closeUps]) thing.reset(); pinocchio.setSlumped(true, true); } }); // a heap of pine wood on the bench
 
   // The story tap on Geppetto: every other tap he walks to the window and wishes on
   // the star again (WISH_CINEMATIC); the taps in between are his usual whistle or scratch.
-  const ready = () => !film.playing && !walker.active && !geppetto.busy;
+  const ready = () => !film.playing && !walker.active && !geppetto.busy && !closeUps.playing;
   const geppettoTarget = {
     ...geppetto,
     cinematic: () => (wishNext && ready() ? WISH_CINEMATIC : null),
@@ -301,9 +375,9 @@ export function createWorkshopScene({ THREE, scene, audio, reducedMotion = () =>
     },
   };
 
-  const targets = [geppettoTarget, pinocchioTarget, ...set.targets];
-  const things = [walker, geppetto, pinocchio, set, people];
+  const targets = [geppettoTarget, pinocchioTarget, ...set.targets].map(target => (WORKSHOP_CLOSE_UPS[target.id] ? closeUps.wrap(target, WORKSHOP_CLOSE_UPS[target.id]) : target));
   mergeRigidParts(THREE, scene); // fewer draw calls on phones
+  const shadows = createWorkshopShadows(ctx), things = [walker, geppetto, pinocchio, set, people, closeUps, shadows];
   return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),
     music: MUSIC.workshop,

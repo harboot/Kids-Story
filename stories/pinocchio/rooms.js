@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createJoinery, plasterTexture, woodMaterial } from './finish.js';
 
 /**
  * Thin lines for a wall that has been taken away (the doll's house rule): pass
@@ -39,7 +40,10 @@ export function createWorkshopRoom({ THREE, scene, kit }, {
   const W = width / 2, D = depth / 2, H = height, T = thick;
   const root = addGroup(THREE, scene, name, x, 0, z);
   const shell = addGroup(THREE, root, 'Workshop walls');
-  const wall = matte(plaster), wood = matte(trim), dark = matte(0x5e3b22);
+  const cloudy = plasterTexture(THREE);
+  cloudy.repeat.set(.35, .35);
+  const wall = new THREE.MeshLambertMaterial({ color: plaster, map: cloudy, flatShading: true }), wood = matte(trim);
+  kit.wood ??= woodMaterial(THREE);
   const extrude = shape => new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, -T / 2);
 
   // Back wall with its gable and the round window (the one the stars shine through).
@@ -78,16 +82,29 @@ export function createWorkshopRoom({ THREE, scene, kit }, {
   for (const s of openSides ? [] : [-1, 1]) mesh(kit.box, stone, s * (W + T / 2 + .03), .14, 0, .08, .28, depth, shell);
 
   // The floor: planks, and a dark skirting board along the walls inside.
-  const planks = addGroup(THREE, root, 'Workshop floor');
-  const plank = [0xb98a58, 0xa97a4a, 0xc49462].map(matte);
-  const count = Math.round(width / .5);
-  for (let i = 0; i < count; i++) mesh(kit.box, plank[i % 3], -W + (i + .5) * width / count, .05, 0, width / count - .02, .1, depth, planks);
-  mesh(kit.box, dark, 0, .16, -D + T / 2 + .02, width - T, .12, .04, planks);
-  for (const s of [-1, 1]) mesh(kit.box, dark, s * (W - T / 2 - .02), .16, 0, .04, .12, depth - T, planks);
+  const planks = addGroup(THREE, root, 'Workshop floor'), floorWood = createJoinery(THREE, planks, kit.wood, { name: 'Floor boards', bevel: .008 });
+  const plank = [floor, 0xa97a4a, 0xc49462, 0xb08050], count = Math.round(width / .5), pitch = width / count, seams = [.38, .64, .28, .55];
+  mesh(kit.box, matte(0x4a3020), 0, .035, 0, width, .07, depth, planks); // the dark of the gaps
+  for (let i = 0; i < count; i++) { // two boards in each row, their ends staggered
+    const cut = depth * seams[i % 4], px = -W + (i + .5) * pitch;
+    floorWood.box(plank[i % 4], px, .06, -D + cut / 2, pitch - .012, .08, cut - .012);
+    floorWood.box(plank[(i + 2) % 4], px, .06, -D + (cut + depth) / 2, pitch - .012, .08, depth - cut - .012);
+  }
+  floorWood.box(0x5e3b22, 0, .16, -D + T / 2 + .02, width - T, .12, .04);
+  for (const s of [-1, 1]) floorWood.box(0x5e3b22, s * (W - T / 2 - .02), .16, 0, .04, .12, depth - T);
+  floorWood.build().castShadow = false;
 
-  // Two tie beams across the room, and a wall plate along each side.
-  for (const bz of [-D * .4, D * .45]) mesh(kit.box, wood, 0, H - .1, bz, width, .2, .22, shell);
-  for (const s of [-1, 1]) mesh(kit.box, wood, s * (W - .05), H - .06, 0, .22, .14, depth + .2, shell);
+  // Two tie beams across the room with their braces, and a wall plate along each side.
+  const beams = createJoinery(THREE, root, kit.wood, { name: 'Workshop beams', bevel: .03 });
+  for (const bz of [-D * .4, D * .45]) beams.box(trim, 0, H - .1, bz, width, .2, .22);
+  for (const s of [-1, 1]) beams.box(trim, s * (W - .05), H - .06, 0, .22, .14, depth + .2);
+  for (const s of [-1, 1]) beams.box(0x6a4226, s * (W - .42), H - .42, -D * .4, .8, .1, .1).rotation.z = s * .8;
+  beams.build().castShadow = false;
+  // Two spots where the plaster has come off and the bricks show.
+  const brick = [0xc07a50, 0xb06a44, 0xcc8a5e].map(matte);
+  for (const [bx, by, rows] of [[-W + .75, 2.55, [3, 2, 1]], [W - .55, 1.5, [1, 2, 1]]]) rows.forEach((n, row) => {
+    for (let k = 0; k < n; k++) mesh(kit.box, brick[(k + row) % 3], bx + (k - (n - 1) / 2) * .25 + (row % 2) * .04, by - row * .12, -D + T / 2, .23, .1, .03, shell);
+  });
 
   // The tiled roof: two slopes of terracotta with rows of tiles and a ridge cap.
   const roof = addGroup(THREE, root, 'Workshop roof');
