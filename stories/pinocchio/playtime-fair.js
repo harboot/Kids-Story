@@ -5,6 +5,7 @@ import { createTapReaction } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
 import { createVillager } from './folk.js';
+import { addPainted, createHalo, strandGeometry, turnedGeometry } from './finish.js';
 
 // More of Playtime Island (scene 6): a wooden bridge with lights out to the Ferris
 // wheel islet (children walking across), a bouncy castle, a see-saw, children dancing
@@ -13,7 +14,7 @@ const TAU = Math.PI * 2;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
 const ease = (value, target, dt, rate = 4, speed = 1.5) => value + Math.max(-dt * speed, Math.min(dt * speed, (target - value) * Math.min(1, dt * rate)));
-const glow = (THREE, color, intensity = .9) => new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: intensity, flatShading: true });
+const glow = (THREE, color, intensity = .9) => new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: intensity });
 const LIGHTS = [0xff6b8a, 0xffd166, 0x7bdff2, 0xb69cff, 0x9be564, 0xff9f43];
 const calmOf = reducedMotion => (reducedMotion?.() ? .4 : 1);
 // Turns a yaw toward a target yaw by at most `speed` rad/s (no snapping round).
@@ -94,24 +95,23 @@ export function createFairBridge(ctx, { from: [x0, z0], to: [x1, z1], y0 = .1, y
  * inside. Tap: everyone bounces high and the castle squashes ("boing!").
  */
 export function createBouncyCastle(ctx, { id = 'castle', x, z, yaw = 0, kids = [] }) {
-  const { THREE, scene, kit, sound = () => {}, reducedMotion } = ctx;
-  const { mesh, matte } = kit;
+  const { THREE, scene, sound = () => {}, reducedMotion } = ctx;
   const root = addGroup(THREE, scene, 'Bouncy castle', x, 0, z, yaw);
   const body = addGroup(THREE, root, 'Bouncy castle body');
-  const colors = [0xff6b8a, 0xffd166, 0x7bdff2, 0xb69cff].map(matte), white = matte(0xfff6ec);
-  const W = 1.3, wall = .8;
-  mesh(kit.box, colors[2], 0, .2, 0, W * 2, .4, W * 2, body); // the soft floor
-  for (const [sx, sz, w, d] of [[0, -W, W * 2, .3], [-W, 0, .3, W * 2], [W, 0, .3, W * 2]]) mesh(kit.box, colors[0], sx, .4 + wall / 2, sz, w, wall, d, body);
-  for (let k = 0; k < 5; k++) mesh(kit.round, white, -W + .1 + k * (W * 2 - .2) / 4, .4 + wall + .04, -W, .2, .14, .2, body); // a soft rim
-  mesh(kit.box, colors[1], 0, .4 + wall * .35, W, W * 2, wall * .7, .25, body); // a low front step
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    mesh(new THREE.CylinderGeometry(.32, .36, 2, 10), colors[sx * sz > 0 ? 3 : 1], sx * W, 1, sz * W, 1, 1, 1, body);
-    mesh(new THREE.ConeGeometry(.4, .6, 10), colors[0], sx * W, 2.3, sz * W, 1, 1, 1, body);
-    mesh(new THREE.IcosahedronGeometry(.09, 0), glow(THREE, 0xffd166, .8), sx * W, 2.65, sz * W, 1, 1, 1, body);
-  }
+  const W = 1.3, wall = .8, tube = (x0, x1, y, pz, r, color, turned = 0) => ({ geometry: new THREE.CapsuleGeometry(r, x1 - x0 - r, 4, 12).rotateZ(Math.PI / 2), color, at: turned ? [pz, y, (x0 + x1) / 2] : [(x0 + x1) / 2, y, pz], turn: [0, turned, 0] });
+  const tint = [0xff7a98, 0xffd166, 0x7bdff2, 0xb69cff];
+  addPainted(THREE, body, 'Bouncy castle shape', [ // everything is made of fat, soft tubes of air
+    ...Array.from({ length: 7 }, (_, k) => ({ ...tube(-W, W, .2, -W + .2 + k * .37, .2, k % 2 ? 0x7bdff2 : 0xa4ecfa) })),
+    ...[.52, .84, 1.12].flatMap((y, k) => [tube(-W, W, y, -W, .2, tint[k % 2 ? 1 : 0]), tube(-W, W, y, -W, .2, tint[k % 2 ? 1 : 0], Math.PI / 2), tube(-W, W, y, W, .2, tint[k % 2 ? 1 : 0], Math.PI / 2)]),
+    tube(-W, W, .5, W + .05, .19, 0xffd166), tube(-W, W, .2, W + .3, .2, 0xff7a98), // a step at the front
+    ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].flatMap(([sx, sz]) => [
+      ...[.3, .78, 1.26, 1.74].map((y, k) => ({ geometry: new THREE.SphereGeometry(.4, 14, 9), color: k % 2 ? 0xfff6ec : tint[sx * sz > 0 ? 3 : 1], low: k % 2 ? 0xe8d8e0 : sx * sz > 0 ? 0x8a6ad8 : 0xe0a040, at: [sx * W, y, sz * W], size: [1, .78, 1] })),
+      { geometry: turnedGeometry(THREE, [[.46, 2], [.4, 2.16], [.2, 2.55], [0, 2.9]], 14), color: 0xff7a98, low: 0xc84068, at: [sx * W, 0, sz * W] }]),
+  ], { double: true });
+  const tips = addPainted(THREE, body, 'Castle lights', [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => ({ geometry: new THREE.IcosahedronGeometry(.1, 1), color: 0xffe08a, at: [sx * W, 2.95, sz * W] })), { lit: false });
+  for (const sx of [-1, 1]) createHalo(THREE, tips, { color: 0xffc870, size: 1.1, opacity: .35, position: [sx * W, 2.95, W] });
   const flag = addGroup(THREE, body, 'Castle flag', 0, .4 + wall, -W);
-  mesh(new THREE.CylinderGeometry(.03, .03, 1.4, 5), white, 0, .7, 0, 1, 1, 1, flag);
-  mesh(new THREE.ConeGeometry(.18, .5, 3).rotateZ(-Math.PI / 2), colors[1], .25, 1.25, 0, 1, .6, 1, flag);
+  addPainted(THREE, flag, 'Castle flag cloth', [{ geometry: new THREE.CylinderGeometry(.03, .03, 1.4, 7), color: 0xfff6ec, at: [0, .7, 0] }, { geometry: strandGeometry(THREE, [[.02, 1.2, 0], [.25, 1.22, .05], [.55, 1.18, -.04], [.75, 1.2, 0]], [.17, .15, .08, .005], { sides: 6, flat: .15 }).rotateX(0), color: 0xffd166 }]);
   const hit = createHitBox(THREE, root, { radius: 1.5, y: 1.1, name: `${id} hit area` });
   const bouncers = kids.map(({ kind, id: kidId, x: kx, z: kz, yaw: ky = 0 }, i) => ({ villager: createVillager({ ...ctx, scene: root }, kind, { id: kidId, x: kx, z: kz, yaw: ky }), phase: i * 1.7 }));
   let clock = 0, big = 0, bigWant = 0, squash = 0;
@@ -127,6 +127,7 @@ export function createBouncyCastle(ctx, { id = 'castle', x, z, yaw = 0, kids = [
       for (const { villager, phase } of bouncers) {
         villager.update(dt);
         villager.root.position.y = .4 + Math.abs(Math.sin(clock * 3 + phase)) * (.12 + big * .5) * calm;
+        flag.rotation.y = Math.sin(clock * 1.6) * .3 * calm;
       }
       squash = Math.abs(Math.sin(clock * 3)) * (.015 + big * .05) * calm;
       body.scale.set(1 + squash * .5, 1 - squash, 1 + squash * .5);
@@ -140,18 +141,14 @@ export function createBouncyCastle(ctx, { id = 'castle', x, z, yaw = 0, kids = [
  * and a "hooray!" from both.
  */
 export function createSeesaw(ctx, { id = 'seesaw', x, z, yaw = 0, kids = [] }) {
-  const { THREE, scene, kit, sound = () => {}, reducedMotion } = ctx;
-  const { mesh, matte } = kit;
+  const { THREE, scene, sound = () => {}, reducedMotion } = ctx;
   const root = addGroup(THREE, scene, 'See-saw', x, 0, z, yaw);
-  const red = matte(0xe8404a), yellow = matte(0xffd166), blue = matte(0x3a7ac0);
-  mesh(new THREE.CylinderGeometry(.18, .32, .7, 4), red, 0, .35, 0, 1, 1, 1, root).rotation.y = Math.PI / 4;
+  addPainted(THREE, root, 'See-saw stand', [{ geometry: turnedGeometry(THREE, [[.5, 0], [.5, .08], [.32, .14], [.2, .5], [.16, .68], [0, .7]], 16), color: 0xf0506a, low: 0xa83050 }, { geometry: new THREE.CylinderGeometry(.09, .09, .56, 12).rotateX(Math.PI / 2), color: 0xffe08a, at: [0, .7, 0] }]);
   const plank = addGroup(THREE, root, 'See-saw plank', 0, .72, 0);
-  mesh(kit.box, yellow, 0, 0, 0, 3.2, .1, .36, plank);
-  for (const s of [-1, 1]) {
-    mesh(kit.box, blue, s * 1.25, .06, 0, .4, .06, .4, plank); // seats
-    mesh(new THREE.CylinderGeometry(.03, .03, .5, 5), red, s * 1.02, .3, 0, 1, 1, 1, plank); // handles
-    mesh(kit.box, red, s * 1.02, .52, 0, .06, .06, .34, plank);
-  }
+  addPainted(THREE, plank, 'See-saw board', [{ geometry: new THREE.BoxGeometry(3.3, .1, .36), color: 0xffd98a, low: 0xd89a40 }, ...[-1, 1].flatMap(s => [
+    { geometry: new THREE.CapsuleGeometry(.1, .24, 4, 10).rotateX(Math.PI / 2), color: 0x5aa0e8, at: [s * 1.25, .05, 0], size: [2, .55, 1] },
+    { geometry: strandGeometry(THREE, [[s * 1.02, .04, .15], [s * 1, .5, .17], [s * 1, .56, 0], [s * 1, .5, -.17], [s * 1.02, .04, -.15]], [.025, .025, .032, .025, .025], { sides: 6 }), color: 0xf0506a },
+    { geometry: new THREE.SphereGeometry(.16, 10, 8), color: 0xff8aa4, at: [s * 1.64, 0, 0], size: [.5, .7, 1] }])]);
   const hit = createHitBox(THREE, root, { radius: 1.7, y: .9, name: `${id} hit area` });
   const riders = kids.map(({ kind, id: kidId }, i) => {
     const s = i ? 1 : -1;
@@ -187,11 +184,12 @@ export function createMaypoleRing(ctx, { x, z, radius = 1.15, kids = [] }) {
   const { THREE, scene, kit, reducedMotion } = ctx;
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Candy maypole', x, 0, z);
-  const white = matte(0xfff6ec), stripes = matte(0xe8404a), top = 3.3;
-  mesh(new THREE.CylinderGeometry(.08, .1, top, 8), white, 0, top / 2, 0, 1, 1, 1, root);
-  for (let k = 0; k < 8; k++) mesh(new THREE.TorusGeometry(.095, .03, 3, 8), stripes, 0, .25 + k * .4, 0, 1, 1, 1, root).rotation.x = Math.PI / 2 + .3;
-  mesh(new THREE.IcosahedronGeometry(.26, 1), glow(THREE, 0xffd166, .8), 0, top + .2, 0, 1, 1, 1, root);
-  for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; mesh(kit.round, matte(LIGHTS[k]), Math.sin(a) * .22, top - .05, Math.cos(a) * .22, .1, .14, .1, root); }
+  const top = 3.3;
+  addPainted(THREE, root, 'Maypole', [{ geometry: turnedGeometry(THREE, [[.34, 0], [.34, .1], [.2, .16], [.1, .3], [.08, top]], 14), color: 0xffffff, low: 0xf0c8d4 },
+    { geometry: strandGeometry(THREE, Array.from({ length: 44 }, (_, i) => [Math.sin(i * .75) * .075, .3 + i * .068, Math.cos(i * .75) * .075]), Array(44).fill(.032), { sides: 5 }), color: 0xf0506a },
+    ...LIGHTS.map((c, k) => ({ geometry: new THREE.SphereGeometry(.12, 9, 7), color: c, at: [Math.sin(k / 6 * TAU) * .2, top - .05, Math.cos(k / 6 * TAU) * .2] }))]);
+  const crown = addPainted(THREE, root, 'Maypole star', [{ geometry: new THREE.IcosahedronGeometry(.24, 2), color: 0xfff0a8, low: 0xffc050, at: [0, top + .2, 0] }], { lit: false });
+  createHalo(THREE, crown, { color: 0xffd080, size: 1.9, opacity: .4, position: [0, top + .2, 0] });
   const ring = addGroup(THREE, root, 'Maypole ring');
   const people = kids.map(({ kind, id }, i) => {
     const a = i / kids.length * TAU;
@@ -220,20 +218,17 @@ export function createMaypoleRing(ctx, { x, z, radius = 1.15, kids = [] }) {
 }
 
 /** Bunches of balloons tied to the tops of the light poles, swaying a little. */
-export function createBalloonBunches({ THREE, scene, kit, reducedMotion }, { spots, seed = 12 }) {
-  const { mesh, matte } = kit;
+export function createBalloonBunches({ THREE, scene, reducedMotion }, { spots, seed = 12 }) {
   const random = seededRandom(seed);
   const group = addGroup(THREE, scene, 'Balloon bunches');
-  const string = matte(0xf6ecd8), balloon = new THREE.IcosahedronGeometry(.26, 1);
+  const shape = turnedGeometry(THREE, [[0, -.33], [.03, -.34], [.02, -.3], [.08, -.26], [.2, -.13], [.26, 0], [.24, .13], [.14, .24], [0, .29]], 12);
   const bunches = spots.map(([bx, bz, by = 3.9], i) => {
-    const bunch = addGroup(THREE, group, 'Balloon bunch', bx, by, bz);
+    const bunch = addGroup(THREE, group, 'Balloon bunch', bx, by, bz), parts = [];
     for (let k = 0; k < 4; k++) {
-      const a = k / 4 * TAU + random(), lean = .35 + random() * .2, len = .9 + random() * .5;
-      const tip = new THREE.Vector3(Math.sin(a) * lean * len, len, Math.cos(a) * lean * len);
-      mesh(balloon, matte(LIGHTS[(i + k) % LIGHTS.length]), tip.x, tip.y + .25, tip.z, 1, 1.2, 1, bunch);
-      const cord = mesh(new THREE.CylinderGeometry(.008, .008, tip.length(), 3), string, tip.x / 2, tip.y / 2, tip.z / 2, 1, 1, 1, bunch);
-      cord.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tip.clone().normalize());
+      const a = k / 4 * TAU + random(), lean = .35 + random() * .2, len = .9 + random() * .5, tip = [Math.sin(a) * lean * len, len, Math.cos(a) * lean * len], c = LIGHTS[(i + k) % LIGHTS.length];
+      parts.push({ geometry: shape, color: c, low: new THREE.Color(c).multiplyScalar(.72).getHex(), at: [tip[0], tip[1] + .3, tip[2]] }, { geometry: strandGeometry(THREE, [[0, 0, 0], [tip[0] * .4, tip[1] * .5, tip[2] * .4], tip], [.008, .008, .008], { sides: 3 }), color: 0xfff6e4 });
     }
+    addPainted(THREE, bunch, 'Balloons and strings', parts);
     return { bunch, phase: random() * TAU };
   });
   let clock = 0;
