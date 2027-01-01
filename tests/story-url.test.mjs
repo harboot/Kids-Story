@@ -20,6 +20,7 @@ test('the scene-change callback shares the active story and scene without adding
     root: { toggleAttribute(_name, value) { readingMode = value; } },
     readingPanel: { hidden: true, focus: noop, scrollTop: 100 }, readingContent: { replaceChildren: noop },
     showWords() { if (context.active?.reading) renderCount++; }, syncPlayback: noop,
+    cancelWatchHint: noop, watchHintPending: false, reducedMotion: () => false,
     stopWatching: noop, labelWatch: noop, shadeWatch: noop, fadeBack: 0,
     intro: { setIntro: noop, stop: noop }, playIntro: noop, cardTitle: {}, description: { setScene: noop }, nav: {}, counter: {},
   };
@@ -33,15 +34,17 @@ test('the scene-change callback shares the active story and scene without adding
       context.location.href = url.href;
     },
   };
-  const changeScene = (id, reading) => {
-    context.scene = id ? { id, config: {}, reading } : null;
+  const changeScene = (id, reading, watch) => {
+    context.scene = id ? { id, config: {}, reading, watch } : null;
     runInNewContext(`(() => {${callback}})()`, context);
   };
 
   changeScene(null);
   assert.equal(updates.length, 0);
-  changeScene('thousand-temples');
+  changeScene('thousand-temples', false, true);
+  assert.equal(context.watchHintPending, true, 'new Watch scene queues the hint');
   changeScene('false-dawn');
+  assert.equal(context.watchHintPending, false, 'ordinary scene never queues the hint');
   changeScene('false-dawn');
   context.storyId = 'malin-kundang';
   changeScene('farewell');
@@ -51,7 +54,9 @@ test('the scene-change callback shares the active story and scene without adding
   assert.equal(context.readingPanel.hidden, false);
   assert.equal(context.readingPanel.scrollTop, 0);
   assert.equal(renderCount, 1);
-  changeScene('lake');
+  context.reducedMotion = () => true;
+  changeScene('lake', false, true);
+  assert.equal(context.watchHintPending, false, 'reduced motion skips the hint');
   assert.equal(readingMode, false);
   assert.equal(context.readingPanel.hidden, true);
   assert.deepEqual(arSceneChanges, [null, 'thousand-temples', 'false-dawn', 'false-dawn', 'farewell', 'full-story', 'lake']);

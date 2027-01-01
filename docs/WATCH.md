@@ -10,7 +10,10 @@ a new story gets films instead of openings.
 ## What the player sees
 
 - The scene opens still, with no opening cinematic and nothing playing by itself. The
-  cinematic button on the story card starts the film; Stop ends it.
+  cinematic button on the story card starts the film; Stop ends it. For each newly opened Watch
+  scene the button pulses gently three times, one second after the first fully revealed render.
+  Stop/replay does not repeat it; clicking the button cancels it (user, 2027-01-01).
+  Reduced motion disables it.
 - The characters act the scene's story, told in subtitles at the bottom. If recorded narration is downloaded for this scene and language, it plays with the film; otherwise subtitles remain.
 - The logo moves to the top left while a film plays (user, 2026-12-28), opposite the Stop
   button; it returns to the bottom right in play.
