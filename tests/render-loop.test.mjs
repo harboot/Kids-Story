@@ -110,12 +110,12 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   const { runInNewContext } = await import('node:vm');
   const shell = readFileSync(new URL('../core/story-shell.js', import.meta.url), 'utf8');
   const fn = shell.match(/const (menuOpen = .*)/)[1] + '\n' + shell.slice(shell.indexOf('  function syncPlayback()'), shell.indexOf('  function frame('));
-  const played=[], calls=[];
+  const played=[], narrated=[], calls=[];
   const context = {
     root:{dataset:{state:'playing'},inert:false}, document:{hidden:false}, pageSuspended:false,
     picker:{open:false}, puzzleOpen:false, ar:{busy:false,state:'idle'}, display:{lost:false}, audioPlaying:false,
     active:{reading:false,ambient:{update:(dt,enabled)=>calls.push(['ambient',dt,enabled])}},
-    audio:{setPlaying: value=>played.push(value), setARActive: value=>calls.push(['arAudio',value])}, taps:{cancel:()=>calls.push('cancel')},
+    audio:{setPlaying: value=>played.push(value), setARActive: value=>calls.push(['arAudio',value])}, watchNarration:{setPlaying:value=>narrated.push(value)}, taps:{cancel:()=>calls.push('cancel')},
     orbit:{release:()=>calls.push('release')}, loop:{sync:()=>calls.push('sync'),boost:()=>calls.push('boost')},
   };
   const sync=()=>runInNewContext(fn+'\nsyncPlayback();', context);
@@ -127,6 +127,7 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   context.root.dataset.state='loading'; sync();
   context.active.reading=true; context.root.dataset.state='playing'; sync();
   assert.deepEqual(played,[true,false,true,false,true,false,true,false,true,false,true,false,true,false,true]);
+  assert.deepEqual(narrated,played,'narration uses the same foreground gate');
   assert.equal(calls.filter(c=>c==='cancel').length,7);
   assert.equal(calls.filter(c=>c==='boost').length,7);
   context.ar.busy=true; context.ar.state='active'; sync();
@@ -134,6 +135,7 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   context.document.hidden=true; sync();
   assert.deepEqual(calls.filter(c=>Array.isArray(c)&&c[0]==='arAudio').at(-1), ['arAudio',false]);
   context.document.hidden=false; context.ar.state='ending'; sync();
+  assert.deepEqual(narrated,played);
   assert.deepEqual(calls.filter(c=>Array.isArray(c)&&c[0]==='arAudio').at(-1), ['arAudio',false]);
 });
 

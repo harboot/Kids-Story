@@ -5,7 +5,7 @@ import { createGeometryTemplateCache } from '../core/geometry-template-cache.js'
 import { loftGeometry } from '../core/humanoid/geometry.js';
 import { afterPaint, prepareSceneShaders } from '../core/scene-preparation.js';
 import { createFadeTransition } from '../core/cinematic.js';
-import { createSceneLoader } from '../core/scene-loader.js';
+import { createSceneLoader, disposeObjectTree } from '../core/scene-loader.js';
 
 test('loft template cache preserves exact geometry with independent attributes and disposal', () => {
   const rows=[[-.2,.1,.12],[0,.2,.15],[.2,.1,.09,.01]];
@@ -89,4 +89,69 @@ test('deferred fade paints black before selected scene builds and cancels stale 
   fade.update(.35); assert.equal(fade.active,false);
   fade.start(()=>switches++);fade.update(.25);fade.cancel();fade.update(.35);
   assert.equal(switches,1);
+});
+
+test('scene loader releases shadow render targets on every repeated scene swap', () => {
+  const loader = createSceneLoader(THREE);
+  let maps=0, passes=0;
+  for (let i=0;i<12;i++) loader.load({id:'scene',build({scene}) {
+    const sun=new THREE.DirectionalLight();
+    sun.castShadow=true;
+    sun.shadow.map=new THREE.WebGLRenderTarget(1024,1024);
+    sun.shadow.mapPass=new THREE.WebGLRenderTarget(1024,1024);
+    sun.shadow.map.addEventListener('dispose',()=>maps++);
+    sun.shadow.mapPass.addEventListener('dispose',()=>passes++);
+    scene.add(sun);
+    return {id:'scene',scene};
+  }},0);
+  loader.unload();
+  assert.equal(maps,12);
+  assert.equal(passes,12);
+  loader.unload();
+  assert.equal(maps,12,'a second unload is a no-op');
+});
+
+test('disposal releases shared texture slots/uniforms and custom shadow materials exactly once', () => {
+  const scene=new THREE.Scene(), texture=new THREE.Texture(), other=new THREE.Texture();
+  const target=new THREE.WebGLRenderTarget(1,1);
+  const material=new THREE.ShaderMaterial({uniforms:{maps:{value:[texture,other]},map:{value:texture},attachment:{value:target.texture}}});
+  const depth=new THREE.MeshDepthMaterial({map:texture});
+  const distance=new THREE.MeshDistanceMaterial({map:texture});
+  const geometry=new THREE.BoxGeometry();
+  const mesh=new THREE.InstancedMesh(geometry,material,2);
+  mesh.customDepthMaterial=depth;mesh.customDistanceMaterial=distance;
+  scene.background=texture;scene.environment=other;
+  scene.add(mesh,new THREE.Mesh(geometry,[material,depth]));
+  const released=new Map();
+  target.texture.addEventListener('dispose',()=>released.set(target.texture,1));
+  for (const resource of [texture,other,material,depth,distance,geometry,mesh])
+    resource.addEventListener('dispose',()=>released.set(resource,(released.get(resource)??0)+1));
+  assert.deepEqual(disposeObjectTree(scene),{geometries:1,materials:3,textures:2});
+  for (const resource of [texture,other,material,depth,distance,geometry,mesh])
+    assert.equal(released.get(resource),1);
+  assert.equal(released.has(target.texture),false,'the render target owns its attachment');
+  target.dispose();
+});
+
+test('a failed cleanup cannot strand remaining cleanup callbacks or scene resources', () => {
+  const loader=createSceneLoader(THREE), events=[];
+  const old=loader.load({id:'scene',build({scene,onCleanup,signal}) {
+    const geometry=new THREE.BoxGeometry();
+    geometry.addEventListener('dispose',()=>events.push('geometry'));
+    scene.add(new THREE.Mesh(geometry,new THREE.MeshBasicMaterial()));
+    onCleanup(()=>events.push('older'));
+    onCleanup(()=>{events.push('newer');throw new Error('failed cleanup');});
+    return {id:'scene',scene,unload(){assert.ok(signal.aborted);events.push('unload');}};
+  }},0);
+  assert.throws(()=>loader.unload(),/failed cleanup/);
+  assert.deepEqual(events,['unload','newer','older','geometry']);
+  assert.equal(old.scene.children.length,0);
+  assert.equal(loader.current,null);
+  assert.doesNotThrow(()=>loader.unload());
+  assert.throws(()=>loader.load({id:'broken',build({scene,onCleanup}) {
+    scene.add(new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial()));
+    onCleanup(()=>{throw Error('cleanup too');});
+    throw Error('build error');
+  }},0),error=>error instanceof AggregateError && error.errors[0].message==='build error');
+  assert.equal(loader.current,null);
 });
