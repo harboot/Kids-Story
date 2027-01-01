@@ -2,6 +2,7 @@
 // her right shoulder, then swung down and sideways into the stalk. The axe leads and her
 // arms reach for the handle, so neither hand ever leaves it.
 import { addGroup } from '../../core/geometry.js';
+import { createPainter } from '../../core/painter.js';
 import { smooth, span } from '../../core/story-timeline.js';
 
 /** Where the cutting edge sits on the axe: along the handle, and out to the side. */
@@ -10,12 +11,17 @@ export const AXE_EDGE = Object.freeze({ along: .566, out: .25 });
 export const AXE_HANDS = Object.freeze({ left: -.02, right: .22 });
 /** Chopping is over, and the axe put away, at this time of the story. */
 export const AXE_AWAY = 10.3;
+const HEAD = 0x6d7581, EDGE = 0xd5dde0, HANDLE = 0xa06f48;
 
-export function createAxeSwing(THREE, { mesh, matte, box }, mother, cutPoint, stand) {
+export function createAxeSwing(THREE, { box }, mother, cutPoint, stand) {
   const axe = addGroup(THREE, mother.object, 'Mother’s woodcutting axe');
-  mesh(box, matte(0x8b5d3d), 0, .25, 0, .06, .71, .062, axe);
-  mesh(box, matte(0x6d7581), .102, AXE_EDGE.along, 0, .275, .176, .094, axe);
-  mesh(box, matte(0xc2ccd0), .246, AXE_EDGE.along, 0, .045, .202, .087, axe);
+  // A bent handle with a knob, an iron head that widens to a bright edge, and a wedge on top.
+  const brush = createPainter(THREE), blade = new THREE.CylinderGeometry(1, 1, 1, 4, 1).rotateY(Math.PI / 4);
+  brush.add(new THREE.CylinderGeometry(.03, .036, .78, 9), HANDLE, { at: [0, .25, 0] }).add(new THREE.SphereGeometry(1, 9, 6), HANDLE, { at: [0, -.14, 0], scale: [.045, .035, .045] });
+  for (const y of [-.06, -.02, .02]) brush.add(new THREE.TorusGeometry(.036, .008, 5, 12), 0x7a4a30, { at: [0, y, 0], turn: [Math.PI / 2, 0, 0] });
+  brush.add(box, HEAD, { at: [.02, AXE_EDGE.along, 0], scale: [.13, .15, .1] }).add(blade, HEAD, { at: [.15, AXE_EDGE.along, 0], turn: [0, 0, -Math.PI / 2], scale: [.11, .17, .045] })
+    .add(box, EDGE, { at: [.235, AXE_EDGE.along, 0], scale: [.03, .215, .03] }).add(box, HEAD, { at: [-.06, AXE_EDGE.along, 0], scale: [.05, .11, .085] }).add(box, 0xd9b184, { at: [0, AXE_EDGE.along + .085, 0], scale: [.03, .03, .05] });
+  brush.mesh('Axe', axe, { flatShading: true });
 
   const { joints, root } = mother.rig;
   const chest = joints.get('chest');
@@ -62,12 +68,13 @@ export function createAxeSwing(THREE, { mesh, matte, box }, mother, cutPoint, st
 
   /**
    * Poses the axe and Mother's arms at story time `t`; `cuts` are the times the blade lands.
-   * `pickUp` (a chop asked for by a tap) brings her arms to the handle instead of starting there.
+   * `pickUp` (a chop asked for by a tap) brings her arms to the handle instead of starting there;
+   * she has it from `from` until `away`.
    */
-  axe.pose = (t, cuts, pickUp = false) => {
+  axe.pose = (t, cuts, pickUp = false, { from = -Infinity, away = AXE_AWAY } = {}) => {
     const taken = pickUp ? smooth(span(t, [0, .6])) : 1;
-    axe.visible = t < AXE_AWAY;
-    if (t >= AXE_AWAY) return;
+    axe.visible = t >= from && t < away;
+    if (!axe.visible) return;
     let raised = 0, down = 0;
     for (const beat of cuts) {
       const out = 1 - smooth(span(t, [beat + .05, beat + .45]));
@@ -88,7 +95,7 @@ export function createAxeSwing(THREE, { mesh, matte, box }, mother, cutPoint, st
     chest.rotation.y += -.3 * lift + .15 * hit;
     root.updateWorldMatrix(true, true);
     axe.updateWorldMatrix(true, false);
-    const weight = taken * (1 - smooth(span(t, [AXE_AWAY - .4, AXE_AWAY])));
+    const weight = taken * (1 - smooth(span(t, [away - .4, away])));
     hold('left', 1, weight);
     hold('right', -1, weight);
   };

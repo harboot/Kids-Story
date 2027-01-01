@@ -3,20 +3,18 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/jack-and-the-beanstalk/index.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
-import { FALL_POSE, RECHOP_INTRO, fallGround, createFallingBeanstalkScene } from '../stories/jack-and-the-beanstalk/falling-beanstalk-scene.js';
-import { fallStoryAt } from '../stories/jack-and-the-beanstalk/falling-beanstalk-watch.js';
+import { FALL_CLOSE_UPS, FALL_POSE, RECHOP_INTRO, fallGround, createFallingBeanstalkScene } from '../stories/jack-and-the-beanstalk/falling-beanstalk-scene.js';
+import { FALL_FILM } from '../stories/jack-and-the-beanstalk/falling-beanstalk-watch.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-for (const scale of [1, PORTRAIT_SCALE]) test(`finale camera is clear at scale ${scale}`, () => {
-  assertCameraClear(RECHOP_INTRO, fallGround, 34, scale, FALL_POSE);
+for (const [name, plan] of Object.entries({ chop: RECHOP_INTRO, ...FALL_CLOSE_UPS })) for (const scale of [1, PORTRAIT_SCALE]) test(`finale camera (${name}) is clear at scale ${scale}`, () => {
+  assertCameraClear(plan, fallGround, 34, scale, FALL_POSE);
 });
 
-const film = (chapter, storyAt) => {
+const film = chapter => {
   chapter.watch.start();
   let now = 0;
-  return (to, each = () => {}) => {
-    for (; storyAt(now) < to - 1e-9 && now < 90; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); each(); }
-  };
+  return to => { for (; now < to - 1e-9; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); } };
 };
 
 test('scene 9 of ten cuts the beanstalk down and can replay', () => {
@@ -28,11 +26,11 @@ test('scene 9 of ten cuts the beanstalk down and can replay', () => {
   const pivot = scene.getObjectByName('Beanstalk fall pivot'), cut = scene.getObjectByName('Fresh cut');
   assert.equal(scene.getObjectByName('Giant'), undefined);
   assert.ok(pivot.rotation.z < -1.5, 'it opens with the stalk down');
-  const to = film(finale, fallStoryAt);
+  const to = film(finale);
   to(.02);
   assert.equal(cut.visible, false);
   assert.equal(pivot.rotation.z, 0);
-  to(13.6);
+  to(FALL_FILM.end - .1);
   assert.equal(cut.visible, true);
   assert.ok(pivot.rotation.z < -1.5);
   assert.equal(cues.filter(cue => cue === SOUNDS.stalkChop).length, 3);
