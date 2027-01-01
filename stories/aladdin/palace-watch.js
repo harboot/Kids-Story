@@ -1,22 +1,23 @@
-import { createFilm, timeMap } from '../../core/story-watch.js';
+// The film of scene 7 (docs/WATCH.md): a wish on the hill, a palace that flies together in one
+// night, and the first morning in it. palace-scene.js plays its steps in these same seconds.
+import { createFilm } from '../../core/story-watch.js';
 
-export const PALACE_FILM = Object.freeze({ end: 70 });
-const pace = [[0,0], [10,1.35], [20,2.78], [30,4.7], [40,6.6], [50,8.15], [60,10.55], [70,13.8]];
-const storyTime = timeMap(pace);
-export const PALACE_STEPS = timeMap(pace.map(([film, story]) => [story, film]));
+/** When each line and its shot starts (seconds). */
+export const PALACE_FILM = Object.freeze({ climb: 0, wish: 7.5, spell: 15, walls: 22, towers: 29.5, domes: 37, amazed: 44.5, dawn: 51.5, hug: 59, home: 66.5, end: 75 });
+const F = PALACE_FILM;
 
-export function createPalaceFilm({ resetPose, render }) {
+export function createPalaceFilm({ at, start }) {
   const shots = [
-    { at: 0, look: [0.02, 1.92, -0.2], angle: 0.12, distance: 6.35, height: 0.81 },
-    { at: 10, look: [0.05, 2.02, -0.54], angle: 0.14, distance: 6.08, height: 0.72 },
-    { at: 20, look: [0, 3.54, -13.5], angle: -0.1, distance: 15.6, height: 0.94 },
-    { at: 30, look: [0.3, 5, -14.7], angle: 0.09, distance: 18.8, height: 0.68 },
-    { at: 40, look: [0, 6.3, -14], angle: 0.03, distance: 19.8, height: 0.44 },
-    { at: 50, look: [0, 5.7, -14.3], angle: -0.065, distance: 22.8, height: 0.68 },
-    { at: 60, look: [0.01, 2.2, -0.46], angle: 0.04, distance: 6.65, height: 0.57 },
+    { at: F.climb, look: [.1, 1.2, 7.6], angle: 2.98, distance: 5.5, height: .9 },
+    { at: F.wish, look: [.1, 1.9, -.5], angle: .12, distance: 6.9, height: .6 },
+    { at: F.spell, look: [1.2, 2.3, -1], angle: -.16, distance: 5.6, height: .3 },
+    { at: F.walls, look: [0, 3.4, -13.5], angle: -.1, distance: 15.6, height: .9 },
+    { at: F.towers, look: [.3, 4.9, -14.5], angle: .1, distance: 17.6, height: .4 },
+    { at: F.domes, look: [0, 6.4, -14], angle: .02, distance: 19.8, height: .4 },
+    { at: F.amazed, look: [-.9, 1.5, .1], angle: 3.36, distance: 4.5, height: .7 },
+    { at: F.dawn, look: [0, 5.7, -14.3], angle: -.06, distance: 22.4, height: .7 },
+    { at: F.hug, look: [-1.2, 1.4, -.25], angle: .3, distance: 4.5, height: .7 },
+    { at: F.home, look: [0, 3.3, -9], angle: -.06, distance: 13, height: -.2 },
   ];
-  return createFilm({
-    duration: PALACE_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .14, start: resetPose,
-    act(t, passed) { render(storyTime(t), cue => passed(PALACE_STEPS(cue))); },
-  });
+  return createFilm({ drift: .18, duration: F.end, shots, captionTimes: Object.values(F).slice(0, -1), act: at, start });
 }
