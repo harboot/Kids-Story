@@ -816,7 +816,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   }
   const gallery = createStoryGallery({
     list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),
-    stories, current: () => storyId, select: choose, offers: () => (activities[purpose] ? Object.keys(activities[purpose]) : null),
+    stories, current: () => storyId, select: choose, purpose: () => purpose, offers: () => (activities[purpose] ? Object.keys(activities[purpose]) : null),
     // On the activity lists a card with more than one says how many.
     note: id => {
       const count = counts[purpose]?.[id];

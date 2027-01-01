@@ -36,6 +36,27 @@ test('each catalog story has a valid category and a thumbnail overlay', () => {
   abc.click();
   assert.deepEqual(chosen, ['abc-land']);
 });
+test('coloring layers the same thumbnail only in that activity, preserving labels and taps', () => {
+  const list = buildList(), previous = make('button'), next = make('button'), label = make('span');
+  let mode = 'coloring';
+  const selected = [];
+  const gallery = createStoryGallery({ list, previous, next, label, stories, current: () => null,
+    purpose: () => mode, select: id => selected.push(id) });
+  gallery.render();
+  for (const card of list.children) {
+    const [original, ink, category] = card.children[0].children;
+    assert.equal(ink.className, 'story-cover-ink');
+    assert.equal(ink.src, original.src);
+    assert.equal(ink.attributes['aria-hidden'], 'true');
+    assert.equal(category.className, 'story-category-label');
+  }
+  list.children[0].click();
+  assert.equal(selected[0], list.children[0].dataset.story);
+  for (mode of ['read', 'ar', 'puzzle']) {
+    gallery.render();
+    assert.ok(list.children.every(card => card.children[0].children[1].className === 'story-category-label'));
+  }
+});
 test('category arrows filter, wrap both ways, retain selection, and never open a story', () => {
   const list = buildList(), previous = make('button'), next = make('button'), label = make('span');
   const selected = [];

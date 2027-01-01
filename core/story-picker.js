@@ -14,7 +14,7 @@ export const STORY_CATEGORIES = Object.freeze([
 const storiesIn = (stories, category) => Object.entries(stories)
   .filter(([, story]) => !story.hidden && (category === 'all' || story.category === category));
 
-export function renderStoryList(list, { stories, current, select, category = 'all', note = () => null }) {
+export function renderStoryList(list, { stories, current, select, category = 'all', purpose = 'read', note = () => null }) {
   const document = list.ownerDocument;
   const cards = storiesIn(stories, category).map(([id, story]) => {
     const card = document.createElement('button');
@@ -31,6 +31,19 @@ export function renderStoryList(list, { stories, current, select, category = 'al
       const cover = document.createElement('div');
       cover.className = 'story-cover';
       cover.append(image);
+      if (purpose === 'coloring') {
+        // Exactly the same cached thumbnail, clipped and desaturated by CSS.
+        // The original remains unchanged and the layered copy is decorative.
+        const ink = document.createElement('img');
+        ink.className = 'story-cover-ink';
+        ink.src = story.thumbnail;
+        ink.alt = '';
+        ink.width = 480;
+        ink.height = 270;
+        ink.decoding = 'async';
+        ink.setAttribute('aria-hidden', 'true');
+        cover.append(ink);
+      }
       const group = STORY_CATEGORIES.find(entry => entry.id !== 'all' && entry.id === story.category);
       if (group) {
         const badge = document.createElement('span');
@@ -68,7 +81,7 @@ export function renderStoryList(list, { stories, current, select, category = 'al
 
 // One session-local category selection, starting at All Stories and wrapping
 // in both directions. Only a card click opens a story; rendering can suggest module preloads.
-export function createStoryGallery({ list, previous, next, label, stories, current, select, offers = () => null, note, onRender = () => {} }) {
+export function createStoryGallery({ list, previous, next, label, stories, current, select, offers = () => null, purpose = () => 'read', note, onRender = () => {} }) {
   let index = 0;
   // `offers()` may give the ids of a shorter list (the stories with AR); its empty categories are skipped.
   function offered() {
@@ -81,7 +94,7 @@ export function createStoryGallery({ list, previous, next, label, stories, curre
     const category = STORY_CATEGORIES[index];
     label.textContent = `${t(`category.${category.id}`)} (${storiesIn(shown, category.id).length})`;
     label.dataset.category = category.id;
-    const focus = renderStoryList(list, { stories: shown, current: current(), select, category: category.id, note });
+    const focus = renderStoryList(list, { stories: shown, current: current(), select, category: category.id, purpose: purpose(), note });
     list.scrollTop = 0;
     onRender();
     return focus;

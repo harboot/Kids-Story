@@ -64,7 +64,7 @@ start and the replay button), so a scene's own opening actions start again with 
 camera. A cinematic with world angles (`absolute`) turns the short way from key to key,
 so a moment can circle all the way round.
 
-`story-picker.js` filters the gallery through a session-local category carousel and overlays category labels on thumbnails (2026-12-21).
+`story-picker.js` filters the gallery through a session-local category carousel and overlays category labels on thumbnails (2026-12-21). Activity galleries reuse the original WebP: AR adds four cyan camera corners, Coloring clips a desaturated copy of the same cached image and reuses the coloring icon, and Puzzle adds six interlocking outlines with CSS SVG. Category/count labels stay above the decoration; Story is unchanged (user, 2027-01-01).
 
 `story-picker.js` gives no card to a story marked `hidden` (a story still being built); a link (`?story=<id>`) still opens it.
 
