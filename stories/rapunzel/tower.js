@@ -57,36 +57,18 @@ export function towerGround(x, z) {
   return .2;
 }
 
-/** The shared cone and cylinders the pines are built from. */
-export function pineShapes(THREE) {
-  const cylinders = new Map();
-  return {
-    cone: new THREE.ConeGeometry(1, 1, 8),
-    cylinder: (top, bottom) => {
-      const key = `${top}/${bottom}`;
-      if (!cylinders.has(key)) cylinders.set(key, new THREE.CylinderGeometry(top, bottom, 1, 9));
-      return cylinders.get(key);
-    },
-  };
-}
-
-export function addPine(kit, shapes, parent, x, z, h, shade) {
-  const { mesh, matte } = kit;
-  mesh(shapes.cylinder(.14, .26), matte(0x5c4434), x, h * .14, z, 1, h * .28, 1, parent);
-  const greens = [matte(0x2f5a45), matte(0x386650), matte(0x2a4f3d)];
-  for (let k = 0; k < 4; k++) {
-    const w = (1.7 - k * .32) * (h / 8);
-    mesh(shapes.cone, greens[(k + shade) % 3], x, h * (.3 + k * .17), z, w, h * .3, w, parent);
-  }
-}
-
 /**
  * Builds the clearing and the tower. `palette` sets the grass and stone tints of the
  * time of day, `stream` its damp banks (scene 4); `windowLight` and `roomGlow` tint the warm room seen through the window.
  */
 export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss = 0x6d8d58, windowLight = 0xffe0a0, roomGlow = 0xc89a68, stream = null } = {}) {
   const { mesh, matte, box, round, facet } = kit;
-  const shapes = pineShapes(THREE);
+  const cylinders = new Map();
+  const cylinder = (top, bottom) => {
+    const key = `${top}/${bottom}`;
+    if (!cylinders.has(key)) cylinders.set(key, new THREE.CylinderGeometry(top, bottom, 1, 9));
+    return cylinders.get(key);
+  };
   const land = addGroup(THREE, scene, 'Forest clearing');
   addClearingGround(THREE, land, { grass, moss, tower: T, stream });
   // Mossy boulders, ferns and flowers round the clearing.
@@ -103,7 +85,7 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
   const forest = addClearingNature(THREE, scene, kit, { pines: PINES, young: YOUNG_PINES, day, stage,
     open: (x, z) => Math.hypot(x - T.x, z - T.z) > 2.7 && !(z > T.z && Math.hypot(x - T.x, (z - T.z - 3) * .7) < 1.3) && !(stream && nearStream(x, z, 1.2)) });
   const log = addGroup(THREE, scene, 'Fallen log', LOG.x, 0, LOG.z, LOG.yaw);
-  mesh(shapes.cylinder(.3, .34), matte(0x6a5444), 0, .3, 0, 1, 2.6, 1, log).rotation.z = Math.PI / 2;
+  mesh(cylinder(.3, .34), matte(0x6a5444), 0, .3, 0, 1, 2.6, 1, log).rotation.z = Math.PI / 2;
   mesh(new THREE.CylinderGeometry(.28, .28, .02, 9), matte(0xc9a36e), 1.31, .3, 0, 1, 1, 1, log).rotation.z = Math.PI / 2;
   for (let i = 0; i < 4; i++) mesh(round, matte(moss), -.9 + i * .55, .58, .05, .3, .1, .22, log);
   for (let i = 0; i < 3; i++) mesh(new THREE.SphereGeometry(.12, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), matte(0xe0b85a), -.6 + i * .4, .62, .18, 1, .7, 1, log);
@@ -115,7 +97,7 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
 
   // A dead tree with a nest of chicks.
   const nestTree = addGroup(THREE, scene, 'Nest tree', T.nest.x, 0, T.nest.z);
-  mesh(shapes.cylinder(.16, .3), matte(0x6a5444), 0, 1.8, 0, 1, 3.6, 1, nestTree);
+  mesh(cylinder(.16, .3), matte(0x6a5444), 0, 1.8, 0, 1, 3.6, 1, nestTree);
   mesh(box, matte(0x6a5444), .4, 3.2, 0, .9, .12, .12, nestTree).rotation.z = .5;
   const nest = addGroup(THREE, nestTree, 'Bird nest', .7, 3.5, 0);
   mesh(new THREE.CylinderGeometry(.32, .22, .18, 9), matte(0x8a6a44), 0, 0, 0, 1, 1, 1, nest);
@@ -128,7 +110,7 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
 
   // A stump with a squirrel.
   const stump = addGroup(THREE, scene, 'Tree stump', T.stump.x, 0, T.stump.z);
-  mesh(shapes.cylinder(.45, .55), matte(0x7a5a40), 0, .3, 0, 1, .6, 1, stump);
+  mesh(cylinder(.45, .55), matte(0x7a5a40), 0, .3, 0, 1, .6, 1, stump);
   mesh(new THREE.CylinderGeometry(.43, .43, .02, 9), matte(0xc9a36e), 0, .61, 0, 1, 1, 1, stump);
   const squirrel = addGroup(THREE, stump, 'Squirrel', 0, .62, 0, -.6);
   const red = matte(0xb8642e);
@@ -147,7 +129,7 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
   for (let i = 0; i < 7; i++) {
     const a = i / 7 * Math.PI * 2;
     const shroom = addGroup(THREE, ring, 'Mushroom', Math.cos(a) * .8, 0, Math.sin(a) * .8);
-    mesh(shapes.cylinder(.05, .07), matte(0xf1e8d4), 0, .15, 0, 1, .3, 1, shroom);
+    mesh(cylinder(.05, .07), matte(0xf1e8d4), 0, .15, 0, 1, .3, 1, shroom);
     mesh(new THREE.SphereGeometry(.17, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), matte(i % 2 ? 0xd24a3c : 0xe0663c), 0, .28, 0, 1, .8, 1, shroom);
     caps.push(shroom);
   }

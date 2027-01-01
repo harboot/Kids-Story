@@ -1,4 +1,4 @@
-import { addGroup } from '../../core/geometry.js';
+import { addGroup, paintCanvasTexture } from '../../core/geometry.js';
 
 /**
  * A soft gradient sky dome (horizon colour rising to `top`) with an optional low sun
@@ -54,4 +54,30 @@ export function addStars(THREE, scene, { count = 110, radius = 84 } = {}) {
   stars.name = 'Stars';
   scene.add(stars);
   return stars;
+}
+
+/** A see-through material with soft edges, for beams of light and mist (fainter without a canvas). */
+export function softLayer(THREE, color, opacity) {
+  const map = paintCanvasTexture(THREE, globalThis.document, 64, 64, (ink, w, h) => {
+    const picture = ink.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) {
+      const u = (i % w) / (w - 1) * 2 - 1, v = Math.floor(i / w) / (h - 1) * 2 - 1;
+      picture.data.set([255, 255, 255, 255 * (1 - u * u) ** 2 * (1 - v * v)], i * 4);
+    }
+    ink.putImageData(picture, 0, 0);
+  });
+  return new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: map ? opacity : opacity * .3, depthWrite: false, fog: false, side: THREE.DoubleSide });
+}
+
+/** Slanting beams of sunlight at `beams` of [x, z, yaw, width]. */
+export function addSunbeams(THREE, scene, beams, { color, opacity, lean, tall = 17, y = 6 }) {
+  const light = softLayer(THREE, color, opacity), plane = new THREE.PlaneGeometry(1, 1);
+  for (const [x, z, yaw, wide] of beams) {
+    const beam = new THREE.Mesh(plane, light);
+    beam.name = 'Sunbeam';
+    beam.scale.set(wide, tall, 1);
+    beam.position.set(x, y, z);
+    beam.rotation.set(0, yaw, lean);
+    scene.add(beam);
+  }
 }

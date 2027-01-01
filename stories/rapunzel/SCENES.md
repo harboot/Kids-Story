@@ -58,9 +58,11 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ### Scene 3: A Song in the Woods (`song`)
 
-- File: `song-scene.js`, `woods.js`, `horse.js`.
-- Sungai mengikuti `streamZ(x)`: lurus di bawah jembatan, lalu berbelok menjauh; airnya potongan pendek di atas dasar gelap. `WOODS.backTrees` punya celah di timur untuk menara jauh (`WOODS.farTower`).
-- `createHorse` (horse.js): kuda putih berbercak cokelat dengan surai gelap, kain pelana merah yang menjuntai di kedua sisi dengan tepi emas tipis, pelana kulit (pommel, cantle), sanggurdi, tali kekang dan kendali. Pangeran duduk di grup `saddle` dengan kanal pose `ride`; `ear` = tangan kiri di samping telinga. Jubah pangeran berupa setengah silinder melengkung (characters.js).
+- File: `song-scene.js`, `song-watch.js`, `woods.js` (hutan dan hewan), `woods-bridge.js` (sungai dan jembatan), `horse.js`.
+- Film 66 detik memakai detiknya sendiri (`SONG_STEPS`, tanpa timeMap). Pada akhir film pangeran berkuda pergi lewat `SONG_LAYOUT.away`; saat diam ia di `turned`.
+- Sungai mengikuti `streamZ(x)`: lurus di bawah jembatan, lalu berbelok; airnya satu pita dengan riak (`set.flow(time)`). `woodsHeight` menaikkan tanah di luar radius 22, kecuali di sepanjang sungai. Jalan ada di `WOODS.road`; jangan menanam di atasnya.
+- `WOODS.backTrees` punya celah di timur untuk menara jauh (`WOODS.farTower`), yang memakai menara asli (`addTower`).
+- Kuda (`horse.js`): beri `travel` (meter sejak frame terakhir) pada `pose` agar kaki tidak meluncur; `alert` menegakkan telinga dan leher. Baju pangeran (`dressPrince`) terbuka di depan supaya rapi saat duduk di pelana.
 
 ### Scene 4: The Prince Climbs (`climb`)
 

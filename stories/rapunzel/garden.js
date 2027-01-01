@@ -102,25 +102,6 @@ function addStoneWall(THREE, kit, parent, x1, z1, x2, z2, height, gate) {
   }
 }
 
-export function addOak(kit, parent, x, z, h, i) {
-  const { mesh, matte, round, trunk } = kit;
-  mesh(trunk, matte(0x6b4f3a), x, h * .35, z, .3, h * .7, .3, parent);
-  mesh(round, matte(0x6b4f3a), x, .02, z, .46, .2, .46, parent);
-  const greens = [matte(0x5f7d45), matte(0x6f8a4a), matte(0x52703f)];
-  for (let k = 0; k < 4; k++) {
-    const a = k * 1.7 + i;
-    mesh(round, greens[(k + i) % 3], x + Math.cos(a) * .7, h * .72 + (k % 2) * .45, z + Math.sin(a) * .7, 1.35, 1.1, 1.3, parent);
-  }
-}
-
-export function addBirch(kit, parent, x, z, h) {
-  const { mesh, matte, box, facet } = kit;
-  mesh(box, matte(0xe8e2d4), x, h * .45, z, .16, h * .9, .16, parent);
-  for (let k = 0; k < 3; k++) mesh(box, matte(0x3d3a36), x, h * (.2 + k * .22), z + .081, .1, .03, .01, parent);
-  mesh(facet, matte(0xb7a55a), x, h * .92, z, .9, 1.3, .9, parent);
-  mesh(facet, matte(0xc9b76a), x + .2, h * .78, z - .1, .7, .9, .7, parent);
-}
-
 export function createCottageGarden(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const W = G.wall;

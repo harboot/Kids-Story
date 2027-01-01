@@ -36,6 +36,25 @@ export function addPines(THREE, parent, name, list, { day = 1, tiers, sides, hei
   return mesh;
 }
 
+/** Grass tufts and drifts of wild flowers round (0, 0), from `inner` to `radius`. */
+export function addUndergrowth(THREE, parent, { open, stage = () => false, tint = hex => hex, count = 1900, inner = 2.4, radius = 17.4,
+  grass = [0x648a4e, 0x739a56, 0x86aa60, 0x9ab568], blooms = [0xf6e7a0, 0xffffff, 0xd9a0d6, 0x93b4f0] }) {
+  const tufts = [], stems = [], heads = [];
+  for (let i = 0; i < count; i++) {
+    const a = i * 2.39996, r = inner + (radius - inner) * Math.sqrt((i + .5) / count), h = hash2(i, 7), x = Math.cos(a) * r + (h - .5) * .5, z = Math.sin(a) * r + (hash2(7, i) - .5) * .5;
+    if (!open(x, z)) continue;
+    const drift = waves(x * 3 + 8, z * 3), low = stage(x, z);
+    if (!low && drift > .6 && h < .5) {
+      const high = .17 + .16 * h;
+      stems.push([x, high / 2, z, .016, high, .016, 0, tint(0x55804a)]);
+      heads.push([x, high, z, .055, .04, .055, h * 6, tint(pickTone(blooms, (waves(x * 2 - 9, z * 2) - .2) * 1.7))]);
+    } else if (h < (low ? .25 : .5)) tufts.push([x, -.01, z, 1, (low ? .4 : .7) + h, 1, h * 40, tint(pickTone(grass, hash2(x, z)))]);
+  }
+  scatter(THREE, parent, grassTuft(THREE), 'Grass tufts', tufts);
+  scatter(THREE, parent, new THREE.BoxGeometry(1, 1, 1), 'Flower stems', stems);
+  scatter(THREE, parent, new THREE.IcosahedronGeometry(1, 0), 'Wild flower heads', heads);
+}
+
 /** `open(x, z)`: may grass grow here? `stage(x, z)`: only short grass, no flowers. */
 export function addClearingNature(THREE, scene, kit, { pines, young, day, open, stage }) {
   const nature = addGroup(THREE, scene, 'Pine forest');
@@ -50,20 +69,7 @@ export function addClearingNature(THREE, scene, kit, { pines, young, day, open, 
   addPines(THREE, nature, 'Far pines', far, { day: day * .96, tiers: 4, sides: 6 });
   if (day > .9) for (const [x, z, h] of [[-15.6, -8.4, 7], [16.4, -4.6, 6.4], [-17.2, 5.6, 6.2], [14.6, 11.6, 7.2], [5.5, -18, 6.8], [-7.5, 17, 6.6]]) addLeafyTree(THREE, kit, nature, x, 0, z, h, 'birch', 'Edge birch');
 
-  const tufts = [], stems = [], heads = [];
-  for (let i = 0; i < 1900; i++) {
-    const a = i * 2.39996, r = 2.4 + 15 * Math.sqrt((i + .5) / 1900), h = hash2(i, 7), x = Math.cos(a) * r + (h - .5) * .5, z = Math.sin(a) * r + (hash2(7, i) - .5) * .5;
-    if (!open(x, z)) continue;
-    const drift = waves(x * 3 + 8, z * 3), low = stage(x, z);
-    if (!low && drift > .6 && h < .5) {
-      const high = .17 + .16 * h;
-      stems.push([x, high / 2, z, .016, high, .016, 0, dim(0x55804a)]);
-      heads.push([x, high, z, .055, .04, .055, h * 6, dim(pickTone([0xf6e7a0, 0xffffff, 0xd9a0d6, 0x93b4f0], (waves(x * 2 - 9, z * 2) - .2) * 1.7))]);
-    } else if (h < (low ? .25 : .5)) tufts.push([x, -.01, z, 1, (low ? .4 : .7) + h, 1, h * 40, dim(pickTone([0x648a4e, 0x739a56, 0x86aa60, 0x9ab568], hash2(x, z)))]);
-  }
-  scatter(THREE, nature, grassTuft(THREE), 'Grass tufts', tufts);
-  scatter(THREE, nature, new THREE.BoxGeometry(1, 1, 1), 'Flower stems', stems);
-  scatter(THREE, nature, new THREE.IcosahedronGeometry(1, 0), 'Wild flower heads', heads);
+  addUndergrowth(THREE, nature, { open, stage, tint: dim });
   return nature;
 }
 
