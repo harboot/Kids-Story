@@ -24,7 +24,26 @@ export function createTownHouses({ THREE, scene, kit }, { inner = 13, count = 22
   const walls = [0xf2d08a, 0xf0b070, 0xf6e0b0, 0xe89a6a, 0xf4c8b0, 0xe8d8a0].map(matte), roofs = [0xc8643c, 0xb85a36, 0xd47048].map(matte);
   const shutters = [0x4f8a5a, 0x3a6ab8, 0x8ab86a].map(matte), glass = matte(0x3a4a5a), door = matte(0x6a4a2a), stone = matte(0xcdbda6);
   const flowers = [0xe8404a, 0xf08aa0, 0xf6d83a].map(matte), leaf = matte(0x4f8a3a), cloth = [0xffffff, 0xf08aa0, 0x8ac8f0, 0xf6d83a].map(matte);
-  const hip = new THREE.ConeGeometry(.75, .5, 4).rotateY(Math.PI / 4);
+  // A hipped roof in five overlapping courses of tiles, with a cap on top.
+  const courses = [];
+  for (let c = 0; c < 5; c++) courses.push([.79 - c * .155, -.27 + c * .105], [.79 - c * .155 - .012, -.235 + c * .105]);
+  const hip = new THREE.LatheGeometry([[0, -.27], ...courses, [.03, .26], [0, .28]].map(([r, y]) => new THREE.Vector2(r, y)), 4).rotateY(Math.PI / 4);
+  const arch = new THREE.CylinderGeometry(.5, .5, 1, 12, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2), frame = matte(0xf8f0dc), brass = matte(0xd8a840);
+  // A window with a pale frame, a cross of bars and a sill.
+  const window = (x, y, z, w, h, house) => {
+    mesh(kit.box, frame, x, y, z, w + .12, h + .12, .03, house);
+    mesh(kit.box, glass, x, y, z + .012, w, h, .03, house);
+    mesh(kit.box, frame, x, y, z + .024, .035, h, .03, house); mesh(kit.box, frame, x, y + h * .12, z + .024, w, .035, .03, house);
+    mesh(kit.box, stone, x, y - h / 2 - .08, z + .05, w + .2, .06, .12, house);
+  };
+  // An arched door with a stone surround, planks and a knob.
+  const entrance = (x, z, w, h, house) => {
+    mesh(kit.box, stone, x, h / 2, z, w + .2, h, .04, house); mesh(arch, stone, x, h, z, w + .2, w + .2, .04, house);
+    mesh(kit.box, door, x, h / 2, z + .02, w, h, .05, house); mesh(arch, glass, x, h + .02, z + .02, w - .06, w - .1, .05, house);
+    for (const s of [-1, 0, 1]) mesh(kit.box, stone, x + s * w * .25, h / 2, z + .045, .012, h * .92, .012, house);
+    mesh(kit.round, brass, x + w * .34, h * .48, z + .07, .035, .035, .035, house);
+    mesh(kit.box, stone, x, .06, z + .2, w + .3, .12, .4, house);
+  };
   const blocked = a => gaps.some(([from, to]) => a > from && a < to);
   for (let i = 0; i < count; i++) {
     const a = i / count * TAU + random() * .08;
@@ -34,17 +53,18 @@ export function createTownHouses({ THREE, scene, kit }, { inner = 13, count = 22
     mesh(kit.box, walls[i % walls.length], 0, h / 2, 0, w, h, dd, house);
     mesh(hip, roofs[i % 3], 0, h + .3 * w / 1.5, 0, w * 1.05, w / 1.5, dd * 1.05, house);
     mesh(kit.box, stone, 0, .3, dd / 2 + .02, w + .04, .6, .04, house); // a stone plinth
-    mesh(kit.box, door, -w * .2, .75, dd / 2 + .03, .6, 1.5, .04, house);
-    mesh(kit.box, stone, -w * .2, 1.55, dd / 2 + .04, .72, .1, .05, house);
+    mesh(kit.box, stone, 0, h - .06, 0, w + .14, .14, dd + .14, house); // the cornice
+    for (let k = 0; k < Math.floor(h / .62); k++) for (const s of [-1, 1]) mesh(kit.box, stone, s * (w / 2 - (k % 2 ? .1 : .15)), .76 + k * .58, dd / 2 + .02, k % 2 ? .22 : .32, .34, .05, house); // corner stones
+    entrance(-w * .2, dd / 2 + .02, .62, 1.3, house);
     // Upper windows with shutters, a flower box under each.
     for (const s of [-1, 1]) for (const fy of h > 4.6 ? [2.4, 3.8] : [2.5]) {
-      mesh(kit.box, glass, s * w * .25, fy, dd / 2 + .02, .44, .62, .03, house);
-      for (const t of [-1, 1]) mesh(kit.box, shutters[i % 3], s * w * .25 + t * .3, fy, dd / 2 + .04, .16, .62, .03, house);
+      window(s * w * .25, fy, dd / 2 + .01, .44, .62, house);
+      for (const t of [-1, 1]) mesh(kit.box, shutters[i % 3], s * w * .25 + t * .37, fy, dd / 2 + .04, .17, .7, .04, house);
       mesh(kit.box, matte(0x8a5a34), s * w * .25, fy - .38, dd / 2 + .1, .5, .12, .16, house);
       for (let k = 0; k < 3; k++) mesh(kit.facet, k === 1 ? leaf : flowers[(i + k) % 3], s * w * .25 + (k - 1) * .15, fy - .26, dd / 2 + .12, .08, .08, .08, house);
     }
     // A ground-floor window, some with an awning.
-    mesh(kit.box, glass, w * .2, 1, dd / 2 + .02, .62, .7, .03, house);
+    window(w * .22, 1.05, dd / 2 + .01, .62, .7, house);
     if (i % 3 === 0) for (let k = 0; k < 4; k++) mesh(kit.box, cloth[k % 2 ? 0 : 1 + (i % 3)], w * .2 - .3 + k * .2, 1.55, dd / 2 + .32, .2, .04, .6, house).rotation.x = .45;
     if (i % 4 === 1) { // a little balcony
       mesh(kit.box, stone, 0, 2.05, dd / 2 + .3, w * .5, .08, .6, house);
@@ -57,7 +77,8 @@ export function createTownHouses({ THREE, scene, kit }, { inner = 13, count = 22
     const house = addGroup(THREE, group, "Geppetto's house", x, 0, z, yaw);
     mesh(kit.box, matte(0xf2e2c0), 0, 1.6, 0, 3.4, 3.2, 3, house);
     mesh(hip, matte(0xb85a36), 0, 3.5, 0, 3.6, 1.8, 3.2, house);
-    mesh(kit.box, door, 0, .85, 1.52, .9, 1.7, .04, house);
+    entrance(0, 1.51, .9, 1.5, house);
+    mesh(kit.box, stone, 0, 3.14, 0, 3.54, .14, 3.14, house);
     mesh(new THREE.CylinderGeometry(.42, .42, .04, 14).rotateX(Math.PI / 2), glass, 0, 2.55, 1.52, 1, 1, 1, house);
     mesh(kit.box, matte(0x6a4a2a), .95, 2.1, 1.5, .05, .05, .7, house); // the sign's iron arm
     const sign = addGroup(THREE, house, 'Puppet sign', .95, 1.8, 1.85);
@@ -87,8 +108,8 @@ export function createSquareDecor({ THREE, scene, kit }, { lamps = [], benches =
   }
   for (const { x, z, yaw = 0 } of benches) {
     const bench = addGroup(THREE, group, 'Bench', x, 0, z, yaw);
-    mesh(kit.box, wood, 0, .45, 0, 1.6, .08, .45, bench);
-    mesh(kit.box, wood, 0, .8, -.22, 1.6, .3, .06, bench);
+    for (let k = 0; k < 4; k++) mesh(kit.box, wood, 0, .45, -.17 + k * .115, 1.6, .05, .095, bench);
+    for (let k = 0; k < 3; k++) mesh(kit.box, wood, 0, .66 + k * .125, -.24 - k * .025, 1.6, .1, .04, bench).rotation.x = -.18;
     for (const s of [-1, 1]) mesh(kit.box, iron, s * .7, .22, 0, .06, .45, .4, bench);
   }
   for (const { x, z, kind } of pots) {
@@ -122,23 +143,29 @@ export function createSquareDecor({ THREE, scene, kit }, { lamps = [], benches =
 export function createFountain({ THREE, scene, kit, sound = () => {}, sparkles, reducedMotion }, { x, z, radius = 1.6 }) {
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Fountain', x, 0, z);
-  const stone = matte(0xd8cbb4), darker = matte(0xb8a890);
   const water = new THREE.MeshLambertMaterial({ color: 0x6ac0e0, transparent: true, opacity: .8, flatShading: true });
-  mesh(new THREE.CylinderGeometry(radius, radius + .1, .6, 16), stone, 0, .3, 0, 1, 1, 1, root);
-  mesh(new THREE.CylinderGeometry(radius - .15, radius - .15, .05, 16), water, 0, .55, 0, 1, 1, 1, root);
-  mesh(new THREE.TorusGeometry(radius, .1, 4, 16).rotateX(Math.PI / 2), darker, 0, .6, 0, 1, 1, 1, root);
-  mesh(new THREE.CylinderGeometry(.18, .26, 1.4, 8), stone, 0, 1.2, 0, 1, 1, 1, root);
-  mesh(new THREE.CylinderGeometry(.75, .2, .3, 12), stone, 0, 1.9, 0, 1, 1, 1, root);
-  mesh(new THREE.CylinderGeometry(.66, .66, .04, 12), water, 0, 2.04, 0, 1, 1, 1, root);
-  mesh(new THREE.CylinderGeometry(.08, .12, .5, 6), stone, 0, 2.3, 0, 1, 1, 1, root);
-  mesh(kit.round, stone, 0, 2.6, 0, .16, .16, .16, root);
+  const turned = (profile, sides) => new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), sides);
+  const marble = new THREE.MeshLambertMaterial({ color: 0xddd1bb }), shade = new THREE.MeshLambertMaterial({ color: 0xb8a890 });
+  mesh(turned([[radius + .5, 0], [radius + .5, .1], [radius + .22, .1], [radius + .22, .2], [radius + .02, .2], [radius - .04, .46], [radius + .06, .52], [radius + .1, .58], [radius + .06, .64], [radius - .12, .64], [radius - .15, .56], [radius - .15, .3]], 8), shade, 0, 0, 0, 1, 1, 1, root).name = 'Fountain basin'; // two steps and an eight-sided basin
+  mesh(new THREE.CylinderGeometry(radius - .15, radius - .15, .05, 24), water, 0, .5, 0, 1, 1, 1, root);
+  mesh(turned([[.42, .5], [.4, .62], [.24, .7], [.17, .95], [.2, 1.2], [.15, 1.45], [.22, 1.62], [.2, 1.72], [.5, 1.86], [.78, 2.04], [.8, 2.1], [.74, 2.1], [.6, 2.02], [0, 1.98]], 16), marble, 0, 0, 0, 1, 1, 1, root); // a turned column and a shell bowl
+  for (let k = 0; k < 8; k++) { const a = (k + .5) / 8 * TAU; mesh(kit.round, shade, Math.sin(a) * .8, 2.08, Math.cos(a) * .8, .1, .05, .1, root); } // the bowl's scallops
+  mesh(new THREE.CylinderGeometry(.66, .66, .04, 16), water, 0, 2.06, 0, 1, 1, 1, root);
+  mesh(turned([[.16, 2.05], [.09, 2.14], [.07, 2.36], [.13, 2.46], [.15, 2.58], [.08, 2.7], [0, 2.74]], 12), marble, 0, 0, 0, 1, 1, 1, root);
+  // Rings that spread on the water where it falls, and drops that leap from the bowl.
+  const rippleMaterial = new THREE.MeshBasicMaterial({ color: 0xe8fbff, transparent: true, opacity: .5, depthWrite: false });
+  const ripples = [0, 1, 2].map(k => { const ring = mesh(new THREE.RingGeometry(.94, 1, 24).rotateX(-Math.PI / 2), rippleMaterial, 0, .532, 0, 1, 1, 1, root); ring.name = 'Ripple'; ring.raycast = () => {}; return { ring, k }; });
+  const drops = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.035, 0), new THREE.MeshBasicMaterial({ color: 0xe4f8ff, transparent: true, opacity: .8, depthWrite: false }), 32);
+  drops.name = 'Fountain drops'; drops.raycast = () => {}; drops.frustumCulled = false;
+  root.add(drops);
+  const dropAt = new THREE.Matrix4();
   // The spray (a tall soft cone) and falling curtains from the bowl.
   const spray = new THREE.Mesh(new THREE.ConeGeometry(.16, 1, 8, 1, true).translate(0, .5, 0), new THREE.MeshLambertMaterial({ color: 0xbfe8f6, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false }));
   spray.name = 'Fountain spray';
   spray.position.set(0, 2.7, 0);
   spray.rotation.x = Math.PI;
   root.add(spray);
-  const curtain = mesh(new THREE.CylinderGeometry(.68, .9, .5, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0xbfe8f6, transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false }), 0, 1.75, 0, 1, 1, 1, root);
+  const curtain = mesh(new THREE.CylinderGeometry(.8, 1.02, 1.5, 16, 1, true), new THREE.MeshLambertMaterial({ color: 0xbfe8f6, transparent: true, opacity: .2, side: THREE.DoubleSide, depthWrite: false }), 0, 1.32, 0, 1, 1, 1, root);
   curtain.name = 'Fountain curtain';
   // Pigeons on the rim.
   const grey = matte(0x9aa0b0), dark = matte(0x6a7080), pink = matte(0xe89aa0);
@@ -167,6 +194,12 @@ export function createFountain({ THREE, scene, kit, sound = () => {}, sparkles, 
       clock += dt; orbit += dt * 1.6 * calm * fly; // the circle advances only while they fly
       spray.scale.set(1 + jet * .3, -(.5 + Math.sin(clock * 6) * .04 + jet * 1.6), 1 + jet * .3);
       curtain.scale.set(1, 1 + Math.sin(clock * 4) * .05, 1);
+      for (const { ring, k } of ripples) { const u = (clock * .35 * calm + k / 3) % 1; ring.scale.setScalar(.75 + u * (radius - .95)); ring.visible = u < .96; }
+      for (let i = 0; i < 32; i++) { // out over the rim of the bowl and down into the basin
+        const u = (clock * .9 * calm + i * .618) % 1, a = i * 2.4, r = .74 + u * (.34 + jet * .12), size = 1 - u * .35;
+        drops.setMatrixAt(i, dropAt.makeScale(size, size * 1.5, size).setPosition(Math.sin(a) * r, 2.1 + u * (.5 + jet * 1.6) - u * u * (2.05 + jet * 1.6), Math.cos(a) * r));
+      }
+      drops.instanceMatrix.needsUpdate = true;
       for (const { bird, wings, a0, k } of pigeons) {
         const a = a0 + orbit, r = radius + fly * 1.2;
         bird.position.set(Math.sin(a) * r, .6 + fly * (2.4 + k * .3) + Math.abs(Math.sin(clock * 2 + k)) * .03 * (1 - fly), Math.cos(a) * r);
@@ -361,13 +394,13 @@ export function createClothesStall({ THREE, scene, kit }, { x, z, yaw = 0 }) {
   const wood = matte(0x9a6a40);
   mesh(kit.box, wood, 0, .45, 0, 1.8, .9, .7, root);
   for (const s of [-1, 1]) mesh(kit.box, wood, s * .85, 1.4, .3, .08, 2.8, .08, root);
-  mesh(kit.box, wood, 0, 2.75, .3, 1.8, .08, .08, root);
+  mesh(kit.box, wood, 0, 2.75, .3, 1.8, .08, .08, root); mesh(kit.box, wood, 0, 2.3, .34, 1.8, .06, .06, root); // the rail the coat hangs from
   for (let k = 0; k < 7; k++) mesh(kit.box, matte(k % 2 ? 0xf6ecd8 : 0x4f8a5a), -.78 + k * .26, 2.85, .1, .26, .04, .8, root).rotation.x = -.25;
   const cloths = [0xe8404a, 0x8ac8f0, 0xf6d83a, 0xf6ecd8, 0x8a6ad0];
   for (let k = 0; k < 5; k++) mesh(kit.box, matte(cloths[k]), -.6 + k * .3, .95 + (k % 2) * .06, 0, .26, .1 + (k % 2) * .06, .4, root);
   for (const s of [-1, 1]) { mesh(new THREE.CylinderGeometry(.16, .16, .1, 10), matte(s > 0 ? 0x3a3a3a : 0x7a5a3a), s * .55, 1.08, -.2, 1, 1, 1, root); mesh(new THREE.CylinderGeometry(.25, .25, .02, 10), matte(s > 0 ? 0x3a3a3a : 0x7a5a3a), s * .55, 1.03, -.2, 1, 1, 1, root); }
   batchStaticMeshes(THREE, root);
   // Where the coat hangs (world space), for createCoatPeg.
-  const hook = root.localToWorld(new THREE.Vector3(0, 2.65, .38));
+  const hook = root.localToWorld(new THREE.Vector3(0, 2.26, .4));
   return { root, hook: { x: hook.x, y: hook.y, z: hook.z, yaw } };
 }
