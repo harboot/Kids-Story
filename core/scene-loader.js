@@ -1,3 +1,5 @@
+import { applySceneShadowProfile } from './render-profile.js';
+
 // Builds one story scene at a time and releases everything it created on leave.
 // A scene tree owns its resources. Shared asset/cache owners must release their
 // own resources separately; this helper is not for borrowed preview clones.
@@ -66,6 +68,7 @@ export function createSceneLoader(THREE, { services = {} } = {}) {
       if (!value || value.scene !== scene) throw new TypeError(`Scene ${entry.id} must render into context.scene`);
       if (value.id !== entry.id) throw new TypeError(`Scene ${entry.id} returned ${value.id}`);
       current.value = value;
+      applySceneShadowProfile(scene);
       return value;
     } catch (error) {
       try { unload(); }

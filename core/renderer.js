@@ -2,6 +2,7 @@ import { withDistanceCulling } from './object-distance.js';
 import { createSceneCamera } from './scene-camera.js';
 import { createGraphicsQuality } from './graphics-quality.js';
 import { prepareSceneShaders } from './scene-preparation.js';
+import { configureStoryRenderer, nativeAntialias, withSceneExposure } from './render-profile.js';
 
 // The renderer copies a centered square from its landscape drawing buffer.
 // Fit the visible silhouette to 80% of that square, not the full viewport.
@@ -46,7 +47,10 @@ export function createObjectPreviewCamera(THREE, model, aspect) {
 }
 
 export function createView(THREE, { game, canvas, touchDevice, contextLost, contextRestored, onInvalidate = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !touchDevice, powerPreference: 'high-performance' });
+  const antialias = nativeAntialias({ touch: touchDevice, nativeRatio: window.devicePixelRatio || 1,
+    width: canvas.clientWidth, height: canvas.clientHeight, memory: globalThis.navigator?.deviceMemory,
+    cores: globalThis.navigator?.hardwareConcurrency });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias, powerPreference: 'high-performance' });
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
   const distanceStats = {total:0, culled:0};
   const graphics = createGraphicsQuality({ touch: touchDevice, nativeRatio: window.devicePixelRatio || 1 });
@@ -65,11 +69,7 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
   const { signal } = listeners;
 
   renderer.setClearAlpha(1); // Preserve the opaque Story Mode drawing buffer.
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.04;
+  configureStoryRenderer(THREE, renderer);
 
   function invalidate() {
     if (lost || disposed) return;
@@ -84,6 +84,7 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
     if(!ctx)return;
     const preview=new THREE.Scene();preview.background=new THREE.Color(0xf7f2e6);
     const model=object.clone(true);model.position.set(0,0,0);model.visible=true;preview.add(model);
+    const shadowRefresh=renderer.shadowMap.needsUpdate;
     try {
       const camera=createObjectPreviewCamera(THREE,model,canvas.width/canvas.height);
       if(!camera)return;
@@ -96,6 +97,7 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
     } finally {
       // Cloned instanced meshes own their instance buffers, not shared geometry/materials.
       model.traverse(node=>{if(node.isInstancedMesh)node.dispose();});
+      renderer.shadowMap.needsUpdate=shadowRefresh;
       renderer.renderLists.dispose();
     }
   }
@@ -134,6 +136,7 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
     if (!lost || disposed) return;
     lost = false;
     renderer.setClearAlpha(1);
+    configureStoryRenderer(THREE, renderer);
     renderer.shadowMap.needsUpdate = true;
     if (!resize(true)) invalidate();
     contextRestored?.();
@@ -142,6 +145,13 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
   observer.observe(canvas);
   window.addEventListener('resize', resize, { signal });
   resize();
+
+  function drawStory(scene) {
+    camera.getWorldPosition(viewer);
+    if (scene.userData.liveShadows) renderer.shadowMap.needsUpdate = true;
+    return withSceneExposure(renderer, scene, () =>
+      withDistanceCulling(scene, viewer, () => renderer.render(scene, camera), distanceStats));
+  }
 
   return {
     camera,
@@ -168,7 +178,7 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
       if (lost || disposed || !scene) return false;
       const ctx=target.getContext('2d');if(!ctx)return false;
       // Copy immediately after rendering, before WebGL discards its drawing buffer.
-      renderer.render(scene,camera);
+      drawStory(scene);
       target.width=canvas.width;target.height=canvas.height;
       ctx.drawImage(canvas,0,0);return true;
     },
@@ -202,13 +212,11 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
       if (topCamera) {
         const fog = scene.fog;
         if (!keepFog) scene.fog = null;
-        try { renderer.render(scene, topCamera); }
+        try { withSceneExposure(renderer, scene, () => renderer.render(scene, topCamera)); }
         finally { scene.fog = fog; }
         return true;
       }
-      camera.getWorldPosition(viewer);
-      if (scene.userData.liveShadows) renderer.shadowMap.needsUpdate = true; // a scene with moving shadow casters
-      withDistanceCulling(scene, viewer, () => renderer.render(scene, camera), distanceStats);
+      drawStory(scene);
       return true;
     },
   };
