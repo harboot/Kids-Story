@@ -1,31 +1,41 @@
-import { createFilm, timeMap } from '../../core/story-watch.js';
+import { createFilm } from '../../core/story-watch.js';
 
-export const SPRING_FILM = Object.freeze({ end: 70 });
-// Match the story actions to the film's pace while retaining the original poses and routes.
-const pace = [[0,0], [10,2], [20,3.65], [30,5.3], [40,6.95], [50,8.7], [60,10.95], [70,12.6]];
-const storyTime = timeMap(pace);
-export const SPRING_STEPS = timeMap(pace.map(([film, story]) => [story, film]));
+const CUT = { door: 0, grown: 9, spread: 17.5, run: 25.5, rise: 33, orchard: 41, lake: 49.5, swans: 57.5, land: 65, heart: 73.5 };
+export const SPRING_FILM = Object.freeze({ ...CUT, cuts: Object.freeze(Object.values(CUT).slice(1)), end: 83 });
+const F = SPRING_FILM;
+export const SPRING_STEPS = Object.freeze({
+  out: [1.2, 8.2], greet: [2.4, 7], preen: [10.2, 13], ruffle: [13.6, 14.4], admire: [14.8, 17.2],
+  spread: [18.6, 25.2], run: [27, 33], cheer: [28.5, 40.8], rise: [33, 41.4], over: [40.6, 50], toLake: [49, 58],
+  call: [59.4, 63.6], land: [65, 71], touch: [70.2, 72], gaze: [72, 82], heart: [75.6, 80.6], settle: F.end,
+});
 
 export function createSpringFilm({ setTime, resetPose, sound }) {
+  const S = SPRING_STEPS;
   const shots = [
-    { at: 0, look: [-5.96, 0.95, 3.6], angle: 1.56, distance: 4, height: 0.75 },
-    { at: 10, look: [-3.65, 1.05, 3.4], angle: 1.22, distance: 3.6, height: 0.76 },
-    { at: 20, look: [-2.82, 0.85, 2.94], angle: 1.43, distance: 4.2, height: 0.83 },
-    { at: 30, look: [-1.58, 2.06, 2.04], angle: 0.88, distance: 4.8, height: 1.27 },
-    { at: 40, look: [0.67, 5.63, -0.8], angle: 1.23, distance: 5.5, height: 1.32 },
-    { at: 50, look: [2.59, 4.92, -5.31], angle: -.58, distance: 5.8, height: 1.25 },
-    { at: 60, look: [3, 2.05, -8.1], angle: 2.78, distance: 4.15, height: 0.82 },
+    { at: F.door, look: [-4.5, 1.15, 3.5], angle: 1.5, distance: 5.6, height: .75 },
+    { at: F.grown, look: [-3.6, .85, 3.4], angle: 1.1, distance: 2.9, height: .5 },
+    { at: F.spread, look: [-3.6, .95, 3.4], angle: 1.42, distance: 4, height: .45 },
+    { at: F.run, look: [-1.3, 1, 3.1], angle: .42, distance: 6, height: .7 },
+    { at: F.rise, look: [2.6, 2.2, 1.9], angle: .2, distance: 5.9, height: -.1 },
+    { at: F.orchard, look: [-1.2, 5.6, -.9], angle: .8, distance: 6.3, height: 1.6 },
+    { at: F.lake, look: [2.4, 4.5, -6], angle: -.24, distance: 6.6, height: 2.1 },
+    { at: F.swans, look: [3.8, .9, -18.1], angle: -.1, distance: 6.6, height: 1.75 },
+    { at: F.land, look: [3.1, 2.4, -7.3], angle: -1.45, distance: 5.4, height: .7 },
+    { at: F.heart, look: [3, 2.05, -8.1], angle: 2.78, distance: 4.1, height: .8 },
   ];
   return createFilm({
-    duration: SPRING_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .12, start: resetPose,
+    duration: F.end, shots, captionTimes: shots.map(shot => shot.at), drift: .12, start: resetPose,
     act(t, passed) {
-      setTime(storyTime(t));
-      if (passed(3)) sound('cheep');
-      if (passed(15.3)) sound('wonder');
-      if (passed(25)) sound('flutter');
-      if (passed(41)) sound('bloom');
-      if (passed(56)) sound('trumpet');
-      if (passed(66)) sound('welcome');
+      setTime(t);
+      if (passed(.5)) sound('creak');
+      if (passed(4)) sound('cheep');
+      if (passed(S.ruffle[0])) sound('rustle');
+      if (passed(S.spread[0] + .4)) sound('wonder');
+      if (passed(S.run[0] + .4) || passed(F.rise + .5) || passed(S.land[1] - 2)) sound('flutter');
+      if (passed(S.cheer[0] + 1)) sound('clap');
+      if (passed(F.orchard + 1.5)) sound('bloom');
+      if (passed(S.call[0])) sound('trumpet');
+      if (passed(S.heart[0])) sound('longing');
     },
   });
 }
