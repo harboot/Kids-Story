@@ -5,7 +5,7 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
-import { dressJack, dressMother, swingClothes } from './wardrobe.js';
+import { dressJack, dressMother, dressTrader, swingClothes } from './wardrobe.js';
 
 export { createCow } from './cow.js';
 
@@ -20,7 +20,7 @@ const PEOPLE = {
     name: 'Trader', hair: '#573d37', style: 'short', skin: '#a76a4b',
     body: { height: 1.88, headSize: 1.09, chestScale: 1.03 },
     face: { eyebrowShape: 'arched', facialHair: 'mustache' },
-    top: '#af6d43', bottom: '#414653', trousers: 'trousers', shoes: '#4e3832',
+    top: '#d9a441', bottom: '#54483f', trousers: 'trousers', shoes: '#4e3832',
   },
   giant: {
     name: 'Giant', hair: '#5a3826', style: 'short', skin: '#e2a883',
@@ -161,19 +161,12 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
   const chest = rig.joints.get('chest');
   const eyes = giant ? rig.joints.get('head').children
     .filter(mesh => ['eye', 'iris', 'cream'].includes(mesh.name)).map(mesh => [mesh, mesh.scale.y]) : [];
-  const { mesh, matte, box, facet } = kit;
   let pocket, clothes = {};
   if (child) {
     clothes = dressJack(THREE, kit, rig);
     pocket = addGroup(THREE, chest, 'Jack’s pocket', -.16, -.01, -.113);
   } else if (trader) {
-    const head = rig.joints.get('head');
-    const felt = matte(0x62505f);
-    mesh(new THREE.CylinderGeometry(.175, .175, .026, 12), felt, 0, .225, 0, 1, 1, 1, head);
-    mesh(new THREE.CylinderGeometry(.1, .122, .108, 12), felt, 0, .28, -.013, 1, 1, 1, head);
-    mesh(new THREE.CylinderGeometry(.122, .125, .029, 12), matte(0xd5a555), 0, .245, -.013, 1, 1, 1, head);
-    mesh(box, matte(0x7b3837), 0, .084, .105, .23, .095, .049, chest);
-    mesh(facet, matte(0xc97951), .048, .005, .123, .066, .13, .037, chest).rotation.z = .23;
+    clothes = dressTrader(THREE, kit, rig);
   } else if (giant) {
     dressGiant({ THREE, rig, kit });
   } else {

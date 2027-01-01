@@ -32,6 +32,11 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 - Film 78 detik memakai detiknya sendiri (`FARM_FILM`, `FARM_STEPS`, tanpa timeMap). Orang berpindah tempat saat layar gelap. Sapi mula-mula terikat di tiang (`Hitching post`); tali berpindah dari tiang ke Ibu lalu ke Jack (`held`, `transfer`).
 - Close-up benda kecil: `FARM_CLOSE_UPS`; satu shadow map matahari (`createSunShadows`) dipasang setelah `mergeColoredParts`.
 
+### Scene 2: The Magic Beans (`magic-beans`)
+
+- `market-road.js` (tanah pasar, kota kecil di radius 14 sampai 18, papan, gerobak), `market-fair.js` (kios, umbul-umbul, posisi orang), `market-people.js` (orang pasar), `market-clutter.js`. Alamnya `createCountryside` dari `farm-land.js`.
+- Film 75 detik, detiknya sendiri (`MARKET_FILM`, `MARKET_STEPS`). Kamera selalu di depan: sapi di kiri, Jack di tengah, pedagang di kanan. Kacang masuk ke tas Jack (handle `pocket`).
+
 ### Scene 7: Run Across the Clouds (`cloud-run`)
 
 - `cloud-run-scene.js` melihat kastel dari sisi lain jembatan; awannya di `bouncy-clouds.js`, batangnya di `sky-vine.js`.
