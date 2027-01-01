@@ -3,7 +3,7 @@ import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
-import { createJoinery, strandGeometry } from './finish.js';
+import { createJoinery, shellGeometry, strandGeometry } from './finish.js';
 
 // Geppetto's workshop and the village round it (scene 1, later scenes 2 and 9):
 // the workbench and tools, the cuckoo clock, the toy shelf with a little ship, a
@@ -514,11 +514,17 @@ export function createCoatPeg({ THREE, scene, kit, sound = () => {}, reducedMoti
   mesh(kit.box, matte(0x6e4a2c), 0, 0, .12, .04, .04, .14, root);
   const coat = addGroup(THREE, root, 'Coat', 0, 0, .16);
   const brown = matte(0x7a5a3a);
-  mesh(kit.box, brown, 0, -.5, 0, .55, .95, .14, coat);
-  for (const s of [-1, 1]) mesh(kit.box, brown, s * .32, -.42, 0, .12, .7, .12, coat).rotation.z = s * .1;
-  mesh(kit.box, matte(0x5a3a24), 0, -.08, .02, .3, .12, .14, coat); // collar
-  for (let k = 0; k < 3; k++) mesh(kit.facet, matte(0xd8a840), .05, -.3 - k * .2, .08, .03, .03, .02, coat);
-  mesh(kit.box, matte(0x6a4a30), -.14, -.72, .08, .16, .14, .02, coat); // a patched pocket
+  const wool = new THREE.MeshLambertMaterial({ color: 0x7a5a3a, side: THREE.DoubleSide }), worn = new THREE.MeshLambertMaterial({ color: 0x5a3a24 });
+  void brown;
+  // A heavy old coat: sloping shoulders, a flared skirt with an open front, hanging sleeves.
+  mesh(shellGeometry(THREE, [[-1.02, .33, .15], [-.8, .3, .13], [-.5, .25, .1], [-.25, .255, .1], [-.1, .2, .085], [-.03, .09, .06]], { from: .1, to: TAU - .1, segments: 18 }), wool, 0, 0, 0, 1, 1, 1, coat);
+  for (const s of [-1, 1]) {
+    mesh(strandGeometry(THREE, [[s * .16, -.1, 0], [s * .27, -.19, .01], [s * .325, -.45, .03], [s * .335, -.7, .05], [s * .335, -.78, .055]], [.06, .085, .078, .074, .07], { sides: 8, flat: .8 }), wool, 0, 0, 0, 1, 1, 1, coat);
+    mesh(strandGeometry(THREE, [[s * .335, -.71, .05], [s * .336, -.79, .056]], [.083, .083], { sides: 8, flat: .8 }), worn, 0, 0, 0, 1, 1, 1, coat); // cuffs
+    mesh(strandGeometry(THREE, [[s * .03, -.03, .07], [s * .085, -.13, .098], [s * .05, -.3, .112]], [.03, .05, .006], { sides: 6, flat: .3 }), worn, 0, 0, 0, 1, 1, 1, coat); // lapels
+  }
+  for (let k = 0; k < 4; k++) mesh(kit.facet, matte(0xd8a840), .045, -.33 - k * .15, .112 + k * .012, .022, .022, .014, coat);
+  mesh(kit.box, matte(0x9a7a4a), -.16, -.72, .125, .15, .13, .012, coat).rotation.y = -.35; // a patched pocket
   const hit = createHitBox(THREE, root, { radius: .75, y: -.5, name: 'coat hit area' });
   let w = 0, want = 0, clock = 0;
   const reaction = createTapReaction({ duration: 2.2, variations: 1, apply(t) { want = hold(t, 0, .7, .25); }, rest() { want = 0; } });

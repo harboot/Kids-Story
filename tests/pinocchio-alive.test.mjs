@@ -4,8 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import story from '../stories/pinocchio/index.js';
 import { SOUNDS } from '../stories/pinocchio/audio.js';
-import { ALIVE_LAYOUT as A, ALIVE_STEPS as S, DANCE_CINEMATIC, MAGIC, MAGIC_CINEMATIC, MEET_SPOT } from '../stories/pinocchio/alive-scene.js';
-import { ALIVE_FILM, ALIVE_FILM_MAP, storyAt } from '../stories/pinocchio/alive-watch.js';
+import { ALIVE_CLOSE_UPS, ALIVE_LAYOUT as A, DANCE_CINEMATIC, MAGIC, MAGIC_CINEMATIC } from '../stories/pinocchio/alive-scene.js';
+import { ALIVE_FILM, ALIVE_STEPS as S, HUG_GAP } from '../stories/pinocchio/alive-watch.js';
 
 // Scene 2, v2 storytelling (stories/pinocchio/SCENES.md): Stella brings Pinocchio to life,
 // Geppetto wakes, comes over to his dancing boy and wipes happy tears; Stella's story tap.
@@ -21,26 +21,44 @@ const build = () => {
   return { loader, scene, played, until, find };
 };
 
-test('alive film: Geppetto comes over to his dancing boy and wipes happy tears, then everyone is back in place', () => {
+test('alive film: the wand reaches the puppet, and Geppetto kneels and holds his boy', () => {
   const { loader, scene, played, find } = build();
-  const geppetto = find('Geppetto'), pinocchio = find('Pinocchio');
+  const geppetto = find('Geppetto'), pinocchio = find('Pinocchio'), at = new THREE.Vector3(), other = new THREE.Vector3();
+  const joint = (root, name) => { let found; root.traverse(n => { if (!found && n.name.endsWith(name)) found = n; }); return found; };
+  const place = (node, into = at) => { scene.scene.updateMatrixWorld(true); return node.getWorldPosition(into); };
   scene.watch.start();
   let now = 0;
   const until = t => { for (; now < t - 1e-9; now += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
-  const filmAt = step => { let t = 0; while (storyAt(t) < step) t += .1; return t; };
-  until(filmAt((S.walk[1] + S.dance) / 2));
-  assert.ok(Math.hypot(geppetto.position.x - MEET_SPOT.x, geppetto.position.z - MEET_SPOT.z) < .05, 'Geppetto came over to Pinocchio');
-  const face = Math.atan2(MEET_SPOT.x - A.pinocchio.x, MEET_SPOT.z - A.pinocchio.z);
-  assert.ok(Math.cos(pinocchio.rotation.y - face) > .95, 'Pinocchio turned to him');
-  played.length = 0;
-  until(filmAt(S.tears[0] + .7));
-  assert.ok(played.includes(SOUNDS.heart), 'happy tears');
-  until(ALIVE_FILM.end - .5);
-  assert.ok(Math.hypot(geppetto.position.x - A.geppetto.x, geppetto.position.z - A.geppetto.z) < .01, 'Geppetto back in place');
-  assert.ok(ALIVE_FILM_MAP.at(-1)[1] >= S.settle);
+  until(S.touch + .05);
+  const gap = place(find('Wand star')).distanceTo(place(joint(pinocchio, 'head'), other));
+  assert.ok(gap < .34, `the star of her wand touches him (${gap.toFixed(2)})`);
+  assert.ok(played.includes(SOUNDS.awaken));
+  until(S.hug[0] + 2.5);
+  assert.ok(Math.abs(Math.hypot(geppetto.position.x - pinocchio.position.x, geppetto.position.z - pinocchio.position.z) - HUG_GAP) < .02, 'close to his boy');
+  const knee = place(joint(geppetto, 'leftKnee')).y, foot = place(joint(geppetto, 'leftAnkle')).y;
+  assert.ok(knee > .04 && knee < .12 && foot > .02 && foot < .16, `on his knees on the floor (${knee.toFixed(2)}, ${foot.toFixed(2)})`);
+  const back = place(joint(pinocchio, 'chest'), other);
+  for (const side of ['left', 'right']) assert.ok(place(joint(geppetto, `${side}Wrist`)).distanceTo(back) < .34, `${side} hand on his boy's back`);
+  assert.ok(Math.cos(pinocchio.rotation.y - geppetto.rotation.y - Math.PI) > .95, 'face to face');
+  until(ALIVE_FILM.end - .3);
+  assert.ok(place(joint(geppetto, 'leftKnee')).y > .4, 'up again');
   scene.reset();
   scene.update(1 / 60);
-  assert.ok(Math.abs(pinocchio.rotation.y - A.pinocchio.yaw) < 1e-6, 'Pinocchio faces the front again');
+  assert.ok(Math.abs(pinocchio.rotation.y - A.pinocchio.yaw) < 1e-6 && Math.hypot(geppetto.position.x - A.geppetto.x, geppetto.position.z - A.geppetto.z) < .01, 'everyone back in place');
+  loader.unload();
+});
+
+test('alive: Chirp\'s close-up has a clear view', () => {
+  const { loader, scene } = build();
+  scene.update(1 / 60); scene.scene.updateMatrixWorld(true);
+  const plan = scene.tapTargets.find(t => t.id === 'chirp').cinematic(), at = new THREE.Vector3(...ALIVE_CLOSE_UPS.chirp.look), eye = new THREE.Vector3(), ray = new THREE.Raycaster();
+  const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
+  for (const scale of [1, 1.45]) for (const { angle, distance, height } of plan.keys) {
+    eye.set(at.x + Math.sin(angle) * distance * scale, at.y + height * scale, at.z + Math.cos(angle) * distance * scale);
+    ray.set(eye, at.clone().sub(eye).normalize()); ray.far = eye.distanceTo(at) - .35;
+    const hit = ray.intersectObjects(scene.scene.children, true).find(h => h.object.isMesh && shown(h.object) && h.object.material.visible !== false && !h.object.material.transparent);
+    assert.equal(hit, undefined, `${hit?.object.name || hit?.object.parent?.name} is in the way`);
+  }
   loader.unload();
 });
 
