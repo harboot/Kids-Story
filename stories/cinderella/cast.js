@@ -82,18 +82,32 @@ export const LOOKS = Object.freeze({
     face: { eyeColor: '#4f7a3a' }, clothing: sleeves('#f6f2ea', '#e8e4ec', '#d8f0fa'),
     reactions: ['curtsy', 'wave'], sounds: ['curtsy', 'hello'],
     dress(tools) {
-      const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), gold = lambert(THREE, 0xf6cc58, { emissive: 0x4a3204 }), silver = matte(0xe6e4f2), white = matte(0xfcfaff), shine = lambert(THREE, 0xffffff, { emissive: 0xb0a878 }), hair = matte(0x7a4526), light = matte(0x91562f);
-      const worn = skirt(tools, { color: 0xe6e4f2, hem: 0xf6cc58, top: .17, wide: .58, pleats: 12, depth: .05, layers: [[0xfcfaff, 0, .5, .04], [0xf6cc58, .48, .51, .045], [0xf8dc88, 0, .22, .06]] });
-      for (let i = 0; i < 26; i++) { const a = i * 2.39996, d = .2 + .54 * ((i * 7 % 26) / 26), r = (.17 + (.58 - .17) * d / .77 + .055) * k; mesh(new THREE.OctahedronGeometry(.02, 0), i % 3 ? shine : gold, Math.sin(a) * r, -d * k, Math.cos(a) * r * .86, 1, 1.5, .7, worn.skirt); }
-      // A golden bodice laced with pearls, puffed sleeves and long gloves.
-      mesh(new THREE.CylinderGeometry(.178 * k, .165 * k, .27 * k, 16), gold, 0, -.065 * k, 0, 1, 1, .8, chest); for (let i = 0; i < 4; i++) mesh(round, white, 0, (.045 - i * .065) * k, .146 * k, .015 * k, .015 * k, .012 * k, chest);
-      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; mesh(round, white, Math.sin(a) * .15 * k, (.115 + .02 * (i % 2)) * k, Math.cos(a) * .112 * k, .045 * k, .032 * k, .045 * k, chest); } mesh(new THREE.OctahedronGeometry(.032 * k, 0), shine, 0, .12 * k, .165 * k, 1, 1.3, .7, chest);
-      for (const side of ['left', 'right']) { const arm = joint(`${side}Shoulder`); mesh(round, silver, 0, -.03 * k, 0, .085 * k, .085 * k, .085 * k, arm); mesh(round, gold, 0, -.095 * k, 0, .066 * k, .018 * k, .066 * k, arm); mesh(new THREE.CylinderGeometry(.043 * k, .036 * k, .2 * k, 10), white, 0, -.12 * k, 0, 1, 1, 1, joint(`${side}Elbow`)); const slipper = createSlipper(THREE, kit, joint(`${side}Ankle`), k * .98); slipper.position.set(0, -.085 * k, .045 * k); }
-      // Hair up with a curl on each side, a star tiara and drops at her ears.
+      const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), gold = lambert(THREE, 0xf6cc58, { emissive: 0x4a3204 }), white = matte(0xfcfaff), shine = lambert(THREE, 0xffffff, { emissive: 0xb0a878 }), hair = matte(0x7a4526), light = matte(0x91562f), { on, part } = tailor(tools);
+      // Silver over a white petticoat, open in front and edged in gold, with a scalloped tier on top.
+      const worn = skirt(tools, { color: 0xfcfaff, hem: 0xf6cc58, top: .17, wide: .56, pleats: 14, curve: .6, layers: [[0xe6e4f2, 0, .73, .04, .5, .05], [0xf6cc58, .685, .745, .046, .5, .05], [0xf2f0fa, 0, .36, .09, .68, .09], [0xf6cc58, .33, .37, .096, .68, .09]] });
+      for (let i = 0; i < 34; i++) { const d = .42 + .3 * ((i * 7 % 17) / 17), a = .62 + (TAU - 1.24) * (i + .5) / 34; mesh(new THREE.OctahedronGeometry(i % 3 ? .017 : .026, 0), i % 3 ? shine : gold, ...worn.spot(d, a, .05), 1, 1.5, 1, worn.skirt); }
+      for (let i = 0; i < 6; i++) for (const side of [-1, 1]) mesh(round, gold, ...worn.spot(.1 + .11 * i, side * .5, .05), .014 * k, .02 * k, .014 * k, worn.skirt); // buttons down the opening
+      // A golden bodice laced with pearls, soft off the shoulder, with puffed sleeves and long gloves.
+      const { chest: top, waist } = bodice(tools, { color: 0xeec45c, panel: 0xfaf4e4, neck: .14, ruffle: 0xfcfaff, band: 0xe6e4f2, grow: .014 });
+      for (const [one, name, y] of [[waist, 'spine', .05], [waist, 'spine', .13], [top, 'chest', -.04], [top, 'chest', .04]]) { const [, h, z] = one.spot(y, 0, .024); mesh(round, white, 0, h, z, .014 * k, .014 * k, .01 * k, joint(name)); for (const side of [-1, 1]) { const at = mesh(round, gold, side * .035 * k, h + .016 * k, z - .004 * k, .034 * k, .006 * k, .006 * k, joint(name)); at.rotation.z = side * .45; } }
+      { const [, h, z] = top.spot(.13, 0, .045); mesh(new THREE.OctahedronGeometry(.03 * k, 0), shine, 0, h, z, 1, 1.3, .7, chest); }
+      for (const side of ['left', 'right']) {
+        on(`${side}Shoulder`, [[-.15, .07, .074], [-.08, .108, .108], [0, .11, .104], [.055, .062, .06]], 0xe6e4f2, { folds: 9, amp: .07 }); on(`${side}Shoulder`, [[-.175, .068, .072], [-.145, .074, .078]], 0xf6cc58, { taper: false });
+        part(`${side}Elbow`, 'fore sleeve').fit(0xfcfaff, { grow: .007, low: -.2 }); on(`${side}Elbow`, [[-.01, .062, .064], [.03, .068, .07]], 0xfcfaff, { folds: 8, amp: .06, taper: false });
+        const slipper = createSlipper(THREE, kit, joint(`${side}Ankle`), k * .98); slipper.position.set(0, -.085 * k, .045 * k);
+      }
+      // A bow with long silver tails at her back, which sway as she turns.
+      const sash = addGroup(THREE, worn.skirt, 'Sash', ...worn.spot(.02, Math.PI, .06)); bow(tools, sash, [0, 0, 0], .085 * k, 0xf2f0fa, { knot: 0xf6cc58, yaw: Math.PI, tails: 0 });
+      for (const side of [-1, 1]) strand(tools, sash, [[0, 0, 0], [side * .05, -.16, -.08], [side * .08, -.36, -.16], [side * .12, -.56, -.21]].map(p => p.map(n => n * k)), .04 * k, matte(0xe6e4f2), { flat: .5 });
+      // Hair up in curls under a braided band, a star tiara and drops at her ears.
       for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; mesh(round, i % 2 ? hair : light, Math.sin(a) * .062 * s, .165 * s, (-.05 + Math.cos(a) * .062) * s, .042 * s, .045 * s, .042 * s, head); } mesh(round, light, 0, .2 * s, -.05 * s, .055 * s, .045 * s, .055 * s, head);
-      for (let i = 0; i < 7; i++) { const a = (i - 3) * .3; mesh(new THREE.OctahedronGeometry(.02 * s, 0), i === 3 ? shine : gold, Math.sin(a) * .112 * s, (.115 + .012 * (3 - Math.abs(i - 3))) * s, Math.cos(a) * .1 * s, .8, 1.3 + .3 * (3 - Math.abs(i - 3)), .6, head); }
-      for (const side of [-1, 1]) mesh(round, shine, side * .113 * s, -.055 * s, .01 * s, .012 * s, .02 * s, .012 * s, head);
-      const locks = ringlets(tools, hair, { rows: 3, out: .112 }); return { ...worn, update: bounce(locks) };
+      plait(tools, head, [[-.124, -.01, -.02], [-.118, .07, -.005], [-.07, .131, .01], [0, .15, .015], [.07, .131, .01], [.118, .07, -.005], [.124, -.01, -.02]].map(p => p.map(n => n * s)), .03 * s, [hair, light], 18);
+      for (const side of [-1, 1]) strand(tools, head, [[side * .03, .118, .088], [side * .088, .09, .088], [side * .122, .03, .052], [side * .121, -.07, .05]].map(p => p.map(n => n * s)), .013 * s, side < 0 ? light : hair);
+      for (let i = 0; i < 7; i++) { const a = (i - 3) * .3; mesh(new THREE.OctahedronGeometry(.02 * s, 0), i === 3 ? shine : gold, Math.sin(a) * .114 * s, (.13 + .012 * (3 - Math.abs(i - 3))) * s, (Math.cos(a) * .1 - .006) * s, .8, 1.3 + .3 * (3 - Math.abs(i - 3)), .6, head); }
+      for (const side of [-1, 1]) { mesh(round, gold, side * .121 * s, -.045 * s, .012 * s, .007 * s, .007 * s, .007 * s, head); mesh(round, shine, side * .122 * s, -.068 * s, .012 * s, .012 * s, .02 * s, .012 * s, head); }
+      makeUp(tools, head, { freckles: 0xc98a68, lips: 0xd0705e });
+      const locks = ringlets(tools, hair, { rows: 4, out: .116 }), curl = bounce(locks);
+      return { ...worn, update(time, lively, swing) { curl(time, lively, swing); sash.rotation.x = .04 * Math.sin(time * 1.2) + .16 * lively; sash.rotation.z = .04 * Math.sin(time * 1.5) + .08 * lively * Math.sin(swing * .5); } };
     } },
   // The tall one, in plum, with her hair piled high.
   prunella: { name: 'Prunella', height: 1.68, skin: '#f2cdb4', hair: { style: 'short', color: '#3f2a34' }, expression: 'angry',
