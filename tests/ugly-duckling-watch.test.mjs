@@ -10,8 +10,8 @@ import { YARD_LAYOUT, yardSceneGround } from '../stories/ugly-duckling/yard-scen
 import { MARSH_LAYOUT, marshSceneGround } from '../stories/ugly-duckling/marsh-scene.js';
 import { YARD_STEPS } from '../stories/ugly-duckling/yard-watch.js';
 import { MARSH_STEPS } from '../stories/ugly-duckling/marsh-watch.js';
-import { COTTAGE_LAYOUT, COTTAGE_STEPS, cottageSceneGround } from '../stories/ugly-duckling/cottage-scene.js';
-import { COTTAGE_FILM, COTTAGE_STEPS as COTTAGE_TIME } from '../stories/ugly-duckling/cottage-watch.js';
+import { COTTAGE_LAYOUT, cottageSceneGround } from '../stories/ugly-duckling/cottage-scene.js';
+import { COTTAGE_FILM, COTTAGE_STEPS } from '../stories/ugly-duckling/cottage-watch.js';
 import { SWANS_LAYOUT, SWANS_STEPS, swansGround } from '../stories/ugly-duckling/swans-scene.js';
 import { SWANS_FILM, SWANS_STEPS as SWANS_TIME } from '../stories/ugly-duckling/swans-watch.js';
 import { WINTER_LAYOUT, WINTER_STEPS, winterSceneGround } from '../stories/ugly-duckling/winter-scene.js';
@@ -223,13 +223,13 @@ test('He comes in from the rain, the hen and the cat ask what he can do, he drea
   assert.equal(egg.visible, false);
   assert.equal(dream.visible, false);
   const clock = { t: 0 };
-  runFilmTo(scene, clock, COTTAGE_TIME(COTTAGE_STEPS.enter[1]));
+  runFilmTo(scene, clock, COTTAGE_STEPS.enter[1]);
   const stop = COTTAGE_LAYOUT.enter.at(-1);
   assert.ok(near(grey, [stop[0], stop[2]]), 'he has come in');
-  runFilmTo(scene, clock, COTTAGE_TIME(COTTAGE_STEPS.cat[0]));
+  runFilmTo(scene, clock, COTTAGE_STEPS.arch[0]);
   assert.ok(egg.visible, 'the hen has laid an egg');
   assert.ok(cues.includes(SOUNDS.cluck) && cues.includes(SOUNDS.hello));
-  runFilmTo(scene, clock, COTTAGE_TIME((COTTAGE_STEPS.dream[0] + COTTAGE_STEPS.dream[1]) / 2));
+  runFilmTo(scene, clock, (COTTAGE_STEPS.dream[0] + COTTAGE_STEPS.dream[1]) / 2);
   assert.ok(near(grey, [COTTAGE_LAYOUT.window[0], COTTAGE_LAYOUT.window[2]]), 'he is at the window');
   assert.ok(dream.visible, 'he dreams of the pond');
   assert.ok(cues.includes(SOUNDS.purr) && cues.includes(SOUNDS.longing));

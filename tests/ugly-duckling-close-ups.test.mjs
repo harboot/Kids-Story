@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/ugly-duckling/index.js';
 import { HATCH_CLOSE_UPS, HATCH_POSE, hatchGround } from '../stories/ugly-duckling/hatch-scene.js';
 import { SWIM_CLOSE_UPS, SWIM_POSE, swimGround } from '../stories/ugly-duckling/swim-scene.js';
+import { COTTAGE_CLOSE_UPS, COTTAGE_POSE, cottageSceneGround } from '../stories/ugly-duckling/cottage-scene.js';
 import { MARSH_CLOSE_UPS, MARSH_POSE, marshSceneGround } from '../stories/ugly-duckling/marsh-scene.js';
 import { YARD_CLOSE_UPS, YARD_POSE, yardSceneGround } from '../stories/ugly-duckling/yard-scene.js';
 import { assertCameraClear, buildScene, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
@@ -14,6 +15,7 @@ const SCENES = {
   hatch: [HATCH_CLOSE_UPS, HATCH_POSE, hatchGround],
   swim: [SWIM_CLOSE_UPS, SWIM_POSE, swimGround],
   marsh: [MARSH_CLOSE_UPS, MARSH_POSE, marshSceneGround],
+  cottage: [COTTAGE_CLOSE_UPS, COTTAGE_POSE, cottageSceneGround],
   yard: [YARD_CLOSE_UPS, YARD_POSE, yardSceneGround],
 };
 for (const [id, [plans, pose, ground]] of Object.entries(SCENES)) test(`${id}: close-ups have a clear way and a clear view`, () => {

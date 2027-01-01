@@ -73,8 +73,12 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 ### Scene 5: The Old Cottage (`cottage`)
 
-- File: `cottage-scene.js`, `cottage-watch.js`, `cottage.js`.
-- Satu ruangan (x ±6, z ±5), sedikit lebih besar dari tampak luar, supaya kamera bisa berdiri di dalam. Perapian: `Fire` (PointLight).
+- File: `cottage-scene.js`, `cottage-watch.js`, `cottage.js`, `cottage-things.js`, `old-woman.js`.
+- Satu ruangan (x ±6, z ±5), sedikit lebih besar dari tampak luar, supaya kamera bisa berdiri di dalam. `cottageGround` menjaga kamera di antara dinding; ada juga untuk skala potret.
+- Benda diam dicat ke beberapa mesh (`createPainter`): `Cottage walls scenery`, `Furniture`, `Curtains`. Pemandangan malam di luar jendela dan pintu satu geometri dipakai dua kali (`Night scenery`).
+- `cottage-things.js`: api, kursi goyang, rajutan, wol, jam kukuk, hujan, mimpi kolam. Cahaya bayangan datang dari arah api; dinding tidak melempar bayangan.
+- Rok nenek (`old-woman.js`) dijahit untuk duduk: `createPerson('oldWoman')` selalu dipakai dengan `sit: 1`.
+- Ia memandang keluar dari atas peti di bawah jendela (`ROOM.chest`).
 
 ### Scene 6: The Swans Fly South (`swans`)
 
