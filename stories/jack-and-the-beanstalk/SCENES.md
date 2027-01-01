@@ -80,7 +80,8 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 
 ### Scene 10: A Happy Home (`happy-home`)
 
-- `happy-home-scene.js`: tunggul tetap ada, dengan satu tunas.
+- Kebun scene 9 (`FIELD_LAYOUT`) pada pagi cerah; meja pesta, sarang, umbul-umbul, dan tunas ada di `happy-home-scene.js`. Kaki kamera pulang-datang sapi berada di sisi halaman (sudut sekitar 3) supaya wajahnya terlihat; tiang pagar di x 0, z 4,3 jangan sampai menutupi sarang.
+- Film 77 detik, detiknya sendiri (`HOME_FILM`, `HOME_STEPS`). Tarian film dan tarian ketukan sama-sama `poseDance` (`DANCE_STEPS`). Telur pertama hilang setelah `F.plan` karena dipakai menebus sapi.
 
 ## Penutup dan AR
 
