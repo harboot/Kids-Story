@@ -86,6 +86,13 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 - Film: lompatan dan renang berjalan dengan jamnya sendiri (`OPEN_SWIM`), tidak diperlambat; kapan ia terjun dicatat di `SHORE_FILM_SPLASH`. Di air badannya rebah (`pitch`) dengan gaya bebas.
 - Close-up: `SHORE_CLOSE_UPS`.
 
+### Scene 8: Inside the Whale (`belly`)
+
+- Ruang perut, kolam, ikan dan perkemahan Geppetto: `belly.js`. Dinding hanya boleh menebal ke dalam, karena tes kamera memakai jari-jari `BELLY`.
+- Film menempatkan semua tokoh sendiri lewat `stage` (null saat bermain); `place` mengatur tempat saat bermain dan saat dipeluk. Geppetto memakai `travel.sit`, `kneel` dan `hug`, seperti scene 2.
+- Di akhir film semua naik perahu dan bersin meniup mereka ke laut; perpindahan ke perahu terjadi tepat di cut. Saat bermain perahu selalu kembali.
+- Lilin (`createCandle`) dipakai bersama scene 2. Close-up: `BELLY_CLOSE_UPS`.
+
 ### Scene 9: The Brave Swim (`swim`)
 
 - Semua benda di laut ikut naik turun lewat `createRoughSea`; pantainya `createHomeShore`.

@@ -3,7 +3,7 @@ import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
-import { createJoinery, shellGeometry, strandGeometry } from './finish.js';
+import { addPainted, createHalo, createJoinery, shellGeometry, strandGeometry, turnedGeometry } from './finish.js';
 
 // Geppetto's workshop and the village round it (scene 1, later scenes 2 and 9):
 // the workbench and tools, the cuckoo clock, the toy shelf with a little ship, a
@@ -580,12 +580,16 @@ export function createStarrySky(THREE, scene, { count = 120, seed = 4, radius = 
 export function createCandle({ THREE, scene, kit, sound = () => {}, sparkles, reducedMotion }, { x, y = 0, z }) {
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Candle', x, y, z);
-  mesh(new THREE.CylinderGeometry(.16, .2, .04, 12), matte(0xd8a840), 0, .02, 0, 1, 1, 1, root);
-  mesh(new THREE.TorusGeometry(.06, .015, 4, 8), matte(0xd8a840), .18, .08, 0, 1, 1, 1, root).rotation.y = Math.PI / 2;
-  mesh(new THREE.CylinderGeometry(.06, .065, .32, 10), matte(0xf6ecd4), 0, .2, 0, 1, 1, 1, root);
-  const fire = new THREE.MeshLambertMaterial({ color: 0xffc050, emissive: 0xffa030, emissiveIntensity: 1, flatShading: true });
-  const flame = addGroup(THREE, root, 'Flame', 0, .38, 0);
-  mesh(new THREE.ConeGeometry(.045, .16, 6).translate(0, .08, 0), fire, 0, 0, 0, 1, 1, 1, flame);
+  void matte;
+  addPainted(THREE, root, 'Candle stick', [
+    { geometry: turnedGeometry(THREE, [[0, .0], [.2, .0], [.215, .03], [.2, .045], [.1, .03], [.085, .06], [.08, .09], [0, .09]], 18), color: 0xf0c860, low: 0xa87828 }, { geometry: new THREE.TorusGeometry(.05, .014, 6, 14), color: 0xd8a840, at: [.22, .07, 0] },
+    { geometry: turnedGeometry(THREE, [[.072, .07], [.066, .2], [.062, .34], [.05, .365], [.015, .355], [0, .35]], 14), color: 0xfff6dc, low: 0xe8d4a8 },
+    ...[[.3, .15, .016], [1.7, .22, .013], [3.1, .1, .018], [4.6, .18, .014]].map(([a, drop, r]) => ({ geometry: new THREE.CapsuleGeometry(r, drop, 3, 6), color: 0xfff8e4, low: 0xecd8b0, at: [Math.sin(a) * .062, .34 - drop / 2, Math.cos(a) * .062] })), // wax runs down
+    { geometry: new THREE.CylinderGeometry(.005, .006, .05, 4), color: 0x3a2a20, at: [0, .375, 0] },
+  ], { double: true });
+  const flame = addGroup(THREE, root, 'Flame', 0, .385, 0);
+  addPainted(THREE, flame, 'Flame shape', [{ geometry: turnedGeometry(THREE, [[0, 0], [.028, .02], [.036, .05], [.024, .1], [.008, .15], [0, .17]], 10), color: 0xff9a30, low: 0xffe890 }, { geometry: turnedGeometry(THREE, [[0, .01], [.02, .03], [.014, .07], [0, .1]], 8), color: 0xfff6c8, at: [0, .004, .012] }], { lit: false });
+  const halo = createHalo(THREE, root, { color: 0xffb860, size: 1.3, opacity: .5, position: [0, .47, 0] });
   const heart = addGroup(THREE, root, 'Heart flame', 0, .52, 0);
   const love = new THREE.MeshLambertMaterial({ color: 0xff7a7a, emissive: 0xff5050, emissiveIntensity: .9, flatShading: true });
   for (const s of [-1, 1]) mesh(new THREE.IcosahedronGeometry(.09, 1), love, s * .07, .05, 0, 1, 1, .5, heart);
@@ -611,7 +615,8 @@ export function createCandle({ THREE, scene, kit, sound = () => {}, sparkles, re
       heart.visible = w > .05;
       heart.scale.setScalar(Math.max(.01, w * 1.4));
       heart.position.y = .52 + Math.sin(clock * .3) * .03 * w;
-      light.intensity = 1.2 + w * 1.2;
+      light.intensity = 1.2 + w * 1.2 + Math.sin(clock * .9) * Math.sin(clock * .37) * .12;
+      halo.scale.setScalar(1.3 + w * .5 + Math.sin(clock * .6) * .04);
     },
     reset() { reaction.reset(); w = want = 0; },
   };
