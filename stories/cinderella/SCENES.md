@@ -166,3 +166,6 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 - `coloring.js`: halaman mewarnai dari halaman terakhir (user, 2026-12-28): Cinderella bergaun pesta dan sepatu kaca,
   maks. 10 bagian (kerah ikut korset, kancing emas warna asli). Mainkan: aula dansa scene 6 bersama pangeran dan tamu; bergantian memberi hormat, melambai, berputar.
   Tes: `tests/cinderella-coloring.test.mjs`.
+- Puzzle pada penutup (`puzzle.js`, `puzzle-garden.js`) mengikuti `docs/PUZZLE.md`, susunan petak umpet, di taman istana dari scene 10 tanpa tamu
+  (`createGardenRound` di `bower.js` dipakai bersama). Urutan sesuai cerita: tikus, ibu peri, labu, kereta emas, pangeran, sepatu kaca, Cinderella.
+  Saat selesai, merpati membentuk hati. Tes: `tests/cinderella-puzzle.test.mjs`.
