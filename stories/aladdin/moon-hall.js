@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { shapesOf } from './bazaar.js';
+import { addHallCarvings } from './hall-carvings.js';
 import { archShape } from './new-palace.js';
 import { addHallDecor } from './studio.js';
 import { TAU, chance, createInstances, createPropSet, lambert } from './props.js';
@@ -104,7 +105,7 @@ function addMoving(THREE, room, kit) {
 }
 
 export function createMoonHall(THREE, scene, kit, { sound = () => {} } = {}) {
-  const room = addGroup(THREE, scene, 'Moon hall'), set = createPropSet(THREE, scene, sound), move = addMoving(THREE, room, kit); buildRoom(THREE, room, kit); addThings(THREE, kit, shapesOf(THREE, kit), set.prop); addHallDecor(THREE, room, kit, { columns: COLUMNS }); let time = 0;
+  const room = addGroup(THREE, scene, 'Moon hall'), set = createPropSet(THREE, scene, sound), move = addMoving(THREE, room, kit); buildRoom(THREE, room, kit); addThings(THREE, kit, shapesOf(THREE, kit), set.prop); addHallDecor(THREE, room, kit, { columns: COLUMNS }); addHallCarvings(THREE, room, { radius: RADIUS, columns: COLUMNS }); let time = 0;
   const hall = { targets: set.targets, curtain: 0, update(dt) { time += dt; move(time, hall.curtain); set.update(dt); }, reset() { time = hall.curtain = 0; move(0, 0); set.reset(); } };
   return hall;
 }

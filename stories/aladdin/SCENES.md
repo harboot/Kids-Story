@@ -115,7 +115,8 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 - Aladdin tidak boleh tidur di scene ini; ia sibuk melukis, dan ruangan harus penuh isi (pengguna, 2026-12-24).
 - `studio.js`: `studio.painted` (0..1) menambah goresan lukisan satu per satu; `studio.hold` menaruh kuas dan palet di tangan atau di meja (`thrown`).
 - `addHallDecor` berisi hiasan diam (bangku, spanduk, palem, lampu gantung). Benda tinggi berdiri di jarak 14 atau lebih.
-- Rumah Penyihir (`L.magician`) adalah tempat sembunyinya di depan tirai; setelah pembukaan `palm` selalu 1 dan lampu mengikuti pergelangannya.
+- `hall-carvings.js`: ubin dinding, rusuk kubah, pola karpet, dan kota di balik jendela. Ruangan ini tertutup (daftar `CLOSED` di tes tempat luas).
+- Rumah Penyihir (`L.magician`) adalah tempat sembunyinya di depan tirai dalam mode Main; di sana `palm` selalu 1 dan lampu mengikuti pergelangannya.
 - Jejak kaki memakai jalur yang sama dengan jalan Penyihir (`ROUTE`).
 
 ### Scene 9: The Sleepy Magician (`sleepy-magician`)
