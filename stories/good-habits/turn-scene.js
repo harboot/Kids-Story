@@ -84,7 +84,7 @@ export function createTurnScene({ THREE, scene, audio, reducedMotion = () => fal
   let next = 0, now = GAMES.order[0], heading = -1.4, turned = .85; const faces = [.85, .85, .85];
   const story = {
     cinematic: () => (ready() ? GAME_CINEMATICS[GAMES.order[next]] : null),
-    onTap() { if (!ready()) { sound('hello'); return; } now = GAMES.order[next]; next = (next + 1) % GAMES.order.length; trick.start(); },
+    onTap() { if (!ready()) { sound('hello'); return; } now = GAMES.order[next]; next = (next + 1) % GAMES.order.length; turned = momo.object.rotation.y; trick.start(); },
   };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint, ...options });
   function calm() {
@@ -129,7 +129,7 @@ export function createTurnScene({ THREE, scene, audio, reducedMotion = () => fal
     if (n >= GAMES[now].end) { trick.stop(); return; }
     const I = GAMES[now], joy = hold(n, I.cheer, .5), base = { flowers: 5, left: joy, right: joy, joy, open: .7 * joy };
     if (now === 'dance') { // a little dance makes waiting short
-      const sway = hold(n, I.sway, .6), hop = n * 1.5 % 1; turned = L.momo.yaw;
+      const sway = hold(n, I.sway, .6), hop = n * 1.5 % 1; turned = turnToward(turned, L.momo.yaw, dt, 5);
       momo.set({ ...base, yaw: turned + TAU * smooth(part(n, I.spin)), y: .22 * sway * Math.sin(Math.PI * hop) ** 2, step: sway, roll: .13 * sway * Math.sin(n * 1.5 * Math.PI), left: Math.max(joy, sway * (.5 + .4 * Math.sin(n * 4.7))), right: Math.max(joy, sway * (.5 - .4 * Math.sin(n * 4.7))), joy: Math.max(joy, sway) });
       mates.forEach((mate, i) => mate.set({ x: L.queue[i][0], z: L.queue[i][1], yaw: WAIT, y: .4 * sway * Math.max(0, Math.sin(n * 4.7 - i * 1.1)) ** 2, roll: .16 * sway * Math.sin(n * 4.7 + i), arms: sway * (.5 + .5 * Math.sin(n * 4.7 - i * 1.1)) })); kirana.travel.cheer = hold(n, [1.6, 4.6], .8);
       if (trick.passed(I.sway[0]) || trick.passed(2.6)) sound('xylophone');

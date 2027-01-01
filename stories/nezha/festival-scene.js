@@ -151,7 +151,7 @@ export function createFestivalScene({THREE,scene,audio,reducedMotion=()=>false})
     if(ask.path){
       const d=ask.k*ask.path.length;ask.path.at(d,point);ask.path.at(Math.min(ask.path.length,d+.5),ahead);hero.travel.x=point.x;hero.travel.z=point.z;y=point.y;
       if(ask.k<.90||ask.path===sunrise)ask.yaw=ask.k<.995?Math.atan2(ahead.x-point.x,ahead.z-point.z):heading;
-      if(t<.03||heading===null)heading=ask.yaw;
+      if(film.playing&&(t<.03||heading===null))heading=ask.yaw;
     }
     heading=turnToward(heading??YAW,ask.yaw,dt,3.4);Object.assign(hero.travel,{weight:1,yaw:heading,ride:1,rush:ask.rush});
     hero.update(dt);hero.object.position.y=DAIS+y+.05+.05*Math.sin(time*1.6);hero.object.visible=!ask.far;
