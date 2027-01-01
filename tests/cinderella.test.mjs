@@ -2,7 +2,7 @@ import { SLIPPER_TIME as slipperTime } from '../stories/cinderella/slipper-watch
 import { WEDDING_TIME as weddingTime } from '../stories/cinderella/wedding-watch.js';
 import { MIDNIGHT_TIME as midnightTime } from '../stories/cinderella/midnight-watch.js';
 import { PUMPKIN_TIME as pumpkinTime } from '../stories/cinderella/pumpkin-watch.js';
-import { GOWN_TIME as gownTime } from '../stories/cinderella/gown-watch.js';
+import { GOWN_STEPS } from '../stories/cinderella/gown-watch.js';
 import { BALL_TIME as ballTime } from '../stories/cinderella/ball-watch.js';
 import { GOODBYE_FILM as BF, GOODBYE_STEPS as BS } from '../stories/cinderella/goodbye-watch.js';
 import { GODMOTHER_STEPS as GS } from '../stories/cinderella/godmother-watch.js';
@@ -54,7 +54,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`godmother: the cameras clear the 
   for (const plan of [...Object.values(GM.WONDER_CINEMATICS), ...Object.values(GM.GODMOTHER_CLOSE_UPS)]) assertCameraClear(plan, GM.godmotherGround, 30, scale, GM.GODMOTHER_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`gown: the cameras clear the pond (scale ${scale})`, () => {
-  for (const plan of Object.values(GW.WONDER_CINEMATICS)) assertCameraClear(plan, GW.gownGround, 30, scale, GW.GOWN_POSE);
+  for (const plan of [...Object.values(GW.WONDER_CINEMATICS), ...Object.values(GW.GOWN_CLOSE_UPS)]) assertCameraClear(plan, GW.gownGround, 30, scale, GW.GOWN_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`ball: the cameras clear the hall (scale ${scale})`, () => {
   for (const plan of Object.values(BL.WONDER_CINEMATICS)) assertCameraClear(plan, BL.ballGround, 30, scale, BL.BALL_POSE);
@@ -295,9 +295,9 @@ test('godmother: reduced motion starts with the coach and its horses', () => {
 });
 
 test('gown: in the whirl her old dress becomes the gown, and the slippers fly to her feet; twice', () => {
-  const b = open(4), { GOWN_STEPS: T } = GW, gown = b.target('cinderella').object, old = b.find('Cinderella');
+  const b = open(4), T = GOWN_STEPS, gown = b.target('cinderella').object, old = b.find('Cinderella');
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, gownTime);
+    const to = filmTo(b.scene, same);
     to(T.change - .1); assert.ok(old.visible && !gown.visible); const yaw = old.rotation.y;
     to(T.change + .1); assert.ok(!old.visible && gown.visible && gown.position.distanceTo(old.position) < 1e-6); assert.ok(Math.abs(gown.rotation.y - yaw) < 1.4, 'the turn goes on');
     to(T.slippers[0] + 1); assert.ok(b.find('Flying slipper').visible && b.at('Flying slipper').y > 1, 'slippers in the air');

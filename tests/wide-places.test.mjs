@@ -16,7 +16,7 @@ const OLD = Object.freeze({
   'pinocchio': 'workshop alive square show treehouse playtime shore belly swim home',
   'rapunzel': 'tower song climb friend snip away fall found home',
   'aladdin': 'jewel-garden hello-genie lantern-party',
-  'cinderella': 'gown ball midnight pumpkin slipper wedding',
+  'cinderella': 'ball midnight pumpkin slipper wedding',
   'malin-kundang': 'work rantau',
   'prambanan': 'garden proposal condition summon builders worry false-dawn flee statue today',
   'danau-toba': 'fishing promise home lunch nibble broken-promise warning flood lake island',
@@ -40,8 +40,8 @@ const OLD = Object.freeze({
 const isOld = (story, scene) => (OLD[story] ?? '').split(' ').includes(scene);
 // Truly closed places, as 'story/scene': 'why nothing can be seen outside'.
 const CLOSED = Object.freeze({
-  'aladdin/lamp-gone': 'indoors (user, 2026-12-26): a hall in the palace, only what its windows show',
   'cinderella/hearth': 'indoors (user, 2026-12-27): the old kitchen, only what its window shows',
+  'aladdin/lamp-gone': 'indoors (user, 2026-12-26): a hall in the palace, only what its windows show',
   'jack-and-the-beanstalk/giant-kitchen': 'indoors (user, 2026-12-26): the giant’s kitchen, only what its windows show',
   'jack-and-the-beanstalk/singing-harp': 'indoors (user, 2026-12-26): the same kitchen',
   'beauty-and-the-beast/the-royal-dance': 'castle interior with ceiling and window scenery',

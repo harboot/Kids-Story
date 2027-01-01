@@ -110,6 +110,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ### Scene 5: The Glass Slippers (`gown`)
 
+- Film baru. Angsa, dan teratai ada di `pond.js`; kolam dibiarkan tanpa pohon supaya istana jauh terlihat.
 - File: `gown-scene.js`. Ada dua tokoh di tempat yang sama: `cinderella` (baju lama) dan `ball` (gaun pesta); saat berputar, keduanya
   bertukar tampil. Sesudah opening hanya `ball` yang tampil, dan dialah sasaran ketuk `cinderella`. Scene berikutnya cukup memakai `ball`.
 - `ball` tidak memegang sapu, jadi `waltz` membuka kedua lengannya.

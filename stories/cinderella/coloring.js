@@ -35,14 +35,16 @@ export function partOf(name, _color, mesh) {
   for (let node = parent; node; node = node.parent) {
     if (node.name === 'Glass slipper') return 'slippers';
     if (node.name === 'Ringlet') return 'hair';
-    if (node.name === 'Headdress') return hex === 0x7a4526 || hex === 0x91562f ? 'hair' : 'crown';
+    if (node.name === 'Headdress') return hex === 0x7a4526 || hex === 0x91562f ? 'hair' : hex === 0xffffff || hex === 0xf6cc58 ? 'crown' : null; // the painted face stays drawn
+    if (node.name === 'Sash') return hex === 0xf6cc58 ? 'trim' : 'gown';
   }
   if (Object.hasOwn(NAMED, name)) return NAMED[name];
   if (!name) {
     if (parent.name === 'Skirt') return hex === 0xe6e4f2 ? 'gown' : hex === 0xf6cc58 ? 'trim' : 'frill';
     if (/Shoulder$/.test(parent.name)) return hex === 0xf6cc58 ? 'trim' : 'sleeves';
     if (/Elbow$/.test(parent.name)) return 'gloves';
-    if (parent.name === 'chest') return hex === 0xf6cc58 ? null : 'bodice'; // the gold buttons keep their color
+    if (parent.name === 'hips') return 'trim';
+    if (parent.name === 'chest' || parent.name === 'spine') return hex === 0xf6cc58 ? null : 'bodice'; // the gold buttons keep their color
   }
   throw new RangeError(`Unknown Cinderella coloring mesh: ${name} (${parent.name})`);
 }
