@@ -1,0 +1,10 @@
+# Performance standard and pilot baseline
+
+Keep the CORE High-first adaptive graphics engine, r179 WebGL direct rendering and the existing phone-budget rule: 700 visible meshes / 500k visible triangles; an already-over-budget scene has its own ceiling in tests/performance-budget.test.mjs, which may only go down. Quality comes first: do not blindly reduce important model detail.
+
+- Reuse scene-local material/geometry, rigid merge, static instancing, bounded CPU geometry cache; avoid per-frame allocations, new materials, textures, geometry or programs. Keep only the active scene built. Preload module promises, not speculative scene trees.
+- Preserve scene-loader ownership/disposal, reset hooks and render-list cleanup. Do not dispose borrowed previews or shared assets twice. Follow graphics-quality.js, render-loop.js, scene-preparation.js and shadow-clock.js rather than creating a new renderer/scheduler.
+- Keep the native AA heuristic and DPR adaptation; do not assume CPU/RAM hints prove mobile GPU headroom. Do not change PWA startup, background audio/narration, Watch clock or XR while improving scene art.
+- Before a pilot, capture the same camera views (play + key Watch shots) and conditions, record visible meshes/triangles/draw calls where available, texture counts, build/load times and observed FPS/frame time on the same device/viewport/DPR. Compare after warm-up under matching settings; record device, browser, quality and whether using real GPU. Do not present software rendering as Android FPS.
+- Check same screen framing, taps/drag, Watch sync, replay/reset, scene switching, AR/coloring/puzzle if models are shared, and no resource growth on repeated switches. Run relevant story tests only; do not run whole suite locally. Check actual device visuals before claiming quality/performance improvement.
+- Phase 5 is a documentation/testing foundation, not a visual pilot. Record the baseline during Phase 6 before modifying scene 1; update standards only with evidence and approval as needed.

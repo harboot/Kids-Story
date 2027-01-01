@@ -1,0 +1,9 @@
+# Lighting standard
+
+Project adaptation of [threejs-lighting](https://github.com/cesartevisual/threejs-skills/blob/main/skills/threejs-lighting/SKILL.md), blob faa22c9791d58484a9819578ffb8ae156a540e3c. Use r179 WebGL; do not copy newer Three.js APIs.
+
+- Start from core/scene-lighting.js `setupSceneLighting` (hemisphere + directional key, sky/fog) or the existing story's rig. Shape silhouettes and light faces with a clear key and soft fill, avoid washed-out colors and crushed shadows. Tune fog separately from light.
+- Existing core/render-profile.js supports scene.userData.renderProfile = storybook (default 1.04), daylight (1.00), interior (1.10), night (.94), legacy (1.04 and original default shadow radius). Use only where the scene benefits; compare exposure before changing old scenes.
+- Underwater: cool blue/green ambient and fog with readable foreground colors, motivated light from above, restrained rays or caustics if justified. Outdoor: clear sun direction and terrain contact. Interior: motivated window/lamps without unnecessary shadow casters. Night: preserve silhouettes and readable expressions; emissive lamps do not provide illumination by themselves.
+- Directional PCF shadows: fit frustum around important subjects before raising map resolution; preserve authored bias/normalBias and existing custom radius. CORE default radius is 1.5, legacy preserves 1; shadow-clock refreshes moving shadows around 30 Hz where used. Watch for acne, floating contact, missing shadows at edge and thin-surface artifacts.
+- Keep existing AR/coloring shadow conventions separate. Avoid cascaded/clustered lights, additional render passes, HDR pipelines or newer addons unless explicitly approved and tested. Check portrait/landscape, full orbit, Watch close-ups, casting and contact at phone resolution.
