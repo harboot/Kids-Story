@@ -13,6 +13,7 @@ import { createSwimScene } from './swim-scene.js';
 import { createHomeScene } from './home-scene.js';
 import { createPinocchioColoring } from './coloring.js';
 import { createPinocchioAR } from './ar-adapter.js';
+import { createPinocchioPuzzle } from './puzzle.js';
 import id from './lang/id.js';
 
 const builders = {
@@ -32,6 +33,7 @@ export default {
   ...metadata,
   translations: { id },
   coloring: { 'full-story': createPinocchioColoring },
+  puzzle: { 'full-story': createPinocchioPuzzle },
   arModels: { 'full-story': createPinocchioAR },
   arText: { character: 'Pinocchio', place: 'Place Pinocchio' },
   load() {

@@ -107,7 +107,8 @@ export const SQUARE_CLOSE_UPS = Object.freeze({
 
 // Big paving blocks over the square and the school street, laid in running bond with a
 // darker band every few rows: one instanced mesh, the ground showing in the joints.
-function layPaving(THREE, scene, light, dark, random) {
+// With a `height` (a square that rises) the blocks follow it in one merged mesh.
+function layPaving(THREE, scene, light, dark, random, height) {
   const W = 1.5, D = 1.05, GAP = .07, spots = [];
   for (let row = -24; row <= 18; row++) {
     const z = row * D, shift = row % 2 ? W / 2 : 0;
@@ -115,6 +116,27 @@ function layPaving(THREE, scene, light, dark, random) {
       const x = col * W + shift, r = Math.hypot(x, z);
       if (r < L.square + 1.6 || (Math.abs(x) < 3 && z < 0 && z > -22)) spots.push([x, z, row]);
     }
+  }
+  if (height) {
+    const NX = 4, NZ = 3, at = [], tints = [], index = [], tint = new THREE.Color();
+    for (const [x, z, row] of spots) {
+      const first = at.length / 3;
+      tint.copy(light).lerp(dark, (row % 4 === 0 ? .45 : 0) + random() * .3);
+      for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+        const px = x + (i / NX - .5) * (W - GAP), pz = z + (j / NZ - .5) * (D - GAP), a = first + j * (NX + 1) + i;
+        at.push(px, height(px, pz) + .012, pz); tints.push(tint.r, tint.g, tint.b);
+        if (i < NX && j < NZ) index.push(a, a + NX + 1, a + 1, a + 1, a + NX + 1, a + NX + 2);
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
+    geometry.setIndex(index);
+    geometry.computeVertexNormals();
+    const rising = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }));
+    rising.name = 'Paving ground blocks';
+    scene.add(rising);
+    return;
   }
   const slab = new THREE.PlaneGeometry(W - GAP, D - GAP).rotateX(-Math.PI / 2);
   const paving = new THREE.InstancedMesh(slab, new THREE.MeshLambertMaterial(), spots.length);
@@ -133,9 +155,10 @@ function layPaving(THREE, scene, light, dark, random) {
  * scenery, town houses with Geppetto's house, the school and its bell, the
  * washing line, lamps, pots, benches and crates; the fountain (`fountain`, a spot
  * or null) and the small puppet tent (`tent`) are optional. `clear(x, z)` keeps
- * lamps and pots off a spot. Returns the tap targets.
+ * lamps and pots off a spot. `height(x, z)` makes the paved part rise (the puzzle),
+ * `houses` changes the ring of houses. Returns the tap targets.
  */
-export function buildSquareSet(ctx, { palette = MORNING, fountain: fountainAt = L.fountain, tent: withTent = true, clear = () => false,
+export function buildSquareSet(ctx, { palette = MORNING, fountain: fountainAt = L.fountain, tent: withTent = true, clear = () => false, height = null, houses = L.houses,
   benches = [{ x: -7.8, z: 4.2, yaw: facing(-7.8, 4.2) }, { x: 8, z: 3.2, yaw: facing(8, 3.2) }, { x: 7, z: -6.5, yaw: facing(7, -6.5) }],
   crates = [{ x: -7.2, z: -3.2, yaw: .6 }, { x: 6.4, z: 6.4, yaw: -.4 }] } = {}) {
   const { THREE, scene, kit } = ctx;
@@ -146,13 +169,15 @@ export function buildSquareSet(ctx, { palette = MORNING, fountain: fountainAt = 
   const grass = new THREE.Color(P.grass), dry = new THREE.Color(P.dry), cobble = new THREE.Color(P.cobble), dark = new THREE.Color(P.cobbleDark);
   scene.add(createGroundMesh(THREE, {
     size: [110, 110], segments: [80, 80], name: 'Village square ground',
+    // (well below the blocks where they rise, so this coarse grid never cuts through them)
+    height: height ? (x, z) => height(x, z) - .25 * (1 - smooth((Math.hypot(x, z) - 14.5) / 2)) : undefined,
     tint(x, z, color) {
       const r = Math.hypot(x, z), street = Math.abs(x) < 3 && z < 0 && z > -22;
       if (r < L.square + 2 || street) return color.copy(dark); // the joints between the paving blocks
       return color.copy(grass).lerp(dry, .5 + .5 * Math.sin(x * .45) * Math.sin(z * .5));
     },
   }));
-  layPaving(THREE, scene, cobble, dark, random);
+  layPaving(THREE, scene, cobble, dark, random, height);
   const domeGeometry = new THREE.SphereGeometry(90, 24, 12), low = new THREE.Color(P.horizon), high = new THREE.Color(P.sky), c = new THREE.Color(), colors = [];
   const dp = domeGeometry.attributes.position;
   for (let i = 0; i < dp.count; i++) { c.copy(low).lerp(high, Math.max(0, Math.min(1, dp.getY(i) / 34))); colors.push(c.r, c.g, c.b); }
@@ -180,7 +205,7 @@ export function buildSquareSet(ctx, { palette = MORNING, fountain: fountainAt = 
   batchStaticMeshes(THREE, scenery);
 
   // The town: houses all round (Geppetto's among them), the school, the puppet tent.
-  createTownHouses(ctx, { ...L.houses, facade: FACADE });
+  createTownHouses(ctx, { ...houses, facade: FACADE });
   const school = createSchool(ctx, L.school);
   const tent = withTent ? createPuppetTent(ctx, TENT) : null;
   const fountain = fountainAt ? createFountain(ctx, fountainAt) : null;
