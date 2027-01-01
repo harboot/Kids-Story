@@ -30,8 +30,8 @@ import { captionAt, captionSchedule, CUT, cutShade, shotPose } from './story-wat
 const KEY_TURN = Math.PI / 8;
 
 /**
- * Story player. `start` is what the reader chose on the homepage: 'read', 'ar' or 'coloring'
- * (`activities` lists the stories and scenes of the last two). Starts with "Choose Story"
+ * Story player. `start` is what the reader chose on the homepage: 'read', 'ar', 'coloring' or 'puzzle'
+ * (`activities` lists the stories and scenes of the last three). Starts with "Choose Story"
  * (unless ?story= names one), then plays
  * one story, one scene at a time, with finger-drag rotation and tap reactions.
  * Works in landscape and portrait.
@@ -120,9 +120,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     onMissing() {
       if (!watching) return;
       clearNarrationNotice();
-      narrationNotice.textContent = getLanguage() === 'id'
-        ? 'Unduh audio narasi melalui Beranda > Pengaturan.'
-        : 'Download narration audio from Home > Settings.';
+      narrationNotice.textContent = t('watch.downloadNarration');
       narrationNotice.hidden = false;
       narrationNoticeTimer = setTimeout(clearNarrationNotice, 5000);
     },
@@ -297,20 +295,30 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       else showARStatus(message);
     },
   });
-  // A scene may offer coloring (`coloring` in the story definition, a factory per scene
-  // id); the screen and its tools load on the first tap.
+  // A puzzle may be opened from the closing page or directly from the homepage list.
   const puzzleButton = $('#enter-puzzle');
-  puzzleButton.addEventListener('click', async () => {
+  async function openStoryPuzzle() {
     const create = story?.puzzle?.[active?.id];
     if (!create || puzzleOpen || ar.busy || picker.open || fade.active || root.dataset.state !== 'playing') return;
-    puzzleOpen=true; syncPlayback();
-    const closePuzzle=()=>{ puzzleOpen=false; syncPlayback(); puzzleButton.focus({ preventScroll:true }); };
+    puzzleOpen = true; syncPlayback();
+    const closePuzzle = () => {
+      puzzleOpen = false;
+      syncPlayback();
+      puzzleButton.focus({ preventScroll: true });
+    };
     try {
       const { openPuzzle } = await import('./puzzle.js');
       const config = create({ THREE, audio, reducedMotion });
-      openPuzzle({ THREE, root, view, config, onClose:closePuzzle });
+      openPuzzle({ THREE, root, view, config, onClose() {
+        if (purpose === 'puzzle' && !pageSuspended) {
+          puzzleOpen = false;
+          openPicker();
+        } else closePuzzle();
+      } });
     } catch (error) { closePuzzle(); console.error(error); showARStatus(t('puzzle.failed')); }
-  });
+  }
+  puzzleButton.addEventListener('click', openStoryPuzzle);
+  // Coloring factories are keyed by scene, and load their shared screen on first use.
   const colorButton = $('#enter-coloring');
   let colorPages = {}, coloring = null, colorLoading = false;
   async function openColoring() {
@@ -794,24 +802,25 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     const visible = visibleStoryIds(pickerList);
     preloader.warm([preferred, storyId === null ? recentStory(stories) : null, ...visible].filter(id => id && id !== storyId));
   }
-  /** A card opens its story; on the AR and coloring lists also what the reader came for. */
+  /** A card opens its story; on the activity lists also what the reader came for. */
   async function choose(id) {
     audio.unlock();
     const scene = activities[purpose]?.[id], wanted = purpose;
-    // Reading a story that was only open for its AR or coloring starts at the beginning.
+    // Reading a story that was only open for an activity starts at the beginning.
     const opened = await openStory(id, scene ?? (openedFor === 'read' ? null : stories[id].scenes[0].id));
     if (!opened || wanted !== purpose || picker.open || root.inert) return;
     openedFor = wanted;
     if (wanted === 'ar') openAR();
     else if (wanted === 'coloring') openColoring();
+    else if (wanted === 'puzzle') openStoryPuzzle();
   }
   const gallery = createStoryGallery({
     list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),
     stories, current: () => storyId, select: choose, offers: () => (activities[purpose] ? Object.keys(activities[purpose]) : null),
-    // On the AR and coloring lists a card with more than one says how many.
+    // On the activity lists a card with more than one says how many.
     note: id => {
       const count = counts[purpose]?.[id];
-      return count ? t(`picker.${purpose === 'ar' ? 'models' : 'pictures'}`, { count }) : null;
+      return count ? t(`picker.${({ ar: 'models', coloring: 'pictures', puzzle: 'puzzles' })[purpose]}`, { count }) : null;
     },
     onRender: () => warmGallery(),
   });
@@ -832,7 +841,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   function openPicker() {
     if (ar.busy || picker.open) return;
     stopWatching(true); // never leave a film half played behind the list
-    pickerTitle.dataset.i18n = { ar: 'home.ar', coloring: 'home.coloring' }[purpose] ?? 'picker.title';
+    pickerTitle.dataset.i18n = { ar: 'home.ar', coloring: 'home.coloring', puzzle: 'home.puzzle' }[purpose] ?? 'picker.title';
     pickerTitle.textContent = t(pickerTitle.dataset.i18n);
     picker.dataset.purpose = purpose;
     const focus = gallery.render();
@@ -890,7 +899,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   chooseButton.addEventListener('click', openPicker);
   homeButton.hidden = !onHome;
   homeButton.addEventListener('click', () => { picker.close(); onHome(); });
-  /** Back from the homepage, for `next`: 'read', 'ar' or 'coloring'. */
+  /** Back from the homepage, for `next`: 'read', 'ar', 'coloring' or 'puzzle'. */
   function enter(next) { purpose = next; openPicker(); }
 
   // The book button hides or shows the story text; the card keeps its buttons.

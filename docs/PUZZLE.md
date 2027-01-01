@@ -7,7 +7,7 @@ Add it to another story only when asked. Do not copy the screen into a story.
 
 ## User experience (same for every story)
 
-- The puzzle button is beside AR and Coloring on the closing page. One item at a time, in a
+- The homepage Puzzle menu lists only stories with puzzles (from `stories/activities.js`), opens the puzzle directly and returns to the list on Back. The puzzle button on the closing page still returns to the story. One item at a time, in a
   fixed order, with a small counter above the box.
 - **Box** (bottom left): large and white; the item shows in full color, seen from a little above, turning slowly.
   It is empty while the item is out. Let go in a wrong place, the item glides back.
@@ -44,7 +44,7 @@ Add it to another story only when asked. Do not copy the screen into a story.
 
 ## Adding a story
 
-1. Add `stories/<id>/puzzle.js` and register `puzzle: { 'full-story': factory }` in the story's `index.js`.
+1. Add `stories/<id>/puzzle.js` and register `puzzle: { 'full-story': factory }` in the story's `index.js`, and add its entry to the puzzle list in `stories/activities.js`.
 2. The factory takes `{ THREE, audio, reducedMotion }` and returns the config described above `openPuzzle`:
    - `scene`, and `pieces` in the order of the box: `{ id, model, position, rotation, size, act({ together }), reset() }`.
      `size` is the longest side; `position[1]` is the height its lowest point gets.

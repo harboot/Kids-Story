@@ -26,7 +26,7 @@ the Kids-World game shell (`game.js`). Kids-Story has no arranging gameplay.
 
 ## Local changes after copying
 
-- The homepage Settings uses `language-menu.js` and `narration.js` for per-language optional downloads; the story shell follows its Watch clock when playing the separate offline narration cache.
+- The homepage Settings uses `language-menu.js` and `narration.js` for per-language optional downloads; the story shell follows its Watch clock when playing the separate offline narration cache. Missing audio triggers one five-second reminder per app session, not per story; Settings has a small badge while any current narration file is absent from the cache.
 
 - `renderer.js` and `audio.js` take their button labels from `i18n.js` and relabel them
   when the language changes (Kids-Story only: `i18n.js`, `lang/`, `language-menu.js`).
@@ -145,7 +145,7 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 
 - `puzzle.js`, `puzzle-glow.js`, `puzzle-floor.js`, `puzzle-action.js` (local): the puzzle of a story's closing page (`puzzle` in the story's `index.js`).
   The core owns the box, the silhouettes, dragging and taps; the story gives the place, the live models and their
-  `act()`; see `docs/PUZZLE.md`. `renderer.js` `render` takes `keepFog` for it. Its words are `puzzle.*` in `core/lang`. While it is open the shell plays taps' sounds, not music.
+  `act()`; see `docs/PUZZLE.md`. `renderer.js` `render` takes `keepFog` for it. Its words are `puzzle.*` in `core/lang`. While it is open the shell plays taps' sounds, not music. The homepage Puzzle gallery opens the story's puzzle directly and Back returns to the gallery; the closing-page button retains its original route.
 
 - UI icon buttons use the shared transparent WebP assets under `assets/icons/` (user, 2027-01-01). Settings and Puzzle have their own icons; the closing page reuses homepage AR and Coloring icons. Puzzle Back/Replay use app-relative navigation icons, and the separate music page reuses Play/Pause/Replay. AR Place/Cancel Move keep localized text in child spans so the illustrations stay visible. Coloring loads the eraser and undo icons from app-relative WebP assets.
 

@@ -258,12 +258,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 /* The opening page is an intentional welcome screen, not an auto-dismissed splash. */
 #startup-update { background: radial-gradient(ellipse at 50% 32%, #257c97 0%, #12506e 46%, #092a48 100%); }
 #startup-update progress[hidden], .startup-enter[hidden] { display: none; }
-/* Three picture cards: reading is the large one, AR and coloring stand side by side under it. */
+/* Four picture cards: two columns in portrait, one row on short landscape screens. */
 .startup-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; width: min(92vw, 420px); margin-top: 6px; }
 .startup-enter { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 52px; padding: 6px 6px 8px; border: 2px solid #ffe4a0; border-radius: 20px;
   background: linear-gradient(145deg, #ffedb7, #e9b95d); color: #173e55; font-family: inherit; font-size: clamp(14px, 4vw, 18px); font-weight: 800; line-height: 1.2;
   box-shadow: 0 6px 0 #81572877, 0 14px 24px #0004; cursor: pointer; touch-action: manipulation; }
-.startup-enter[data-start="read"] { grid-column: 1 / -1; font-size: clamp(18px, 5vw, 23px); }
 .startup-art { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 13px; }
 .startup-label { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; }
 .startup-label-icon { display: block; flex: 0 0 auto; }
@@ -271,15 +270,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 .startup-note[hidden] { display: none; }
 .startup-enter[aria-disabled="true"] { filter: grayscale(.85); opacity: .75; cursor: default; }
 #startup-update[hidden] { display: none; }
-.startup-enter[data-start="read"] .startup-art { aspect-ratio: 9 / 4; max-height: 24dvh; }
+/* Reuse the Puzzle WebP icon in its own bright illustrated tile. */
+.startup-puzzle-art { display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #fff8d9 0%, #b3ebdd 48%, #379cae 100%); }
+.startup-puzzle-art img { width: min(52%, 96px); height: auto; filter: drop-shadow(0 6px 5px #174c6155); }
+#language { position: relative; }
+.settings-audio-badge:not([hidden]) { position: absolute; right: 1px; top: 1px; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #f4a329; box-shadow: 0 1px 3px #173e5588; pointer-events: none; }
 /* The sparkles make room for the cards. */
 #startup-update:has(.startup-enter:not([hidden])) .startup-sparkles { display: none; }
 @media (orientation: landscape) and (max-height: 620px) {
-  .startup-choices { grid-template-columns: 1.4fr 1fr 1fr; width: min(94vw, 760px); }
-  .startup-enter[data-start="read"] { grid-column: auto; font-size: 17px; }
+  .startup-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(94vw, 900px); gap: 10px; }
   .startup-enter { font-size: 14px; }
   #startup-update .startup-logo { width: min(40vw, 260px); }
-  .startup-enter[data-start="read"] .startup-art { aspect-ratio: 7 / 4; max-height: none; }
+  .startup-label-icon { width: 26px; height: 26px; }
 }
 .startup-enter:hover { filter: brightness(1.06); transform: translateY(-2px); }
 .startup-enter:active { transform: translateY(3px); box-shadow: 0 3px 0 #81572877; }
