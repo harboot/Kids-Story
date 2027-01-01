@@ -58,7 +58,7 @@ const scenes = Object.freeze([Object.freeze({
   id: 'away',
   title: 'Far, Far Away',
   text: 'Far away, Rapunzel made a little home. She missed the prince, but she was brave, and every evening she sang.',
-  narration: Object.freeze(['Far away, Rapunzel walked into a quiet valley.', 'She missed the prince, but she was brave.', '“I will make a new home here,” she said.', 'Tap, tap! Up went the walls and the roof.', 'Soon she had a little house of her own.', 'A small sparrow flew down to her hand.', 'Every evening, Rapunzel sang her song.', 'Her sweet voice floated far across the land.']),
+  narration: Object.freeze(['Rapunzel walked and walked, far, far away.', 'Her hair was short, and she was all alone.', 'Then she came to a quiet green valley.', '“I will make my home here,” she said.', 'She gathered stones, and she gathered wood.', 'Tap, tap, tap! Up went the walls.', 'Then came the roof, the door and a window.', 'It was small, but it was all her own.', 'A little sparrow flew down to her hand.', 'She missed the prince, but she was brave.', 'So every evening, Rapunzel sang her song.', 'And the song drifted far over the hills.']),
 }), Object.freeze({
   id: 'fall',
   title: 'The Prince Falls',

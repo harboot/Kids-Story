@@ -11,7 +11,7 @@ import { MUSIC } from './music.js';
 import { addLongBraid, addShortHair, createPerson } from './characters.js';
 import { closeUpPlan, createCloseUps } from './closeups.js';
 import { createButterfly } from './critters.js';
-import { addFoodBasket } from './garden-props.js';
+import { addClothBundle, addFoodBasket } from './garden-props.js';
 import { metadata } from './metadata.js';
 import { createPainter } from './painted.js';
 import { addSparrow, addWindowBeam, addWindowLight, createTowerRoom, ROOM, roomGround } from './room.js';
@@ -129,12 +129,7 @@ export function createSnipScene({ THREE, scene, audio, reducedMotion = () => fal
   for (const side of [-1, 1]) cutHair.add(lobe, 0x5f9a50, { at: [side * .1, .14, -.03], turn: [0, side * .4, side * .3], scale: [.09, .035, .05] });
   cutHair.mesh('Plaited hair', fallen, hairMaterial(1));
   // Her little bundle for the journey.
-  const bundle = addGroup(THREE, rapunzel.grip, 'Bundle', 0, -.12, .04);
-  const wrap = createPainter(THREE);
-  wrap.add(round, 0xd8a06a, { at: [0, -.08, 0], scale: [.14, .12, .13] }).add(round, 0xc88a54, { at: [0, .025, 0], scale: [.05, .035, .05] });
-  for (const side of [-1, 1]) wrap.add(round, 0xe0b080, { at: [side * .055, .055, 0], turn: [0, 0, side * -.7], scale: [.06, .025, .03] });
-  for (let i = 0; i < 9; i++) wrap.add(round, 0xf4e4c4, { at: [Math.sin(i * 2.4) * .125, -.1 + .05 * Math.sin(i * 1.7), Math.cos(i * 2.4) * .117], scale: [.016, .016, .016] });
-  wrap.mesh('Cloth bundle', bundle);
+  const bundle = addClothBundle(THREE, rapunzel.grip, 'Bundle', 0, -.12, .04);
   const sparrow = addGroup(THREE, scene, 'Sill sparrow', .62, W.sill + .02, -ROOM.radius + .3, 2.2);
   const sparrowBody = addGroup(THREE, sparrow, 'Sparrow body');
   addSparrow(THREE, kit, sparrowBody);

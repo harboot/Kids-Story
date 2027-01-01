@@ -107,3 +107,13 @@ export function addFoodBasket(THREE, kit, parent, name, x, y, z, { empty = false
   painter.mesh('Willow basket', basket, { side: THREE.DoubleSide });
   return basket;
 }
+
+/** Rapunzel's few things tied up in a dotted cloth. */
+export function addClothBundle(THREE, parent, name, x, y, z) {
+  const bundle = addGroup(THREE, parent, name, x, y, z), wrap = createPainter(THREE), ball = new THREE.SphereGeometry(1, 9, 6);
+  wrap.add(ball, 0xd8a06a, { at: [0, -.08, 0], scale: [.14, .12, .13] }).add(ball, 0xc88a54, { at: [0, .025, 0], scale: [.05, .035, .05] });
+  for (const side of [-1, 1]) wrap.add(ball, 0xe0b080, { at: [side * .055, .055, 0], turn: [0, 0, side * -.7], scale: [.06, .025, .03] });
+  for (let i = 0; i < 9; i++) wrap.add(ball, 0xf4e4c4, { at: [Math.sin(i * 2.4) * .125, -.1 + .05 * Math.sin(i * 1.7), Math.cos(i * 2.4) * .117], scale: [.016, .016, .016] });
+  wrap.mesh('Cloth bundle', bundle);
+  return bundle;
+}
