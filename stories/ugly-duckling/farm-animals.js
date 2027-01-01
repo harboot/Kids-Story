@@ -1,174 +1,72 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
-import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { loftGeometry } from './bird-shapes.js';
+import { createTapper } from './tapper.js';
 
-// Farm animals of The Ugly Duckling that act in a scene: the rooster and the hen
-// (one rig, scene 3 and scene 5), the turkey whose tail fans out, and the cat (scene 5).
-// Like the birds (birds.js) they face +z, stand on y = 0 and blend a tap reaction
-// (eased, so a tap mid-reaction never jumps) on top of the pose a scene sets.
+// The farm's furry ones: the pigs of the farmyard (scene 3) and the cat of the cottage
+// (scene 5). They face +z and stand on y = 0. The chickens and the turkey are in poultry.js.
 
-function tapper(duration) {
-  let k = 0, to = 0;
-  const tap = createTapReaction({ duration, apply(p) { to = pulse(p); }, rest() { to = 0; } });
-  return {
-    tap,
-    get value() { return k; },
-    update(dt) { tap.update(dt); k += (to - k) * Math.min(1, dt * 8); },
-    reset() { tap.reset(); k = 0; },
-  };
-}
+// A pig's table: [z, half width, half height, centre height], rump to cheeks.
+const PIG = [[-1, .12, .14, .3], [-.86, .6, .62, .1], [-.5, .95, .96, .02], [0, 1, 1, 0], [.45, .92, .92, .04], [.78, .74, .76, .1], [1, .4, .44, .1]];
+const PIG_HEAD = [[-.9, .4, .44, 0], [-.55, .88, .9, .02], [0, 1, 1, 0], [.45, .72, .74, -.06], [.78, .46, .44, -.14], [.98, .4, .38, -.16]];
 
 /**
- * A rooster (red comb, green-black sickle tail) or, with `hen: true`, a brown hen.
- * pose(dt, { walk, crow (head up, beak open), laugh (body bobbing, beak open), proud
- * (chest out), peck, look, expression }).
+ * A pink pig. pose(dt, { roll (over on his back and up again, 0 to 1), sniff, glad }).
+ * `adult` makes a big sleepy sow lying on her side of straw (she only breathes).
  */
-export function createChicken(THREE, scene, kit, x, z, yaw, sound, { hen = false, name, tapSound = hen ? 'cluck' : 'crow', parent = scene, size = 1 } = {}) {
-  const { mesh, matte, round, facet, box } = kit;
-  const object = addGroup(THREE, parent, name ?? (hen ? 'Hen' : 'Rooster'), x, 0, z, yaw);
-  const model = addGroup(THREE, object, 'Chicken model');
-  model.scale.setScalar(size * (hen ? 1.15 : 1.35));
-  const feather = matte(hen ? 0xb8743e : 0xd8a24a), dark = matte(hen ? 0x8a5430 : 0x2f5a46), red = matte(0xd8342a), yellow = matte(0xf0b040);
-  const body = addGroup(THREE, model, 'Chicken body', 0, .55, 0);
-  mesh(round, feather, 0, 0, 0, .3, .28, .38, body);
-  mesh(round, matte(hen ? 0xd09058 : 0xc8763a), 0, -.04, .16, .24, .24, .24, body);
-  const tail = addGroup(THREE, body, 'Chicken tail', 0, .12, -.3);
-  for (let i = 0; i < (hen ? 3 : 5); i++) {
-    const plume = mesh(facet, i % 2 ? dark : matte(hen ? 0x6a4428 : 0x1f3a30), (i - 2) * .06, .18 + (hen ? 0 : .08), -.08, .06, hen ? .2 : .36, .14, tail);
-    plume.rotation.set(-.7 - i * .05, 0, (i - 2) * .2);
-  }
-  const wings = [-1, 1].map(side => {
-    const wing = addGroup(THREE, body, 'Chicken wing', side * .27, .02, -.02);
-    mesh(round, matte(hen ? 0x9a5e34 : 0xb4542e), side * .04, 0, 0, .08, .17, .27, wing);
-    return wing;
+export function createPig(THREE, parent, kit, x, z, yaw, { name = 'Piglet', size = 1, adult = false } = {}) {
+  const { mesh, matte, round } = kit, skin = kit.birdSkin ??= new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const object = addGroup(THREE, parent, name, x, 0, z, yaw), body = addGroup(THREE, object, `${name} body`, 0, .55 * size, 0);
+  const shade = (k, up, speck) => [0xe99f9b, 0xf0aeaa, 0xf6bdb6, 0xfac9c0][Math.min(3, Math.floor((up + 1) * 1.5 + speck))];
+  const shapes = kit.pigShapes ??= { body: loftGeometry(THREE, PIG, 12, shade), head: loftGeometry(THREE, PIG_HEAD, 12, shade), hoof: new THREE.CylinderGeometry(.8, 1, 1, 7), ear: new THREE.ConeGeometry(1, 1, 4) };
+  const s = size, pink = matte(0xf4b8b1), rose = matte(0xe58a88), dark = matte(0x6e4a48);
+  mesh(shapes.body, skin, 0, 0, 0, .4 * s, .36 * s, .58 * s, body);
+  const head = addGroup(THREE, body, `${name} head`, 0, .1 * s, .55 * s);
+  mesh(shapes.head, skin, 0, 0, 0, .3 * s, .28 * s, .32 * s, head);
+  const snout = addGroup(THREE, head, `${name} snout`, 0, -.045 * s, .31 * s);
+  mesh(shapes.hoof, rose, 0, 0, 0, .135 * s, .09 * s, .11 * s, snout).rotation.x = Math.PI / 2;
+  const ears = [-1, 1].map(side => {
+    for (const [px, py] of [[.045, .005]]) mesh(round, dark, side * px * s, py * s, .047 * s, .024 * s, .034 * s, .01 * s, snout);
+    const eye = mesh(round, matte(0x1f1b20), side * .15 * s, .09 * s, .215 * s, .036 * s, (adult ? .008 : .042) * s, .024 * s, head);
+    eye.name = 'Pig eye';
+    if (!adult) mesh(round, kit.birdShine ??= new THREE.MeshBasicMaterial({ color: 0xffffff }), side * .143 * s, .106 * s, .236 * s, .012 * s, .012 * s, .007 * s, head);
+    mesh(round, matte(0xf39c98), side * .19 * s, -.01 * s, .18 * s, .05 * s, .035 * s, .03 * s, head);
+    const ear = addGroup(THREE, head, `${name} ear`, side * .17 * s, .2 * s, .02 * s);
+    mesh(shapes.ear, pink, side * .03 * s, .05 * s, .03 * s, .1 * s, .2 * s, .04 * s, ear).rotation.set(.75, 0, side * -.5);
+    return { ear, eye, side };
   });
-  const neck = addGroup(THREE, body, 'Chicken neck', 0, .2, .26);
-  mesh(new THREE.CylinderGeometry(.11, .15, .32, 7), matte(hen ? 0xc07a42 : 0xe8b45a), 0, .14, 0, 1, 1, 1, neck);
-  const head = addGroup(THREE, neck, 'Chicken head', 0, .34, .02);
-  mesh(round, matte(hen ? 0xc88048 : 0xf0c060), 0, 0, 0, .14, .14, .15, head);
-  for (let i = 0; i < 3; i++) mesh(round, red, 0, .13 + (i === 1 ? .04 : 0), -.05 + i * .06, .03, hen ? .04 : .07, .04, head);
-  mesh(round, red, 0, -.13, .1, .035, .06, .03, head);
-  const upper = addGroup(THREE, head, 'Beak', 0, -.01, .13);
-  mesh(new THREE.ConeGeometry(.045, .12, 4), yellow, 0, 0, .05, 1, 1, 1, upper).rotation.x = Math.PI / 2;
-  const lower = addGroup(THREE, head, 'Lower beak', 0, -.04, .12);
-  mesh(new THREE.ConeGeometry(.035, .09, 4), yellow, 0, 0, .04, 1, 1, 1, lower).rotation.x = Math.PI / 2;
-  for (const side of [-1, 1]) {
-    mesh(round, matte(0xffffff), side * .1, .03, .07, .04, .045, .03, head);
-    mesh(round, matte(0x1d1b22), side * .115, .03, .085, .02, .025, .015, head);
-  }
-  const legs = [-1, 1].map(side => {
-    const leg = addGroup(THREE, model, 'Chicken leg', side * .1, .32, 0);
-    mesh(box, yellow, 0, -.16, 0, .04, .32, .04, leg);
-    for (const toe of [-.4, 0, .4]) mesh(box, yellow, Math.sin(toe) * .06, -.31, Math.cos(toe) * .06, .025, .02, .12, leg).rotation.y = toe;
+  // A curly tail.
+  const curl = kit.pigTail ??= new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 12 }, (_, i) => new THREE.Vector3(Math.sin(i * .95) * .05, .02 + Math.cos(i * .95) * .05, -i * .014))), 20, .014, 5);
+  const tail = addGroup(THREE, body, `${name} tail`, 0, .13 * s, -.57 * s);
+  mesh(curl, rose, 0, 0, 0, 1.5 * s, 1.5 * s, 1.5 * s, tail);
+  const legs = adult ? [] : [[-.2, .3], [.2, .3], [-.2, -.3], [.2, -.3]].map(([lx, lz]) => {
+    const leg = addGroup(THREE, body, `${name} leg`, lx * s, -.22 * s, lz * s);
+    mesh(shapes.hoof, pink, 0, -.13 * s, 0, .075 * s, .28 * s, .08 * s, leg);
+    mesh(shapes.hoof, dark, 0, -.295 * s, .006 * s, .068 * s, .07 * s, .076 * s, leg);
     return leg;
   });
-  const react = tapper(2.2);
-  let step = 0, bob = 0, call = 0;
-  return {
-    object, model, head,
-    hit: createHitBox(THREE, object, { y: .7 * size, radius: .75 * size }),
-    get busy() { return react.tap.active; },
-    onTap() { react.tap.trigger(); sound(tapSound); },
-    reset() { step = bob = call = 0; react.reset(); },
-    pose(dt, { walk = 0, crow = 0, laugh = 0, proud = 0, peck = 0, look = 0 } = {}) {
-      react.update(dt);
-      const r = react.value;
-      step += dt * 9 * walk;
-      bob += dt * 8;
-      call += dt * 14;
-      const happy = Math.max(laugh, r * .6);
-      body.rotation.set(-.2 * crow - .15 * proud + .5 * peck + .08 * happy * Math.sin(bob), 0, .06 * walk * Math.sin(step));
-      body.position.y = .55 + .04 * happy * Math.abs(Math.sin(bob)) + .02 * walk * Math.abs(Math.sin(step));
-      neck.rotation.set(-.5 * crow + .9 * peck - .1 * happy * Math.sin(bob), .7 * look, 0);
-      head.rotation.set(-.4 * crow + .2 * peck, 0, .15 * happy * Math.sin(bob * .5));
-      lower.rotation.x = .5 * Math.max(crow, happy * (.5 + .5 * Math.sin(call)));
-      tail.rotation.x = .15 * proud + .1 * happy * Math.sin(bob);
-      wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * (.6 * crow + .5 * r) * (.6 + .4 * Math.sin(bob * 1.2)); });
-      legs.forEach((leg, i) => { leg.rotation.x = .5 * walk * Math.sin(step + i * Math.PI); });
-    },
-  };
-}
-
-/** A turkey: a round bronze body, a red wattle and a tail that fans out (`puff`). */
-export function createTurkey(THREE, scene, kit, x, z, yaw, sound, { parent = scene } = {}) {
-  const { mesh, matte, round, box } = kit;
-  const object = addGroup(THREE, parent, 'Turkey', x, 0, z, yaw);
-  const model = addGroup(THREE, object, 'Turkey model');
-  model.scale.setScalar(1.5);
-  const bronze = matte(0x6a4a34), dark = matte(0x3e2c22);
-  const body = addGroup(THREE, model, 'Turkey body', 0, .6, 0);
-  mesh(round, bronze, 0, 0, 0, .36, .32, .42, body);
-  mesh(round, dark, 0, -.06, .16, .3, .26, .3, body);
-  const fan = addGroup(THREE, body, 'Turkey fan', 0, .1, -.34);
-  const plume = new THREE.Shape();
-  plume.moveTo(-.033, 0);
-  plume.lineTo(-.073, .43);
-  plume.quadraticCurveTo(-.10, .65, 0, .70);
-  plume.quadraticCurveTo(.10, .65, .073, .43);
-  plume.lineTo(.033, 0);
-  plume.closePath();
-  const plumeShape = new THREE.ExtrudeGeometry(plume, {
-    depth: .018, bevelEnabled: true, bevelSize: .004, bevelThickness: .004,
-    bevelSegments: 1, curveSegments: 5,
-  });
-  const featherMaterial = matte(0xffffff).clone();
-  featherMaterial.vertexColors = true;
-  const featherShapes = [0x5a3e2a, 0x8a6440].map(baseColor => {
-    const geometry = plumeShape.clone();
-    const position = geometry.getAttribute('position');
-    const base = new THREE.Color(baseColor), tip = new THREE.Color(0xe8d8b8);
-    const color = new THREE.Color(), colors = [];
-    for (let vertex = 0; vertex < position.count; vertex++) {
-      const blend = THREE.MathUtils.smoothstep(position.getY(vertex), .50, .65);
-      color.copy(base).lerp(tip, blend);
-      colors.push(color.r, color.g, color.b);
-    }
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    return geometry;
-  });
-  plumeShape.dispose();
-  const fanFeathers = [];
-  for (let i = 0; i < 9; i++) {
-    const a = (i - 4) * .3;
-    // Stagger the solid plumes so their faces stay separated even when the fan folds.
-    const feather = addGroup(THREE, fan, 'Fan feather', 0, 0, (i - 4) * .035);
-    feather.rotation.z = a * .4;
-    mesh(featherShapes[i % 2], featherMaterial, 0, 0, 0, 1, 1, 1, feather);
-    feather.userData.angle = a;
-    fanFeathers.push(feather);
-  }
-  const neck = addGroup(THREE, body, 'Turkey neck', 0, .2, .3);
-  mesh(new THREE.CylinderGeometry(.07, .11, .38, 6), matte(0x8aa0c8), 0, .17, 0, 1, 1, 1, neck);
-  const head = addGroup(THREE, neck, 'Turkey head', 0, .4, .02);
-  mesh(round, matte(0x9ab0d8), 0, 0, 0, .11, .11, .12, head);
-  const wattle = addGroup(THREE, head, 'Wattle', 0, -.08, .08);
-  mesh(round, matte(0xd8342a), 0, -.06, 0, .05, .1, .04, wattle);
-  mesh(new THREE.ConeGeometry(.035, .1, 4), matte(0xe8c070), 0, .0, .14, 1, 1, 1, head).rotation.x = Math.PI / 2;
-  for (const side of [-1, 1]) {
-    mesh(round, matte(0xffffff), side * .08, .03, .06, .03, .035, .02, head);
-    mesh(round, matte(0x1d1b22), side * .09, .03, .075, .016, .02, .012, head);
-  }
-  for (const side of [-1, 1]) mesh(box, matte(0xd8a060), side * .12, .2, 0, .05, .4, .05, model);
-  const react = tapper(2.3);
-  let bob = 0;
-  return {
-    object, model,
-    hit: createHitBox(THREE, object, { y: .9, radius: 1 }),
-    get busy() { return react.tap.active; },
-    onTap() { react.tap.trigger(); sound('gobble'); },
-    reset() { bob = 0; react.reset(); },
-    pose(dt, { puff = 0, laugh = 0, look = 0 } = {}) {
-      react.update(dt);
-      bob += dt * 8;
-      const open = Math.max(puff, react.value);
-      fan.rotation.x = -.5 + .5 * open;
-      fanFeathers.forEach(feather => { feather.rotation.z = feather.userData.angle * (.4 + .9 * open); });
-      body.scale.setScalar(1 + .1 * open);
-      body.rotation.x = .08 * laugh * Math.sin(bob);
-      neck.rotation.set(-.2 * open + .15 * laugh * Math.sin(bob), .6 * look, 0);
-      wattle.rotation.z = .3 * Math.max(laugh, react.value) * Math.sin(bob);
-    },
-  };
+  if (adult) { body.rotation.z = 1.2; body.position.y = .36 * s; }
+  let time = 0, nose = 0;
+  return { object, body, head,
+    reset() { time = nose = 0; },
+    pose(dt, { roll = 0, sniff = 0, glad = 0 } = {}) {
+      time += dt;
+      nose += (sniff - nose) * Math.min(1, dt * 5);
+      const breath = 1 + .025 * Math.sin(time * (adult ? 1.3 : 2.4));
+      body.scale.set(breath, breath, 1);
+      if (!adult) {
+        body.rotation.z = 2.3 * roll;
+        body.position.y = s * (.55 - .2 * Math.sin(Math.PI * .5 * Math.min(1, roll * 1.4)) + .1 * glad * Math.abs(Math.sin(time * 6)));
+        head.rotation.set(.3 * nose + .05 * Math.sin(time * 1.1), .28 * Math.sin(time * .55) * (1 - roll), 0);
+        legs.forEach((leg, i) => { leg.rotation.x = .55 * roll * Math.sin(time * 8 + i * 1.6); });
+      }
+      snout.position.z = s * (.31 + .012 * Math.sin(time * 9) * (.3 + nose));
+      tail.rotation.z = (.25 + .9 * Math.max(glad, roll)) * Math.sin(time * (adult ? 1 : 5));
+      for (const { ear, eye, side } of ears) {
+        ear.rotation.z = side * .12 * Math.max(0, Math.sin(time * 1.7 + side)) ** 4;
+        if (!adult) eye.scale.y = .042 * s * ((time % 3.3) < .13 ? .12 : 1);
+      }
+    } };
 }
 
 /** A fat ginger cat that sits; pose(dt, { arch (back up, tail high), purr, look }). */
@@ -249,7 +147,7 @@ export function createCat(THREE, scene, kit, x, z, yaw, sound, { parent = scene 
   tailShape.setAttribute('color', new THREE.Float32BufferAttribute(tailColors, 3));
   mesh(tailShape, tailMaterial, 0, 0, 0, 1, 1, 1, tail);
   mesh(round, stripe, .13, .68, -.07, .052, .055, .052, tail);
-  const react = tapper(2.2);
+  const react = createTapper(2.2);
   let wag = 0;
   return {
     object, model, head,
