@@ -30,6 +30,7 @@ import { FLIGHT, FLIGHT_CINEMATIC, SCROLLS_LAYOUT, SCROLLS_POSE, SCROLLS_STEPS, 
 import { SADDLE_HEIGHT, createWhiteHorse, seatRider } from '../stories/monkey-king/horse.js';
 import { SHAPES, createGoldenStaff, createMagicCloud, createMagicPuff, createMirrorClones, createShapeShift, leapArc } from '../stories/monkey-king/magic.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
+import { shotPose } from '../core/story-watch.js';
 import { CAMERA_CLEARANCE, MAX_JOINT_STEP, PORTRAIT_SCALE, assertCameraClear, buildScene, checkColorMerge, checkMergeSafety, checkScaleAndTempo, visibleSize } from './helpers/story-checks.mjs';
 
 // "The Monkey King" (stories/monkey-king/SCENES.md): the shared cast and magic (Phase 1)
@@ -47,8 +48,19 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`Monkey King cameras clear the mou
   for (const plan of [SEASONS_CINEMATIC]) assertCameraClear(plan, mountainSceneGround, 30, scale, MOUNTAIN_POSE);
   for (const plan of [RING_CINEMATIC]) assertCameraClear(plan, freedGround, 30, scale, FREED_POSE);
   for (const plan of [NAP_CINEMATIC]) assertCameraClear(plan, westGround, 30, scale, WEST_POSE);
-  for (const plan of [TRICKSTER_INTRO, SEE_CINEMATIC]) assertCameraClear(plan, tricksterGround, 30, scale, TRICKSTER_POSE);
-  for (const plan of [SCROLLS_INTRO, FLIGHT_CINEMATIC]) assertCameraClear(plan, scrollsGround, 30, scale, SCROLLS_POSE);
+  for (const plan of [SEE_CINEMATIC]) assertCameraClear(plan, tricksterGround, 30, scale, TRICKSTER_POSE);
+  for (const plan of [FLIGHT_CINEMATIC]) assertCameraClear(plan, scrollsGround, 30, scale, SCROLLS_POSE);
+  for (const [id, ground] of [['trickster', tricksterGround], ['scrolls', scrollsGround]]) {
+    const factories = story.load().sceneFactories;
+    const { loader, scene } = buildScene(factories, factories.findIndex(entry => entry.id === id));
+    assert.equal(scene.config.intro, undefined, 'Watch scenes have no automatic opening');
+    const { shots, duration } = scene.watch;
+    for (let time = 0; time <= duration; time += 1 / 30) {
+      const [x, y, z] = shotPose(shots, time, duration, scale).position;
+      assert.ok(y > ground(x, z) + CAMERA_CLEARANCE, `${id} Watch clears the ground at ${time.toFixed(2)} s (scale ${scale})`);
+    }
+    loader.unload();
+  }
 });
 
 const run = (scene, seconds) => { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); };
@@ -666,7 +678,14 @@ for (const [id, pose, ground] of WUKONG_POSES) test(`${id}: the camera orbits ro
   const { loader, scene } = buildScene(story.load().sceneFactories, story.load().sceneFactories.findIndex(entry => entry.id === id));
   assert.ok(!scene.config.rotateInPlace, 'the camera orbits instead of turning in place');
   assert.deepEqual(scene.target, pose.target);
-  for (let i = 0; i < Math.round((scene.config.intro.duration + 1) * 60); i++) scene.update(1 / 60);
+  assert.equal(scene.config.intro, undefined, 'Watch scenes have no automatic opening');
+  scene.watch.start();
+  for (let i = 0; i < Math.ceil(scene.watch.duration * 60); i++) {
+    scene.watch.update(1 / 60);
+    scene.update(1 / 60);
+  }
+  scene.reset(); // the shell returns to Play at the end of Watch
+  for (let i = 0; i < 60; i++) scene.update(1 / 60);
   scene.scene.updateMatrixWorld(true);
   const at = scene.scene.getObjectByName('Sun Wukong').getWorldPosition(new THREE.Vector3());
   assert.ok(Math.hypot(at.x - pose.target[0], at.z - pose.target[2]) < .3, `he is at the centre (${at.x.toFixed(2)}, ${at.z.toFixed(2)})`);
