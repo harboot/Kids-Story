@@ -195,13 +195,13 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
       observer.disconnect?.();
       renderer.dispose?.();
     },
-    render(scene, playing, topCamera = null) {
+    render(scene, playing, topCamera = null, keepFog = false) {
       if (lost || disposed || !scene || !(playing || renderPending)) return false;
       renderPending = false;
       renderObjectPreview();
       if (topCamera) {
         const fog = scene.fog;
-        scene.fog = null;
+        if (!keepFog) scene.fog = null;
         try { renderer.render(scene, topCamera); }
         finally { scene.fog = fog; }
         return true;
