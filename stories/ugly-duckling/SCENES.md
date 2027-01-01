@@ -105,8 +105,8 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 ### Scene 9: A Beautiful Swan (`reflection`)
 
 - File: `reflection-scene.js`, `reflection-watch.js`, `park.js`.
-- `park.js`: rumput berlubang oval dengan cekungan di bawah danau; lapisan air bening mempertahankan bayangan. Tepian batu, pohon berbunga dan jembatan lengkung dibagi dengan scene 8 dan 10.
-- Tokoh utama sekarang angsa: `createBird(..., 'ugly', ..., { growth: 1, name: 'New swan' })`. Bayangannya burung yang sama dengan `scale.y = -1` di garis air (`Reflection`), meniru pose dan bergoyang pelan.
+- `park.js`: rumput berlubang oval dengan cekungan di bawah danau; lapisan air bening mempertahankan bayangan. Panggung musik putih di utara, bangku, piknik, dan lampu di selatan. Kembalikan `air` (kilau air dan awan): panggil `update/reset`. Tepian batu, pohon berbunga dan jembatan lengkung dibagi dengan scene 8 dan 10.
+- Tokoh utama sekarang angsa: `createBird(..., 'ugly', ..., { growth: 1, name: 'New swan' })`. Bayangannya burung yang sama dengan `scale.y = -1` di garis air (`Reflection`), meniru pose dan bergoyang pelan; ia tidak ikut membuat bayangan matahari.
 
 ### Scene 10: Home with the Swans (`home`)
 
