@@ -2,6 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { smooth } from '../../core/story-timeline.js';
 import { buildCamel, shapesOf } from './bazaar.js';
+import { addDesertLand, BOWLS, sandHeight } from './desert-land.js';
 import { TAU, chance, createInstances, createPropSet, createReaction, lambert } from './props.js';
 
 // The desert (scene 2): red rocks with a great stone door in them, dunes all round, and the
@@ -12,13 +13,13 @@ export const DESERT = Object.freeze({
 });
 const D = DESERT, near = (x, z, [px, pz], r) => Math.hypot(x - px, z - pz) < r;
 /** The height the camera must clear. */
-export const desertGround = (x, z) => (z < -7.4 && Math.abs(x) < 12 ? 9 : near(x, z, D.camel, 1.7) || near(x, z, D.tent, 2.1) ? 3.1 : near(x, z, D.whirl, 1) ? 2.6 : near(x, z, D.stones, 1.1) || near(x, z, D.pond, 1.9) ? 2.4 : near(x, z, D.fire, 1) || near(x, z, D.flowers, 1.5) || near(x, z, D.lizard, 1.3) || near(x, z, D.foxes, 1.6) ? 1.3 : Math.hypot(x, z) > 15 ? 4 : .2);
+export const desertGround = (x, z) => (z < -7.4 && Math.abs(x) < 12 ? 9 : near(x, z, D.camel, 1.7) || near(x, z, D.tent, 2.1) || near(x, z, [-5.6, -4], .7) || near(x, z, [7.6, 9], .7) ? 3.1 : near(x, z, D.whirl, 1) ? 2.6 : near(x, z, D.stones, 1.1) || near(x, z, D.pond, 1.9) || near(x, z, [-9.6, 8.2], .7) || near(x, z, [11.6, 1.4], .7) || BOWLS.some(at => near(x, z, at, .7)) ? 2.4 : near(x, z, D.fire, 1) || near(x, z, [5.6, -3.6], .7) || near(x, z, D.flowers, 1.5) || near(x, z, D.lizard, 1.3) || near(x, z, D.foxes, 1.6) ? 1.3 : Math.hypot(x, z) > 15 ? 4 : .2);
 
 /** One closed sheet of sand: flat where people stand, rolling hills further out, with wind ripples in its colours. */
 function buildSand(THREE, desert) {
   const rings = 62, sides = 96, corners = [], colors = [], tint = new THREE.Color(), light = new THREE.Color(0xffd894), deep = new THREE.Color(0xe49a58), warm = new THREE.Color(0xf6b870);
-  const radius = i => 1.1 * i + .021 * i * i, height = (a, r) => (r < 13.5 ? 0 : (1 - Math.exp(-(r - 13.5) / 14)) * (3.4 + 2.6 * Math.sin(a * 5 + r * .07) + 1.8 * Math.sin(a * 8 - r * .12 + 1)));
-  const at = (i, j) => { const r = radius(i), a = j / sides * TAU; return [Math.sin(a) * r, -.02 + height(a, r), Math.cos(a) * r]; };
+  const radius = i => 1.1 * i + .021 * i * i;
+  const at = (i, j) => { const r = radius(i), a = j / sides * TAU; return [Math.sin(a) * r, -.02 + sandHeight(a, r), Math.cos(a) * r]; };
   const put = points => { const mid = [0, 1, 2].map(n => points.reduce((sum, p) => sum + p[n], 0) / 3), wave = .5 + .5 * Math.sin(mid[2] * 2.1 + 1.6 * Math.sin(mid[0] * .5)); tint.copy(warm).lerp(light, wave).lerp(deep, .3 * chance(Math.round(mid[0] * 7 + mid[2] * 13)) + .12 * (1 - wave)); for (const p of points) { corners.push(...p); colors.push(tint.r, tint.g, tint.b); } };
   for (let i = 0; i < rings; i++) for (let j = 0; j < sides; j++) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1); if (i) put([a, c, d]); put([a, b, c]); }
   const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3)); geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); geometry.computeVertexNormals();
@@ -117,12 +118,12 @@ export function createDesert(THREE, scene, kit, { sound = () => {} } = {}) {
   const own = shapesOf(THREE, kit), desert = addGroup(THREE, scene, 'Desert'); buildSand(THREE, desert);
   buildRocks(THREE, desert, kit, [[-8, -13, 4.4, 7.4], [8.2, -13.2, 4.6, 6.4], [0, -17.4, 5.6, 9.6], [-14.6, -15, 3.6, 4.6], [15, -14, 3.2, 5.2], [-21, 9, 4, 6.5], [21, 14, 4.4, 5], [-6.6, 22, 3.4, 4.2], [24, -7, 3, 7.4], [-25, -8, 3.6, 8.4]]);
   const pebbles = createInstances(THREE, desert, 'Pebbles', new THREE.IcosahedronGeometry(1, 0), kit.matte(0xffffff), 60); for (let i = 0; i < 60; i++) { const a = i * 2.4, r = 3.4 + 10 * chance(i), s = .05 + .11 * chance(i + 6); pebbles.put(i, [Math.sin(a) * r, s * .3, Math.cos(a) * r], [s * 1.3, s * .7, s], [0, i, 0]); pebbles.color(i, [0xd88a58, 0xb8664a, 0xf0c898][i % 3]); }
-  const door = createDoor(THREE, scene, kit, own), set = createPropSet(THREE, scene, sound), knock = createReaction(() => sound('rumble')), hit = createHitBox(THREE, door.object, { y: 2.6, radius: 2.4, name: 'Stone door hit area' });
+  const land = addDesertLand(THREE, desert), door = createDoor(THREE, scene, kit, own), set = createPropSet(THREE, scene, sound), knock = createReaction(() => sound('rumble')), hit = createHitBox(THREE, door.object, { y: 2.6, radius: 2.4, name: 'Stone door hit area' });
   addCamp(THREE, scene, kit, own, set);
   return {
     door, targets: [{ id: 'stone-door', object: door.object, hit, onTap: knock.onTap }, ...set.targets],
     /** A tap on the door half closes it again, with a shake and a glow, on top of what the story wants. */
-    update(dt) { const k = knock.step(dt), told = [door.open, door.glow, door.shake]; door.open *= 1 - .75 * smooth(k); door.glow = Math.max(door.glow, k); door.shake = Math.max(door.shake, k); door.update(dt); [door.open, door.glow, door.shake] = told; set.update(dt); },
-    reset() { knock.reset(); door.reset(); set.reset(); },
+    update(dt) { const k = knock.step(dt), told = [door.open, door.glow, door.shake]; door.open *= 1 - .75 * smooth(k); door.glow = Math.max(door.glow, k); door.shake = Math.max(door.shake, k); door.update(dt); land.lit = Math.min(1, door.glow * 1.8); land.update(dt); [door.open, door.glow, door.shake] = told; set.update(dt); },
+    reset() { knock.reset(); door.reset(); land.reset(); set.reset(); },
   };
 }
