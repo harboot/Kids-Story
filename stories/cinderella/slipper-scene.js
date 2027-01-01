@@ -1,3 +1,4 @@
+import { closeUpPlan, createCloseUps } from '../../core/close-ups.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
@@ -6,13 +7,16 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { between } from '../../core/story-watch.js';
+import { createSunShadows } from '../../core/sun-shadows.js';
 import { createCat, createMice } from './animals.js';
 import { createStorySound } from './audio.js';
+import { createPart, playCues, withCloseUps } from './blocking.js';
 import { cinderellaPose } from './camera.js';
-import { createSlipperFilm } from './slipper-watch.js';
+import { SLIPPER_FILM as F, SLIPPER_STEPS as S, createSlipperFilm } from './slipper-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
-import { PARLOUR, createParlour, parlourGround } from './parlour.js';
+import { PARLOUR, SPOTS, createParlour, parlourGround } from './parlour.js';
 import { HOLD, createPerson } from './people.js';
 import { TAU, arc, lerp } from './props.js';
 import { addSky } from './sky.js';
@@ -20,7 +24,7 @@ import { createSlipper } from './slipper.js';
 
 // Scene 9, "The Slipper Fits": the prince has come to the house with the glass slipper. It is
 // too short for Prunella and too tight for Marigold, and twice it pops off. It fits Cinderella,
-// who takes the other one out of her pocket. Every tap on her is the next of three wonders:
+// who takes the other one out of her pocket (the film is in slipper-watch.js). Every tap on her is the next of three wonders:
 // the slippers dance by themselves, the mice drive a slipper as a sleigh, and for one more
 // waltz she wears the ball gown.
 const FACING = Object.freeze([-.93, .32]), LENGTH = Math.hypot(...FACING), HOME = Object.freeze([0, .3]), C = PARLOUR.chair, DIR = Object.freeze([Math.sin(C.yaw), Math.cos(C.yaw)]);
@@ -30,8 +34,6 @@ export const SLIPPER_LAYOUT = Object.freeze({
   stepmother: Object.freeze({ x: -4.4, z: -3.7, yaw: .9 }), prunella: Object.freeze({ x: -5.4, z: -2.4, yaw: 1.15 }), marigold: Object.freeze({ x: -3.2, z: -4.8, yaw: .65 }), cat: Object.freeze({ x: 5.6, z: -2.2, yaw: .2 }), waiting: Object.freeze([-2.5, .5]), kneeling: before(1.62), front: before(.85),
 });
 const L = SLIPPER_LAYOUT, FAMILY = ['stepmother', 'prunella', 'marigold'];
-export const SLIPPER_STEPS = Object.freeze({ fanfare: [.05, 1.3], first: [1.3, 3.4], leave: [3.6, 4.2], away: [4.1, 6.8], come: [2.9, 4.5], sit: [4.5, 5], second: [5.1, 7], rise: [7.1, 7.7], back: [7.7, 10], no: [7.4, 8.8], walk: [7.5, 9], seat: [9, 9.5], fit: [9.5, 10.2], pocket: [10.7, 12], stand: [11.7, 12.2], home: [12.1, 13.2], settle: 13.8 });
-const S = SLIPPER_STEPS;
 export const slipperGround = (x, z) => ([...FAMILY, 'herald'].some(who => Math.hypot(x - L[who].x, z - L[who].z) < .75) ? 2 : Math.hypot(x - L.prince.x, z - L.prince.z) < .6 ? 2.35 : parlourGround(x, z));
 export const SLIPPER_POSE = cinderellaPose(HOME, { orbitGround: slipperGround });
 /** Her wonders, in the order the taps play them. */
@@ -46,11 +48,18 @@ export const WONDER_CINEMATICS = Object.freeze({
   sleigh: view(9.6, { t: 1.5, look: [0, .9, .4], angle: .1, distance: 5, height: 1.7 }, { t: 5, look: [0, .8, .3], angle: -.12, distance: 5.2, height: 2 }, { t: 7.8, look: [0, 1.1, .3], angle: .1, distance: 4.7, height: 1.3 }),
   memory: view(10, { t: 1.5, look: [.2, 1.4, .2], angle: .12, distance: 5.2, height: 1.2 }, { t: 4.6, look: [.3, 1.4, -.1], angle: -.2, distance: 5.6, height: 1.5 }, { t: 8.2, look: [.3, 1.3, .1], angle: .1, distance: 4.9, height: 1.2 }),
 });
+/** Close-ups of what is small or far away; the camera looks from the middle of the room. */
+const near = (look, angle, distance, height, more) => closeUpPlan({ look, angle, distance, height, from: SLIPPER_POSE, ...more }), wall = (id, y, distance, height, side = 0) => { const [x, z] = SPOTS[id]; return near([x, y, z], Math.atan2(-x, -z) + side, distance, height); }, face = (who, side = 0, distance = 3) => near([L[who].x, 1.45, L[who].z], L[who].yaw + side, distance, .3);
+export const SLIPPER_CLOSE_UPS = Object.freeze({
+  herald: near([L.herald.x, 1.45, L.herald.z], .55, 3.1, .5), stepmother: face('stepmother'), prunella: face('prunella'), marigold: face('marigold'), cat: near([L.cat.x, .5, L.cat.z], -.6, 2.5, .9), mice: near([-.2, .35, 1.35], .1, 2.5, 1.2),
+  chair: near([C.x, 1.1, C.z], .35, 3.2, .8), fireplace: wall('fireplace', 1.7, 3.8, .4, .45), harpsichord: wall('harpsichord', 1.3, 3.6, .9, .3), case: wall('case', 2.5, 3.2, .1), canary: wall('canary', 2, 2.7, .2), tea: wall('tea', 1.1, 2.8, 1.1), portrait: wall('portrait', 3.1, 3.4, -.2), vase: wall('vase', 1.9, 2.9, .5),
+});
 
 export function createSlipperScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'slipper'), ...SLIPPER_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, { sky: 0xbfe4f6, fog: [45, 120], fogColor: 0xd8ecf0, hemisphere: [0xfff6e4, 0xb48a6c, 2.3], sun: { color: 0xffecc4, intensity: 1.6, position: [-4, 8, 9] } });
+  scene.userData.renderProfile = 'interior';
+  const { sun } = setupSceneLighting(THREE, scene, { sky: 0xbfe4f6, fog: [45, 120], fogColor: 0xd8ecf0, hemisphere: [0xfff6e4, 0xb48a6c, 2.3], sun: { color: 0xffecc4, intensity: 1.6, position: [-4, 8, 9] } });
   const sky = addSky(THREE, scene, { top: 0x5aa8e0, mid: 0x9cd0f0, horizon: 0xe4f4f8, cloud: 0xffffff, shade: 0x9aa4ac });
   const sound = createStorySound(audio), room = createParlour(THREE, scene, kit, { sound }), person = (who, home = L[who], options = {}) => createPerson(THREE, scene, kit, who, { ...home, sound, ...options });
   const heroine = person('cinderella', L.cinderella, { broom: false }), ball = person('ball', L.cinderella), prince = person('prince'), herald = person('herald'), family = FAMILY.map(who => person(who)), [stepmother, prunella, marigold] = family, people = [heroine, ball, prince, herald, ...family], both = [heroine, ball];
@@ -63,77 +72,73 @@ export function createSlipperScene({ THREE, scene, audio }) {
 
   const home = L.cinderella, middle = [(home.x + L.prince.x) / 2, (home.z + L.prince.z) / 2];
   const near = (x, z) => i => { const a = -1.9 + i * .36, r = 1.05 + .16 * (i % 2); return { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r, yaw: a + Math.PI }; }, atFeet = i => { const a = -.95 + i * .22, r = 1.2 + .16 * (i % 2); return { x: home.x + Math.sin(a) * r, z: home.z + Math.cos(a) * r, yaw: a + Math.PI }; };
-  const hand = new THREE.Vector3(), foot = new THREE.Vector3(), point = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, options) => sparkles.emit(Object.assign(point, { x, y, z }), options), spot = (one, name, into) => { const joint = one.joint(name); joint.updateWorldMatrix(true, false); return joint.getWorldPosition(into); };
+  const hand = new THREE.Vector3(), foot = new THREE.Vector3(), point = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, options) => sparkles.emit(Object.assign(point, { x, y, z }), options), wristOf = (one, name, into) => { const joint = one.joint(name); joint.updateWorldMatrix(true, false); return joint.getWorldPosition(into); };
   const place = (x, z, angle) => { for (const [one, s] of [[heroine, .5], [ball, .5], [prince, -.5]]) Object.assign(one.travel, { weight: 1, x: x + Math.sin(angle) * HOLD * s, z: z + Math.cos(angle) * HOLD * s }); };
-  const headings = { her: home.yaw, his: L.prince.yaw, prunella: C.yaw, marigold: L.marigold.yaw }, turn = (who, want, dt, speed = 3.6) => (headings[who] = turnToward(headings[who], want, dt, speed)), face = (her, his) => { headings.her = heroine.travel.yaw = ball.travel.yaw = her; headings.his = prince.travel.yaw = his; };
+  const headings = { her: home.yaw, his: L.prince.yaw }, face = (her, his) => { headings.her = heroine.travel.yaw = ball.travel.yaw = her; headings.his = prince.travel.yaw = his; };
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end)), wonder = createActionClock(longest, { onEnd() { rest(); } });
   let storyTime = 0, passed = () => false;
   const film = createSlipperFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
-  let next = 0, now = WONDERS.order[0], time = 0, trail = 0;
-  const ready = () => !film.playing && !wonder.active && !heroine.busy;
+  // Who stands and walks where in the film.
+  const closeUps = createCloseUps(), spot = who => ({ x: L[who].x, z: L[who].z, yaw: L[who].yaw }), [FX, FZ] = L.front, [KX, KZ] = L.kneeling, [WX, WZ] = L.waiting, chairYaw = C.yaw + Math.PI;
+  const parts = {
+    prince: createPart([{ at: 0, x: -.1, z: -10, yaw: 0 }, { at: S.arrive[0], to: S.arrive[1], x: -.3, z: -4.1, yaw: -.2 }, { at: F.family, x: KX, z: KZ, yaw: -1.1 }, { at: F.first, yaw: chairYaw }, { at: F.tight + 3.4, yaw: -1.3 }, { at: S.seat[0], yaw: chairYaw }, { at: F.found + 2.4, to: F.found + 3.9, x: L.prince.x, z: L.prince.z, yaw: L.prince.yaw }], { turn: 2.4 }),
+    cinderella: createPart([{ at: 0, x: WX, z: WZ, yaw: 1.7 }, { at: F.come + .3, yaw: 1.9 }, { at: S.walk[0], to: S.walk[1], x: FX, z: FZ, via: [[-.7, -.9]], yaw: C.yaw }, { at: S.home[0], to: S.home[1], x: home.x, z: home.z, via: [[.1, -.9]], yaw: L.prince.yaw + Math.PI }]),
+    stepmother: createPart([{ at: 0, ...spot('stepmother') }, { at: S.block[0], to: S.block[1], x: -1.3, z: -.15, via: [[-2.6, -2.2]], yaw: -1.06 }, { at: S.aside[0], to: S.aside[1], ...spot('stepmother'), via: [[-2.6, -2.2]] }]),
+    prunella: createPart([{ at: 0, ...spot('prunella') }, { at: F.first, x: FX, z: FZ, yaw: C.yaw }, { at: S.away[0], to: S.away[1], ...spot('prunella'), via: [[-1.2, -.7], [-3.4, -1.3]] }]),
+    marigold: createPart([{ at: 0, ...spot('marigold') }, { at: F.second, x: FX, z: FZ, yaw: C.yaw }, { at: S.back[0], to: S.back[1], ...spot('marigold'), via: [[-.4, -1.9], [-1.6, -3.2]] }]),
+  };
+  let shadows = null, next = 0, now = WONDERS.order[0], time = 0, trail = 0;
+  const ready = () => !film.playing && !wonder.active && !heroine.busy && !closeUps.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() {
       if (!ready()) { sound('hello'); return; } // she is in the middle of something: a friendly answer
-      now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; headings.her = home.yaw; headings.his = L.prince.yaw; wonder.start();
+      now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; headings.her = home.yaw; headings.his = L.prince.yaw; wonder.start(); closeUps.block(WONDER_CINEMATICS[now].duration);
     },
   };
   const dressed = gown => { ball.object.visible = gown; heroine.object.visible = !gown; }, wear = (left, right) => { worn[0].visible = left; worn[1].visible = right; };
 
   /** Everybody as they are during play: she wears both slippers, the prince beside her. */
   function rest() {
-    for (const one of people) { resetTravel(one.travel); one.object.position.y = 0; } dressed(false); wear(true, true); for (const one of loose) { one.visible = false; one.scale.setScalar(1); }
+    for (const one of people) { resetTravel(one.travel); one.object.position.y = 0; } dressed(false); wear(true, true); for (const one of loose) { one.visible = false; one.scale.setScalar(1); } cat.awake = 0;
     prunella.travel.fan = .7; stepmother.travel.hips = .8; mice.eat = mice.dance = mice.cheer = 0; mice.speed = 3.4; mice.go(atFeet);
   }
   /** Puts someone between the spot in front of the chair (0) and its seat (1). */
-  const seatAt = (one, k, [fx, fz]) => { Object.assign(one.travel, { weight: 1, x: lerp(fx, C.x + DIR[0] * .08, k), z: lerp(fz, C.z + DIR[1] * .08, k), ride: k }); one.object.position.y = drops.get(one) * k; };
-  /** A walk through `points` at progress k (0..1): [x, z, yaw]. */
-  const along = (points, k) => { const n = points.length - 1, i = Math.min(n - 1, Math.floor(k * n)), u = k * n - i, [a, b] = [points[i], points[i + 1]]; return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), Math.atan2(b[0] - a[0], b[1] - a[1])]; };
-  const at = who => [L[who].x, L[who].z], from = Object.freeze({ prunella: [L.front, [-1.2, -.6], [-3.4, -1.2], at('prunella')], marigold: [at('marigold'), [-1.4, -3.1], [-.4, -1.7], L.front], marigoldBack: [L.front, [-.4, -1.9], [-1.6, -3.2], at('marigold')] });
+  const seatAt = (one, k, [fx, fz]) => { Object.assign(one.travel, { weight: 1, x: lerp(fx, C.x + DIR[0] * .08, k), z: lerp(fz, C.z + DIR[1] * .08, k), ride: k }); one.object.position.y = (drops.get(one) ?? 0) * k; };
 
+  const CUES = [
+    [.3, () => sound('fanfare')], [1.6, () => sound('steps')], [F.family + .5, () => sound('hooray')], [S.sit[1] - .2, () => sound('flop')], [S.first[0] + .5, () => sound('squeeze')], [S.first[0] + 2.6, () => sound('squeeze')], [S.first[1], () => sound('pop')], [F.pop + 1.9, () => sound('hmph')],
+    [S.sitToo[1] - .2, () => sound('flop')], [S.second[0] + .5, () => sound('squeeze')], [S.second[0] + 2.6, () => sound('squeeze')], [S.second[1], () => sound('pop')], [F.no + .4, () => sound('hello')], [S.no[0], () => sound('no')], [F.come + .5, () => sound('curtsy')], [S.walk[0] + .2, () => sound('steps')],
+    [S.fit[1], () => { sound('fits'); sparkle(FX, .35, FZ + .1, { amount: 40, sphere: 1.6, size: .15, tint: 0xc8f0ff }); }], [S.pocket[0] + .3, () => sound('glass')], [S.pocket[0] + .8, () => sparkle(FX - .2, 1.2, FZ, { amount: 20, spread: .6, size: .12, tint: 0xfff0b0 })], [S.pocket[1], () => { sound('fits'); sparkle(FX, .35, FZ + .1, { amount: 26, sphere: 1.3, size: .13, tint: 0xc8f0ff }); }],
+    [F.found + .8, () => sound('hooray')], [F.found + 4.6, () => { sound('applause'); sparkle(.4, 2, .1, { amount: 40, sphere: 2, size: .15, tint: 0xfff0b0 }); }], [F.found + 6, () => sound('fanfare')],
+  ];
   function act(t, dt) {
-    const H = heroine.travel, Pr = prunella.travel, M = marigold.travel, P = prince.travel;
-    herald.travel.trumpet = hold(t, S.fanfare, .5); herald.travel.wave = hold(t, [10.4, 12], .7);
-    // Prunella sits already and pushes; then she stamps away.
-    const p = 1 - smooth(span(t, S.leave)), pw = smooth(span(t, [S.leave[1], S.away[1]])), [px, pz, pyaw] = along(from.prunella, Math.min(.9999, Math.max(0, pw))); seatAt(prunella, p, p > 0 ? L.front : [px, pz]);
-    Object.assign(Pr, { yaw: t < .05 ? (headings.prunella = C.yaw) : turn('prunella', t < S.away[0] ? C.yaw : t < S.away[1] - .2 ? pyaw : L.prunella.yaw, dt), walk: hold(t, [S.away[0], S.away[1] - .4], .3), fan: .7 * hold(t, [S.away[1], 20], .7), gasp: Math.max(hold(t, [3.2, 3.8], .5), hold(t, [10, 12.4], .7)), point: hold(t, [1.6, 2.9], .6) });
-    // Marigold runs to the chair, tugs, and has to give up too.
-    const comes = smooth(span(t, S.come)), goes = smooth(span(t, S.back)), m = smooth(span(t, S.sit)) * (1 - smooth(span(t, S.rise))), [mx, mz, myaw] = goes > 0 ? along(from.marigoldBack, Math.min(.9999, goes)) : along(from.marigold, Math.min(.9999, Math.max(0, comes))); seatAt(marigold, m, [mx, mz]);
-    Object.assign(M, { yaw: t < .05 ? (headings.marigold = L.marigold.yaw) : turn('marigold', t < S.come[0] ? L.marigold.yaw : t < S.come[1] - .4 ? myaw : t < S.back[0] ? C.yaw : t < S.back[1] - .2 ? myaw : L.marigold.yaw, dt, 4.4), walk: Math.max(hold(t, [S.come[0], S.come[1] - .3], .3), hold(t, [S.back[0], S.back[1] - .4], .3)), hop: .5 * hold(t, [1.6, 2.6], .4), point: hold(t, [5.3, 6.3], .6), gasp: Math.max(hold(t, [6.8, 7.3], .5), hold(t, [10.1, 12.4], .7)) });
-    // Cinderella waits by the side, is called, sits down, and stands up as the one he looked for.
-    const w = smooth(span(t, S.walk)), s = smooth(span(t, S.seat)) * (1 - smooth(span(t, S.stand))), h = smooth(span(t, S.home)), [wx, wz] = L.waiting, [fx, fz] = L.front, there = h > 0 ? [lerp(fx, home.x, h) - .35 * Math.sin(Math.PI * h), lerp(fz, home.z, h)] : [lerp(wx, fx, w) + .15 * Math.sin(Math.PI * w), lerp(wz, fz, w)]; seatAt(heroine, s, there);
-    const pocket = hold(t, S.pocket, .5); Object.assign(H, { yaw: t < .05 ? (headings.her = 1.7) : turn('her', t < S.walk[0] ? 1.7 : t < S.walk[1] - .5 ? Math.atan2(fx - wx, fz - wz) : t < S.home[0] ? C.yaw : t < S.home[1] - .45 ? Math.atan2(home.x - fx, home.z - fz) : home.yaw, dt, 3.4), walk: Math.max(hold(t, [S.walk[0], S.walk[1] - .35], .3), .8 * hold(t, [S.home[0], S.home[1] - .35], .3)), show: pocket, laugh: .7 * hold(t, [10.2, 11.4], .5), curtsy: hold(t, [6.9, 7.5], .4) });
-    // The prince kneels at the chair; at the end he stands beside her.
-    const approach = smooth(span(t, [.08, 1.12])), up = smooth(span(t, [12.2, 13.1]));
-    const kneel = smooth(span(t, [.84, 1.3])) * (1 - smooth(span(t, [11.6, 12.3])));
-    const princeYaw = t < .8 ? .3 : t < 11.9 ? C.yaw + Math.PI + (t > 7.4 && t < 8.7 ? .75 : 0) : L.prince.yaw;
-    Object.assign(P, { weight: 1, x: lerp(lerp(.65, L.kneeling[0], approach), L.prince.x, up), z: lerp(lerp(-6.65, L.kneeling[1], approach), L.prince.z, up),
-      yaw: t < .05 ? (headings.his = .3) : turn('his', princeYaw, dt, 2.6), kneel, offer: .65 * (1 - approach) + .9 * kneel,
-      walk: Math.max(hold(t, [.08, 1.12], .2), .65 * hold(t, [12.2, 13.1], .25)) });
-    Object.assign(stepmother.travel, { hips: Math.max(.8 * (1 - hold(t, [S.no[0] - .4, S.no[1]], .5) - hold(t, [9.9, 12.6], .5)), 0), wag: hold(t, S.no, .6), gasp: hold(t, [10.1, 12.4], .7) });
-    wear(t > S.fit[1], t > S.pocket[1] + .3); found.visible = t <= S.fit[1]; kept.visible = t > S.pocket[0] && t <= S.pocket[1] + .3;
-    mice.speed = 3.4; mice.go(t < S.walk[0] ? near(wx, wz) : t < S.home[0] ? near(fx - .3, fz + .1) : atFeet); mice.cheer = hold(t, [S.fit[1], 12], .4);
-    if (passed(.05)) sound('fanfare');
-    if (passed(1.9) || passed(5.6)) sound('squeeze');
-    if (passed(S.first[1]) || passed(S.second[1])) sound('pop');
-    if (passed(3.8)) sound('hmph');
-    if (passed(4.6)) sound('flop');
-    if (passed(S.no[0])) sound('no');
-    if (passed(S.walk[0] + .4)) sound('steps');
-    if (passed(S.fit[1])) { sound('fits'); sparkle(L.front[0], .3, L.front[1], { amount: 40, sphere: 1.6, size: .15, tint: 0xc8f0ff }); }
-    if (passed(S.pocket[0] + .3)) sound('glass');
-    if (passed(S.pocket[0] + .6)) sparkle(L.front[0] - .2, 1.35, L.front[1], { amount: 20, spread: .6, size: .12, tint: 0xfff0b0 });
-    if (passed(12.2)) sound('hooray');
+    const during = (a, b, edge = .6) => between(t, a, b, edge), sits = ([a, b], [c, d]) => smooth(span(t, [a, b])) * (1 - smooth(span(t, [c, d])));
+    for (const one of people) { resetTravel(one.travel); one.object.position.y = 0; }
+    /** Walks their part, sitting on the chair as far as `k`. */
+    const play = (one, k = 0) => { const { x, z, yaw, walk } = parts[one.id].move(t, dt); seatAt(one, k, [x, z]); Object.assign(one.travel, { yaw, walk }); return one.travel; };
+    const wonderful = during(S.fit[1], F.found + 2), seated = sits(S.seat, S.stand), P = play(prince), H = play(heroine, seated), M = play(marigold, sits(S.sitToo, S.rise)), Pr = play(prunella, sits(S.sit, S.leave)), T = play(stepmother), hands = .85 * during(...S.hands, .9);
+    // The prince shows the slipper, kneels for each of them, and stands up when he has found her.
+    const kneel = Math.max(hold(t, [F.first - .2, F.tight + 2.6], .8), hold(t, [S.seat[0], F.found + 1], .8));
+    Object.assign(P, { kneel, offer: (.65 + .25 * kneel) * (1 - smooth(span(t, [S.fit[1], S.fit[1] + .6]))) + .6 * during(S.pocket[1] - 1.6, F.found, .5), talk: during(F.come + .4, F.come + 2.2, .3) + during(F.found + .4, F.found + 2, .3), nod: .7 * during(F.come + .4, F.come + 1.8), wow: during(S.pocket[0] + .6, S.pocket[1]), joy: during(F.come, F.end + 1), bow: .5 * during(F.found + 1.2, F.found + 2.3, .5), lead: hands });
+    Object.assign(H, { look: .5 * during(F.pop, F.second) + .5 * during(F.tight, F.no), lean: .4 * during(F.pop + .2, F.second) * (1 - seated), plead: during(F.no + .3, F.no + 2.4, .5), talk: during(F.no + .4, F.no + 2, .3), sad: during(S.no[0] + .3, F.come), droop: .5 * during(S.no[0] + .5, F.come + .2), joy: during(F.come, F.end + 1), curtsy: .8 * during(F.come + .9, F.come + 2.3, .5), laugh: .6 * during(S.fit[1] + .4, F.pocket, .5), show: during(S.pocket[0], S.pocket[1] - .6, .5), waltz: hands });
+    Object.assign(Pr, { hop: .5 * during(F.family + .6, F.family + 2.2, .4), point: .8 * during(F.family + 2.6, F.family + 4.6, .5), cross: during(S.first[0], F.second + 2), lean: .5 * during(S.first[0], S.first[1] - .2), gasp: Math.max(during(S.first[1] + .1, S.leave[0], .4), wonderful), hips: .7 * during(S.away[0] + .3, S.away[1], .4), fan: .7 * Math.max(during(S.away[1], S.fit[1]), 0), clap: .7 * during(F.found + 3, F.end + 1) });
+    Object.assign(M, { wave: during(F.family + .8, F.family + 2.8, .5), laugh: .6 * during(F.family + 3.2, F.first, .5), cross: during(S.second[0], S.second[1]), lean: .5 * during(S.second[0], S.second[1] - .2), gasp: Math.max(during(S.second[1] + .1, S.rise[0], .4), wonderful), sad: during(S.rise[0], F.come), hop: .5 * during(F.found + 3, F.end + 1, .5), joy: during(F.found + 2, F.end + 1) });
+    Object.assign(T, { hips: .8 * Math.max(during(-1, S.block[0]), during(F.no + .6, S.no[0] - .2, .4)), nod: .6 * during(F.family + 1, F.first), cross: during(S.block[0], F.come + .6), wag: during(...S.no, .6), talk: during(...S.no, .3), gasp: Math.max(during(F.come + .2, S.aside[0] + .6, .4), wonderful), clap: .5 * during(F.found + 4, F.end + 1), joy: during(F.found + 3, F.end + 1) });
+    Object.assign(herald.travel, { weight: 0, trumpet: Math.max(during(.2, 3.6), during(F.found + 5.8, F.end - 1)), bow: .6 * during(4, 5.6), wave: during(F.found + 2, F.found + 4.6) });
+    wear(t > S.fit[1], t > S.pocket[1]); found.visible = t <= S.fit[1]; kept.visible = t > S.pocket[0] && t <= S.pocket[1]; cat.awake = during(F.pop, F.end + 1);
+    mice.speed = t < .2 ? 20 : 2.8; mice.go(t < S.walk[0] ? near(WX, WZ) : t < S.home[0] ? near(FX - .5, FZ + .2) : atFeet); mice.cheer = Math.max(during(S.fit[1], F.pocket, .4), during(F.found + 1, F.end + 1, .4));
+    playCues(CUES, passed);
   }
 
   /** Where the prince's slipper is in the opening: in his hand, on a foot, or in the air. */
   function carry(t) {
-    spot(prince, 'leftWrist', hand); const yaw = prince.object.rotation.y; hand.x += .12 * Math.sin(yaw); hand.y += .05; hand.z += .12 * Math.cos(yaw); found.position.copy(hand); found.rotation.set(0, C.yaw, 0);
+    wristOf(prince, 'leftWrist', hand); const yaw = prince.object.rotation.y; hand.x += .12 * Math.sin(yaw); hand.y += .05; hand.z += .12 * Math.cos(yaw); found.position.copy(hand); found.rotation.set(0, C.yaw, 0);
     for (const [one, [on, off], fits] of [[prunella, S.first], [marigold, S.second], [heroine, S.fit, true]]) {
-      if (t < on || t > off + .75) continue; const k = smooth(span(t, [on, on + .55])), fly = fits ? 0 : Math.max(0, Math.min(1, span(t, [off, off + .7]))), push = fits ? 0 : .05 * Math.sin((t - on) * 11) * k * (1 - fly); spot(one, 'leftAnkle', foot); foot.x += DIR[0] * (fits ? .05 : .2 + push); foot.y += fits ? -.05 : .02; foot.z += DIR[1] * (fits ? .05 : .2 + push);
-      const on2 = k * (1 - smooth(fly)); found.position.lerpVectors(hand, foot, on2); found.position.y += arc(fly, 1.5); found.rotation.set(-TAU * fly, C.yaw, (fits ? 0 : .2) * Math.sin((t - on) * 9) * k * (1 - fly));
+      if (t < on || t > off + .75) continue; const k = smooth(span(t, [on, on + .9])), fly = fits ? 0 : Math.max(0, Math.min(1, span(t, [off, off + .7]))), push = fits ? 0 : .05 * Math.sin((t - on) * 6) * k * (1 - fly); wristOf(one, 'leftAnkle', foot); foot.x += DIR[0] * (fits ? .05 : .2 + push); foot.y += fits ? -.05 : .02; foot.z += DIR[1] * (fits ? .05 : .2 + push);
+      const on2 = k * (1 - smooth(fly)); found.position.lerpVectors(hand, foot, on2); found.position.y += arc(fly, 1.5); found.rotation.set(-TAU * fly, C.yaw, (fits ? 0 : .2) * Math.sin((t - on) * 5) * k * (1 - fly));
     }
-    if (kept.visible) { spot(heroine, 'rightWrist', hand); const y = heroine.object.rotation.y; kept.position.set(hand.x + .1 * Math.sin(y), hand.y + .12, hand.z + .1 * Math.cos(y)); kept.rotation.set(0, y + .9, 0); kept.scale.setScalar(Math.max(.02, hold(t, [S.pocket[0], S.pocket[1] - .1], .4))); }
+    if (kept.visible) { wristOf(heroine, 'rightWrist', hand); const y = heroine.object.rotation.y; kept.position.set(hand.x + .1 * Math.sin(y), hand.y + .12, hand.z + .1 * Math.cos(y)); kept.rotation.set(0, y + .9, 0); kept.scale.setScalar(Math.max(.02, smooth(span(t, [S.pocket[0], S.pocket[0] + .5])))); const down = smooth(span(t, [S.pocket[1] - 1.5, S.pocket[1] - .2])); if (down > 0) { wristOf(heroine, 'rightAnkle', foot); foot.x += DIR[0] * .05; foot.y -= .05; foot.z += DIR[1] * .05; kept.position.lerp(foot, down); kept.position.x += DIR[0] * arc(down, .35); kept.position.z += DIR[1] * arc(down, .35); kept.rotation.y = lerp(y + .9, C.yaw, down); } }
   }
 
   function work(n, dt) {
@@ -172,20 +177,23 @@ export function createSlipperScene({ THREE, scene, audio }) {
     const step = dt > 0 ? dt : 0; time += step;
     if (film.playing) { act(storyTime, step); passed = () => false; }
     else { const n = wonder.update(step); if (wonder.active) work(n, step); }
+    closeUps.update(step);
     for (const thing of [...people, mice, cat, room, sky, sparkles]) thing.update(step);
     if (film.playing) carry(storyTime);
+    shadows?.update(step);
   }
   function resetPose() {
     storyTime = 0; passed = () => false;
-    for (const thing of [wonder, ...people, cat, room, sky]) thing.reset();
-    sparkles.clear(); next = time = trail = 0; now = WONDERS.order[0]; Object.assign(headings, { her: home.yaw, his: L.prince.yaw, prunella: C.yaw, marigold: L.marigold.yaw }); rest(); mice.reset(); update(0);
+    for (const thing of [wonder, closeUps, ...Object.values(parts), ...people, cat, room, sky]) thing.reset(); shadows?.reset();
+    sparkles.clear(); next = time = trail = 0; now = WONDERS.order[0]; Object.assign(headings, { her: home.yaw, his: L.prince.yaw }); rest(); mice.reset(); update(0);
   }
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene);
+  shadows = createSunShadows({ THREE, scene }, sun, { center: [0, -1], half: 7, height: .5, intensity: .5, keep: node => node.parent !== scene && node.parent?.name !== 'Countryside' });
+  const target = withCloseUps(closeUps, SLIPPER_CLOSE_UPS, () => film.playing || wonder.active);
   return Object.assign(template.complete({ update, reset, music: MUSIC.slipper, tapTargets: [
-    { ...targetOf(heroine), id: 'cinderella', cinematic: story.cinematic, onTap: story.onTap },
-    ...[prince, herald, ...family, mice, cat, ...room.targets].map(targetOf),
+    { id: 'cinderella', object: heroine.object, hit: heroine.hit, cinematic: story.cinematic, onTap: story.onTap },
+    ...[prince, herald, ...family, mice, cat, ...room.targets].map(target),
   ].map(toTapTarget) }), { watch: film });
 }
-const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

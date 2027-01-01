@@ -1,4 +1,4 @@
-import { SLIPPER_TIME as slipperTime } from '../stories/cinderella/slipper-watch.js';
+import { SLIPPER_STEPS as SLIPPER_TIMES } from '../stories/cinderella/slipper-watch.js';
 import { WEDDING_TIME as weddingTime } from '../stories/cinderella/wedding-watch.js';
 import { MIDNIGHT_STEPS } from '../stories/cinderella/midnight-watch.js';
 import { PUMPKIN_STEPS } from '../stories/cinderella/pumpkin-watch.js';
@@ -66,7 +66,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`pumpkin: the cameras clear the fo
   for (const plan of [...Object.values(PK.WONDER_CINEMATICS), ...Object.values(PK.PUMPKIN_CLOSE_UPS)]) assertCameraClear(plan, PK.pumpkinGround, 30, scale, PK.PUMPKIN_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`slipper: the cameras clear the parlour (scale ${scale})`, () => {
-  for (const plan of Object.values(SL.WONDER_CINEMATICS)) assertCameraClear(plan, SL.slipperGround, 30, scale, SL.SLIPPER_POSE);
+  for (const plan of [...Object.values(SL.WONDER_CINEMATICS), ...Object.values(SL.SLIPPER_CLOSE_UPS)]) assertCameraClear(plan, SL.slipperGround, 30, scale, SL.SLIPPER_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`wedding: the cameras clear the garden (scale ${scale})`, () => {
   for (const plan of Object.values(WD.WONDER_CINEMATICS)) assertCameraClear(plan, WD.weddingGround, 30, scale, WD.WEDDING_POSE);
@@ -432,10 +432,10 @@ test('pumpkin: reduced motion starts in the old dress with the slipper', () => {
 });
 
 test('slipper: it pops off both stepsisters and fits Cinderella, who has the other one; twice', () => {
-  const b = open(8), { SLIPPER_STEPS: T, SLIPPER_LAYOUT: P } = SL, found = b.find('Glass slipper from the stairs'), kept = b.find('Slipper from her pocket'), worn = [];
+  const b = open(8), T = SLIPPER_TIMES, { SLIPPER_LAYOUT: P } = SL, found = b.find('Glass slipper from the stairs'), kept = b.find('Slipper from her pocket'), worn = [];
   b.target('cinderella').object.traverse(node => { if (node.name === 'Worn slipper') worn.push(node); });
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, slipperTime), tried = who => found.position.distanceTo(wrist(b, who, 'left', 'Ankle'));
+    const to = filmTo(b.scene, same), tried = who => found.position.distanceTo(wrist(b, who, 'left', 'Ankle'));
     to(T.first[0] + 1.2); assert.ok(tried('prunella') < .35, 'at the foot of Prunella'); to(T.first[1] + .35); assert.ok(found.position.y > 1.2, 'pop!');
     to(T.second[0] + 1.2); assert.ok(tried('marigold') < .35, 'at the foot of Marigold');
     to(T.fit[1] - .05); assert.ok(tried('cinderella') < .2, 'it fits'); assert.ok(b.target('cinderella').object.position.y < -.2, 'she sits');
