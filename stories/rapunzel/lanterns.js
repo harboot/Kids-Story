@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
+import { createPainter } from './painted.js';
 
 // Paper lanterns for a garden party: any number of them in three draw calls (paper,
 // caps and a soft glow, all instanced). They hang on strings between posts or stand on a
@@ -16,12 +17,27 @@ export function stringSpots(a, b, count, sag = .5) {
 
 /** Draws the string itself through its ends and its lantern spots. */
 export function addString(THREE, kit, parent, a, b, spots) {
-  const points = [a, ...spots, b].map(p => new THREE.Vector3(...p));
-  for (let i = 1; i < points.length; i++) {
-    const from = points[i - 1], to = points[i];
-    const piece = kit.mesh(kit.box, kit.matte(0x4a3a34), (from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2, .015, .015, from.distanceTo(to), parent);
-    piece.lookAt(to);
-  }
+  const curve = new THREE.CatmullRomCurve3([a, ...spots, b].map(p => new THREE.Vector3(...p)));
+  kit.mesh(new THREE.TubeGeometry(curve, spots.length * 3 + 3, .009, 4), kit.matte(0x4a3a34), 0, 0, 0, 1, 1, 1, parent).name = 'Lantern string';
+}
+
+/** Ribbed paper, brighter low down where the candle stands. */
+function paperShape(THREE) {
+  const profile = Array.from({ length: 15 }, (_, i) => {
+    const a = i / 14 * Math.PI, r = .155 * Math.sin(a) ** .75 * (i % 2 ? 1 : .93);
+    return new THREE.Vector2(Math.max(.045, r), -.18 * Math.cos(a));
+  });
+  const shape = new THREE.LatheGeometry(profile, 12), at = shape.attributes.position, tones = [];
+  for (let i = 0; i < at.count; i++) { const k = (Math.round((at.getY(i) + .18) * 60) % 2 ? .93 : 1) * (1 - .22 * (at.getY(i) + .18) / .36); tones.push(k, k, k); }
+  shape.setAttribute('color', new THREE.Float32BufferAttribute(tones, 3));
+  return shape;
+}
+/** The wooden rims, the hook and a red tassel. */
+function capShape(THREE) {
+  const painter = createPainter(THREE), rim = new THREE.CylinderGeometry(.056, .056, .03, 9), thread = new THREE.CylinderGeometry(.016, .026, .1, 6);
+  painter.add(rim, 0x5a4038, { at: [0, .185, 0] }).add(rim, 0x5a4038, { at: [0, -.185, 0] }).add(new THREE.CylinderGeometry(.007, .007, .07, 5), 0x3a2c28, { at: [0, .225, 0] });
+  painter.add(new THREE.SphereGeometry(.018, 7, 5), 0xd6aa55, { at: [0, -.215, 0] }).add(thread, 0xc8423a, { at: [0, -.275, 0] });
+  return painter.geometry();
 }
 
 /**
@@ -38,8 +54,8 @@ export function createLanterns(THREE, scene, spots, { drop = .24 } = {}) {
     group.add(part);
     return part;
   };
-  const paper = make(new THREE.SphereGeometry(.15, 9, 6).scale(1, 1.2, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), 'Lantern paper');
-  const caps = make(new THREE.CylinderGeometry(.06, .06, .4, 7), new THREE.MeshLambertMaterial({ color: 0x5a4038, flatShading: true }), 'Lantern caps');
+  const paper = make(paperShape(THREE), new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true }), 'Lantern paper');
+  const caps = make(capShape(THREE), new THREE.MeshLambertMaterial({ vertexColors: true }), 'Lantern caps');
   const glow = make(new THREE.SphereGeometry(.3, 10, 7), new THREE.MeshBasicMaterial({ color: 0xffc060, transparent: true, opacity: .22, depthWrite: false }), 'Lantern glow');
   const hits = spots.map(([x, y, z]) => createHitBox(THREE, addGroup(THREE, group, 'Lantern spot', x, y - drop, z), { radius: .26 }));
   const matrix = new THREE.Matrix4(), turn = new THREE.Quaternion(), euler = new THREE.Euler();

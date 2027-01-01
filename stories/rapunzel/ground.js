@@ -94,9 +94,9 @@ export function clearingHeight(x, z) {
 /**
  * The tower's clearing. `grass` is the middle green of the time of day (dusk and night are
  * darker, and everything else follows it), `moss` the darker patches; `tower` stands on
- * worn earth, and `stream` (a polyline, or nothing) has damp banks.
+ * worn earth, and `stream` (a polyline, or nothing) has damp banks. `height` shapes the floor.
  */
-export function addClearingGround(THREE, parent, { grass, moss, tower, stream }) {
+export function addClearingGround(THREE, parent, { grass, moss, tower, stream, height = clearingHeight }) {
   const day = (grass >> 8 & 255) / 0x9c;
   const lawn = meadow([.88, .96, 1.04, 1.13].map(k => shade(grass, k)), shade(0xe8e2c4, day), shade(0xa2bd78, day));
   const earth = [0x94835f, 0xa08e68, 0x8b8a5c].map(tone => shade(tone, day));
@@ -111,7 +111,7 @@ export function addClearingGround(THREE, parent, { grass, moss, tower, stream })
     if (Math.hypot(x, z) > 16 + wobble(x, z) && h < .5) return pickTone(needles, h * 2); // under the pines
     if (waves(x * 4 + 9, z * 4) > .7) return pickTone(mosses, h);
     return lawn(x, z, h);
-  }, 100, 144, clearingHeight);
+  }, 100, 144, height);
 }
 
 /** The forest floor: the `road` (polylines), the stream's banks, moss, old leaves and sunlit grass. */

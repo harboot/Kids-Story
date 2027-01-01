@@ -120,6 +120,9 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 - `createCottageGarden` dari scene 1, bertahun-tahun kemudian: gerbang kebun kini terbuka.
 - Lentera (`lanterns.js`): satu InstancedMesh untuk kertas, tutup, dan cahaya. Lentera **tetap di talinya** (saat diketuk hanya terangkat sedikit), bukan lentera terbang ke langit, karena itu milik film.
 - `createRiders` (horse.js) menaikkan dan menurunkan penunggang; dipakai scene 9 dan 10. `moveGardenAir` (garden.js) menggerakkan asap, burung, dan kunang-kunang; dipakai scene 1 dan 10.
+- Langkah `HOME_STEPS` memakai detik film. Dansa film tiga putaran (`ROUNDS`) dengan kecepatan rata; ketukan pada pangeran satu putaran (`DANCE_REPLAY`).
+- Meja pesta (`Party table`, satu mesh `createPainter`) dapat diketuk: lilin kue menyala lebih besar. Bulan (`addMoon`) naik di belakang rumah setelah matahari turun.
+- Close-up saat diketuk: `HOME_CLOSEUPS`. Sumur ada di antara rumah dan jalan: kamera film jangan berada di sekitar (-1.9, 2.6).
 
 ## Penutup dan AR
 
@@ -128,3 +131,6 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 - Satu mesh per sendi, warna per titik. Mata, alis, dan mulut punya grup sendiri; `face.move` membuatnya berkedip, melirik, dan bernyanyi.
 
 - Coloring pada penutup saja, mengikuti `docs/COLORING.md`. Model asli Rapunzel dan mata tetap; kepang panjang memakai geometri plait AR sebagai mesh biasa (bukan instanced) yang tersusun di sisi badan agar bisa diwarnai dari depan. Play di lapangan menara scene 2 (karena Rapunzel masih bayi di scene 1), dengan hewan dan properti asli, animasi melambai/bernyanyi dan berputar, kepang ikut terangkat, shadow hanya Rapunzel. Tidak mengubah scene cerita maupun AR.
+- Puzzle (aturan umum di `docs/PUZZLE.md`): `puzzle.js` dan tempatnya `puzzle-clearing.js`, yaitu lapangan scene 2 tanpa menaranya (`createTowerClearing` dengan `empty`); anak memasang menara itu kembali. Urutan: menara, Dame Gothel, Rapunzel, pangeran, kuda, rumah kecil, domba.
+- Gerak menara (kepang naik lalu turun), rumah, dan domba memakai `createPuzzleAction` (`core/puzzle-action.js`); tokoh dan kuda memakai reaksi cerita. Ukuran tokoh di `PUZZLE_PLACES` mengikuti tinggi masing-masing supaya skalanya sama.
+- Pemandangan dibuat untuk lantai datar; `lift` di `puzzle-clearing.js` menaikkannya ke lantai yang melandai.
