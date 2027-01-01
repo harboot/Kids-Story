@@ -73,6 +73,11 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 - Film 76 detik, detiknya sendiri (`DESCENT_FILM`, `DESCENT_STEPS`; `pulls` = bagian memanjat). Bank awan naik 2 unit selama film. Tangan raksasa `createGiantGrip` memegang di tinggi 10,94, jadi Jack harus sudah di bawah 8,6 saat itu.
 - Ayam anak dari saku Jack; `holdHen` memindahkannya antara tas dan pelukan.
 
+### Scene 9: The Falling Beanstalk (`falling-beanstalk`)
+
+- Tebangan punya dua jadwal: `REPLAY` (ketukan, 13,6 detik) dan `FALL_STEPS` (detik film); `poseFall(T, t)` dan `axe.pose` menerima keduanya. Pohon roboh ke arah +x: jaga x 2 sampai 16, z -5 sampai 0 tetap kosong.
+- Daun dan debu masing-masing satu `InstancedMesh` (`cloudOf`). Film 76 detik (`FALL_FILM`).
+
 ### Scene 10: A Happy Home (`happy-home`)
 
 - `happy-home-scene.js`: tunggul tetap ada, dengan satu tunas.

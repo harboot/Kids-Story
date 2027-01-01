@@ -168,16 +168,17 @@ export function createBeanstalk(THREE, scene, kit, x, z, { height: stalkHeight =
 }
 
 /** What is left of the beanstalk after Mother chops it (scenes 9 and 10). `top` is the fresh cut. */
-export function createBeanStump(THREE, parent, { mesh, matte }) {
-  const stump = addGroup(THREE, parent, 'Cut beanstalk stump', 0, 0, .19);
-  const cut = mesh(new THREE.CylinderGeometry(.33, .415, .53, 10), matte(0x62853e), 0, .265, 0, 1, 1, 1, stump);
-  cut.name = 'Stump base';
-  const top = addGroup(THREE, stump, 'Fresh cut', 0, .532, 0);
-  const grain = new THREE.CircleGeometry(.26, 10).rotateX(-Math.PI / 2);
-  mesh(grain, matte(0xe7c785), 0, 0, 0, 1, 1, 1, top);
-  for (const r of [.088, .175]) {
-    mesh(new THREE.RingGeometry(r, r + .014, 10).rotateX(-Math.PI / 2),
-      matte(0xc09965), .012, .002, 0, 1, 1, 1, top);
-  }
+export function createBeanStump(THREE, parent) {
+  const stump = addGroup(THREE, parent, 'Cut beanstalk stump', 0, 0, .19), bark = createPainter(THREE), face = createPainter(THREE), ball = new THREE.IcosahedronGeometry(1, 1);
+  // Ridged bark that flares into the soil, stems still wound round it, moss and one new leaf.
+  bark.add(new THREE.CylinderGeometry(.33, .43, .53, 18, 4), (x, y, z) => pickTone([0x4f7f38, 0x62853e, 0x74974a], hash2(Math.round(Math.atan2(x, z) * 4), Math.round(y * 9))), { at: [0, .265, 0] });
+  for (let k = 0; k < 9; k++) { const a = k * .698; bark.add(ball, k % 2 ? 0x5d8f3e : 0x6b9f46, { at: [Math.sin(a) * .37, .2, Math.cos(a) * .37], turn: [0, a, 0], scale: [.06, .27, .05] }); }
+  for (let k = 0; k < 6; k++) { const a = k * 1.05 + .3; bark.add(ball, 0x86a95a, { at: [Math.sin(a) * .42, .05, Math.cos(a) * .42], scale: [.1, .04, .09] }); }
+  bark.add(ball, 0xaede62, { at: [.34, .5, .2], turn: [0, 0, .6], scale: [.13, .025, .07] }).add(ball, 0x9ccb58, { at: [.3, .44, .22], turn: [0, 0, .5], scale: [.05, .03, .03] }).mesh('Stump base', stump, { flatShading: true });
+  const top = addGroup(THREE, stump, 'Fresh cut', 0, .532, 0), flat = new THREE.CircleGeometry(1, 18).rotateX(-Math.PI / 2);
+  face.add(flat, 0xb9d07a, { at: [0, 0, 0], scale: [.325, 1, .325] });
+  [[.285, 0xf0d79a], [.21, 0xd6b272], [.19, 0xeed08f], [.12, 0xcfa862], [.1, 0xf0d79a], [.035, 0xc09965]].forEach(([r, color], k) => face.add(flat, color, { at: [.01, .003 * (k + 1), .005], scale: [r, 1, r] }));
+  for (let k = 0; k < 7; k++) { const a = k * .9; face.add(ball, 0xf0d79a, { at: [Math.sin(a) * .27, .02, Math.cos(a) * .27], turn: [0, a, .3], scale: [.02, .05, .03] }); } // torn fibres along the rim
+  face.mesh('Year rings', top, { flatShading: true });
   return { stump, top };
 }
