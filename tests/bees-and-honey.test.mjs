@@ -26,6 +26,7 @@ import { FANNING_INTRO, FANNING_LAYOUT as WL, FANNING_POSE, FANNING_STEPS as WS,
 import { WAX_INTRO, WAX_LAYOUT as KL, WAX_POSE, WAX_STEPS as KS, WING, WONDERS as WAX_WONDERS, WONDER_CINEMATICS as WAX_CINEMATICS, stairAt, treasuryGround } from '../stories/bees-and-honey/wax-scene.js';
 import { BOOP, BREAKFAST_INTRO, BREAKFAST_LAYOUT as BL, BREAKFAST_POSE, BREAKFAST_STEPS as BS, WONDERS as BREAKFAST_WONDERS, WONDER_CINEMATICS as BREAKFAST_CINEMATICS, tableGround } from '../stories/bees-and-honey/breakfast-scene.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
+import { shotPose } from '../core/story-watch.js';
 import { createStoryIntro } from '../core/story-intro.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
@@ -115,17 +116,18 @@ test('morning: Bibi sleeps in her room, flies up on the comb and greets the quee
   b.loader.unload();
 });
 
-test('morning: Bibi never flies into the camera of the opening, and fits in her room', () => {
+test('morning: Bibi clears the Watch camera, and fits in her room', () => {
   for (const scale of [1, PORTRAIT_SCALE]) {
-    const b = open(), orbit = createSceneOrbit(MORNING_POSE), intro = createStoryIntro(MORNING_INTRO), bibi = b.find('Bibi'); orbit.setDistanceScale(scale); intro.play();
-    for (let frame = 0; frame < S.settle * 60; frame++) {
-      b.scene.update(1 / 60); intro.update(1 / 60);
-      const near = bibi.position.distanceTo(new THREE.Vector3(...intro.apply(orbit.pose(), scale).position));
+    const b = open(), bibi = b.find('Bibi'), { shots, duration } = b.scene.watch;
+    b.scene.watch.start();
+    for (let frame = 0; frame < duration * 60; frame++) {
+      b.scene.watch.update(1 / 60); b.scene.update(1 / 60);
+      const near = bibi.position.distanceTo(new THREE.Vector3(...shotPose(shots, (frame + 1) / 60, duration, scale).position));
       assert.ok(near > 1.9, `${near.toFixed(2)} from the camera at ${(frame / 60).toFixed(2)} s (scale ${scale})`);
     }
     b.loader.unload();
   }
-  const b = open(); b.run(1); b.scene.scene.updateMatrixWorld(true); const box = new THREE.Box3();
+  const b = open(); b.scene.watch.start(); b.scene.watch.update(MORNING_TIME(1)); b.scene.update(0); b.scene.scene.updateMatrixWorld(true); const box = new THREE.Box3();
   b.find('Bibi').traverse(node => { if (node.isMesh && !node.isInstancedMesh && node.visible && node.material.visible !== false) { node.geometry.computeBoundingBox(); box.union(node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld)); } });
   assert.ok(box.min.y > BED.floor && box.max.y < BED.top + .05 && box.min.z > -BED.front, `${box.min.toArray()} ${box.max.toArray()}`);
   b.loader.unload();
@@ -174,14 +176,14 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`flight: the cameras clear the gar
   for (const plan of [FLIGHT_INTRO, ...Object.values(FLIGHT_CINEMATICS)]) assertCameraClear(plan, yardGround, 9.4, scale, FLIGHT_POSE);
 });
 
-test('flight: the play camera and the opening camera touch nothing', () => {
+test('flight: the Play and Watch cameras touch nothing', () => {
   const b = open(1), ray = new THREE.Raycaster(), solid = [], skip = /Sky|Sun$|Cloud puffs|Sparkles|Drifting/;
   b.scene.scene.traverse(node => { if (node.isMesh && node.material.visible !== false && !skip.test(node.name)) { solid.push(node); node.material.side = THREE.DoubleSide; } });
   const clear = (position, when) => { const eye = new THREE.Vector3(...position); for (let n = 0; n < 6; n++) { ray.set(eye, new THREE.Vector3(Math.sin(n), [0, .6, -.6][n % 3], Math.cos(n)).normalize()); ray.far = .5; const [hit] = ray.intersectObjects(solid, false); assert.ok(!hit, `${hit?.object.name || hit?.object.parent.name} is at the lens, ${when}`); } };
   for (const scale of [1, PORTRAIT_SCALE]) {
-    b.scene.reset(); const orbit = createSceneOrbit(FLIGHT_POSE), intro = createStoryIntro(FLIGHT_INTRO), bibi = b.find('Bibi'); orbit.setDistanceScale(scale); intro.play();
-    for (let frame = 0; frame < FS.settle * 60; frame++) {
-      b.scene.update(1 / 60); intro.update(1 / 60); const { position } = intro.apply(orbit.pose(), scale), near = bibi.position.distanceTo(new THREE.Vector3(...position)), when = `${(frame / 60).toFixed(2)} s (scale ${scale})`;
+    b.scene.reset(); const bibi = b.find('Bibi'), { shots, duration } = b.scene.watch; b.scene.watch.start();
+    for (let frame = 0; frame < duration * 60; frame++) {
+      b.scene.watch.update(1 / 60); b.scene.update(1 / 60); const { position } = shotPose(shots, (frame + 1) / 60, duration, scale), near = bibi.position.distanceTo(new THREE.Vector3(...position)), when = `${(frame / 60).toFixed(2)} s (scale ${scale})`;
       assert.ok(near > 2.4, `Bibi is ${near.toFixed(2)} from the camera at ${when}`); if (frame % 15 === 0) { b.scene.scene.updateMatrixWorld(true); clear(position, when); }
     }
     for (const tilt of [-1, 0, 1]) for (let i = 0; i < 12; i++) { const turned = createSceneOrbit(FLIGHT_POSE); turned.setDistanceScale(scale); turned.nudge(i / 12 * Math.PI * 2); turned.drag(0, 100, tilt * 100, 100); clear(turned.pose().position, `scale ${scale}, tilt ${tilt}, turn ${i}`); }
