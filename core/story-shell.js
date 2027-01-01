@@ -260,7 +260,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       syncPlayback();
       if (state === 'active') arRan = true;
       if (!busy) {
-        view.resize(); applyFraming(); arButton.focus({ preventScroll: true });
+        view.resize(true); applyFraming(); arButton.focus({ preventScroll: true });
         if (arRan && purpose === 'ar' && !pageSuspended) openPicker(); // back to the AR list
         arRan = false;
       }
@@ -487,6 +487,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       if (active?.ambient) audio.setListener(null);
       active = scene;
       firstRenderedScene = null;
+      view.sceneChanged(); // also release old render lists when entering reading or clearing
       refreshARButton();
       badge.hide();
       taps.setScene(scene?.id ?? null, scene?.tapTargets ?? []);
@@ -508,7 +509,6 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       } else {
         readingContent.replaceChildren();
         applyFraming();
-        view.sceneChanged();
         if (drone) {
           drone.open(scene);
           root.dataset.drone = 'map';

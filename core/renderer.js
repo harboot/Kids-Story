@@ -50,9 +50,9 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
   const distanceStats = {total:0, culled:0};
   const graphics = createGraphicsQuality({ touch: touchDevice, nativeRatio: window.devicePixelRatio || 1 });
-  let appliedRatio = null;
+  const logicalSize = new THREE.Vector2();
   const viewer = new THREE.Vector3();
-  let renderPending = true;
+  let renderPending = true, hasSized = false;
   let lost = false;
   let disposed = false;
   let previewRequest = null;
@@ -100,18 +100,25 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
     }
   }
 
-  function resize() {
-    if (lost || disposed || renderer.xr.isPresenting) return;
+  function resize(force = false) {
+    if (lost || disposed || renderer.xr.isPresenting) return false;
     const { clientWidth: width, clientHeight: height } = canvas;
-    if (!width || !height) return;
+    if (!width || !height) return false;
     graphics.setDevicePixelRatio(window.devicePixelRatio || 1);
-    if (appliedRatio !== graphics.pixelRatio) {
-      appliedRatio = graphics.pixelRatio;
-      renderer.setPixelRatio(appliedRatio);
-    }
-    renderer.setSize(width, height, false);
-    sceneCamera.resize(width,height);
+    const ratio = graphics.pixelRatio;
+    renderer.getSize(logicalSize);
+    if (hasSized && force !== true && logicalSize.x === width && logicalSize.y === height &&
+        renderer.getPixelRatio() === ratio && canvas.width === Math.floor(width * ratio) &&
+        canvas.height === Math.floor(height * ratio)) return false;
+    // r179 setPixelRatio itself calls setSize; use the single atomic API
+    // instead. ResizeObserver and window resize may report the same dimensions.
+    // Read actual renderer dimensions because Puzzle and XR share the renderer.
+    renderer.setDrawingBufferSize(width, height, ratio);
+    hasSized = true;
+    graphics.resetSamples();
+    sceneCamera.resize(width, height);
     invalidate();
+    return true;
   }
 
   canvas.addEventListener('webglcontextlost', event => {
@@ -126,11 +133,9 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
   canvas.addEventListener('webglcontextrestored', () => {
     if (!lost || disposed) return;
     lost = false;
-    appliedRatio = null;
     renderer.setClearAlpha(1);
     renderer.shadowMap.needsUpdate = true;
-    resize();
-    invalidate();
+    if (!resize(true)) invalidate();
     contextRestored?.();
   }, { signal });
   const observer = new ResizeObserver(resize);
@@ -175,6 +180,7 @@ export function createView(THREE, { game, canvas, touchDevice, contextLost, cont
     },
     invalidate,
     sceneChanged() {
+      previewRequest = null;
       graphics.resetSamples();
       if (lost || disposed) return;
       renderer.renderLists.dispose();

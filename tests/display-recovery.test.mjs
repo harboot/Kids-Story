@@ -61,7 +61,11 @@ test('the view stops drawing while the display is lost and draws again after', t
   class FakeRenderer {
     shadowMap = {}; xr = {}; renderLists = { dispose() {} };
     setClearAlpha(value) { log.push(`alpha ${value}`); }
-    setPixelRatio() {} setSize() {} dispose() {}
+    width=300; height=150; ratio=1;
+    getSize(out) { return out.set(this.width,this.height); }
+    getPixelRatio() { return this.ratio; }
+    setDrawingBufferSize(w,h,r) { this.width=w; this.height=h; this.ratio=r; canvas.width=Math.floor(w*r); canvas.height=Math.floor(h*r); }
+    dispose() {}
     render() { log.push('render'); }
   }
   const globals = { ResizeObserver: class { observe() {} disconnect() {} }, window: new EventTarget(), document: new EventTarget() };
@@ -91,7 +95,14 @@ test('adaptive graphics resizes the drawing buffer without changing CSS framing 
   const ratios=[], sizes=[];
   class FakeRenderer {
     shadowMap={}; xr={ isPresenting:false }; renderLists={ dispose(){} };
-    setClearAlpha(){} setPixelRatio(r){ratios.push(r);} setSize(...args){sizes.push(args);} dispose(){}
+    width=300; height=150; ratio=1;
+    setClearAlpha(){} getSize(out){return out.set(this.width,this.height);} getPixelRatio(){return this.ratio;}
+    setDrawingBufferSize(w,h,r){
+      this.width=w; this.height=h; this.ratio=r;
+      canvas.width=Math.floor(w*r); canvas.height=Math.floor(h*r);
+      ratios.push(r); sizes.push([w,h,r]);
+    }
+    dispose(){}
   }
   const globals={ ResizeObserver:class {observe(){} disconnect(){}},window:Object.assign(new EventTarget(),{devicePixelRatio:3}),document:new EventTarget(),
     localStorage:{getItem:()=>null,setItem(){}} };
@@ -102,6 +113,8 @@ test('adaptive graphics resizes the drawing buffer without changing CSS framing 
   }
   const view=createView({...THREE,WebGLRenderer:FakeRenderer},{game:{dataset:{}},canvas,fullscreen:{},touchDevice:true});
   assert.deepEqual(ratios,[1.75]);
+  for(let i=0;i<20;i++) view.resize();
+  assert.equal(sizes.length,1,'identical ResizeObserver notifications do not reallocate the buffer');
   for(let i=0;i<300;i++) view.sampleGraphics(i*1000/35,true);
   const reduced=ratios.at(-1);
   assert.ok(reduced<1.75);
@@ -113,12 +126,27 @@ test('adaptive graphics resizes the drawing buffer without changing CSS framing 
   for(let i=0;i<300;i++) view.sampleGraphics(i*1000/35,true);
   assert.equal(ratios.length,before);
   view.renderer.xr.isPresenting=false;
-  view.resize();
+  view.resize(true);
+  assert.equal(sizes.length,before+1,'XR exit forces viewport restoration');
   assert.equal(ratios.at(-1),reduced);
+  // Puzzle and XR share the renderer and may change its logical size.
+  view.renderer.setDrawingBufferSize(200,100,reduced);
+  view.resize();
+  assert.deepEqual(sizes.at(-1),[300,200,reduced]);
   // A fresh eligible span can recover to High; XR time is not counted.
   for(let i=0;i<1200;i++) view.sampleGraphics(i*1000/60,true);
   assert.equal(ratios.at(-1),1.75);
-  assert.ok(sizes.every(s=>s[0]===300 && s[1]===200 && s[2]===false));
+  assert.equal(canvas.clientWidth,300);
+  assert.equal(canvas.clientHeight,200);
+  assert.equal(view.camera.aspect,1.5);
+  assert.equal(canvas.width,525);
+  assert.equal(canvas.height,350);
+  canvas.clientWidth=200; canvas.clientHeight=300;
+  view.resize();
+  assert.deepEqual(sizes.at(-1),[200,300,1.75]);
+  assert.equal(view.camera.aspect,2/3);
+  const changed=sizes.length;
+  view.resize(); assert.equal(sizes.length,changed,'unchanged portrait size also skips writes');
   view.dispose();
 });
 
