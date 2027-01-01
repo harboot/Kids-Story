@@ -1,6 +1,6 @@
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
-import { smooth } from '../../core/math.js';
+import { createPuzzleAction } from '../../core/puzzle-action.js';
 import { createStorySound } from './audio.js';
 import { createPuzzleGround, createPuzzleMeadow } from './puzzle-meadow.js';
 import { createPig, createWolf } from './characters.js';
@@ -24,25 +24,6 @@ export const PUZZLE_PLACES = Object.freeze({
 });
 const LEVEL = Object.values(PUZZLE_PLACES).map(({ at: [x, z], size }) => ({ x, z, r: size > 2.5 ? size * .42 : .5 }));
 export const puzzleGround = createPuzzleGround(LEVEL);
-
-// An action of a house: `apply(weight, clock)` with a weight that rises and falls softly. Started
-// again halfway it goes on from where it is, and it always ends at exactly 0.
-function createHouseAction(duration, apply) {
-  let t = -1, weight = 0, clock = 0;
-  return {
-    start() { t = 0; },
-    update(dt) {
-      if (t < 0 && weight === 0) return;
-      clock += dt;
-      if (t >= 0) { t += dt; if (t >= duration) t = -1; }
-      const goal = t < 0 ? 0 : smooth(t / .4) * (1 - smooth((t - duration + .6) / .6));
-      weight += (goal - weight) * (1 - Math.exp(-dt * 12));
-      if (t < 0 && weight < .003) weight = 0;
-      apply(weight, clock, dt);
-    },
-    reset() { t = -1; weight = 0; apply(0, 0, 0); },
-  };
-}
 
 export function createThreePigsPuzzle({ THREE, audio, reducedMotion = () => false }) {
   const scene = new THREE.Scene();
@@ -88,19 +69,19 @@ export function createThreePigsPuzzle({ THREE, audio, reducedMotion = () => fals
     let puff = 0, wait = 0; // until the next straw, the next smoke
     const houses = {
       // The roof jumps up off the walls, straw flying, and comes down again.
-      'straw-house': createHouseAction(2.1, (weight, clock, dt) => {
+      'straw-house': createPuzzleAction(2.1, (weight, clock, dt) => {
         strawHouse.setBuilt(1 - weight * (.25 + .03 * Math.sin(clock * 5)) * calm());
         puff -= dt;
         if (weight > .3 && puff <= 0) { puff = .18; straw.emit(strawHouse.root.localToWorld(point.set(0, 2.6, 0)), reducedMotion() ? 2 : 6, .9, 1.1); }
       }),
       // The sticks creak as the house sways on its feet.
-      'stick-house': createHouseAction(2.3, (weight, clock) => {
+      'stick-house': createPuzzleAction(2.3, (weight, clock) => {
         const { model } = stickHouse, sway = weight * calm();
         model.rotation.z = Math.sin(clock * 5) * .13 * sway;
         model.scale.y = 1 + Math.sin(clock * 7) * .05 * sway;
       }),
       // It stands firm: only the door swings open, and smoke rises from the warm hearth.
-      'brick-house': createHouseAction(2.4, (weight, clock, dt) => {
+      'brick-house': createPuzzleAction(2.4, (weight, clock, dt) => {
         brickHouse.setDoor(weight);
         wait -= dt;
         if (weight > .3 && wait <= 0) { wait = .2; sparkles.emit(brickHouse.model.localToWorld(point.copy(brickHouse.chimneyTop)), { amount: reducedMotion() ? 1 : 4, spread: .2, speed: .8, size: .13, life: 1.6, tint: 0xf4f4f4 }); }

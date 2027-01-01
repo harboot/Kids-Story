@@ -60,8 +60,10 @@ export function towerGround(x, z) {
 /**
  * Builds the clearing and the tower. `palette` sets the grass and stone tints of the
  * time of day, `stream` its damp banks (scene 4); `windowLight` and `roomGlow` tint the warm room seen through the window.
+ * `empty` leaves the tower out (the puzzle puts it back): { height, low, tall } are the floor and where
+ * low plants and tall things may not stand.
  */
-export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss = 0x6d8d58, windowLight = 0xffe0a0, roomGlow = 0xc89a68, stream = null } = {}) {
+export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss = 0x6d8d58, windowLight = 0xffe0a0, roomGlow = 0xc89a68, stream = null, empty = null } = {}) {
   const { mesh, matte, box, round, facet } = kit;
   const cylinders = new Map();
   const cylinder = (top, bottom) => {
@@ -69,21 +71,22 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
     if (!cylinders.has(key)) cylinders.set(key, new THREE.CylinderGeometry(top, bottom, 1, 9));
     return cylinders.get(key);
   };
-  const land = addGroup(THREE, scene, 'Forest clearing');
-  addClearingGround(THREE, land, { grass, moss, tower: T, stream });
+  const land = addGroup(THREE, scene, 'Forest clearing'), never = () => false, { height, low = never, tall = never } = empty ?? {};
+  addClearingGround(THREE, land, { grass, moss, tower: empty ? { x: 0, z: -500 } : T, stream, height });
   // Mossy boulders, ferns and flowers round the clearing.
   for (let i = 0; i < 9; i++) {
     const a = i * .7 + .4, r = 9 + (i % 3) * 1.2;
+    if (tall(Math.sin(a) * r, Math.cos(a) * r - 1)) continue;
     mesh(facet, matte(i % 2 ? 0x8b8a84 : 0x9a978e), Math.sin(a) * r, .25, Math.cos(a) * r - 1, .7 + (i % 3) * .2, .5, .6, land);
     mesh(round, matte(moss), Math.sin(a) * r, .52, Math.cos(a) * r - 1, .45, .12, .4, land);
   }
 
-  const { tower, flag } = addTower(THREE, scene, kit, T, { windowLight, roomGlow });
+  const { tower = null, flag = null } = empty ? {} : addTower(THREE, scene, kit, T, { windowLight, roomGlow });
 
   // Pines all round, young pines closer in, grass, a fallen log and berry bushes.
   const day = Math.min(1, (grass >> 8 & 255) / 0x9c);
-  const forest = addClearingNature(THREE, scene, kit, { pines: PINES, young: YOUNG_PINES, day, stage,
-    open: (x, z) => Math.hypot(x - T.x, z - T.z) > 2.7 && !(z > T.z && Math.hypot(x - T.x, (z - T.z - 3) * .7) < 1.3) && !(stream && nearStream(x, z, 1.2)) });
+  const forest = addClearingNature(THREE, scene, kit, { pines: PINES.filter(([x, z]) => !tall(x, z)), young: YOUNG_PINES.filter(([x, z]) => !tall(x, z)), day, stage,
+    open: (x, z) => !low(x, z) && (empty || Math.hypot(x - T.x, z - T.z) > 2.7 && !(z > T.z && Math.hypot(x - T.x, (z - T.z - 3) * .7) < 1.3)) && !(stream && nearStream(x, z, 1.2)) });
   const log = addGroup(THREE, scene, 'Fallen log', LOG.x, 0, LOG.z, LOG.yaw);
   mesh(cylinder(.3, .34), matte(0x6a5444), 0, .3, 0, 1, 2.6, 1, log).rotation.z = Math.PI / 2;
   mesh(new THREE.CylinderGeometry(.28, .28, .02, 9), matte(0xc9a36e), 1.31, .3, 0, 1, 1, 1, log).rotation.z = Math.PI / 2;
@@ -91,6 +94,7 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
   for (let i = 0; i < 3; i++) mesh(new THREE.SphereGeometry(.12, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), matte(0xe0b85a), -.6 + i * .4, .62, .18, 1, .7, 1, log);
   const berries = matte(0x3a5f9a), bush = matte(0x4a7a44), redBerry = matte(0xd24a4a);
   for (const [x, z, k] of [[-6.8, -2.4, 0], [4.2, 6.4, 1], [-3.2, 6.8, 2], [7.4, 1.8, 3], [-7.6, -6.6, 4]]) {
+    if (tall(x, z)) continue;
     for (let i = 0; i < 3; i++) mesh(facet, bush, x + Math.cos(i * 2.1) * .35, .32, z + Math.sin(i * 2.1) * .35, .5, .45, .5, forest);
     for (let i = 0; i < 6; i++) mesh(round, k % 2 ? redBerry : berries, x + Math.cos(i * 1.1) * .45, .45 + (i % 2) * .15, z + Math.sin(i * 1.1) * .45, .06, .06, .06, forest);
   }
@@ -133,7 +137,7 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
     mesh(new THREE.SphereGeometry(.17, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), matte(i % 2 ? 0xd24a3c : 0xe0663c), 0, .28, 0, 1, .8, 1, shroom);
     caps.push(shroom);
   }
-  const butterflies = addClearingLife(THREE, scene, kit);
+  const butterflies = addClearingLife(THREE, scene, kit, { low, tall });
   // The whole set is still: everything that shares a group becomes one mesh.
   mergeColoredParts(THREE, scene);
   return { butterflies, tower, flag, nestTree, nest, chicks, stump, squirrel, squirrelBody, squirrelTail, ring, caps };
@@ -141,7 +145,7 @@ export function createTowerClearing(THREE, scene, kit, { grass = 0x7f9c66, moss 
 
 // The busier clearing (user, 2026-12-19): deer at the forest edge, boulders, flowering
 // bushes, ferns, flower clumps, toadstools, fallen leaves and small animals.
-function addClearingLife(THREE, scene, kit) {
+function addClearingLife(THREE, scene, kit, { low, tall }) {
   const { mesh, matte, round, facet } = kit;
   const life = addGroup(THREE, scene, 'Clearing life');
   const P = TOWER_PROPS;
@@ -159,14 +163,14 @@ function addClearingLife(THREE, scene, kit) {
     addRock(kit, life, x + r * .8, z - r * .4, h * .6, i, { moss: 0 });
     addFern(THREE, kit, life, x - r * .9, z + r * .5, 1);
   });
-  P.slice(7).forEach(([x, z], i) => addBush(kit, life, x, z, .62, [0x4f7d48, 0x568a4c, 0x5f8a4a][i % 3],
+  P.slice(7).forEach(([x, z], i) => !tall(x, z) && addBush(kit, life, x, z, .62, [0x4f7d48, 0x568a4c, 0x5f8a4a][i % 3],
     [[0xf2f0e6, 0xf6d0e0], [0xd24a4a], [0xf2d060, 0xffffff], [0x3a5f9a]][i % 4]));
   // Low plants all round the clearing's edge, off the stage and the stream.
   const clumps = [[0xf2e6a8, 0xffffff], [0xd9a0d6, 0xf2f0e6], [0x8ab0f0, 0xffffff], [0xf2a0a0, 0xf2e6a8]];
   for (let i = 0; i < 46; i++) {
     const a = i * 2.39996, r = 5 + (i % 9) * .85;
     const x = Math.sin(a) * r + T.x, z = Math.cos(a) * r + T.z;
-    if (stage(x, z) || nearStream(x, z, 1.8) || towerGround(x, z) > .21) continue;
+    if (stage(x, z) || nearStream(x, z, 1.8) || towerGround(x, z) > .21 || low(x, z)) continue;
     if (i % 3 === 0) addFern(THREE, kit, life, x, z, .9 + (i % 4) * .1);
     else if (i % 3 === 1) addFlowerClump(kit, life, x, z, clumps[i % 4], { count: 6, spread: .3, h: .24 });
     else for (let k = 0; k < 3; k++) {
@@ -178,7 +182,7 @@ function addClearingLife(THREE, scene, kit) {
   for (let i = 0; i < 40; i++) {
     const a = i * 1.618 * Math.PI, r = 3.6 + (i % 10) * .9;
     const x = Math.sin(a) * r + T.x, z = Math.cos(a) * r + T.z;
-    if (nearStream(x, z, 1.4)) continue;
+    if (nearStream(x, z, 1.4) || low(x, z)) continue;
     if (i % 2) mesh(facet, matte([0xc8964a, 0xb8642e, 0xd8b25e][i % 3]), x, .01, z, .09, .01, .06, life).rotation.y = a;
     else for (let k = 0; k < 3; k++) mesh(kit.box, matte(0x5f8a4a), x + (k - 1) * .05, .1, z, .02, .2, .02, life).rotation.z = (k - 1) * .4;
   }
