@@ -3,7 +3,7 @@ import { WEDDING_TIME as weddingTime } from '../stories/cinderella/wedding-watch
 import { MIDNIGHT_TIME as midnightTime } from '../stories/cinderella/midnight-watch.js';
 import { PUMPKIN_TIME as pumpkinTime } from '../stories/cinderella/pumpkin-watch.js';
 import { GOWN_STEPS } from '../stories/cinderella/gown-watch.js';
-import { BALL_TIME as ballTime } from '../stories/cinderella/ball-watch.js';
+import { BALL_STEPS } from '../stories/cinderella/ball-watch.js';
 import { GOODBYE_FILM as BF, GOODBYE_STEPS as BS } from '../stories/cinderella/goodbye-watch.js';
 import { GODMOTHER_STEPS as GS } from '../stories/cinderella/godmother-watch.js';
 import assert from 'node:assert/strict';
@@ -57,7 +57,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`gown: the cameras clear the pond 
   for (const plan of [...Object.values(GW.WONDER_CINEMATICS), ...Object.values(GW.GOWN_CLOSE_UPS)]) assertCameraClear(plan, GW.gownGround, 30, scale, GW.GOWN_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`ball: the cameras clear the hall (scale ${scale})`, () => {
-  for (const plan of Object.values(BL.WONDER_CINEMATICS)) assertCameraClear(plan, BL.ballGround, 30, scale, BL.BALL_POSE);
+  for (const plan of [...Object.values(BL.WONDER_CINEMATICS), ...Object.values(BL.BALL_CLOSE_UPS)]) assertCameraClear(plan, BL.ballGround, 30, scale, BL.BALL_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`midnight: the cameras clear the palace stairs (scale ${scale})`, () => {
   for (const plan of Object.values(MN.WONDER_CINEMATICS)) assertCameraClear(plan, MN.midnightGround, 30, scale, MN.MIDNIGHT_POSE);
@@ -330,10 +330,10 @@ test('gown: reduced motion starts with Cinderella in her gown', () => {
 });
 
 test('ball: she comes down the stairs, the prince bows, and they dance hand in hand; twice', () => {
-  const b = open(5), { BALL_STEPS: T, BALL_LAYOUT: P } = BL, her = b.target('cinderella').object, him = b.target('prince').object;
+  const b = open(5), T = BALL_STEPS, { BALL_LAYOUT: P } = BL, her = b.target('cinderella').object, him = b.target('prince').object;
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, ballTime);
-    to(.2); assert.ok(her.position.y > 2.3, 'at the top');
+    const to = filmTo(b.scene, same);
+    to(1); assert.ok(her.position.y > 2.3, 'at the top');
     to(T.down[1] + .1); assert.ok(her.position.y < .01, 'at the foot');
     to(T.bow[0] + .8); assert.ok(Math.abs(him.position.distanceTo(her.position) - .9) < .05, 'face to face');
     for (let i = 0; i < 4; i++) { to(T.dance[0] + .5 + i * 1.3); assert.ok(wrist(b, 'cinderella', 'right').distanceTo(wrist(b, 'prince', 'left')) < .3, 'hand in hand'); }

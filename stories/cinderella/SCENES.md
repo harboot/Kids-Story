@@ -118,6 +118,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ### Scene 6: The Royal Ball (`ball`)
 
+- Film baru. Dansanya satu gerak menerus (`TURNS` putaran) dari kaki tangga sampai akhir film, jadi potongan shot tidak memutusnya.
 - File: `ball-scene.js`. Pasangan dansa digerakkan sebagai satu benda (titik tengah dan sudut, `couple`). Tangga di belakang: tinggi tokoh
   mengikuti `stairY`. Langit-langit terbuka (kubah kaca) supaya kembang api terlihat; jangan gantung apa pun di tengahnya.
 - Musiknya bertempo tiga (`beatsPerBar: 3`), satu-satunya di cerita ini.
