@@ -12,6 +12,8 @@ import { createChest, createMirror, createMusicBox, createShipwreck, createSpoon
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { playPose } from './camera.js';
+import { createTreasureFinish } from './treasure-finish.js';
+import { createShadowClock } from '../../core/shadow-clock.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'treasures');
 const polar = (r, a) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r });
@@ -60,20 +62,20 @@ export const MUSIC_CINEMATIC = Object.freeze({
 export function createTreasureScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, ...TREASURE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, {
+  const { sun } = setupSceneLighting(THREE, scene, {
     sky: SEA.water, fog: [14, 44], fogColor: SEA.water,
-    hemisphere: [0xc7efff, 0x2f6d6a, 2.3],
-    sun: { color: 0xfff3d6, intensity: 1.8, position: [-5, 12, 5] },
+    hemisphere: [0xc7efff, 0x2f6d6a, 2.05],
+    sun: { color: 0xfff0db, intensity: 2.05, position: [-5, 12, 5] },
   });
   const sound = createStorySound(audio);
   const clear = [
     { x: L.wreck.x, z: L.wreck.z, r: 3.4 },
     ...['spoon', 'mirror', 'musicBox', 'chest', 'crab', 'starfish'].map(name => ({ ...at(name), r: 1.2 })),
   ];
-  const sea = createSeaFloor({ THREE, scene, kit, sound, reducedMotion }, { seed: 21, clear });
+  const sea = createSeaFloor({ THREE, scene, kit, sound, reducedMotion }, { seed: 21, clear, pilot: true });
   const sparkles = createSparkles(THREE, scene, { count: 64 });
-  const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, sparkles, sound, reducedMotion };
-  const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'wonder' });
+  const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, sparkles, sound, reducedMotion, finish: createTreasureFinish(THREE) };
+  const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'wonder', pilot: true });
   const things = [
     createShipwreck(context, L.wreck),
     createSpoon(context, { ...at('spoon'), yaw: .6 }),
@@ -87,6 +89,24 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
   ];
   const thing = id => things.find(t => t.id === id);
   const treasure = { spoon: thing('spoon'), mirror: thing('mirror'), musicBox: thing('music-box') };
+  // The same bounded moving-shadow approach as Scene 1, with the key objects
+  // also casting on the sand. Skip tiny decorative parts and translucent effects.
+  scene.getObjectByName('Sea floor').receiveShadow = true;
+  const casters = new Set([hero.root, ...things.slice(0, 5).map(item => item.root)]);
+  scene.traverse(node => {
+    if (!node.isMesh) return;
+    let owner = node;
+    while (owner && !casters.has(owner)) owner = owner.parent;
+    node.castShadow = Boolean(owner && node.material?.visible !== false && !node.material?.transparent);
+  });
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(512, 512);
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: .5, far: 28 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -.0003;
+  sun.shadow.normalBias = .035;
+  sun.shadow.intensity = .42;
+  const shadows = createShadowClock(scene, sun);
   let time = 0;
   const tv = hero.travel, point = new THREE.Vector3();
   // Moves her from a to b over [t0, t1] (smoothly), facing where she goes, or `face` when still.
@@ -143,9 +163,10 @@ export function createTreasureScene({ THREE, scene, audio, reducedMotion = () =>
       sparkles.update(dt);
       hero.update(dt, time);
       for (const thing of things) thing.update(dt, time);
+      shadows.update(dt);
     },
     reset() {
-      time = 0; sea.reset(); sparkles.clear(); hero.reset(); dancing.reset();
+      time = 0; shadows.reset(); sea.reset(); sparkles.clear(); hero.reset(); dancing.reset();
       for (const thing of things) thing.reset();
       film.reset();
     },

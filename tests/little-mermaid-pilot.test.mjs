@@ -22,7 +22,7 @@ test('the pilot uses a compact color texture and a small indexed kelp blade', ()
   blade.dispose(); map.dispose();
 });
 
-test('only scene 1 enables pilot geometry, caustics and moving shadows; texture resets and is disposed', () => {
+test('scene 1 enables pilot geometry, caustics and moving shadows; texture resets and is disposed', () => {
   const { loader, scene } = buildScene(factories, 0);
   const floor = scene.scene.getObjectByName('Sea floor'), map = floor.material.map;
   assert.ok(map?.isDataTexture);
@@ -46,9 +46,9 @@ test('only scene 1 enables pilot geometry, caustics and moving shadows; texture 
   map.addEventListener('dispose', () => disposed++);
   loader.unload();
   assert.equal(disposed, 1);
-  const second = buildScene(factories, 1);
+  const third = buildScene(factories, 2);
   try {
-    assert.equal(second.scene.scene.getObjectByName('Sea floor').material.map, null);
-    assert.equal(second.scene.scene.getObjectByName('Mermaid tail scales').material.flatShading, true);
-  } finally { second.loader.unload(); }
+    assert.equal(third.scene.scene.getObjectByName('Mermaid tail scales').material.flatShading, true);
+    assert.ok(!third.scene.scene.getObjectByName('Concave silver spoon bowl'));
+  } finally { third.loader.unload(); }
 });
