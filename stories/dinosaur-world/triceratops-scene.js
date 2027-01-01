@@ -41,7 +41,7 @@ export function createTriceratopsScene({THREE,scene,audio}){
       const px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;createFeedingPatch(THREE,scene,kit,{x:px,z:pz,y:meadowHeight(px,pz),size:options.scale??1});}
     return createTriceratops(THREE,scene,kit,sound,{...options,position:[x,meadowHeight(x,z),z]});
   });
-  createFeedingPatch(THREE,scene,kit,{x:0,z:5,y:meadowHeight(0,5),size:1});
+  createFeedingPatch(THREE,scene,kit,{x:0,z:5,y:meadowHeight(0,5),size:1,lowDetail:true});
   createBehaviorForage(THREE,scene,kit,HERD,TRICERATOPS_BEHAVIORS,meadowHeight,3.6);
   const behavior=createDinosaurBehavior(dinosaurs,TRICERATOPS_BEHAVIORS,{ground:meadowHeight,explorer:EXPLORER,riverCenter:riverCenter});
   for(const d of dinosaurs)d.update(0);
