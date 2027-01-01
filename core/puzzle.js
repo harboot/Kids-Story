@@ -154,12 +154,15 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     border: '9px solid white', borderRadius: '28px', boxShadow: '0 6px 22px #06284a66', touchAction: 'none', pointerEvents: 'auto', cursor: 'grab' }, t('puzzle.drag'));
   const progress = element('div', { background: 'white', color: '#1d3557', borderRadius: '18px', padding: '4px 16px', font: 'bold 20px sans-serif', boxShadow: '0 3px 10px #06284a44' });
   const back = element('button', { position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', left: 'calc(12px + env(safe-area-inset-left))', width: '56px', height: '56px',
-    fontSize: '28px', borderRadius: '50%', color: '#1d3557', background: 'white', border: '0', boxShadow: '0 3px 10px #06284a44' }, t('puzzle.back'));
-  back.textContent = '←';
+    padding: '14px', borderRadius: '50%', color: '#1d3557', background: 'white', border: '0', boxShadow: '0 3px 10px #06284a44' }, t('puzzle.back'));
   // Play again: an icon only, beside Back (user, 2027-01-01).
   const replay = element('button', { position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', left: 'calc(80px + env(safe-area-inset-left))', width: '56px', height: '56px',
     padding: '14px', borderRadius: '50%', color: '#1d3557', background: 'white', border: '0', boxShadow: '0 3px 10px #06284a44' }, t('puzzle.again'));
-  replay.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.6h-4.6"/></svg>';
+  for (const [button, name] of [[back, 'back'], [replay, 'replay']]) {
+    const icon = element('img', { display: 'block', width: '28px', height: '28px', pointerEvents: 'none' });
+    icon.src = siteUrl(`assets/icons/navigation/${name}.webp`); icon.alt = ''; icon.draggable = false;
+    button.append(icon);
+  }
   const logo = element('img', { position: 'absolute', right: 'calc(12px + env(safe-area-inset-right))', bottom: 'calc(12px + env(safe-area-inset-bottom))', width: 'clamp(78px,11vw,118px)', maxHeight: '46px',
     objectFit: 'contain', opacity: '.82', pointerEvents: 'none', userSelect: 'none' });
   logo.src = siteUrl('assets/harboot-story-logo.webp'); logo.alt = 'Harboot Interactive Story'; logo.draggable = false;
