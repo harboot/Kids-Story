@@ -1,43 +1,32 @@
-// The silhouettes of a puzzle: one flat, soft shape each, with an identical, steady
-// outline and nothing inside showing through. All silhouettes share one red-channel
-// mask (red is the remaining opacity), then a single pass fills and outlines them.
+// The silhouettes use exact, opaque model coverage at the drawing-buffer resolution.
+// No glow, expanded edge or background showing through. All silhouettes share one
+// red-channel mask (red is the remaining opacity after correct placement).
 // Holding or hovering an item never changes the target's appearance. Solid models in front
 // (MODEL_LAYER) cut the mask, so a placed item is never painted over.
 export const SILHOUETTE_LAYER = 1, MODEL_LAYER = 2;
 
 export function createPuzzleGlow(THREE) {
-  const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, samples: 4 });
+  const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, samples: 0 });
   const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
   const quad = new THREE.PlaneGeometry(2, 2), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), stage = new THREE.Scene();
   const material = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { mask: { value: target.texture }, px: { value: new THREE.Vector2(1, 1) } },
+    toneMapped: false, uniforms: { mask: { value: target.texture } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-    fragmentShader: `uniform sampler2D mask; uniform vec2 px; varying vec2 vUv;
-      float ring(float radius) {
-        float sum = 0.;
-        for (int i = 0; i < 8; i++) {
-          float a = float(i) * .7853982;
-          sum += texture2D(mask, vUv + vec2(cos(a), sin(a)) * radius * px).r;
-        }
-        return sum / 8.;
-      }
+    fragmentShader: `uniform sampler2D mask; varying vec2 vUv;
       void main() {
-        float center = texture2D(mask, vUv).r, near = ring(2.);
-        if (center + near < .004) discard;
-        float edge = clamp(4. * near * (1. - near), 0., 1.) * max(center, near);
-        vec3 fill = vec3(.15, .27, .52), outline = vec3(.72, .96, 1.);
-        gl_FragColor = vec4(mix(fill, outline, edge), clamp(max(center * .84, edge), 0., 1.));
+        float coverage = texture2D(mask, vUv).r;
+        if (coverage <= 0.) discard;
+        gl_FragColor = vec4(.12, .24, .38, coverage);
       }`,
   });
   stage.add(new THREE.Mesh(quad, material));
   const color = new THREE.Color();
   return {
     target,
-    /** `scale`: drawing-buffer pixels per CSS pixel, so the outline is equally wide on every screen. */
-    resize(width, height, scale = 1) {
-      target.setSize(Math.max(1, Math.ceil(width / 2)), Math.max(1, Math.ceil(height / 2)));
-      material.uniforms.px.value.set(scale / Math.max(1, width), scale / Math.max(1, height));
+    // Full-size single-sample mask replaces the half-size multisampled/glowing pass.
+    resize(width, height) {
+      target.setSize(Math.max(1, width), Math.max(1, height));
     },
     mask(renderer, scene, camera) {
       const before = { target: renderer.getRenderTarget(), alpha: renderer.getClearAlpha(), auto: renderer.autoClear, background: scene.background, layers: camera.layers.mask };

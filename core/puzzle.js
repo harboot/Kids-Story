@@ -199,7 +199,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     glow = createPuzzleGlow(THREE);
     box = createBox(THREE);
     items = config.pieces.map(piece => {
-      const placed = placePiece(THREE, scene, piece), mask = new THREE.MeshBasicMaterial({ color: 0xff0000, side: THREE.DoubleSide, fog: false,
+      const placed = placePiece(THREE, scene, piece), mask = new THREE.MeshBasicMaterial({ color: 0xff0000, side: THREE.DoubleSide, fog: false, toneMapped: false,
         polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 }); // behind its own item, once that is in place
       placed.silhouette.traverse(node => {
         if (!node.isMesh) return;
@@ -231,7 +231,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       width = Math.max(1, overlay.clientWidth); height = Math.max(1, overlay.clientHeight);
       view.renderer.setSize(width, height, false);
       const buffer = view.renderer.getDrawingBufferSize(new THREE.Vector2());
-      glow.resize(buffer.x, buffer.y, buffer.y / height);
+      glow.resize(buffer.x, buffer.y);
       measureBox();
       pose();
     };
