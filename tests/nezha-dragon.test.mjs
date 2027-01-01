@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import {createSceneKit} from '../core/scene-kit.js';
 import {DRAGONS,createDragon,createDragonTrack,resolveDragon} from '../stories/nezha/dragon.js';
 import {glide} from '../stories/nezha/ao-bing.js';
+import {PALACE_TIME} from '../stories/nezha/palace-watch.js';
 import {DRAGON_HOME,DRAGON_LOOP,PALACE_STEPS} from '../stories/nezha/palace-scene.js';
 import story from '../stories/nezha/index.js';
 import {buildScene} from './helpers/story-checks.mjs';
@@ -58,15 +59,18 @@ test('Palace opening: Nezha dives, the gate opens, the dragon arrives and become
   const {loader,scene}=buildScene(story.load().sceneFactories,PALACE),get=name=>scene.scene.getObjectByName(name);
   const nezha=get('Nezha'),dragon=get('Ao Bing dragon'),prince=get('Ao Bing (human form)'),door=get('Right palace door');
   for(let round=0;round<2;round++){
-    scene.reset();
+    scene.reset(); assert.equal(prince.visible,true,'Play opens settled');
+    scene.watch.start(); scene.update(0);
+    let t=0;const to=s=>{const end=Math.min(scene.watch.duration,PALACE_TIME(s));while(t<end){const dt=Math.min(1/60,end-t);scene.watch.update(dt);scene.update(dt);t+=dt;}};
     assert.ok(nezha.position.y>12);assert.equal(prince.visible,false);
-    run(scene,PALACE_STEPS.dive[1]);
+    to(PALACE_STEPS.dive[1]);
     assert.ok(nezha.position.y<.4);
-    run(scene,PALACE_STEPS.dragon[1]-PALACE_STEPS.dive[1]);
+    to(PALACE_STEPS.dragon[1]);
     assert.equal(dragon.visible,true);assert.equal(prince.visible,false);assert.ok(door.rotation.y<-1.5);
-    run(scene,PALACE_STEPS.settle+2-PALACE_STEPS.dragon[1]);
+    to(PALACE_STEPS.settle);
     assert.equal(dragon.visible,false);assert.equal(prince.visible,true);assert.ok(Math.abs(door.rotation.y)<.02);
     assert.ok(Math.hypot(nezha.position.x,nezha.position.z-.8)<.01);
+    scene.reset(); assert.equal(prince.visible,true,'Play restored after Watch');
   }
   loader.unload();
 });

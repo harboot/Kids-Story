@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/nezha/index.js';
+import {BATTLE_TIME} from '../stories/nezha/battle-watch.js';
 import {BATTLE_STEPS as S,RING_BEAT,SPOUT_BEAT,LEAP_BEAT} from '../stories/nezha/battle-scene.js';
 import {buildScene} from './helpers/story-checks.mjs';
 
@@ -16,7 +17,8 @@ test('Battle opening: ring, dragon, water on the sash, the leap, and a safe way 
   const b=open();b.scene.reset();
   const spot=b.nezha.position.clone(),tell=()=>[b.ring.visible,b.dragon.visible,b.water.visible,b.shield.visible];
   for(let play=0;play<2;play++){
-    let t=0;const to=s=>{b.run(s-t);t=s;};
+    b.scene.watch.start(); b.scene.update(0);
+    let t=0;const to=s=>{const end=Math.min(b.scene.watch.duration,BATTLE_TIME(s));while(t<end){const dt=Math.min(1/60,end-t);b.scene.watch.update(dt);b.scene.update(dt);t+=dt;}};
     assert.deepEqual(tell(),[false,false,false,false]);
     to(S.ring+RING_BEAT.release+.3);assert.equal(b.ring.visible,true,'the ring flies');
     to(S.change[1]+.1);assert.equal(b.dragon.visible,true,'the prince is a dragon');assert.equal(b.ring.visible,false);
@@ -27,9 +29,10 @@ test('Battle opening: ring, dragon, water on the sash, the leap, and a safe way 
     b.scene.scene.updateMatrixWorld(true);
     assert.ok(b.find('Dragon head').getWorldPosition(new THREE.Vector3()).y<-3,'the dragon dives home');
     to(S.settle+3);
-    assert.equal(b.human.visible,true,'he is back, safe and sound');assert.equal(b.dragon.visible,false);
+    assert.equal(b.dragon.visible,false,'the dragon has gone home');
     assert.ok(b.nezha.position.distanceTo(spot)<.05);
     b.scene.reset();
+    assert.equal(b.human.visible,true,'Play resets to the prince, safe and sound');assert.equal(b.dragon.visible,false);
   }
   b.loader.unload();
 });

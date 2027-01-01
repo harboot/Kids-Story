@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/nezha/index.js';
+import {FESTIVAL_TIME} from '../stories/nezha/festival-watch.js';
 import {FESTIVAL_STEPS as S,FLY_BEAT,CALL_BEAT,SUNRISE_BEAT,FRIEND_FLIGHT} from '../stories/nezha/festival-scene.js';
 import {CROWD_SPOTS} from '../stories/nezha/festival-town.js';
 import {buildScene} from './helpers/story-checks.mjs';
@@ -13,14 +14,19 @@ const open=()=>{
     home(){const {x,y,z}=find('Nezha').position;return Math.hypot(x,z)<.1&&y<.8;}};
 };
 /** How far the baker's arm swings in two seconds. */
-const swing=b=>{let low=9,high=-9;for(let i=0;i<120;i++){b.scene.update(1/60);low=Math.min(low,b.arm.rotation.x);high=Math.max(high,b.arm.rotation.x);}return high-low;};
+const swing=(b,watching=false)=>{let low=9,high=-9;for(let i=0;i<120;i++){if(watching)b.scene.watch.update(1/60);b.scene.update(1/60);low=Math.min(low,b.arm.rotation.x);high=Math.max(high,b.arm.rotation.x);}return high-low;};
 const lit=b=>{const m=b.bursts.instanceMatrix.array;let n=0;for(let i=0;i<m.length;i+=16)if(m[i]>.01)n++;return n;};
 test('Festival opening: Nezha comes home, neighbours dance and fireworks bloom',()=>{
   const b=open();b.scene.reset();
   for(let play=0;play<2;play++){
-    assert.ok(b.nezha.position.length()>15);b.run(S.hero[1]+.2);assert.ok(b.home(),'on the dais');
-    b.run(S.fireworks[1]-S.hero[1]);assert.ok(lit(b)>60,'fireworks');assert.ok(swing(b)>.8,'they dance');
-    b.run(S.settle);assert.ok(b.home()&&!b.sun.visible&&b.stars.visible);b.scene.reset();
+    assert.ok(b.home(),'Play opens settled');
+    b.scene.watch.start();b.scene.update(0);
+    let t=0;const to=s=>{const end=FESTIVAL_TIME(s);while(t<end){const dt=Math.min(1/60,end-t);b.scene.watch.update(dt);b.scene.update(dt);t+=dt;}};
+    assert.ok(b.nezha.position.length()>15);to(S.hero[1]+.2);assert.ok(b.home(),'on the dais');
+    to(S.fireworks[1]);const burstAt=t+1.5;while(t<burstAt){const dt=Math.min(1/60,burstAt-t);b.scene.watch.update(dt);b.scene.update(dt);t+=dt;}
+    assert.ok(lit(b)>60,'fireworks');assert.ok(swing(b,true)>.8,'they dance');t+=2;
+    to(13.7);assert.ok(b.home()&&!b.sun.visible&&b.stars.visible);
+    b.scene.reset();assert.ok(b.home()&&!b.sun.visible&&b.stars.visible,'Play restored after Watch');
   }
   b.loader.unload();
 });
