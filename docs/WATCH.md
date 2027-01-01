@@ -97,7 +97,7 @@ within the original beats. Do not regenerate or stretch narration.
 `tests/fixtures/watch-timeline-lock.json`. It locks effective seconds (already
 divided by tempo), exported FILM/STEPS, recorded words, file sizes, cache
 revisions and actual Git blob hashes. Initial baseline: 10 English Little
-Mermaid scenes and 10 English Three Little Pigs scenes. It excludes camera
+Mermaid scenes and 10 English Three Little Pigs scenes; recordings added for all ten English Rapunzel and ten English Pinocchio scenes use the same lock (user, 2027-01-01). It excludes camera
 coordinates so visual composition can improve. It cannot automatically prove
 every inline action timing or audio waveform sync; review changed action
 expressions, run the existing story Watch tests, and watch/listen to the film

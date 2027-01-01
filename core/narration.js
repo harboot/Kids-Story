@@ -124,6 +124,126 @@ export const NARRATION = Object.freeze({
     "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-10-en.mp3",
     "size": 404288,
     "revision": "2bfe03573c7ac99b0d7f7cb911a3ebafb66a42ad"
+  },
+  {
+    "scene": "garden",
+    "file": "stories/rapunzel/narration/en/rapunzel-scene-01-en.mp3",
+    "size": 466208,
+    "revision": "07dc9bbbea9cfe4ac668dacbe493b35203cdef3f"
+  },
+  {
+    "scene": "tower",
+    "file": "stories/rapunzel/narration/en/rapunzel-scene-02-en.mp3",
+    "size": 470060,
+    "revision": "831b61fe85f409603cf59fc503beb909a2d7fde2"
+  },
+  {
+    "scene": "song",
+    "file": "stories/rapunzel/narration/en/rapunzel-scene-03-en.mp3",
+    "size": 394316,
+    "revision": "4160babdd531190a582a883df84b1c45e45077e8"
+  },
+  {
+    "scene": "climb",
+    "file": "stories/rapunzel/narration/en/rapunzel-scene-04-en.mp3",
+    "size": 442628,
+    "revision": "eaed54e1d672105b64b91951eb60d01044fd5135"
+  },
+  {
+    "scene": "friend",
+    "file": "stories/rapunzel/narration/en/rapunzel-scene-05-en.mp3",
+    "size": 440324,
+    "revision": "d621cc93cd693424fd7b66bd6bc7b90e3ada3d55"
+  },
+  {
+    "scene": "snip",
+    "file": "stories/rapunzel/narration/en/rapunzel-scene-06-en.mp3",
+    "size": 429704,
+    "revision": "3e7642779642b1f73ba4116154e73ad9266b929d"
+  },
+  {
+    "scene": "away",
+    "file": "stories/rapunzel/narration/en/rapunzel-scene-07-en.mp3",
+    "size": 471104,
+    "revision": "cdcb9d50baea5b36325f358c8daa0e03fb46545a"
+  },
+  {
+    "scene": "fall",
+    "file": "stories/rapunzel/narration/en/rapunzel-scene-08-en.mp3",
+    "size": 461348,
+    "revision": "91620535cca442f3c02d106f86633fc68f977f9f"
+  },
+  {
+    "scene": "found",
+    "file": "stories/rapunzel/narration/en/rapunzel-scene-09-en.mp3",
+    "size": 464660,
+    "revision": "b65cba869403d31521d82caee7b9aa68e4ac53b2"
+  },
+  {
+    "scene": "home",
+    "file": "stories/rapunzel/narration/en/rapunzel-scene-10-en.mp3",
+    "size": 489752,
+    "revision": "899dc47b4881b03be59231e6fb16bae209f47eb1"
+  },
+  {
+    "scene": "workshop",
+    "file": "stories/pinocchio/narration/en/pinocchio-scene-01-en.mp3",
+    "size": 414800,
+    "revision": "8e0f6669412f430933701821f3395d94005c60e4"
+  },
+  {
+    "scene": "alive",
+    "file": "stories/pinocchio/narration/en/pinocchio-scene-02-en.mp3",
+    "size": 410264,
+    "revision": "accfbc84c4e845383b3648b18c8ea51c86bdc314"
+  },
+  {
+    "scene": "square",
+    "file": "stories/pinocchio/narration/en/pinocchio-scene-03-en.mp3",
+    "size": 388808,
+    "revision": "b374e6a60bb26a2017684c04de3d732a643ac224"
+  },
+  {
+    "scene": "show",
+    "file": "stories/pinocchio/narration/en/pinocchio-scene-04-en.mp3",
+    "size": 413252,
+    "revision": "ea0cfa7157b683df1a651a7697c9bf3bbc7e1820"
+  },
+  {
+    "scene": "treehouse",
+    "file": "stories/pinocchio/narration/en/pinocchio-scene-05-en.mp3",
+    "size": 400724,
+    "revision": "cea55a00ef9f7a973f248413a57ccb72204c02ec"
+  },
+  {
+    "scene": "playtime",
+    "file": "stories/pinocchio/narration/en/pinocchio-scene-06-en.mp3",
+    "size": 407996,
+    "revision": "13248332dfee9aaf77c6585faeabbc7aa318c839"
+  },
+  {
+    "scene": "shore",
+    "file": "stories/pinocchio/narration/en/pinocchio-scene-07-en.mp3",
+    "size": 421964,
+    "revision": "105d235a3e7f090e0654a29daf377e0ff3e9f4f1"
+  },
+  {
+    "scene": "belly",
+    "file": "stories/pinocchio/narration/en/pinocchio-scene-08-en.mp3",
+    "size": 397088,
+    "revision": "2ed7965a3cefc33f19c547f43822b824701f5d84"
+  },
+  {
+    "scene": "swim",
+    "file": "stories/pinocchio/narration/en/pinocchio-scene-09-en.mp3",
+    "size": 433232,
+    "revision": "893f9b0a6d535b7b652e9f53b33cceffe81bbcc9"
+  },
+  {
+    "scene": "home",
+    "file": "stories/pinocchio/narration/en/pinocchio-scene-10-en.mp3",
+    "size": 439388,
+    "revision": "8c439af4a86f37ec5c8f58b60dfd3211727b92b3"
   }
 ],
   id: [],
