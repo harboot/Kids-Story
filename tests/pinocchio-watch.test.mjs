@@ -15,6 +15,8 @@ import { checkFilms } from './helpers/watch-checks.mjs';
 
 const { room } = WORKSHOP_LAYOUT;
 const ground = (x, z) => (Math.abs(x - room.x) < room.width / 2 + .6 && Math.abs(z - room.z) < room.depth / 2 + .2 ? room.height + room.rise + 1.6 : 0);
+// Scene 1's film comes in through the open front (the wall that is only lines): inside the room the camera clears the floor and the workbench.
+const openRoom = (x, z) => (Math.abs(x - room.x) < room.width / 2 - .25 && z > room.z - room.depth / 2 + .6 ? (z < -1.5 ? .95 : .1) : ground(x, z));
 const houses = (x, z) => (Math.hypot(x, z) > SQUARE_LAYOUT.houses.inner - 2 ? 9 : 0);
 const stage = SHOW_LAYOUT.stage;
 const theatre = (x, z) => (Math.abs(x - stage.x) < stage.width / 2 + .6 && Math.abs(z - stage.z) < stage.depth / 2 + .4 ? stage.floor + stage.height + 1 : houses(x, z));
@@ -24,7 +26,7 @@ const F = PLAYTIME_LAYOUT;
 const fair = (x, z) => (near(x, z, F.carousel, 2.8) ? 5.2 : near(x, z, F.castle, 2) ? 3.2 : near(x, z, F.maypole, 1.6) ? 3.8 : near(x, z, F.seesaw, 1.8) ? 1.6 : near(x, z, F.lollipops, 1.6) ? 4 : F.stalls.some(s => near(x, z, s, 1.6)) ? 2.6 : Math.abs(Math.hypot(x, z) - 8.4) < .5 ? 3 : 0);
 const S = SHORE_LAYOUT;
 const coast = (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0);
-checkFilms(story, { workshop: { ground }, alive: { ground }, square: { ground: houses }, show: { ground: theatre, hero: 'Pinocchio' }, treehouse: { ground: woods, hero: 'Pinocchio' }, playtime: { ground: fair, hero: 'Pinocchio' }, shore: { ground: coast, hero: 'Pinocchio' }, belly: { ground: () => 0, hero: 'Pinocchio' }, swim: { ground: swimGround, hero: 'Swimmers' }, home: { ground, hero: 'Pinocchio' } }, { hero: 'Geppetto', characters: ['Geppetto', 'Pinocchio', 'Stella', 'Bruno'],
+checkFilms(story, { workshop: { ground: openRoom }, alive: { ground }, square: { ground: houses }, show: { ground: theatre, hero: 'Pinocchio' }, treehouse: { ground: woods, hero: 'Pinocchio' }, playtime: { ground: fair, hero: 'Pinocchio' }, shore: { ground: coast, hero: 'Pinocchio' }, belly: { ground: () => 0, hero: 'Pinocchio' }, swim: { ground: swimGround, hero: 'Swimmers' }, home: { ground, hero: 'Pinocchio' } }, { hero: 'Geppetto', characters: ['Geppetto', 'Pinocchio', 'Stella', 'Bruno'],
   // (scene 9: he is thrown off the boat; and his place is measured from his boy's, who leaps and turns)
   splashes: { swim: [17, 19.7, 20, 31, 31.8].map(at => ({ name: 'Geppetto', at })), shore: [{ name: 'Pinocchio', at: 47 }, { name: 'Pinocchio', at: 48.45 }] } }); // he springs off the rock and hits the water
 

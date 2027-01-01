@@ -29,7 +29,8 @@ export function partOf(name, _color, mesh) {
     case 'Straw hat': return hex === look.hat ? 'hat' : 'hat-trim';
     case 'Glove': return 'gloves';
     case 'neck': return 'bow';
-    case 'chest': return 'vest';
+    case 'chest': case 'spine': return 'vest';
+    case 'Laugh': return null;
     case 'hips': return 'shorts';
     default: throw new RangeError(`Unknown Pinocchio coloring mesh: ${name} (${mesh.parent.name})`);
   }

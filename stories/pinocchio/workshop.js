@@ -3,6 +3,7 @@ import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
 import { seededRandom } from '../../core/random.js';
+import { createJoinery, strandGeometry } from './finish.js';
 
 // Geppetto's workshop and the village round it (scene 1, later scenes 2 and 9):
 // the workbench and tools, the cuckoo clock, the toy shelf with a little ship, a
@@ -15,28 +16,60 @@ const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b
 const ease = (value, target, dt, rate = 7, speed = 2.4) => value + Math.max(-dt * speed, Math.min(dt * speed, (target - value) * Math.min(1, dt * rate))); // never faster than `speed` per second
 const calmOf = reducedMotion => (reducedMotion?.() ? .35 : 1);
 
+/** A paper-thin curl of wood: a ribbon wound into a spring. */
+export function shavingGeometry(THREE, r = .08, turns = 1.6) {
+  const steps = 18, positions = [], index = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps, a = t * turns * TAU, d = r * (1 - .35 * t), along = (t - .5) * r * 1.3;
+    for (const s of [-1, 1]) positions.push(Math.cos(a) * d, Math.sin(a) * d, along + s * r * .3);
+    if (i) index.push(i * 2 - 2, i * 2, i * 2 - 1, i * 2 - 1, i * 2, i * 2 + 1);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([...positions, ...positions], 3)); // both sides, each with its own light
+  const n = (steps + 1) * 2;
+  geometry.setIndex([...index, ...index.flatMap((_, i) => (i % 3 ? [] : [index[i] + n, index[i + 2] + n, index[i + 1] + n]))]);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 /** The workbench with a vise, a pine block, chisels, a mallet and a hand saw. Tap: shavings fly up. */
 export function createWorkbench({ THREE, scene, kit, sound = () => {}, sparkles, reducedMotion }, { x, z, yaw = 0 }) {
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Workbench', x, 0, z, yaw);
-  const oak = matte(0x9a6a40), dark = matte(0x6e4a2c), pale = matte(0xe8c690), iron = matte(0x6a6e78), steel = matte(0xc0c4cc);
-  mesh(kit.box, oak, 0, .92, 0, 2.4, .14, .9, root);
-  for (const [lx, lz] of [[-1.05, -.35], [1.05, -.35], [-1.05, .35], [1.05, .35]]) mesh(kit.box, oak, lx, .43, lz, .14, .86, .14, root);
-  mesh(kit.box, dark, 0, .3, 0, 2.2, .08, .7, root);
-  mesh(kit.box, iron, -1.12, 1.03, .32, .26, .16, .2, root); // the vise
-  mesh(kit.box, dark, -1.12, 1.03, .48, .05, .05, .3, root);
-  mesh(kit.box, pale, -.6, 1.13, -.1, .5, .3, .32, root); // a block of pine
-  for (let k = 0; k < 3; k++) { // chisels laid side by side
-    mesh(kit.box, oak, -.15 + k * .1, 1.01, .3, .04, .03, .16, root);
-    mesh(kit.box, steel, -.15 + k * .1, 1.005, .44, .03, .015, .12, root);
+  const pale = matte(0xe8c690), iron = matte(0x6a6e78), steel = matte(0xc0c4cc);
+  // A sturdy bench: a top of three thick boards between two end boards, turned-in legs,
+  // rails, a drawer and a shelf below. Its top is level at y .99.
+  const join = createJoinery(THREE, root, kit.wood, { name: 'Workbench wood', bevel: .022 }), OAK = [0xa87648, 0x9a6a40, 0xb07e50], DARK = 0x6e4a2c, PALE = 0xe8c690;
+  for (let k = 0; k < 3; k++) join.box(OAK[k], 0, .925, (k - 1) * .3, 2.2, .13, .294);
+  for (const s of [-1, 1]) join.box(0x8a5c36, s * 1.15, .922, 0, .1, .136, .92);
+  for (const [lx, lz] of [[-1, -.33], [1, -.33], [-1, .33], [1, .33]]) { join.box(OAK[1], lx, .43, lz, .15, .86, .15); join.box(DARK, lx, .045, lz, .19, .09, .19); }
+  for (const lz of [-.33, .33]) join.box(OAK[1], 0, .8, lz, 1.86, .13, .07);
+  for (const s of [-1, 1]) join.box(OAK[1], s, .24, 0, .09, .1, .52);
+  for (let k = 0; k < 3; k++) join.box(k % 2 ? 0x7e5632 : DARK, 0, .3, (k - 1) * .2, 2, .05, .19);
+  join.box(0xb88654, .35, .79, .385, .62, .15, .05); // the drawer, with a knob
+  join.turned(DARK, [[0, 0], [.018, 0], [.016, .02], [.034, .035], [.03, .055], [0, .062]], .35, .79, .41).rotation.x = Math.PI / 2;
+  // The vise at the front corner: two jaws, a screw and its bar.
+  join.box(DARK, -.9, .87, .49, .34, .2, .07);
+  join.box(OAK[2], -.9, .87, .6, .34, .2, .07);
+  mesh(new THREE.CylinderGeometry(.03, .03, .3, 8).rotateX(Math.PI / 2), iron, -.9, .84, .66, 1, 1, 1, root);
+  mesh(new THREE.CylinderGeometry(.014, .014, .3, 6).rotateZ(Math.PI / 2), steel, -.9, .84, .79, 1, 1, 1, root);
+  for (const s of [-1, 1]) mesh(kit.round, iron, -.9 + s * .15, .84, .79, .024, .024, .024, root);
+  // A block of pine with a little leg half carved out of it, a mallet, a hand plane, chisels side by side.
+  join.box(PALE, -.72, 1.1, -.12, .46, .22, .26);
+  join.turned(0xf0d2a0, [[0, 0], [.05, .01], [.062, .07], [.045, .13], [.06, .19], [.05, .25], [0, .27]], -.5, 1.12, -.12).rotation.z = -Math.PI / 2;
+  join.turned(DARK, [[0, 0], [.055, .005], [.066, .08], [.066, .1], [.055, .175], [0, .18]], -.55, 1.055, .3).rotation.set(0, 0, Math.PI / 2 - .2);
+  join.turned(OAK[2], [[0, 0], [.018, .005], [.014, .12], [.02, .26], [0, .265]], -.63, 1.015, .12).rotation.set(Math.PI / 2, 0, .1);
+  join.box(0x8a5a34, -.16, 1.035, -.27, .34, .08, .1);
+  join.turned(DARK, [[0, 0], [.014, 0], [.012, .025], [.024, .05], [0, .07]], -.28, 1.07, -.27);
+  mesh(kit.box, steel, -.13, 1.09, -.27, .015, .09, .07, root).rotation.z = -.6;
+  for (let k = 0; k < 3; k++) {
+    join.turned(0xb87a4a, [[0, 0], [.018, .004], [.022, .04], [.014, .1], [.02, .14], [0, .145]], -.17 + k * .1, 1.008, .24).rotation.x = Math.PI / 2;
+    mesh(kit.box, steel, -.17 + k * .1, 1.003, .44, .026 - k * .004, .01, .12, root);
   }
-  mesh(new THREE.CylinderGeometry(.06, .06, .18, 8).rotateZ(Math.PI / 2), dark, -.65, 1.05, .32, 1, 1, 1, root); // mallet head
-  mesh(kit.box, oak, -.65, 1.02, .2, .03, .03, .26, root);
-  mesh(kit.box, steel, .55, 1.0, -.3, .5, .01, .14, root); // a hand saw lying flat
-  mesh(kit.box, oak, .25, 1.02, -.3, .14, .04, .12, root);
-  for (const [bx, bz, s] of [[-.9, -.32, .14], [.5, .1, .1]]) mesh(kit.box, pale, bx, .45 + s / 2 - .1, bz, s * 2, s, s, root); // offcuts on the shelf
-  const curls = [];
-  for (let k = 0; k < 9; k++) curls.push(mesh(new THREE.TorusGeometry(.06, .018, 4, 8, Math.PI * 1.5), pale, -.95 + k * .24, 1.01, (k % 3 - 1) * .22, 1, 1, 1, root));
+  for (const [bx, bz, s] of [[-.75, -.1, .14], [.5, .08, .1], [.1, -.12, .12]]) join.box(PALE, bx, .325 + s / 2, bz, s * 2, s, s); // offcuts on the shelf
+  join.build();
+  const curl = shavingGeometry(THREE, .06), curls = [];
+  for (let k = 0; k < 9; k++) curls.push(mesh(curl, pale, -.95 + k * .24, 1.01, (k % 3 - 1) * .22, 1, 1, 1, root));
   for (const curl of curls) curl.name = 'Bench shaving'; // animated on its own
   const hit = createHitBox(THREE, root, { radius: .8, y: .35, name: 'workbench hit area' }); // low, so it never covers a figure standing on the bench
   hit.scale.set(1.6, 1, .8);
@@ -59,7 +92,7 @@ export function createWorkbench({ THREE, scene, kit, sound = () => {}, sparkles,
 /** Curly wood shavings on the floor. Tap: they twirl up like ribbons and settle again. */
 export function createShavings({ THREE, scene, kit, sound = () => {}, reducedMotion }, { x, z, radius = 1 }) {
   const root = addGroup(THREE, scene, 'Wood shavings', x, 0, z);
-  const random = seededRandom(5), shades = [0xf0d29a, 0xe8c690, 0xdcb47c].map(kit.matte), shape = new THREE.TorusGeometry(.08, .022, 4, 8, Math.PI * 1.6);
+  const random = seededRandom(5), shades = [0xf0d29a, 0xe8c690, 0xdcb47c].map(kit.matte), shape = shavingGeometry(THREE, .08);
   const curls = Array.from({ length: 22 }, (_, k) => {
     const a = random() * TAU, d = Math.sqrt(random()) * radius;
     const curl = kit.mesh(shape, shades[k % 3], Math.sin(a) * d, .13, Math.cos(a) * d * .7, 1, 1, 1, root);
@@ -136,7 +169,7 @@ export function createRockingHorse({ THREE, scene, kit, sound = () => {}, reduce
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Rocking horse', x, 0, z, yaw);
   const rock = addGroup(THREE, root, 'Rocker', 0, 0, 0);
-  const white = matte(0xf2e8d8), red = matte(0xd0503a), wood = matte(0x8a5a34), mane = matte(0x6a3a24), dark = matte(0x2a2020);
+  const white = matte(0xe8dac0), red = matte(0xd0503a), wood = matte(0x8a5a34), dark = matte(0x2a2020);
   for (const s of [-1, 1]) mesh(new THREE.TorusGeometry(1.3, .04, 4, 16, Math.PI * .5).rotateZ(Math.PI * 1.25).rotateY(Math.PI / 2), wood, s * .2, 1.35, 0, 1, 1, 1, rock);
   // Four legs, splayed: each from inside the body down onto its rocker.
   const up = new THREE.Vector3(0, 1, 0);
@@ -145,14 +178,27 @@ export function createRockingHorse({ THREE, scene, kit, sound = () => {}, reduce
     const leg = mesh(kit.box, wood, (top.x + foot.x) / 2, (top.y + foot.y) / 2, (top.z + foot.z) / 2, .08, along.length(), .08, rock);
     leg.quaternion.setFromUnitVectors(up, along.normalize());
   }
-  mesh(kit.round, white, 0, .75, 0, .22, .22, .48, rock);
+  const ball = new THREE.IcosahedronGeometry(1, 2), smoothly = color => new THREE.MeshLambertMaterial({ color });
+  const coat = smoothly(0xf2e8d8), hair = smoothly(0x6a3a24), spots = smoothly(0xc8b8a4);
+  mesh(ball, coat, 0, .75, .02, .2, .2, .47, rock);
+  mesh(ball, coat, 0, .77, .3, .175, .2, .2, rock); // the chest
+  for (const [dx, dy, dz, d] of [[.15, .84, -.24, .035], [.17, .76, -.3, .025], [.13, .9, -.3, .022], [-.15, .84, -.24, .035], [-.17, .76, -.3, .025], [-.13, .9, -.3, .022]]) mesh(ball, spots, dx, dy, dz, d * .5, d, d, rock); // dapples
   const head = addGroup(THREE, rock, 'Horse head', 0, .95, .38);
-  mesh(kit.box, white, 0, .1, 0, .16, .32, .16, head).rotation.x = .4;
-  mesh(kit.box, white, 0, .24, .12, .15, .14, .3, head);
-  mesh(kit.box, mane, 0, .2, -.06, .06, .34, .1, head).rotation.x = .4;
-  for (const s of [-1, 1]) { mesh(kit.box, dark, s * .078, .28, .16, .01, .03, .03, head); mesh(new THREE.ConeGeometry(.03, .08, 4), white, s * .05, .38, .02, 1, 1, 1, head); }
-  mesh(kit.box, red, 0, .9, -.02, .3, .05, .26, rock); // the saddle
-  mesh(kit.box, mane, 0, .72, -.48, .06, .2, .06, rock).rotation.x = -.6; // tail
+  mesh(strandGeometry(THREE, [[0, -.14, -.12], [0, .04, -.03], [0, .2, .03], [0, .27, .08]], [.13, .1, .085, .07], { sides: 9 }), coat, 0, 0, 0, 1, 1, 1, head);
+  mesh(strandGeometry(THREE, [[0, .29, .03], [0, .27, .13], [0, .2, .25], [0, .18, .3]], [.06, .085, .062, .04], { sides: 9 }), coat, 0, 0, 0, 1, 1, 1, head);
+  for (let k = 0; k < 6; k++) { const t = k / 5; mesh(strandGeometry(THREE, [[0, .36 - t * .36, .03 - t * .15], [(k % 2 - .5) * .09, .31 - t * .36, -.03 - t * .15], [(k % 2 - .5) * .14, .23 - t * .34, -.05 - t * .15]], [.03, .032, .004], { sides: 5 }), hair, 0, 0, 0, 1, 1, 1, head); }
+  for (const s of [-1, 1]) {
+    mesh(ball, dark, s * .074, .285, .12, .012, .02, .018, head);
+    mesh(ball, dark, s * .038, .195, .295, .008, .01, .01, head); // nostrils
+    mesh(new THREE.ConeGeometry(.026, .085, 5), coat, s * .045, .37, .05, 1, 1, .6, head).rotation.z = -s * .2;
+    mesh(kit.box, red, s * .068, .23, .2, .012, .018, .15, head).rotation.x = .5; // the bridle
+  }
+  mesh(new THREE.TorusGeometry(.068, .011, 4, 12), red, 0, .205, .24, 1, 1, 1, head).rotation.x = -.35;
+  mesh(new THREE.CylinderGeometry(.018, .018, .36, 7).rotateZ(Math.PI / 2), wood, 0, .1, .02, 1, 1, 1, head); // the handles
+  mesh(new THREE.CylinderGeometry(1, 1, 1, 14, 1, true, -1.25, 2.5).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x3a7ac0, side: THREE.DoubleSide }), 0, .755, -.02, .213, .213, .3, rock); // a blanket
+  mesh(ball, red, 0, .945, -.03, .13, .045, .13, rock); // the saddle
+  mesh(ball, red, 0, .985, -.14, .1, .05, .035, rock);
+  mesh(strandGeometry(THREE, [[0, .82, -.44], [0, .8, -.56], [.02, .62, -.62], [-.01, .46, -.58]], [.03, .05, .045, .004], { sides: 6 }), hair, 0, 0, 0, 1, 1, 1, rock); // tail
   const hit = createHitBox(THREE, root, { radius: .75, y: .7, name: 'rocking horse hit area' });
   let w = 0, want = 0, clock = 0;
   const reaction = createTapReaction({ duration: 2.6, variations: 1, apply(t) { want = hold(t, 0, .8, .2); }, rest() { want = 0; } });
@@ -256,29 +302,33 @@ export function createFireplace({ THREE, scene, kit, sound = () => {}, sparkles,
 /** Furniture that only decorates: a small bed, a wood pile, a tool rack, a stool, a candle on the round window sill. */
 export function createWorkshopDecor({ THREE, scene, kit }, { bed, woodPile, toolRack, stool }) {
   const { mesh, matte } = kit;
-  const group = addGroup(THREE, scene, 'Workshop decor');
+  const group = addGroup(THREE, scene, 'Workshop decor'), join = createJoinery(THREE, group, kit.wood, { name: 'Workshop furniture' });
   const wood = matte(0x9a6a40), dark = matte(0x6e4a2c), pale = matte(0xe8c690), quilt = matte(0xd86a5a), white = matte(0xf6ecd4), steel = matte(0xb8bcc4);
   // Pinocchio's little bed with a patched quilt.
   const b = addGroup(THREE, group, 'Little bed', bed.x, 0, bed.z, bed.yaw ?? 0);
-  mesh(kit.box, wood, 0, .3, 0, .9, .14, 1.5, b);
-  mesh(kit.box, wood, 0, .5, -.72, .9, .7, .08, b);
-  mesh(kit.box, wood, 0, .38, .72, .9, .44, .08, b);
-  mesh(kit.box, quilt, 0, .42, .15, .86, .1, 1.1, b);
-  mesh(kit.box, matte(0xf2c23a), .2, .48, .3, .2, .02, .2, b);
-  mesh(kit.box, white, 0, .45, -.5, .6, .12, .3, b);
+  join.box(0x9a6a40, 0, .3, 0, .9, .14, 1.5, b);
+  join.box(0x9a6a40, 0, .5, -.72, .9, .7, .08, b);
+  join.box(0x9a6a40, 0, .38, .72, .9, .44, .08, b);
+  for (const sx of [-.43, .43]) for (const [sz, h] of [[-.72, .95], [.72, .68]]) join.turned(0x6e4a2c, [[0, 0], [.045, 0], [.035, h * .3], [.045, h * .6], [.032, h - .1], [.055, h - .05], [.03, h], [0, h + .01]], sx, 0, sz, b);
+  mesh(kit.box, white, 0, .4, 0, .82, .08, 1.36, b); // the mattress
+  mesh(kit.round, quilt, 0, .42, .18, .47, .1, .62, b);
+  mesh(kit.box, quilt, 0, .42, .18, .86, .09, 1.06, b);
+  [0xf2c23a, 0x5fae4a, 0x3a7ac0, 0xf6ecd4, 0xf08a3a, 0xf2c23a].forEach((c, k) => mesh(kit.box, matte(c), (k % 3 - 1) * .26, .47, -.1 + Math.floor(k / 3) * .42 + (k % 2) * .1, .2, .012, .2, b));
+  mesh(kit.round, white, 0, .48, -.5, .33, .09, .17, b); // the pillow
   // A pile of pine logs and planks.
   const p = addGroup(THREE, group, 'Wood pile', woodPile.x, 0, woodPile.z);
   for (let k = 0; k < 6; k++) mesh(new THREE.CylinderGeometry(.11, .11, .9, 7).rotateX(Math.PI / 2), k % 2 ? pale : wood, (k % 3 - 1) * .23, .11 + Math.floor(k / 3) * .2, 0, 1, 1, 1, p);
-  mesh(kit.box, pale, .55, .5, 0, .08, 1, .3, p).rotation.z = -.2;
+  join.box(0xe8c690, .55, .5, 0, .08, 1, .3, p).rotation.z = -.2;
   // A rack of tools on the back wall.
   const r = addGroup(THREE, group, 'Tool rack', toolRack.x, toolRack.y, toolRack.z);
-  mesh(kit.box, dark, 0, 0, 0, 1.4, .08, .06, r);
-  for (let k = 0; k < 5; k++) { mesh(kit.box, wood, -.55 + k * .27, -.18, .06, .04, .3, .04, r); mesh(kit.box, steel, -.55 + k * .27, -.38, .06, .06 - k * .006, .12, .015, r); }
+  join.box(0x6e4a2c, 0, 0, 0, 1.4, .08, .06, r);
+  for (let k = 0; k < 5; k++) { join.box(0x9a6a40, -.55 + k * .27, -.18, .06, .04, .3, .04, r); mesh(kit.box, steel, -.55 + k * .27, -.38, .06, .06 - k * .006, .12, .015, r); }
   mesh(kit.box, steel, .3, -.5, .04, .5, .2, .01, r); // a saw hanging below
   // A three-legged stool.
   const s = addGroup(THREE, group, 'Stool', stool.x, 0, stool.z);
-  mesh(new THREE.CylinderGeometry(.22, .22, .06, 10), wood, 0, .5, 0, 1, 1, 1, s);
-  for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; mesh(kit.box, dark, Math.sin(a) * .14, .24, Math.cos(a) * .14, .04, .5, .04, s).rotation.set(Math.cos(a) * .15, 0, -Math.sin(a) * .15); }
+  join.turned(0xa87648, [[0, 0], [.19, 0], [.225, .02], [.225, .045], [.2, .06], [.1, .052], [0, .05]], 0, .47, 0, s, 14);
+  for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; join.box(0x6e4a2c, Math.sin(a) * .14, .24, Math.cos(a) * .14, .04, .5, .04, s).rotation.set(Math.cos(a) * .15, 0, -Math.sin(a) * .15); }
+  join.build();
   batchStaticMeshes(THREE, group);
   return group;
 }
@@ -331,16 +381,16 @@ export function createVillage({ THREE, scene, kit }, { center = [0, 0], inner = 
  */
 export function createWorkshopDetails({ THREE, scene, kit }, spots) {
   const { mesh, matte } = kit;
-  const group = addGroup(THREE, scene, 'Workshop details');
+  const group = addGroup(THREE, scene, 'Workshop details'), join = createJoinery(THREE, group, kit.wood, { name: 'Workshop craft' });
   const wood = matte(0x9a6a40), dark = matte(0x6e4a2c), pale = matte(0xe8c690), white = matte(0xf6ecd4), iron = matte(0x5a5a62);
   const paints = [0xd0503a, 0x3a7ac0, 0xf2c23a, 0x5fae4a, 0xf08a3a].map(matte);
   // Paint table under the side window: pots, a jar of brushes, a little painted bird drying.
   const t = addGroup(THREE, group, 'Paint table', spots.paintTable.x, 0, spots.paintTable.z, -Math.PI / 2);
-  mesh(kit.box, wood, 0, .78, 0, 1.1, .08, .55, t);
-  for (const [lx, lz] of [[-.48, -.22], [.48, -.22], [-.48, .22], [.48, .22]]) mesh(kit.box, dark, lx, .38, lz, .06, .76, .06, t);
+  join.box(0x9a6a40, 0, .78, 0, 1.1, .08, .55, t);
+  for (const [lx, lz] of [[-.48, -.22], [.48, -.22], [-.48, .22], [.48, .22]]) join.box(0x6e4a2c, lx, .38, lz, .06, .76, .06, t);
   paints.forEach((p, k) => { mesh(new THREE.CylinderGeometry(.06, .06, .1, 8), white, -.4 + k * .16, .87, -.12, 1, 1, 1, t); mesh(new THREE.CylinderGeometry(.05, .05, .02, 8), p, -.4 + k * .16, .925, -.12, 1, 1, 1, t); });
   mesh(new THREE.CylinderGeometry(.06, .05, .16, 8), matte(0x8ac0d0), .35, .9, .14, 1, 1, 1, t);
-  for (let k = 0; k < 4; k++) { const brush = mesh(kit.box, wood, .35 + (k - 1.5) * .025, 1.04, .14, .015, .22, .015, t); brush.rotation.z = (k - 1.5) * .15; mesh(kit.box, paints[k], .35 + (k - 1.5) * .04, 1.15, .14, .025, .04, .025, t); }
+  for (let k = 0; k < 4; k++) { const brush = join.box(0x9a6a40, .35 + (k - 1.5) * .025, 1.04, .14, .015, .22, .015, t); brush.rotation.z = (k - 1.5) * .15; mesh(kit.box, paints[k], .35 + (k - 1.5) * .04, 1.15, .14, .025, .04, .025, t); }
   mesh(kit.round, paints[1], -.05, .9, .14, .08, .07, .1, t);
   mesh(kit.box, matte(0xd8c8a8), -.2, .83, .15, .3, .01, .2, t); // a sketch of a puppet on paper
   // A geranium in a terracotta pot on the side window sill.
@@ -350,20 +400,20 @@ export function createWorkshopDetails({ THREE, scene, kit }, spots) {
   for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; mesh(kit.facet, matte(0xe8404a), Math.sin(a) * .1, .34, Math.cos(a) * .1, .05, .05, .05, g); }
   // A sawhorse with a plank across it, and a stack of planks against the wall.
   const s = addGroup(THREE, group, 'Sawhorse', spots.sawhorse.x, 0, spots.sawhorse.z, spots.sawhorse.yaw ?? 0);
-  mesh(kit.box, wood, 0, .55, 0, .9, .08, .1, s);
-  for (const sx of [-.35, .35]) for (const sz of [-1, 1]) { const leg = mesh(kit.box, dark, sx, .28, sz * .1, .05, .58, .05, s); leg.rotation.x = sz * .3; }
-  mesh(kit.box, pale, .05, .63, 0, 1.4, .05, .26, s).rotation.y = .15;
+  join.box(0x9a6a40, 0, .55, 0, .9, .08, .1, s);
+  for (const sx of [-.35, .35]) for (const sz of [-1, 1]) { const leg = join.box(0x6e4a2c, sx, .28, sz * .1, .05, .58, .05, s); leg.rotation.x = sz * .3; }
+  join.box(0xe8c690, .05, .63, 0, 1.4, .05, .26, s).rotation.y = .15;
   const planks = addGroup(THREE, group, 'Planks', spots.planks.x, 0, spots.planks.z);
-  for (let k = 0; k < 4; k++) { const p = mesh(kit.box, k % 2 ? pale : wood, k * .07, .9, 0, .04, 1.8, .25 - k * .02, planks); p.rotation.z = -.18 + k * .02; }
+  for (let k = 0; k < 4; k++) { const p = join.box(k % 2 ? 0xe8c690 : 0x9a6a40, k * .07, .9, 0, .04, 1.8, .25 - k * .02, planks); p.rotation.z = -.18 + k * .02; }
   // A barrel and a broom in the corner.
   const b = addGroup(THREE, group, 'Barrel', spots.barrel.x, 0, spots.barrel.z);
-  mesh(new THREE.CylinderGeometry(.3, .3, .7, 10), wood, 0, .35, 0, 1, 1, 1, b);
-  for (const y of [.12, .58]) mesh(new THREE.CylinderGeometry(.31, .31, .04, 10), iron, 0, y, 0, 1, 1, 1, b);
-  mesh(new THREE.CylinderGeometry(.3, .3, .02, 10), dark, 0, .71, 0, 1, 1, 1, b);
+  join.turned(0x9a6a40, [[0, 0], [.25, 0], [.29, .18], [.305, .35], [.29, .52], [.25, .7], [0, .7]], 0, 0, 0, b, 12);
+  for (const y of [.14, .56]) mesh(new THREE.CylinderGeometry(.298, .298, .045, 12), iron, 0, y, 0, 1, 1, 1, b);
+  mesh(new THREE.CylinderGeometry(.215, .215, .02, 12), dark, 0, .7, 0, 1, 1, 1, b);
   b.scale.y = spots.barrel.h ?? 1; // lower where someone sits on it (scene 2)
   const broom = addGroup(THREE, group, 'Broom', spots.broom.x, 0, spots.broom.z);
   broom.rotation.z = .15;
-  mesh(kit.box, wood, 0, .75, 0, .04, 1.5, .04, broom);
+  join.box(0x9a6a40, 0, .75, 0, .04, 1.5, .04, broom);
   mesh(new THREE.ConeGeometry(.16, .35, 6), matte(0xd8b860), 0, .17, 0, 1, 1, .5, broom);
   // A round rag rug.
   mesh(new THREE.CylinderGeometry(1, 1, .02, 18), matte(0xc85a4a), spots.rug.x, .11, spots.rug.z, 1, 1, .7, group);
@@ -372,7 +422,7 @@ export function createWorkshopDetails({ THREE, scene, kit }, spots) {
   // Framed pictures: a ship, the hills and a sun.
   for (const pic of spots.pictures) {
     const f = addGroup(THREE, group, 'Picture', pic.x, pic.y, pic.z, pic.yaw ?? 0);
-    mesh(kit.box, dark, 0, 0, 0, pic.w + .1, pic.h + .1, .04, f);
+    join.box(0x6e4a2c, 0, 0, 0, pic.w + .1, pic.h + .1, .04, f);
     mesh(kit.box, matte(pic.sky), 0, 0, .025, pic.w, pic.h, .01, f);
     mesh(kit.box, matte(0x6aae5a), 0, -pic.h * .3, .03, pic.w, pic.h * .35, .01, f);
     mesh(kit.facet, paints[2], pic.w * .25, pic.h * .2, .035, .08, .08, .01, f);
@@ -380,7 +430,7 @@ export function createWorkshopDetails({ THREE, scene, kit }, spots) {
   // Two wall shelves with jars of nails and glue pots.
   for (const sh of spots.shelves) {
     const f = addGroup(THREE, group, 'Wall shelf', sh.x, sh.y, sh.z, sh.yaw ?? 0);
-    mesh(kit.box, wood, 0, 0, .12, 1, .05, .26, f);
+    join.box(0x9a6a40, 0, 0, .12, 1, .05, .26, f);
     for (let k = 0; k < 4; k++) mesh(new THREE.CylinderGeometry(.06, .06, .16 + (k % 2) * .06, 8), k % 2 ? matte(0x8ac0d0) : paints[(k + 2) % 5], -.35 + k * .23, .1 + (k % 2) * .03, .12, 1, 1, 1, f);
   }
   // A hanging lantern and a bundle of dried herbs on the tie beam.
@@ -393,7 +443,7 @@ export function createWorkshopDetails({ THREE, scene, kit }, spots) {
   // Spare puppet parts on the bench: a carved head and two little arms.
   const parts = addGroup(THREE, group, 'Puppet parts', spots.parts.x, spots.parts.y, spots.parts.z);
   mesh(kit.round, pale, 0, .11, 0, .11, .12, .11, parts);
-  mesh(kit.box, pale, 0, .1, .11, .02, .02, .06, parts);
+  join.box(0xe8c690, 0, .1, .11, .02, .02, .06, parts);
   for (const sx of [-1, 1]) mesh(new THREE.CylinderGeometry(.025, .025, .28, 6).rotateZ(Math.PI / 2), pale, sx * .1 + .25, .03, .12 * sx, 1, 1, 1, parts);
   // Toys on the floor: a ball and a little wooden train.
   mesh(kit.round, paints[0], spots.toys.x, .22, spots.toys.z, .12, .12, .12, group);
@@ -401,8 +451,9 @@ export function createWorkshopDetails({ THREE, scene, kit }, spots) {
     const car = addGroup(THREE, group, 'Toy train', spots.toys.x + .3 + k * .26, 0, spots.toys.z + .25);
     mesh(kit.box, paints[k + 1], 0, .2, 0, .22, .14, .14, car);
     for (const wx of [-.07, .07]) for (const wz of [-.08, .08]) mesh(new THREE.CylinderGeometry(.04, .04, .02, 8).rotateX(Math.PI / 2), dark, wx, .14, wz, 1, 1, 1, car);
-    if (!k) mesh(kit.box, dark, .06, .32, 0, .05, .1, .05, car);
+    if (!k) join.box(0x6e4a2c, .06, .32, 0, .05, .1, .05, car);
   }
+  join.build();
   batchStaticMeshes(THREE, group);
   return group;
 }
@@ -413,15 +464,24 @@ export function createMarionettes({ THREE, scene, kit, sound = () => {}, reduced
   const root = addGroup(THREE, scene, 'Marionettes', x, y, z, yaw);
   mesh(kit.box, matte(0x6e4a2c), 0, 0, .1, 1.3, .06, .08, root);
   const looks = [[0xd0503a, 0xf6ecd4], [0x3a7ac0, 0xf2c23a], [0x5fae4a, 0xf08a3a]];
+  const ball = new THREE.IcosahedronGeometry(1, 1), limb = new THREE.CapsuleGeometry(1, 1, 2, 6);
   const puppets = looks.map(([cloth, hat], k) => {
     const pivot = addGroup(THREE, root, 'Marionette', -.42 + k * .42, 0, .14);
-    mesh(kit.box, matte(0xe8e0d0), 0, -.22, 0, .006, .44, .006, pivot);
-    const body = addGroup(THREE, pivot, 'Marionette body', 0, -.45, 0);
-    mesh(kit.round, matte(0xe8c48e), 0, 0, 0, .08, .08, .08, body);
-    mesh(new THREE.ConeGeometry(.07, .14, 6), matte(hat), 0, .1, 0, 1, 1, 1, body);
-    mesh(kit.box, matte(cloth), 0, -.17, 0, .14, .2, .08, body);
-    const limbs = [-1, 1].map(s => { const arm = addGroup(THREE, body, 'Marionette arm', s * .09, -.1, 0); mesh(kit.box, matte(cloth), 0, -.08, 0, .04, .16, .04, arm); return arm; });
-    const legs = [-1, 1].map(s => { const leg = addGroup(THREE, body, 'Marionette leg', s * .04, -.27, 0); mesh(kit.box, matte(0x6a4a3a), 0, -.1, 0, .045, .2, .045, leg); return leg; });
+    // A wooden cross with three strings, a round head with a painted face, a jacket and a hat.
+    for (const [w, d] of [[.26, .025], [.025, .16]]) mesh(kit.box, matte(0x9a6a40), 0, -.03, 0, w, .02, d, pivot);
+    for (const sx of [-.11, 0, .11]) mesh(kit.box, matte(0xe8e0d0), sx, sx ? -.28 : -.2, 0, .005, sx ? .5 : .32, .005, pivot);
+    const body = addGroup(THREE, pivot, 'Marionette body', 0, -.45, 0), pine = matte(0xe8c48e), ink = matte(0x2a2020), dress = matte(cloth);
+    mesh(ball, pine, 0, 0, 0, .085, .088, .08, body);
+    mesh(ball, matte(0xe07a5a), 0, -.012, .082, .017, .016, .02, body); // a round red nose
+    for (const sx of [-1, 1]) { mesh(ball, ink, sx * .032, .018, .073, .011, .014, .008, body); mesh(ball, matte(0xf0a088), sx * .05, -.025, .062, .017, .012, .01, body); }
+    mesh(new THREE.TorusGeometry(.026, .005, 4, 8, Math.PI), ink, 0, -.03, .076, 1, 1, 1, body).rotation.z = Math.PI;
+    if (k === 1) { mesh(new THREE.CylinderGeometry(.06, .065, .07, 10), matte(hat), 0, .1, 0, 1, 1, 1, body); mesh(new THREE.CylinderGeometry(.1, .1, .012, 12), matte(hat), 0, .065, 0, 1, 1, 1, body); }
+    else { mesh(new THREE.ConeGeometry(.075, .17, 9), matte(hat), 0, .13, 0, 1, 1, 1, body); mesh(ball, dress, 0, .22, 0, .022, .022, .022, body); }
+    mesh(new THREE.CylinderGeometry(.055, k === 2 ? .12 : .085, .22, 9), dress, 0, -.18, 0, 1, 1, .8, body);
+    mesh(new THREE.TorusGeometry(.05, .018, 4, 10).rotateX(Math.PI / 2), matte(0xfff6e6), 0, -.08, 0, 1, 1, .9, body); // a ruff
+    for (const h of [-.14, -.2]) mesh(ball, matte(hat), 0, h, .07, .011, .011, .008, body);
+    const limbs = [-1, 1].map(s => { const arm = addGroup(THREE, body, 'Marionette arm', s * .07, -.1, 0); mesh(limb, dress, 0, -.07, 0, .022, .075, .022, arm); mesh(ball, pine, 0, -.16, 0, .024, .026, .024, arm); return arm; });
+    const legs = [-1, 1].map(s => { const leg = addGroup(THREE, body, 'Marionette leg', s * .04, -.27, 0); mesh(limb, matte(0xf0e4cc), 0, -.07, 0, .022, .075, .022, leg); mesh(ball, matte(0x6a4a3a), 0, -.16, .018, .03, .022, .046, leg); return leg; });
     return { pivot, body, limbs, legs, phase: k * 1.1 };
   });
   const hit = createHitBox(THREE, root, { radius: .75, y: -.4, name: 'marionettes hit area' });

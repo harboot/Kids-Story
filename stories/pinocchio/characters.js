@@ -4,6 +4,7 @@ import { createHumanoidCharacter } from '../../core/humanoid/character-builder.j
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
+import { grainTexture, leafGeometry, rowsOf, shellGeometry, strandGeometry } from './finish.js';
 
 // The characters of "Pinocchio", all original designs in this story's low poly style:
 // Pinocchio (one child rig: a wooden puppet, later a real boy; only materials and
@@ -34,16 +35,28 @@ export const LOOKS = Object.freeze({
   stella: Object.freeze({ height: 1.36, skin: '#d9fbf4', dress: 0x8fe8d8, light: 0xc8fff4, hair: 0xe8fff8, star: 0xffe27a }),
 });
 
-/** White four-finger cartoon gloves over both hands (Pinocchio's puppet hands). */
+/** White cartoon gloves over both hands (Pinocchio's puppet hands): three round fingers, a thumb and a rolled cuff. */
 function addGloves(THREE, character, size) {
-  const white = lambert(THREE, 0xffffff), ball = new THREE.IcosahedronGeometry(1, 1), cuffShape = new THREE.CylinderGeometry(1, 1, 1, 8);
+  const white = lambert(THREE, 0xffffff, { flatShading: false }), ball = new THREE.IcosahedronGeometry(1, 2), finger = new THREE.CapsuleGeometry(1, 1.5, 3, 7), cuffShape = new THREE.TorusGeometry(1, .34, 5, 12).rotateX(Math.PI / 2);
   return ['left', 'right'].map(side => {
-    const hand = character.joints.get(`${side}Wrist`), glove = addGroup(THREE, hand, 'Glove');
+    const hand = character.joints.get(`${side}Wrist`), glove = addGroup(THREE, hand, 'Glove'), inward = side === 'left' ? -1 : 1;
     part(THREE, glove, ball, white, [0, -size * .55, 0], [size * 1.05, size * 1.15, size * .8]);
-    for (let k = 0; k < 4; k++) part(THREE, glove, ball, white, [(k - 1.5) * size * .45, -size * 1.45, size * .1], [size * .26, size * .5, size * .3]);
-    part(THREE, glove, cuffShape, white, [0, size * .3, 0], [size * 1.05, size * .45, size * 1.05]);
+    for (let k = 0; k < 3; k++) part(THREE, glove, finger, white, [(k - 1) * size * .62, -size * 1.5, size * .1], [size * .33, size * .36, size * .33], [-.22, 0, (k - 1) * .2]);
+    part(THREE, glove, finger, white, [inward * size * .98, -size * .72, size * .42], [size * .31, size * .32, size * .31], [-.5, 0, inward * .75]); // the thumb
+    part(THREE, glove, cuffShape, white, [0, size * .3, 0], [size * .8, size * .8, size * .8]);
     return glove;
   });
+}
+
+/** Pinocchio's carved head: a ball with full cheeks and a small chin; `grain` paints fine rings of pine on it. */
+function carvedFace(THREE, r) {
+  const geometry = new THREE.IcosahedronGeometry(r, 5), p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, low = smooth((-.15 - y) / .85);
+    const cheek = Math.exp(-((Math.abs(x) - .58) ** 2 + (y + .3) ** 2 + (z - .66) ** 2) / .07) * .045;
+    p.setXYZ(i, r * x * (1 - .17 * low + cheek), r * (y - .05 * low), r * z * (1 + cheek * .5));
+  }
+  return geometry;
 }
 
 /**
@@ -170,24 +183,40 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
 
   // The big round head: blue eyes with lids that blink, red cheeks, a smile, little ears.
   const head = addGroup(THREE, character.joints.get('head'), 'Pinocchio head', 0, r * .85, r * .06);
-  part(THREE, head, new THREE.IcosahedronGeometry(r, 2), skin, [0, 0, 0], [1, 1, .96], [0, 0, 0], 'Face');
+  // Fine pine grain on the puppet's face; the real boy gets the plain, soft skin.
+  const grain = grainTexture(THREE, { size: 64, low: 226 });
+  grain.repeat.set(1, 2); grain.rotation = Math.PI / 2;
+  const pine = lambert(THREE, look.wood, { flatShading: false, map: grain }), soft = lambert(THREE, look.skin, { flatShading: false });
+  const face = part(THREE, head, carvedFace(THREE, r), pine, [0, 0, 0], [1, 1, .96], [0, 0, 0], 'Face');
+  const eyeWhite = lambert(THREE, 0xffffff, { flatShading: false }), iris = lambert(THREE, look.eyes, { flatShading: false });
   const eyes = [-1, 1].map(s => {
     const eye = addGroup(THREE, head, 'Eye', s * r * .36, r * .14, r * .84);
-    part(THREE, eye, new THREE.IcosahedronGeometry(r * .2, 1), white, [0, 0, 0], [1, 1.2, .55]);
-    part(THREE, eye, new THREE.IcosahedronGeometry(r * .11, 1), lambert(THREE, look.eyes), [0, -r * .02, r * .08], [1, 1.1, .5]);
-    part(THREE, eye, new THREE.IcosahedronGeometry(r * .055, 1), black, [0, -r * .02, r * .12], [1, 1, .5]);
-    part(THREE, eye, new THREE.IcosahedronGeometry(r * .025, 0), white, [-r * .04, r * .03, r * .14]);
+    part(THREE, eye, new THREE.IcosahedronGeometry(r * .21, 2), eyeWhite, [0, 0, 0], [1, 1.22, .55]);
+    part(THREE, eye, new THREE.IcosahedronGeometry(r * .125, 2), iris, [0, -r * .02, r * .075], [1, 1.12, .5]);
+    part(THREE, eye, new THREE.IcosahedronGeometry(r * .07, 1), black, [0, -r * .02, r * .115], [1, 1.1, .5]);
+    part(THREE, eye, new THREE.IcosahedronGeometry(r * .032, 1), eyeWhite, [-r * .045, r * .04, r * .145]);
+    part(THREE, eye, new THREE.IcosahedronGeometry(r * .016, 0), eyeWhite, [r * .04, -r * .06, r * .14]);
     return eye;
   });
   const lids = eyes.map(eye => { const lid = part(THREE, eye, new THREE.IcosahedronGeometry(r * .21, 1), skin, [0, r * .16, r * .02], [1.05, .25, .65], [0, 0, 0], 'Eyelid'); return lid; });
   // Still only a puppet: the lids are down, each with a lash line.
   const shutLines = eyes.map(eye => { const line = addGroup(THREE, eye, 'Closed eye'); part(THREE, line, new THREE.TorusGeometry(r * .14, r * .025, 4, 10, Math.PI), black, [0, 0, r * .2], [1, .55, 1], [0, 0, Math.PI]); line.visible = false; return line; });
+  const brows = [], rosy = lambert(THREE, look.cheek, { flatShading: false }), lip = lambert(THREE, 0x8a2a2a);
   for (const s of [-1, 1]) {
-    part(THREE, head, new THREE.IcosahedronGeometry(r * .15, 1), lambert(THREE, look.cheek), [s * r * .58, -r * .28, r * .7], [1, .8, .4]);
-    part(THREE, head, new THREE.BoxGeometry(r * .26, r * .05, r * .04), black, [s * r * .36, r * .44, r * .82], [1, 1, 1], [0, 0, -s * .15]); // eyebrows
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .15, 2), rosy, [s * r * .6, -r * .28, r * .72], [1, .8, .34], [0, s * .6, 0]);
+    brows.push(part(THREE, head, strandGeometry(THREE, [[-r * .15, -r * .03, -r * .02], [0, r * .03, 0], [r * .15, -r * .03, -r * .02]], [r * .018, r * .036, r * .018]), black, [s * r * .36, r * .47, r * .82], [1, 1, 1], [0, s * .25, -s * .15], 'Brow'));
     part(THREE, head, new THREE.IcosahedronGeometry(r * .17, 1), skin, [s * r * .98, -r * .05, 0], [.5, 1, .8]); // ears
   }
-  part(THREE, head, new THREE.TorusGeometry(r * .24, r * .04, 4, 12, Math.PI), lambert(THREE, 0x8a2a2a), [0, -r * .42, r * .84], [1, 1, 1], [-.3, 0, Math.PI]);
+  // The mouth: a smile line, an open laugh (talking, singing, dancing) and a small sad bow.
+  const smile = part(THREE, head, new THREE.TorusGeometry(r * .24, r * .034, 5, 16, Math.PI), lip, [0, -r * .42, r * .86], [1, .8, 1], [-.3, 0, Math.PI], 'Smile');
+  const laugh = addGroup(THREE, head, 'Laugh', 0, -r * .4, r * .895);
+  laugh.rotation.x = -.34;
+  part(THREE, laugh, new THREE.CircleGeometry(r * .23, 16, Math.PI, Math.PI), lip);
+  part(THREE, laugh, new THREE.CircleGeometry(r * .12, 12), lambert(THREE, 0xe8787a), [0, -r * .14, r * .006], [1, .62, 1]);
+  part(THREE, laugh, new THREE.BoxGeometry(r * .32, r * .05, r * .012), eyeWhite, [0, -r * .03, r * .006]);
+  laugh.visible = false;
+  const frown = part(THREE, head, new THREE.TorusGeometry(r * .15, r * .032, 5, 12, Math.PI), lip, [0, -r * .54, r * .83], [1, .7, 1], [.35, 0, 0], 'Sad mouth');
+  frown.visible = false;
 
   // Hair: carved and painted black on the puppet; soft brown curls on the real boy.
   const carved = addGroup(THREE, head, 'Carved hair');
@@ -205,26 +234,35 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   // The olive-green straw hat with an orange band and a leaf (not a feather).
   const hat = addGroup(THREE, head, 'Straw hat', 0, r * .78, -r * .05);
   hat.rotation.x = -.12;
-  const straw = lambert(THREE, look.hat);
-  part(THREE, hat, new THREE.CylinderGeometry(r * 1.45, r * 1.5, r * .08, 14), straw);
-  part(THREE, hat, new THREE.CylinderGeometry(r * .78, r * .9, r * .55, 12), straw, [0, r * .3, 0]);
-  part(THREE, hat, new THREE.IcosahedronGeometry(r * .78, 1), straw, [0, r * .55, 0], [1, .35, 1]);
-  part(THREE, hat, new THREE.CylinderGeometry(r * .91, r * .91, r * .16, 12), lambert(THREE, look.band), [0, r * .12, 0]);
-  part(THREE, hat, new THREE.ConeGeometry(r * .2, r * .62, 4), lambert(THREE, look.leaf), [r * .7, r * .35, r * .45], [1, 1, .3], [0, .6, -.9], 'Hat leaf');
+  const straw = lambert(THREE, look.hat, { flatShading: false }), lathe = (rows, n = 20) => new THREE.LatheGeometry(rows.map(([a, h]) => new THREE.Vector2(a * r, h * r)), n);
+  // The brim curls up at its edge; the crown is domed, with woven rows of straw.
+  part(THREE, hat, lathe([[.72, -.05], [1.15, -.07], [1.42, -.03], [1.52, .07], [1.5, .11], [1.4, .04], [1.14, .0], [.72, .02]]), straw);
+  part(THREE, hat, lathe([[.9, 0], [.88, .2], [.82, .5], [.74, .66], [.55, .78], [.28, .84], [0, .85]]), straw);
+  for (const [a, h] of [[.87, .34], [.83, .5], [.68, .73], [.42, .83]]) part(THREE, hat, new THREE.TorusGeometry(a * r, r * .018, 3, 18).rotateX(Math.PI / 2), straw, [0, h * r, 0]);
+  for (const a of [1.02, 1.28]) part(THREE, hat, new THREE.TorusGeometry(a * r, r * .016, 3, 20).rotateX(Math.PI / 2), straw, [0, -r * .005, 0]);
+  part(THREE, hat, lathe([[.91, .03], [.93, .05], [.92, .2], [.89, .22]]), lambert(THREE, look.band, { flatShading: false, side: THREE.DoubleSide }));
+  part(THREE, hat, leafGeometry(THREE, r * .75, r * .34), lambert(THREE, look.leaf, { side: THREE.DoubleSide }), [r * .78, r * .12, r * .42], [1, 1, 1], [-.1, .7, -.75], 'Hat leaf');
 
   // A big mustard bow at the neck, a leaf-green vest, a patch on the shorts.
   const neck = character.joints.get('neck'), chest = character.joints.get('chest'), hips = character.joints.get('hips');
   const bow = lambert(THREE, look.bow);
-  for (const s of [-1, 1]) part(THREE, neck, new THREE.ConeGeometry(H * .045, H * .09, 4).rotateZ(s * Math.PI / 2), bow, [s * H * .045, 0, H * .06], [1, 1, .4]);
-  part(THREE, neck, new THREE.IcosahedronGeometry(H * .022, 0), bow, [0, 0, H * .065]);
-  const vest = lambert(THREE, look.vest);
-  for (const s of [-1, 1]) part(THREE, chest, new THREE.BoxGeometry(H * .07, H * .17, H * .02), vest, [s * H * .045, H * .05, H * .09], [1, 1, 1], [0, s * .25, 0]);
-  part(THREE, chest, new THREE.BoxGeometry(H * .19, H * .18, H * .02), vest, [0, H * .05, -H * .085]);
+  const loop = new THREE.IcosahedronGeometry(1, 1);
+  for (const s of [-1, 1]) {
+    part(THREE, neck, loop, bow, [s * H * .05, H * .004, H * .062], [H * .046, H * .034, H * .018], [0, s * .35, s * .18]);
+    part(THREE, neck, strandGeometry(THREE, [[0, 0, 0], [s * H * .018, -H * .03, H * .004], [s * H * .034, -H * .066, -H * .002]], [H * .008, H * .015, H * .017], { sides: 5, flat: .35 }), bow, [0, -H * .004, H * .07]);
+  }
+  part(THREE, neck, new THREE.IcosahedronGeometry(H * .021, 1), bow, [0, 0, H * .075], [1, 1.1, .8]);
+  // The vest follows his shirt all round, open in front, with two wooden buttons.
+  const vest = lambert(THREE, look.vest, { flatShading: false, side: THREE.DoubleSide }), bodyPart = (name, joint) => character.meshes.find(m => m.name === name && m.parent === joint), spine = character.joints.get('spine');
+  const chestTop = rowsOf(bodyPart('top', chest), { grow: 1.08, to: H * .115 }), middle = rowsOf(bodyPart('waist', spine), { grow: 1.1, from: -H * .01 });
+  part(THREE, chest, shellGeometry(THREE, chestTop, { from: .42, to: TAU - .42, segments: 18 }), vest);
+  part(THREE, spine, shellGeometry(THREE, middle, { from: .36, to: TAU - .36, segments: 18 }), vest);
+  for (const h of [.055, .01]) part(THREE, chest, new THREE.CylinderGeometry(H * .012, H * .012, H * .008, 8).rotateX(Math.PI / 2), lambert(THREE, look.woodDark), [H * .068, H * h, H * .086], [1, 1, 1], [0, .55, 0]);
   part(THREE, hips, new THREE.BoxGeometry(H * .05, H * .05, H * .01), lambert(THREE, look.patch), [H * .06, -H * .05, H * .075], [1, 1, 1], [0, 0, .2]);
 
   // Puppet details: wooden ball joints and white gloves.
   const puppet = [];
-  const joint = new THREE.IcosahedronGeometry(1, 1);
+  const joint = new THREE.IcosahedronGeometry(1, 2);
   for (const side of ['left', 'right']) for (const [id, size] of [['Shoulder', .045], ['Elbow', .036], ['Wrist', .032], ['Knee', .04], ['Ankle', .032]]) {
     const ball = part(THREE, character.joints.get(side + id), joint, wood, [0, 0, 0], [H * size, H * size, H * size], [0, 0, 0], 'Ball joint');
     puppet.push(ball);
@@ -236,6 +274,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   const setLook = asBoy => {
     boy = asBoy;
     skin.color.setHex(asBoy ? look.skin : look.wood);
+    face.material = asBoy ? soft : pine;
     for (const p of puppet) p.visible = !asBoy;
     for (const m of handMeshes) m.visible = asBoy;
     curls.visible = asBoy;
@@ -268,8 +307,10 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
   // (a prop the scene hangs on `hand`); `wave` (0..1) waves the left hand high.
   // `ground` (0..1) brings him down off his stone step (the step stays where it is);
   // `hush` (0..1) stops the never-ending stage dance (scene 4) while the story moves him.
-  const travel = { weight: 0, x, z, yaw, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0, hush: 0 };
-  let walkClock = 0, travelled = false;
+  // `tilt` (0..1) turns his head a little to his left, also as a still puppet.
+  // `talk`, `joy` and `sad` (0..1) are his face: a chattering mouth, a laugh, a small sad mouth.
+  const travel = { weight: 0, x, z, yaw, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0, hush: 0, talk: 0, joy: 0, sad: 0, tilt: 0 };
+  let walkClock = 0, travelled = false, lifted = false, open = 0, gloom = 0, talkClock = 0;
   let breathe = x * 1.3 + z, danceClock = 0, blinkClock = 2 + x, w = { tilt: 0, blink: 0, jump: 0, dance: 0, wave: 0, cheer: 0, read: 0, flip: 0, blush: 0, cover: 0, knees: 0, kicks: 0 }, want = { ...w }, sorryClock = -1, slumped = false, slump = 0, skipClock = 0;
   const reaction = createTapReaction({ duration: 2.4, variations: 2,
     apply(t, v) {
@@ -299,6 +340,8 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     /** Not alive (scene 1): a tap and the puppet flops down in a heap; another tap and he stands up again. */
     get slumped() { return slumped; },
     /** The story sets the puppet down in a heap or up on his feet (`instant`: no easing). */
+    /** The story raises him itself: 1 in a heap, 0 on his feet (someone lifts him). */
+    setHeap(k) { slumped = k > .5; slump = k; lifted = true; },
     setSlumped(on, instant = false) { slumped = on; if (instant) slump = on && !alive ? 1 : 0; },
     onTap() { if (!alive) slumped = !slumped; const v = reaction.trigger(); sound(!alive ? (slumped ? 'clatter' : 'creak') : lively ? 'clack' : lie ? (v ? 'giggle' : 'sorry') : book && !v ? 'pages' : v ? 'giggle' : 'clack'); },
     /** He hides his face, ashamed ("I'm sorry, I told a lie"), for about 2.4 s. */
@@ -314,7 +357,8 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       const sorryWant = sorryClock >= 0 ? hold(sorryClock / 2.4, 0, .85) : 0;
       for (const k of Object.keys(w)) w[k] = ease(w[k], k === 'cover' ? Math.max(want.cover, sorryWant) : want[k], dt, 9, k === 'flip' ? 1.5 : 2.4);
       const calm = reducedMotion() ? .4 : 1;
-      slump = ease(slump, slumped && !alive ? 1 : 0, dt, 5, 1.6);
+      if (!lifted) slump = ease(slump, slumped && !alive ? 1 : 0, dt, 5, 1.6);
+      lifted = false;
       character.reset();
       breathe += dt * 1.5;
       blinkClock -= dt;
@@ -325,9 +369,19 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
       for (const lid of lids) { lid.position.y = r * (.16 - .14 * blink); lid.scale.set(1.05, .25 + .75 * blink, .65); }
       if (!alive) for (const lid of lids) { lid.position.y = 0; lid.scale.set(1.12, 1.2, .85); } // shut until he comes alive
       for (const line of shutLines) line.visible = !alive;
+      // His face: he laughs while he dances or cheers, chatters while he talks, droops when he is sorry.
+      talkClock += dt * 9;
+      const glad = alive ? Math.max(travel.joy, w.dance, w.cheer, w.knees, w.kicks, w.jump, w.wave * .7) : 0, chat = alive ? travel.talk * (.35 + .65 * Math.abs(Math.sin(talkClock))) : 0;
+      open = ease(open, Math.max(glad, chat) * (1 - gloom), dt, 14, 6);
+      gloom = ease(gloom, alive ? Math.max(w.cover, travel.sad) : 0, dt, 7, 3);
+      laugh.visible = open > .06;
+      laugh.scale.set(.75 + .25 * open, Math.max(.05, open), 1);
+      frown.visible = gloom > .5;
+      smile.visible = !frown.visible && !laugh.visible;
+      brows.forEach((brow, k) => { const s = k ? 1 : -1; brow.position.y = r * (.47 + .07 * open + .03 * gloom); brow.rotation.z = -s * (.15 - .5 * gloom); });
       // Idle: alive, a little bounce and sway; a puppet hangs still with a slight droop.
       turn('spine', Math.sin(breathe) * .02 * calm * life);
-      turn('head', (alive ? -.05 : .12) + Math.sin(breathe * .6) * .04 * calm * life, Math.sin(breathe * .35) * .2 * calm * life, w.tilt * .35);
+      turn('head', (alive ? -.05 : .12) + Math.sin(breathe * .6) * .04 * calm * life, Math.sin(breathe * .35) * .2 * calm * life + .5 * travel.tilt, w.tilt * .35 - .16 * travel.tilt);
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.05, 0, sign * (alive ? .2 : .08)); turn(`${side}Elbow`, alive ? -.3 : -.1); }
       // Jump and dance: knees up in turn, arms swinging, joints clacking.
       danceClock += dt * 5;
@@ -415,7 +469,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
     },
     reset() {
       reaction.reset(); nose.reset(); sorryClock = -1; slumped = false; slump = 0; character.root.rotation.z = 0; for (const k of Object.keys(w)) w[k] = want[k] = 0;
-      Object.assign(travel, { weight: 0, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0, hush: 0 });
+      Object.assign(travel, { weight: 0, walk: 0, skip: 0, carry: 0, wave: 0, ground: 0, hush: 0, talk: 0, joy: 0, sad: 0, tilt: 0 }); open = gloom = 0;
       if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
       if (stoneStep) { stoneStep.position.set(0, 0, 0); stoneStep.rotation.y = 0; }
     },
@@ -430,7 +484,7 @@ export function createPinocchio({ THREE, scene, sound = () => {}, reducedMotion 
  * puff to blow the shavings away. Tap: he whistles while carving, or scratches his
  * head. `scratch()` and `saw()` let a scene cue those moves.
  */
-export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null }, { x = 0, y = 0, z = 0, yaw = 0, carve = true, night = false, farewell = false, parent = scene } = {}) {
+export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion = () => false, notes = null, onShave = null }, { x = 0, y = 0, z = 0, yaw = 0, carve = true, night = false, farewell = false, expressive = false, parent = scene } = {}) {
   const look = LOOKS.geppetto;
   const character = createHumanoidCharacter({
     version: 1, id: 'geppetto',
@@ -443,11 +497,12 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
   root.add(character.root);
   const turn = createRigRotator(character), H = look.height, k = H / 1.82 * 1.3; // head scale
   const head = character.joints.get('head'), chest = character.joints.get('chest'), hips = character.joints.get('hips');
-  const white = lambert(THREE, 0xf6f4ee), frame = lambert(THREE, 0x6a5a4a), glass = lambert(THREE, 0xdff2ff, { transparent: true, opacity: .45 });
-  // Big curly mustache and bushy eyebrows.
+  const white = lambert(THREE, 0xf6f4ee, { flatShading: false }), frame = lambert(THREE, 0x6a5a4a), glass = lambert(THREE, 0xdff2ff, { transparent: true, opacity: .3 });
+  // A full mustache that curls up at its ends, and bushy eyebrows that move with his mood.
+  const bushy = [];
   for (const s of [-1, 1]) {
-    part(THREE, head, new THREE.TorusGeometry(.03 * k, .013 * k, 5, 10, Math.PI * 1.3), white, [s * .03 * k, .058 * k, .112 * k], [1, 1, 1], [0, s > 0 ? 0 : Math.PI, s > 0 ? -.9 : .9 + Math.PI]);
-    part(THREE, head, new THREE.IcosahedronGeometry(.022 * k, 0), white, [s * .052 * k, .15 * k, .106 * k], [1.6, .6, .7], [0, 0, s * -.25]);
+    part(THREE, head, strandGeometry(THREE, [[0, .066, .118], [.022, .058, .124], [.046, .05, .116], [.066, .056, .1], [.076, .071, .09], [.07, .08, .088]].map(([a, h, d]) => [s * a * k, h * k, d * k]), [.01, .0165, .0145, .01, .006, .002].map(n => n * k), { sides: 7 }), white);
+    bushy.push(part(THREE, head, strandGeometry(THREE, [[-.026, -.004, -.004], [-.008, .004, .002], [.012, .003, .001], [.03, -.007, -.008]].map(([a, h, d]) => [s * a * k, h * k, d * k]), [.005, .0105, .0105, .004].map(n => n * k), { sides: 6 }), white, [s * .05 * k, .152 * k, .11 * k], [1, 1, 1], [0, 0, s * -.12], 'Bushy brow'));
     // Small round glasses (a little low on his nose).
     part(THREE, head, new THREE.TorusGeometry(.026 * k, .004 * k, 4, 14), frame, [s * .05 * k, .108 * k, .126 * k]);
     part(THREE, head, new THREE.CircleGeometry(.026 * k, 12), glass, [s * .05 * k, .108 * k, .125 * k]);
@@ -455,12 +510,16 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
   }
   part(THREE, head, new THREE.BoxGeometry(.03 * k, .004 * k, .004 * k), frame, [0, .11 * k, .128 * k]);
   // Fluffy white hair puffing out at the back and the sides.
-  for (const [hx, hy, hz, s] of [[0, .16, -.09, .09], [-.1, .13, -.05, .06], [.1, .13, -.05, .06], [0, .1, -.11, .07]]) part(THREE, head, new THREE.IcosahedronGeometry(s * k, 1), white, [hx * k, hy * k, hz * k]);
+  for (const [hx, hy, hz, s] of [[0, .16, -.085, .085], [-.1, .135, -.045, .05], [.1, .135, -.045, .05], [0, .095, -.1, .066], [-.07, .1, -.085, .052], [.07, .1, -.085, .052]]) part(THREE, head, new THREE.IcosahedronGeometry(s * k, 2), white, [hx * k, hy * k, hz * k]);
+  for (const s of [-1, 1]) for (const [ty, tz, out] of [[.15, -.02, .05], [.115, -.05, .058], [.08, -.075, .05]]) // tufts that stick out over his ears
+    part(THREE, head, strandGeometry(THREE, [[s * .1 * k, ty * k, tz * k], [s * (.1 + out * .6) * k, (ty + .004) * k, (tz - .02) * k], [s * (.1 + out) * k, (ty + .022) * k, (tz - .03) * k]], [.026 * k, .019 * k, .002 * k], { sides: 6 }), white);
   // The brown beret, tipped a little, and a pencil behind his right ear.
   const beret = addGroup(THREE, head, 'Beret', .012 * k, .245 * k, -.01 * k);
   beret.rotation.z = -.18;
-  part(THREE, beret, new THREE.IcosahedronGeometry(.13 * k, 1), lambert(THREE, look.beret), [0, 0, 0], [1.05, .32, 1]);
-  part(THREE, beret, new THREE.CylinderGeometry(.008 * k, .008 * k, .03 * k, 5), lambert(THREE, look.beret), [0, .045 * k, 0]);
+  const felt = lambert(THREE, look.beret, { flatShading: false });
+  part(THREE, beret, new THREE.IcosahedronGeometry(.142 * k, 2), felt, [.008 * k, .004 * k, 0], [1.04, .34, 1]);
+  part(THREE, beret, new THREE.TorusGeometry(.112 * k, .012 * k, 5, 16).rotateX(Math.PI / 2), lambert(THREE, 0x553520, { flatShading: false }), [-.004 * k, -.026 * k, 0]); // the band
+  part(THREE, beret, new THREE.CylinderGeometry(.006 * k, .008 * k, .03 * k, 5), felt, [.008 * k, .055 * k, 0], [1, 1, 1], [0, 0, -.3]);
   const pencil = part(THREE, head, new THREE.CylinderGeometry(.006 * k, .006 * k, .12 * k, 6), lambert(THREE, 0xf2c23a), [-.12 * k, .11 * k, .0], [1, 1, 1], [1.3, 0, .2], 'Pencil');
   // At night (scene 2): a long striped nightcap with a pompom instead of the beret.
   const nightcap = addGroup(THREE, head, 'Nightcap', 0, .2 * k, -.01 * k);
@@ -472,16 +531,32 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
   beret.visible = pencil.visible = !night;
   void pompom;
   // Vest and leather apron.
-  const vest = lambert(THREE, look.vest), leather = lambert(THREE, look.apron);
-  for (const s of [-1, 1]) part(THREE, chest, new THREE.BoxGeometry(H * .07, H * .15, H * .018), vest, [s * H * .05, H * .04, H * .075], [1, 1, 1], [0, s * .3, 0]);
-  part(THREE, chest, new THREE.BoxGeometry(H * .2, H * .16, H * .018), vest, [0, H * .04, -H * .075]);
-  part(THREE, chest, new THREE.BoxGeometry(H * .11, H * .1, H * .015), leather, [0, H * .0, H * .088]);
-  part(THREE, hips, new THREE.BoxGeometry(H * .16, H * .26, H * .015), leather, [0, -H * .1, H * .08], [1, 1, 1], [-.08, 0, 0], 'Apron');
-  for (const [sx, sy] of [[-.03, -.06], [.04, -.12], [-.01, -.17]]) part(THREE, hips, new THREE.TorusGeometry(H * .008, H * .003, 3, 6, Math.PI * 1.4), lambert(THREE, 0xe8c690), [sx * H, sy * H, H * .09]); // shavings on the apron
+  const cloth = { flatShading: false, side: THREE.DoubleSide }, vest = lambert(THREE, look.vest, cloth), leather = lambert(THREE, look.apron, cloth), stitch = lambert(THREE, 0xd8b078);
+  const spine = character.joints.get('spine'), bodyPart = (name, joint) => character.meshes.find(m => m.name === name && m.parent === joint);
+  const top = bodyPart('top', chest), waist = bodyPart('waist', spine), seat = bodyPart('seat', hips);
+  // The moss vest follows his shirt, open in front.
+  part(THREE, chest, shellGeometry(THREE, rowsOf(top, { grow: 1.1, to: H * .1 }), { from: .5, to: TAU - .5, segments: 18 }), vest);
+  part(THREE, spine, shellGeometry(THREE, rowsOf(waist, { grow: 1.13, from: -H * .01 }), { from: .44, to: TAU - .44, segments: 18 }), vest);
+  // The leather apron: a bib, a band tied at his back and a skirt that falls over his thighs.
+  part(THREE, chest, shellGeometry(THREE, rowsOf(top, { grow: 1.15, to: H * .068 }), { from: -.62, to: .62, segments: 8 }), leather);
+  const belly = rowsOf(waist, { grow: 1.18 });
+  part(THREE, spine, shellGeometry(THREE, belly, { from: -.95, to: .95, segments: 10 }), leather);
+  const around = rowsOf(seat, { grow: 1.2 }), [, aw, ad] = around[around.length - 1];
+  part(THREE, hips, shellGeometry(THREE, [[-H * .17, aw * 1.13, ad * 1.42], [-H * .1, aw * 1.08, ad * 1.25], [-H * .03, aw * 1.05, ad * 1.1], [H * .04, aw, ad * 1.02], [H * .1, aw * .95, ad * .98]], { from: -1.05, to: 1.05, segments: 12 }), leather, [0, 0, 0], [1, 1, 1], [0, 0, 0], 'Apron');
+  part(THREE, hips, new THREE.TorusGeometry(1, .045, 4, 24).rotateX(Math.PI / 2), lambert(THREE, 0x5e3b22), [0, H * .1, 0], [aw * .99, H * .11, ad * 1.02]);
+  part(THREE, hips, shellGeometry(THREE, [[-H * .085, aw * 1.1, ad * 1.27], [-H * .01, aw * 1.07, ad * 1.13]], { from: -.5, to: .5, segments: 6 }), stitch); // a big pocket
+  for (const s of [-1, 1]) part(THREE, chest, strandGeometry(THREE, [[s * H * .05, H * .065, H * .067], [s * H * .055, H * .105, H * .055], [s * H * .04, H * .125, H * .01], [s * H * .02, H * .118, -H * .04]], [H * .008, H * .008, H * .008, H * .008], { sides: 5, flat: .5 }), leather); // the straps over his shoulders
+  for (const side of ['left', 'right']) part(THREE, character.joints.get(`${side}Elbow`), new THREE.TorusGeometry(H * .032, H * .011, 5, 12).rotateX(Math.PI / 2), lambert(THREE, 0xe4d4b0, { flatShading: false }), [0, -H * .085, 0]); // rolled sleeves
   // Tools: a chisel (right hand), a little saw (shown when he saws).
-  const chisel = addGroup(THREE, character.joints.get('rightWrist'), 'Chisel', 0, -.09, .03);
-  part(THREE, chisel, new THREE.CylinderGeometry(.018, .02, .12, 6), lambert(THREE, 0xb87a4a), [0, 0, .04], [1, 1, 1], [Math.PI / 2, 0, 0]);
-  part(THREE, chisel, new THREE.BoxGeometry(.012, .03, .1), lambert(THREE, 0xc0c4cc), [0, 0, .14]);
+  const chisel = addGroup(THREE, character.joints.get('rightWrist'), 'Chisel', 0, -.09, .03), ash = lambert(THREE, 0xb87a4a, { flatShading: false }), steel = lambert(THREE, 0xc0c4cc);
+  part(THREE, chisel, new THREE.LatheGeometry([[0, 0], [.022, .004], [.024, .03], [.016, .07], [.02, .115], [.013, .125]].map(([a, h]) => new THREE.Vector2(a, h)), 8).rotateX(Math.PI / 2), ash, [0, 0, -.09]);
+  part(THREE, chisel, new THREE.BoxGeometry(.016, .01, .12), steel, [0, 0, .09]);
+  chisel.rotation.set(1.63, .92, .21); // its blade meets the piece in his other hand
+  // The piece of pine he is carving (a little puppet arm), in his left hand while he works.
+  const blank = addGroup(THREE, character.joints.get('leftWrist'), 'Carved piece', 0, -.1, .05);
+  part(THREE, blank, new THREE.LatheGeometry([[0, -.15], [.034, -.14], [.042, -.1], [.028, -.05], [.036, 0], [.03, .07], [.042, .12], [.03, .15], [0, .155]].map(([a, h]) => new THREE.Vector2(a, h)), 9).rotateZ(Math.PI / 2), lambert(THREE, LOOKS.pinocchio.wood, { flatShading: false }));
+  blank.rotation.set(1.48, -.65, -.14);
+  blank.visible = false;
   const saw = addGroup(THREE, character.joints.get('leftWrist'), 'Little saw', 0, -.09, .03);
   part(THREE, saw, new THREE.BoxGeometry(.03, .06, .08), lambert(THREE, 0xb87a4a), [0, 0, .02]);
   part(THREE, saw, new THREE.BoxGeometry(.006, .07, .26), lambert(THREE, 0xc0c4cc), [0, -.01, .19]);
@@ -494,11 +569,16 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
   // `carry` (0..1) both hands out in front; `wish` (0..1) hands clasped at his chest,
   // looking up to the sky; `wipe` (0..1) wipes a happy tear with his right hand;
   // `wave` (0..1) a big wave. Any of them puts his carving down.
+  // `grip` (0..1) both hands hold something in front of him, `lift` (0..1) from his chest up to his head;
+  // `reach` (0..1) his right hand stretched up and out (a pat on a tall puppet), `stroke` (0..1) moves it
+  // gently up and down; `lean` (0..1) bends him forward; `look` (-1..1) turns his head (+ = his left).
+  // His face: `talk`, `joy` (a smile, raised brows) and `hope` (soft, tilted brows), 0..1, where the
+  // scene asks for an `expressive` face (never with a merge of `faces`).
   // `sit` (0..1) down on a seat `seat` high; `sleep` (0..1) eyes shut, head nodding.
-  const travel = { weight: 0, x, z, yaw, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0, sit: 0, sleep: 0, seat: .5 };
+  const travel = { weight: 0, x, z, yaw, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0, sit: 0, sleep: 0, seat: .5, grip: 0, lift: 0, reach: 0, stroke: 0, lean: 0, talk: 0, joy: 0, hope: 0, look: 0 };
   character.root.updateMatrixWorld(true);
   const hipHeight = character.joints.get('leftHip').getWorldPosition(new THREE.Vector3()).y - y, face = createNpcFace(character);
-  let walkClock = 0, travelled = false, away = 0, asleep = false;
+  let walkClock = 0, travelled = false, away = 0, asleep = false, shaved = false, mood = { joy: 0, hope: 0, talk: 0 };
   let clock = x * 1.7 + z, puffClock = 0, danceClock = 0, w = { whistle: 0, scratch: 0, saw: 0, blow: 0, hug: 0, rub: 0, dance: 0, wave: 0, shiver: 0 }, want = { ...w }, cue = null, noteWait = 0;
   const reaction = createTapReaction({ duration: 2.6, variations: 2,
     apply(t, v) {
@@ -537,8 +617,12 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       turn('head', .1 + Math.sin(clock * .5) * .05 * calm, Math.sin(clock * .3) * .12 * calm);
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.05, 0, sign * .12); turn(`${side}Elbow`, -.3); }
       const stroke = Math.sin(clock * 3.2) * calm;
-      turn('rightShoulder', (-1.05 + stroke * .1) * busy, 0, .15 * busy); turn('rightElbow', (-1.1 - stroke * .15) * busy);
-      turn('leftShoulder', -1 * busy, 0, -.2 * busy); turn('leftElbow', -1.3 * busy);
+      const push = Math.max(0, stroke) ** 2; // a firm push along the wood, a slow way back
+      turn('rightShoulder', (.01 - push * .18) * busy, (.44 + push * .14) * busy, (-.08 + push * .11) * busy); turn('rightElbow', (-1.62 + push * .25) * busy);
+      turn('leftShoulder', -.13 * busy, -.55 * busy, -.01 * busy); turn('leftElbow', -1.3 * busy);
+      turn('head', .2 * busy); turn('spine', .05 * busy + push * .03 * busy);
+      blank.visible = busy > .35;
+      if (push > .9 && busy > .9) { if (!shaved && onShave) onShave(blank.getWorldPosition(at)); shaved = true; } else if (push < .2) shaved = false; // a curl flies off at each push
       // Now and then (and after a whistle) he puffs the shavings away.
       const puff = carve && away < .01 ? Math.max(hold((puffClock % 9) / 9, .86, .95, .03), w.blow) : w.blow;
       turn('spine', .1 * puff); turn('head', .15 * puff);
@@ -599,8 +683,12 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       }
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         turn(`${side}Shoulder`, -1 * travel.carry, 0, -sign * .12 * travel.carry); turn(`${side}Elbow`, -.85 * travel.carry);
-        turn(`${side}Shoulder`, -.75 * travel.wish, 0, -sign * .45 * travel.wish); turn(`${side}Elbow`, -1.95 * travel.wish); // hands clasped at the chest
+        turn(`${side}Shoulder`, -.32 * travel.wish, -sign * .7 * travel.wish, -sign * .09 * travel.wish); turn(`${side}Elbow`, -1.86 * travel.wish); // hands clasped at the chest
       }
+      // Raising the puppet, a hand stretched out to it, leaning in, looking aside.
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { const up = travel.lift; turn(`${side}Shoulder`, (-.97 - 1.07 * up) * travel.grip, -sign * (.44 + .1 * up) * travel.grip, -sign * (.1 + .08 * up) * travel.grip); turn(`${side}Elbow`, (-1.1 + .66 * up) * travel.grip); }
+      turn('rightShoulder', (-2.45 + Math.sin(clock * 2.2) * .1 * travel.stroke) * travel.reach, 0, .4 * travel.reach); turn('rightElbow', .2 * travel.reach);
+      turn('spine', .22 * travel.lean); turn('head', -.16 * travel.lean, .75 * travel.look);
       turn('spine', -.12 * travel.wish); turn('head', -.45 * travel.wish + .15 * travel.wipe);
       turn('rightShoulder', -1.85 * travel.wipe, 0, -.25 * travel.wipe); turn('rightElbow', -2.1 * travel.wipe + Math.sin(clock * 3) * .08 * travel.wipe);
       turn('rightShoulder', -2.4 * travel.wave, 0, -.5 * travel.wave); turn('rightElbow', -.5 * travel.wave + Math.sin(clock * 5) * .35 * travel.wave);
@@ -612,11 +700,15 @@ export function createGeppetto({ THREE, scene, sound = () => {}, reducedMotion =
       }
       character.root.position.y += (travel.seat + .07 - hipHeight) * sit;
       turn('spine', (.08 + Math.sin(clock * .8) * .025 * calm) * doze); turn('head', .38 * doze, 0, .14 * doze);
-      if (doze > .5) { face.update(0, { closed: true, still: true }); asleep = true; } else if (asleep) { face.reset(); asleep = false; }
+      for (const key in mood) mood[key] = ease(mood[key], Math.max(travel[key], key === 'joy' ? Math.max(w.dance, w.wave, w.whistle * .5) : 0), dt, 8, 3);
+      bushy.forEach((brow, i) => { const s = i ? 1 : -1; brow.position.y = (.152 + .014 * mood.joy + .01 * mood.hope + .016 * w.scratch * i) * k; brow.rotation.z = s * (-.12 - .1 * mood.joy + .42 * mood.hope); });
+      if (doze > .5) { face.update(0, { closed: true, still: true }); asleep = true; }
+      else if (expressive) face.update(dt, { expression: 'smile', talking: mood.talk > .5, lookPitch: travel.wish * .7 - busy * .8, lookYaw: travel.look * .6 });
+      else if (asleep) { face.reset(); asleep = false; }
     },
     reset() {
       reaction.reset(); cue = null; for (const key of Object.keys(w)) w[key] = want[key] = 0;
-      Object.assign(travel, { weight: 0, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0, sit: 0, sleep: 0 }); away = 0; face.reset(); asleep = false;
+      Object.assign(travel, { weight: 0, walk: 0, carry: 0, wish: 0, wipe: 0, wave: 0, sit: 0, sleep: 0, grip: 0, lift: 0, reach: 0, stroke: 0, lean: 0, talk: 0, joy: 0, hope: 0, look: 0 }); for (const key in mood) mood[key] = 0; away = 0; face.reset(); asleep = false;
       if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
     },
   };

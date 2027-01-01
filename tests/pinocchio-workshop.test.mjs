@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createSceneKit } from '../core/scene-kit.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { createWorkshopRoom } from '../stories/pinocchio/rooms.js';
-import { createWorkshopScene, WORKSHOP_LAYOUT } from '../stories/pinocchio/workshop-scene.js';
+import { createWorkshopScene, WORKSHOP_CLOSE_UPS, WORKSHOP_LAYOUT } from '../stories/pinocchio/workshop-scene.js';
 
 const room = (options = {}) => {
   const scene = new THREE.Scene(), kit = createSceneKit(THREE, scene, { flatShading: true });
@@ -99,7 +99,7 @@ test('scene 1 film: the puppet sits in a heap, Geppetto stands him up, walks to 
   const { default: story } = await import('../stories/pinocchio/index.js');
   const { SOUNDS } = await import('../stories/pinocchio/audio.js');
   const { WISH_SPOT, WISH_WALK, WISH_CINEMATIC } = await import('../stories/pinocchio/workshop-scene.js');
-  const { WORKSHOP_FILM, WORKSHOP_STEPS: S } = await import('../stories/pinocchio/workshop-watch.js');
+  const { PUPPET_SPOT, WORKSHOP_STEPS: S } = await import('../stories/pinocchio/workshop-watch.js');
   const played = [];
   const loader = createSceneLoader(THREE, { services: { audio: { playCue(cue) { played.push(cue); return true; } } } });
   const factories = story.load().sceneFactories;
@@ -115,15 +115,25 @@ test('scene 1 film: the puppet sits in a heap, Geppetto stands him up, walks to 
   until(1);
   assert.ok(Math.abs(puppet.children[0].rotation.z) > .1, 'the puppet sits in a heap at first');
   assert.equal(target.cinematic(), null, 'no story tap while the film plays');
-  until(S.stand + 1.5);
+  until(S.lift[0] + .3);
+  const hand = (side, out = new THREE.Vector3()) => geppetto.getObjectByName(`${side}Wrist`).localToWorld(out.set(0, -.1, 0));
+  const body = new THREE.Vector3();
+  for (const part of [.4, 1.4, 2.4]) {
+    until(S.lift[0] + part);
+    scene.scene.updateMatrixWorld(true);
+    puppet.getObjectByName('chest').getWorldPosition(body);
+    for (const side of ['left', 'right']) assert.ok(hand(side).distanceTo(body) < .36, `his ${side} hand holds the puppet while he rises (${hand(side).distanceTo(body).toFixed(2)})`);
+  }
+  until(S.lift[1] + .6);
   assert.ok(Math.abs(puppet.children[0].rotation.z) < .02, 'Geppetto stands him up');
   until(S.cuckoo + .5);
   assert.ok(played.includes(SOUNDS.cuckoo), 'the cuckoo clock calls');
-  until(S.walk + (WISH_WALK.wish[0] + .5) * S.pace);
+  until(S.wish[0] + 2);
   assert.ok(near(WISH_SPOT), `at the window (${geppetto.position.x.toFixed(2)}, ${geppetto.position.z.toFixed(2)})`);
-  until(WORKSHOP_FILM.end - 1);
-  assert.ok(near(L, 1e-6) && Math.abs(geppetto.rotation.y - L.yaw) < 1e-6, 'back at his bench');
+  until(S.pat[0] + 2);
+  assert.ok(near(PUPPET_SPOT), 'back beside his puppet');
   scene.reset();
+  assert.ok(near(L, 1e-6) && Math.abs(geppetto.rotation.y - L.yaw) < 1e-6, 'back at his bench for play');
   // Every other tap: the wish again, with its camera moment.
   assert.equal(target.cinematic(), WISH_CINEMATIC);
   target.onTap({});
@@ -138,4 +148,49 @@ test('scene 1 film: the puppet sits in a heap, Geppetto stands him up, walks to 
   run(3);
   assert.equal(target.cinematic(), WISH_CINEMATIC, 'and the one after that the wish again');
   loader.unload();
+});
+
+test('scene 1: his chisel meets the wood in his other hand while he carves', () => {
+  const scene = new THREE.Scene(), story = createWorkshopScene({ THREE, scene });
+  for (let i = 0; i < 90; i++) { story.update(1 / 60); if (i % 15) continue; scene.updateMatrixWorld(true); }
+  scene.updateMatrixWorld(true);
+  const tip = scene.getObjectByName('Chisel').localToWorld(new THREE.Vector3(0, 0, .15)), wood = scene.getObjectByName('Carved piece');
+  assert.ok(wood.visible);
+  assert.ok(tip.distanceTo(wood.getWorldPosition(new THREE.Vector3())) < .12, tip.distanceTo(wood.getWorldPosition(new THREE.Vector3())).toFixed(2));
+});
+
+test('scene 1: the small things on the walls get a close-up with a clear view, and react once the camera is there', () => {
+  const scene = new THREE.Scene(), story = createWorkshopScene({ THREE, scene });
+  for (let i = 0; i < 30; i++) story.update(1 / 60);
+  scene.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster(), eye = new THREE.Vector3(), at = new THREE.Vector3();
+  const shown = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
+  for (const [id, spec] of Object.entries(WORKSHOP_CLOSE_UPS)) {
+    const target = story.tapTargets.find(entry => entry.id === id), plan = target.cinematic();
+    assert.ok(plan.fromPose && plan.duration < 6, id);
+    for (const scale of [1, 1.45]) for (const key of plan.keys) {
+      at.set(...key.look);
+      eye.set(at.x + Math.sin(key.angle) * key.distance * scale, at.y + key.height * scale, at.z + Math.cos(key.angle) * key.distance * scale);
+      ray.set(eye, at.clone().sub(eye).normalize()); ray.far = eye.distanceTo(at) - .45;
+      const hit = ray.intersectObjects(scene.children, true).find(h => h.object.isMesh && shown(h.object) && h.object.material.visible !== false && !h.object.material.transparent);
+      assert.equal(hit, undefined, `${id}: ${hit?.object.name || hit?.object.parent?.name} is in the way (${scale})`);
+    }
+    target.onTap({});
+    assert.equal(story.tapTargets.find(entry => entry.id === 'cuckoo-clock').cinematic(), null, 'one moment at a time');
+    for (let i = 0; i < plan.duration * 60 + 2; i++) story.update(1 / 60);
+  }
+  const clock = story.tapTargets.find(entry => entry.id === 'cuckoo-clock'), bird = scene.getObjectByName('Cuckoo bird');
+  clock.cinematic(); clock.onTap({});
+  for (let i = 0; i < 20; i++) story.update(1 / 60);
+  assert.equal(bird.visible, false, 'waits for the camera');
+  for (let i = 0; i < 60; i++) story.update(1 / 60);
+  assert.ok(bird.visible, 'then the bird pops out');
+});
+
+test('scene 1: one fitted shadow light, for the room only', () => {
+  const scene = new THREE.Scene(); createWorkshopScene({ THREE, scene });
+  const lights = []; scene.traverse(node => { if (node.castShadow && node.isLight) lights.push(node); });
+  assert.equal(lights.length, 1);
+  assert.equal(scene.getObjectByName('Back wall').castShadow, false);
+  assert.ok(scene.getObjectByName('Floor boards').receiveShadow && scene.getObjectByName('Workbench wood').castShadow);
 });
