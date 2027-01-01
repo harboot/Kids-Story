@@ -1,39 +1,47 @@
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
+import { createShadowClock } from '../../core/shadow-clock.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
-import { createFallFilm, fallStoryAt } from './fall-watch.js';
 import { addPrinceHat, createPerson } from './characters.js';
-import { addBadger } from './critters.js';
+import { addClearingHorizon } from './clearing-nature.js';
+import { addFlowerBush, addMoon, addOwlTree } from './climb-dusk.js';
+import { closeUpPlan, createCloseUps } from './closeups.js';
+import { addBadger, createButterfly } from './critters.js';
+import { createFallFilm, FALL_FILM as F } from './fall-watch.js';
+import { addLantern } from './garden-props.js';
 import { createHorse } from './horse.js';
 import { metadata } from './metadata.js';
-import { addSkyDome } from './sky.js';
+import { createPainter } from './painted.js';
+import { addSkyDome, addStars } from './sky.js';
 import { createTowerClearing, TOWER, towerGround } from './tower.js';
-import { createBraid } from './tower-braid.js';
+import { createBraid, handOverHand } from './tower-braid.js';
+import { grassTuft } from './valley-land.js';
 
 // Scene 8: the tower at night in the wind (leaves fly, clouds drift across the moon, no
-// lightning). The prince calls (his face), the braid comes down, and he climbs, but at
-// the top Dame Gothel leans out of the window and points: "Rapunzel is gone!" (her stern
-// face, not a scary one). He slides down the braid, lets go and drops softly back into
-// the flowering thorn bush, where he sits; his cap flies off onto the grass. He climbs
-// out with his eyes shut, feels his way with a branch, and wanders slowly away. The
-// camera never shows a hurt. Light camera keys and the normal orbit, which ends with
-// him, the tower, its empty window and the moon in one frame.
+// lightning). The prince calls, the braid comes down and he climbs, but at the top Dame
+// Gothel leans out of the window: "Rapunzel is gone!" (stern, not scary). He slides down,
+// lets go and drops softly back into the rose bush, where he sits; his cap flies off onto
+// the grass. He climbs out with his eyes shut, finds a branch to feel his way with, and
+// wanders slowly away. The camera never shows a hurt.
+/** The film's script, in its own seconds. */
 export const FALL_STEPS = Object.freeze({
-  call: [.3, 2.2], lower: [1.8, 3.6], toBraid: [3.2, 4], climb: [4.1, 6.6], reveal: [6.3, 8.4], slide: [8.4, 9.3], drop: [9.3, 9.9],
-  sit: [9.9, 10.7], feel: [10.7, 12.9], wander: [11.6, 12.8], settle: 13,
+  call: [7, 11.4], lower: [13.2, 17.6], toBraid: [17.2, 18.6], climb: [19.2, 28.4], reveal: [25.8, 72], gone: [31.8, 36.6], heart: [37.6, 43], slide: [43.9, 46.3], drop: [46.3, 47.3],
+  sit: [47.3, 56.2], rise: [55.9, 57.8], feel: [58, 61], find: [62, 64], wander: [64.2, 68], far: [67.5, 76], settle: 76,
 });
+/** When he has changed place in the dark between two shots. */
+const CUTS = [F.top, F.slide, F.bush];
 const S = FALL_STEPS;
 const T = TOWER;
 const FLOOR = T.height + .43;
 export const FALL_LAYOUT = Object.freeze({
   window: { x: T.x, y: FLOOR, z: T.z + T.roomRadius - .55, back: .9 },
-  prince: { call: [-1.1, 0, 2.05], braid: [.06, 0, 1.52], seat: [.85, 0, 2.4], landed: [1.7, 0, 3.05], wander: [2.75, 0, 4.35] },
+  prince: { call: [-1.1, 0, 2.05], braid: [.06, 0, 1.52], seat: [.85, 0, 2.4], landed: [1.7, 0, 3.05], wander: [2.75, 0, 4.35], far: [5, 0, 7.13] },
   bush: { x: .8, z: 2.3 },
   braidFoot: [T.x, 0, T.z + T.roomRadius + .18],
   horse: { x: -3.8, z: 4.6, yaw: 2.3 },
@@ -50,7 +58,9 @@ const toBraid = createPathMover([L.prince.call, [-.5, 0, 1.9], L.prince.braid]);
 /** How high he climbs before the witch looks out, and how low he slides before he lets go. */
 export const TOP_CLIMB = 4.6;
 export const LET_GO = 1.7;
-const SEAT_Y = .45;
+const SEAT_Y = .5, PULLS = 9, AT_TOP = [6, 6.4];
+/** How far through [a, b] the time `t` is, 0..1. */
+const part = (t, window) => Math.max(0, Math.min(1, span(t, window)));
 
 export const FALL_POSE = {
   position: [6.5, 3, 10], target: [1.1, 2.7, .6],
@@ -63,6 +73,15 @@ export const FEEL_REPLAY = Object.freeze({
     { t: 1.1, look: [2.75, 1.55, 4.35], angle: .7, distance: 2.6, height: .2 },
     { t: 3.4, look: [2.75, 1.55, 4.35], angle: .85, distance: 2.6, height: .2 },
   ],
+});
+/** Close-ups of what is small or far from the camera's spot (closeups.js). */
+const near = plan => closeUpPlan({ from: FALL_POSE, ...plan });
+export const FALL_CLOSEUPS = Object.freeze({
+  gothel: near({ look: [0, 9.3, .6], angle: .3, distance: 2.9, height: -.15, arrive: 1.5, back: 1.5 }),
+  horse: near({ look: [-3.7, 1.35, 4.6], angle: .5, distance: 3.4, height: .6, arrive: 1.5, back: 1.5 }),
+  'thorn-bush': near({ look: [.8, .8, 2.35], angle: -.3, distance: 2.6, height: 1, arrive: 1.5, back: 1.5 }),
+  'prince-cap': near({ look: [2.2, .15, 4.6], angle: .1, distance: 1.9, height: 1.35 }),
+  owl: near({ look: [5.05, 2.85, -4.35], angle: .15, distance: 1.9, height: .1, arrive: 1.5, back: 1.5 }),
 });
 // Scene 8's own windy-night props (the shared clearing's are in tower.js), [x, z,
 // radius, height]: the prince's lantern on a pole by his horse and a signpost at the
@@ -83,10 +102,10 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
     renderScene: scene, ...FALL_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round, box } = kit;
-  setupSceneLighting(THREE, scene, {
+  const { sun } = setupSceneLighting(THREE, scene, {
     sky: 0x2e3858, fog: [16, 60], fogColor: 0x34406a,
     hemisphere: [0xb4c0e8, 0x4e5262, 2.1],
-    sun: { color: 0xc8d4ff, intensity: 1.2, position: [-6, 10, 8] },
+    sun: { color: 0xc8d4ff, intensity: 1.35, position: [-6, 10, 8] },
   });
   // Moonlight from the moon behind the tower: a cool rim on the tower and the figures.
   const moonlight = new THREE.DirectionalLight(0xbcc8ff, .6);
@@ -95,16 +114,8 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
   scene.add(moonlight);
   // A night sky: deep blue overhead, paler at the horizon, with stars.
   addSkyDome(THREE, scene, { top: 0x121a3c, horizon: 0x4a5a8c, below: 0x34406a });
-  const starPoints = [];
-  for (let i = 0; i < 90; i++) {
-    const a = i * 2.39996, up = .3 + (i * .618 % 1) * .65, r = 84;
-    starPoints.push(Math.cos(a) * Math.sqrt(1 - up * up) * r, up * r, Math.sin(a) * Math.sqrt(1 - up * up) * r);
-  }
-  const starGeometry = new THREE.BufferGeometry();
-  starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPoints, 3));
-  const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xfff8e8, size: 1.1, fog: false, transparent: true, opacity: .85 }));
-  stars.name = 'Stars';
-  scene.add(stars);
+  addStars(THREE, scene, { count: 110 }).material.opacity = .85;
+  addClearingHorizon(THREE, scene, kit, { mountain: 0x3c486e, snow: 0x7f8cb4, cloud: 0x56628e, glow: 0x1c2444 });
   const sound = createStorySound(audio);
   const set = createTowerClearing(THREE, scene, kit, { grass: 0x4e6650, moss: 0x445a46, windowLight: 0xffc870 });
 
@@ -119,36 +130,45 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
   const cap = addPrinceHat(THREE, kit, scene);
   const horse = createHorse(THREE, scene, kit, L.horse.x, L.horse.z, L.horse.yaw, sound);
 
-  // The thorn bush below the window: dark leaves, little thorns and pink roses.
-  const bush = addGroup(THREE, scene, 'Thorn bush', L.bush.x, 0, L.bush.z);
-  for (let i = 0; i < 6; i++) mesh(round, matte(i % 2 ? 0x2f5236 : 0x3a6040), Math.cos(i * 1.1) * .5, .45 + (i % 3) * .2, Math.sin(i * 1.1) * .45, .62, .5, .55, bush);
-  for (let i = 0; i < 24; i++) {
-    const a = i * 2.4, r = .7 + (i % 3) * .1;
-    mesh(new THREE.ConeGeometry(.035, .16, 4), matte(0xb8a070), Math.cos(a) * r, .5 + (i % 4) * .15, Math.sin(a) * r, 1, 1, 1, bush).rotation.z = -Math.cos(a) * 1.2;
+  // The thorn bush below the window: a rose bush in flower among its arching, thorny canes.
+  const { bush, blooms: roses } = addFlowerBush(THREE, scene, 'Thorn bush', L.bush.x, L.bush.z, { size: 1.18, count: 20, greens: [0x26462f, 0x2f5539, 0x3c6645, 0x4c7850], petals: [0xf06a9a, 0xf8a6c8, 0xd84a7c], flowerName: 'Rose' });
+  const canes = createPainter(THREE), thorn = new THREE.ConeGeometry(.014, .075, 4).translate(0, .04, 0);
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.4, reach = .95 + .25 * Math.sin(i * 1.7), tall = .9 + .35 * Math.sin(i * 2.9);
+    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(Math.cos(a) * .2, .05, Math.sin(a) * .2), new THREE.Vector3(Math.cos(a) * reach * .6, tall * 1.5, Math.sin(a) * reach * .55), new THREE.Vector3(Math.cos(a) * reach * 1.15, tall * .55, Math.sin(a) * reach));
+    canes.add(new THREE.TubeGeometry(curve, 10, .017, 5), i % 2 ? 0x6a4f3a : 0x5c6a42);
+    for (let k = 2; k < 9; k++) { const p = curve.getPoint(k / 10); canes.add(thorn, 0xc8ac78, { at: [p.x, p.y, p.z], turn: [1 - (k % 2) * 2, k * 2.1 + i, 0] }); }
   }
-  const roses = [];
-  for (let i = 0; i < 12; i++) {
-    const rose = addGroup(THREE, bush, 'Rose', Math.cos(i * 2) * .68, .55 + (i % 4) * .18, Math.sin(i * 2) * .58);
-    mesh(round, matte(i % 2 ? 0xf06a9a : 0xf8a6c8), 0, 0, 0, .13, .11, .13, rose);
-    mesh(round, matte(0xffe0ec), 0, .05, 0, .06, .05, .06, rose);
-    roses.push(rose);
-  }
-  // Leaves blowing in the wind, drifting clouds over the moon, and an owl.
-  const leafMat = [matte(0x8aa050), matte(0xc8a04a), matte(0x6a8a44)];
-  const leaves = Array.from({ length: 30 }, (_, i) => {
-    const leaf = mesh(kit.facet, leafMat[i % 3], 0, 0, 0, .12, .025, .08, scene);
-    leaf.name = 'Blowing leaf';
-    return { leaf, phase: i * .71, height: .6 + (i % 6) * 1.3, radius: 2.5 + (i % 5) * 1.6 };
+  canes.mesh('Thorny canes', bush);
+  // Leaves and rose petals in the wind, each kind one instanced mesh.
+  const blown = (name, tones, count, size, spot) => {
+    const shape = new THREE.OctahedronGeometry(1, 0), mesh = new THREE.InstancedMesh(shape, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), count);
+    const matrix = new THREE.Matrix4(), turn = new THREE.Quaternion(), euler = new THREE.Euler(), at = new THREE.Vector3(), scale = new THREE.Vector3(...size), color = new THREE.Color();
+    for (let i = 0; i < count; i++) mesh.setColorAt(i, color.set(tones[i % tones.length]));
+    mesh.name = name;
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return wind => {
+      for (let i = 0; i < count; i++) { at.set(...spot(i, wind)); mesh.setMatrixAt(i, matrix.compose(at, turn.setFromEuler(euler.set(wind * 2 + i * .7, wind + i * .7, i)), scale)); }
+      mesh.instanceMatrix.needsUpdate = true;
+    };
+  };
+  const blowLeaves = blown('Blowing leaves', [0x8aa050, 0xc8a04a, 0x6a8a44, 0xb8642e], 44, [.085, .016, .055], (i, wind) => {
+    const a = wind * .5 + i * 2.13, r = 2.5 + (i % 5) * 1.6;
+    return [Math.cos(a) * r, .6 + (i % 6) * 1.3 + .6 * Math.sin(wind + i * .71), Math.sin(a) * r * .8 + 1];
   });
-  // The moon with a soft halo, and clouds drifting across it.
-  const moon = addGroup(THREE, scene, 'Night moon', ...L.moon);
-  mesh(new THREE.CircleGeometry(2.8, 18), new THREE.MeshBasicMaterial({ color: 0xfff6d8, fog: false }), 0, 0, 0, 1, 1, 1, moon);
-  mesh(new THREE.CircleGeometry(4.8, 18), new THREE.MeshBasicMaterial({ color: 0xc8d4f4, fog: false, transparent: true, opacity: .28, depthWrite: false }), 0, 0, -.1, 1, 1, 1, moon);
+  const blowPetals = blown('Blowing petals', [0xf06a9a, 0xf8a6c8], 22, [.045, .009, .032], (i, wind) => {
+    const a = wind * .9 + i * 1.66, r = .9 + (i % 4) * .7;
+    return [L.bush.x + Math.cos(a) * r * 1.4, .4 + (i % 5) * .45 + .3 * Math.sin(wind * 1.3 + i * .83), L.bush.z + Math.sin(a) * r];
+  });
+  // The moon with its soft rings, and clouds drifting across it.
+  const { moon } = addMoon(THREE, scene, 'Night moon', L.moon, 2.9, { color: 0xfff6d8, ring: 0xaebbe8 });
   moon.lookAt(4, 3, 8);
-  const cloudMat = new THREE.MeshBasicMaterial({ color: 0x6a76a0, fog: false });
+  const puff = new THREE.SphereGeometry(1, 10, 7), cloudMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, transparent: true, opacity: .82 });
   const clouds = [0, 1, 2].map(i => {
-    const cloud = addGroup(THREE, scene, 'Drifting cloud', 0, L.moon[1] - 2 + i * 2.2, L.moon[2] + 3 + i);
-    for (let k = 0; k < 3; k++) mesh(round, cloudMat, k * 1.7 - 1.7, (k % 2) * .5, 0, 1.8, .75, .6, cloud);
+    const cloud = addGroup(THREE, scene, 'Drifting cloud', 0, L.moon[1] - 2.4 + i * 2.4, L.moon[2] + 3 + i), heap = createPainter(THREE);
+    [[-3, 0, 1.5], [-1.4, .45, 1.9], [.5, .6, 2.1], [2.3, .2, 1.7], [3.7, -.1, 1.1]].forEach(([x, y, r], k) => { heap.add(puff, k % 2 ? 0x6a76a4 : 0x5c6894, { at: [x, y, 0], scale: [r, r * .42, .4] }); heap.add(puff, 0x8c98c4, { at: [x - .1, y + .16 * r, -.1], scale: [r * .9, r * .36, .3] }); });
+    heap.mesh('Cloud heap', cloud).material = cloudMat;
     return { cloud, phase: i * 2.1 };
   });
   // A fallen branch he finds to feel his way with: held near its top, its tip on the
@@ -158,14 +178,7 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
   mesh(new THREE.CylinderGeometry(.03, .022, 1, 6), matte(0x7a5a3e), 0, -.5, 0, 1, 1, 1, shaft);
   mesh(new THREE.CylinderGeometry(.028, .03, .14, 6), matte(0x7a5a3e), 0, .07, 0, 1, 1, 1, branch);
   const hand = new THREE.Vector3(), held = new THREE.Quaternion(), tilt = new THREE.Quaternion(), side = new THREE.Vector3();
-  const perch = addGroup(THREE, scene, 'Owl perch', L.perch.x, 0, L.perch.z);
-  mesh(box, matte(0x4a3a2e), 0, 1.3, 0, .2, 2.6, .2, perch);
-  mesh(box, matte(0x4a3a2e), .3, 2.4, 0, .8, .1, .1, perch);
-  const owl = addGroup(THREE, perch, 'Owl', .45, 2.45, 0);
-  const owlHead = addGroup(THREE, owl, 'Owl head', 0, .32, 0);
-  mesh(round, matte(0x8a6e52), 0, .15, 0, .16, .2, .14, owl);
-  mesh(round, matte(0x8a6e52), 0, 0, 0, .14, .12, .13, owlHead);
-  for (const side of [-1, 1]) mesh(round, matte(0xf2d060), side * .06, .01, .11, .045, .045, .02, owlHead);
+  const { perch, owl, owlHead, wings: owlWings } = addOwlTree(THREE, scene, L.perch.x, L.perch.z);
 
   // Windy-night life (user, 2026-12-19: a busier set): grass tufts bending in the wind,
   // the prince's lantern swinging on its pole, a signpost, his bedroll, piles of blown
@@ -174,14 +187,12 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
   // shooting star now and then. All of it is low or off his path.
   const night = addGroup(THREE, scene, 'Windy night life');
   const P = FALL_PROPS;
+  const bladeTuft = grassTuft(THREE);
   const tufts = [[-2.6, 3.6], [-.4, 4.4], [1.2, 5.7], [3.9, 3.1], [6.2, 4.2], [-5.6, 2.1], [5.6, 1.3], [-2.4, -3.6], [2.6, -3.8],
     [-4.6, -1.6], [4.8, -1.2], [.6, 6.9], [-1.4, 6.1], [1.6, 8]].map(([x, z], i) => {
     const tuft = addGroup(THREE, night, 'Wind grass', x, 0, z, i * 1.3);
-    for (let k = 0; k < 6; k++) {
-      const h = .38 + (k % 3) * .1;
-      mesh(box, matte(k % 2 ? 0x5f7a52 : 0x6e8a5a), (k - 2.5) * .05, h / 2, (k % 2) * .05, .025, h, .025, tuft).rotation.z = (k - 2.5) * .12;
-    }
-    if (i % 3 === 0) mesh(round, matte(0xe8e4f4), 0, .52, 0, .05, .04, .05, tuft);
+    for (let k = 0; k < 3; k++) mesh(bladeTuft, matte([0x5f7a52, 0x6e8a5a, 0x7c9662][k]), (k - 1) * .09, 0, .05 * (k % 2), 1.1, 1.25 + .3 * (k % 2), 1.1, tuft).rotation.y = k * 2;
+    if (i % 3 === 0) for (let k = 0; k < 5; k++) mesh(round, matte(0xe8e4f4), Math.cos(k * 1.257) * .035, .5, Math.sin(k * 1.257) * .035, .026, .012, .026, tuft);
     return { tuft, phase: i * .9 };
   });
   // His lantern hangs from a pole by the horse and swings a little.
@@ -189,11 +200,8 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
   mesh(box, matte(0x6a4a34), 0, .8, 0, .07, 1.6, .07, pole);
   mesh(box, matte(0x6a4a34), .18, 1.58, 0, .42, .05, .05, pole);
   const swingLamp = addGroup(THREE, pole, 'Swinging lantern', .34, 1.56, 0);
-  mesh(box, matte(0x3a3340), 0, -.08, 0, .03, .16, .03, swingLamp);
-  mesh(box, matte(0x3a3340), 0, -.18, 0, .16, .03, .16, swingLamp);
-  mesh(box, new THREE.MeshBasicMaterial({ color: 0xffd27a }), 0, -.31, 0, .12, .22, .12, swingLamp);
-  mesh(box, matte(0x3a3340), 0, -.43, 0, .16, .03, .16, swingLamp);
-  mesh(new THREE.SphereGeometry(.38, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc060, transparent: true, opacity: .2, depthWrite: false }), 0, -.31, 0, 1, 1, 1, swingLamp);
+  addLantern(THREE, kit, swingLamp, 'Horse lantern', 0, -.3, 0).lantern.scale.setScalar(1.7);
+  mesh(new THREE.SphereGeometry(.38, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffc060, transparent: true, opacity: .2, depthWrite: false }), 0, -.31, 0, 1, 1, 1, swingLamp);
   mesh(new THREE.CircleGeometry(.9, 12), new THREE.MeshBasicMaterial({ color: 0xffc870, transparent: true, opacity: .14, depthWrite: false }), .34, .02, 0, 1, 1, 1, pole).rotation.x = -Math.PI / 2;
   // His rolled blanket and saddlebag on the grass by the horse.
   mesh(new THREE.CylinderGeometry(.14, .14, .7, 8), matte(0x8a3a3a), -4.9, .14, 5.7, 1, 1, 1, night).rotation.set(0, .6, Math.PI / 2);
@@ -228,101 +236,115 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
   // A badger out snuffling behind the tower.
   addBadger(THREE, kit, night, -1.6, -6.2, 1.1);
   // Moths fluttering round the lit window.
-  const moths = addGroup(THREE, scene, 'Window moths', L.window.x, T.sill + .9, T.z + T.roomRadius + .5);
-  for (let i = 0; i < 3; i++) {
-    const moth = addGroup(THREE, moths, 'Moth', Math.cos(i * 2.1) * .6, (i - 1) * .25, Math.sin(i * 2.1) * .35, i * 2.1);
-    for (const side of [-1, 1]) mesh(box, matte(0xe8dcc0), side * .05, 0, 0, .09, .01, .07, moth).rotation.z = side * .3;
-  }
+  const moths = [0, 1, 2].map(i => ({ ...createButterfly(THREE, kit, scene, 0xe8dcc0), phase: i * 2.1 }));
   // A shooting star streaks across the sky every few seconds.
   const shooting = addGroup(THREE, scene, 'Shooting star', 0, 0, 0);
   mesh(box, new THREE.MeshBasicMaterial({ color: 0xfff8e0, fog: false }), 0, 0, 0, .35, .35, .35, shooting);
   mesh(box, new THREE.MeshBasicMaterial({ color: 0xc8d4ff, fog: false, transparent: true, opacity: .5, depthWrite: false }), -2.4, .5, 0, 4.4, .12, .12, shooting).rotation.z = -.2;
-  // Rose petals torn off by the wind, swirling over the bush and the grass.
-  const petalMat = [matte(0xf06a9a), matte(0xf8a6c8)];
-  const petals = Array.from({ length: 14 }, (_, i) => {
-    const petal = mesh(kit.facet, petalMat[i % 2], 0, 0, 0, .07, .015, .05, scene);
-    petal.name = 'Blowing petal';
-    return { petal, phase: i * .83, height: .4 + (i % 5) * .45, radius: .9 + (i % 4) * .7 };
+  // One soft shadow map over the clearing in front of the tower.
+  sun.target.position.set(.5, 1.5, 1.6);
+  sun.position.add(sun.target.position);
+  scene.add(sun.target);
+  for (const root of [prince.object, gothel.object, horse.object, cap, bush, perch, pole, set.tower, set.nestTree, set.stump]) root.traverse(node => {
+    if (node.isMesh && node.material.visible !== false && !node.material.transparent && !node.material.isMeshBasicMaterial) node.castShadow = true;
   });
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 11, bottom: -8, near: .5, far: 40 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -.0005;
+  sun.shadow.normalBias = .04;
+  sun.shadow.intensity = .5;
+  const shadows = createShadowClock(scene, sun);
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !prince.busy });
+  const closeUps = createCloseUps();
   const feelAgain = createActionClock(FEEL_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: FEEL_REPLAY,
-    ready: () => clock.settled && !feelAgain.active,
+    ready: () => clock.settled && !feelAgain.active && !closeUps.active,
     playing: () => feelAgain.active,
-    start() { feelAgain.start(); sound('sorry'); },
+    start() { feelAgain.start(); closeUps.block(FEEL_REPLAY.duration); sound('sorry'); },
     react() { prince.onTap(); },
   });
   const bloom = createActionClock(2.2), hop = createActionClock(2.2), hoot = createActionClock(2.3);
-  let heading = CALL_YAW, idle = 0, wind = 0, swing = 0, capSpin = 0;
+  let heading = LOST_YAW, idle = 0, wind = 0, swing = 0, capSpin = 0;
 
   // The story, played by the film (fall-watch.js); at rest it is already over.
-  let filmAt = 0, storyAt = 0, was = 0;
+  let filmAt = 0, was = 0;
+  const between = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+
+  /** Where the prince is, which way he faces and how high he is at second `t` of the film. */
+  function princeAt(t) {
+    const P = L.prince;
+    if (t >= S.far[0]) return [between(P.wander, P.far, part(t, S.far)), yawTo(P.wander, P.far), 0];
+    if (t >= S.wander[0]) return [between(P.landed, P.wander, smooth(part(t, S.wander))), LOST_YAW, 0];
+    if (t >= F.bush) { // he sits in the bush a while, then climbs out
+      const k = smooth(part(t, S.rise));
+      return [between(P.seat, P.landed, k), LOST_YAW, SEAT_Y * (1 - k)];
+    }
+    if (t >= S.drop[0]) { // he lets go and drops back, softly, into the bush
+      const k = part(t, S.drop);
+      return [between(P.braid, P.seat, smooth(k)), CLIMB_YAW, LET_GO + (SEAT_Y - LET_GO) * smooth(k) + .25 * Math.sin(Math.PI * k) ** 2];
+    }
+    if (t >= F.slide) return [P.braid, CLIMB_YAW, TOP_CLIMB + (LET_GO - TOP_CLIMB) * smooth(part(t, S.slide))];
+    if (t >= F.top) return [P.braid, CLIMB_YAW, AT_TOP[0] + (AT_TOP[1] - AT_TOP[0]) * smooth(part(t, [F.top, S.climb[1]]))];
+    if (t >= S.toBraid[1]) return [P.braid, CLIMB_YAW, TOP_CLIMB * handOverHand(part(t, [S.climb[0], F.top]), PULLS).up];
+    if (t >= S.toBraid[0]) { const m = toBraid.progress(smooth(part(t, S.toBraid))); return [m.position, t > S.toBraid[1] - .5 ? CLIMB_YAW : m.yaw, 0]; }
+    return [P.call, CALL_YAW, 0];
+  }
 
   function update(dt) {
     idle += dt;
     wind += dt * 1.4;
     swing += dt * 1.8;
-    was = storyAt;
-    if (film.playing) storyAt = fallStoryAt(filmAt);
-    const t = film.playing ? storyAt : clock.update(dt), again = feelAgain.update(dt), settled = !film.playing && clock.settled;
-    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
+    closeUps.update(dt);
+    const showing = film.playing, t = showing ? filmAt : clock.update(dt), again = feelAgain.update(dt), settled = !showing;
+    const passed = step => showing && was < step && t >= step;
+    const quick = CUTS.some(passed) ? 100 : dt;
+    const act = (window, edge = .5) => (showing ? hold(t, window, edge) : 0);
     if (!reducedMotion()) {
+      if (passed(.5)) sound('breeze');
       if (passed(S.call[0])) sound('call');
       if (passed(S.lower[0])) sound('braid');
-      if (passed(S.climb[0])) sound('climb');
-      if (passed(S.reveal[0] + .5)) sound('caught');
-      if (passed(S.drop[0] + .2)) sound('rustle');
-      if (passed(S.feel[0])) sound('sorry');
+      if (passed(S.climb[0]) || passed(S.climb[0] + 3.4)) sound('climb');
+      if (passed(F.top + .6)) sound('gasp');
+      if (passed(S.gone[0] + .1)) sound('caught');
+      if (passed(S.slide[0])) sound('braid');
+      if (passed(S.drop[0] + .6)) sound('rustle');
+      if (passed(S.feel[0]) || passed(F.away + .6)) sound('sorry');
     }
     // The braid comes down; it swings in the wind.
-    braid.setLength(braid.length * (settled ? 1 : smooth(span(t, S.lower))));
-    braid.sway(.06 * Math.sin(swing), .04 * Math.cos(swing * .8));
-    // Dame Gothel steps forward to the window and points down.
-    const out = settled ? 1 : smooth(span(t, [S.reveal[0], S.reveal[0] + .8]));
+    braid.setLength(braid.length * (settled ? 1 : part(t, S.lower) ** 1.6));
+    const hanging = settled ? 0 : act([S.climb[0], S.drop[0]], .6);
+    braid.sway(.06 * (1 - .6 * hanging) * Math.sin(swing), .04 * (1 - .6 * hanging) * Math.cos(swing * .8));
+    // Dame Gothel steps forward to the window, folds her arms and points down.
+    const out = settled ? 1 : smooth(part(t, [S.reveal[0], S.reveal[0] + 1.1])), telling = act(S.gone, .6);
     gothel.object.position.z = L.window.z - L.window.back * (1 - out);
-    const pointing = settled ? .6 : hold(t, [S.reveal[0] + .6, S.settle + 2], .4);
     gothel.pose(dt, {
-      point: pointing, bow: .4 * out, lookUp: -.4 * out, cross: settled ? .4 : 0,
-      expression: out > .3 ? 'angry' : undefined, talking: !settled && t > S.reveal[0] + .8 && t < S.reveal[1],
+      point: settled ? .6 : telling, bow: .4 * out + .1 * telling, lookUp: -.4 * out, cross: settled ? .4 : .8 * out * (1 - telling), look: settled ? 0 : .12 * telling * Math.sin(t * 2),
+      expression: settled || out > .3 ? 'angry' : undefined, talking: act([S.gone[0] + .3, S.gone[1] - 1.4], .2) > .5,
     });
 
-    // The prince calls, walks to the braid, climbs, lets go, drops into the bush, and
-    // stands up with his eyes shut.
-    let p, facing, up = 0;
-    if (settled || t >= S.wander[1]) { p = L.prince.wander; facing = LOST_YAW; }
-    else if (t >= S.wander[0]) { const k = smooth(span(t, S.wander)); p = L.prince.landed.map((v, i) => v + (L.prince.wander[i] - v) * k); facing = LOST_YAW; }
-    else if (t >= S.sit[1]) { p = L.prince.landed; facing = LOST_YAW; }
-    else if (t >= S.sit[0]) {
-      // He sits in the bush a moment, then climbs out.
-      const k = smooth(span(t, [S.sit[0] + .4, S.sit[1]])), a = L.prince.seat, b = L.prince.landed;
-      p = a.map((v, i) => v + (b[i] - v) * k); up = SEAT_Y * (1 - k); facing = LOST_YAW;
-    } else if (t >= S.drop[0]) {
-      // He lets go and drops back, softly, into the bush.
-      const k = span(t, S.drop), a = L.prince.braid, b = L.prince.seat;
-      p = a.map((v, i) => v + (b[i] - v) * smooth(k));
-      up = LET_GO + (SEAT_Y - LET_GO) * smooth(k) + .3 * Math.sin(Math.PI * k) ** 2;
-      facing = CLIMB_YAW;
-    } else if (t >= S.slide[0]) { p = L.prince.braid; facing = CLIMB_YAW; up = TOP_CLIMB + (LET_GO - TOP_CLIMB) * smooth(span(t, S.slide)); }
-    else if (t >= S.toBraid[1]) { p = L.prince.braid; facing = CLIMB_YAW; up = TOP_CLIMB * smooth(span(t, S.climb)); }
-    else if (t >= S.toBraid[0]) { const m = toBraid.progress(smooth(span(t, S.toBraid))); p = m.position; facing = m.yaw; }
-    else { p = L.prince.call; facing = CALL_YAW; }
-    heading = settled ? LOST_YAW : turnToward(heading, facing, dt, t >= S.drop[1] ? 2.4 : 3.2);
-    // He falls on his seat: legs out in front from the moment he lets go until he
-    // climbs out of the bush, settling down into the leaves.
-    const seated = settled ? 0 : hold(t, [S.drop[0], S.sit[1] - .1], .35) * (1 - smooth(span(t, [S.sit[1] - .4, S.sit[1]])));
-    prince.object.position.set(p[0], up - .5 * seated * smooth(span(t, S.drop)), p[2]);
+    const [p, facing, up] = settled ? [L.prince.wander, LOST_YAW, 0] : princeAt(t);
+    heading = settled ? LOST_YAW : turnToward(heading, facing, quick, t >= S.drop[1] ? 2.2 : 3.2);
+    // He falls on his seat: legs out in front from the moment he lets go until he climbs out.
+    const seated = act([S.drop[0], S.rise[1] - .9], .5), dropped = smooth(part(t, S.drop));
+    const wobble = act([S.drop[1], F.bush + 1.6], .3) * Math.sin(t * 9) * .04;
+    prince.object.position.set(p[0], up - .5 * seated * dropped * (t >= F.bush ? 1 - smooth(part(t, S.rise)) : 1) + wobble, p[2]);
     prince.object.rotation.y = heading;
-    const lost = Math.max(settled ? 1 : hold(t, [S.feel[0], S.settle + 2], .6), again < 0 ? 0 : hold(again, [.4, 4], .5));
-    const climbing = settled ? 0 : hold(t, [S.climb[0] - .3, S.drop[0] + .1], .3);
-    branch.visible = settled || t > S.feel[0];
+    const lost = Math.max(settled ? 1 : act([S.feel[0], S.settle + 2], .7), again < 0 ? 0 : hold(again, [.4, 4], .5));
+    const climbing = act([S.climb[0] - .4, S.drop[0] + .1], .35), calling = act(S.call, .5), stunned = act([F.top + .5, S.slide[0]], .5), sunk = act([F.bush + .6, S.rise[0]], .8);
+    const finding = act(S.find, .6), walking = act([S.wander[0], S.wander[1]], .5) + act([S.far[0] - .2, S.far[1] + 1], .4);
+    branch.visible = settled || t > S.find[0] + .9;
     prince.pose(dt, {
-      climb: climbing, lookUp: settled ? 0 : Math.max(hold(t, S.call, .45), .5 * climbing, hold(t, [S.reveal[0] + .3, S.slide[0] + .3], .3)),
-      open: settled ? 0 : .4 * hold(t, S.call, .45) + .7 * hold(t, S.drop, .2), sit: seated,
-      walk: settled ? .25 * (again < 0 ? 0 : hold(again, [.6, 3.8], .5)) : hold(t, [S.toBraid[0], S.toBraid[1] - .1], .25) + .45 * hold(t, [S.wander[0], S.wander[1] - .1], .3),
-      reach: 0, hold: .6 * lost, closed: settled || lost > .2 || t >= S.drop[0] + .2, look: .35 * lost * Math.sin(idle * 1.1),
-      expression: lost > .3 || seated > .3 ? 'sad' : t > S.reveal[0] + .6 ? 'surprised' : 'smile', talking: !settled && hold(t, S.call, .45) > .5,
+      climb: climbing, haul: t >= F.top ? .5 * Math.cos(t * 2.2) * (1 - smooth(part(t, [F.top, S.climb[1]]))) : handOverHand(part(t, [S.climb[0], F.top]), PULLS).haul,
+      lookUp: settled ? 0 : Math.max(.9 * calling, .5 * climbing * (1 - act(S.heart, .8)), .8 * stunned * (1 - smooth(span(t, [F.heart + .8, F.heart + 2])))) - .25 * sunk, bow: .5 * act(S.heart, .9) + .3 * sunk + .25 * act([S.far[0], S.settle + 2], .8),
+      open: .42 * calling + .7 * act([S.drop[0], S.drop[1] + .2], .25) + .3 * act([S.feel[0], S.find[0] + .2], .6), sit: seated,
+      walk: settled ? .25 * (again < 0 ? 0 : hold(again, [.6, 3.8], .5)) : act([S.toBraid[0], S.toBraid[1] - .1], .25) + .45 * Math.min(1, walking) + .3 * act([S.rise[0] + .4, S.rise[1]], .4),
+      reach: .9 * finding * (1 - smooth(part(t, [S.find[0] + .9, S.find[1]]))), crouch: .3 * finding, hold: .6 * (settled ? lost : act([S.find[0] + .9, S.settle + 2], .5)),
+      cheek: .75 * act([F.bush + 2.4, S.rise[0] - .4], .8), closed: settled || t >= S.drop[0] + .2, look: .35 * lost * Math.sin(idle * 1.1),
+      expression: settled || seated > .3 || t >= S.heart[0] + 2 ? 'sad' : t > F.top + .5 ? 'surprised' : 'smile', talking: calling > .5 || act([S.heart[0] + .6, S.heart[0] + 2.2], .2) > .5,
     });
     prince.object.updateWorldMatrix(true, true);
     prince.grip.getWorldPosition(hand);
@@ -330,7 +352,7 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
       .multiply(tilt.setFromAxisAngle(side.set(Math.cos(heading), 0, -Math.sin(heading)), -.4));
     shaft.scale.y = Math.max(.3, hand.y / Math.cos(.4));
     // His cap rides on his head until he lets go, then flies off and lands on the grass.
-    const flying = !settled && t >= S.drop[0] ? span(t, [S.drop[0], S.drop[1] + .5]) : settled ? 1 : -1;
+    const flying = settled ? 1 : t >= S.drop[0] ? part(t, [S.drop[0], S.drop[1] + .8]) : -1;
     if (flying < 0) { prince.head.add(cap); cap.position.set(0, .22, 0); cap.rotation.set(0, 0, 0); }
     else {
       scene.add(cap);
@@ -338,25 +360,21 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
       cap.position.set(from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k + 1.2 * Math.sin(Math.PI * k), from[2] + (to[2] - from[2]) * k);
       cap.rotation.set(0, 0, k * 4 * (1 - k) + (k >= 1 ? 1.4 : 0));
     }
-    horse.pose(dt, { graze: .2 + .1 * Math.sin(idle * .4) });
+    horse.pose(dt, { graze: .2 + .1 * Math.sin(idle * .4), alert: Math.max(act([S.drop[0], F.bush + 3], .5), act([F.away, S.settle + 1], .8)) });
 
     // Wind: leaves swirl, clouds drift past the moon; props on taps.
-    leaves.forEach(({ leaf, phase, height, radius }) => {
-      const a = wind * .5 + phase * 3;
-      leaf.position.set(Math.cos(a) * radius, height + .6 * Math.sin(wind + phase), Math.sin(a) * radius * .8 + 1);
-      leaf.rotation.set(wind * 2 + phase, wind + phase, 0);
-    });
+    blowLeaves(wind);
+    blowPetals(wind);
     clouds.forEach(({ cloud, phase }) => { cloud.position.x = L.moon[0] + 9 * Math.sin(idle * .12 + phase); });
     tufts.forEach(({ tuft, phase }) => { tuft.rotation.z = .18 + .14 * Math.sin(wind * 2.2 + phase); });
     swingLamp.rotation.z = .12 * Math.sin(wind * 1.7);
-    petals.forEach(({ petal, phase, height, radius }) => {
-      const a = wind * .9 + phase * 2;
-      petal.position.set(L.bush.x + Math.cos(a) * radius * 1.4, height + .3 * Math.sin(wind * 1.3 + phase), L.bush.z + Math.sin(a) * radius);
-      petal.rotation.set(wind * 3 + phase, wind * 2, phase);
-    });
     worms.visible = Math.sin(idle * 2.3) > -.6;
-    moths.rotation.y = idle * 1.6;
-    moths.children.forEach((moth, i) => { moth.position.y = (i - 1) * .25 + .08 * Math.sin(idle * 7 + i); });
+    moths.forEach(({ fly, flap, phase }) => {
+      const a = idle * 1.3 + phase;
+      fly.position.set(L.window.x + .6 * Math.cos(a), T.sill + .9 + .22 * Math.sin(a * 1.7 + phase), T.z + T.roomRadius + .5 + .3 * Math.sin(a));
+      fly.rotation.y = -a;
+      flap(idle + phase);
+    });
     const streak = (idle % 7) / 1.1;
     shooting.visible = streak < 1;
     if (streak < 1) shooting.position.set(-34 + 30 * streak, 34 - 7 * streak, -56);
@@ -365,20 +383,25 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
     const h = hop.update(dt), hK = h < 0 ? 0 : hold(h, [0, 1.7], .4);
     if (flying >= 1 || settled) { cap.position.y = .05 + .35 * hK * Math.abs(Math.sin(h * 4)); capSpin += dt * 3 * hK; cap.rotation.y = capSpin; }
     const o = hoot.update(dt), oK = o < 0 ? 0 : hold(o, [0, 1.8], .45);
-    owlHead.rotation.y = .3 * Math.sin(idle * .4) + 1.6 * oK;
+    owlHead.rotation.y = .3 * Math.sin(idle * .4) * (1 - oK) + 1.5 * oK * Math.sin(idle * .9);
+    owl.rotation.z = .05 * oK * Math.sin(idle * 3);
+    owlWings.forEach(({ wing, side }) => { wing.rotation.z = side * (.1 + .9 * (o < 0 ? 0 : hold(o, [.3, 1.6], .5))); });
+    shadows.update(dt);
+    was = t;
   }
 
   function rewind() {
-    filmAt = storyAt = was = 0;
+    filmAt = was = 0;
     idle = 0;
     wind = 0;
     swing = 0;
     capSpin = 0;
-    heading = CALL_YAW;
-    for (const action of [clock, feelAgain, storyTap, bloom, hop, hoot]) action.reset();
+    heading = LOST_YAW;
+    shadows.reset();
+    for (const action of [clock, feelAgain, storyTap, closeUps, bloom, hop, hoot]) action.reset();
     for (const actor of [prince, gothel, horse]) actor.reset();
   }
-  const film = createFallFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
+  const film = createFallFilm({ at: value => { filmAt = value; }, start() { rewind(); heading = CALL_YAW; update(0); } });
   function reset() {
     film.reset();
     rewind();
@@ -387,13 +410,16 @@ export function createFallScene({ THREE, scene, audio, reducedMotion = () => fal
   }
   reset();
   mergeRigidParts(THREE, scene);
+  // A tap during a reaction only sounds again: starting over would make the thing jump.
+  const play = (action, cue) => () => { if (!action.active) action.start(); sound(cue); };
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
-    onTap() { action.start(); sound(cue); } });
+    ...closeUps.target(FALL_CLOSEUPS[id], play(action, cue)) });
   return Object.assign(template.complete({
     update, reset, music: MUSIC.fall,
     tapTargets: [
       { ...prince, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
-      gothel, horse,
+      { ...gothel, ...closeUps.target(FALL_CLOSEUPS.gothel, gothel.onTap) },
+      { ...horse, ...closeUps.target(FALL_CLOSEUPS.horse, horse.onTap) },
       prop('thorn-bush', bush, .9, .6, bloom, 'leaves'),
       prop('prince-cap', cap, .5, 0, hop, 'boing'),
       prop('owl', perch, .6, 2.6, hoot, 'owl'),
