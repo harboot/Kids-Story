@@ -1,6 +1,6 @@
 import { SLIPPER_TIME as slipperTime } from '../stories/cinderella/slipper-watch.js';
 import { WEDDING_TIME as weddingTime } from '../stories/cinderella/wedding-watch.js';
-import { MIDNIGHT_TIME as midnightTime } from '../stories/cinderella/midnight-watch.js';
+import { MIDNIGHT_STEPS } from '../stories/cinderella/midnight-watch.js';
 import { PUMPKIN_TIME as pumpkinTime } from '../stories/cinderella/pumpkin-watch.js';
 import { GOWN_STEPS } from '../stories/cinderella/gown-watch.js';
 import { BALL_STEPS } from '../stories/cinderella/ball-watch.js';
@@ -60,7 +60,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`ball: the cameras clear the hall 
   for (const plan of [...Object.values(BL.WONDER_CINEMATICS), ...Object.values(BL.BALL_CLOSE_UPS)]) assertCameraClear(plan, BL.ballGround, 30, scale, BL.BALL_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`midnight: the cameras clear the palace stairs (scale ${scale})`, () => {
-  for (const plan of Object.values(MN.WONDER_CINEMATICS)) assertCameraClear(plan, MN.midnightGround, 30, scale, MN.MIDNIGHT_POSE);
+  for (const plan of [...Object.values(MN.WONDER_CINEMATICS), ...Object.values(MN.MIDNIGHT_CLOSE_UPS)]) assertCameraClear(plan, MN.midnightGround, 30, scale, MN.MIDNIGHT_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`pumpkin: the cameras clear the forest (scale ${scale})`, () => {
   for (const plan of Object.values(PK.WONDER_CINEMATICS)) assertCameraClear(plan, PK.pumpkinGround, 30, scale, PK.PUMPKIN_POSE);
@@ -364,10 +364,10 @@ test('ball: reduced motion starts with the pair in the middle', () => {
 });
 
 test('midnight: twelve strokes, she loses one slipper on the stairs, and the prince picks it up; twice', () => {
-  const cues = [], built = buildScene(FACTORIES, 6, { playCue: cue => { cues.push(cue); return true; } }), { scene } = built, { MIDNIGHT_STEPS: T, MIDNIGHT_LAYOUT: P } = MN;
+  const cues = [], built = buildScene(FACTORIES, 6, { playCue: cue => { cues.push(cue); return true; } }), { scene } = built, T = MIDNIGHT_STEPS, { MIDNIGHT_LAYOUT: P } = MN;
   const her = scene.tapTargets.find(({ id }) => id === 'cinderella').object, lost = scene.scene.getObjectByName('Lost slipper'), wrist = scene.tapTargets.find(({ id }) => id === 'prince').object.getObjectByName('rightWrist') ?? null;
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(scene, midnightTime);
+    const to = filmTo(scene, same);
     to(T.out[1]); assert.ok(her.position.y > 3.2 && !lost.visible, 'at the palace door');
     to(T.lose + 1); assert.ok(lost.visible && lost.position.distanceTo(new THREE.Vector3(P.slipper.x, P.slipper.y, P.slipper.z)) < .02, 'the slipper stays on the step');
     to(T.flee[1] + .1); assert.ok(her.position.y < .01 && Math.abs(her.position.z - .3) < .05, 'down in the courtyard');

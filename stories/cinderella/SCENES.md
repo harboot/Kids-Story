@@ -126,6 +126,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ### Scene 7: Midnight! (`midnight`)
 
+- Film baru. Dua belas dentang tersebar (`STROKES`) sampai Cinderella pergi. Sesudah film ia kembali menunggu di halaman untuk mode Main.
 - File: `midnight-scene.js`. Tinggi tokoh mengikuti `stairsY`, yang tepat setinggi anak tangga di tengah tiap anak tangga. Pintu istana adalah
   lubang sungguhan; tokoh menunggu di balik dinding di sampingnya.
 - Yang tertinggal adalah sepatu kaca kaki kiri: grup `Glass slipper` di `leftAnkle` disembunyikan dan `Lost slipper` yang tampil. Sesudah

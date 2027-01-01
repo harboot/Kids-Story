@@ -1,6 +1,8 @@
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
+import { createPainter } from '../../core/painter.js';
 import { createPatternGround, hash2, pickTone, waves } from '../../core/terrain.js';
+import { createGreenery } from './greenery.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 
 // The palace at midnight, from outside: a wide staircase down to the courtyard, and the clock
@@ -70,7 +72,7 @@ export function createStairs(THREE, scene, kit, { sound = () => {} } = {}) {
   // Two sentries at the door who have fallen asleep on their feet.
   prop('sentries', 'Sleepy sentries', [0, W + 1.9], 0, { y: floor + 1, radius: 1.2 }, 'sentries', object => {
     const blue = matte(0x4f74c4), crew = [-1, 1].map(s => { const who = addGroup(THREE, object, 'Sentry', s * 2.75, floor, 0), skin = matte(s > 0 ? 0xa86c48 : 0xf0c8a4); mesh(drum(.19, .24, .75, 10), blue, 0, 1.02, 0, 1, 1, .8, who); for (const q of [-1, 1]) { mesh(drum(.085, .075, .7, 7), white, q * .11, .36, 0, 1, 1, 1, who); mesh(round, black, q * .11, .07, .05, .1, .08, .16, who); mesh(drum(.06, .055, .6, 7), blue, q * .27, 1.1, .03, 1, 1, 1, who); mesh(box, gold, q * .2, 1.4, 0, .16, .05, .2, who); } mesh(box, gold, 0, .72, 0, .42, .07, .34, who); mesh(drum(.03, .03, 2.6, 6), wood, s * .34, 1.3, .12, 1, 1, 1, who); mesh(new THREE.ConeGeometry(.09, .34, 4), gold, s * .34, 2.7, .12, 1, 1, .5, who);
-      const head = addGroup(THREE, who, 'Sentry head', 0, 1.42, 0); mesh(round, skin, 0, .2, 0, .17, .19, .17, head); mesh(round, wood, 0, .13, .16, .1, .03, .04, head); mesh(round, blue, 0, .37, 0, .2, .12, .2, head); mesh(round, carpet, 0, .55, 0, .05, .14, .1, head); const eyes = addGroup(THREE, head, 'Sentry eyes', 0, .22, .155); for (const q of [-1, 1]) mesh(round, black, q * .06, 0, 0, .025, .035, .015, eyes); return { who, head, eyes, s }; });
+      const head = addGroup(THREE, who, 'Sentry head', 0, 1.42, 0); mesh(drum(.06, .075, .16, 8), skin, 0, .02, 0, 1, 1, 1, head); mesh(round, skin, 0, .2, 0, .155, .185, .16, head); mesh(round, skin, 0, .19, .16, .028, .03, .03, head); mesh(round, wood, 0, .13, .16, .1, .03, .04, head); mesh(round, blue, 0, .37, 0, .2, .12, .2, head); mesh(round, carpet, 0, .55, 0, .05, .14, .1, head); const eyes = addGroup(THREE, head, 'Sentry eyes', 0, .22, .155); for (const q of [-1, 1]) mesh(round, black, q * .06, 0, 0, .025, .035, .015, eyes); return { who, head, eyes, s }; });
     return (amount, time, phase) => crew.forEach(({ who, head, eyes, s }) => { const nap = 1 - amount; head.rotation.x = nap * (.42 + .08 * Math.sin(time * 1.1 + s)); head.rotation.y = .5 * amount * Math.sin(phase * .6); who.rotation.z = s * .05 * nap * Math.sin(time * .8); who.position.y = floor + .16 * amount * Math.sin(phase * .9 + s) ** 2; eyes.scale.y = .15 + .95 * amount; });
   });
   // Stone lions at the foot of the stairs: they yawn and lift a paw.
@@ -106,9 +108,20 @@ export function createStairs(THREE, scene, kit, { sound = () => {} } = {}) {
   const area = id => props.targets.find(target => target.id === id).hit; area('lions').position.set(-Q.lions[0], 1.3, 0); area('lions').scale.setScalar(12); area('lamps').position.set(Q.lamps[0][0], 2.4, Q.lamps[0][1]); area('sentries').position.x = -2.75;
 
   // Hedges, cypress trees and the stars round the courtyard; the avenue stays open.
-  const cones = createInstances(THREE, scene, 'Cypress trees', new THREE.ConeGeometry(1, 1, 8), leaf[1], 34), pots = createInstances(THREE, scene, 'Cypress feet', drum(.16, .2, 1, 7), wood, 34), hedge = createInstances(THREE, scene, 'Courtyard hedge', new THREE.IcosahedronGeometry(1, 1), leaf[0], 64), stars = createInstances(THREE, scene, 'Night stars', new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xfff6d0, fog: false }), 170);
-  for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, row = i >> 1, avenue = row < 9, a = (row - 9) / 8 * 1.5 + 1.1, x = avenue ? s * 5.2 : s * Math.sin(a) * 19, z = avenue ? 14.5 + row * 4 : Math.cos(a) * 17 + 2, h = 3.2 + 1.6 * hash2(i, 4), hidden = z < Q.top + 1 ? .001 : 1; pots.put(i, [x, .4, z], hidden); cones.put(i, [x, .7 + h / 2, z], [.95 * hidden, h * hidden, .95 * hidden]); }
+  const hedge = createInstances(THREE, scene, 'Courtyard hedge', new THREE.IcosahedronGeometry(1, 1), leaf[0], 64), stars = createInstances(THREE, scene, 'Night stars', new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xfff6d0, fog: false }), 170), cypress = [];
+  for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1, row = i >> 1, avenue = row < 9, a = (row - 9) / 8 * 1.5 + 1.1, x = avenue ? s * 5.2 : s * Math.sin(a) * 19, z = avenue ? 14.5 + row * 4 : Math.cos(a) * 17 + 2; if (z > Q.top + 1) cypress.push([x, z, 4 + 1.8 * hash2(i, 4), 'poplar']); }
+  createGreenery(THREE, scene, { season: 'night', from: 24, count: 190, tufts: 1700, reach: 26, pines: .25, poplars: .3, near: cypress,
+    open: (x, z) => Math.hypot(x, z - .3) > 14.3 && !(Math.abs(x) < 3.6 && z > 0) && z > Q.top + .5,
+    trees: (x, z) => Math.abs(x) > 8 && z > Q.top + 2 || z < -34 && Math.abs(x) > 30 });
   for (let i = 0; i < 64; i++) { const a = .35 + (i + .5) / 64 * (TAU - .7), x = Math.sin(a) * 13.4, z = .3 + Math.cos(a) * 13.4; hedge.put(i, [x, .5, z], z < Q.foot - 4 ? .001 : [.8, .62 + .1 * hash2(i, 5), .8], [0, i, 0]); }
+  // Ivy on the palace wall, and urns full of roses on the balustrade: one painted mesh.
+  const ivy = createPainter(THREE), sprig = new THREE.OctahedronGeometry(1, 0), greens = [0x4a8a66, 0x3c7658, 0x5ea076], bloom = [0xf49ab4, 0xfbe4ec, 0xe0607c];
+  for (const s of [-1, 1]) for (let col = 0; col < 5; col++) { const x0 = s * (6.05 + col * 3.9), tall = 3.2 + 2 * hash2(col, s + 3); for (let i = 0; i < 26; i++) { const u = i / 25, x = x0 + (.75 - .4 * u) * (2 * hash2(i, col) - 1), y = floor + .2 + tall * u; ivy.add(sprig, i % 9 === 4 ? bloom[i % 3] : greens[i % 3], { at: [x, y, W + .1 + .12 * hash2(col, i)], turn: [i, 0, i * 1.7], scale: [.2, .15, .08] }); } }
+  for (const s of [-1, 1]) for (const [x, y, z] of [[s * (Q.half - .18), RISE * 1 + .95, Q.foot + .15], [s * (Q.half + 3.5), floor + .88, Q.top - .2], [s * (Q.half + 8), floor + .88, Q.top - .2], [s * (Q.half + 12.5), floor + .88, Q.top - .2]]) {
+    for (const [dy, a, b, h] of [[.05, .2, .24, .1], [.18, .09, .16, .16], [.4, .32, .12, .3], [.56, .35, .32, .05]]) ivy.add(drum(a, b, h, 10), 0xece2ee, { at: [x, y + dy, z] });
+    for (let i = 0; i < 16; i++) { const a = i * 2.39996, r = .3 * Math.sqrt((i + .5) / 16); ivy.add(sprig, i % 3 === 2 ? greens[i % 3] : bloom[i % 3], { at: [x + Math.sin(a) * r, y + .78 - r * .5, z + Math.cos(a) * r], turn: [i, i, 0], scale: [.12, .1, .12] }); }
+  }
+  ivy.mesh('Ivy and urns', scene);
   for (let i = 0; i < 170; i++) { const a = i * 2.39996, up = .16 + .8 * hash2(i, 4), flat = Math.sqrt(1 - up * up) * 82; stars.put(i, [Math.sin(a) * flat, up * 82, Math.cos(a) * flat], .16 + .28 * hash2(i, 9) ** 3); }
   return { tower, fountain, roses, targets: props.targets, update(dt) { props.update(dt); }, reset() { tower.ring = tower.hands = tower.flash = fountain.dance = roses.open = 0; props.reset(); } };
 }
