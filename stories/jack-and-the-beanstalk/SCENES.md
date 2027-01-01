@@ -69,7 +69,9 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 
 ### Scene 8: Down the Beanstalk (`down-beanstalk`)
 
-- Lengan baju raksasa harus tersambung sampai bahu.
+- Kebun, langit, dan close-up kebun sama dengan scene 3 (`GROWTH_CLOSE_UPS`); tiga benda lucunya di `escape-gags.js`. Jack memanjat di sisi batang (`SIDE`, `perch(height)`) supaya wajahnya terlihat.
+- Film 76 detik, detiknya sendiri (`DESCENT_FILM`, `DESCENT_STEPS`; `pulls` = bagian memanjat). Bank awan naik 2 unit selama film. Tangan raksasa `createGiantGrip` memegang di tinggi 10,94, jadi Jack harus sudah di bawah 8,6 saat itu.
+- Ayam anak dari saku Jack; `holdHen` memindahkannya antara tas dan pelukan.
 
 ### Scene 10: A Happy Home (`happy-home`)
 
