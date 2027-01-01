@@ -16,8 +16,9 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 
 ## Tokoh
 
-- `cast.js` — `LOOKS`, `createCharacter`. Aladdin paling besar di antara tokoh yang bisa diketuk (tes). `brightFace` memberi mata besar yang
-  berkedip; `headscarf` dan `turban` bisa dipakai tokoh lain. `people.js` — pembangun tokoh dan saluran pose (`POSES`).
+- `cast.js` — `LOOKS`, `createCharacter`. Aladdin paling besar di antara tokoh yang bisa diketuk (tes). `wardrobe.js` — baju tiap tokoh
+  (`dress…`, kain berlipat); `face.js` — wajah dengan ekspresi. `people.js` — pembangun tokoh, saluran pose (`POSES`) dan perasaan (`FEELINGS`).
+- Tokoh berjubah panjang memakai `stride` lebih pendek, supaya kaki tidak menembus kain.
 - Tokoh dengan `idle: 'strum'` selalu memegang alat musiknya; jangan memberinya pose tangan lain.
 
 - Penyihir lebih tinggi dari Aladdin karena topinya (pengecualian ukuran); di tes ia dihitung sebagai `scenery`.
@@ -25,10 +26,17 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
   (pengecualian ukuran, `scenery` di tes). Scene mengatur `grow`, `hips`, `yaw`, `size`, `spout`, `smoke`, dan `pose`.
 - Topi Aladdin (`Stitched cap`) boleh melompat; scene yang memakainya harus mengembalikan `position.y`.
 
+## Film
+
+- `stage.js` — pembantu film: `createWalk`, `createCuts`, `createActor`, `closeUpOf`. Film yang sudah dikerjakan ulang memakai detiknya sendiri
+  (`<SCENE>_FILM`, tanpa `timeMap`); orang hanya berpindah tempat saat potongan gelap.
+- Kamera dekat (`…_CLOSE_UPS`) untuk benda kecil atau jauh harus lolos `assertCameraClear` di tes.
+
 ## Modul bersama
 
 - `city.js` — `buildCity` (lapangan, rumah, istana jauh, bukit pasir), `createStrollers` (24 pejalan, instans). `bazaar.js` — kios dan benda
   yang bisa diketuk. `sky.js`, `props.js`, `crowd.js` — pembantu kecil.
+- `market.js` — tenda kain, barang dagangan, dan layar peneduh.
 - `silks.js` — pita sutra, kain bintang, bola benang, dan koin; semuanya digambar dari rumus.
 - `desert.js` — `createDesert` (pasir, batu merah, kemah penyihir) dan pintu batu: `door.open`, `door.glow`, `door.shake` (0..1).
   `lamp.js` — `createLamp`, lampu tua untuk semua scene. `wonders.js` — percikan sihir, balon pikiran, dan tiga kejutan scene 2.
@@ -53,7 +61,7 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 ### Scene 1: The Busy Bazaar (`bazaar`)
 
 - Lapisan bintang di tengah lapangan masing-masing berbeda tinggi; jangan menyamakannya (z-fighting).
-- Tiga gulungan kain (`Carried roll`) tetap di atas kios setelah pembukaan; tengah meja dibiarkan kosong untuk itu.
+- Tiga gulungan kain (`Carried roll`) tetap di atas kios di mode Main; tengah meja dibiarkan kosong untuk itu.
 
 ### Scene 2: The Stone Door (`stone-door`)
 
