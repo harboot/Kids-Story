@@ -6,6 +6,7 @@ import { createSetGround, yardTint } from './ground.js';
 import { addAlder, addFence, addFlowers, addHills, addLilyPad, addReeds, addShrub, addStone } from './flora.js';
 import { leafShape } from './leaves.js';
 import { addButterflies, addNature, addSwallows, scatter } from './nature.js';
+import { addPools, shore } from './water.js';
 
 // Scene 3's set: the farmyard at hot midday. A worn dirt yard in the middle, a red
 // barn to the north, a duck pond to the east, the well, the hen house, hay bales, a
@@ -160,33 +161,12 @@ export function createFarmyard(THREE, scene, kit) {
   }
 
   // The duck pond: pale shallows round deep water, a ring of stones, reeds, lilies and a little jetty.
-  const P = Y.pond, pond = addGroup(THREE, scene, 'Duck pond'), tone = new THREE.Color(), places = [], colors = [], rim = 30;
-  const shore = (a, k) => { const wave = 1 + .035 * Math.sin(a * 3 + 1) + .025 * Math.sin(a * 5); return [P.x + Math.cos(a) * P.rx * k * wave, 0, P.z + Math.sin(a) * P.rz * k * wave]; };
-  for (let ring = 0; ring < 4; ring++) for (let i = 0; i < rim; i++) {
-    const a = i / rim * Math.PI * 2, b = (i + 1) / rim * Math.PI * 2, [p, q, r, t] = [shore(a, ring / 4), shore(b, ring / 4), shore(a, (ring + 1) / 4), shore(b, (ring + 1) / 4)];
-    for (const corners of ring ? [[p, q, r], [q, t, r]] : [[p, t, r]]) {
-      for (const corner of corners) places.push(...corner);
-      tone.setHex([0x4f9db4, 0x5ca9bc, 0x72b9c6, 0x94cfd2][ring]).multiplyScalar(.95 + .1 * hash2(i, ring));
-      for (let k = 0; k < 3; k++) colors.push(tone.r, tone.g, tone.b);
-    }
-  }
-  const sheet = new THREE.BufferGeometry();
-  sheet.setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
-  sheet.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  sheet.computeVertexNormals();
-  const surface = new THREE.Mesh(sheet, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-  surface.name = 'Pond water';
-  surface.position.y = .022;
-  pond.add(surface);
-  const glints = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ color: 0xeefcff }), 12), spark = new THREE.Matrix4();
-  glints.name = 'Pond glints';
-  glints.frustumCulled = false;
-  pond.add(glints);
+  const P = Y.pond, pond = addGroup(THREE, scene, 'Duck pond'), pool = [P.x, P.z, P.rx, P.rz], ripples = addPools(THREE, kit, pond, [pool], { name: 'Pond' });
   const stones = [];
   for (let i = 0; i < 34; i++) {
     const a = i / 34 * Math.PI * 2;
     if (Math.cos(a) < -.6 && Math.sin(a) > -.2) continue; // the ducks' way in from the yard stays open
-    const [x, , z] = shore(a, 1.05), h = hash2(i, 12);
+    const [x, , z] = shore(pool, a, 1.05), h = hash2(i, 12);
     stones.push([x, .02, z, .2 + .1 * h, .12 + .08 * h, .18 + .06 * h, h * 6, [0xb0a894, 0x989080, 0xc2b8a2, 0x8c9478][i % 4]]);
     if (i % 3 === 0) addReeds(THREE, kit, land, P.x + Math.cos(a) * (P.rx + .3), P.z + Math.sin(a) * (P.rz + .3), 1.15 + .25 * h, { cattails: 1 + i % 2, count: 6 });
   }
@@ -326,12 +306,7 @@ export function createFarmyard(THREE, scene, kit) {
   const swallows = addSwallows(THREE, scene, kit, { center: [-2, 8, -7], reach: [9, 6] });
   let time = 0;
   const show = () => {
-    for (let i = 0; i < glints.count; i++) {
-      const a = i * 2.4, r = .25 + .6 * hash2(i, 31);
-      spark.makeScale(.08 + .34 * Math.abs(Math.sin(time * .8 + i * 1.7)), .006, .03).setPosition(P.x + Math.cos(a) * P.rx * r + .1 * Math.sin(time * .5 + i), .034, P.z + Math.sin(a) * P.rz * r);
-      glints.setMatrixAt(i, spark);
-    }
-    glints.instanceMatrix.needsUpdate = true;
+    ripples.update(time);
     vane.rotation.y = .5 + .5 * Math.sin(time * .32) + .12 * Math.sin(time * 1.1);
     cloths.forEach((folds, i) => folds.forEach((fold, k) => { fold.rotation.z = .1 + .12 * Math.sin(time * 1.5 + i * .9 - k * 1.1) + .05 * Math.sin(time * 3.1 + i); }));
   };
