@@ -2,7 +2,7 @@
 
 A puzzle on a story's closing page (The Complete Story): the child drags the story's own
 things out of a white box onto their silhouettes, and each comes alive in its place (user,
-2027-01-01). Reference: Little Mermaid (`stories/little-mermaid/puzzle.js`, `puzzle-sea.js`); also The Three Little Pigs (`puzzle.js`, `puzzle-meadow.js`), Rapunzel (`puzzle.js`, `puzzle-clearing.js`) Pinocchio (`puzzle.js`, `puzzle-square.js`) and Jack and the Beanstalk (`puzzle.js`, `puzzle-farm.js`, hide and seek).
+2027-01-01). Reference: Little Mermaid (`stories/little-mermaid/puzzle.js`, `puzzle-sea.js`); also The Three Little Pigs (`puzzle.js`, `puzzle-meadow.js`), Rapunzel (`puzzle.js`, `puzzle-clearing.js`) Pinocchio (`puzzle.js`, `puzzle-square.js`) and Jack and the Beanstalk (`puzzle.js`, `puzzle-farm.js`, hide and seek) and Aladdin (`puzzle.js`, `puzzle-hill.js`).
 Add it to another story only when asked. Do not copy the screen into a story.
 
 ## User experience (same for every story)

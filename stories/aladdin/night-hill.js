@@ -16,11 +16,11 @@ const HEIGHTS = Object.freeze({ donkey: [2.2, 3], fireflies: [2.2, 4.6], cricket
 /** The height the camera must clear. */
 export const hillGround = (x, z) => { for (const [id, [r, high]] of Object.entries(HEIGHTS)) if (Math.hypot(x - HILL[id][0], z - HILL[id][1]) < r) return high; return Math.abs(x) < PALACE.wide && z < PALACE.z + PALACE.front ? 16 : Math.hypot(x, z) > 15.4 ? (z < 5.5 ? 7.5 : 1.1) : .5; };
 
-function buildHill(THREE, hill, kit) {
-  const { matte } = kit, white = matte(0xffffff); addLawn(THREE, hill, { grass: 0x4a7a40, moss: 0x38643a, soil: 0x86603e });
+function buildHill(THREE, hill, kit, { court, lawn }) {
+  const { matte } = kit, white = matte(0xffffff); addLawn(THREE, hill, { grass: 0x4a7a40, moss: 0x38643a, soil: 0x86603e, ...lawn });
   // A round floor of flagstones and a path to the gate.
-  const stones = []; for (let r = 0, ring = 0; r < 5; r += .95, ring++) { const n = Math.max(1, Math.round(TAU * r / 1.1)); for (let i = 0; i < n; i++) stones.push([(i + ring % 2 / 2) / n * TAU, r, r ? TAU * (r - .42) / n * .93 : 1, ring]); } for (let i = 0; i < 9; i++) for (const s of [-1, 1]) stones.push([0, 0, 1.15, 7, s * .62, -5.6 - i * .9]);
-  const floor = createInstances(THREE, hill, 'Flagstones', new THREE.BoxGeometry(1, .1, .84), white, stones.length); stones.forEach(([a, r, wide, ring, x, z], i) => { floor.put(i, x === undefined ? [Math.sin(a) * r, -.06, Math.cos(a) * r] : [x, -.07, z], [wide, 1, 1], [0, a, 0]); floor.color(i, ring === 4 ? (i % 2 ? 0xc49ae0 : 0xf0dcc0) : [0xe8cca4, 0xd8b88c, 0xf0dab8][i % 3]); });
+  if (court) { const stones = []; for (let r = 0, ring = 0; r < 5; r += .95, ring++) { const n = Math.max(1, Math.round(TAU * r / 1.1)); for (let i = 0; i < n; i++) stones.push([(i + ring % 2 / 2) / n * TAU, r, r ? TAU * (r - .42) / n * .93 : 1, ring]); } for (let i = 0; i < 9; i++) for (const s of [-1, 1]) stones.push([0, 0, 1.15, 7, s * .62, -5.6 - i * .9]);
+  const floor = createInstances(THREE, hill, 'Flagstones', new THREE.BoxGeometry(1, .1, .84), white, stones.length); stones.forEach(([a, r, wide, ring, x, z], i) => { floor.put(i, x === undefined ? [Math.sin(a) * r, -.06, Math.cos(a) * r] : [x, -.07, z], [wide, 1, 1], [0, a, 0]); floor.color(i, ring === 4 ? (i % 2 ? 0xc49ae0 : 0xf0dcc0) : [0xe8cca4, 0xd8b88c, 0xf0dab8][i % 3]); }); }
   // Cypresses at both sides and behind the palace.
   const trees = 34, cypress = createInstances(THREE, hill, 'Cypresses', new THREE.ConeGeometry(1, 1, 9).translate(0, .5, 0), white, trees), trunks = createInstances(THREE, hill, 'Cypress trunks', new THREE.CylinderGeometry(.14, .18, .8, 6).translate(0, .4, 0), matte(0x7a5034), trees);
   for (let i = 0; i < trees; i++) { const back = i >= 20, a = back ? Math.PI + (i - 26.5) * .1 : (i % 2 ? 1 : -1) * (1.34 + Math.floor(i / 2) * .085), r = back ? 27 : 17.2 + 1.6 * (Math.floor(i / 2) % 2), h = 4.6 + 2.4 * chance(i); cypress.put(i, [Math.sin(a) * r, .5, Math.cos(a) * r], [.95, h, .95]); cypress.color(i, [0x6cae5a, 0x5a9c54, 0x84be64][i % 3]); trunks.put(i, [Math.sin(a) * r, -.1, Math.cos(a) * r]); }
@@ -86,8 +86,9 @@ function addThings(THREE, kit, own, prop) {
   }, { duration: 3 });
 }
 
-export function createNightHill(THREE, scene, kit, lights, { sound = () => {} } = {}) {
-  const hill = addGroup(THREE, scene, 'Night hill'), set = createPropSet(THREE, scene, sound), city = buildHill(THREE, hill, kit), lamps = addHillLand(THREE, hill), heaven = buildHeaven(THREE, scene, lights); addThings(THREE, kit, shapesOf(THREE, kit), set.prop); let time = 0;
+/** `court: false` is the bare hill without its floor and lamps; `lawn` goes to addLawn, `open` to addHillLand. */
+export function createNightHill(THREE, scene, kit, lights, { sound = () => {}, court = true, open, lawn } = {}) {
+  const hill = addGroup(THREE, scene, 'Night hill'), set = createPropSet(THREE, scene, sound), city = buildHill(THREE, hill, kit, { court, lawn }), lamps = addHillLand(THREE, hill, { court, open }), heaven = buildHeaven(THREE, scene, lights); addThings(THREE, kit, shapesOf(THREE, kit), set.prop); let time = 0;
   const draw = () => { city(1 - place.day); lamps(place.day, time); heaven(place.day, time); }, place = { targets: set.targets, day: 0, update(dt) { time += dt; draw(); set.update(dt); }, reset() { time = 0; place.day = 0; draw(); set.reset(); } };
   return place;
 }
