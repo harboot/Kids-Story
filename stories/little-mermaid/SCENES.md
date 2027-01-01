@@ -34,8 +34,8 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
   or composer. Existing coral and creature layout remains intact.
 - Tuned existing hemisphere / key light, one 512² PCF shadow map on sand for
   mermaids only, CORE shadow clock (~30 Hz), shadow intensity .42.
-- Keep the defaults for other scene builders, AR, coloring and Puzzle unchanged;
-  they can adopt the quality option separately after pilot review.
+- The quality option was initially active only here; Scene 2 now opts in below.
+  Scenes 3–10, AR, coloring and Puzzle keep the legacy default until individually approved.
 - Baseline vs pilot (Node, same buildScene/measureScene helper; sample after initial
   update, every 0.5 s of 16 s play, every 1 s of Watch): 266 → 266 visible meshes;
   99,846 → 144,974 visible triangles; 111 → 111 visible materials; 0 → 1 texture;
@@ -55,6 +55,30 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
 
 - Saat bermain putri duyung tidak mengangkat benda (benda bereaksi saat ia tiba); di filmnya ia mengangkat sendok.
 - Memakai dasar laut scene 1 (`createSeaFloor` dengan `seed` dan `clear`).
+
+#### Visual improvement (2027-01-01)
+
+- Adopt Scene 1's opt-in smoother mermaid/tail, secondary swim motion, instanced
+  kelp blades, animated caustic texture and softened ray ends. Preserve all
+  layout positions, taps and the existing music-box dance.
+- Scene 2 alone passes the scene-owned `finish` to treasure factories:
+  concave lathed spoon bowl and rounded handle, oval brass mirror rim and
+  connected cracks (glints only, no live reflection pass), wooden music box with
+  latch/corner details and refined little dancer, chest and wreck with shared
+  wood-grain texture and selective metal roughness. One 128×128 sRGB map for all
+  wood, separate from the existing caustic tile. Other treasure factory callers
+  (beach/puzzle) still use legacy defaults.
+- Retune existing key/fill and use one fitted 512² PCF shadow map on sand for
+  mermaid, wreck and treasure props, via CORE shadow clock. No extra full-screen
+  render pass or new light.
+- Node baseline → final scene-tree counts (sampled identically to Scene 1):
+  195 → 208 visible meshes; 48,880 → 68,940 visible triangles; 106 → 107 visible
+  materials; 0 → 2 textures; 32 → 32 tap targets. Counts exclude the shadow pass
+  and do not measure GPU draws/FPS. CPU-only warm build samples 54–235 ms before
+  and 85–257 ms after. Actual Android FPS and screenshots were not measured.
+- Recorded Watch script/cue files, captions, effective 65.454545 s duration at
+  tempo 1.1, six shot cut times and MP3 bytes unchanged.
+
 
 ### Scene 6: The Palace by the Sea (`palace`)
 
