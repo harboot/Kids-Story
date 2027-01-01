@@ -56,8 +56,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   // What the lists and cards are for now, and what the open story was opened for.
   let purpose = start, openedFor = 'read', arRan = false;
   /** Nothing plays behind Choose Story, nor behind the homepage (the story is inert there). */
-  let puzzleOpen = false;
-  const menuOpen = () => picker.open || root.inert || puzzleOpen;
+  let puzzleOpen = false, activityEntry = null;
+  const activityCover = $('#activity-opening'), activityMessage = $('#activity-opening-message');
+  const activityContinueAR = $('#activity-continue-ar'), activityBack = $('#activity-opening-back');
+  const menuOpen = () => picker.open || root.inert || puzzleOpen || Boolean(root.dataset.activityOpening);
   let loop, pageSuspended = false, audioPlaying = false;
   const threeReady = loadThree();
   const THREE = await threeReady;
@@ -287,6 +289,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       arMessage.hidden = false;
       root.toggleAttribute('data-ar', busy);
       arOverlay.hidden = !busy;
+      arOverlay.dataset.sessionState = state;
       // While AR searches, the guide writes the message (syncARControls).
       if (state !== 'active') arMessage.textContent = t(state === 'ending' ? 'ar.closing' : 'ar.opening');
       else if (placementMessages[placement.status]) arMessage.textContent = placementMessages[placement.status];
@@ -310,7 +313,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const puzzleButton = $('#enter-puzzle');
   async function openStoryPuzzle() {
     const create = story?.puzzle?.[active?.id];
-    if (!create || puzzleOpen || ar.busy || picker.open || fade.active || root.dataset.state !== 'playing') return;
+    if (!create || puzzleOpen || ar.busy || picker.open || fade.active || root.dataset.state !== 'playing') return false;
     puzzleOpen = true; syncPlayback();
     const closePuzzle = () => {
       puzzleOpen = false;
@@ -326,7 +329,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
           openPicker();
         } else closePuzzle();
       } });
-    } catch (error) { closePuzzle(); console.error(error); showARStatus(t('puzzle.failed')); }
+      return true;
+    } catch (error) { closePuzzle(); console.error(error); showARStatus(t('puzzle.failed')); return false; }
   }
   puzzleButton.addEventListener('click', openStoryPuzzle);
   // Coloring factories are keyed by scene, and load their shared screen on first use.
@@ -334,7 +338,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   let colorPages = {}, coloring = null, colorLoading = false;
   async function openColoring() {
     const create = colorPages[active?.id], id = `${storyId}/${active?.id}`;
-    if (!create || colorLoading || coloring?.mode || ar.busy || picker.open || fade.active || root.dataset.state !== 'playing') return;
+    if (!create || colorLoading || coloring?.mode || ar.busy || picker.open || fade.active || root.dataset.state !== 'playing') return false;
     colorLoading = true;
     try {
       const { createColoringScreen } = await import('./coloring/coloring-screen.js');
@@ -342,10 +346,12 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
         colorButton.focus({ preventScroll: true });
         if (purpose === 'coloring') openPicker();
       } });
-      if (active && id === `${storyId}/${active.id}` && !ar.busy && !picker.open && !fade.active) coloring.open(id, create, coloringChoice(active.id));
+      if (active && id === `${storyId}/${active.id}` && !ar.busy && !picker.open && !fade.active) return await coloring.open(id, create, coloringChoice(active.id));
+      return false;
     } catch (error) {
       console.error(error);
       showARStatus(t('coloring.failed'));
+      return false;
     } finally { colorLoading = false; }
   }
   colorButton.addEventListener('click', openColoring);
@@ -368,18 +374,18 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   }
   checkARSupport().then(supported => { arSupported = supported; });
   function openAR() {
-    if (ar.busy || picker.open || fade.active || root.dataset.state !== 'playing' || arButton.hidden) return;
+    if (ar.busy || picker.open || fade.active || root.dataset.state !== 'playing' || arButton.hidden) return false;
     if (!arSupported) {
       showARStatus(t('ar.unsupported'));
-      return;
+      return false;
     }
     arStatus.hidden = true;
     // After a slow download the browser asks for a fresh tap before it opens the camera.
-    if (globalThis.navigator?.userActivation?.isActive === false) { showARStatus(t('ar.tapButton')); return; }
+    if (globalThis.navigator?.userActivation?.isActive === false) { showARStatus(t('ar.tapButton')); return false; }
     audio.unlock();
     arId = active.id;
     labelARModel();
-    ar.start();
+    return ar.start();
   }
   // A story with a model per scene: ‹ and › bring the next one to the same place on the floor.
   const arModelIds = () => (story?.scenes ?? []).map(scene => scene.id).filter(id => typeof arModels[id] === 'function');
@@ -822,17 +828,83 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     const visible = visibleStoryIds(pickerList);
     preloader.warm([preferred, storyId === null ? recentStory(stories) : null, ...visible].filter(id => id && id !== storyId));
   }
+  // Keep the story fully covered and its playback suspended throughout a direct
+  // activity launch. The same underlying scene remains available for its factory.
+  function showActivityCover(entry) {
+    activityEntry = entry;
+    root.dataset.activityOpening = entry.mode;
+    activityCover.hidden = false;
+    activityMessage.textContent = t('activity.title') + '…';
+    activityContinueAR.hidden = activityBack.hidden = true;
+    syncPlayback();
+  }
+  function hideActivityCover(entry) {
+    if (activityEntry !== entry) return;
+    activityEntry = null;
+    activityCover.hidden = true;
+    delete root.dataset.activityOpening;
+    syncPlayback();
+  }
+  function activityProblem(entry, words, retryAR = false) {
+    if (activityEntry !== entry) return;
+    activityMessage.textContent = t(words);
+    activityContinueAR.hidden = !retryAR;
+    activityBack.hidden = false;
+    (retryAR ? activityContinueAR : activityBack).focus({ preventScroll: true });
+  }
+  async function launchActivity(entry) {
+    if (activityEntry !== entry || entry.launching) return;
+    entry.launching = true;
+    showActivityCover(entry);
+    try {
+      if (entry.mode === 'ar') {
+        if (!arSupported) arSupported = await checkARSupport();
+        if (!arSupported) { activityProblem(entry, 'ar.unsupported'); return; }
+        // WebXR may need a fresh user gesture after a cold story download; ask
+        // for it on the activity cover, never expose the Complete Story page.
+        if (globalThis.navigator?.userActivation?.isActive === false) {
+          activityProblem(entry, 'activity.tapAR', true); return;
+        }
+        if (!await openAR()) { activityProblem(entry, 'ar.openError', true); return; }
+      } else if (entry.mode === 'coloring') {
+        const opened = await openColoring();
+        if (!opened && !coloring?.mode) { activityProblem(entry, 'coloring.failed'); return; }
+      } else if (entry.mode === 'puzzle') {
+        if (!await openStoryPuzzle()) { activityProblem(entry, 'puzzle.failed'); return; }
+        // The shared canvas has moved into the puzzle; let it draw before uncovering.
+        await afterPaint();
+      }
+      hideActivityCover(entry);
+    } catch (error) {
+      console.error(error);
+      activityProblem(entry, ({ ar: 'ar.openError', coloring: 'coloring.failed', puzzle: 'puzzle.failed' })[entry.mode] ?? 'story.failed', entry.mode === 'ar');
+    } finally { entry.launching = false; }
+  }
+  activityContinueAR.addEventListener('click', () => { if (activityEntry) launchActivity(activityEntry); });
+  activityBack.addEventListener('click', () => {
+    const entry = activityEntry;
+    if (!entry || entry.launching) return;
+    openPicker(); // modal covers the story before the loading screen is removed
+    hideActivityCover(entry);
+  });
   /** A card opens its story; on the activity lists also what the reader came for. */
   async function choose(id) {
+    if (activityEntry) return;
     audio.unlock();
     const scene = activities[purpose]?.[id], wanted = purpose;
+    const entry = scene && wanted !== 'read' ? { mode: wanted, launching: false } : null;
+    if (entry) showActivityCover(entry);
     // Reading a story that was only open for an activity starts at the beginning.
     const opened = await openStory(id, scene ?? (openedFor === 'read' ? null : stories[id].scenes[0].id));
-    if (!opened || wanted !== purpose || picker.open || root.inert) return;
+    if (!opened || wanted !== purpose || picker.open || root.inert) {
+      if (entry) {
+        if (picker.open || root.inert || wanted !== purpose) hideActivityCover(entry);
+        else activityProblem(entry, 'story.failed');
+      }
+      return;
+    }
     openedFor = wanted;
-    if (wanted === 'ar') openAR();
-    else if (wanted === 'coloring') openColoring();
-    else if (wanted === 'puzzle') openStoryPuzzle();
+    if (entry) await launchActivity(entry);
   }
   const gallery = createStoryGallery({
     list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),

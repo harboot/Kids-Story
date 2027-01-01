@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { stories } from '../story.js';
 import { storyActivities, storyCounts } from '../stories/activities.js';
 import { createStoryGallery } from '../core/story-picker.js';
@@ -65,4 +66,66 @@ test('the homepage has its four ways in, and Choose Story the way back', () => {
   assert.match(home, /id="language"[\s\S]*id="fullscreen"/);
   assert.doesNotMatch(html.slice(html.indexOf('<dialog id="story-picker"')), /id="(language|fullscreen)"/);
   assert.match(home, /data-i18n="home.arUnsupported" hidden/);
+});
+
+
+test('direct activities keep the story covered until the activity is ready, including an expired AR tap', async () => {
+  const shell = readFileSync(new URL('../core/story-shell.js', import.meta.url), 'utf8');
+  const code = shell.slice(shell.indexOf('  function showActivityCover('), shell.indexOf('  const gallery = createStoryGallery('));
+  const element = () => ({ hidden: true, focus() {}, addEventListener(_type, handler) { this.click = handler; } });
+  const events = [];
+  let painted;
+  const context = {
+    activityEntry: null, activityCover: element(), activityMessage: element(),
+    activityContinueAR: element(), activityBack: element(),
+    root: { dataset: { state: 'choosing' }, inert: false }, picker: { open: true },
+    audio: { unlock() {} }, stories, activities: storyActivities, purpose: 'puzzle', openedFor: 'read',
+    arSupported: true, navigator: { userActivation: { isActive: false } },
+    t: key => key, syncPlayback() {},
+    async openStory(_id, scene) {
+      assert.equal(context.activityCover.hidden, false, 'cover precedes closing the gallery');
+      assert.equal(scene, 'full-story');
+      context.picker.open = false;
+      context.root.dataset.state = 'playing';
+      events.push('story-ready');
+      return true;
+    },
+    async openStoryPuzzle() { assert.equal(context.activityCover.hidden, false); events.push('puzzle-open'); return true; },
+    afterPaint() { return new Promise(resolve => { painted = resolve; }); },
+    async openColoring() { assert.equal(context.activityCover.hidden, false); events.push('coloring-open'); return true; },
+    async openAR() { assert.equal(context.activityCover.hidden, false); events.push('ar-open'); return true; },
+    openPicker() { assert.equal(context.activityCover.hidden, false); context.picker.open = true; },
+  };
+  runInNewContext(code, context);
+  const choose = () => runInNewContext("choose('little-mermaid')", context);
+  const pending = choose();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(events, ['story-ready', 'puzzle-open']);
+  assert.equal(context.root.dataset.activityOpening, 'puzzle', 'do not reveal the old shared canvas');
+  assert.equal(context.activityCover.hidden, false);
+  painted(); await pending;
+  assert.equal(context.activityCover.hidden, true);
+  assert.equal(context.root.dataset.activityOpening, undefined);
+
+  context.purpose = 'coloring'; context.picker.open = true;
+  await choose();
+  assert.equal(events.at(-1), 'coloring-open');
+  assert.equal(context.activityCover.hidden, true);
+
+  context.purpose = 'ar'; context.picker.open = true;
+  await choose();
+  assert.equal(events.includes('ar-open'), false, 'require a new gesture when activation expired');
+  assert.equal(context.activityCover.hidden, false);
+  assert.equal(context.activityContinueAR.hidden, false);
+  context.navigator.userActivation.isActive = true;
+  await runInNewContext('launchActivity(activityEntry)', context);
+  assert.equal(events.at(-1), 'ar-open');
+  assert.equal(context.activityCover.hidden, true);
+
+  context.purpose = 'ar'; context.picker.open = true;
+  context.navigator.userActivation.isActive = false;
+  await choose();
+  context.activityBack.click();
+  assert.equal(context.picker.open, true);
+  assert.equal(context.activityCover.hidden, true, 'Back reveals the gallery, not the story');
 });

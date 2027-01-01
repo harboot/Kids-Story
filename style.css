@@ -99,6 +99,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #notice { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 14px 22px;
   border-radius: 18px; background: var(--surface); font-size: 20px; font-weight: 700; box-shadow: 0 6px 22px #06263d66; }
 #notice[hidden] { display: none; }
+/* Hold the entire story behind a loading screen until the selected activity is ready. */
+#activity-opening { position: fixed; inset: 0; z-index: 10001; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center;
+  background: radial-gradient(ellipse at center, #257c97, #092a48 80%); color: #fff5db; }
+#activity-opening[hidden] { display: none; }
+#activity-opening-message { margin: 0; max-width: min(420px, 85vw); font-size: clamp(17px, 3vw, 22px); font-weight: 700; }
+#activity-continue-ar:not([hidden]) { width: 62px; height: 62px; }
+#activity-opening-back:not([hidden]) { position: absolute; left: calc(12px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); }
+#story[data-activity-opening] > :not(#activity-opening):not(#ar-overlay):not(#coloring):not(#view):not(#story-picker) {
+  visibility: hidden; pointer-events: none;
+}
 
 /* Above the logo, clear of the buttons on the left. */
 .fps-meter { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: calc(64px + env(safe-area-inset-bottom)); padding: 4px 10px;
@@ -445,6 +456,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 /* AR session overlay: only the exit control and current status are exposed. */
 #ar-overlay[hidden], #ar-status[hidden] { display: none; }
 #ar-overlay { position: fixed; inset: 0; z-index: 100; background: transparent; pointer-events: none; }
+#ar-overlay[data-session-state="starting"] { background: #092a48; pointer-events: auto; }
 #ar-overlay #ar-back { position: absolute; top: max(32px, calc(12px + env(safe-area-inset-top))); right: calc(12px + env(safe-area-inset-right)); pointer-events: auto; }
 #ar-message, #ar-status { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(80vw, 480px); padding: 10px 14px; border-radius: 16px; background: rgba(10, 37, 49, .88); color: white; text-align: center; font-size: 14px; }
 #ar-message { bottom: calc(20px + env(safe-area-inset-bottom)); margin: 0; }
@@ -526,7 +538,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #ar-watermark { position: absolute; z-index: -1; right: calc(12px + env(safe-area-inset-right)); bottom: max(12px, calc(12px + env(safe-area-inset-bottom))); width: clamp(160px, 30vw, 236px); max-height: 80px; object-fit: contain; opacity: .9; pointer-events: none; user-select: none; }
 
 /* Coloring page (core/coloring/): the drawing covers the story; Play shows the 3D view behind it. */
-#story[data-coloring] > :not(#coloring):not(#view):not(#story-watermark) { visibility: hidden; pointer-events: none; }
+#story[data-coloring] > :not(#coloring):not(#view):not(#story-watermark):not(#activity-opening) { visibility: hidden; pointer-events: none; }
 #story[data-coloring="play"] #view { visibility: visible; }
 #coloring { position: absolute; inset: 0; z-index: 50; display: grid; gap: 8px; touch-action: none;
   grid-template: "back models play" auto "stage stage stage" minmax(0, 1fr) "tools tools tools" auto / auto minmax(0, 1fr) auto;

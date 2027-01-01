@@ -5,6 +5,20 @@ import story from '../stories/little-mermaid/index.js';
 import { SOUNDS } from '../stories/little-mermaid/audio.js';
 import { createMermaidPuzzle, puzzleFloor, PUZZLE_PLACES } from '../stories/little-mermaid/puzzle.js';
 import { framePuzzle, openPuzzle, placePiece, PUZZLE_TIMES } from '../core/puzzle.js';
+import { createPuzzleGlow } from '../core/puzzle-glow.js';
+
+test('silhouette mask uses the exact drawing buffer dimensions without a halo or reduced opacity', () => {
+  const glow = createPuzzleGlow(THREE);
+  glow.resize(946, 1552);
+  assert.equal(glow.target.width, 946);
+  assert.equal(glow.target.height, 1552);
+  let material;
+  glow.draw({ render(stage) { material = stage.children[0].material; } });
+  assert.deepEqual(Object.keys(material.uniforms), ['mask']);
+  assert.match(material.fragmentShader, /vec4\(\.12, \.24, \.38, coverage\)/);
+  assert.equal(material.toneMapped, false);
+  glow.dispose();
+});
 
 const SCREENS = [[844, 390], [390, 844], [1180, 820], [820, 1180], [667, 375]];
 const boxOf = ([w, h]) => { const s = Math.max(124, Math.min(200, Math.min(w, h) * .35)); return { left: 16, right: 16 + s, top: h - 16 - s - 42, bottom: h - 16 }; };
@@ -122,7 +136,10 @@ test('items go home one by one, come alive at once, can be tapped again and can 
     const held = at.holder.children[0], silhouette = at.holder.children[1];
     assert.ok(held.scale.x !== 1 && held.position.length() > .01, 'no magnetic snap before release');
     silhouette.traverse(node => {
-      if (node.isMesh) assert.equal(node.material.color.getHex(), 0xff0000, 'held silhouette remains the same red-only mask');
+      if (node.isMesh) {
+        assert.equal(node.material.color.getHex(), 0xff0000, 'held silhouette remains the same red-only mask');
+        assert.equal(node.material.toneMapped, false, 'mask red is not dimmed by scene exposure');
+      }
     });
     assert.equal(progress.textContent, `${i} / 7`, 'hovering is not a correct placement');
     tray.fire('pointerup', at);

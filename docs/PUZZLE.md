@@ -7,11 +7,11 @@ Add it to another story only when asked. Do not copy the screen into a story.
 
 ## User experience (same for every story)
 
-- The homepage Puzzle menu lists only stories with puzzles (from `stories/activities.js`), opens the puzzle directly and returns to the list on Back. The puzzle button on the closing page still returns to the story. One item at a time, in a
+- The homepage Puzzle menu lists only stories with puzzles (from `stories/activities.js`), opens the puzzle directly behind an opaque loading cover until its canvas is ready and returns to the list on Back. The puzzle button on the closing page still returns to the story. One item at a time, in a
   fixed order, with a small counter above the box.
 - **Box** (bottom left): large and white; the item shows in full color, seen from a little above, turning slowly.
   It is empty while the item is out. Let go in a wrong place, the item glides back.
-- **Silhouettes:** one flat soft shape with a thin, steady outline, nothing of the inside showing.
+- **Silhouettes:** one flat opaque shape from the exact model coverage at full drawing-buffer resolution; no glow, expanded outline or background showing through.
   All unplaced silhouettes look identical throughout dragging: no pulse, glow, color change,
   or correct-position highlight. The carried item follows the finger at constant size without
   magnetic snapping. Check the drop only on release; let the child find the position unaided
