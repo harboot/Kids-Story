@@ -6,6 +6,7 @@ import { createHitBox } from '../../core/story-scene.js';
 import { createWalkCycle, walkPose } from '../../core/story-travel.js';
 import { dressOldWoman } from './old-woman.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { dressForSpring } from './spring-clothes.js';
 import { dressForWinter } from './winter-clothes.js';
 
 // The people of The Ugly Duckling (original designs): the old woman of the cottage
@@ -28,11 +29,12 @@ const PEOPLE = {
  *   hand waves him over), wave (the right hand high: goodbye), point (right arm out), crouch, carry (both arms hold something
  *   in front), clap, throw (the right arm tosses crumbs), look (head turn), lookUp,
  *   bow (head and chest forward), expression ('smile' | 'sad' | 'surprised'), talking.
- * The tap reaction (a nod and a little wave) blends on top.
+ * The tap reaction (a nod and a little wave) blends on top. `season: 'spring'` leaves the
+ * farmer's and his child's winter coats at home.
  */
-export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound = 'hello', parent = scene } = {}) {
+export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound = 'hello', parent = scene, season = 'winter' } = {}) {
   const [name, height, skin, top, bottom, hair, hairColor, dress] = PEOPLE[id];
-  const winter = id === 'farmer' || id === 'child';
+  const winter = season === 'winter' && (id === 'farmer' || id === 'child');
   const rig = createHumanoidCharacter({
     version: 1, id: id.toLowerCase(),
     body: { preset: dress ? 'female' : id === 'farmer' ? 'normal' : 'slim', height, headSize: id === 'child' || id === 'girl' || id === 'boy' ? 1.3 : 1.12 },
@@ -49,23 +51,13 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
   const body = addGroup(THREE, object, `${name} body`);
   body.scale.setScalar(PERSON_SCALE);
   body.add(rig.root);
-  const { mesh, matte, box, round } = kit;
   const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
   const s = height / 1.82;
-  if (dress && id !== 'oldWoman') {
-    const skirt = new THREE.CylinderGeometry(.19 * s, .33 * s, .84 * s, 12);
-    mesh(skirt, matte(dress), 0, -.36 * s, 0, 1, 1, .82, hips);
-    mesh(new THREE.CylinderGeometry(.335 * s, .34 * s, .06, 12), matte(0xf4ead6), 0, -.76 * s, 0, 1, 1, .82, hips);
-  }
   let scarf = null;
   if (id === 'oldWoman') {
     dressOldWoman(THREE, kit, { hips, chest, head }, s);
   } else if (winter) scarf = dressForWinter(THREE, kit, id, rig.joints, s).scarf;
-  else if (id === 'girl') {
-    mesh(round, matte(0xe85a6a), .09, .14, -.05, .05, .03, .05, head);
-  } else if (id === 'boy') {
-    mesh(box, matte(0x5a8ac8), 0, .16, .02, .24, .04, .26, head);
-  }
+  else dressForSpring(THREE, kit, id, rig.joints, s);
   const grip = addGroup(THREE, rig.joints.get('rightWrist'), `${name}’s hand`, 0, -.09, .03);
   const turn = createRigRotator(rig), gait = createWalkCycle({ rate: 6.8 });
   const face = createNpcFace(rig);
