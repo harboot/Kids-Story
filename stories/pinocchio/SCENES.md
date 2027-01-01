@@ -63,6 +63,13 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 - Film masih memakai langkah cerita di `show-scene.js` lewat `SHOW_FILM_MAP`; lompatan ke panggung harus tetap sekitar 0,75 detik (jangan diregangkan), ekspresi ditambahkan di `show-watch.js`.
 - Payung penonton berdiri di luar bangku supaya tidak menutupi panggung di ponsel tegak.
 
+### Scene 5: Stella's Tree House (`treehouse`)
+
+- Hutan ada di `woods.js`: satu mesh instanced per jenis tanaman; tajuk pohon dari `lobeGeometry`, digabung dengan `paintedGeometry` (warna per verteks, `finish.js`). Tanaman kecil hanya tumbuh di tempat `free(x, z)`.
+- Film: `TREEHOUSE_FILM_MAP` mengatur tempo cerita, `FILM_GROW` saat hidung memanjang, `FILM_POP` saat hidung kembali pendek. Arah kepala Pinocchio lurus selama hidung tumbuh, karena kamera membidik sepanjang hidung.
+- Stella keluar dari jendela sekecil kunang-kunang lalu membesar; di film ia memakai `stella.act`, bukan reaksi tap.
+- Benda kecil dan jauh punya close-up di `TREEHOUSE_CLOSE_UPS`; bayangan dari `createSunShadows`.
+
 ### Scene 7: Big Blue Under the Moon (`shore`)
 
 - Setelah berenang di pembukaan, Pinocchio kembali ke batunya (keputusan pengguna).
