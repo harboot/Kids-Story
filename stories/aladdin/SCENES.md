@@ -124,7 +124,9 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 - Penyihir tidak pernah bangun: `sit` dan `sleep` diisi tiap frame, dan ketukan memakai reaksi sendiri (`stir`), bukan reaksi tokohnya.
 - Lampu adalah satu objek yang berpindah dari pangkuan Penyihir ke tangan kanan Aladdin (`holdLamp()`); setelah pembukaan `palm` = 1, jadi aksi
   yang memakai kedua tangan harus menurunkan `palm`. Asap jin selalu mulai dari corong lampu.
-- Sisi depan (z > 6,2) tetap terbuka; tiang kuil hanya di samping dan belakang.
+- Sisi depan (z > 6,2) tetap rendah (paling tinggi 1,1); tiang kuil hanya di samping dan belakang.
+- `hideout-land.js`: gerbang kuil, oasis, bukit pasir, obor, dan benda kecil di lantai (di bawah 0,45).
+- Dalam film asap jin pindah ke lampu saat burung hantu di layar, supaya tidak terlihat melompat.
 
 ### Scene 10: The Lantern Party (`lantern-party`)
 

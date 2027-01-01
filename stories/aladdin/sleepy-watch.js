@@ -1,22 +1,23 @@
-import { createFilm, timeMap } from '../../core/story-watch.js';
+// The film of scene 9 (docs/WATCH.md): on tiptoe to the sleeping magician, and the lamp comes
+// back. sleepy-scene.js plays its steps in these same seconds.
+import { createFilm } from '../../core/story-watch.js';
 
-export const SLEEPY_FILM = Object.freeze({ end: 70 });
-const pace = [[0,0], [10,0.68], [20,2.44], [30,4.81], [40,5.92], [40.3,6], [41.55,7], [50,8.55], [60,10.9], [70,13.6]];
-const storyTime = timeMap(pace);
-export const SLEEPY_STEPS = timeMap(pace.map(([film, story]) => [story, film]));
+/** When each line and its shot starts (seconds). */
+export const SLEEPY_FILM = Object.freeze({ sleep: 0, tiptoe: 7, closer: 14, snort: 21.5, still: 28.5, take: 36, owl: 44, rub: 51, thanks: 59, tuck: 66.5, end: 74.5 });
+const F = SLEEPY_FILM;
 
-export function createSleepyFilm({ resetPose, render }) {
+export function createSleepyFilm({ at, start }) {
   const shots = [
-    { at: 0, look: [1.82, 1.24, -1.33], angle: -0.22, distance: 4.35, height: 1.07 },
-    { at: 10, look: [-2.78, 1.33, 2.92], angle: -0.88, distance: 5.05, height: 1.17 },
-    { at: 20, look: [0.3, 1.39, -0.35], angle: 0.08, distance: 5.6, height: 1.1 },
-    { at: 30, look: [1.06, 1.25, -0.71], angle: -0.19, distance: 4.66, height: 0.97 },
-    { at: 40, look: [1.05, 1.25, -0.67], angle: -0.15, distance: 4.66, height: 0.95 },
-    { at: 50, look: [-0.3, 2.03, -0.83], angle: 0.02, distance: 5.95, height: 0.67 },
-    { at: 60, look: [0.06, 2.15, -1.17], angle: 0.06, distance: 6.32, height: 0.68 },
+    { at: F.sleep, look: [1.3, 1.9, -2], angle: -.28, distance: 6.6, height: 1.1 },
+    { at: F.tiptoe, look: [-2.9, 1.25, 3.5], angle: -.9, distance: 5.2, height: 1 },
+    { at: F.closer, look: [-.1, 1.35, .5], angle: .14, distance: 5.4, height: 1.1 },
+    { at: F.snort, look: [1.6, 1.35, -1.1], angle: -.34, distance: 4.3, height: .9 },
+    { at: F.still, look: [.35, 1.4, -.1], angle: .12, distance: 5, height: .8 },
+    { at: F.take, look: [1.15, 1.25, -.7], angle: -.2, distance: 4.5, height: .95 },
+    { at: F.owl, look: [0, 2.8, -10.4], angle: .14, distance: 3.9, height: .25 },
+    { at: F.rub, look: [-.2, 2, -.8], angle: -.04, distance: 6.2, height: .6 },
+    { at: F.thanks, look: [-.6, 2.2, -1.2], angle: .14, distance: 6, height: .4 },
+    { at: F.tuck, look: [.45, 1.8, -1.4], angle: -.2, distance: 6.5, height: .8 },
   ];
-  return createFilm({
-    duration: SLEEPY_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .14, start: resetPose,
-    act(t, passed) { render(storyTime(t), cue => passed(SLEEPY_STEPS(cue))); },
-  });
+  return createFilm({ drift: .18, duration: F.end, shots, captionTimes: Object.values(F).slice(0, -1), act: at, start });
 }
