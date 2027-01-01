@@ -111,7 +111,9 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 ### Scene 10: Home with the Swans (`home`)
 
 - File: `home-scene.js`, `home-watch.js`.
-- `createPark` dari scene 9 di senja.
+- `createPark` dari scene 9 di senja (`tint` mewarnai awan dan gunung). `createNightfall` naik selama mereka terbang; lampu jalan (`halo`) dan kunang-kunang ikut menyala.
+- Satu lintasan terbang (`L.flight`); `along(t)` membagi lintasan per shot supaya lajunya tetap tenang, dan melompat hanya di potongan gelap.
+- Ibu Bebek dari scene 1 berenang di sisi timur danau dan mengenali anaknya; ia harus di luar jari-jari kamera Play (6 m dari `L.home`).
 
 ## Penutup dan AR
 

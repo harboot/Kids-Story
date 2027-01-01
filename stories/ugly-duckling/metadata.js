@@ -143,14 +143,17 @@ const scenes = Object.freeze([Object.freeze({
   title: 'Home with the Swans',
   text: 'The swans swam around him. “Come with us,” they said. At last, he had found his family.',
   narration: [
-    "In the evening light, the swans swim toward him.",
-    "They circle him gently, making room for him among them.",
-    "“Come with us,” they say. The young swan nods.",
-    "Together they spread their wings and rise from the water.",
-    "They fly side by side while the children cheer below.",
-    "They turn back and glide down to the lake together.",
-    "The swans settle beside him. He has found his family.",
-  ],
+      "The sun sinks low, and the lake turns to gold.",
+      "The three swans swim around him in a happy circle.",
+      "“Come with us,” says one swan. “You are our family.”",
+      "He nods. Oh yes, he would love to!",
+      "They beat their wings, run over the water, and up they go!",
+      "Side by side, they fly above the blossoming trees.",
+      "“Goodbye, swans!” call the children. “See you tomorrow!”",
+      "Mother Duck looks up. “That is my little one! How he has grown!”",
+      "The swans glide home together as the lamps begin to glow.",
+      "He is not alone any more. He has found his family.",
+    ],
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({
