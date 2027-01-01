@@ -4,7 +4,7 @@ import { createHumanoidCharacter } from '../../core/humanoid/character-builder.j
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
-import { grainTexture, leafGeometry, rowsOf, shellGeometry, strandGeometry } from './finish.js';
+import { addPainted, grainTexture, leafGeometry, loftGeometry, rowsOf, shellGeometry, strandGeometry } from './finish.js';
 
 // The characters of "Pinocchio", all original designs in this story's low poly style:
 // Pinocchio (one child rig: a wooden puppet, later a real boy; only materials and
@@ -1157,45 +1157,57 @@ export function createBruno({ THREE, scene, sound = () => {}, reducedMotion = ()
 export function createBigBlue({ THREE, scene, sound = () => {}, reducedMotion = () => false, onSpout = () => {}, onSplash = () => {} }, { x = 0, y = 0, z = 0, yaw = 0, scale = 1, parent = scene } = {}) {
   const root = addGroup(THREE, parent, 'Big Blue', x, y, z, yaw);
   root.scale.setScalar(scale);
-  const blue = lambert(THREE, 0x3f6fb8), belly = lambert(THREE, 0xc8dcef), dark = lambert(THREE, 0x2a4a7a), white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x15233a);
-  // The body: a long rounded shape lying along +Z (head forward).
-  const profile = [[0, -7], [.5, -6.2], [1.2, -4.5], [2, -1.5], [2.4, 1], [2.3, 3.5], [1.8, 5.5], [.9, 6.8], [0, 7.1]];
-  const bodyShape = new THREE.LatheGeometry(profile.map(([rr, zz]) => new THREE.Vector2(rr, zz)), 12).rotateX(Math.PI / 2);
+  const skin = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), blend = new THREE.Color(), under = new THREE.Color();
+  const shade = (from, to, t) => blend.set(from).lerp(under.set(to), Math.max(0, Math.min(1, t))).getHex();
+  const mix = (name, parent_, geometry) => { const mesh = new THREE.Mesh(geometry, skin); mesh.name = name; parent_.add(mesh); return mesh; };
+  // Deep blue on her back, lighter on her sides with a few pale freckles, and cream below.
+  const hide = (px, py, pz) => {
+    const freckle = Math.sin(px * 5.1 + pz * 3.3) * Math.sin(pz * 4.7 - py * 6.1) > .86 ? .35 : 0;
+    return py > -.35 ? shade(0x4c84cf, 0x27508f, (py + .35) / 2 - freckle) : shade(0x4c84cf, 0xe6f0f8, (-.35 - py) * 2.6);
+  };
   const body = addGroup(THREE, root, 'Whale body');
-  part(THREE, body, bodyShape, blue, [0, 0, 0], [1, .8, 1], [0, 0, 0], 'Whale back');
-  part(THREE, body, bodyShape, belly, [0, -.25, .2], [.92, .65, .96], [0, 0, 0], 'Whale belly');
-  for (let g = 0; g < 5; g++) part(THREE, body, new THREE.BoxGeometry(.06, .04, 3.6), dark, [(g - 2) * .45, -1.55, 3.6], [1, 1, 1], [0, 0, 0]); // throat grooves
-  // The lower jaw opens for a yawn.
-  const jaw = addGroup(THREE, body, 'Whale jaw', 0, -.6, 3);
-  part(THREE, jaw, new THREE.IcosahedronGeometry(1.8, 1), belly, [0, -.2, 2.2], [1.05, .45, 1.3]);
-  part(THREE, jaw, new THREE.IcosahedronGeometry(1.4, 1), lambert(THREE, 0xe87a8a), [0, .2, 2], [.95, .2, 1.1], [0, 0, 0], 'Whale tongue');
-  // Sleepy eyes with heavy lids.
-  const lids = [];
+  mix('Whale back', body, loftGeometry(THREE, [[-7, .4, .42, .42], [-6, .6, .66, .6], [-4.6, 1.08, 1.08, 1], [-2.6, 1.75, 1.5, 1.5], [-.4, 2.25, 1.8, 1.85], [1.8, 2.42, 1.88, 1.9], [3.1, 2.38, 1.76, 1.45], [4.3, 2.2, 1.5, .62], [5.5, 1.78, 1.18, .5], [6.5, 1.18, .8, .36], [7.1, .55, .42, .2], [7.3, .05, .05, .05]], hide, { sides: 28 }));
+  // Her great lower jaw, pleated like a shell, opens for a yawn; pink inside.
+  const jaw = addGroup(THREE, body, 'Whale jaw', 0, -.52, 2.9);
+  mix('Whale chin', jaw, loftGeometry(THREE, [[-1.6, 1.9, .2, 1.3], [0, 2.28, .22, 1.42], [1.2, 2.24, .2, 1.36], [2.4, 2, .2, 1.14], [3.4, 1.52, .18, .84], [4.1, .92, .15, .52], [4.5, .2, .08, .15]], (px, py, pz, a) => (Math.cos(a) > .2 ? 0xe88a98 : Math.cos(a) > -.12 ? 0x4c84cf : Math.round(px / .24) % 2 ? 0xb4cce4 : 0xf2f7fb), { sides: 36 }));
+  addPainted(THREE, jaw, 'Whale tongue', [{ geometry: new THREE.SphereGeometry(1, 16, 10), color: 0xf0909e, low: 0xc86078, at: [0, .12, 1.7], size: [1.35, .3, 1.9] }]);
+  // Kind, sleepy eyes in soft rings, a smile line that runs back from the mouth, and brows.
+  const lids = [], fins = [], pupils = [];
   for (const s of [-1, 1]) {
-    part(THREE, body, new THREE.IcosahedronGeometry(.32, 1), white, [s * 1.85, .15, 4.3], [.5, 1, 1]);
-    part(THREE, body, new THREE.IcosahedronGeometry(.17, 1), black, [s * 2, .12, 4.4], [.5, 1, 1]);
-    const lid = part(THREE, body, new THREE.IcosahedronGeometry(.36, 1), blue, [s * 1.88, .32, 4.3], [.55, .55, 1.05], [0, 0, 0], 'Whale eyelid');
+    addPainted(THREE, body, 'Whale eye', [
+      { geometry: new THREE.SphereGeometry(.46, 14, 10), color: 0x6fa2e0, at: [s * 1.93, .2, 4.1], size: [.42, 1, 1.05] }, { geometry: new THREE.SphereGeometry(.34, 14, 10), color: 0xffffff, at: [s * 2.04, .18, 4.14], size: [.45, 1, 1] },
+      { geometry: strandGeometry(THREE, [[s * 1.1, -.66, 6.5], [s * 1.84, -.72, 5.3], [s * 2.27, -.62, 4.1], [s * 2.42, -.28, 3.15], [s * 2.4, .06, 2.75]], [.03, .055, .065, .06, .01], { sides: 6 }), color: 0x1f3f74 },
+      { geometry: strandGeometry(THREE, [[s * 1.72, .72, 4.75], [s * 1.95, .86, 4.2], [s * 2.07, .74, 3.55]], [.03, .09, .02], { sides: 6 }), color: 0x1f3f74 },
+      ...[0, 1, 2, 3, 4].map(k => ({ geometry: new THREE.SphereGeometry(.09 - (k % 2) * .03, 7, 5), color: 0x76a6e2, at: [s * (.3 + k * .17), 1.28 - k * .17, 5.6 - k * .22 + (k % 2) * .5] }))]);
+    pupils.push(addPainted(THREE, body, 'Whale pupil', [{ geometry: new THREE.SphereGeometry(.2, 12, 9), color: 0x12203a, size: [.4, 1.1, 1] }, { geometry: new THREE.SphereGeometry(.06, 8, 6), color: 0xffffff, at: [s * .07, .09, .07], size: [.4, 1, 1] }]));
+    pupils.at(-1).position.set(s * 2.17, .16, 4.2);
+    const lid = part(THREE, body, new THREE.SphereGeometry(.4, 14, 10), lambert(THREE, 0x3c6fb8), [s * 2.03, .36, 4.14], [.5, .5, 1.05], [0, 0, 0], 'Whale eyelid');
     lids.push(lid);
-    const fin = addGroup(THREE, body, 'Flipper', s * 2, -.9, 2.2);
-    part(THREE, fin, new THREE.IcosahedronGeometry(1, 1), blue, [s * .9, 0, -.4], [1.3, .18, .55], [0, s * -.4, s * -.3]);
+    const fin = addGroup(THREE, body, 'Flipper', s * 2, -.85, 2.2);
+    const line = [[0, 0, 0], [s * .8, -.15, -.35], [s * 1.7, -.35, -.95], [s * 2.4, -.5, -1.75]];
+    addPainted(THREE, fin, 'Flipper shape', [{ geometry: strandGeometry(THREE, line, [.09, .1, .08, .008], { sides: 12, flat: 6 }), color: 0x3a6fbc, low: 0xc8dcf0 },
+      ...[1, 2, 3].map(k => ({ geometry: new THREE.SphereGeometry(.09, 7, 5), color: 0x5a92da, at: [s * (.35 + k * .5), -.06 - k * .09, .28 - k * .3] }))]);
     fin.userData.side = s;
+    fins.push(fin);
   }
-  part(THREE, body, new THREE.ConeGeometry(.5, .9, 4), blue, [0, 1.75, -3.5], [.3, 1, 1.2], [-.5, 0, 0], 'Dorsal fin');
-  part(THREE, body, new THREE.TorusGeometry(1.6, .05, 4, 16, Math.PI * .7), dark, [0, -.55, 5.2], [1.2, 1, 1], [Math.PI / 2, 0, Math.PI * .15]); // a calm smile line
-  const fins = body.children.filter(c => c.name === 'Flipper');
-  // The tail: a stock and two wide flukes, on a pivot so it can sway and slap.
+  addPainted(THREE, body, 'Dorsal fin', [{ geometry: strandGeometry(THREE, [[0, 1.2, -2.7], [0, 1.72, -3.2], [0, 1.98, -3.75], [0, 1.9, -4.1]], [.45, .28, .12, .01], { sides: 9, flat: .4 }), color: 0x23477f, low: 0x35639f },
+    ...[0, 1, 2, 3].map(k => ({ geometry: new THREE.SphereGeometry(.16 - k * .025, 7, 5), color: 0x23477f, at: [0, .98 - k * .15, -4.7 - k * .5], size: [.7, .8, 1.2] })), { geometry: new THREE.TorusGeometry(.26, .09, 6, 14).rotateX(Math.PI / 2), color: 0x6fa2e0, at: [0, 1.86, 2.4], size: [1, .8, 1.2] }]);
+  // The tail: a stock and two wide, curved flukes, on a pivot so it can sway and slap.
   const tail = addGroup(THREE, root, 'Whale tail', 0, 0, -6.6);
-  part(THREE, tail, new THREE.CylinderGeometry(.45, .7, 1.6, 8).rotateX(Math.PI / 2), blue, [0, 0, -.6]);
-  for (const s of [-1, 1]) part(THREE, tail, new THREE.IcosahedronGeometry(1, 1), blue, [s * 1.4, 0, -1.6], [1.6, .14, .75], [0, s * .45, 0]);
-  // The spout: a column of water drops that rises and falls (hidden when still).
+  mix('Tail stock', tail, loftGeometry(THREE, [[.5, .47, .5, .46], [-.4, .36, .4, .36], [-1.1, .26, .28, .24], [-1.6, .1, .1, .1]], hide, { sides: 14 }));
+  const flukes = addGroup(THREE, tail, 'Flukes', 0, 0, -1.1);
+  addPainted(THREE, flukes, 'Fluke shape', [-1, 1].map(s => ({ geometry: strandGeometry(THREE, [[0, 0, .1], [s * .8, .02, -.15], [s * 1.7, .1, -.55], [s * 2.5, .22, -1.15], [s * 2.9, .3, -1.7]], [.05, .11, .09, .055, .006], { sides: 12, flat: 7 }), color: 0x2f5fa6, low: 0x5a92da })));
+  // The spout: a column of drops that rises, opens and falls back (hidden when still).
   const spout = addGroup(THREE, root, 'Spout', 0, 1.9, 2.4);
-  const water = lambert(THREE, 0xd8f2ff, { transparent: true, opacity: .8 });
-  for (let i = 0; i < 9; i++) part(THREE, spout, new THREE.IcosahedronGeometry(.28 - i * .015, 1), water, [Math.sin(i * 2.2) * .25 * (i / 9), i * .4, Math.cos(i * 2.2) * .25 * (i / 9)]);
-  spout.scale.setScalar(.01);
+  const DROPS = 54, water = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.17, 1), new THREE.MeshLambertMaterial({ color: 0xe4f6ff, emissive: 0x4a6f92, transparent: true, opacity: .85 }), DROPS), drop = new THREE.Object3D();
+  water.name = 'Spout water'; water.frustumCulled = false; water.raycast = () => {};
+  spout.add(water);
   spout.visible = false;
   const hit = createHitBox(THREE, root, { radius: 4.5, y: 0, name: 'Big Blue hit area' });
   hit.scale.set(.6, .45, 1.6);
   const at = new THREE.Vector3();
+  // What a film asks of her: `glad` (0..1, her eyes crinkle), `look` (-1..1, her eyes: + = forward).
+  const act = { glad: 0, look: 0 }, eased = { ...act };
   let clock = x * .3 + z * .2, w = { spout: 0, yawn: 0, slap: 0 }, want = { ...w }, slapped = false, sprayed = false;
   const reaction = createTapReaction({ duration: 2.6, variations: 3,
     apply(t, v) {
@@ -1205,26 +1217,39 @@ export function createBigBlue({ THREE, scene, sound = () => {}, reducedMotion = 
     rest() { want = { spout: 0, yawn: 0, slap: 0 }; } });
   const sounds = ['spout', 'yawn', 'tailSlap'];
   return {
-    id: 'big-blue', root, object: root, hit,
+    id: 'big-blue', root, object: root, hit, act,
     onTap() { const v = reaction.trigger(); sound(sounds[v]); },
     update(dt) {
       reaction.update(dt);
       for (const key of Object.keys(w)) w[key] = ease(w[key], want[key], dt, 6);
+      for (const key of Object.keys(act)) eased[key] = ease(eased[key], act[key], dt, 4, 1.5);
       const calm = reducedMotion() ? .4 : 1;
       clock += dt * .5;
       body.position.y = Math.sin(clock) * .15 * calm;
       body.rotation.x = Math.sin(clock * .8) * .02 * calm - w.slap * .08;
+      body.scale.set(1 + Math.sin(clock * .9) * .012 * calm, 1 + Math.sin(clock * .9) * .012 * calm, 1); // she breathes
       tail.position.y = body.position.y;
       tail.rotation.x = Math.sin(clock * 1.2) * .12 * calm - w.slap * .9;
+      flukes.rotation.x = Math.sin(clock * 1.2 - .9) * .22 * calm - w.slap * .35; // the flukes follow a little late
       for (const fin of fins) fin.rotation.z = fin.userData.side * Math.sin(clock * 1.4) * .15 * calm;
-      jaw.rotation.x = w.yawn * .45;
-      for (const lid of lids) lid.scale.y = .55 + w.yawn * .4 - w.spout * .15;
+      jaw.rotation.x = w.yawn * .45 + Math.sin(clock * .9) * .012 * calm;
+      const blink = Math.max(0, 1 - Math.abs((clock % 2.6) - .12) / .11);
+      for (const lid of lids) { const shut = Math.min(1, Math.max(blink, w.yawn * .85, .3 + eased.glad * .22 - w.spout * .15)); lid.scale.y = .42 + shut * .62; lid.position.y = .42 - shut * .24; }
+      for (const pupil of pupils) pupil.position.z = 4.2 + eased.look * .12 + Math.sin(clock * .6) * .03;
       spout.visible = w.spout > .02;
-      spout.scale.set(.6 + w.spout * .4, Math.max(.01, w.spout), .6 + w.spout * .4);
+      if (spout.visible) {
+        for (let i = 0; i < DROPS; i++) { // each drop flies up, spreads and falls back, again and again
+          const t = (clock * 1.5 + i / DROPS) % 1, a = i * 2.4, rise = 4 * t * (1 - t * .78) * 1.15, out = .12 + t * t * 1.5;
+          drop.position.set(Math.sin(a) * out, Math.max(0, rise * 3.3 * w.spout), Math.cos(a) * out);
+          drop.scale.setScalar((.55 + (i % 4) * .2) * Math.min(1, t * 8, (1 - t) * 5) * w.spout + .001); drop.updateMatrix();
+          water.setMatrixAt(i, drop.matrix);
+        }
+        water.instanceMatrix.needsUpdate = true;
+      }
       if (w.spout > .7 && !sprayed) { sprayed = true; onSpout(spout.localToWorld(at.set(0, 3.2, 0))); }
       if (w.slap > .9 && !slapped) { slapped = true; onSplash(tail.localToWorld(at.set(0, 0, -1.6))); }
     },
-    reset() { reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+    reset() { reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0; for (const key of Object.keys(act)) act[key] = eased[key] = 0; },
   };
 }
 
