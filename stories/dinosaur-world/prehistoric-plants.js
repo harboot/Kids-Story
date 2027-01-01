@@ -1,9 +1,9 @@
 // Reusable procedural plants for Mesozoic dioramas. The scene chooses the mix,
 // size and density for the species' actual habitat rather than reusing one forest.
-export function createPlantLibrary(THREE,scene,kit){
+export function createPlantLibrary(THREE,scene,kit,{lowDetail=false}={}){
   const {mesh,matte,round,facet}=kit;
   const trunk=new THREE.CylinderGeometry(.58,1,1,9),branch=new THREE.CylinderGeometry(.36,1,1,7);
-  const crown=new THREE.IcosahedronGeometry(1,1),distantCrown=new THREE.IcosahedronGeometry(1,0),frond=new THREE.SphereGeometry(1,8,5);
+  const crown=new THREE.IcosahedronGeometry(1,1),distantCrown=new THREE.IcosahedronGeometry(1,0),frond=new THREE.SphereGeometry(1,lowDetail?4:8,lowDetail?3:5);
   const bark=matte(0x6f5139),barkDark=matte(0x503c2c),barkLight=matte(0x9b7751);
   const greens=[matte(0x2b573b),matte(0x3c7044),matte(0x54804a),matte(0x759650),matte(0x9bad60)];
   const make=(geo,mat,x,y,z,sx,sy,sz,p=scene)=>mesh(geo,mat,x,y,z,sx,sy,sz,p);
@@ -90,8 +90,8 @@ export function createPlantLibrary(THREE,scene,kit){
   }
   return {tree,fern,cycad,horsetail};
 }
-export function createFeedingPatch(THREE,scene,kit,{x,z,y=0,size=1}){
-  const plants=createPlantLibrary(THREE,scene,kit);
+export function createFeedingPatch(THREE,scene,kit,{x,z,y=0,size=1,lowDetail=false}){
+  const plants=createPlantLibrary(THREE,scene,kit,{lowDetail});
   plants.fern({x,z,y,size:size*1.12,leaves:6});
   plants.cycad({x:x+.35*size,z:z-.25*size,y,size:size*.76});
 }
