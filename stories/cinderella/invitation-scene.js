@@ -55,8 +55,8 @@ export const WONDER_CINEMATICS = Object.freeze({
 /** Close-ups of what is small or far away. */
 const near = (look, angle, distance, height, more) => closeUpPlan({ look, angle, distance, height, from: INVITATION_POSE, ...more });
 export const INVITATION_CLOSE_UPS = Object.freeze({
-  house: near([-1.6, 3.4, -8], .12, 6.4, .6), well: near([-8.4, 1.3, -3.9], 1, 4.2, 1.1, { lift: 1.8 }), tree: near([-8.8, 2.3, 1.6], 1.35, 4.6, .6), washing: near([-6.4, 1.4, 6.4], 1.35, 3.8, .7, { lift: .6 }), dovecote: near([10.2, 2.9, -3.6], -.6, 4.3, .5),
-  topiary: near([5.3, 1.3, -7.2], -.1, 4, .9, { lift: 2.3 }), pumpkins: near([-1.9, .5, 9.4], .55, 3.6, 1.6, { lift: .5 }), geese: near([4.6, .4, 9.2], -.5, 3.8, 1.6, { lift: .5 }), 'flower-cart': near([8.9, .9, 6.2], -.9, 3.6, 1.2), cat: near([.95, .5, -3.5], .1, 2.7, 1), mice: near([.9, .35, 1.2], .5, 2.5, 1.2),
+  house: near([-1.6, 3.4, -8], .12, 6.4, .6), well: near([-8.4, 1.3, -3.9], .5, 4.2, 1, { lift: 1.6 }), tree: near([-8.8, 2.3, 1.6], 1.35, 4.6, .6), washing: near([-6.4, 1.4, 6.4], 1.35, 3.8, .7, { lift: .6 }), dovecote: near([10.2, 2.9, -3.6], -.6, 4.3, .5),
+  topiary: near([5.3, 1.3, -7.2], .25, 4, .9, { lift: 1.9 }), pumpkins: near([-1.9, .5, 9.4], .55, 3.6, 1.6, { lift: .5 }), geese: near([4.6, .4, 9.2], -.5, 3.8, 1.6, { lift: .5 }), 'flower-cart': near([8.9, .9, 6.2], -.9, 3.6, 1.2), cat: near([.95, .5, -3.5], .1, 2.7, 1), mice: near([.9, .35, 1.2], .5, 2.5, 1.2),
 });
 
 export function createInvitationScene({ THREE, scene, audio }) {

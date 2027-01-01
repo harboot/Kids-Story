@@ -1,7 +1,9 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { smooth } from '../../core/story-timeline.js';
+import { createPainter } from '../../core/painter.js';
 import { buildCity, createStrollers } from './city.js';
+import { addAwning, addMarket } from './market.js';
 import { TAU, chance, createInstances, createPropSet, createReaction, lambert } from './props.js';
 
 // The bazaar (scene 1): the cloth stall of Aladdin's mother in the middle, and round it spices,
@@ -22,20 +24,33 @@ export const shapesOf = (THREE, kit) => object => {
   return [(color, x, y, z, w, h, d) => mesh(box, matte(color), x, y, z, w, h, d, object), (color, x, y, z, a, b = a, c = a) => mesh(round, matte(color), x, y, z, a, b, c, object),
     (color, x, y, z, top, low, h, sides = 12) => mesh(new THREE.CylinderGeometry(top, low, h, sides), matte(color), x, y, z, 1, 1, 1, object)];
 };
-/** A striped roof on four posts, `w` wide and `d` deep, its front edge lower than its back. */
-function addAwning(own, object, { w, d, y, z = 0, color, stripes = 8 }) {
-  const [part, , pipe] = own(object), wide = w / stripes;
-  for (const x of [-w / 2 + .08, w / 2 - .08]) for (const s of [-1, 1]) pipe(0x9a6440, x, (y - .05) / 2, z + s * (d / 2 - .12), .05, .065, y - .05);
-  for (let i = 0; i < stripes; i++) { const x = -w / 2 + wide * (i + .5), tint = i % 2 ? 0xfff4dc : color; part(tint, x, y, z, wide, .06, d + .3).rotation.x = .1; part(tint, x, y - .24 - (d + .3) * .05, z + d / 2 + .16, wide * .94, .3, .05); }
+/** The counter: planks, a cloth that hangs over its front in folds, and Mother's sewing things. */
+function buildCounter(THREE, object, z, top, half) {
+  const paint = createPainter(THREE), cube = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 1), pipe = new THREE.CylinderGeometry(1, 1, 1, 12), bowl = new THREE.CylinderGeometry(.19, .14, .16, 14);
+  for (let i = 0; i < 4; i++) paint.add(cube, [0xbd7e4c, 0xb07142, 0xc48752, 0xb5764a][i], { at: [0, top - .05, z - .357 + i * .238], scale: [half * 2, .1, .225] });
+  // The folds: narrow strips, turned this way and that, with a golden hem.
+  for (let i = 0; i < 26; i++) { const x = -half + .075 + i * (half * 2 - .15) / 25, turn = i % 2 ? .42 : -.42, tint = Math.floor(i / 2) % 2 ? 0x2a9a9c : 0x23888c; paint.add(cube, tint, { at: [x, .52, z + .47], turn: [0, turn, 0], scale: [.17, .72, .02] }).add(cube, 0xffc93c, { at: [x, .185, z + .472], turn: [0, turn, 0], scale: [.172, .06, .026] }); }
+  paint.add(cube, 0xfff0d0, { at: [0, top - .1, z + .5], scale: [half * 2 + .04, .12, .03] });
+  for (let i = 0; i < 13; i++) paint.add(ball, i % 2 ? 0xe8506a : 0xffc93c, { at: [-half + .15 + i * (half * 2 - .3) / 12, top - .2, z + .51], scale: [.035, .05, .03] });
+  // At her end: a basket of yarn, spools, a pincushion and scissors. At the other: folded cloth and a brass bell.
+  paint.add(bowl, 0xc89050, { at: [-1.72, top + .08, z + .3] }); [[-1.8, 0xf0406a], [-1.66, 0x22b8c8], [-1.73, 0xffb52e]].forEach(([x, tint], i) => paint.add(ball, tint, { at: [x, top + .19 + .05 * (i > 1), z + .26 + .1 * (i % 2)], scale: [.085, .085, .085] }));
+  [0xf0406a, 0x7cc458, 0x7a5ac8].forEach((tint, i) => { const x = -1.36 + i * .12; paint.add(pipe, tint, { at: [x, top + .07, z + .36], scale: [.04, .09, .04] }); for (const y of [.015, .125]) paint.add(pipe, 0xf0d8a8, { at: [x, top + y, z + .36], scale: [.05, .02, .05] }); });
+  for (const s of [-1, 1]) paint.add(cube, 0xc8d0d8, { at: [-1.0, top + .015, z + .37], turn: [0, 1.2 + s * .22, 0], scale: [.025, .014, .26] });
+  for (let i = 0; i < 4; i++) paint.add(cube, [0x3f7ac8, 0xfff0d0, 0xf07a3c, 0x5ab868][i], { at: [1.66, top + .04 + i * .075, z + .3], turn: [0, .08 * (i % 2 ? 1 : -1), 0], scale: [.4 - i * .02, .07, .28] });
+  paint.add(new THREE.SphereGeometry(.075, 12, 6, 0, TAU, 0, Math.PI / 2), 0xf0b83c, { at: [1.28, top, z + .36], scale: [1, 1.2, 1] }).add(ball, 0xffe08a, { at: [1.28, top + .1, z + .36], scale: [.02, .02, .02] });
+  // Behind the counter: a chest with her best silks, and two tall baskets of carpets.
+  paint.add(cube, 0x7a4a30, { at: [1.1, .3, -3.05], scale: [1.1, .55, .5] }).add(cube, 0xf0b83c, { at: [1.1, .3, -2.795], scale: [.14, .16, .02] }); for (const x of [.66, 1.54]) paint.add(cube, 0xc8943c, { at: [x, .3, -3.05], scale: [.07, .57, .52] });
+  for (const [x, n] of [[-1.3, 0], [-1.05, 1], [-1.2, 2]]) paint.add(pipe, [0xb8304a, 0x2a6a8a, 0xf0b030][n], { at: [x, .75, -3.0 + .12 * n], turn: [0, n, .08 * (n - 1)], scale: [.1, 1.4, .1] });
+  paint.add(new THREE.CylinderGeometry(.36, .28, .5, 14), 0xc89050, { at: [-1.18, .25, -2.95] });
+  paint.mesh('Counter', object, { flatShading: true });
 }
 
 /** The cloth stall. `flutter` (0..1) makes the hanging silks wave and the rolls hop. */
 function createStall(THREE, scene, kit, own) {
   const object = addGroup(THREE, scene, 'Cloth stall'), [part] = own(object), { z, top, half } = B.counter;
-  addAwning(own, object, { w: 4.6, d: 2.3, y: 3.1, z: -2.25, color: 0xe8504a, stripes: 10 });
-  part(0xb87848, 0, top - .05, z, half * 2, .1, .95); part(0x9a6040, 0, .45, z, half * 2 - .2, .82, .72);
-  for (let i = 0; i < 7; i++) part(i % 2 ? 0xffc93c : 0x2a9a9c, -1.68 + i * .56, .5, z + .375, .4, .5, .03); part(0xfff0d0, 0, top - .16, z + .49, half * 2, .16, .03);
-  part(0x9a6440, 0, 2.78, -3.08, 4.4, .07, .07);
+  addAwning(THREE, object, { w: 4.6, d: 2.3, y: 2.95, z: -2.25, color: 0xe8504a, stripes: 10 });
+  part(0x9a6040, 0, .45, z, half * 2 - .2, .82, .72); part(0x9a6440, 0, 2.78, -3.08, 4.4, .07, .07);
+  buildCounter(THREE, object, z, top, half);
   const places = []; for (const s of [-1, 1]) for (const [dx, dy] of [[0, 0], [.29, 0], [.58, 0], [.145, .25], [.435, .25], [.29, .5]]) places.push([s * (.98 + dx), top + .14 + dy, z]);
   const rolls = createInstances(THREE, object, 'Cloth rolls', new THREE.CylinderGeometry(.14, .14, .8, 12).rotateX(Math.PI / 2), kit.matte(0xffffff), 12), cores = createInstances(THREE, object, 'Roll ends', new THREE.CylinderGeometry(.06, .06, .84, 8).rotateX(Math.PI / 2), kit.matte(0xfff4dc), 12), silks = createInstances(THREE, object, 'Hanging silks', new THREE.BoxGeometry(.52, .5, .025).translate(0, -.25, 0), lambert(THREE, 0xffffff, { emissive: 0x201818 }), 21);
   places.forEach((_, i) => rolls.color(i, SILK[(i * 3 + 1) % 7])); for (let i = 0; i < 21; i++) silks.color(i, SILK[i % 7]);
@@ -52,7 +67,7 @@ function createStall(THREE, scene, kit, own) {
 function addProps(THREE, scene, kit, own, { prop }) {
   const { mesh, matte } = kit, wood = 0xb87848, dark = 0x7a4a30, clay = 0xd8885c, brass = 0xf0b83c;
   prop('spice-stall', 'Spice stall', B.spices, .5, { y: 1.2, radius: 1.4 }, 'spices', object => { // six hills of spice; a tap puffs them up
-    const [part, , pipe] = own(object), tints = [0xe8502c, 0xffb82c, 0x9a5a2c, 0xc8d83c, 0xf07a4c, 0x7a3f28]; addAwning(own, object, { w: 3.2, d: 2, y: 2.8, z: -.1, color: 0xf0a030 });
+    const [part, , pipe] = own(object), tints = [0xe8502c, 0xffb82c, 0x9a5a2c, 0xc8d83c, 0xf07a4c, 0x7a3f28]; addAwning(THREE, object, { w: 3.2, d: 2, y: 2.7, z: -.1, color: 0xf0a030 });
     part(wood, 0, .72, .1, 3, .1, 1.3); part(dark, 0, .36, .1, 2.8, .66, 1.1); const spots = tints.map((_, i) => [(i % 3 - 1) * .92, .78, i < 3 ? .42 : -.22]);
     spots.forEach(([x, y, z]) => pipe(0xf0dcb0, x, y + .06, z, .36, .28, .14, 14)); for (const x of [-1.9, 1.95]) { mesh(kit.round, matte(0xe0c090), x, .34, .7, .36, .4, .36, object); mesh(kit.round, matte(x < 0 ? 0xffb82c : 0xe8502c), x, .68, .7, .26, .12, .26, object); }
     const hills = createInstances(THREE, object, 'Spice hills', new THREE.ConeGeometry(.31, .5, 14).translate(0, .25, 0), matte(0xffffff), 6), dust = createInstances(THREE, object, 'Spice dust', new THREE.IcosahedronGeometry(.075, 0), lambert(THREE, 0xffffff, { emissive: 0x281c10 }), 60);
@@ -124,7 +139,7 @@ export function buildCamel(THREE, kit, own, object) {
 
 export function createBazaar(THREE, scene, kit, { sound = () => {} } = {}) {
   const own = shapesOf(THREE, kit), city = buildCity(THREE, scene, kit), strollers = createStrollers(THREE, scene, kit), stall = createStall(THREE, scene, kit, own), set = createPropSet(THREE, scene, sound);
-  addProps(THREE, scene, kit, own, set);
+  addProps(THREE, scene, kit, own, set); addMarket(THREE, scene);
   const flutter = createReaction(() => sound('silk')), hit = createHitBox(THREE, stall.object, { y: 1.5, radius: 1.5, name: 'Cloth stall hit area' }); hit.position.z = -2.7;
   let time = 0;
   return {
