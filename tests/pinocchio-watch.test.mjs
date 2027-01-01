@@ -31,7 +31,7 @@ const coast = (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.wha
 checkFilms(story, { workshop: { ground: openRoom }, alive: { ground: openRoom, travel: 1.5 }, square: { ground: houses }, show: { ground: theatre, hero: 'Pinocchio' }, treehouse: { ground: woods, hero: 'Pinocchio' }, playtime: { ground: fair, hero: 'Pinocchio' }, shore: { ground: coast, hero: 'Pinocchio' }, belly: { ground: () => 0, hero: 'Pinocchio' }, swim: { ground: swimGround, hero: 'Swimmers' }, home: { ground, hero: 'Pinocchio' } }, { hero: 'Geppetto', characters: ['Geppetto', 'Pinocchio', 'Stella', 'Bruno'],
   // (scene 9: he is thrown off the boat; and his place is measured from his boy's, who leaps and turns)
   // (scene 6: the trampoline throws him up at a real leap's speed, and he lands on it again)
-  splashes: { playtime: [40.2, ...FILM_LEAPS].flatMap(at => [at, at + FILM_LEAP]).map(at => ({ name: 'Pinocchio', at })), swim: [17, 19.7, 20, 31, 31.8].map(at => ({ name: 'Geppetto', at })), shore: SHORE_FILM_SPLASH.map(at => ({ name: 'Pinocchio', at })) } }); // he springs off the rock and hits the water
+  splashes: { playtime: [40.2, ...FILM_LEAPS].flatMap(at => [at, at + FILM_LEAP]).map(at => ({ name: 'Pinocchio', at })), swim: [17, 17.1, 18, 18.1].map(at => ({ name: 'Geppetto', at })), shore: SHORE_FILM_SPLASH.map(at => ({ name: 'Pinocchio', at })) } }); // he springs off the rock and hits the water
 
 test('alive: Geppetto sleeps sitting on the barrel, then stands; the puppet\'s eyes stay shut until he lives', () => {
   const factories = story.load().sceneFactories;

@@ -5,16 +5,19 @@ import { createStoryClock, createActionClock, createStoryTap, hold, span, smooth
 import { createPathMover } from '../../core/path-mover.js';
 import { addGroup } from '../../core/geometry.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
-import { batchStaticMeshes } from '../../core/static-batch.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createSplash } from '../../core/effects/splash.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { metadata } from './metadata.js';
-import { mergeRigidParts } from './merge-parts.js';
+import { mergeColoredParts } from './merge-parts.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createSwimFilm } from './swim-watch.js';
 import { createBigBlue, createChirp, createGeppetto, createMusicNotes, createPinocchio } from './characters.js';
+import { addPainted, crateParts, lobeGeometry } from './finish.js';
+import { createNightLand } from './shore.js';
+import { createSunShadows } from './light.js';
+import { createCloseUps } from './close-up.js';
 import { createBreakingBoat, createDolphins, createGulls, createHomeShore, createRoughSea } from './swim.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'swim');
@@ -34,7 +37,7 @@ export const SWIM_LAYOUT = Object.freeze({
   chirp: { x: -2.2, z: 3.2, yaw: .3 }, // on a floating crate
   dolphins: { x: 5.4, z: -4.6, radius: 2.3 },
   gulls: { x: 1.4, y: 4.4, z: -3.4, radius: 3 },
-  whale: { x: -15, z: -14, yaw: 2.4, scale: 1.25, float: -1.1 },
+  whale: { x: -15, z: -14, yaw: 2.4, scale: 1.25, float: -.45, lift: .1 },
   shore: { toShore: 2.6, distance: 26 },
   crowd: { x: 12.1, z: -20.1 }, // the villagers on the beach
 });
@@ -77,6 +80,16 @@ export const PADDLE_CINEMATIC = Object.freeze({
   ]),
 });
 
+// Close-ups of the small and the far things (close-up.js).
+export const SWIM_CLOSE_UPS = Object.freeze({
+  chirp: { look: [L.chirp.x, .85, L.chirp.z], angle: .3, distance: 2.5, height: .9 },
+  dolphins: { look: [L.dolphins.x, .8, L.dolphins.z], angle: .5, distance: 5.2, height: 1.5, hold: 2.6 },
+  gulls: { look: [L.gulls.x, L.gulls.y - .2, L.gulls.z], angle: .1, distance: 5, height: -.6, hold: 2.6 },
+  'big-blue': { look: [L.whale.x + 1.4, 1.7, L.whale.z - 1], angle: .9, distance: 11.5, height: 1.8, lead: 1.4, hold: 3, back: 1.7 },
+  villagers: { look: [V.x, 1.5, V.z], angle: -.52, distance: 6, height: 1.7, lead: 1.3, hold: 2.8, back: 1.6 },
+  lighthouse: { look: [22.9, 6.2, -16.4], angle: -.75, distance: 10.5, height: 1.2, lead: 1.4, hold: 2.6, back: 1.7 },
+});
+
 // How the two lie in the water (in the swimmers' space, +z is forward).
 const PRONE = Object.freeze({ y: -.2, z: -.7, pitch: 1.25 }); // Pinocchio, swimming on his front
 const RIDE = Object.freeze({ y: -.12, z: -1.6, pitch: 1.12 }); // Geppetto, lying on his back
@@ -85,9 +98,8 @@ const RIDE = Object.freeze({ y: -.12, z: -1.6, pitch: 1.12 }); // Geppetto, lyin
 // of wood, carries Geppetto on his back all the way to the shore.
 export function createSwimScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const { mesh, matte } = kit;
-  setupSceneLighting(THREE, scene, {
+  const kit = createSceneKit(THREE, scene);
+  const { sun } = setupSceneLighting(THREE, scene, {
     sky: DAWN.sky, fog: [40, 120], fogColor: DAWN.fog,
     hemisphere: [0xf2ecff, 0x7a8a9a, 2.1],
     sun: { color: 0xffd8a8, intensity: 1.7, position: [-12, 9, -6] }, // the rising sun
@@ -100,34 +112,29 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
   const at = new THREE.Vector3();
   const calmly = () => (reducedMotion() ? .4 : 1);
 
-  buildSky(THREE, scene, kit);
-  const sea = createRoughSea(ctx, L.shore);
+  buildSky(THREE, scene);
+  const sea = createRoughSea(ctx, { ...L.shore, glow: [-.803, -.596] });
   const { height } = sea;
   const shore = createHomeShore(ctx, L.shore);
   const boat = createBreakingBoat(ctx, { ...B, height });
   const dolphins = createDolphins(ctx, { ...L.dolphins, height });
   const gulls = createGulls(ctx, L.gulls);
   // Rocks far out in the open sea, all round (decoration).
-  const rocks = addGroup(THREE, scene, 'Sea rocks');
-  const stone = [0x7a7484, 0x8a8290, 0x6a6676].map(matte), moss = matte(0x7a9a62);
-  for (const [a, r, s] of [[-.9, 27, 2.4], [-.2, 31, 3.4], [.5, 25, 1.8], [1.2, 30, 3], [1.75, 27, 2], [-1.5, 32, 3.2]]) {
-    const x = Math.sin(a) * r, z = Math.cos(a) * r;
-    mesh(kit.round, stone[Math.round(r) % 3], x, s * .4, z, s, s * 1.2, s * .9, rocks);
-    mesh(kit.round, stone[(Math.round(r) + 1) % 3], x + s * .9, 0, z + s * .4, s * .6, s * .6, s * .6, rocks);
-    mesh(kit.round, moss, x, s * 1.35, z, s * .6, s * .3, s * .55, rocks);
-  }
-  batchStaticMeshes(THREE, rocks);
+  addPainted(THREE, scene, 'Sea rocks', [[-.9, 27, 2.4], [-.2, 31, 3.4], [.5, 25, 1.8], [1.2, 30, 3], [1.75, 27, 2], [-1.5, 32, 3.2]].flatMap(([a, r, s], k) => {
+    const x = Math.sin(a) * r, z = Math.cos(a) * r, lobe = (seed, at, size, color, low) => ({ geometry: lobeGeometry(THREE, seed, 2), color, low, at, size });
+    return [lobe(k + 1, [x, s * .35, z], [s, s * 1.25, s * .9], 0xa49cac, 0x4c4c60), lobe(k + 3, [x + s * .9, 0, z + s * .4], [s * .6, s * .65, s * .6], 0x928a9c, 0x44465a), lobe(k + 5, [x - s * .7, -.1, z - s * .3], [s * .5, s * .45, s * .5], 0x9a92a2, 0x44465a), lobe(k + 2, [x, s * 1.3, z], [s * .62, s * .34, s * .56], 0x9ab878, 0x5c7a58)];
+  }));
 
   // Big Blue in the open sea, watching them go home (the largest figure).
   const whale = createBigBlue({ ...ctx,
     onSpout: point => sparkles.emit(point, { amount: 24, spread: 1.4, speed: 1, size: .12, life: 1.8, tint: 0xe8f6ff }),
     onSplash: point => splash.emit(at.set(point.x, 0, point.z), { amount: 30, speed: 4, spread: 1.6, size: .2 }),
   }, { ...L.whale, y: L.whale.float });
+  whale.root.rotation.order = 'YXZ'; whale.root.rotation.x = -L.whale.lift;
 
   // Chirp on a floating crate. Tap: he turns toward the shore and chirps the way.
   const crate = addGroup(THREE, scene, 'Chirp crate', L.chirp.x, 0, L.chirp.z, L.chirp.yaw);
-  mesh(kit.box, matte(0x9a6a40), 0, .1, 0, .9, .5, .8, crate);
-  for (const y of [-.05, .27]) for (const s of [-1, 1]) mesh(kit.box, matte(0x6a4a2c), 0, y, s * .4, .94, .07, .04, crate);
+  addPainted(THREE, crate, 'Crate planks', crateParts(THREE, .9, .5, .8)).position.y = -.15;
   const chirp = createChirp(ctx, { x: 0, y: .35, z: 0, perch: false, parent: crate });
   const toShoreYaw = Math.atan2(V.x - L.chirp.x, V.z - L.chirp.z) - L.chirp.yaw;
   let pointFor = 0, chirpYaw = 0, crateClock = 0;
@@ -149,7 +156,7 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
   // The two swimmers: Pinocchio in the water, Geppetto on his back.
   const pair = addGroup(THREE, scene, 'Swimmers', ...[HOME.x, 0, HOME.z], HOME.yaw);
   const pinocchio = createPinocchio(ctx, { alive: true, parent: pair });
-  const geppetto = createGeppetto(ctx, { carve: false, parent: pair });
+  const geppetto = createGeppetto(ctx, { carve: false, expressive: true, parent: pair });
   const pTurn = createRigRotator(pinocchio.character), gTurn = createRigRotator(geppetto.character);
   let chisel = null;
   geppetto.root.traverse(node => { if (node.name === 'Chisel') chisel = node; });
@@ -175,13 +182,13 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
     ready: () => clock.settled && !dash.active && !swimReaction.active, playing: () => dash.active,
     start: () => { dash.start(); sound('yes'); sound('paddle'); },
     react: () => { const v = swimReaction.trigger(); sound(v ? 'giggle' : 'paddle'); } });
-  const pinocchioTarget = { ...pinocchio, hit: pHit, cinematic: () => (film.playing ? null : story.cinematic()), onTap: story.onTap };
+  const pinocchioTarget = { ...pinocchio, hit: pHit, cinematic: () => (film.playing || closeUps.playing ? null : story.cinematic()), onTap: story.onTap };
   const geppettoTarget = { ...geppetto, hit: gHit, onTap() { if (rideReaction.trigger()) sound('hello'); else hug(); } };
 
-  let heading = B.yaw, stroke = 0, spray = 0, prone = 0, ride = 0, sit = 1, flail = 0;
+  let heading = B.yaw, spin = 0, stroke = 0, spray = 0, prone = 0, ride = 0, sit = 1, flail = 0;
   // The story, played by the film (swim-watch.js); at rest it has all happened.
-  let filmAt = 0, was = 0;
-  const rest = () => { heading = HOME.yaw; clock.update(S.settle); };
+  let filmAt = 0, was = 0, rowing = 0;
+  const rest = () => { heading = HOME.yaw; spin = 0; clock.update(S.settle); };
   const swimmers = {
     update(dt) {
       const before = was, t = film.playing ? (was = filmAt) : clock.update(dt), calm = calmly();
@@ -203,6 +210,8 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
         if (passed(S.cheer)) shore.villagers.onTap();
       }
       if (dash.passed(PADDLE.cheer)) shore.villagers.onTap();
+      rowing = film.playing ? sit * smooth((S.crack - .1 - t) / .4) : 0;
+      boat.row(rowing, stroke * .5);
       boat.apart(smooth((t - S.crack) / 1.6));
       shore.light(clamp(span(t, S.lanterns)));
 
@@ -218,8 +227,10 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
       }
       const go = dashing >= 0 ? hold(dashing, PADDLE.forward, 1.6) * 1.8 * calm : 0; // ahead with all his might, and back while the camera is at the beach
       x += Math.sin(HOME.yaw) * go; z += Math.cos(HOME.yaw) * go;
-      heading = reducedMotion() ? HOME.yaw : turnToward(heading, heading + Math.atan2(Math.sin(goal - heading), Math.cos(goal - heading)), dt);
-      if (Math.abs(Math.sin((heading - HOME.yaw) / 2)) < 1e-6) heading = HOME.yaw;
+      const off = Math.atan2(Math.sin(goal - heading), Math.cos(goal - heading)), wish = Math.max(-2.2, Math.min(2.2, off * 3.5));
+      spin += Math.max(-dt * 7, Math.min(dt * 7, wish - spin)); // he turns with an easy start and stop
+      heading += spin * dt;
+      if (reducedMotion() || (Math.abs(Math.sin((heading - HOME.yaw) / 2)) < .002 && goal === HOME.yaw && Math.abs(spin) < .05)) { heading = HOME.yaw; spin = 0; }
       prone = smooth((leap - .3) / .7);
       ride = smooth(span(t, S.climb));
       const water = height(x, z);
@@ -232,11 +243,11 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
       const over = clamp(span(t, S.fall));
       sit = 1 - smooth(over * 1.6);
       flail = smooth(over) * (1 - ride);
-      const [ax, az] = bow(-.55);
+      const [ax, az] = bow(-.35);
       if (ride < 1) {
         pair.updateMatrixWorld();
         const gx = lerp(ax, OVERBOARD.x, smooth(over)), gz = lerp(az, OVERBOARD.z, smooth(over));
-        at.set(gx, lerp(height(B.x, B.z) - .68, height(gx, gz) - 1.2, smooth(over)) + Math.sin(Math.PI * over) * .7, gz);
+        at.set(gx, lerp(height(B.x, B.z) - .72, height(gx, gz) - 1.2, smooth(over)) + Math.sin(Math.PI * over) * .7, gz);
         pair.worldToLocal(at);
         geppetto.root.position.set(at.x * (1 - ride), lerp(at.y, RIDE.y, ride) + Math.sin(Math.PI * ride) * .25, lerp(at.z, RIDE.z, ride));
         const apartYaw = Math.atan2(Math.sin(B.yaw - heading), Math.cos(B.yaw - heading));
@@ -259,7 +270,7 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
       const calm = calmly(), beat = Math.sin(stroke) * calm, kick = Math.sin(stroke * 1.4) * calm;
       for (const [side, sign] of [['left', 1], ['right', -1]]) {
         const arm = prone * (side === 'left' ? 1 - w.wave : 1);
-        pTurn(`${side}Shoulder`, (-1.8 + sign * beat * .95) * arm); pTurn(`${side}Elbow`, -.25 * arm);
+        pTurn(`${side}Shoulder`, (-1.8 + sign * beat * 1.05) * arm, 0, sign * Math.max(0, sign * Math.cos(stroke)) * .45 * arm * calm); pTurn(`${side}Elbow`, -.25 * arm);
         pTurn(`${side}Hip`, sign * kick * (.25 + .15 * w.paddle) * prone); pTurn(`${side}Knee`, .2 * prone);
       }
       pTurn('leftShoulder', -2.9 * w.wave, 0, .5 * w.wave); pTurn('leftElbow', Math.sin(stroke * 1.2) * .3 * w.wave);
@@ -273,17 +284,22 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
         gTurn(`${side}Elbow`, -.8 * sit - .3 * flail - (.35 + .75 * w.hug) * arm);
         gTurn(`${side}Hip`, -1.45 * sit + sign * wave * .2 * (flail + grip) * (1 - w.hug)); gTurn(`${side}Knee`, 1.5 * sit + .25 * (flail + grip));
       }
+      if (rowing > .001) { // leaning into the oars
+        const back = Math.cos(stroke * .5) * calm;
+        for (const [side, sign] of [['left', 1], ['right', -1]]) { gTurn(`${side}Shoulder`, (-.35 - back * .3) * rowing, 0, sign * .1 * rowing); gTurn(`${side}Elbow`, (.1 + back * .4) * rowing); }
+        gTurn('spine', (.05 + back * .16) * rowing);
+      }
       gTurn('rightShoulder', -2.9 * w.greet, 0, -.6 * w.greet); gTurn('rightElbow', Math.sin(stroke * 1.2) * .35 * w.greet);
       gTurn('spine', -.15 * grip); gTurn('head', -.15 * flail - (1.15 - .5 * w.hug) * grip, 0, .2 * w.hug);
     },
     reset() {
       clock.reset(); dash.reset(); story.reset(); swimReaction.reset(); rideReaction.reset();
-      heading = B.yaw; stroke = spray = prone = ride = flail = 0; sit = 1;
+      heading = B.yaw; spin = stroke = spray = prone = ride = flail = 0; sit = 1;
       for (const key of Object.keys(w)) w[key] = want[key] = 0;
     },
   };
   const film = createSwimFilm({
-    boat: B, meet: MEET, chirp: L.chirp, village: V,
+    boat: B, meet: MEET, chirp: L.chirp, village: V, hero: pinocchio, papa: geppetto, cricket: chirp, whale,
     at: seconds => { filmAt = seconds; },
     start() {
       sparkles.clear(); notes.clear(); splash.clear();
@@ -293,11 +309,14 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
     },
   });
 
-  const targets = [pinocchioTarget, geppettoTarget, chirpTarget, dolphins, whale, gulls, shore.villagers, shore.lighthouse, boat];
-  const things = [sea, swimmers, pinocchio, geppetto, chirpTarget, boat, dolphins, gulls, whale, shore];
-  mergeRigidParts(THREE, scene); // fewer draw calls on phones
+  const closeUps = createCloseUps({ ready: () => !film.playing && clock.settled && !dash.active });
+  const targets = [pinocchioTarget, geppettoTarget, chirpTarget, dolphins, whale, gulls, shore.villagers, shore.lighthouse, boat].map(target => (SWIM_CLOSE_UPS[target.id] ? closeUps.wrap(target, SWIM_CLOSE_UPS[target.id]) : target));
+  const things = [closeUps, sea, swimmers, pinocchio, geppetto, chirpTarget, boat, dolphins, gulls, whale, shore];
+  mergeColoredParts(THREE, scene); // fewer draw calls on phones
   swimmers.reset();
   rest();
+  things.push(createSunShadows(ctx, sun, { center: [-2, 0], half: 6.5, intensity: .42 }));
+  sea.water.receiveShadow = true;
   return Object.assign(template.complete({
     tapTargets: targets.map(toTapTarget), music: MUSIC.swim,
     update(dt) {
@@ -310,8 +329,7 @@ export function createSwimScene({ THREE, scene, audio, reducedMotion = () => fal
 }
 
 // The dawn sky: blue above, gold round the rising sun, pink clouds, far blue mountains.
-function buildSky(THREE, scene, kit) {
-  const { mesh, matte } = kit;
+function buildSky(THREE, scene) {
   const sunAt = new THREE.Vector3(-62, 9, -46), sunYaw = Math.atan2(sunAt.x, sunAt.z);
   const geometry = new THREE.SphereGeometry(100, 28, 14), low = new THREE.Color(DAWN.horizon), high = new THREE.Color(DAWN.sky), gold = new THREE.Color(DAWN.glow), c = new THREE.Color(), colors = [];
   const p = geometry.attributes.position;
@@ -329,18 +347,15 @@ function buildSky(THREE, scene, kit) {
   sun.name = 'Rising sun';
   sun.position.copy(sunAt);
   scene.add(sun);
-  const far = addGroup(THREE, scene, 'Clouds and mountains');
-  const cloud = [0xffe4d8, 0xffd2c4].map(matte), peak = [0x8a94b8, 0x9aa2c2].map(matte);
-  for (let k = 0; k < 9; k++) {
+  const clouds = Array.from({ length: 9 }, (_, k) => {
     const a = k / 9 * Math.PI * 2 + .3, x = Math.sin(a) * 64, z = Math.cos(a) * 64, y = 20 + (k % 3) * 4;
-    for (let j = 0; j < 4; j++) mesh(kit.round, cloud[(k + j) % 2], x + Math.cos(a) * (j - 1.5) * 4, y + (j % 2), z - Math.sin(a) * (j - 1.5) * 4, 3.6, 1.7, 2.6, far);
-  }
-  const cone = new THREE.ConeGeometry(1, 1, 7);
+    return [[-2, 0, .62], [-1, .9, .95], [0, 1.5, 1.15], [1.1, .8, .9], [2.1, 0, .6]].map(([j, up, s], i) => ({ geometry: lobeGeometry(THREE, k + i, 2), color: 0xfff0e6, low: 0xf6b8b0, at: [x + Math.cos(a) * j * 3, y + up, z - Math.sin(a) * j * 3], size: [3.7 * s, 2 * s, 2.8 * s], turn: [0, a, 0] }));
+  }).flat();
+  addPainted(THREE, scene, 'Dawn clouds', clouds, { lit: false }).material.fog = false;
+  const peaks = [];
   for (let k = 0; k < 20; k++) {
-    const a = k / 20 * Math.PI * 2;
-    if (Math.cos(a - sunYaw) > .9) continue; // the sun rises over the open sea
-    const h = 9 + (k * 7) % 5 * 2.2;
-    mesh(cone, peak[k % 2], Math.sin(a) * 74, h / 2 - 1, Math.cos(a) * 74, h * 1.1, h, h * 1.1, far).rotation.y = k;
+    const a = k / 20 * Math.PI * 2, h = 10 + (k * 7) % 5 * 2.4;
+    if (Math.cos(a - sunYaw) < .9) peaks.push([Math.sin(a) * 74, Math.cos(a) * 74, h * 1.15, h]); // (the sun rises over the open sea)
   }
-  batchStaticMeshes(THREE, far);
+  createNightLand(THREE, scene, { peaks, colors: { rock: [0xa8b0d0, 0x9aa4c8, 0xb4b8d4], foot: 0x7c86ac, snow: [0xfff4ec, 0xf0c8c4] } });
 }
