@@ -1,50 +1,60 @@
 import { addGroup } from '../../core/geometry.js';
+import { closeUpPlan, createCloseUps } from '../../core/close-ups.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { between } from '../../core/story-watch.js';
+import { createSunShadows } from '../../core/sun-shadows.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
 import { aimKey, heroPose, mix3 } from './camera-track.js';
+import { restless } from './idle.js';
 import { createLake, LAKE, lakeGround } from './lake.js';
+import { createDeer, createFeather, createFish, createLeafFall, createOtter } from './lake-life.js';
+import { leafShape } from './leaves.js';
 import { metadata } from './metadata.js';
-import { createSwansFilm } from './swans-watch.js';
+import { createNightfall } from './nightfall.js';
+import { createSwansFilm, SWANS_FILM as F, SWANS_STEPS as S } from './swans-watch.js';
 import { addSkyDome } from './sky.js';
+import { createRipples, createSplash, createWake } from './water-effects.js';
 
-// Scene 6: a quiet lake at the forest's edge, one late-autumn evening under a pink and
-// violet sky. The grey duckling swims alone while gold and red leaves fall round him.
-// A call and the sound of wings come from the sky: a flock of white swans flies low over
-// the lake, right over him, and on into the setting sun (the main moment, about 3.5 s,
-// seen from behind him looking up). Then his face: he stretches his neck after them and
-// flaps a little, wishing he could be like them. The camera stands on one spot and turns
-// in place.
-export const SWANS_STEPS = Object.freeze({
-  swim: [.3, 3.6], call: 3.4, hear: [3.4, 4.6], flight: [3.2, 9.8], watch: [4.4, 9.8],
-  reach: [8.6, 11], wish: [10.6, 12.6], settle: 12.6,
-});
-const S = SWANS_STEPS;
+// Scene 6: a quiet lake at the forest's edge, one late-autumn evening under a pink and violet
+// sky. Watch: he swims alone, hears a call, the swans fly low over him into the sunset, he
+// paddles after them, and a white feather floats down to him. In Play a tap on him (or on the
+// swans) brings the flock over once more.
 export const SWANS_LAYOUT = Object.freeze({
-  swim: [[5.2, 0, -1.2], [3.4, 0, -2], [1.4, 0, -2.4], [-.6, 0, -2.4]],
-  // The flock's way: in from the east behind the camera, low right over him, on into the sunset.
+  swim: [[4.6, 0, -1.5], [3.2, 0, -2], [1.4, 0, -2.4], [-.6, 0, -2.4]],
+  // The flock's way on a tap: in from the east behind the camera, low over him, into the sunset.
   sky: { from: [14, 2.4, 5.4], to: [-26, 7.8, -16.4] },
   vee: [[0, 0], [-2.4, -1.9], [2.4, -1.9], [-4.8, -3.8], [4.8, -3.8]], // room for their wide wings
+  // ... and in the film, one stretch for each shot (never further in a frame than they fly).
+  legs: [[F.flock, [33, 8.6, 15.6], [13.5, 5.4, 5]], [F.wings, [8.6, 4.5, 2.6], [-5, 4.5, -4.8]], [F.over, [-4.6, 4.7, -4.6], [-16, 6, -10.8]], [F.sunset, [-12.4, 5.2, -9], [-22.5, 7, -14.5]]],
+  chase: [[-.6, 0, -2.4], [-2.6, 0, -3.1], [-4.4, 0, -3.9]],
+  feather: [.42, -2.35],
+  leaf: [-1.62, -2.42],
   fish: [1.8, -4.6],
-  leaves: [.8, -1.4],
-  // Where the camera stands (south of him, low over the water) while it turns after the flock.
-  watch: [.9, 1.9, 3.4],
+  leaves: [-.4, -2],
+  watch: [.9, 1.9, 3.4], // where the camera stands while it turns after the flock
 });
 const L = SWANS_LAYOUT;
-const swimPath = createPathMover(L.swim);
+const swimPath = createPathMover(L.swim), chasePath = createPathMover(L.chase);
 const SPOT = L.swim.at(-1);
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const SKY_YAW = yawTo(L.sky.from, L.sky.to);
 const WATER = .014;
+const part = (t, window) => Math.min(1, Math.max(0, span(t, window)));
 const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-/** The lead swan at flight progress k (0…1). */
+/** The lead swan at flight progress k (0…1) of a tap. */
 const leadAt = k => lerp3(L.sky.from, L.sky.to, Math.min(1, Math.max(0, k)));
+/** The lead swan at film time t. */
+const filmLead = t => {
+  const i = Math.max(0, L.legs.findLastIndex(([from]) => t >= from)), [from, a, b] = L.legs[i];
+  return lerp3(a, b, Math.min(1, Math.max(0, (t - from) / ((L.legs[i + 1]?.[0] ?? F.chase) - from))));
+};
 
 // The camera orbits freely through 360° around the main character.
 export const SWANS_POSE = heroPose([SPOT[0], .45, SPOT[2]], [2.3, 1.5, .5], { distance: 5.5, height: 1.5, orbitGround: lakeGround });
@@ -67,184 +77,143 @@ export const WISH_REPLAY = Object.freeze({
     { t: 6.4, look: [SPOT[0], .82, SPOT[2]], angle: SETTLE_YAW + .4, distance: 2.3, height: .55 },
   ],
 });
+// Close-ups of what is small or across the water (core/close-ups.js).
+const near = plan => closeUpPlan({ from: SWANS_POSE, arrive: 1.5, ...plan });
+export const SWANS_CLOSE_UPS = Object.freeze({
+  fish: near({ look: [L.fish[0], .6, L.fish[1]], angle: .5, distance: 3, height: 1 }),
+  otter: near({ look: [LAKE.driftwood.x, .45, LAKE.driftwood.z], angle: .7, distance: 2.6, height: 1.3, stay: 2.8 }),
+  deer: near({ look: [LAKE.deer.x, 1.2, LAKE.deer.z], angle: 2.1, distance: 3.6, height: .7, stay: 2.8 }),
+  feather: near({ look: [L.feather[0], .4, L.feather[1]], angle: .8, distance: 1.9, height: 1.15, stay: 2.8 }),
+});
 export const swansGround = lakeGround;
 
 export function createSwansScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'swans'),
     renderScene: scene, ...SWANS_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const { mesh, matte, round, box, facet } = kit;
-  setupSceneLighting(THREE, scene, {
+  const { mesh, matte } = kit;
+  const lights = setupSceneLighting(THREE, scene, {
     sky: 0xe8a0b0, fog: [26, 80], fogColor: 0xd8a0b8,
     hemisphere: [0xffd0e0, 0xa890b0, 1.6],
-    sun: { color: 0xff9a8a, intensity: 2, position: [-12, 3, -6] },
+    sun: { color: 0xff9a8a, intensity: 2, position: [-12, 4.2, -6] },
   });
   // Late-autumn evening: violet overhead, pink and peach at the horizon, the sun low in the west.
-  addSkyDome(THREE, scene, { top: 0x5a4c9a, horizon: 0xffa0a8, below: 0xd8a0b8,
+  const sky = addSkyDome(THREE, scene, { top: 0x5a4c9a, horizon: 0xffa0a8, below: 0xd8a0b8,
     sun: { direction: [-1, .07, -.55], color: 0xfff0dc, glow: 0xff7c8c, size: 5.5 } });
+  // Dusk deepens a little when the swans have gone: the first stars come out.
+  const night = createNightfall(THREE, scene, { sky, lights, sink: 6 });
   const sound = createStorySound(audio);
-  createLake(THREE, scene, kit);
+  const set = createLake(THREE, scene, kit);
 
   const grey = createBird(THREE, scene, kit, 'ugly', L.swim[0][0], L.swim[0][2], 0, sound, { tapSound: 'cheep' });
   const flock = addGroup(THREE, scene, 'Swans');
   const swans = L.vee.map(() => createBird(THREE, scene, kit, 'swan', 0, 0, 0, sound, { tapSound: 'trumpet', parent: flock }));
+  // Their pale reflections gliding over the water below them.
+  const mirror = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff4f4, transparent: true, opacity: .3, depthWrite: false }), swans.length);
+  mirror.name = 'Swan reflections on the water';
+  mirror.frustumCulled = false;
+  scene.add(mirror);
 
-  // Mist lying low over the water.
-  const mist = new THREE.MeshBasicMaterial({ color: 0xffe6f0, transparent: true, opacity: .22, depthWrite: false });
-  for (const [x, z, s] of [[-6, -6, 3.4], [2, -9, 3], [-9, -2, 2.6], [5, -5.6, 2.4], [-3, -10.6, 3.2]])
-    mesh(new THREE.CylinderGeometry(1, 1, .02, 14), mist, x, .25, z, s, 1, s * .5, scene).name = 'Mist';
+  const otter = createOtter(THREE, scene, kit, LAKE.driftwood), deer = createDeer(THREE, scene, kit, { ...LAKE.deer, yaw: 1.3 });
+  const fish = createFish(THREE, scene, kit, { x: L.fish[0], z: L.fish[1] }), leaves = createLeafFall(THREE, scene, kit, { x: L.leaves[0], z: L.leaves[1] });
+  const feather = createFeather(THREE, scene, kit, { x: L.feather[0], z: L.feather[1] });
+  const life = [otter, deer, fish, leaves, feather];
+  // The golden leaf he nudges, his rings and wake, and the splashes of his chase.
+  const toy = addGroup(THREE, scene, 'Golden leaf');
+  mesh(leafShape(THREE, kit, 'heart'), new THREE.MeshLambertMaterial({ color: 0xe8a830, side: THREE.DoubleSide, flatShading: true }), 0, 0, 0, .3, .34, .3, toy).rotation.x = -Math.PI / 2 + .1;
+  const rings = createRipples(THREE, kit, scene, { count: 3, size: 1.3 }), leafRings = createRipples(THREE, kit, scene, { name: 'Leaf ripples', count: 2, size: .6 });
+  const wake = createWake(THREE, kit, scene), kicks = [0, 1].map(() => createSplash(THREE, kit, scene, { size: .6, drops: 7 }));
 
-  // Falling leaves round him: each drifts down at its own steady pace and starts again.
-  const leafGroup = addGroup(THREE, scene, 'Falling leaves', L.leaves[0], 0, L.leaves[1]);
-  const leafColors = [0xe0a33a, 0xd2702e, 0xc9b046, 0xb8502a];
-  const leaves = Array.from({ length: 14 }, (_, i) => {
-    const leaf = mesh(round, matte(leafColors[i % 4]), 0, 0, 0, .14, .02, .09, leafGroup);
-    leaf.name = 'Falling leaf';
-    const a = i * 2.4;
-    return { leaf, x: Math.sin(a) * (.6 + (i % 4) * .55), z: Math.cos(a) * (.6 + (i % 3) * .6), phase: i * .37, speed: .32 + (i % 3) * .05 };
-  });
-  const UP = new THREE.Vector3(0, 1, 0);
-  const leafHit = createHitBox(THREE, leafGroup, { radius: 1.3, y: 1.5 });
-
-  // A fish that leaps out of the water and back in, leaving a ring.
-  const fishSpot = addGroup(THREE, scene, 'Fish pool', L.fish[0], 0, L.fish[1], -.6);
-  const fish = addGroup(THREE, fishSpot, 'Fish', 0, -.4, 0);
-  const scales = matte(0xd8a060);
-  mesh(facet, scales, 0, 0, 0, .14, .16, .36, fish);
-  mesh(new THREE.ConeGeometry(.16, .22, 4), matte(0xc88848), 0, 0, -.42, 1, 1, .3, fish).rotation.x = -Math.PI / 2;
-  mesh(round, matte(0x2a2420), .08, .04, .2, .03, .03, .03, fish);
-  mesh(round, matte(0x2a2420), -.08, .04, .2, .03, .03, .03, fish);
-  const ring = mesh(new THREE.TorusGeometry(.4, .018, 4, 18), new THREE.MeshBasicMaterial({ color: 0xc8b0d0 }), 0, .03, 0, 1, 1, 1, fishSpot);
-  ring.rotation.x = Math.PI / 2;
-  ring.name = 'Ripple';
-
-  // Driftwood with a little otter on it.
-  const D = LAKE.driftwood;
-  const drift = addGroup(THREE, scene, 'Driftwood', D.x, WATER, D.z, D.yaw);
-  mesh(new THREE.CylinderGeometry(.18, .22, 2.2, 7), matte(0x8a7a66), 0, .06, 0, 1, 1, 1, drift).rotation.z = Math.PI / 2;
-  mesh(box, matte(0x8a7a66), .5, .26, .05, .06, .4, .06, drift).rotation.z = -.6;
-  const otter = addGroup(THREE, drift, 'Otter', -.35, .2, 0, Math.PI / 2);
-  const fur = matte(0x6a4a32);
-  const otterBody = addGroup(THREE, otter, 'Otter body', 0, .16, 0);
-  mesh(round, fur, 0, 0, 0, .17, .15, .34, otterBody);
-  mesh(round, matte(0xc8a88a), 0, -.02, .12, .12, .1, .2, otterBody);
-  mesh(round, fur, 0, .1, .32, .14, .13, .14, otterBody);
-  mesh(round, matte(0xd8c0a8), 0, .07, .43, .08, .06, .06, otterBody);
-  mesh(round, matte(0x1f1a18), 0, .1, .48, .03, .025, .025, otterBody);
-  for (const side of [-1, 1]) {
-    mesh(round, matte(0x1f1a18), side * .06, .15, .43, .022, .022, .022, otterBody);
-    mesh(round, fur, side * .1, .21, .3, .04, .04, .03, otterBody);
-  }
-  mesh(new THREE.ConeGeometry(.07, .4, 5), fur, 0, -.04, -.42, 1, 1, 1, otterBody).rotation.x = -Math.PI / 2;
-
-  // A deer at the forest's edge.
-  const deer = addGroup(THREE, scene, 'Deer', LAKE.deer.x, 0, LAKE.deer.z, -2.4);
-  const hide = matte(0xa86a3e), pale = matte(0xe8d8c0), dark = matte(0x3a2a20);
-  mesh(round, hide, 0, 1, 0, .3, .3, .62, deer);
-  mesh(round, pale, 0, .9, 0, .22, .18, .5, deer);
-  mesh(round, pale, 0, 1.08, -.58, .1, .1, .06, deer);
-  for (const [x, z] of [[-.16, .4], [.16, .4], [-.16, -.4], [.16, -.4]]) {
-    mesh(box, hide, x, .45, z, .07, .9, .07, deer);
-    mesh(box, dark, x, .04, z, .08, .08, .08, deer);
-  }
-  const deerNeck = addGroup(THREE, deer, 'Deer neck', 0, 1.15, .45);
-  mesh(facet, hide, 0, .22, .06, .12, .3, .12, deerNeck).rotation.x = .4;
-  const deerHead = addGroup(THREE, deerNeck, 'Deer head', 0, .48, .18);
-  mesh(round, hide, 0, 0, .05, .14, .14, .2, deerHead);
-  mesh(round, pale, 0, -.04, .22, .09, .08, .1, deerHead);
-  mesh(round, dark, 0, -.02, .32, .04, .035, .03, deerHead);
-  const ears = [-1, 1].map(side => {
-    mesh(round, dark, side * .08, .06, .16, .025, .025, .025, deerHead);
-    const ear = addGroup(THREE, deerHead, 'Deer ear', side * .1, .1, -.02);
-    mesh(round, hide, side * .08, .04, 0, .1, .05, .04, ear);
-    return { ear, side };
-  });
-
-  let time = 0;
-  const film = createSwansFilm({ setTime: value => { time = value; }, resetPose, sound });
-  const wishAgain = createActionClock(WISH_REPLAY.duration);
-  const pass = createActionClock(WISH_REPLAY.duration);
+  let time = 0, shadows = null;
+  const film = createSwansFilm({ layout: { ...L, settle: SETTLE_YAW }, setTime: value => { time = value; }, resetPose, sound });
+  const closeUps = createCloseUps();
+  const wishAgain = createActionClock(WISH_REPLAY.duration), pass = createActionClock(WISH_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: WISH_REPLAY,
-    ready: () => !film.playing && !wishAgain.active,
+    ready: () => !film.playing && !wishAgain.active && !closeUps.active,
     playing: () => wishAgain.active,
-    start() { wishAgain.start(); pass.start(); sound('trumpet'); },
+    start() { wishAgain.start(); pass.start(); closeUps.block(WISH_REPLAY.duration); sound('trumpet'); },
     react() { grey.onTap(); },
   });
-  const gust = createActionClock(2.4), leap = createActionClock(2.2), roll = createActionClock(2.4), graze = createActionClock(2.6);
-  let heading = 0, idle = 0;
-  const swanHeadings = swans.map(() => SKY_YAW);
+  let heading = 0, idle = 0, shot = 0;
+  const at4 = new THREE.Matrix4(), flat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), SKY_YAW), spot3 = new THREE.Vector3(), size3 = new THREE.Vector3();
 
   function update(dt) {
     idle += dt;
-    const t = time, again = wishAgain.update(dt), p = pass.update(dt), settled = !film.playing || t >= S.settle;
-    const at = step => settled || t >= step;
-    // The flock in a V: low over him and on into the sunset (once more on a tap).
-    // A steady speed: they fly in from out of sight and on out of sight.
-    const flying = Math.min(1, Math.max(0, p >= 0 ? span(p, [0, 6.6]) : settled ? 1 : span(t, S.flight)));
-    const lead = leadAt(flying);
-    // He swims across the lake toward the camera, stops, turns after the swans as they
-    // pass, then turns three-quarters to the camera, gazing up after them.
-    let x, z, facing;
-    const following = p >= 0 ? p > .3 && p < 6.4 : !settled && t >= S.hear[0] && t < S.watch[1];
-    if (!at(S.swim[1])) { const q = swimPath.progress(smooth(span(t, S.swim))); [x, , z] = q.position; facing = q.yaw; }
-    else { [x, , z] = SPOT; facing = following ? yawTo(SPOT, lead) : SETTLE_YAW; }
-    grey.object.position.set(x, WATER, z);
-    heading = t === 0 && !settled ? facing : turnToward(heading, facing, dt, 2.6);
-    grey.object.rotation.y = heading;
-    const replay = again < 0 ? 0 : hold(again, [.6, 6.2], .6);
-    const watching = settled ? .35 : Math.max(hold(t, S.watch, .5), .35 * smooth(span(t, [S.watch[1], S.settle])));
-    const reach = settled ? 0 : hold(t, S.reach, .5);
-    grey.pose(dt, {
-      swim: 1, lookUp: Math.max(watching, .9 * replay) * (1 - .4 * reach), stretch: .9 * reach + .4 * replay,
-      flap: .55 * reach, look: settled ? 0 : .4 * hold(t, S.hear, .4), tilt: settled ? .15 : .3 * hold(t, S.hear, .4),
-      quack: .6 * reach, expression: at(S.hear[0]) && !at(S.watch[0] + .4) ? 'surprised' : at(S.watch[0]) ? 'happy' : 'sad',
-    });
+    closeUps.update(dt);
+    set.air.update(dt);
+    const settled = !film.playing, t = settled ? S.settle : time, again = wishAgain.update(dt), p = pass.update(dt);
+    const act = (window, edge = .5) => (settled ? 0 : hold(t, window, edge));
+    const now = F.cuts.filter(cut => t >= cut).length, fresh = now !== shot;
+    shot = now;
+    // The flock in a V, at a steady speed: in the film shot by shot, on a tap right across the sky.
+    const flying = settled ? (p >= 0 ? span(p, [0, 6.6]) : 1) : t < F.flock ? 0 : t >= F.chase ? 1 : .5;
+    const lead = settled ? leadAt(flying) : t < F.flock ? L.legs[0][1] : filmLead(t);
 
-    flock.visible = settled || flying > .001;
+    // He swims out on the lake, plays with a leaf, looks up, turns after the swans, paddles
+    // after them, and is alone again with a white feather.
+    let x = SPOT[0], z = SPOT[2], facing = SETTLE_YAW;
+    const chasing = !settled && t >= F.chase && t < F.wish;
+    if (settled) { if (p > .3 && p < 6.4) facing = yawTo(SPOT, lead); }
+    else if (t < S.swim[1]) { const q = swimPath.progress(smooth(span(t, S.swim))); [x, , z] = q.position; facing = q.yaw; }
+    else if (t < S.turn) facing = -Math.PI / 2;
+    else if (t < F.chase) facing = t < F.flock ? 1.25 : yawTo(SPOT, lead);
+    else if (chasing) { const q = chasePath.progress(smooth(span(t, S.chase))); [x, , z] = q.position; facing = q.yaw; }
+    grey.object.position.set(x, WATER, z);
+    heading = (t === 0 && !settled) || fresh ? facing : turnToward(heading, facing, dt, 2.4);
+    grey.object.rotation.y = heading;
+    const replay = again < 0 ? 0 : hold(again, [.6, 6.2], .6), mine = settled ? restless(idle, 0, { peck: 0, strength: .8 * (1 - replay) }) : {};
+    const gaze = act(S.watch, .6), hear = act(S.hear, .5), rush = act([S.chase[0] + .2, S.chase[1] - 1.6], .7), notice = act(S.notice, .7), nudge = act(S.nudge, .35), glance = act([S.drift[0], S.nudge[0] - .5], .6);
+    const going = settled ? 0 : between(t, ...S.swim, 1) + between(t, ...S.chase, 1);
+    grey.pose(dt, {
+      swim: 1, pace: 1 + 1.1 * rush, lookUp: settled ? .35 + .5 * replay : Math.max(.95 * gaze, .55 * act([S.hear[0] + 1.6, S.hear[1]], .7), .3 * rush, .35 * smooth(span(t, [S.notice[1], S.settle])), .5 * act([S.feather[0], S.notice[0]], .6), .5 * glance * (1 - part(t, S.drift))),
+      look: settled ? mine.look : .6 * hear * Math.sin((t - S.hear[0]) * 1.5) + .35 * act([S.swim[0] + 1, S.swim[1] - 1], 1) * Math.sin(t * .8) + .55 * notice,
+      tilt: settled ? mine.tilt + .15 : .35 * act([S.hear[0] + 1, S.hear[1] - 1], .6) + .35 * notice + .25 * glance, shake: mine.shake ?? 0,
+      bow: .35 * act([S.swim[0] + 2, S.swim[1] - 1], 1) + .45 * notice, peck: .55 * nudge, lean: .2 * rush, stretch: .9 * rush + .25 * gaze + .4 * replay, flap: .9 * rush, huddle: .5 * act(S.duck, .8),
+      quack: act([S.chase[0] + .5, S.chase[0] + 1.3], .2) + act([64.6, 65.4], .2),
+      expression: settled ? 'happy' : t < S.drift[0] ? 'sad' : t < S.hear[0] ? 'happy' : t < F.wings ? 'surprised' : t < F.wish ? 'happy' : t < S.notice[0] ? 'sad' : 'happy',
+      closed: act([S.notice[1] + 1, S.notice[1] + 2.4], .2) > .5,
+    });
+    rings.show(idle, Math.max(.4, .9 * Math.min(1, going)), x, z);
+    wake.show(Math.min(1, going) * (chasing ? 1 : .8), x - Math.sin(heading) * .35, z - Math.cos(heading) * .35, heading, idle);
+    kicks.forEach((kick, i) => {
+      const beat = (t * .9 + i * .5) % 1;
+      kick.show(rush > .5 ? beat : 1, x - Math.sin(heading) * .5 + Math.cos(heading) * (i ? .35 : -.35), z - Math.cos(heading) * .5 - Math.sin(heading) * (i ? .35 : -.35));
+    });
+    // The golden leaf rocks down before his bill; he nudges it and it spins away.
+    const down = settled ? 1 : part(t, S.drift), gone = settled ? 1 : smooth(span(t, S.float));
+    toy.visible = !settled && t > S.drift[0] && t < F.flock;
+    toy.position.set(L.leaf[0] + .5 * (1 - down) * Math.sin(t * 2.3) - 1.1 * gone, .085 + 2.8 * (1 - down), L.leaf[1] - .1 * gone);
+    toy.rotation.set(.5 * (1 - down) * Math.sin(t * 2.3), .4 * t + 3 * gone, .4 * (1 - down) * Math.cos(t * 2.1));
+    leafRings.show(idle, settled || down < 1 || t > F.flock ? 0 : .8, toy.position.x, toy.position.z);
+
+    flock.visible = settled || t >= F.flock && t < F.chase;
     const across = [Math.cos(SKY_YAW), 0, -Math.sin(SKY_YAW)], along = [Math.sin(SKY_YAW), 0, Math.cos(SKY_YAW)];
     swans.forEach((swan, i) => {
-      const [side, back] = L.vee[i];
-      swan.object.position.set(lead[0] + across[0] * side + along[0] * back, lead[1] - .15 * Math.abs(side), lead[2] + across[2] * side + along[2] * back);
-      swanHeadings[i] = SKY_YAW;
-      swan.object.rotation.y = swanHeadings[i];
-      swan.pose(dt, { fly: 1, spread: .5, quack: p >= 0 ? hold(p, [.6, 1.6], .2) : settled ? 0 : hold(t, [S.call, S.call + 1], .2) });
+      const [side, back] = L.vee[i], sway = .14 * Math.sin(idle * 1.1 + i * 1.7);
+      swan.object.position.set(lead[0] + across[0] * side + along[0] * back, lead[1] - .15 * Math.abs(side) + sway, lead[2] + across[2] * side + along[2] * back);
+      swan.object.rotation.set(0, SKY_YAW, .05 * Math.sin(idle * .8 + i), 'YXZ');
+      const call = settled ? (p >= 0 ? hold(p, [.6, 1.6], .2) : 0) : hold(t, [28 + i * .5, 28.8 + i * .5], .2) + hold(t, [53 + i * .4, 53.8 + i * .4], .2);
+      swan.pose(dt, { fly: 1, spread: .5, quack: call, look: i === 0 && !settled ? .5 * act([F.wings + 1.5, F.wings + 6], .8) : 0, lookUp: i === 0 && !settled ? -.25 * act([F.wings + 1.5, F.wings + 6], .8) : 0 });
+      const { x: sx, y: sy, z: sz } = swan.object.position, low = Math.max(0, 1 - (sy - 3) / 4) * (((sx + 2) / 10.5) ** 2 + ((sz + 5) / 7.5) ** 2 < 1 ? 1 : 0);
+      mirror.setMatrixAt(i, at4.compose(spot3.set(sx, .04, sz), flat, size3.set(1.15 * low, 1, .5 * low)));
     });
+    mirror.visible = flock.visible;
+    mirror.instanceMatrix.needsUpdate = true;
 
-    // Props: leaves fall (a gust swirls them), the fish leaps, the otter rolls, the deer looks up.
-    const g = gust.update(dt), gK = g < 0 ? 0 : hold(g, [0, 2], .5), swirl = g < 0 ? 0 : 2 * Math.PI * smooth(span(g, [0, 2.2]));
-    for (const { leaf, x: lx, z: lz, phase, speed } of leaves) {
-      const fall = (idle * speed + phase) % 1;
-      const a = swirl + phase * 6;
-      leaf.position.set(lx * (1 + .6 * gK) + .3 * Math.sin(idle * 1.3 + phase * 9), 3.2 * (1 - fall) + .04 + 1.2 * gK, lz * (1 + .6 * gK) + .3 * Math.cos(idle * 1.1 + phase * 7));
-      leaf.position.applyAxisAngle(UP, a - phase * 6);
-      const grow = Math.min(1, fall * 12, (1 - fall) * 12);
-      leaf.scale.set(.14 * grow, .02 * grow, .09 * grow);
-      leaf.rotation.set(.6 * Math.sin(idle * 2 + phase * 5), idle * .8 + phase * 4, .5 * Math.cos(idle * 1.7 + phase * 3));
-    }
-    const f = leap.update(dt);
-    const jump = f < 0 ? 0 : smooth(span(f, [.2, 1.6]));
-    fish.position.set(0, -.4 + 1.5 * Math.sin(Math.PI * jump), (jump - .5) * 1.4 * (f < 0 ? 0 : 1));
-    fish.rotation.x = -.9 + 2 * Math.PI * jump; // a happy somersault
-    fish.visible = jump > .02 && jump < .98;
-    const wave = f < 0 ? (idle * .5) % 1 : Math.min(1, f / 1.8);
-    ring.scale.setScalar(.6 + 1.2 * wave);
-    const o = roll.update(dt);
-    otterBody.rotation.z = o < 0 ? 0 : 2 * Math.PI * smooth(span(o, [.3, 1.9]));
-    otterBody.position.y = .16 + (o < 0 ? .015 * Math.sin(idle * 2) : .12 * Math.sin(Math.PI * smooth(span(o, [.3, 1.9]))));
-    const d = graze.update(dt), dK = d < 0 ? 0 : hold(d, [0, 2.2], .5);
-    deerNeck.rotation.x = .5 * (1 - dK) - .1 * dK;
-    deerHead.rotation.y = .5 * dK;
-    for (const { ear, side } of ears) ear.rotation.z = side * (.15 + .35 * dK * Math.abs(Math.sin((d < 0 ? 0 : d) * 3)));
+    feather.fall(settled ? 1 : part(t, S.feather));
+    for (const one of life) one.update(dt);
+    night.set(settled ? .3 : .3 * smooth(span(t, [F.sunset, S.settle - 2])));
+    shadows?.update(dt);
   }
 
   function resetPose() {
-    time = 0;
-    idle = 0;
+    time = idle = shot = 0;
     heading = swimPath.progress(0).yaw;
-    swanHeadings.fill(SKY_YAW);
-    for (const action of [wishAgain, pass, storyTap, gust, leap, roll, graze]) action.reset();
-    for (const actor of [grey, ...swans]) actor.reset();
+    for (const action of [wishAgain, pass, storyTap, closeUps, set.air, ...life]) action.reset();
+    shadows?.reset();
+    grey.reset();
+    swans.forEach((swan, i) => { swan.reset(); swan.pose(i * .19, { fly: 1, spread: .5 }); }); // no two beat as one
     update(0);
   }
   function reset() {
@@ -253,16 +222,22 @@ export function createSwansScene({ THREE, scene, audio }) {
   }
   reset();
   mergeRigidParts(THREE, scene);
-  const prop = (id, object, hit, action, cue) => ({ id, object, hit, onTap() { action.start(); sound(cue); } });
+  shadows = createSunShadows({ THREE, scene }, lights.sun, { center: [-1.5, -2], half: 9, intensity: .42, keep: node => !/drops|Shore|leaf|leaves|vane/i.test(node.name) });
+  // (a tap while the reaction still plays only sounds again)
+  const prop = (id, one, radius, y, cue) => {
+    const react = () => { if (!one.active) one.start(); sound(cue); };
+    return { id, object: one.object, hit: createHitBox(THREE, one.object, { radius, y }), ...(SWANS_CLOSE_UPS[id] ? closeUps.target(SWANS_CLOSE_UPS[id], react) : { onTap: react }) };
+  };
   return Object.assign(template.complete({
     update, reset, music: MUSIC.swans,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { id: 'swans', object: flock, hit: swans[0].hit, onTap() { pass.start(); sound('trumpet'); swans.forEach(swan => swan.react()); } },
-      prop('leaves', leafGroup, leafHit, gust, 'rustle'),
-      prop('fish', fishSpot, createHitBox(THREE, fishSpot, { radius: .8, y: .3 }), leap, 'splash'),
-      prop('otter', drift, createHitBox(THREE, drift, { radius: .9, y: .4 }), roll, 'giggle'),
-      prop('deer', deer, createHitBox(THREE, deer, { radius: 1, y: 1.1 }), graze, 'hello'),
+      prop('leaves', leaves, 1.3, 2.4, 'rustle'),
+      prop('fish', fish, .8, .3, 'splash'),
+      prop('otter', otter, .9, .4, 'giggle'),
+      prop('deer', deer, 1, 1.1, 'hello'),
+      prop('feather', feather, .45, .1, 'bloom'),
     ].map(toTapTarget),
   }), { watch: film });
 }

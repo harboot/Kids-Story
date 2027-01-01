@@ -1,6 +1,12 @@
 import { addGroup } from '../../core/geometry.js';
+import { softLayer } from '../../core/sky-dome.js';
+import { batchStaticMeshes } from '../../core/static-batch.js';
+import { hash2 } from '../../core/terrain.js';
 import { createSetGround, lakeTint } from './ground.js';
-import { addAlder, addHills, addReeds, addStone, addWillow } from './flora.js';
+import { addAlder, addHills, addReeds, addShrub, addStone, addWillow } from './flora.js';
+import { leafShape } from './leaves.js';
+import { addNature, scatter } from './nature.js';
+import { addPools, shore } from './water.js';
 
 // Scenes 6 and 7 share this set: a quiet lake at the edge of a forest. In late autumn
 // (scene 6) the willows and alders are gold and red, leaves float on the water and thin
@@ -29,53 +35,85 @@ export function lakeGround(x, z) {
   return inLake(x, z) ? .02 : 0;
 }
 
-/** The lake set; `winter` freezes the water, lays snow and strips the trees. */
+/** The lake set; `winter` freezes the water, lays snow and strips the trees. Returns { land, lake, air }. */
 export function createLake(THREE, scene, kit, { winter = false } = {}) {
-  const { mesh, matte, box, round } = kit;
-  const season = winter ? 'winter' : 'autumn';
-  const land = addGroup(THREE, scene, 'Lake shore');
+  const { round } = kit, lump = leafShape(THREE, kit, 'lump');
+  const season = winter ? 'winter' : 'autumn', shape = [C[0], C[1], R[0], R[1]];
+  const land = addGroup(THREE, scene, 'Lake shore'), surface = addGroup(THREE, scene, 'Lake surface');
   // One patterned floor: autumn grass strewn with fallen leaves (thickest under the trees)
   // and a muddy rim, or snow with blue drift shadows and an icy rim.
   createSetGround(THREE, land, { size: 110, tint: lakeTint(LAKE, winter) });
-  // The water (or ice).
-  const disc = new THREE.CylinderGeometry(1, 1, .02, 28);
-  const water = winter
-    ? new THREE.MeshLambertMaterial({ color: 0xc8e2f0, emissive: 0x1a2a3a })
-    : new THREE.MeshLambertMaterial({ color: 0x8a90b8, emissive: 0x3a2030 });
-  const lake = mesh(disc, water, C[0], .014, C[1], R[0], 1, R[1], land);
+  // Still water that mirrors the sunset in the west, or pale ice, clearer in the middle.
+  const rose = new THREE.Color(0xffb0a0), deep = new THREE.Color(0x6a78ac), cold = new THREE.Color(0xf4fafe);
+  const water = addPools(THREE, kit, surface, [shape], winter
+    ? { name: 'Ice', sides: 56, tones: [0xa9cbe2, 0xb2d2e6, 0xbcdaea, 0xc8e2f0, 0xd6eaf4, 0xe8f3f9], emissive: 0x16222c, glint: 0xffffff, glints: 16,
+        tint: (tone, x, z) => tone.lerp(cold, .5 * hash2(Math.round(x * .6), Math.round(z * .6)) ** 2) }
+    : { name: 'Lake', sides: 56, tones: [0x7a80b4, 0x858abc, 0x9294c4, 0xa09cc8, 0xb0a6cc, 0xc4b2cc], emissive: 0x2a1a2a, glint: 0xffdccc, glints: 34,
+        tint: (tone, x, z) => tone.lerp(deep, .5 * Math.max(0, Math.min(1, (x + 2) / 10))).lerp(rose, .62 * Math.max(0, Math.min(1, (1 - x - .5 * z) / 13)) ** 1.3) });
+  const lake = water.surface;
   lake.name = winter ? 'Frozen lake' : 'Lake';
-  // The sunset's path across the water, or cracks and scuffs in the ice.
-  const glint = new THREE.MeshBasicMaterial({ color: winter ? 0xf4fbff : 0xffd0c0 });
-  for (let i = 0; i < 14; i++) {
-    const x = C[0] - 8 + i * .7, z = C[1] - 1.8 + (i % 4) * .4 + i * .16;
-    mesh(box, glint, x, .028, z, winter ? .9 : .6, .01, .04, land).rotation.y = winter ? i * .7 : -.45;
+  lake.position.y = .014;
+  // Worn stones all along the shore.
+  const stones = [];
+  for (let i = 0; i < 62; i++) {
+    const a = i / 62 * Math.PI * 2, h = hash2(i, 5), [x, , z] = shore(shape, a, 1.025 + .05 * h);
+    if (h > .35) stones.push([x, 0, z, .18 + .24 * h, .08 + .13 * h, .15 + .16 * h, h * 9, winter ? [0xdfe6ee, 0xb9c2cc, 0xf4f7fb, 0xa7b0ba][i % 4] : [0x8d8672, 0x9a8a7c, 0x7d7a62, 0xa69484][i % 4]]);
   }
+  scatter(THREE, land, lump, 'Shore stones', stones);
+  const bits = [];
   if (!winter) {
-    // Leaves floating on the water.
+    // Gold and red leaves floating on the water and lying on the grass.
     const fallen = [0xe0a33a, 0xd2702e, 0xc9b046, 0xb8502a];
-    for (let i = 0; i < 30; i++) {
-      const a = i * 2.4, r = 1.5 + (i % 9) * .95, x = C[0] + Math.sin(a) * r * 1.2, z = C[1] + Math.cos(a) * r * .8;
-      if (!inLake(x, z, -.5)) continue;
-      mesh(round, matte(fallen[i % 4]), x, .03, z, .14, .015, .09, land).rotation.y = a;
+    for (let i = 0; i < 70; i++) {
+      const a = i * 2.39996, r = Math.sqrt((i + .5) / 70), x = C[0] + Math.sin(a) * r * (R[0] - .5), z = C[1] + Math.cos(a) * r * (R[1] - .5);
+      bits.push([x, .03, z, .13, .012, .085, a, fallen[i % 4]]);
     }
+    scatter(THREE, surface, round, 'Floating leaves', bits);
   } else {
-    // Snow lying on the ice near the shore.
-    for (let i = 0; i < 10; i++) {
-      const a = i * .63;
-      mesh(round, matte(0xf8fbff), C[0] + Math.sin(a) * (R[0] - .8), .03, C[1] + Math.cos(a) * (R[1] - .6), 1.4, .05, .7, land).rotation.y = a;
+    // Snow lying on the ice near the shore, and cracks that run over it.
+    for (let i = 0; i < 26; i++) { const a = i * .2417, h = hash2(i, 3), [x, , z] = shore(shape, a, .9 + .07 * h); bits.push([x, .02, z, .8 + h, .05, .4 + .3 * h, -a + Math.PI / 2, 0xf8fbff]); }
+    scatter(THREE, surface, round, 'Snow on the ice', bits);
+    const cracks = [];
+    for (let i = 0; i < 9; i++) for (let k = 0, x = C[0] + (hash2(i, 1) - .5) * 13, z = C[1] + (hash2(i, 2) - .5) * 9, a = i * 1.3; k < 4; k++) {
+      const long = .5 + .6 * hash2(i, k + 7), nx = x + Math.sin(a) * long, nz = z + Math.cos(a) * long;
+      cracks.push([(x + nx) / 2, .03, (z + nz) / 2, .018, .006, long, a, 0x9fbcd4]);
+      [x, z] = [nx, nz]; a += (hash2(k, i) - .5) * 1.4;
     }
+    scatter(THREE, surface, kit.box, 'Cracks in the ice', cracks);
   }
-  // Trees round the far shores, reeds, stones, low hills.
+  // Trees round the far shores, reeds, stones, bushes, low hills.
   for (const [x, z, h, lean] of LAKE.willows) addWillow(THREE, kit, land, x, z, h, { season, lean, snow: winter });
   for (const [x, z, h] of LAKE.alders) addAlder(THREE, kit, land, x, z, h, { season, snow: winter });
   for (let i = 0; i < 14; i++) {
     const a = i * .45 - 2.4, x = C[0] + Math.sin(a) * 19, z = C[1] + Math.cos(a) * 15;
     addAlder(THREE, kit, land, x, z, 6 + (i % 3) * .7, { season, snow: winter });
   }
-  LAKE.reeds.forEach(([x, z], i) => addReeds(THREE, kit, land, x, z, 1.6, { count: 8, cattails: 2, dry: winter || i % 2 === 0 }));
+  LAKE.reeds.forEach(([x, z], i) => {
+    addReeds(THREE, kit, land, x, z, 1.6, { count: 10, cattails: 3, dry: winter || i % 2 === 0 });
+    addReeds(THREE, kit, land, x + .5, z + .3, 1.1, { count: 6, cattails: 1, dry: true });
+  });
   for (const [x, z, s] of LAKE.stones) addStone(THREE, kit, land, x, z, s, { snow: winter, moss: winter ? 0xeef2f8 : 0x8a8a48 });
-  const hills = winter ? [0xe4eaf2, 0xdce4ee, 0xe8eef6] : [0x8a7c58, 0x7e7a54, 0x8e8058];
-  addHills(THREE, kit, land, [[-36, -22, 18, 5, 12, hills[0]], [0, -38, 26, 6, 12, hills[1]], [32, -16, 16, 5, 12, hills[2]],
-    [32, 18, 16, 5, 12, hills[0]], [2, 34, 22, 5, 12, hills[1]], [-32, 20, 16, 5, 12, hills[2]]]);
-  return { land, lake };
+  for (const [x, z, s] of [[-14, 1.4, 1.1], [11, -12, 1.2], [-7, -15.6, 1.1], [12.6, -3, 1]]) addShrub(THREE, kit, land, x, z, s, winter ? 0xe8eef6 : 0xa8783a, winter ? [0xc83a3a, 0xf8fbff] : [0xd8502a, 0xe8a03a]);
+  const hills = (winter ? [0xe4eaf2, 0xdce4ee, 0xe8eef6] : [0x8a7c58, 0x7e7a54, 0x8e8058]);
+  const HILLS = [[-36, -22, 18, 5, 12, hills[0]], [0, -38, 26, 6, 12, hills[1]], [32, -16, 16, 5, 12, hills[2]], [32, 18, 16, 5, 12, hills[0]], [2, 34, 22, 5, 12, hills[1]], [-32, 20, 16, 5, 12, hills[2]]];
+  addHills(THREE, kit, land, HILLS);
+  batchStaticMeshes(THREE, land);
+  const nature = addNature(THREE, scene, kit, { season, hills: HILLS, sun: winter ? null : [-1, -.55], from: 22, reach: winter ? 20 : 19, grass: winter ? 700 : 1700, open: (x, z) => !inLake(x, z, .6) });
+  // Thin mist that drifts low over the water.
+  const veil = softLayer(THREE, winter ? 0xf0f6ff : 0xffdce4, winter ? .14 : .2), sheet = new THREE.PlaneGeometry(1, 1);
+  const mist = [[-6, -8, 11, 1.5, .2], [3, -10.4, 10, 1.4, -.1], [-10, -3, 8, 1.3, 1], [7, -6, 7, 1.2, -.8]].map(([x, z, wide, high, yaw], i) => {
+    const layer = new THREE.Mesh(sheet, veil);
+    layer.name = 'Lake mist';
+    layer.scale.set(wide, high, 1);
+    layer.position.set(x, high * .42, z);
+    layer.rotation.y = yaw;
+    surface.add(layer);
+    return { layer, x, i };
+  });
+  let time = 0;
+  const show = () => { water.update(winter ? time * .4 : time); for (const { layer, x, i } of mist) layer.position.x = x + .8 * Math.sin(time * .12 + i * 2); };
+  show();
+  /** What moves by itself: glints on the water, mist, clouds. */
+  const air = { update(dt) { time += dt; show(); nature.update(dt); }, reset() { time = 0; show(); nature.reset(); } };
+  return { land, lake, air };
 }

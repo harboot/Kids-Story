@@ -1,31 +1,39 @@
-import { createFilm, timeMap } from '../../core/story-watch.js';
+import { createFilm } from '../../core/story-watch.js';
 
-export const SWANS_FILM = Object.freeze({ end: 70 });
-// Match the story actions to the film's pace while retaining the original poses and routes.
-const pace = [[0,0], [10,1.55], [19,3.6], [20,3.72], [29.8,4.65], [30,4.67], [40,6.4], [50,9.8], [60,10.9], [70,12.6]];
-const storyTime = timeMap(pace);
-export const SWANS_STEPS = timeMap(pace.map(([film, story]) => [story, film]));
+const CUT = { alone: 0, leaf: 9, call: 18, flock: 26, wings: 35, over: 43.5, sunset: 52, chase: 60, wish: 69 };
+export const SWANS_FILM = Object.freeze({ ...CUT, cuts: Object.freeze(Object.values(CUT).slice(1)), end: 80 });
+const F = SWANS_FILM;
+export const SWANS_STEPS = Object.freeze({
+  swim: [.4, 8.6], drift: [9.3, 12.2], nudge: [13, 14], float: [13.5, 17.5],
+  hear: [18.8, 25.4], turn: 20.4, flight: [F.flock, F.chase], watch: [26, 59], duck: [39.4, 42],
+  chase: [60.3, 68.4], feather: [69.2, 75], notice: [71.6, 76.4], settle: F.end,
+});
 
-export function createSwansFilm({ setTime, resetPose, sound }) {
+export function createSwansFilm({ layout, setTime, resetPose, sound }) {
+  const S = SWANS_STEPS, [x, , z] = layout.swim.at(-1);
   const shots = [
-    { at: 0, look: [4, 0.6, -1.6], angle: -1.1, distance: 3.7, height: 0.9 },
-    { at: 10, look: [0.32, 0.58, -2.36], angle: 0.6, distance: 4.2, height: 1.12 },
-    // Look across the lake from inside the tree line, with space for the full V.
-    { at: 20, look: [10.41, 3.35, 3.33], angle: -1.9, distance: 17.8, height: 1.75, push: .06, drift: .08 },
-    { at: 30, look: [1.7, 3.69, -1.2], angle: 0.82, distance: 8.1, height: 1.45, push: 0.1, drift: .10 },
-    { at: 40, look: [-13.1, 6.2, -8.9], angle: 1.06, distance: 9, height: 1.26, push: 0.1, drift: .10 },
-    { at: 50, look: [-0.6, 0.6, -2.4], angle: -0.14, distance: 3.1, height: 0.85 },
-    { at: 60, look: [-0.6, 0.74, -2.4], angle: 0.54, distance: 2.8, height: 0.64 },
+    { at: F.alone, look: [1.5, .7, -2.1], angle: -.95, distance: 4.4, height: 1.35, push: .08 },
+    { at: F.leaf, look: [x - .55, .45, z], angle: -.3, distance: 3, height: 1 },
+    { at: F.call, look: [x + .1, .72, z], angle: .75, distance: 2.7, height: .8 },
+    { at: F.flock, look: [2.4, 2.9, -1.2], angle: -1.95, distance: 7.4, height: -.7, push: .05 },
+    { at: F.wings, look: [1.2, 3.7, -1.5], angle: .35, distance: 8, height: .3 },
+    { at: F.over, look: [-3.7, 2.7, -3.7], angle: 1.15, distance: 6.6, height: -.7 },
+    { at: F.sunset, look: [-15.6, 5.3, -10.6], angle: .72, distance: 8.6, height: -1.3, push: .05 },
+    { at: F.chase, look: [-2.7, .65, -3.1], angle: -1.62, distance: 4.7, height: 1.1 },
+    { at: F.wish, look: [x + .4, .62, z + .1], angle: layout.settle + .25, distance: 2.9, height: .9 },
   ];
   return createFilm({
-    duration: SWANS_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .12, start: resetPose,
+    duration: F.end, shots, captionTimes: shots.map(shot => shot.at), drift: .12, start: resetPose,
     act(t, passed) {
-      setTime(storyTime(t));
-      if (passed(3)) sound('rustle');
-      if (passed(18.4)) sound('trumpet');
-      if (passed(29)) sound('flutter');
-      if (passed(47)) sound('cheep');
-      if (passed(59)) sound('longing');
+      setTime(t);
+      if (passed(2)) sound('rustle');
+      if (passed(S.nudge[0] + .3)) sound('plop');
+      if (passed(S.hear[0] - .2) || passed(28) || passed(53)) sound('trumpet');
+      if (passed(36.4) || passed(40) || passed(45)) sound('flutter');
+      if (passed(S.chase[0] + .5) || passed(64.6)) sound('cheep');
+      if (passed(S.chase[0] + 1.4) || passed(66)) sound('slosh');
+      if (passed(S.feather[0] + 1)) sound('wonder');
+      if (passed(S.notice[1] - .4)) sound('longing');
     },
   });
 }
