@@ -1,13 +1,24 @@
 import { LANGUAGES, getLanguage, onLanguageChange, setLanguage, t } from './i18n.js';
-import { audioAuto, setAudioAuto, packBytes, downloadPack, updateDownloadedPacks } from './narration.js';
+import { audioAuto, setAudioAuto, packBytes, downloadPack, updateDownloadedPacks, hasMissingNarration } from './narration.js';
 
 /** Homepage settings: language and optional offline narration. */
-export function createLanguageMenu({ button, list, select = setLanguage }) {
+export function createLanguageMenu({ button, list, audioIndicator, select = setLanguage }) {
   if (!button || !list) return null;
   const document = list.ownerDocument;
+  let indicatorRequest = 0;
+  async function refreshAudioIndicator() {
+    if (!audioIndicator) return;
+    const request = ++indicatorRequest;
+    const missing = await hasMissingNarration();
+    if (request !== indicatorRequest) return;
+    audioIndicator.hidden = !missing;
+    if (missing) button.setAttribute('aria-describedby', audioIndicator.id);
+    else button.removeAttribute('aria-describedby');
+  }
   function open(value) {
     list.hidden = !value;
     button.setAttribute('aria-expanded', String(value));
+    if (value) refreshAudioIndicator();
   }
   const title = document.createElement('h2');
   const heading = document.createElement('strong');
@@ -47,10 +58,12 @@ export function createLanguageMenu({ button, list, select = setLanguage }) {
       item.disabled = true;
       status.textContent = t('settings.downloading');
       try {
-        await downloadPack(code, (done, total) => { status.textContent = t('settings.progress', { done, total }); });
+        const downloaded = await downloadPack(code, (done, total) => { status.textContent = t('settings.progress', { done, total }); });
+        if (!downloaded) throw new Error('Audio cache unavailable');
         status.textContent = t('settings.downloaded');
       } catch { status.textContent = t('settings.failed'); }
       item.disabled = !packBytes(code);
+      refreshAudioIndicator();
     });
     return { item, code, label, size };
   });
@@ -62,7 +75,7 @@ export function createLanguageMenu({ button, list, select = setLanguage }) {
   auto.checked = audioAuto();
   auto.addEventListener('change', () => {
     setAudioAuto(auto.checked);
-    if (auto.checked) updateDownloadedPacks();
+    if (auto.checked) updateDownloadedPacks().then(refreshAudioIndicator);
   });
   autoLabel.append(auto, autoText);
   list.replaceChildren(title, heading, languages, audioHeading, ...downloads.map(x => x.item), autoLabel, status);
@@ -90,6 +103,7 @@ export function createLanguageMenu({ button, list, select = setLanguage }) {
     open(false);
     button.focus?.();
   });
-  updateDownloadedPacks();
-  return { close: () => open(false) };
+  refreshAudioIndicator();
+  updateDownloadedPacks().then(refreshAudioIndicator);
+  return { close: () => open(false), refreshAudioIndicator };
 }

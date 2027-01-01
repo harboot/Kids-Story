@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createWatchNarration } from '../core/narration.js';
+import { createWatchNarration, hasMissingNarration, NARRATION } from '../core/narration.js';
 
 test('missing notice respects availability, mute, pause, stale requests and cache errors', async () => {
   let muted = false, notices = 0, clears = 0, resolve;
@@ -8,20 +8,36 @@ test('missing notice respects availability, mute, pause, stale requests and cach
   const narration = createWatchNarration({onMissing:()=>notices++, onClear:()=>clears++});
   const start = (story='three-little-pigs', scene='farm', language='en') => narration.start(story,scene,language,()=>0);
   delete globalThis.caches;
-  await start(); assert.equal(notices,1);
-  await start('three-little-pigs','farm','id'); assert.equal(notices,1);
-  muted=true; await start(); assert.equal(notices,1);
-  muted=false; narration.setPlaying(false); await start(); assert.equal(notices,1);
+  await start('three-little-pigs','farm','id'); assert.equal(notices,0);
+  muted=true; await start(); assert.equal(notices,0);
+  muted=false; narration.setPlaying(false); await start(); assert.equal(notices,0);
   narration.setPlaying(true);
-  globalThis.caches={open:async()=>({match:async()=>null})};
-  await start(); assert.equal(notices,2);
   globalThis.caches={open:async()=>({match:()=>new Promise(r=>resolve=r)})};
   const pending=start(); await Promise.resolve(); await Promise.resolve(); narration.stop(); resolve(null); await pending;
-  assert.equal(notices,2);
+  assert.equal(notices,0);
   globalThis.caches={open:async()=>{throw Error('unavailable')}};
-  await start(); assert.equal(notices,3);
+  await start(); assert.equal(notices,1);
+  globalThis.caches={open:async()=>({match:async()=>null})};
+  await start(); await start('little-mermaid','under-the-sea'); assert.equal(notices,1, 'one reminder across stories');
+  delete globalThis.caches;
+  await start(); assert.equal(notices,1);
+  const newSession = createWatchNarration({onMissing:()=>notices++});
+  await newSession.start('three-little-pigs','farm','en',()=>0);
+  assert.equal(notices,2, 'a new app session may show the reminder again');
   muted=true; narration.refreshMute(); assert.ok(clears>0);
   delete globalThis.caches; delete globalThis.localStorage;
+});
+
+test('Settings badge detects missing or superseded audio without fetching it', async () => {
+  const entries = Object.values(NARRATION).flat();
+  const requests = entries.map(item => ({url: new URL('../' + item.file + '?v=' + item.revision, import.meta.url).href}));
+  globalThis.caches = {open:async()=>({keys:async()=>requests})};
+  assert.equal(await hasMissingNarration(), false, 'current pack is complete');
+  requests.pop();
+  assert.equal(await hasMissingNarration(), true, 'new audio is missing');
+  requests.push({url: new URL('../' + entries.at(-1).file + '?v=old', import.meta.url).href});
+  assert.equal(await hasMissingNarration(), true, 'an obsolete revision is not current');
+  delete globalThis.caches;
 });
 
 test('cached narration does not show missing notification', async () => {

@@ -257,6 +257,17 @@ export const setAudioAuto = value => storage.set(AUTO, String(Boolean(value)));
 function packs() { try { return JSON.parse(storage.get(PACKS) || '[]'); } catch { return []; } }
 const url = item => siteUrl(item.file) + '?v=' + item.revision;
 export const packBytes = language => (NARRATION[language] || []).reduce((sum, item) => sum + item.size, 0);
+// Check the exact versioned cache keys without downloading any audio.
+export async function hasMissingNarration() {
+  const items = Object.values(NARRATION).flat();
+  if (!items.length) return false;
+  if (!globalThis.caches) return true;
+  try {
+    const cache = await caches.open(CACHE);
+    const keys = new Set((await cache.keys()).map(request => request.url));
+    return items.some(item => !keys.has(url(item)));
+  } catch { return true; }
+}
 export async function downloadPack(language, progress = () => {}) {
   const items = NARRATION[language] || [];
   if (!items.length || !globalThis.caches) return false;
@@ -274,11 +285,12 @@ export async function downloadPack(language, progress = () => {}) {
   return true;
 }
 export function updateDownloadedPacks() {
-  if (audioAuto()) for (const lang of packs()) downloadPack(lang).catch(() => {});
+  return Promise.all(audioAuto() ? packs().map(lang => downloadPack(lang).catch(() => {})) : []);
 }
 /** Plays cached audio only. Absence, revoked playback permission and cache errors are silent. */
 export function createWatchNarration({ onMissing = () => {}, onClear = () => {}, onDucking = () => {}, getVolume = () => 1 } = {}) {
   let audio = null, objectUrl = null, generation = 0, playing = true, audible = false;
+  let missingNotified = false; // one reminder per app session, across all scenes and stories
   const setDuck = value => onDucking(Boolean(value));
   function refreshVolume() {
     if (!audio) return;
@@ -301,7 +313,10 @@ export function createWatchNarration({ onMissing = () => {}, onClear = () => {},
     const item = (NARRATION[language] || []).find(entry => entry.scene === scene && entry.file.startsWith('stories/' + story + '/'));
     if (!item) return;
     const missing = () => {
-      if (ticket === generation && playing && storage.get('kids-story-muted') !== '1') onMissing();
+      if (!missingNotified && ticket === generation && playing && storage.get('kids-story-muted') !== '1') {
+        missingNotified = true;
+        onMissing();
+      }
     };
     if (!globalThis.caches) { missing(); return; }
     let response;

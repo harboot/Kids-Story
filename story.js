@@ -197,7 +197,7 @@ async function openStory() {
   initLanguage();
   translatePage(document);
   // Language and fullscreen live on the homepage only (user, 2026-12-27).
-  const languageMenu = createLanguageMenu({ button: screen?.querySelector('#language'), list: screen?.querySelector('#language-list') });
+  const languageMenu = createLanguageMenu({ button: screen?.querySelector('#language'), list: screen?.querySelector('#language-list'), audioIndicator: screen?.querySelector('#audio-indicator') });
   createFullscreenButton(screen?.querySelector('#fullscreen'), document.documentElement);
   onLanguageChange(() => {
     // The reader's choice replaces the language a link asked for, also after a reload.
@@ -222,7 +222,7 @@ async function openStory() {
   warmWelcome();
   document.addEventListener('visibilitychange', warmWelcome);
   navigator.serviceWorker?.addEventListener('controllerchange', warmWelcome);
-  /** Resolves to what the reader chooses on the homepage: 'read', 'ar' or 'coloring'. */
+  /** Resolves to what the reader chooses on the homepage: 'read', 'ar', 'coloring' or 'puzzle'. */
   function chooseStart() {
     const buttons = [...screen?.querySelectorAll('[data-start]') ?? []];
     if (!buttons.length) return Promise.resolve('read');
@@ -257,6 +257,7 @@ async function openStory() {
     root.inert = true;
     translatePage(screen);
     screen.hidden = false;
+    languageMenu?.refreshAudioIndicator();
     const next = await chooseStart();
     screen.hidden = true;
     root.inert = false;

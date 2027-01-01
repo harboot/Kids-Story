@@ -17,7 +17,7 @@
 <body>
   <section id="startup-update" aria-label="Story update" data-i18n-label="startup.label">
     <div class="startup-actions">
-      <button id="language" class="hud-button" type="button" aria-label="Settings" title="Settings" data-i18n-label="settings.title" aria-haspopup="dialog" aria-expanded="false" hidden><img class="startup-control-icon" src="./assets/icons/homepage/settings.webp" alt="" width="26" height="26"></button>
+      <button id="language" class="hud-button" type="button" aria-label="Settings" title="Settings" data-i18n-label="settings.title" aria-haspopup="dialog" aria-expanded="false" hidden><img class="startup-control-icon" src="./assets/icons/homepage/settings.webp" alt="" width="26" height="26"><span id="audio-indicator" class="settings-audio-badge" data-i18n-label="settings.audioAvailable" aria-label="Narration audio available to download" hidden></span></button>
       <div id="language-list" role="dialog" aria-label="Settings" data-i18n-label="settings.title" hidden></div>
       <button id="fullscreen" class="hud-button" type="button" aria-label="Fullscreen" title="Fullscreen" hidden><img class="startup-control-icon fullscreen-enter-icon" src="./assets/icons/homepage/fullscreen-enter.webp" alt="" width="26" height="26"><img class="startup-control-icon fullscreen-exit-icon" src="./assets/icons/homepage/fullscreen-exit.webp" alt="" width="26" height="26"></button>
     </div>
@@ -32,6 +32,7 @@
     <progress aria-label="Story preparation progress" data-i18n-label="startup.progress" max="100"></progress>
     <div class="startup-choices">
       <button id="startup-enter" class="startup-enter" type="button" data-start="read" hidden><img class="startup-art" src="./assets/homepage/read.webp" alt="" width="880" height="415"><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/homepage/read.webp" alt="" width="32" height="32"><span data-i18n="startup.start">Start Reading</span></span></button>
+      <button class="startup-enter" type="button" data-start="puzzle" hidden><span class="startup-art startup-puzzle-art"><img src="./assets/icons/story/puzzle.webp" alt="" width="64" height="64"></span><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/story/puzzle.webp" alt="" width="32" height="32"><span data-i18n="home.puzzle">Puzzle</span></span></button>
       <button class="startup-enter" type="button" data-start="ar" hidden><img class="startup-art" src="./assets/homepage/ar.webp" alt="" width="440" height="386"><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/homepage/ar.webp" alt="" width="32" height="32"><span data-i18n="home.ar">Meet Them in AR</span></span><span class="startup-note" data-i18n="home.arUnsupported" hidden>Not supported on this device</span></button>
       <button class="startup-enter" type="button" data-start="coloring" hidden><img class="startup-art" src="./assets/homepage/coloring.webp" alt="" width="440" height="386"><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/homepage/coloring.webp" alt="" width="32" height="32"><span data-i18n="home.coloring">Let's Color</span></span></button>
     </div>

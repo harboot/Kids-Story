@@ -5,22 +5,24 @@ import { stories } from '../story.js';
 import { storyActivities, storyCounts } from '../stories/activities.js';
 import { createStoryGallery } from '../core/story-picker.js';
 
-test('the AR and coloring lists name exactly the stories that offer them, at the first scene that does', async () => {
-  const ar = {}, coloring = {}, counts = { ar: {}, coloring: {} };
+test('the AR, coloring and puzzle lists name exactly the stories that offer them, at the first scene that does', async () => {
+  const ar = {}, coloring = {}, puzzle = {}, counts = { ar: {}, coloring: {}, puzzle: {} };
   for (const [id, story] of Object.entries(stories)) {
     if (story.hidden) continue;
-    const { arModels = {}, coloring: pages = {} } = (await story.loadModule()).default;
+    const { arModels = {}, coloring: pages = {}, puzzle: puzzles = {} } = (await story.loadModule()).default;
     const first = models => story.scenes.find(scene => typeof models[scene.id] === 'function')?.id;
     if (first(arModels)) ar[id] = first(arModels);
     if (first(pages)) coloring[id] = first(pages);
-    for (const [kind, models] of [['ar', arModels], ['coloring', pages]]) {
+    if (first(puzzles)) puzzle[id] = first(puzzles);
+    for (const [kind, models] of [['ar', arModels], ['coloring', pages], ['puzzle', puzzles]]) {
       const count = story.scenes.filter(scene => typeof models[scene.id] === 'function').length;
       if (count > 1) counts[kind][id] = count;
     }
   }
-  assert.deepEqual({ ar: { ...storyCounts.ar }, coloring: { ...storyCounts.coloring } }, counts);
+  assert.deepEqual({ ar: { ...storyCounts.ar }, coloring: { ...storyCounts.coloring }, puzzle: { ...storyCounts.puzzle } }, counts);
   assert.deepEqual({ ...storyActivities.ar }, ar);
   assert.deepEqual({ ...storyActivities.coloring }, coloring);
+  assert.deepEqual({ ...storyActivities.puzzle }, puzzle);
 });
 
 test('a short list shows only its stories and skips categories without any', () => {
@@ -45,14 +47,21 @@ test('a short list shows only its stories and skips categories without any', () 
   gallery.render();
   assert.equal(label.dataset.category, 'all', 'never opens on an empty category');
   assert.equal(shown().length, Object.keys(storyActivities.coloring).length);
+  purpose = 'puzzle';
+  gallery.render();
+  assert.deepEqual(shown(), Object.keys(storyActivities.puzzle).sort());
+  next.listeners.click();
+  assert.equal(label.dataset.category, 'fairy-tales');
+  next.listeners.click();
+  assert.equal(label.dataset.category, 'all');
 });
 
-test('the homepage has its three ways in, and Choose Story the way back', () => {
+test('the homepage has its four ways in, and Choose Story the way back', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const home = html.slice(html.indexOf('id="startup-update"'), html.indexOf('<main'));
-  assert.deepEqual([...home.matchAll(/data-start="(\w+)"/g)].map(match => match[1]), ['read', 'ar', 'coloring']);
+  assert.deepEqual([...home.matchAll(/data-start="(\w+)"/g)].map(match => match[1]), ['read', 'puzzle', 'ar', 'coloring']);
   assert.match(html.slice(html.indexOf('<dialog id="story-picker"'), html.indexOf('</dialog>')), /id="go-home"/);
-  assert.equal([...home.matchAll(/class="startup-art"/g)].length, 3, 'every card has its picture');
+  assert.equal([...home.matchAll(/class="startup-art(?: [^"]*)?"/g)].length, 4, 'every card has its picture');
   assert.match(home, /id="language"[\s\S]*id="fullscreen"/);
   assert.doesNotMatch(html.slice(html.indexOf('<dialog id="story-picker"')), /id="(language|fullscreen)"/);
   assert.match(home, /data-i18n="home.arUnsupported" hidden/);
