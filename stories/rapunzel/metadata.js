@@ -68,7 +68,7 @@ const scenes = Object.freeze([Object.freeze({
   id: 'found',
   title: 'Found by a Song',
   text: 'At last he heard the song again. Rapunzel’s happy tears fell on his eyes, and he could see! Then they rode away together.',
-  narration: Object.freeze(['The prince walked on, unable to see.', 'Then he heard it: that sweet, sweet song!', 'Rapunzel saw him and ran as fast as she could.', 'She hugged him tight.', 'Two happy tears fell on his eyes.', 'He could see again!', 'His horse came trotting up.', 'And off they rode together.']),
+  narration: Object.freeze(['The prince walked on and on, unable to see.', 'He felt the warm sun on his face.', 'Then, across the valley, someone was singing.', 'He knew that song. He knew that voice!', 'Rapunzel looked up. “My prince!”', 'She ran to him as fast as she could.', 'And she hugged him very, very tight.', 'Two happy tears fell on his eyes.', 'He blinked, and he could see again!', 'The first thing he saw was her smile.', 'Then his horse came trotting up.', 'And off they rode together.']),
 }), Object.freeze({
   id: 'home',
   title: 'Home at Last',
