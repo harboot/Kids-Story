@@ -90,3 +90,12 @@ export function sheet(length, width, { droop = .2, fold = .15, belly = .6, steps
   geometry.computeVertexNormals();
   return geometry;
 }
+
+/** The lightest blade of grass or petal: three flat triangles from `foot` over `bend` to `tip`. */
+export function blade(foot, bend, tip, half, across = [1, 0, 0]) {
+  const at = (p, k, w) => [p[0] + across[0] * k * w, p[1] + across[1] * k * w, p[2] + across[2] * k * w];
+  const a = at(foot, -1, half), b = at(foot, 1, half), c = at(bend, -1, half * .8), d = at(bend, 1, half * .8), geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...b, ...d, ...c, ...c, ...d, ...tip], 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}

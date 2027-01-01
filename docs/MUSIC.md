@@ -14,6 +14,8 @@ Watch code. Do not touch `core/story-watch.js` or `core/narration.js` for it.
   frame, seeded randomness), so pause, seek and replay show the same picture.
 - Left and right in the words are the viewer's: "kiri" is -x.
 - The words are shown like the subtitles of Watch mode and cannot be switched off.
+- Not the whole song from one place: each phrase is a new spot and angle of the same clearing, cut on the phrase.
+- Animals, butterflies and fairies enliven the place; they do not dance to the music and never cover her.
 - Movement follows the words; the beat only helps (knee dips, landings). Flowers lean by the bar. Jumps last about
   half a second, the camera always glides slowly.
 - Reduced motion: a still camera and small movements, the song unchanged.
@@ -28,9 +30,13 @@ She has her own rig in `model.js`, because the humanoid builder has no such prop
 
 - `index.html`, `music.css`, `page.js`: the page. `player.js`: Web Audio playback and the clock, with the speaker's
   delay taken off. `mold.js`: shapes merged into one mesh per part.
-- `kimci/song.js`: the beat grid, words and the part that has a picture (`CLIP`). Correct a cue here.
+- `kimci/song.js`: the beat grid, words and the filmed stretch (`CLIP`, the whole song). Correct a cue here.
   The grid is measured; the word times are estimated from the sung notes and need the user's ear.
-- `kimci/dance.js` (pose at a second), `model.js`, `world.js`, `camera.js`, `film.js` (`show(t, aspect)`).
+- `kimci/shots.js`: eight spots in one clearing and the shots between them. She, her light and the camera move
+  together to a shot's spot; `inTheWay` keeps tall scenery out of every line of sight, so a new spot needs no other change.
+- `kimci/dance.js`: pose at a second, one set of tracks per part of the song (the second chorus reuses the first).
+- `kimci/model.js` (her), `world.js` (clearing, grass, light), `creatures.js` (animals, butterflies, fairies), `magic.js`
+  (beams, fireflies, sparkles, petals, hearts), `film.js` (`show(t, aspect)`).
 
 ## Checks
 
