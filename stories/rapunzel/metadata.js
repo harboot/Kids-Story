@@ -73,7 +73,7 @@ const scenes = Object.freeze([Object.freeze({
   id: 'home',
   title: 'Home at Last',
   text: 'Rapunzel found her mother and father again. They hugged her tight, and that night the whole garden shone with lanterns.',
-  narration: Object.freeze(['Rapunzel and the prince rode up the lane.', 'Mother and Father could not believe their eyes!', 'They hugged their daughter very tight.', 'The prince climbed down from his horse.', '“Welcome!” said her happy parents.', 'At night, the lanterns lit up one by one.', 'Rapunzel and the prince danced together.', 'At last, everyone was home.']),
+  narration: Object.freeze(['Rapunzel and the prince rode up the lane.', '“There it is!” she cried. “That is my home!”', 'At the door, Mother and Father looked up.', 'Could it be? Could it really be her?', 'Rapunzel jumped down, and everyone ran!', 'They hugged her, and they did not let go.', '“Our girl,” said Mother. “Our own dear girl.”', 'The prince bowed. “Welcome!” said Father.', 'At night, the lanterns lit up one by one.', 'There was cake, with cherries on top.', 'Rapunzel and the prince danced and danced.', 'And at last, everyone was home.']),
 }), completeStoryMetadata]);
 
 export const metadata = Object.freeze({

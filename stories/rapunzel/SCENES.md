@@ -120,6 +120,9 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 - `createCottageGarden` dari scene 1, bertahun-tahun kemudian: gerbang kebun kini terbuka.
 - Lentera (`lanterns.js`): satu InstancedMesh untuk kertas, tutup, dan cahaya. Lentera **tetap di talinya** (saat diketuk hanya terangkat sedikit), bukan lentera terbang ke langit, karena itu milik film.
 - `createRiders` (horse.js) menaikkan dan menurunkan penunggang; dipakai scene 9 dan 10. `moveGardenAir` (garden.js) menggerakkan asap, burung, dan kunang-kunang; dipakai scene 1 dan 10.
+- Langkah `HOME_STEPS` memakai detik film. Dansa film tiga putaran (`ROUNDS`) dengan kecepatan rata; ketukan pada pangeran satu putaran (`DANCE_REPLAY`).
+- Meja pesta (`Party table`, satu mesh `createPainter`) dapat diketuk: lilin kue menyala lebih besar. Bulan (`addMoon`) naik di belakang rumah setelah matahari turun.
+- Close-up saat diketuk: `HOME_CLOSEUPS`. Sumur ada di antara rumah dan jalan: kamera film jangan berada di sekitar (-1.9, 2.6).
 
 ## Penutup dan AR
 

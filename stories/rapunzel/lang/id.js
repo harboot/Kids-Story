@@ -57,7 +57,7 @@ export default Object.freeze({
       narration: ['Pangeran terus berjalan tanpa bisa melihat.', 'Ia merasakan hangat matahari di wajahnya.', 'Lalu, dari seberang lembah, ada yang bernyanyi.', 'Ia kenal lagu itu. Ia kenal suara itu!', 'Rapunzel menoleh. “Pangeranku!”', 'Ia berlari secepat mungkin ke arahnya.', 'Lalu ia memeluknya erat, erat sekali.', 'Dua tetes air mata bahagia jatuh ke matanya.', 'Ia berkedip, dan ia bisa melihat lagi!', 'Yang pertama ia lihat adalah senyum Rapunzel.', 'Lalu kudanya datang berlari kecil.', 'Dan mereka pun berkuda pergi bersama.'] },
     home: { title: 'Pulang',
       text: 'Rapunzel menemukan ayah dan ibunya kembali. Mereka memeluknya erat, dan malam itu seluruh kebun bersinar oleh lampion.',
-      narration: ['Rapunzel dan pangeran berkuda menyusuri jalan.', 'Ibu dan Ayah hampir tak percaya!', 'Mereka memeluk putri mereka erat-erat.', 'Pangeran pun turun dari kudanya.', '“Selamat datang!” kata orang tuanya gembira.', 'Malam tiba, lampion menyala satu per satu.', 'Rapunzel dan pangeran menari bersama.', 'Akhirnya, semua sudah pulang.'] },
+      narration: ['Rapunzel dan pangeran berkuda menyusuri jalan.', '“Itu dia!” serunya. “Itu rumahku!”', 'Di depan pintu, Ibu dan Ayah menoleh.', 'Mungkinkah? Mungkinkah itu benar-benar dia?', 'Rapunzel melompat turun, dan semua berlari!', 'Mereka memeluknya dan tidak mau melepasnya.', '“Anak kita,” kata Ibu. “Anak kita tersayang.”', 'Pangeran membungkuk. “Selamat datang!” kata Ayah.', 'Malam tiba, lampion menyala satu per satu.', 'Ada kue, dengan buah ceri di atasnya.', 'Rapunzel dan pangeran menari dan terus menari.', 'Dan akhirnya, semua sudah pulang.'] },
   },
   reading: {
     title: 'Rapunzel',
