@@ -3,7 +3,7 @@ import { createHumanoidCharacter } from '../../core/humanoid/character-builder.j
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { headdress, sleeves } from './cast.js';
-import { skirt } from './wardrobe.js';
+import { bodice, makeUp, skirt, tailor } from './wardrobe.js';
 import { TAU, createReaction, lambert } from './props.js';
 
 // Guests of the palace, for the ball and the wedding: ladies and gentlemen with the same
@@ -20,20 +20,23 @@ const LORDS = [
 const ELBOW = -.95, ARMS = ['left', 'right'];
 
 function dressLady(tools, look) {
-  const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), gown = matte(look.gown), trim = matte(look.trim), gold = lambert(THREE, 0xf6cc58, { emissive: 0x4a3204 });
-  skirt(tools, { color: look.gown, hem: look.trim, top: .185, wide: .5, pleats: 10, layers: [[look.trim, .3, .34, .045]] });
-  mesh(round, gown, 0, -.06 * k, .012 * k, .18 * k, .17 * k, .145 * k, chest);
-  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; mesh(round, trim, Math.sin(a) * .15 * k, .17 * k, Math.cos(a) * .11 * k, .05 * k, .034 * k, .05 * k, chest); }
+  const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), trim = matte(look.trim), gold = lambert(THREE, 0xf6cc58, { emissive: 0x4a3204 }), hair = matte(new THREE.Color(look.hair[1]).getHex());
+  skirt(tools, { color: look.trim, hem: look.gown, top: .185, wide: .5, pleats: 10, curve: .6, layers: [[look.gown, 0, .7, .035, .5, .07], [look.trim, .0, .2, .075, 0, .07]] });
+  bodice(tools, { color: look.gown, panel: look.trim, neck: .14, ruffle: look.trim, cuff: look.trim, band: look.gown, grow: .016 });
   mesh(round, gold, 0, .14 * k, .15 * k, .026 * k, .03 * k, .016 * k, chest);
-  for (let i = 0; i < 5; i++) { const a = (i - 2) * .42; mesh(round, i % 2 ? trim : gown, Math.sin(a) * .108 * s, .135 * s, Math.cos(a) * .098 * s, .026 * s, .026 * s, .02 * s, head); } // flowers in her hair
+  for (let i = 0; i < 7; i++) { const a = (i - 3) * .36; mesh(round, i % 2 ? trim : matte(look.gown), Math.sin(a) * .11 * s, .132 * s, Math.cos(a) * .1 * s, .027 * s, .027 * s, .02 * s, head); } // flowers in her hair
+  for (const side of [-1, 1]) for (let i = 0; i < 3; i++) mesh(round, hair, side * (.116 + .006 * (i % 2)) * s, (.04 - .045 * i) * s, -.008 * s, .027 * s, .028 * s, .03 * s, head);
+  makeUp(tools, head, { blush: 0xe08a78, lips: 0xc0605a });
 }
 function dressLord(tools, look) {
-  const { THREE, kit, joint, k } = tools, { mesh, box, round, matte } = kit, chest = joint('chest'), hips = joint('hips'), coat = lambert(THREE, new THREE.Color(look.coat).getHex(), { side: THREE.DoubleSide }), trim = matte(look.trim), white = matte(0xfaf6ee);
-  mesh(new THREE.CylinderGeometry(.18 * k, .25 * k, .3 * k, 14, 1, true, .35, TAU - .7), coat, 0, -.07 * k, 0, 1, 1, .85, hips);
-  for (const y of [.09, .01, -.07]) mesh(round, trim, 0, y * k, .135 * k, .018 * k, .018 * k, .012 * k, chest);
-  for (const side of [-1, 1]) mesh(round, trim, side * .2 * k, .17 * k, 0, .07 * k, .032 * k, .07 * k, chest);
-  mesh(box, trim, 0, .01 * k, .128 * k, .05 * k, .34 * k, .016 * k, chest).rotation.z = -.7;
-  for (const [y, r] of [[.19, .055], [.15, .042]]) mesh(round, white, 0, y * k, .115 * k, r * k, r * .8 * k, .035 * k, chest);
+  const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), coat = new THREE.Color(look.coat).getHex(), trim = matte(look.trim), hair = matte(new THREE.Color(look.hair[1]).getHex()), { on, part } = tailor(tools);
+  const top = part('chest', 'top'), waist = part('spine', 'waist'), open = { from: .34, to: TAU - .34, segments: 20 };
+  waist.fit(look.trim, { grow: .012, segments: 18 }); top.fit(look.trim, { grow: .013, high: .17, segments: 18 }); waist.fit(coat, { grow: .024, ...open }); top.fit(coat, { grow: .025, high: .2, ...open });
+  on('hips', [[-.38, .28, .25, -.03], [-.18, .245, .215, -.012], [.13, .195, .165]], coat, { from: .6, to: TAU - .6, folds: 8, amp: .05, segments: 32 }); on('chest', [[.17, .13, .11], [.235, .1, .092]], coat, { from: .6, to: TAU - .6, segments: 16, taper: false });
+  { const [, h, z] = top.spot(.15, 0, .028); for (const [dy, r] of [[.04, .052], [-.01, .042], [-.05, .03]]) mesh(round, matte(0xfaf6ee), 0, h + dy * k, z, r * k, .032 * k, .028 * k, chest); }
+  for (const y of [.02, -.05]) { const [, h, z] = top.spot(y, 0, .02); mesh(round, matte(coat), 0, h, z, .015 * k, .015 * k, .01 * k, chest); }
+  for (const side of [-1, 1]) { mesh(round, trim, side * .2 * k, .185 * k, 0, .072 * k, .026 * k, .072 * k, chest); mesh(round, hair, side * .118 * s, .03 * s, .0, .024 * s, .05 * s, .04 * s, head); }
+  for (const side of ARMS) on(`${side}Elbow`, [[-.2, .07, .073], [-.13, .066, .068]], look.trim, { taper: false });
 }
 
 function createGuest(THREE, parent, kit, look, i) {
