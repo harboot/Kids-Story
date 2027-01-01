@@ -2,7 +2,7 @@
 
 A puzzle on a story's closing page (The Complete Story): the child drags the story's own
 things out of a white box onto their silhouettes, and each comes alive in its place (user,
-2027-01-01). Reference: Little Mermaid (`stories/little-mermaid/puzzle.js`, `puzzle-sea.js`).
+2027-01-01). Reference: Little Mermaid (`stories/little-mermaid/puzzle.js`, `puzzle-sea.js`); also The Three Little Pigs (`puzzle.js`, `puzzle-meadow.js`).
 Add it to another story only when asked. Do not copy the screen into a story.
 
 ## User experience (same for every story)
@@ -38,6 +38,7 @@ Add it to another story only when asked. Do not copy the screen into a story.
   (size and standing height), `framePuzzle` (the camera for any screen).
 - `core/puzzle-glow.js`: the silhouettes, drawn through one mask. `SILHOUETTE_LAYER` and `MODEL_LAYER`
   are camera layers; a story must not use layers 1 and 2.
+- `core/puzzle-floor.js`: `levelPlaces` makes the story's slope level under each place.
 - Words: `puzzle.*` in `core/lang/en.js` and `id.js`. The button and `puzzleOpen` are in `core/story-shell.js`.
 
 ## Adding a story

@@ -1,6 +1,7 @@
 import { createBubbles } from '../../core/effects/bubbles.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
+import { levelPlaces } from '../../core/puzzle-floor.js';
 import { createSeaFloor, seaFloorHeight } from './sea-floor.js';
 import { createFishSchool, createJellyfish } from './swimmers.js';
 import { createClam, createCrab, createStarfish } from './seabed-creatures.js';
@@ -20,18 +21,7 @@ function slope(x, z) {
 }
 
 /** The floor for `places` ([{ x, z, r }]): level within `r` of each, then back to the slope. */
-export function createPuzzleFloor(places) {
-  const level = places.map(place => ({ ...place, y: slope(place.x, place.z) }));
-  return (x, z) => {
-    const ground = slope(x, z);
-    let sum = 0, change = 0;
-    for (const place of level) {
-      const weight = 1 - smooth((Math.hypot(x - place.x, z - place.z) - place.r) / .9);
-      sum += weight; change += weight * (place.y - ground);
-    }
-    return ground + change / Math.max(1, sum);
-  };
-}
+export const createPuzzleFloor = places => levelPlaces(slope, places);
 
 // Where the scenery of createSeaFloor stands here: beside and behind the places (in the
 // story it stands all round). Kelp and corals in the order they are built.
