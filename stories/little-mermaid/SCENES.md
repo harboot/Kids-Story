@@ -21,7 +21,9 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
 
 ## Scene
 
-### Scene 1: Visual pilot — Life Under the Sea (2027-01-01)
+### Scene 1: Life Under the Sea (`under-the-sea`)
+
+Visual pilot (2027-01-01).
 
 - Opt-in only in `createUnderTheSeaScene`: character body/face/hair and tail use
   modestly denser sculpt meshes and smooth normals, unchanged colors, design,
