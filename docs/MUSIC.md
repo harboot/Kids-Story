@@ -12,12 +12,14 @@ Watch code. Do not touch `core/story-watch.js` or `core/narration.js` for it.
   goes for the user's reference pictures.
 - The song's second is the only clock. Everything drawn is a function of that second (no state from frame to
   frame, seeded randomness), so pause, seek and replay show the same picture.
-- A silent opening runs before the song (she floats down under a flower and hides in the leaves) and a silent ending
-  after it (she floats away). `FILM` is what is seen, `CLIP` what sounds; the seconds before the song are negative.
+- An opening runs before the song (she floats down under a flower and hides in the leaves) and an ending after it (she
+  floats away). Their sound effects are made by code (`kimci/sounds.js`), without a melody; nothing is added under the song.
+  `FILM` is what is seen, `CLIP` the song; the seconds before the song are negative.
 - "Satu, dua, tiga" is the backing singer's: she does not act it out or mouth it.
-- Every cut has a soft camera transition (`screen.js`), except where a shot goes on (`flows`). Both shots keep
-  moving under it and the scene is drawn once a frame: a frozen picture of the old shot looked stuck on a phone
-  (user, 2027-01-01). `rehearsal` draws every shot once before the film starts.
+- At a cut the old shot fades into the new one in half a second (`screen.js`), except where a shot goes on (`flows`). Both
+  keep moving: a frozen picture looked stuck, and a band of light in between looked like an empty page (user,
+  2027-01-01). `rehearsal` draws every shot once before the film starts.
+- The page is not part of the app's offline download (`PAGE_ROOTS` in `scripts/sw-assets.mjs`): it loads when it is opened.
 - The app's logo is at the top right.
 - Left and right in the words are the viewer's: "kiri" is -x.
 - The words are shown like the subtitles of Watch mode and cannot be switched off.

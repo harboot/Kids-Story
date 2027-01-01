@@ -138,9 +138,9 @@ export function createCreatures(scene, groundAt) {
     return { root, flaps, color: [[1, .55, .75], [.5, 1, .85], [.75, .6, 1]][i], shift: i * 2.1 };
   });
   /** A fairy's flight in the shot's space: wide loops beside and above Kimci, never before her face. */
-  const flight = (i, t) => {
+  const flight = (i, t, of) => {
     const side = i === 0 ? -1 : i === 1 ? 1 : Math.sin(t * .35) > 0 ? 1 : -1, a = t * (.75 + i * .12) + i * 2.1;
-    const up = floatAt(t);
+    const up = floatAt(t, of);
     return i === 2 ? [Math.sin(a * .7) * 1.15, up + 2.85 + Math.sin(a * 1.6) * .16, -.35 + Math.cos(a * .7) * .5] : [side * (.98 + .2 * Math.sin(a)), up + 1.9 + .42 * Math.sin(a * 1.3 + 1), -.75 + .25 * Math.cos(a)];
   };
 
@@ -148,7 +148,7 @@ export function createCreatures(scene, groundAt) {
   spot3.rotation.order = 'YXZ';
   return {
     animals, fairies, flight,
-    update(t, { shot, calm = false }) {
+    update(t, { shot, of, calm = false }) {
       const quick = calm ? .3 : 1;
       for (const { root, live, home, face, size, shift } of animals) {
         root.position.set(...home);
@@ -158,7 +158,7 @@ export function createCreatures(scene, groundAt) {
       }
       const turn = Math.atan2(toWorld(shot.spot, 0, 0, 1)[0] - toWorld(shot.spot, 0, 0, 0)[0], toWorld(shot.spot, 0, 0, 1)[2] - toWorld(shot.spot, 0, 0, 0)[2]);
       fairies.forEach(({ root, flaps, shift }, i) => {
-        const close = Math.min(1, shot.to[1] / 1.05), [at, soon] = [t, t + .1].map(when => { const [x, y, z] = flight(i, when); return [x * close, y, z]; });
+        const close = Math.min(1, shot.to[1] / 1.05), [at, soon] = [t, t + .1].map(when => { const [x, y, z] = flight(i, when, of); return [x * close, y, z]; });
         root.position.set(...toWorld(shot.spot, ...at));
         root.rotation.set(0, turn + Math.max(-.8, Math.min(.8, (soon[0] - at[0]) * 7)), (at[0] - soon[0]) * 2);
         root.scale.setScalar(.78);
@@ -167,7 +167,7 @@ export function createCreatures(scene, groundAt) {
       for (let i = 0; i < count; i++) {
         // Half of them fly in the shot, the others live in the clearing.
         const a = t * (.5 + (i % 5) * .07) + i * 1.9, near = i < 8, side = i % 2 ? 1 : -1;
-        const own = near ? [side * (1 + .5 * Math.sin(a) + (i % 4) * .22), floatAt(t) + .8 + (i % 4) * .5 + .25 * Math.sin(a * 2.3), -.9 - (i % 3) * .5 + .4 * Math.cos(a * 1.2)] : [Math.sin(i * 2.4) * (3 + i * .3) + Math.sin(a) * .8, 1.1 + .5 * Math.sin(i) + .3 * Math.sin(a * 2), Math.cos(i * 2.4) * (3 + i * .3) + Math.cos(a) * .8];
+        const own = near ? [side * (1 + .5 * Math.sin(a) + (i % 4) * .22), floatAt(t, of) + .8 + (i % 4) * .5 + .25 * Math.sin(a * 2.3), -.9 - (i % 3) * .5 + .4 * Math.cos(a * 1.2)] : [Math.sin(i * 2.4) * (3 + i * .3) + Math.sin(a) * .8, 1.1 + .5 * Math.sin(i) + .3 * Math.sin(a * 2), Math.cos(i * 2.4) * (3 + i * .3) + Math.cos(a) * .8];
         spot3.position.set(...(near ? toWorld(shot.spot, ...own) : own));
         spot3.rotation.set(-.45, a * 1.3 + i, 0);
         spot3.scale.setScalar(.95 + (i % 3) * .22);

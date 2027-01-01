@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { bundleEntries, bundleSite } from '../scripts/bundle-site.mjs';
-import { renderServiceWorker, releaseVersion, root, runtimeAssets } from '../scripts/sw-assets.mjs';
+import { pageAssets, renderServiceWorker, releaseVersion, root, runtimeAssets } from '../scripts/sw-assets.mjs';
 import { stories as sourceStories } from '../story.js';
 import { collectStatus } from '../scripts/build-status.mjs';
 import { createSceneLoader, disposeObjectTree } from '../core/scene-loader.js';
@@ -27,10 +27,12 @@ test('production bundles keep every lazy story entry, assets, Worker and offline
   assert.equal(result.after, after.length);
   assert.ok(!existsSync(join(site, 'stories/dinosaur-world/triceratops-scene.js')));
   assert.ok(existsSync(join(root, 'stories/dinosaur-world/triceratops-scene.js')), 'source remains in repository');
-  for (const entry of bundleEntries) assert.ok(after.includes('./' + entry), entry);
+  for (const entry of bundleEntries) assert.equal(after.includes('./' + entry), !entry.startsWith('music/'), entry);
+  // The music page is bundled too, but is no part of the app's download.
+  assert.deepEqual(pageAssets(site), ['./music/index.html', './music/music.css', './music/page.js']);
   // Every literal relative JS import in the output resolves inside the offline manifest.
   const assets = new Set(after);
-  for (const path of after.filter(path => path.endsWith('.js') && !path.startsWith('./vendor/'))) {
+  for (const path of [...after, ...pageAssets(site)].filter(path => path.endsWith('.js') && !path.startsWith('./vendor/'))) {
     const script = readFileSync(join(site, path), 'utf8');
     for (const [, specifier] of script.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+\.js)["']/g)) {
       assert.match(specifier, /^\.{1,2}\//, `${path} has a non-relative import: ${specifier}`);

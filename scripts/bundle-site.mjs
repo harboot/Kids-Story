@@ -6,7 +6,7 @@ import { mkdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { runtimeAssets, root } from './sw-assets.mjs';
+import { pageAssets, runtimeAssets, root } from './sw-assets.mjs';
 import { storyMetadata } from '../stories/catalog.js';
 
 const posix = path => path.split('\\').join('/');
@@ -22,7 +22,7 @@ export async function bundleSite(folder) {
   // Never allow an accidental in-place build of the checked-out repository.
   if (site === await realpath(root) || existsSync(join(site, '.git')))
     throw new Error('The bundle target must be a disposable copy, not the repository');
-  const before = runtimeAssets(site);
+  const before = [...runtimeAssets(site), ...pageAssets(site)];
   const result = await build({
     absWorkingDir: site, entryPoints: bundleEntries, outbase: site, outdir: site,
     entryNames: '[dir]/[name]', chunkNames: 'core/chunks/[name]-[hash]',

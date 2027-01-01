@@ -36,7 +36,7 @@ export const SHOTS = [
   [94.5, 'goodbye', 'bloom', [1.45, .95, 1.5, .1, .03], [1.9, 1.85, 2.8, -.1, .12]],
   [beatAt(CLIP.to), 'take off', 'bloom', [1.9, 1.85, 2.8, -.1, .12], [3.3, 1.9, 3, -.02, .04], true],
   [beatAt(AIR.sky), 'away', 'front', [7.55, 1.35, 2.05, -.18, -.02], [10, 1.2, 1.9, .06, .02]],
-].map(([at, name, spot, from, to, flows = false], i, all) => Object.freeze({ at: beat(at), since: beat(flows ? all[i - 1][0] : at), end: all[i + 1] ? beat(all[i + 1][0]) : FILM.to, name, spot, from, to, flows, way: i % 3 }));
+].map(([at, name, spot, from, to, flows = false], i, all) => Object.freeze({ at: beat(at), since: beat(flows ? all[i - 1][0] : at), end: all[i + 1] ? beat(all[i + 1][0]) : FILM.to, name, spot, from, to, flows }));
 
 export const shotAt = t => SHOTS.reduce((found, shot) => (t >= shot.at ? shot : found), SHOTS[0]);
 export const FOV = { landscape: 32, portrait: 46 };
@@ -48,9 +48,10 @@ export function toWorld(spot, x, y, z) {
 }
 
 /** { fov, position, target } for a screen of this shape; `calm` holds each shot still. */
-export function cameraAt(t, aspect, { calm = false } = {}) {
-  const shot = shotAt(t), fov = aspect >= 1 ? FOV.landscape : FOV.portrait, high = Math.tan(fov * Math.PI / 360);
-  const raw = calm ? .5 : Math.max(0, Math.min(1, (t - shot.at) / (shot.end - shot.at))), u = raw * .6 + smooth(raw) * .4;
+export function cameraAt(t, aspect, { calm = false, shot = shotAt(t) } = {}) {
+  const fov = aspect >= 1 ? FOV.landscape : FOV.portrait, high = Math.tan(fov * Math.PI / 360);
+  // Past its end, while it fades out, a shot glides on.
+  const raw = calm ? .5 : Math.max(0, (t - shot.at) / (shot.end - shot.at)), u = raw * .6 + smooth(raw) * .4;
   const fit = ([, w, h]) => Math.max(h / high, w / (high * aspect)), mix = k => shot.from[k] + (shot.to[k] - shot.from[k]) * u;
   const far = fit(shot.from) + (fit(shot.to) - fit(shot.from)) * u, y = mix(0), turn = mix(3), pitch = mix(4);
   return { fov, position: toWorld(shot.spot, Math.sin(turn) * Math.cos(pitch) * far, y + Math.sin(pitch) * far, Math.cos(turn) * Math.cos(pitch) * far), target: toWorld(shot.spot, 0, y, 0) };

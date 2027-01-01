@@ -9,6 +9,7 @@ import { SHOTS, cameraAt, shotAt } from '../music/kimci/shots.js';
 import { AIR, HOPS, floatAt, poseAt, running } from '../music/kimci/dance.js';
 import { strand } from '../music/mold.js';
 import { BEAT, CHORUS, CHORUS_2, CLAPS, CLIP, FILM, LINES, SONG, beat, beatAt, lineAt } from '../music/kimci/song.js';
+import { createSounds } from '../music/kimci/sounds.js';
 import { createPlayer, createSmoothClock } from '../music/player.js';
 import { createScreen } from '../music/screen.js';
 import { groundAt } from '../music/kimci/world.js';
@@ -175,24 +176,46 @@ test('before the song she floats down under a flower and hides in the leaves; af
 
 test('every cut has a transition and the film opens and closes softly', () => {
   for (const shot of SHOTS.slice(1)) {
-    const before = film.passage(shot.at - .001, 1).cut, after = film.passage(shot.at + .001, 1).cut;
-    assert.equal(!!before && !!after, !shot.flows, shot.name);
-    if (!shot.flows) assert.ok(before.part > -.01 && after.part < .01 && before.way === after.way, 'the light covers the cut');
-    assert.equal(film.passage((shot.at + shot.end) / 2, 1).cut, null, 'the picture is clear in between');
+    const { cut } = film.passage(shot.at + .01, 1);
+    assert.equal(!!cut, !shot.flows, shot.name);
+    if (cut) assert.ok(cut.part < .01 && cut.from.end === shot.at, 'the old shot is still whole at the cut');
+    assert.equal(film.passage(shot.end - .05, 1).cut, null, 'over before the next one');
   }
   assert.equal(film.passage(FILM.from, 1).veil, 1);
   assert.ok(film.passage(-5, 1).veil === 0 && film.passage(30, 1).heart > 8 && film.passage(FILM.to, .46).heart < .25);
-  // One drawing of the scene a frame, and she never stops moving, also round a cut (user: it looked stuck).
-  const drawn = [], renderer = { autoClear: true, render: scene => drawn.push(scene === film.scene ? 'film' : 'cover') };
-  const screen = createScreen(renderer), cut = SHOTS[4].at;
-  for (const t of [cut - .5, cut - .02, cut + .01, cut + 1]) screen.draw(film, t, .5);
-  assert.deepEqual(drawn, ['film', 'film', 'cover', 'film', 'cover', 'film']);
-  for (const shot of SHOTS.slice(1)) for (let t = shot.at - .3; t < shot.at + .4; t += 1 / 30) {
-    const look = () => [...film.camera.matrixWorld.elements];
-    show(t); const first = look(); show(t + 1 / 30);
-    assert.notDeepEqual(look(), first, `still at ${t.toFixed(2)}`);
-  }
+  const drawn = [], renderer = { autoClear: true, getDrawingBufferSize: v => v.set(90, 160), copyFramebufferToTexture: to => drawn.push(`copy ${to.image.width}`), render: scene => drawn.push(scene === film.scene ? 'film' : 'cover') };
+  const screen = createScreen(renderer), at = SHOTS[4].at;
+  for (const t of [at - .02, at + .01, at + 1]) screen.draw(film, t, .5);
+  assert.deepEqual(drawn, ['film', 'film', 'copy 90', 'film', 'cover', 'film']);
   assert.equal(renderer.autoClear, true);
+});
+
+test('a shot that fades out goes on without a jump or a stop', () => {
+  const names = ['left palm', 'right palm', 'face', 'skirt', 'left shin'];
+  for (const [i, shot] of SHOTS.entries()) {
+    if (i === SHOTS.length - 1 || SHOTS[i + 1].flows) continue;
+    let before = null, eye = null;
+    for (let t = shot.end - .1; t < shot.end + .5; t += 1 / 60) {
+      show(t, .46, { shot });
+      const now = names.map(name => named(name).getWorldPosition(new THREE.Vector3())), view = film.camera.position.clone();
+      if (before) {
+        now.forEach((p, k) => assert.ok(p.distanceTo(before[k]) < .17, `${shot.name}: ${names[k]} at ${t.toFixed(2)}: ${p.distanceTo(before[k]).toFixed(2)}`));
+        assert.ok(view.distanceTo(eye) > 1e-5 && view.distanceTo(eye) < .03, `${shot.name}: camera ${view.distanceTo(eye).toFixed(4)}`);
+      }
+      before = now; eye = view;
+    }
+  }
+});
+
+test('code makes the sounds of the opening and the ending, and none under the song', () => {
+  const sounds = createSounds();
+  assert.deepEqual(sounds.map(({ from, rate, samples }) => [from, Math.round((from + samples.length / rate) * 100) / 100]), [[FILM.from, 0], [CLIP.to, FILM.to]]);
+  for (const { from, rate, samples } of sounds) {
+    const loud = (a, b) => { const part = samples.subarray((a - from) * rate, (b - from) * rate); return Math.sqrt(part.reduce((sum, v) => sum + v * v, 0) / part.length); };
+    assert.ok(samples.every(v => Math.abs(v) <= .73) && Math.abs(samples[0]) < .01 && Math.abs(samples.at(-1)) < .01, 'no click and no NaN');
+    for (const [a, b] of from < 0 ? [[-9, -7], [-5, -2], [AIR.land, AIR.land + .15], [AIR.hide, AIR.hide + .6]] : [[AIR.bloom, 59], [AIR.off, 60.5], [61, 65], [66.7, 67.5]]) assert.ok(loud(a, b) > .012, `silent at ${a}: ${loud(a, b).toFixed(4)}`);
+  }
+  assert.deepEqual(createSounds()[0].samples.slice(5000, 5100), sounds[0].samples.slice(5000, 5100));
 });
 
 test('her hands meet on every clap of the song', () => {
@@ -288,18 +311,21 @@ test('play, pause, seek and replay keep the picture at the second that is heard'
   assert.equal(player.time(0), 22);
 });
 
-test('the song starts after the silent opening and the ending plays on without it', async () => {
+test('the sounds and the song follow each other on the film’s time', async () => {
   const played = [], param = { setValueAtTime() {}, linearRampToValueAtTime() {} };
   const context = { state: 'running', currentTime: 2, destination: {}, decodeAudioData: async () => ({}), createGain: () => ({ gain: param, connect: node => node }),
+    createBuffer: (_, count) => ({ getChannelData: () => new Float32Array(count) }),
     createBufferSource: () => ({ connect: node => node, disconnect() {}, stop() {}, start: (when, from, long) => played.push({ when, from, long }) }) };
-  const player = createPlayer({ clip: FILM, song: CLIP, createContext: () => context });
+  const player = createPlayer({ clip: FILM, song: CLIP, effects: createSounds, createContext: () => context });
   player.ready(new ArrayBuffer(8));
   await player.play();
   assert.ok(Math.abs(played[0].when - (2.04 - FILM.from)) < 1e-9 && played[0].from === 0 && played[0].long === CLIP.to);
+  assert.deepEqual(played.slice(1).map(({ when, from }) => [(when - 2.04 + FILM.from).toFixed(3), from]), [[FILM.from.toFixed(3), 0], [CLIP.to.toFixed(3), 0]]);
   for (let i = 0; i < 300; i++) { context.currentTime += 1 / 60; player.time(1 / 60); }
   assert.ok(Math.abs(player.time(0) - (FILM.from + 5 - .04)) < .03);
   await player.seek(60);
-  assert.equal(played.length, 1, 'nothing sounds after the song');
+  assert.equal(played.length, 4, 'after the song only the ending sounds');
+  assert.ok(Math.abs(played[3].from - (60 - CLIP.to)) < 1e-9);
   for (let i = 0; i < 600; i++) { context.currentTime += 1 / 60; player.time(1 / 60); }
   assert.deepEqual([player.state, player.time(0)], ['ended', FILM.to]);
 });
