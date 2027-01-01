@@ -32,7 +32,7 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 - Perbaikan 2027-01-01 (pengguna: model, lingkungan, dan animasi dulu, lalu film; satu scene per tahap): alat bersama di bawah ini dipakai semua scene; jangan membuat salinan baru.
 - `leaves.js`: bentuk daun, bilah, bunga, dan gumpalan (`leafShape(THREE, kit, 'lump' | 'blade' | 'tuft' | 'bloom' | 'heart' | 'frond')`).
-- `nature.js`: `addNature(…, { season, hills, open, woods, sun })` = hutan di bukit, punggung bukit jauh, awan, rumput, dan bunga liar untuk semua set luar; `hills` harus daftar yang sama dengan `addHills`. `addButterflies`, `scatter` (instanced).
+- `nature.js`: `addNature(…, { season, hills, open, woods, sun })` = hutan di bukit, punggung bukit jauh, awan, rumput, dan bunga liar untuk semua set luar; `hills` harus daftar yang sama dengan `addHills`. `addButterflies`, `addSwallows` (burung layang-layang di langit), `scatter` (instanced).
 - `idle.js`: `restless(waktu, seed)` = gerak kecil burung saat diam di Play. `eggs.js`: telur dengan retakan yang menjalar.
 - Benda kecil atau jauh yang diketuk memakai `createCloseUps` (CORE); sudutnya dicek `tests/ugly-duckling-close-ups.test.mjs`. Bayangan memakai `createSunShadows` (CORE), dipanggil setelah penggabungan mesh.
 - Set statis digabung dengan `batchStaticMeshes` di akhir pembuatannya: benda yang bergerak harus berada di luar grup itu.
@@ -54,6 +54,8 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 - File: `swim-scene.js`, `swim-watch.js`. Play dimulai dengan keluarga di air agar aksi menyelam tetap bisa diketuk.
 - `createMoatBank` lagi, teratai dipindah lewat `pads`. Capung, katak, dan teratai dari `moat-life.js` (juga scene 1); cipratan, riak, dan jejak air dari `water-effects.js`.
+- `water-effects.js`: tetes cipratan satu InstancedMesh; `createWake().show(kekuatan, x, z, yaw, waktu)`. Dipakai juga scene 10.
+- Di film ia menyelam sungguhan di tengah jalur `glide` (`S.dive`); di Play menyelam lewat ketukan (`DIVE`).
 
 ### Scene 3: The Farmyard (`yard`)
 

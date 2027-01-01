@@ -1,16 +1,20 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createNpcFace } from '../../core/humanoid/animation-face.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
+import { dressJack, dressMother, swingClothes } from './wardrobe.js';
+
+export { createCow } from './cow.js';
 
 const PEOPLE = {
   jack: {
     name: 'Jack', hair: '#dba947', style: 'bald', skin: '#efb78e',
     body: { height: 1.58, headSize: 1.6, legLength: .79, armLength: .89, neckThickness: .82, footSize: 1.08 },
     face: { headWidth: 1.16, eyeSize: 1.37, noseSize: .91, earSize: 1.15, eyebrowColor: '#92622d' },
-    top: '#248c89', bottom: '#67504a', trousers: 'shorts', shoes: '#63422e',
+    top: '#f3e6cc', bottom: '#67504a', trousers: 'shorts', shoes: '#63422e',
   },
   trader: {
     name: 'Trader', hair: '#573d37', style: 'short', skin: '#a76a4b',
@@ -158,13 +162,9 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
   const eyes = giant ? rig.joints.get('head').children
     .filter(mesh => ['eye', 'iris', 'cream'].includes(mesh.name)).map(mesh => [mesh, mesh.scale.y]) : [];
   const { mesh, matte, box, facet } = kit;
-  let pocket;
+  let pocket, clothes = {};
   if (child) {
-    const satchel = mesh(box, matte(0xb37a3c), -.17, -.13, -.13, .23, .28, .11, chest);
-    satchel.rotation.z = -.17;
-    mesh(box, matte(0xe0a55c), -.17, -.06, -.19, .22, .11, .04, chest).rotation.z = -.17;
-    const strap = mesh(box, matte(0xc88b42), 0, .02, .105, .035, .37, .025, chest);
-    strap.rotation.z = -.65;
+    clothes = dressJack(THREE, kit, rig);
     pocket = addGroup(THREE, chest, 'Jack’s pocket', -.16, -.01, -.113);
   } else if (trader) {
     const head = rig.joints.get('head');
@@ -177,19 +177,20 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
   } else if (giant) {
     dressGiant({ THREE, rig, kit });
   } else {
-    mesh(box, matte(0xffe5b8), 0, -.105, .11, .25, .36, .04, chest);
-    mesh(box, matte(0xe9bd87), 0, -.21, .138, .14, .085, .027, chest);
-    mesh(facet, matte(0xffddab), 0, .075, .14, .09, .07, .035, chest);
+    clothes = dressMother(THREE, kit, rig);
   }
   const hit = createHitBox(THREE, object, { radius: body.height * .47, y: body.height * .52 });
-  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze', 'toss', 'climb', 'seat', 'drowse', 'carry', 'oneEye', 'nudgeHarp', 'startled', 'searching']);
+  const travel = createTravel(home, ['walk', 'wave', 'pat', 'offer', 'point', 'lead', 'show', 'stow', 'gaze', 'toss', 'climb', 'seat', 'drowse', 'carry', 'oneEye', 'nudgeHarp', 'startled', 'searching',
+    'look', 'lookUp', 'cheer', 'akimbo', 'think', 'crouch', 'reach', 'hug', 'nod', 'talk', 'joy', 'sad', 'gasp', 'angry']);
   const mover = createTravelMover(object, home);
-  const gait = createWalkCycle({ rate: 8 });
+  const gait = createWalkCycle({ rate: 8 }), step = 2 * Math.PI / (.72 * body.height), at = new THREE.Vector3(NaN, 0, 0);
+  const expressionOf = createNpcFace(rig, { blinkInterval: 3.7 + body.height * .6, initialPhase: body.height * 2 });
+  const skirted = id === 'mother' ? .72 : 1; // shorter steps in a long skirt
   const turn = createRigRotator(rig);
   const ropeSide = child || trader || giant ? 'left' : 'right';
   const hand = addGroup(THREE, rig.joints.get(`${ropeSide}Wrist`), 'Lead grip', 0, -.065, .02);
   const palm = addGroup(THREE, rig.joints.get('rightWrist'), 'Open palm', 0, -.083, .016);
-  let time = 0, gesture = 0, response = 0;
+  let time = 0, gesture = 0, response = 0, extra = 0;
   const reaction = createTapReaction({
     duration: 2.3,
     variations: 2,
@@ -206,7 +207,22 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       reaction.update(dt);
       const weight = mover.update(travel);
       const walking = travel.walk * weight;
-      rig.root.position.y += walkPose(turn, gait.update(dt, walking), walking, { armFree: 1 - Math.max(travel.lead, travel.carry) });
+      // The steps keep pace with the ground (a faster walk, faster steps), so no foot slides.
+      const moved = Math.hypot(object.position.x - at.x, object.position.z - at.z) / Math.max(dt, 1e-4) / object.scale.x;
+      at.copy(object.position);
+      const pace = walking > .05 && moved > .05 && moved < 6 ? Math.min(10.5, Math.max(4, moved * step / skirted)) - 8 : 0;
+      extra += (pace - extra) * Math.min(1, dt * 5);
+      const phase = gait.update(dt, walking, extra);
+      const busyArms = Math.max(travel.lead, travel.carry, travel.hug, travel.akimbo, travel.think, travel.cheer);
+      rig.root.position.y += walkPose(turn, phase, walking, { hip: .46 * skirted, knee: 0, arm: .36, bob: .03, armFree: 1 - Math.min(1, busyArms) });
+      // The knee folds while its leg swings forward and is straight when the foot takes the weight.
+      for (const [side, sign] of [['left', 1], ['right', -1]]) turn(`${side}Knee`, walking * (.1 + .6 * skirted * Math.max(0, sign * Math.cos(phase)) ** 2));
+      swingClothes(clothes, { walk: walking, phase, time });
+      // Nobody stands like a statue: breath, a slow shift of weight, a glance now and then.
+      const still = 1 - Math.min(1, walking + travel.climb + travel.seat);
+      turn('chest', .016 * Math.sin(time * 1.9) + .05 * walking, .05 * walking * Math.sin(phase));
+      turn('spine', 0, .03 * still * Math.sin(time * .53), .014 * still * Math.sin(time * .71));
+      turn('head', .02 * Math.sin(time * .9), .1 * still * Math.sin(time * .41) * (1 - Math.min(1, Math.abs(travel.look) * 3)));
       const climb = travel.climb;
       const reach = Math.sin(time * 6.9);
       turn('leftShoulder', climb * (-1.67 - .54 * reach));
@@ -225,7 +241,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       }
       turn('rightShoulder', .35 * travel.nudgeHarp, 0, -.49 * travel.nudgeHarp);
       turn('rightElbow', -.62 * travel.nudgeHarp);
-      for (const [eye, height] of eyes) {
+      if (travel.drowse > .02) for (const [eye, height] of eyes) {
         const opening = eye.position.x > 0 ? travel.oneEye : 0;
         eye.scale.y = height * (1 - .88 * Math.min(1, travel.drowse) * (1 - opening));
       }
@@ -247,88 +263,44 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       turn('rightWrist', -.24 * travel.show, 0, .2 * travel.show);
       turn(`${ropeSide}Elbow`, -.55 * lead - .26 * travel.offer);
       turn(`${ropeSide}Shoulder`, -.25 * lead - .85 * travel.offer);
+      actOut(turn, travel, time);
       const waving = Math.max(travel.wave, response === 0 ? gesture : 0);
       wavePose(turn, waving, time * 5.2, { side: id === 'jack' ? 'right' : 'left' });
+      const mood = [['surprised', travel.gasp + travel.startled], ['sad', travel.sad], ['angry', travel.angry], ['smile', travel.joy + gesture]].reduce((best, entry) => (entry[1] > best[1] ? entry : best), ['neutral', .45])[0];
+      if (!(travel.drowse > .02)) expressionOf.update(dt, { expression: mood, talking: travel.talk > .5, lookYaw: travel.look });
     },
     reset() {
-      time = 0;
+      time = extra = 0;
+      at.x = NaN;
       reaction.reset();
       resetTravel(travel);
       mover.reset();
       gait.reset();
+      expressionOf.reset();
       rig.reset();
     },
   };
 }
 
-export function createCow({ THREE, scene, kit, sound }, home) {
-  const { mesh, matte, box, round, facet } = kit;
-  const object = addGroup(THREE, scene, 'Cow', home.x, 0, home.z, home.yaw);
-  const body = addGroup(THREE, object, 'Cow body');
-  const hide = matte(0xf8e8d0), patch = matte(0xaa6947), dark = matte(0x49322e);
-  mesh(round, hide, 0, .84, -.08, .43, .47, .7, body);
-  mesh(round, patch, 0, .91, -.49, .435, .40, .32, body);
-  for (const side of [-1, 1]) {
-    mesh(round, patch, side * .35, .86, -.03, .11, .22, .25, body).rotation.z = side * .25;
+/** The story poses every one of the cast can strike, each 0..1 (`look` -1..1: to the right or the left). */
+function actOut(turn, { look, lookUp, cheer, akimbo, think, crouch, reach, hug, nod, sad, gasp }, time) {
+  turn('head', -.42 * lookUp + .24 * sad - .12 * gasp + .16 * nod * Math.sin(time * 7), .75 * look, .05 * sad * Math.sin(time * 1.1));
+  turn('chest', -.12 * lookUp + .1 * sad + .28 * crouch + .22 * reach - .06 * cheer, .18 * look);
+  turn('spine', .2 * crouch + .18 * reach + .06 * hug);
+  for (const [side, sign] of [['left', 1], ['right', -1]]) {
+    // Both arms up in joy; hands on the hips; arms round someone; hands up at a fright.
+    turn(`${side}Shoulder`, -2.35 * cheer + .28 * akimbo - 1.05 * hug - .5 * gasp, sign * (-.5 * akimbo + .25 * hug), sign * (.38 * cheer + .2 * cheer * Math.sin(time * 9) + .62 * akimbo + .2 * hug + .1 * gasp));
+    turn(`${side}Elbow`, -.35 * cheer - 1.35 * akimbo - .8 * hug - 1.15 * gasp, sign * .55 * hug);
+    turn(`${side}Hip`, -.95 * crouch);
+    turn(`${side}Knee`, 1.5 * crouch);
+    turn(`${side}Ankle`, -.5 * crouch);
   }
-  const head = addGroup(THREE, body, 'Cow head', 0, 1.08, .43);
-  mesh(round, hide, 0, .14, .14, .33, .36, .33, head);
-  mesh(round, patch, -.14, .23, .22, .17, .21, .25, head);
-  mesh(round, matte(0xe5a39c), 0, -.015, .4, .29, .17, .18, head);
-  for (const side of [-1, 1]) {
-    mesh(round, dark, side * .105, .008, .55, .035, .03, .018, head);
-    mesh(round, dark, side * .222, .23, .344, .054, .064, .038, head);
-    mesh(facet, matte(0xfff5df), side * .22, .252, .373, .023, .023, .014, head);
-    mesh(round, patch, side * .31, .29, .08, .20, .08, .11, head).rotation.z = side * .23;
-    mesh(facet, hide, side * .19, .44, .07, .066, .14, .071, head).rotation.z = -side * .26;
-  }
-  const collar = mesh(round, matte(0xba3f35), 0, .91, .39, .31, .29, .25, body);
-  collar.rotation.x = -.35;
-  mesh(facet, matte(0xe7aa3d), 0, .73, .59, .088, .11, .07, body);
-  const lead = addGroup(THREE, body, 'Collar loop', -.1, .87, .59);
-  const tail = addGroup(THREE, body, 'Cow tail', 0, 1.01, -.67);
-  mesh(box, patch, 0, -.21, -.065, .052, .43, .055, tail).rotation.x = .28;
-  mesh(round, dark, 0, -.43, -.13, .073, .12, .065, tail);
-  const legs = [-1, 1].flatMap(side => [-1, 1].map(end => {
-    const leg = addGroup(THREE, body, 'Cow leg', side * .25, .66, end * .37);
-    mesh(box, hide, 0, -.28, 0, .14, .56, .145, leg);
-    mesh(box, dark, 0, -.592, .02, .17, .135, .19, leg);
-    return leg;
-  }));
-
-  const hit = createHitBox(THREE, object, { radius: .79, y: .81 });
-  const travel = createTravel(home, ['walk', 'pat']);
-  const mover = createTravelMover(object, home);
-  const gait = createWalkCycle({ rate: 8 });
-  let time = 0, moo = 0, flick = 0;
-  const reaction = createTapReaction({
-    duration: 2.2,
-    variations: 2,
-    apply(t, variation) { moo = variation === 0 ? pulse(t) ** 2 : 0; flick = variation === 1 ? pulse(t) ** 2 : 0; },
-    rest() { moo = flick = 0; },
-  });
-  return {
-    id: 'cow', object, hit, lead, travel, get busy() { return reaction.active; },
-    onTap() { sound(reaction.trigger() === 0 ? 'moo' : 'leaves'); },
-    update(dt) {
-      time += dt;
-      reaction.update(dt);
-      const walking = mover.update(travel) * travel.walk;
-      const stride = Math.sin(gait.update(dt, walking)) * .4 * walking;
-      legs.forEach((leg, i) => { leg.rotation.x = (i === 0 || i === 3 ? 1 : -1) * stride; });
-      body.position.y = Math.abs(stride) * .07;
-      head.rotation.x = .04 * Math.sin(time * 2) - .28 * moo - .23 * travel.pat;
-      head.rotation.z = .10 * travel.pat;
-      tail.rotation.y = Math.sin(time * 3.1) * (.16 + .65 * flick);
-    },
-    reset() {
-      time = 0;
-      reaction.reset();
-      resetTravel(travel);
-      mover.reset();
-      gait.reset();
-      body.position.y = head.rotation.x = head.rotation.z = tail.rotation.y = 0;
-      legs.forEach(leg => { leg.rotation.x = 0; });
-    },
-  };
+  // A hand at the cheek, thinking; the other arm supports it.
+  turn('rightShoulder', -1.02 * think, 0, .34 * think);
+  turn('rightElbow', -2 * think);
+  turn('leftShoulder', -.42 * think, -.35 * think);
+  turn('leftElbow', -1.25 * think);
+  turn('head', .05 * think, 0, -.1 * think);
+  turn('rightShoulder', -.95 * reach, 0, .1 * reach);
+  turn('rightElbow', -.18 * reach);
 }

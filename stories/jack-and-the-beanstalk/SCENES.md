@@ -15,15 +15,22 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 ## Tokoh
 
 - Desain tokoh asli. Jack lebih pendek daripada Ibu supaya proporsi anak dan dewasa terbaca.
-- Jack dan Ibu memakai Universal Humanoid; sapi memakai model berkaki empat sendiri.
+- Jack dan Ibu memakai Universal Humanoid dengan pakaian kain di `wardrobe.js`; ekspresi muka lewat channel `joy`, `sad`, `gasp`, `angry`, `talk`; pose lewat `look`, `lookUp`, `cheer`, `akimbo`, `think`, `crouch`, `reach`, `hug`, `nod` (`actOut` di `characters.js`).
+- Sapi: `cow.js` (channel `walk`, `pat`, `graze`, `look`, `sad`, `glad`). Langkah semua tokoh mengikuti laju di tanah, jadi kaki tidak meluncur.
 
 ## Modul bersama
 
-- Halaman pondok: scene 1, 3, 8, 9, 10. Dapur raksasa: scene 5 dan 6.
+- Halaman pondok: scene 1, 3, 8, 9, 10: `farm.js` (halaman), `farm-cottage.js` (rumah), `farm-land.js` (tanah, jalan, ladang, pohon, gunung, awan sampai cakrawala), `farm-life.js` (domba, kupu-kupu, burung), `farm-props.js` dan `farm-activities.js` (`reactiveProp` dengan `idle`). Tanah datar sampai radius 19; batang yang tumbang di scene 9 rebah ke +x sampai 16, jangan menaruh apa pun di x 2 sampai 16, z -5 sampai 0.
+- Dapur raksasa: scene 5 dan 6.
 - Kastel di atas awan (`cloud-castle.js`): scene 4 dan 7.
 - Awan tebal harus menutup ujung atas batang kacang.
 
 ## Scene
+
+### Scene 1: Off to Market (`farm`)
+
+- Film 78 detik memakai detiknya sendiri (`FARM_FILM`, `FARM_STEPS`, tanpa timeMap). Orang berpindah tempat saat layar gelap. Sapi mula-mula terikat di tiang (`Hitching post`); tali berpindah dari tiang ke Ibu lalu ke Jack (`held`, `transfer`).
+- Close-up benda kecil: `FARM_CLOSE_UPS`; satu shadow map matahari (`createSunShadows`) dipasang setelah `mergeColoredParts`.
 
 ### Scene 7: Run Across the Clouds (`cloud-run`)
 
