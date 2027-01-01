@@ -10,18 +10,21 @@ import { MOAT } from './moat.js';
 export function createDragonfly(THREE, scene, kit, { x, z } = MOAT.dragonfly) {
   const { mesh, matte, round, box } = kit;
   const object = addGroup(THREE, scene, 'Dragonfly', x, 1.2, z);
-  mesh(box, matte(0x2f7ab8), 0, 0, 0, .05, .05, .42, object);
-  mesh(round, matte(0x3a9ad0), 0, .01, .22, .06, .06, .06, object);
+  // A long ringed tail, a strong chest and two big eyes.
+  for (let i = 0; i < 6; i++) mesh(round, matte(i % 2 ? 0x2f7ab8 : 0x49b0d8), 0, 0, .02 - i * .075, .032 - i * .002, .032 - i * .002, .05, object);
+  mesh(round, matte(0x2c6aa4), 0, .01, .1, .055, .06, .1, object);
+  mesh(round, matte(0x3a9ad0), 0, .01, .22, .05, .05, .05, object);
+  for (const side of [-1, 1]) mesh(round, matte(0x7a3d2a), side * .042, .03, .235, .034, .036, .034, object);
   const film = new THREE.MeshLambertMaterial({ color: 0xdff4ff, transparent: true, opacity: .6 });
   const wings = [-1, 1].map(side => {
     const wing = addGroup(THREE, object, 'Dragonfly wing', side * .03, .03, .05);
-    mesh(box, film, side * .2, 0, 0, .4, .01, .09, wing);
-    mesh(box, film, side * .18, 0, -.12, .34, .01, .08, wing);
+    mesh(round, film, side * .24, 0, 0, .24, .006, .055, wing).rotation.y = side * .12;
+    mesh(round, film, side * .2, 0, -.12, .2, .006, .06, wing).rotation.y = side * -.2;
     return wing;
   });
   const dart = createActionClock(2.6);
   let idle = 0, buzz = 0;
-  return { object, start: dart.start,
+  return { object, start: dart.start, get active() { return dart.active; },
     reset() { idle = buzz = 0; dart.reset(); },
     update(dt) {
       idle += dt;
@@ -42,15 +45,27 @@ export function createFrog(THREE, scene, kit) {
   const object = addGroup(THREE, scene, 'Frog', MOAT.frogStone.x, FROG_Y, MOAT.frogStone.z, .9);
   const green = matte(0x5fa84a);
   mesh(round, green, 0, .14, 0, .24, .15, .27, object);
-  mesh(round, matte(0xd8e8a0), 0, .1, .1, .18, .1, .18, object);
+  mesh(round, green, 0, .2, .16, .19, .11, .15, object);
+  const throat = mesh(round, matte(0xe2eeb0), 0, .11, .16, .15, .09, .15, object);
+  throat.name = 'Frog throat';
+  mesh(kit.box, matte(0x3f6f34), 0, .165, .305, .2, .012, .02, object);
+  for (const [x, z] of [[-.1, -.12], [.08, -.02], [.02, -.2]]) mesh(round, matte(0x4a8c3a), x, .26, z, .045, .02, .05, object);
   for (const side of [-1, 1]) {
-    mesh(round, green, side * .13, .27, .14, .09, .09, .09, object);
-    mesh(round, matte(0x1f2a1a), side * .15, .3, .2, .04, .04, .04, object);
-    mesh(round, green, side * .22, .06, -.1, .14, .06, .12, object);
+    mesh(round, green, side * .11, .29, .15, .075, .08, .075, object);
+    mesh(round, matte(0xf2d84a), side * .135, .305, .185, .05, .055, .045, object);
+    mesh(round, matte(0x1f2a1a), side * .15, .31, .212, .026, .034, .026, object);
+    // Hind legs folded beside him, long feet, and straight little arms.
+    mesh(round, green, side * .22, .11, -.1, .09, .1, .19, object).rotation.y = side * .5;
+    mesh(round, matte(0x6cb654), side * .27, .03, .04, .06, .025, .16, object).rotation.y = side * .5;
+    mesh(kit.trunk, green, side * .15, .08, .2, .035, .17, .035, object).rotation.z = side * .25;
+    mesh(round, matte(0x6cb654), side * .18, .015, .24, .05, .018, .07, object);
   }
+  let breath = 0;
   const leap = createActionClock(2.2);
-  return { object, start: leap.start, reset: leap.reset,
+  return { object, start: leap.start, reset() { breath = 0; leap.reset(); }, get active() { return leap.active; },
     update(dt) {
+      breath += dt;
+      throat.scale.set(.15, .09 + .025 * Math.max(0, Math.sin(breath * 3.1)) * Math.sin(breath * .7) ** 2, .15);
       const f = leap.update(dt), k = f < 0 ? 0 : hold(f, [0, 1.8], .35);
       object.position.y = FROG_Y + .7 * k * Math.sin(Math.PI * Math.min(1, Math.max(0, f / 1.8)));
       object.rotation.y = .9 + (f < 0 ? 0 : Math.PI * 2 * smooth(f / 2.2)); // a full turn in the air
@@ -75,7 +90,7 @@ export function createLilies(THREE, scene, kit, { x, z }) {
   mesh(facet, matte(0xf2b45a), 0, 0, -.3, .02, .12, .1, fish);
   const openUp = createActionClock(2.4);
   let idle = 0;
-  return { object, start: openUp.start,
+  return { object, start: openUp.start, get active() { return openUp.active; },
     reset() { idle = 0; openUp.reset(); },
     update(dt) {
       idle += dt;

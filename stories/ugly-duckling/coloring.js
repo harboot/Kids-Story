@@ -31,7 +31,7 @@ const FEATHERS = { duckling: [0xff9fb8, 0xffd76a, 0x8fd3f4], swan: [0xffffff, 0x
 // The birds' meshes have no names of their own; the joint they hang on says what they are.
 const JOINTS = {
   'Bird body': 'body', 'Bird tail': 'tail', 'Wing blade': 'wings', 'Bird head': 'head', 'Bird eye': 'head', // (his lids)
-  Beak: 'beak', 'Lower beak': 'beak', 'Left leg': 'feet', 'Right leg': 'feet', Eyeball: null,
+  Beak: 'beak', 'Lower beak': 'beak', 'Left leg': 'feet', 'Right leg': 'feet', 'Bird foot': 'feet', Eyeball: null,
 };
 const BLACK = .03; // the swan's mask and the tip of his beak: darker than any other color of theirs
 export function partOf(name, [r, g, b], mesh) {
@@ -104,7 +104,7 @@ export function createUglyDucklingColoring({ THREE, reducedMotion = () => false 
         sun: { color: 0xfff0cc, intensity: 2, position: [8, 9, 6] },
       });
       addSkyDome(THREE, place, { top: 0x6aaee6, horizon: 0xfbeed2, below: 0xe4f0ee, sun: { direction: [1, .22, .35], color: 0xfffbe6, glow: 0xffe6a0, size: 4 } });
-      createMoatBank(THREE, place, set, { keep: (x, z) => z < SPOT.z || Math.hypot(x - SPOT.x, z - SPOT.z) > 11 }); // an open view from the south
+      const { air } = createMoatBank(THREE, place, set, { keep: (x, z) => z < SPOT.z || Math.hypot(x - SPOT.x, z - SPOT.z) > 11 }); // an open view from the south
       const dragonfly = createDragonfly(THREE, place, set), frog = createFrog(THREE, place, set), lilies = createLilies(THREE, place, set, MOAT.lilies);
       const family = [['mother', -1.75, .9, .5], ['chick', -1.9, 2.4, .7], ['chick', 1.75, 1.6, -.5], ['chick', 2.3, 2.7, -.8]]
         .map(([kind, x, z, yaw]) => createBird(THREE, place, set, kind, x, z, yaw, () => {}));
@@ -119,7 +119,7 @@ export function createUglyDucklingColoring({ THREE, reducedMotion = () => false 
         ...family.map((bird, i) => ({ id: i ? `yellow-duckling-${i}` : 'mother-duck', hitArea: bird.hit, onTap: bird.onTap })),
         prop('frog', frog, .7, .2), prop('dragonfly', dragonfly, .7, 0), prop('water-lilies', lilies, 1, .1),
       ];
-      life = [dragonfly, frog, lilies, ...family.map((bird, i) => ({ update(dt) {
+      life = [air, dragonfly, frog, lilies, ...family.map((bird, i) => ({ update(dt) {
         const glad = changing >= CHANGE_SWAP; // the family cheers when he comes out
         bird.pose(dt, { look: .4 * Math.sin(time * .7 + i * 2), tilt: i ? .3 * Math.sin(time * .9 + i) : 0, flap: glad ? .6 : 0, quack: glad ? .6 : 0, expression: glad ? 'surprised' : 'happy' });
       } }))];
