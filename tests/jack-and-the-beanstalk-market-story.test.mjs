@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-import { marketStoryAt } from '../stories/jack-and-the-beanstalk/magic-beans-watch.js';
+import { MARKET_FILM as F } from '../stories/jack-and-the-beanstalk/magic-beans-watch.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
-import { BEANS_CINEMATIC, createMagicBeansScene, MARKET_LAYOUT } from '../stories/jack-and-the-beanstalk/magic-beans-scene.js';
+import { BEANS_CINEMATIC, createMagicBeansScene, MARKET_LAYOUT, MARKET_STEPS as S } from '../stories/jack-and-the-beanstalk/magic-beans-scene.js';
 
-// Plays the film up to `to` seconds of the story; call again to go on.
-const film = (market, storyAt) => { let now = 0; market.watch.start(); return to => { for (; storyAt(now) < to && now < 90; now += 1 / 60) { market.watch.update(1 / 60); market.update(1 / 60); } }; };
+// Plays the film up to `to` seconds; call again to go on.
+const film = market => { let now = 0; market.watch.start(); return to => { for (; now < to; now += 1 / 60) { market.watch.update(1 / 60); market.update(1 / 60); } }; };
 const advance = (scene, seconds) => {
   for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60);
 };
@@ -22,26 +22,32 @@ test('market opening trades exactly three beans for the cow, pockets the beans a
   const beans = scene.getObjectByName('Three magic beans');
   const jackGrip = jack.getObjectByName('Lead grip'), traderGrip = trader.getObjectByName('Lead grip');
 
-  const to = film(market, marketStoryAt);
+  const to = film(market);
   to(.02);
-  assert.deepEqual(groundPoint(jack.position), groundPoint(MARKET_LAYOUT.jackStart));
+  assert.ok(jack.position.z > 10 && cow.position.z > jack.position.z, 'they come down the long road');
   assert.ok(world(lead).distanceTo(world(jackGrip)) < .14);
   assert.equal(beans.visible, false);
-  to(4.9);
+  to(F.shine);
   assert.equal(beans.visible, true);
   assert.equal(beans.children.length, 3);
   assert.ok(world(beans).distanceTo(world(trader.getObjectByName('Open palm'))) < .24);
 
-  to(7.4);
+  to(S.beans[1] + .4);
   assert.ok(world(beans).distanceTo(world(jack.getObjectByName('Open palm'))) < .24);
-  to(8.2);
+  to(S.hug[0] + 2);
+  const hand = jack.getObjectByName('rightWrist').localToWorld(new THREE.Vector3(0, -.06, 0)), muzzle = cow.getObjectByName('Cow head').localToWorld(new THREE.Vector3(0, .01, .53));
+  assert.ok(hand.distanceTo(muzzle) < .14, 'Jack says goodbye to the cow');
+  to(S.rope[1] + .4);
   assert.ok(world(lead).distanceTo(world(traderGrip)) < .18);
-  to(9.2);
+  assert.equal(beans.visible, false, 'closed in his hand');
+  to(F.bag + 2);
+  assert.equal(beans.visible, true);
+  to(S.stow[1]);
   assert.equal(beans.visible, false);
-  to(13.4);
+  to(F.end + .2);
   assert.deepEqual(groundPoint(jack.position), groundPoint(MARKET_LAYOUT.jack));
   assert.deepEqual(groundPoint(cow.position), groundPoint(MARKET_LAYOUT.cow));
-  assert.deepEqual(cues, [SOUNDS.beans, SOUNDS.rope, SOUNDS.pocket, SOUNDS.steps]);
+  assert.deepEqual(cues, [SOUNDS.beans, SOUNDS.moo, SOUNDS.rope, SOUNDS.pocket, SOUNDS.steps]);
 
   market.reset();
   assert.equal(beans.visible, false);

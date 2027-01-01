@@ -12,7 +12,7 @@ function tailor(THREE, kit, rig) {
   const part = (name, mesh) => joint(name).children.find(child => child.name === mesh);
   return {
     joint, on,
-    fit: (name, mesh, color, { grow, from, to, shape = rows => rows, ...options } = {}) => on(joint(name), shape(bodyRows(part(name, mesh), { grow, from, to })), color, options),
+    fit: (name, mesh, color, { grow, low, high, shape = rows => rows, ...options } = {}) => on(joint(name), shape(bodyRows(part(name, mesh), { grow, from: low, to: high })), color, options),
   };
 }
 
@@ -25,7 +25,7 @@ export function dressJack(THREE, kit, rig) {
   const teal = 0x248c89, deep = 0x1b6d70, leather = 0x8b5a33, open = { from: .36, to: TAU - .36 };
   const chest = joint('chest'), hips = joint('hips');
   fit('spine', 'waist', teal, { grow: .008, ...open });
-  fit('chest', 'top', teal, { grow: .009, to: .17, ...open });
+  fit('chest', 'top', teal, { grow: .009, high: .17, ...open });
   // The vest's short skirt flares over the belt, with a darker hem.
   on(hips, [[.02, .158, .112], [.08, .146, .103], [.15, .137, .095]], teal, { ...open, folds: 9, amp: .035 });
   on(hips, [[.016, .161, .115], [.036, .158, .112]], deep, { ...open, folds: 9, amp: .035, taper: false });
@@ -34,7 +34,7 @@ export function dressJack(THREE, kit, rig) {
   mesh(box, matte(0x6b4429), 0, .07, .105, .027, .023, .01, hips);
   for (const [name, y, z] of [['spine', .04, .094], ['spine', .13, .099], ['chest', .02, .109]]) for (const side of [-1, 1]) mesh(round, matte(0xe9c068), side * .052, y, z - .004, .0095, .0095, .006, joint(name));
   // A neckerchief with a knot and two ends; the shirt's collar shows above it.
-  on(chest, [[.128, .15, .108, .004], [.166, .112, .09], [.196, .072, .066]], 0xc9523f, { folds: 7, amp: .05, taper: false });
+  on(chest, [[.118, .18, .12, .004], [.16, .122, .096], [.196, .072, .066]], 0xc9523f, { folds: 7, amp: .05, taper: false });
   on(chest, [[.188, .07, .064], [.214, .06, .056]], 0xf7ecd6, { folds: 5, amp: .04, taper: false });
   mesh(round, matte(0xc9523f), 0, .136, .117, .024, .021, .018, chest);
   for (const side of [-1, 1]) mesh(round, matte(0xd9654f), side * .024, .094, .122, .017, .045, .01, chest).rotation.z = side * .32;
@@ -104,6 +104,50 @@ export function dressMother(THREE, kit, rig) {
   mesh(new THREE.TorusGeometry(.062, .012, 6, 16).rotateX(Math.PI / 2 - .7), matte(0xd99f6c), 0, .232, -.078, 1, 1, 1, head);
   for (const side of [-1, 1]) mesh(round, matte(0xf0c35a), side * .152, .046, .006, .012, .014, .012, head);
   return { skirt };
+}
+
+/** The trader: a long patched coat of bottle green over a mustard waistcoat, a striped scarf, a sash with pouches, and a tall crooked hat with a feather. */
+export function dressTrader(THREE, kit, rig) {
+  const { on, fit, joint } = tailor(THREE, kit, rig), { mesh, matte, box, round } = kit;
+  const green = 0x3f6b52, dark = 0x2f5240, gold = 0xe2b348, open = { from: .34, to: TAU - .34 }, chest = joint('chest'), hips = joint('hips'), head = joint('head');
+  fit('spine', 'waist', green, { grow: .018, ...open });
+  fit('chest', 'top', green, { grow: .018, ...open });
+  for (const side of [-1, 1]) {
+    // Broad lapels, and a row of brass buttons down the waistcoat.
+    const lapel = mesh(box, matte(dark), side * .068, .09, .132, .05, .2, .012, chest);
+    lapel.rotation.set(-.06, side * .35, side * .24);
+    fit(`${side > 0 ? 'left' : 'right'}Elbow`, 'cuff', dark, { grow: .016 });
+    mesh(round, matte(gold), side * .052, 0, .012, .01, .01, .008, joint(`${side > 0 ? 'left' : 'right'}Wrist`));
+  }
+  for (const [name, y, z] of [['chest', .04, .124], ['chest', -.04, .119], ['spine', .14, .115], ['spine', .06, .108]]) mesh(round, matte(gold), 0, y, z, .013, .013, .008, joint(name));
+  // The coat's long skirt swings from the hips; patches on it tell of many roads.
+  const coat = addGroup(THREE, hips, 'Trader’s coat'), tail = [[-.66, .285, .235], [-.45, .245, .2], [-.2, .208, .165], [.03, .187, .134], [.13, .172, .124]];
+  on(coat, tail, green, { ...open, segments: 34, folds: 8, amp: .05 });
+  on(coat, tail.slice(0, 2).map(([y, rx, rz], i) => [i ? -.61 : y, rx, rz]), dark, { ...open, segments: 34, folds: 8, amp: .05, off: .006, taper: false });
+  for (const [a, y, r, color, roll] of [[1.1, -.38, .232, 0xb9683f, .15], [-1.25, -.24, .214, 0x6d7fa0, -.2], [2.6, -.5, .24, 0xc89a4a, .1]]) {
+    const patch = addGroup(THREE, coat, 'Coat patch', Math.sin(a) * r * 1.04, y, Math.cos(a) * r * .83, a);
+    mesh(box, matte(color), 0, 0, 0, .1, .11, .014, patch).rotation.z = roll;
+  }
+  // A red sash, knotted at the side, with a purse and a little bottle.
+  on(hips, [[.05, .176, .115], [.09, .17, .112], [.135, .164, .112]], 0xa8433a, { folds: 9, amp: .02, taper: false });
+  mesh(round, matte(0xa8433a), .15, .09, .075, .035, .035, .03, hips);
+  for (const turn of [.1, -.22]) mesh(box, matte(0xbb5347), .155 + turn * .1, -.04, .085, .04, .22, .012, hips).rotation.z = turn;
+  mesh(round, matte(0x8b5a33), -.13, .0, .11, .05, .06, .035, hips);
+  mesh(round, matte(0xc88b42), -.13, .055, .112, .028, .018, .024, hips);
+  // A long scarf in stripes round his neck, one end over his shoulder.
+  on(chest, [[.19, .112, .1, .004], [.225, .104, .094], [.262, .082, .076]], 0xd98a3a, { folds: 6, amp: .05, taper: false });
+  for (let k = 0; k < 5; k++) mesh(box, matte(k % 2 ? 0xf3e2bd : 0xd98a3a), -.07 - k * .006, .16 - k * .062, .137 + .006 * Math.min(k, 2), .07, .064, .018, chest).rotation.z = .08;
+  // The hat: a wide brim that dips, a tall crown that leans, a band with a feather. A goatee under his moustache.
+  const felt = 0x5a4a66, hat = addGroup(THREE, head, 'Trader’s hat', 0, .232, -.01);
+  hat.rotation.set(-.08, 0, .07);
+  on(hat, [[-.022, .262, .25, .01], [.004, .2, .19], [.018, .13, .128]], felt, { folds: 2, amp: .09 });
+  on(hat, [[.008, .13, .128], [.1, .118, .114, -.008], [.19, .094, .09, -.022], [.25, .06, .058, -.04], [.262, .002, .002, -.046]], felt);
+  on(hat, [[.016, .134, .132], [.055, .129, .126, -.003]], 0xd5a555);
+  const plume = addGroup(THREE, hat, 'Hat feather', .125, .04, 0);
+  plume.rotation.set(-.5, 0, -.35);
+  for (let k = 0; k < 6; k++) mesh(round, matte(k > 3 ? 0xf7e8c8 : 0xd8584a), 0, .04 + k * .036, -.004 * k * k, .012 + .004 * (k % 2), .03, .026 - .003 * k, plume);
+  mesh(round, matte(0x573d37), 0, -.032, .1, .026, .042, .024, head);
+  return { coat };
 }
 
 /** How loose things follow a walk: `phase` is the step's, `time` the figure's own clock. */
