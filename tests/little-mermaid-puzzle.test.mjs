@@ -21,7 +21,7 @@ test('silhouette mask uses the exact drawing buffer dimensions without a halo or
 });
 
 const SCREENS = [[844, 390], [390, 844], [1180, 820], [820, 1180], [667, 375]];
-const boxOf = ([w, h]) => { const s = Math.max(124, Math.min(200, Math.min(w, h) * .35)); return { left: 16, right: 16 + s, top: h - 16 - s - 42, bottom: h - 16 }; };
+const boxOf = ([w, h]) => { const s = Math.max(150, Math.min(230, Math.min(w, h) * .4)); return { left: 16, right: 16 + s, top: h - 16 - s - 18, bottom: h - 16 }; };
 const corners = (root, each) => {
   const v = new THREE.Vector3();
   root.traverse(node => { if (node.isMesh) for (let i = 0; i < node.geometry.attributes.position.count; i++) each(node.getVertexPosition(i, v).applyMatrix4(node.matrixWorld)); });

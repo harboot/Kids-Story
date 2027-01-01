@@ -5,12 +5,25 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
+import { batchStaticMeshes } from '../../core/static-batch.js';
 import { smooth } from '../../core/math.js';
 import { createMusicNotes, createPig } from './characters.js';
 import { createAppleTree, createChickens, createClothesline, createClouds, createCountryside, createFlowersAndButterflies, createHills, createMountains, createRoofBirds, createSkyDome, createWell, createWindmill, createWoodCottage } from './farm.js';
-import { createCow, createDucks, createGrassTufts, createHayBales, createPuddles, createRabbits, createRocks, createStrawBits, createStream } from './meadow.js';
+import { createCow, createDucks, createGrassTufts, createHayBales, createHayCart, createPuddles, createRabbits, createRocks, createStrawBits, createStream } from './meadow.js';
+import { createOakTree } from './forest.js';
+import { createBrickPile } from './bricks.js';
 import { FARM } from './farm-scene.js';
 import { MEADOW } from './straw-scene.js';
+
+// What the characters hide behind, all from scenes 1 to 4: [x, z], the turn and the size.
+export const HIDEOUTS = Object.freeze({
+  oak: { at: [-4.85, 1.3], yaw: .6, size: .8 }, // Wolfie
+  hayBale: { at: [-2, 1.1], yaw: .25, size: 1.15 }, // Pip
+  strawBale: { at: [-2.75, -2.05], yaw: -.3, size: 1.1 }, // the straw house
+  hayCart: { at: [1, 1.05], yaw: -.12, size: .72 }, // Pod
+  brickPile: { at: [3.6, 1.45], yaw: 0, size: 1.15 }, // Penny
+  appleTree: { at: [3, -1.9], yaw: 0, size: .75 }, // the brick house
+});
 
 // The place of the puzzle: the meadow of scene 2 with Mother Pig's farm of scene 1 in the
 // distance. The grass rises in one gentle slope to a wide, level meadow, so the three
@@ -78,7 +91,25 @@ export function createPuzzleMeadow({ THREE, scene, sound = () => {}, reducedMoti
   liftParts(scene.getObjectByName('Wild flowers'));
   const clouds = createClouds(ctx, { count: 16, seed: 29 });
   scene.getObjectByName('Clouds').position.y = -3; // in the picture of this low camera
-  for (const { x, z, r } of places) createSoftShadow(THREE, scene, { radius: r * 1.25, opacity: .34, x, y: height(x, z) + .025, z, name: 'Puzzle shadow' });
+  const shadows = Object.fromEntries(places.filter(place => place.id).map(({ id, x, z, r }) => [id, createSoftShadow(THREE, scene, { radius: r * 1.25, opacity: .34, x, y: height(x, z) + .025, z, name: 'Puzzle shadow' })]));
+
+  // The hiding places: still copies of things from the story, few draw calls.
+  const covers = Object.entries({
+    hayBale: parent => createHayBales({ ...ctx, scene: parent }, { spots: [{ x: 0, z: 0 }] }),
+    strawBale: parent => createHayBales({ ...ctx, scene: parent }, { spots: [{ x: 0, z: 0 }] }),
+    brickPile: parent => createBrickPile({ ...ctx, scene: parent }, { x: 0, z: 0 }),
+    oak: parent => createOakTree({ ...ctx, scene: parent }, { id: 'puzzle-oak', x: 0, z: 0, seed: 3 }),
+    hayCart: parent => createHayCart({ ...ctx, scene: parent }, { x: 0, z: 0 }),
+    appleTree: parent => createAppleTree({ ...ctx, scene: parent }, { id: 'puzzle-tree-3', x: 0, z: 0, seed: 2 }),
+  }).map(([id, make]) => {
+    const { at: [x, z], yaw, size } = HIDEOUTS[id], cover = new THREE.Group();
+    cover.name = `Hideout ${id}`;
+    cover.position.set(x, height(x, z), z); cover.rotation.y = yaw; cover.scale.setScalar(size);
+    scene.add(cover);
+    make(cover);
+    batchStaticMeshes(THREE, cover);
+    return cover;
+  });
 
   // The farm with Mother Pig at her cottage, and the animals of scenes 1 and 2.
   const cottage = createWoodCottage(ctx, COTTAGE);
@@ -102,7 +133,7 @@ export function createPuzzleMeadow({ THREE, scene, sound = () => {}, reducedMoti
   const point = new THREE.Vector3();
   let time = 0, party = 0, wait = 0;
   return {
-    kit, sparkles, straw, notes, life,
+    kit, sparkles, straw, notes, life, covers, shadows,
     update(dt) {
       time += dt;
       for (const one of life) one.update(dt, time);
