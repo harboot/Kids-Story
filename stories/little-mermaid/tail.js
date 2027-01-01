@@ -9,9 +9,9 @@ export const TAIL_SEGMENTS = 6;
 // Along the tail (0 at the hips, 1 at the fin): half-width and half-depth, as parts of the hip width.
 const SHAPE = curve([[-.1, .8, .56], [-.04, .93, .62], [.06, 1, .7], [.25, .9, .7], [.5, .64, .55], [.75, .4, .36], [.92, .25, .22], [1, .2, .15], [1.1, .19, .12]]);
 
-export function buildTail(hips, look, height, { fine = false } = {}) {
+export function buildTail(hips, look, height, { fine = false, pilot = false } = {}) {
   const length = height * .62, step = length / TAIL_SEGMENTS, hipWidth = .165 * height / 1.4;
-  const shiny = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, flatShading: !fine, roughness: .42, metalness: .12, side: THREE.DoubleSide });
+  const shiny = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, flatShading: !fine && !pilot, roughness: pilot ? .36 : .42, metalness: pilot ? .04 : .12, side: THREE.DoubleSide });
   const body = rgb(look.tail), scale = rgb(look.scale), finColor = rgb(look.fin), pale = lighter(finColor, .45);
   const mesh = (parent, parts, name) => {
     const piece = new THREE.Mesh(join(parts), shiny);
@@ -28,7 +28,7 @@ export function buildTail(hips, look, height, { fine = false } = {}) {
   for (let s = 0; s < TAIL_SEGMENTS; s++) {
     const joint = addGroup(THREE, parent, 'Mermaid tail joint', 0, s ? -step : 0, 0);
     const from = (s ? s - .16 : -.55) / TAIL_SEGMENTS, to = (s + 1.1) / TAIL_SEGMENTS;
-    const parts = [surface(fine ? 48 : 14, fine ? 14 : 4, (u, v) => skin(u * TAU, from + (to - from) * v, s, v === 0 && s ? -.02 * hipWidth : 0),
+    const parts = [surface(fine ? 48 : pilot ? 20 : 14, fine ? 14 : pilot ? 6 : 4, (u, v) => skin(u * TAU, from + (to - from) * v, s, v === 0 && s ? -.02 * hipWidth : 0),
       (u, v) => blend(body, darker(body, .3), (s + v) / TAIL_SEGMENTS * .7), { caps: true })];
     for (let r = 0; r < rowsPerJoint; r++) {
       const row = s * rowsPerJoint + r, t = (row + .35) / (TAIL_SEGMENTS * rowsPerJoint), [w] = SHAPE(t);
@@ -37,7 +37,7 @@ export function buildTail(hips, look, height, { fine = false } = {}) {
         const a = (i + (row % 2) / 2) / count * TAU, out = unit([Math.sin(a) * .7, .16, Math.cos(a)]), side = unit([Math.cos(a), 0, -Math.sin(a) * .7]);
         const tint = blend(blend(scale, body, (row % 2) * .55), finColor, ((i * 7 + row * 5) % 9 === 0 ? .6 : 0) + t * .15);
         parts.push(ellipsoid(skin(a, t, s, .004 * height), [size * .52, step / rowsPerJoint * .72, size * .13], tint,
-          { nu: fine ? 12 : 5, nv: fine ? 7 : 3, frame: [side, unit([-out[0] * .16, 1, -out[2] * .16]), out] }));
+          { nu: fine ? 12 : pilot ? 7 : 5, nv: fine ? 7 : pilot ? 4 : 3, frame: [side, unit([-out[0] * .16, 1, -out[2] * .16]), out] }));
       }
     }
     mesh(joint, parts, 'Mermaid tail scales');
@@ -46,7 +46,7 @@ export function buildTail(hips, look, height, { fine = false } = {}) {
   }
 
   /** A fanned, softly rippling fin: rays from `base`, from angle `a0` to `a1` (0 is down, + to +x), as long as `reach(k)`. */
-  const fan = (base, a0, a1, reach, { ripple = .02, rays = 5, lean = 0 } = {}) => surface(fine ? rays * 8 : rays * 2, fine ? 16 : 5, (u, v) => {
+  const fan = (base, a0, a1, reach, { ripple = .02, rays = 5, lean = 0 } = {}) => surface(fine ? rays * 8 : rays * (pilot ? 3 : 2), fine ? 16 : pilot ? 7 : 5, (u, v) => {
     const a = a0 + (a1 - a0) * u, r = reach(u) * v;
     return [base[0] + Math.sin(a) * r, base[1] - Math.cos(a) * r, base[2] + (ripple * Math.cos(u * TAU * rays) * v + lean * v * v) * height];
   }, (u, v) => blend(blend(body, finColor, Math.min(1, v * 2.2)), pale, Math.max(0, v - .45) * 1.2 + .3 * Math.max(0, Math.cos(u * TAU * rays)) * v), { wrap: false, from: [base[0], base[1], base[2] - 1] });

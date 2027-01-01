@@ -5,6 +5,7 @@ import { createBubbles } from '../../core/effects/bubbles.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 import { batchStaticMeshes } from '../../core/static-batch.js';
+import { createSandCaustic, createKelpBlade, fadeRayEnds } from './underwater-pilot.js';
 
 // Round undersea diorama for "Life Under the Sea". The play floor is a sandy disc
 // about 8 units across; a ring of rock cliffs closes the view on every side, and
@@ -37,7 +38,7 @@ export function seaFloorHeight(x, z) {
  * and pebbles for a scene's own set pieces (scenery there moves outward). `height` shapes
  * another floor (the puzzle's slope), `segments` how finely.
  */
-export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { seed = 7, clear = [], height = seaFloorHeight, segments = 56 } = {}) {
+export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMotion = () => false }, { seed = 7, clear = [], height = seaFloorHeight, segments = 56, pilot = false } = {}) {
   const { matte, mesh } = kit;
   const random = seededRandom(seed);
   const blocked = (x, z, pad = 0) => clear.some(c => Math.hypot(x - c.x, z - c.z) < c.r + pad);
@@ -73,6 +74,8 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
       return color.lerp(moss, Math.min(1, Math.max(0, (r - SEA.floorRadius) / 8)) * .7);
     },
   });
+  const caustic = pilot ? createSandCaustic(THREE) : null;
+  if (caustic) floor.material.map = caustic;
   scene.add(floor);
 
   // Cliff ring: large faceted rocks on every side, stacked for height.
@@ -153,7 +156,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
   // Kelp: tall segmented stems that sway from the root up. The joints are plain
   // groups; every segment is one instance of a single InstancedMesh that follows
   // its joint each frame (one draw call for all kelp).
-  const kelpSegment = new THREE.ConeGeometry(.17, 1, 5).translate(0, .5, 0);
+  const kelpSegment = pilot ? createKelpBlade(THREE) : new THREE.ConeGeometry(.17, 1, 5).translate(0, .5, 0);
   const kelpParts = [], kelpTufts = [], kelpSways = [];
   for (let i = 0; i < 16; i++) {
     // Never in the ring where the camera turns (camera.js): beside a blocked spot, not behind it.
@@ -168,7 +171,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     kelpSways.push(sway);
     const stems = 2 + (i % 2);
     for (let k = 0; k < stems; k++) {
-      let parent = addGroup(THREE, tuft, 'Kelp stem', (k - 1) * .16, 0, (k % 2) * .12);
+      let parent = addGroup(THREE, tuft, 'Kelp stem', (k - 1) * .16, 0, (k % 2) * .12, pilot ? a + k * 1.7 : 0);
       const color = new THREE.Color(k % 2 ? 0x3fa25f : 0x2c8650), segments = 3 + (i % 3);
       for (let s = 0; s < segments; s++) {
         const joint = addGroup(THREE, parent, 'Kelp joint', 0, s ? .62 : 0, 0);
@@ -182,7 +185,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     taps.push({ id: `kelp-${i + 1}`, object: tuft, hit, reaction, sound: 'kelp', emitAt: { x, y: tuft.position.y + .4, z } });
   }
 
-  const kelp = new THREE.InstancedMesh(kelpSegment, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), kelpParts.length);
+  const kelp = new THREE.InstancedMesh(kelpSegment, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: !pilot, ...(pilot ? { vertexColors: true, side: THREE.DoubleSide } : {}) }), kelpParts.length);
   kelp.name = 'Kelp segments';
   kelp.frustumCulled = false;
   kelpParts.forEach(({ color }, i) => kelp.setColorAt(i, color));
@@ -213,8 +216,9 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
 
   // Light rays from the surface: a few faint additive shafts that sway slowly.
   const rayMaterial = new THREE.MeshBasicMaterial({ color: 0xcff6ff, transparent: true, opacity: .07, depthWrite: false,
-    blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
-  const rayGeometry = new THREE.CylinderGeometry(.5, 1.6, 16, 6, 1, true).translate(0, -8, 0);
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, vertexColors: pilot });
+  const rayGeometry = new THREE.CylinderGeometry(.5, 1.6, 16, 6, pilot ? 8 : 1, true).translate(0, -8, 0);
+  if (pilot) fadeRayEnds(THREE, rayGeometry);
   for (let i = 0; i < 6; i++) {
     const a = i / 6 * TAU + .3, r = between(2, 7);
     const ray = new THREE.Mesh(rayGeometry, rayMaterial);
@@ -255,6 +259,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
     },
     update(dt) {
       time += dt;
+      if (caustic) caustic.offset.set(reducedMotion() ? 0 : .025 * time % 1, reducedMotion() ? 0 : .018 * time % 1);
       const calm = reducedMotion() ? .3 : 1;
       // Each tuft's sway clock advances by speed × dt (once per tuft per frame), so
       // a tap that speeds the sway up changes its tempo smoothly instead of shaking.
@@ -282,7 +287,7 @@ export function createSeaFloor({ THREE, scene, kit, sound = () => {}, reducedMot
       for (const tap of taps) tap.reaction.update(dt);
       bubbles.update(dt);
     },
-    reset() { time = 0; bubbles.clear(); for (const tap of taps) tap.reaction.reset(); },
+    reset() { time = 0; if (caustic) caustic.offset.set(0, 0); bubbles.clear(); for (const tap of taps) tap.reaction.reset(); },
     // Kelp tufts sway hard and coral gardens bounce when tapped; both release bubbles.
     tapTargets: taps.map(tap => ({ id: tap.id, object: tap.object, pickObject: tap.object, hitArea: tap.hit,
       onTap() { tap.reaction.trigger(); bubbles.emit(tap.emitAt, { amount: 5, spread: .4, size: .06 }); sound(tap.sound); } })),

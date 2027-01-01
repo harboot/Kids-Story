@@ -11,6 +11,7 @@ import { createUnderTheSeaFilm } from './under-the-sea-watch.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { playPose } from './camera.js';
+import { createShadowClock } from '../../core/shadow-clock.js';
 
 const SCENE = metadata.scenes.find(scene => scene.id === 'under-the-sea');
 const TAU = Math.PI * 2;
@@ -42,9 +43,9 @@ export const lightSea = (THREE, scene) => setupSceneLighting(THREE, scene, {
   hemisphere: [0xc7efff, 0x2f6d6a, 2.3],
   sun: { color: 0xfff3d6, intensity: 1.8, position: [4, 12, 6] },
 });
-export function createSceneSea(context) {
+export function createSceneSea(context, { pilot = false } = {}) {
   const { a, r } = CREATURE_LAYOUT.clam; // keep rocks, kelp and coral clear of the clam, so it is seen whole up close
-  return createSeaFloor(context, { clear: [{ x: Math.sin(a) * r, z: Math.cos(a) * r, r: 1.5 }] });
+  return createSeaFloor(context, { pilot, clear: [{ x: Math.sin(a) * r, z: Math.cos(a) * r, r: 1.5 }] });
 }
 
 // Scene 1: the undersea diorama (sea-floor.js) and the creatures that live in it
@@ -54,15 +55,39 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
   const template = createStoryScene({ ...SCENE, renderScene: scene, ...UNDER_THE_SEA_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
 
-  lightSea(THREE, scene);
+  // Pilot lighting only: keep the familiar blue water while adding a focused
+  // shaft-like key and softer ambient fill. Coloring still calls lightSea().
+  const { sun, hemisphere } = lightSea(THREE, scene);
+  hemisphere.intensity = 2.05;
+  sun.color.setHex(0xfff0db);
+  sun.intensity = 2.05;
   const sound = createStorySound(audio);
-  const sea = createSceneSea({ THREE, scene, kit, sound, reducedMotion });
+  const sea = createSceneSea({ THREE, scene, kit, sound, reducedMotion }, { pilot: true });
   const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, sound, reducedMotion };
   const creatures = createSeaCreatures(context);
-  const mermaids = createMermaids(context);
+  const mermaids = createMermaids(context, { pilot: true });
   const hero = mermaids.find(m => m.id === 'little-mermaid'), sisters = mermaids.filter(m => m !== hero);
   const creature = id => creatures.tapTargets.find(t => t.id === id);
   const fish = creatures.tapTargets.filter(t => /fish$|tang$/.test(t.id));
+  // Only the three characters cast on the sand. One fitted 512 PCF map,
+  // refreshing through CORE shadow-clock instead of every rendered frame.
+  const floor = scene.getObjectByName('Sea floor');
+  floor.receiveShadow = true;
+  const mermaidRoots = new Set(mermaids.map(m => m.root));
+  scene.traverse(node => {
+    if (!node.isMesh || !node.castShadow) return;
+    let parent = node;
+    while (parent && !mermaidRoots.has(parent)) parent = parent.parent;
+    if (!parent) node.castShadow = false;
+  });
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(512, 512);
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: .5, far: 28 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -.0003;
+  sun.shadow.normalBias = .035;
+  sun.shadow.intensity = .42;
+  const shadows = createShadowClock(scene, sun);
   let time = 0;
 
   // The story tap on the Little Mermaid: every other tap she leads a swim round the
@@ -105,7 +130,8 @@ export function createUnderTheSeaScene({ THREE, scene, audio, reducedMotion = ()
       creatures.update(dt);
       time += dt;
       for (const mermaid of mermaids) mermaid.update(dt, time);
+      shadows.update(dt);
     },
-    reset() { time = 0; sea.reset(); creatures.reset(); for (const mermaid of mermaids) mermaid.reset(); playing.reset(); film.reset(); },
+    reset() { time = 0; shadows.reset(); sea.reset(); creatures.reset(); for (const mermaid of mermaids) mermaid.reset(); playing.reset(); film.reset(); },
   }), { watch: film });
 }
