@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { shapesOf } from './bazaar.js';
+import { addGardenLand } from './garden-land.js';
 import { TAU, chance, createInstances, createPropSet, lambert } from './props.js';
 
 // The palace garden (scene 6): a round marble court, a long pool that leads to the palace, beds
@@ -11,7 +12,7 @@ export const GARDEN = Object.freeze({
 });
 const G = GARDEN, HEIGHTS = Object.freeze({ elephant: [2, 3.7], peacock: [1.7, 2.9], arch: [1.9, 3.7], pavilion: [2, 4.4], gazelles: [1.5, 2.5], lotus: [1.9, 1], turtles: [1.7, 1], butterflies: [1.4, 2.2] });
 /** The height the camera must clear. */
-export const gardenLawn = (x, z) => { for (const [id, [r, high]] of Object.entries(HEIGHTS)) if (Math.hypot(x - G[id][0], z - G[id][1]) < r) return high; return Math.hypot(x, z) > 15.4 ? 7 : .35; };
+export const gardenLawn = (x, z) => { for (const [id, [r, high]] of Object.entries(HEIGHTS)) if (Math.hypot(x - G[id][0], z - G[id][1]) < r) return high; return Math.hypot(x, z) > 14.6 ? 7 : .5; };
 
 /** A round lawn of dark grass with patches of bare soil, `rings` × 1.15 in radius, just under y = 0. */
 export function addLawn(THREE, parent, { grass = 0x4d8238, moss = 0x3c6c30, soil = 0x8a5c38, rings = 26 } = {}) {
@@ -22,7 +23,6 @@ export function addLawn(THREE, parent, { grass = 0x4d8238, moss = 0x3c6c30, soil
 
 function buildGrounds(THREE, garden, kit) {
   const { mesh, matte } = kit, white = matte(0xffffff); addLawn(THREE, garden);
-  mesh(new THREE.CylinderGeometry(110, 110, .1, 40), matte(0xd8b47c), 0, -.3, 0, 1, 1, 1, garden);
   // The court: rings of marble tiles, and a star in the middle; paths lead off to the front and the sides.
   const tiles = []; for (let r = 1.75, ring = 0; r < 5.6; r += .94, ring++) { const n = Math.round(TAU * r / 1.05); for (let i = 0; i < n; i++) tiles.push([(i + ring % 2 / 2) / n * TAU, r, TAU * (r - .45) / n * .97, ring]); }
   const court = createInstances(THREE, garden, 'Marble tiles', new THREE.BoxGeometry(1, .1, .89), white, tiles.length); tiles.forEach(([a, r, wide, ring], i) => { court.put(i, [Math.sin(a) * r, -.05, Math.cos(a) * r], [wide, 1, 1], [0, a, 0]); court.color(i, ring === 4 ? (i % 2 ? 0x3a7ac0 : 0xf4ead8) : ring === 1 && i % 2 ? 0xe8a8b0 : [0xf6eee0, 0xeadfcc, 0xf0e4d4][i % 3]); });
@@ -106,7 +106,7 @@ function addAnimals(THREE, kit, own, prop) {
 }
 
 export function createGarden(THREE, scene, kit, { sound = () => {} } = {}) {
-  const garden = addGroup(THREE, scene, 'Palace garden'), set = createPropSet(THREE, scene, sound); buildGrounds(THREE, garden, kit); buildPalaceFront(THREE, garden, kit); const grow = buildPlants(THREE, garden, kit); addAnimals(THREE, kit, shapesOf(THREE, kit), set.prop);
-  let time = 0; const place = { targets: set.targets, bloom: 0, update(dt) { time += dt; grow(place.bloom, time); set.update(dt); }, reset() { time = 0; place.bloom = 0; grow(0, 0); set.reset(); } };
+  const garden = addGroup(THREE, scene, 'Palace garden'), set = createPropSet(THREE, scene, sound); buildGrounds(THREE, garden, kit); buildPalaceFront(THREE, garden, kit); const grow = buildPlants(THREE, garden, kit), play = addGardenLand(THREE, garden); addAnimals(THREE, kit, shapesOf(THREE, kit), set.prop);
+  let time = 0; const place = { targets: set.targets, bloom: 0, update(dt) { time += dt; grow(place.bloom, time); play(time); set.update(dt); }, reset() { time = 0; place.bloom = 0; grow(0, 0); play(0); set.reset(); } };
   return place;
 }
