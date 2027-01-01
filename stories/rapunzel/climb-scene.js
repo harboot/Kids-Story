@@ -13,7 +13,8 @@ import { addDuck, addFox, addFrog, addHeron } from './critters.js';
 import { createHorse } from './horse.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
-import { createBraid, createTowerClearing, TOWER, towerGround } from './tower.js';
+import { createTowerClearing, TOWER, towerGround } from './tower.js';
+import { addBraidCoil, createBraid } from './tower-braid.js';
 
 // Scene 4: the same tower at purple dusk with the moon rising behind it. Over the
 // prince's shoulder, from behind the flowering bush, Dame Gothel walks off into the
@@ -139,8 +140,7 @@ export function createClimbScene({ THREE, scene, audio, reducedMotion = () => fa
   rapunzel.object.position.y = L.rapunzel.y;
   const sillLocal = [0, T.sill + .03 - L.rapunzel.y, T.z + T.roomRadius + .2 - L.rapunzel.z];
   const braid = createBraid(THREE, kit, rapunzel.object, { from: [.1, 1.45, .08], sill: sillLocal, ground: -L.rapunzel.y, glow: 1.9 });
-  const coil = addGroup(THREE, rapunzel.grip, 'Braid coil', 0, -.05, .05);
-  for (let i = 0; i < 3; i++) mesh(new THREE.TorusGeometry(.1 + i * .03, .035, 5, 10), matte(i % 2 ? 0xf3cf6e : 0xe8b84f), 0, i * .03, 0, 1, 1, 1, coil).rotation.x = Math.PI / 2;
+  const coil = addBraidCoil(THREE, rapunzel.grip, 1.9);
   const prince = createPerson(THREE, scene, kit, 'prince', L.prince.hide[0], L.prince.hide[2], HIDE_YAW, sound);
   const start = away.progress(0);
   const gothel = createPerson(THREE, scene, kit, 'gothel', start.position[0], start.position[2], start.yaw, sound, { tapSound: 'wag' });

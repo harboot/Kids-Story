@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import story from '../stories/rapunzel/index.js';
 import { SOUNDS } from '../stories/rapunzel/audio.js';
 import { GARDEN_CLOSEUPS, GARDEN_LAYOUT, GARDEN_POSE, GARDEN_STEPS, STERN_REPLAY, gardenSceneGround } from '../stories/rapunzel/garden-scene.js';
-import { CLIMBED, SING_REPLAY, TOWER_LAYOUT, TOWER_POSE, TOWER_STEPS, towerSceneGround } from '../stories/rapunzel/tower-scene.js';
+import { CLIMBED, SING_REPLAY, TOWER_CLOSEUPS, TOWER_LAYOUT, TOWER_POSE, TOWER_STEPS, towerSceneGround } from '../stories/rapunzel/tower-scene.js';
 import { LISTEN_REPLAY, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '../stories/rapunzel/song-scene.js';
 import { CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
 import { FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
@@ -14,7 +14,6 @@ import { FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, RIDE_YAW, TEARS_REPLAY, foundGro
 import { DANCE_REPLAY, HOME_LAYOUT, HOME_POSE, HOME_REST, HOME_STEPS, homeGround } from '../stories/rapunzel/home-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-import { TOWER_FILM_MAP } from '../stories/rapunzel/tower-watch.js';
 import { FRIEND_FILM_MAP } from '../stories/rapunzel/friend-watch.js';
 import { SNIP_FILM_MAP } from '../stories/rapunzel/snip-watch.js';
 import { AWAY_FILM_MAP } from '../stories/rapunzel/away-watch.js';
@@ -87,7 +86,7 @@ test('Father climbs the wall and picks the leaves, Dame Gothel steps out and fol
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Tower cameras clear the tower and the pines at scale ${scale}`, () => {
-  for (const plan of [SING_REPLAY]) assertCameraClear(plan, towerSceneGround, 30, scale, TOWER_POSE);
+  for (const plan of [SING_REPLAY, ...Object.values(TOWER_CLOSEUPS)]) assertCameraClear(plan, towerSceneGround, 30, scale, TOWER_POSE);
 });
 
 test('Dame Gothel calls up, the braid tumbles to the ground, and she starts to climb', () => {
@@ -102,15 +101,21 @@ test('Dame Gothel calls up, the braid tumbles to the ground, and she starts to c
   assert.ok(scene.scene.getObjectByName('Stone tower'));
   assert.equal(shown(), 0, 'the braid starts coiled up');
   assert.ok(coil.visible);
-  const clock = { t: 0 };
-  watchTo(scene, clock, TOWER_FILM_MAP, (TOWER_STEPS.fall[0] + TOWER_STEPS.fall[1]) / 2);
+  const clock = { t: 0 }, SCRIPT = [[0, 0], [TOWER_STEPS.settle, TOWER_STEPS.settle]]; // the film's own seconds
+  watchTo(scene, clock, SCRIPT, TOWER_STEPS.fall[0] + 3);
   assert.ok(shown() > 3 && shown() < links.length, 'the braid is on its way down');
+  assert.equal(coil.visible, false);
   assert.ok(cues.includes(SOUNDS.call) && cues.includes(SOUNDS.braid));
-  watchTo(scene, clock, TOWER_FILM_MAP, TOWER_STEPS.climb[0]);
+  watchTo(scene, clock, SCRIPT, TOWER_STEPS.climb[0]);
   assert.equal(shown(), links.length, 'it reaches the ground');
   const foot = TOWER_LAYOUT.gothel.braid;
   assert.ok(Math.hypot(gothel.position.x - foot[0], gothel.position.z - foot[2]) < .05, 'she stands at the braid');
-  watchTo(scene, clock, TOWER_FILM_MAP, TOWER_STEPS.settle);
+  watchTo(scene, clock, SCRIPT, TOWER_STEPS.climb[1] - .2);
+  assert.ok(gothel.position.y > 3.5, 'she climbs high');
+  watchTo(scene, clock, SCRIPT, TOWER_STEPS.warn[1]);
+  assert.ok(gothel.position.y > 7.5 && shown() === 0, 'she stands at the window and the braid is pulled up');
+  watchTo(scene, clock, SCRIPT, TOWER_STEPS.settle - .1);
+  assert.equal(gothel.visible, false, 'Rapunzel is alone again');
   scene.reset();
   run(scene, 1);
   assert.ok(Math.abs(gothel.position.y - CLIMBED) < 1e-6, 'she has started to climb');

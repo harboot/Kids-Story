@@ -261,3 +261,35 @@ export function addGoat(THREE, kit, parent, x, z, yaw, { grazing = false } = {})
   mesh(box, coat, 0, .58, -.3, .04, .08, .04, goat).rotation.x = -.6;
   return goat;
 }
+
+/** A small bird that can fly and sit: `fly(k, time)` opens its wings by k (0 folded) and beats them. */
+export function createFlyingBird(THREE, kit, parent, name, { color = 0x9a6a44, breast = 0xe8d6b4, cap = 0x8a5a3a } = {}) {
+  const { mesh, matte, round, facet } = kit, bird = addGroup(THREE, parent, name), body = addGroup(THREE, bird, 'Bird body');
+  mesh(round, matte(color), 0, .08, 0, .062, .062, .1, body);
+  mesh(round, matte(breast), 0, .068, .032, .05, .048, .07, body);
+  mesh(round, matte(cap), 0, .145, .072, .048, .046, .046, body);
+  mesh(round, matte(breast), 0, .132, .098, .03, .026, .024, body);
+  mesh(facet, matte(0xe0a43c), 0, .14, .128, .012, .011, .024, body);
+  for (const side of [-1, 1]) mesh(round, matte(0x1e1a18), side * .034, .155, .098, .009, .009, .008, body);
+  const tail = mesh(facet, matte(cap), 0, .085, -.13, .034, .012, .075, body);
+  tail.rotation.x = .2;
+  const legs = addGroup(THREE, bird, 'Bird legs');
+  for (const side of [-1, 1]) mesh(kit.box, matte(0xb8843c), side * .02, .015, .01, .008, .04, .008, legs);
+  const wings = [-1, 1].map(side => {
+    const wing = addGroup(THREE, body, 'Bird wing', side * .045, .1, .01);
+    mesh(round, matte(cap), side * .07, 0, -.01, .085, .012, .05, wing);
+    mesh(round, matte(color), side * .15, 0, -.03, .07, .009, .036, wing);
+    return { wing, side };
+  });
+  return {
+    bird,
+    fly(k, time) {
+      for (const { wing, side } of wings) {
+        wing.rotation.set(0, side * 1.25 * (1 - k), side * (k * .55 * Math.sin(time * 13) - .55 * (1 - k)));
+        wing.scale.setScalar(.72 + .28 * k);
+      }
+      body.rotation.x = -.18 * k;
+      legs.visible = k < .6;
+    },
+  };
+}

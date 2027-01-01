@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createPainter } from './painted.js';
 import { cloth, drape } from './wardrobe.js';
 
 // Things of scene 1 that are seen from close by: the rapunzel leaves, the bundle Father
@@ -82,4 +83,27 @@ export function addBaby(THREE, kit, parent, name, x, y, z) {
   kit.mesh(new THREE.TorusGeometry(.009, .003, 4, 8), kit.matte(0xc8665f), -.032, 0, .084, 1, 1, 1, head);
   kit.mesh(new THREE.TorusGeometry(.018, .007, 5, 10, 4.4), kit.matte(0xf0c45a), .068, 0, .054, 1, 1, 1, head);
   return baby;
+}
+
+/** Dame Gothel's willow basket, with a loaf, a cloth and apples in it unless `empty`. */
+export function addFoodBasket(THREE, kit, parent, name, x, y, z, { empty = false } = {}) {
+  const basket = addGroup(THREE, parent, name, x, y, z), painter = createPainter(THREE), ball = new THREE.IcosahedronGeometry(1, 1);
+  for (let row = 0; row < 5; row++) {
+    const r = .12 + row * .012;
+    painter.add(new THREE.TorusGeometry(r, .019, 4, 16), row % 2 ? 0xc09a5e : 0xa67f48, { at: [0, -.07 + row * .034, 0], turn: [Math.PI / 2, 0, 0] });
+  }
+  painter.add(new THREE.CylinderGeometry(.16, .115, .13, 14, 1, true), 0x8f6a3a, { scale: [.96, 1, .96] });
+  painter.add(new THREE.CylinderGeometry(.12, .12, .01, 14), 0x8f6a3a, { at: [0, -.07, 0] });
+  painter.add(new THREE.TorusGeometry(.155, .013, 5, 16, Math.PI), 0x8a6a40, { at: [0, .07, 0], scale: [1, 1.25, 1] });
+  if (!empty) {
+    painter.add(ball, 0xf3ead6, { at: [0, .05, 0], scale: [.14, .035, .14] });
+    painter.add(ball, 0xcb9148, { at: [-.03, .1, .03], turn: [0, .6, 0], scale: [.11, .055, .055] });
+    for (const k of [-1, 0, 1]) painter.add(ball, 0xe9c88c, { at: [-.03 + k * .045, .15, .03 - k * .03], turn: [0, 1.4, 0], scale: [.035, .008, .01] });
+    for (const [ax, az, tone] of [[.07, -.05, 0xd03a30], [-.04, -.08, 0xdd5a3a], [.08, .05, 0xc4b240]]) {
+      painter.add(ball, tone, { at: [ax, .1, az], scale: [.045, .042, .045] });
+      painter.add(ball, 0x5a4028, { at: [ax, .15, az], scale: [.006, .016, .006] });
+    }
+  }
+  painter.mesh('Willow basket', basket, { side: THREE.DoubleSide });
+  return basket;
 }

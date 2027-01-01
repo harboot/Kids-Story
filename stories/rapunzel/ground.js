@@ -85,6 +85,12 @@ export function addGardenGround(THREE, parent, { wall, cottage, lane }) {
   }, 96, 144, (x, z) => hillAt(x, z).height);
 }
 
+/** The forest's ground rises gently outside the clearing. */
+export function clearingHeight(x, z) {
+  const k = Math.max(0, Math.min(1, (Math.hypot(x, z) - 25) / 20));
+  return k * k * (3 - 2 * k) * (3.4 + 3 * waves(x * .5, z * .5));
+}
+
 /**
  * The tower's clearing. `grass` is the middle green of the time of day (dusk and night are
  * darker, and everything else follows it), `moss` the darker patches; `tower` stands on
@@ -105,7 +111,7 @@ export function addClearingGround(THREE, parent, { grass, moss, tower, stream })
     if (Math.hypot(x, z) > 16 + wobble(x, z) && h < .5) return pickTone(needles, h * 2); // under the pines
     if (waves(x * 4 + 9, z * 4) > .7) return pickTone(mosses, h);
     return lawn(x, z, h);
-  }, 100, 144);
+  }, 100, 144, clearingHeight);
 }
 
 /** The forest floor: the `road` (polylines), the stream's banks, moss, old leaves and sunlit grass. */
