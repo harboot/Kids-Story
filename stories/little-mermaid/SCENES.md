@@ -34,8 +34,8 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
   or composer. Existing coral and creature layout remains intact.
 - Tuned existing hemisphere / key light, one 512² PCF shadow map on sand for
   mermaids only, CORE shadow clock (~30 Hz), shadow intensity .42.
-- The quality option was initially active only here; Scene 2 now opts in below.
-  Scenes 3–10, AR, coloring and Puzzle keep the legacy default until individually approved.
+- The quality option was initially active only here; Scenes 2 and 3 now opt in below.
+  Scenes 4–10, AR, coloring and Puzzle keep the legacy default until individually approved.
 - Baseline vs pilot (Node, same buildScene/measureScene helper; sample after initial
   update, every 0.5 s of 16 s play, every 1 s of Watch): 266 → 266 visible meshes;
   99,846 → 144,974 visible triangles; 111 → 111 visible materials; 0 → 1 texture;
@@ -79,6 +79,25 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
 - Recorded Watch script/cue files, captions, effective 65.454545 s duration at
   tempo 1.1, six shot cut times and MP3 bytes unchanged.
 
+
+### Scene 3: The Fifteenth Birthday (`birthday`)
+
+- Scene-specific visual opt-in for the three mermaids and prince: smoother
+  character/tail meshes, original rig, silhouette, placements, and reactions.
+- Opaque water with cool Phong highlights, unchanged wave function and
+  60×60 grid, no per-frame normal recomputation. Rounder moon, radial vertex-alpha
+  halo and feathered moonlight glints (70 instances, same motion).
+- Ship with shared 128×128 wood grain, gold trim and four curved cloth sails.
+  One warm deck point light, no shadows or full-screen bloom/extra render pass.
+  Shared storm and dawn factories keep their legacy visual defaults.
+- Node scene-tree baseline → final: 171 → 171 visible meshes, 96,794 → 148,484
+  triangles, 70 → 70 materials, 0 → 1 texture, 1 → 2 counted lights, and
+  11 → 11 tap targets. Sampled peak triangles 100,702 → 152,392.
+  These are scene-tree counts, not measured GPU draw calls or Android FPS.
+  Median warm CPU-only build sample 132 → 188 ms; noisy, not device load time.
+  No browser/GPU screenshot or FPS validation.
+- Watch duration 65.454545 s at tempo 1.1; six shot cuts, subtitles, narration,
+  sound cues and audio bytes unchanged.
 
 ### Scene 6: The Palace by the Sea (`palace`)
 

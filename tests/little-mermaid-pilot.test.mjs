@@ -46,9 +46,9 @@ test('scene 1 enables pilot geometry, caustics and moving shadows; texture reset
   map.addEventListener('dispose', () => disposed++);
   loader.unload();
   assert.equal(disposed, 1);
-  const third = buildScene(factories, 2);
+  const fourth = buildScene(factories, 3);
   try {
-    assert.equal(third.scene.scene.getObjectByName('Mermaid tail scales').material.flatShading, true);
-    assert.ok(!third.scene.scene.getObjectByName('Concave silver spoon bowl'));
-  } finally { third.loader.unload(); }
+    assert.equal(fourth.scene.scene.getObjectByName('Mermaid tail scales').material.flatShading, true);
+    assert.ok(!fourth.scene.scene.getObjectByName('Concave silver spoon bowl'));
+  } finally { fourth.loader.unload(); }
 });

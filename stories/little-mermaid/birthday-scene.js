@@ -62,11 +62,11 @@ export function createBirthdayScene({ THREE, scene, audio, reducedMotion = () =>
     sun: { color: 0xd6e4ff, intensity: 1.1, position: [-10, 14, -12] },
   });
   const sound = createStorySound(audio);
-  const sea = createNightSea({ THREE, scene, kit, sound, reducedMotion });
+  const sea = createNightSea({ THREE, scene, kit, sound, reducedMotion }, { pilot: true });
   const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, splash: sea.splash, sparkles: sea.sparkles, burst: sea.burst, sound, reducedMotion };
-  const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'surface', water: 0 });
-  const sisters = L.sisters.map((spot, i) => createMermaid(context, { ...MERMAIDS[i + 1], ...spot }, { reaction: 'waveDive', water: 0 }));
-  const ship = createShip(context, L.ship);
+  const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'surface', water: 0, pilot: true });
+  const sisters = L.sisters.map((spot, i) => createMermaid(context, { ...MERMAIDS[i + 1], ...spot }, { reaction: 'waveDive', water: 0, pilot: true }));
+  const ship = createShip(context, { ...L.ship, pilot: true });
   const dolphins = L.dolphins.map(d => createDolphin(context, d));
   const distant = createDistantDolphins(context, L.distantDolphins);
   const figures = [hero, ...sisters, ...dolphins];
