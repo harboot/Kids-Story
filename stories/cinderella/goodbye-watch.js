@@ -1,22 +1,29 @@
-import { createFilm, timeMap } from '../../core/story-watch.js';
+// The film of scene 3 (docs/WATCH.md): the coach below her window, goodbye, the ribbon from the
+// mice, and a wish on the first star. goodbye-scene.js acts in these same seconds.
+import { createFilm } from '../../core/story-watch.js';
 
-export const GOODBYE_FILM = Object.freeze({ end: 70 });
-const pace = [[0, 0], [10, 1.65], [20, 2.9], [30, 5.04], [40, 6.65], [50, 8.7], [52.3, 9.1], [53.4, 9.9], [60, 10.85], [70, 13.8]];
-const storyTime = timeMap(pace);
-export const GOODBYE_TIME = timeMap(pace.map(([film, story]) => [story, film]));
+/** When each line and its shot starts (seconds). */
+export const GOODBYE_FILM = Object.freeze({ hear: 0, coach: 6.5, call: 13, wave: 19.5, heavy: 26.5, alone: 33, mice: 39.5, ribbon: 46, thanks: 52.5, star: 59, wish: 66, end: 75 });
+const F = GOODBYE_FILM;
+/** What happens when. */
+export const GOODBYE_STEPS = Object.freeze({
+  window: [1.6, 5], call: [F.call + .6, F.wave + 2], wave: [F.wave + .7, F.heavy - .6], droop: [F.heavy + 1, F.mice + 1.4], walk: [F.heavy + 3.2, F.alone + .2], sink: [F.alone + 1, F.star - .2], scurry: F.mice - .2,
+  give: [F.thanks + .8, F.thanks + 1.8], look: [F.star + .4, F.star + 2.4], star: F.star + 2.2, gaze: [F.star + 2.4, F.end - 1], plead: [F.wish + .8, F.end - .8], settle: F.end,
+});
 
 export function createGoodbyeFilm({ resetPose, render }) {
   const shots = [
-    { at: 0, look: [2.25, -1.55, -16.5], angle: -.12, distance: 7.2, height: 2.1 },
-    { at: 10, look: [.35, -1.1, -16.5], angle: -.18, distance: 5.3, height: 1.7 },
-    { at: 20, look: [.02, 1.35, -3.47], angle: .55, distance: 3.7, height: .96 },
-    { at: 30, look: [-.25, 1.27, -2.57], angle: .37, distance: 3.8, height: .98 },
-    { at: 40, look: [1.15, .76, -1.53], angle: .38, distance: 4.35, height: 1.22 },
-    { at: 50, look: [.29, .85, -1.38], angle: .24, distance: 3.4, height: .98 },
-    { at: 60, look: [.2, 1.93, -2.85], angle: -.02, distance: 4.6, height: .42 },
+    { at: F.hear, look: [-.4, 1.35, -2.4], angle: .3, distance: 4.3, height: .8 },
+    { at: F.coach, look: [1.9, -1.3, -16.5], angle: -.12, distance: 6.6, height: 2 },
+    { at: F.call, look: [.3, -1, -16.5], angle: -.18, distance: 4.8, height: 1.6 },
+    { at: F.wave, look: [-.1, 1.5, -3.5], angle: Math.PI + .12, distance: 3.6, height: -.25 },
+    { at: F.heavy, look: [-.3, 1.3, -2.9], angle: .6, distance: 3.5, height: .8 },
+    { at: F.alone, look: [0, .95, -1.9], angle: .25, distance: 4.3, height: 1.1 },
+    { at: F.mice, look: [2, .55, -2.9], angle: -.25, distance: 3.7, height: 1.1 },
+    { at: F.ribbon, look: [.45, .7, -1.3], angle: .3, distance: 3.1, height: .9 },
+    { at: F.thanks, look: [.15, 1, -1.5], angle: .15, distance: 3.1, height: .7 },
+    { at: F.star, look: [.15, 2, -2.9], angle: -.05, distance: 4.7, height: .35 },
+    { at: F.wish, look: [-.1, 1.65, -2.3], angle: 1.3, distance: 2.9, height: .2 },
   ];
-  return createFilm({
-    duration: GOODBYE_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .14, start: resetPose,
-    act(t, passed) { render(storyTime(t), cue => passed(GOODBYE_TIME(cue))); },
-  });
+  return createFilm({ duration: F.end, shots, captionTimes: Object.values(F).slice(0, -1), drift: .17, start: resetPose, act: render });
 }

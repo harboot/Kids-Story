@@ -95,6 +95,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ### Scene 3: Left Behind (`goodbye`)
 
+- Film baru. Ada satu shot dari luar jendela: depan rumah (`House front` di `attic.js`) ada karena itu.
 - File: `goodbye-scene.js`. Kereta hanya berdiri siap berangkat dan tidak pergi (keputusan pengguna); jangan buat keberangkatannya di sini.
 - Dari kamera bermain, bagian atas kereta terlihat lewat jendela. Jangan menaruh benda tinggi di depan jendela, dan jangan menaikkan ambangnya.
 - `WONDERS`: `shadows` (bayangan tangan), `star` (sepatu dari bintang), `bounce` (tikus melompat di kasur).

@@ -4,7 +4,7 @@ import { MIDNIGHT_TIME as midnightTime } from '../stories/cinderella/midnight-wa
 import { PUMPKIN_TIME as pumpkinTime } from '../stories/cinderella/pumpkin-watch.js';
 import { GOWN_TIME as gownTime } from '../stories/cinderella/gown-watch.js';
 import { BALL_TIME as ballTime } from '../stories/cinderella/ball-watch.js';
-import { GOODBYE_TIME as goodbyeTime } from '../stories/cinderella/goodbye-watch.js';
+import { GOODBYE_FILM as BF, GOODBYE_STEPS as BS } from '../stories/cinderella/goodbye-watch.js';
 import { GODMOTHER_TIME as godmotherTime } from '../stories/cinderella/godmother-watch.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -44,7 +44,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`invitation: the cameras clear the
   for (const plan of [...Object.values(INV.WONDER_CINEMATICS), ...Object.values(INV.INVITATION_CLOSE_UPS)]) assertCameraClear(plan, INV.invitationGround, 30, scale, INV.INVITATION_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`goodbye: the cameras clear the furniture and the roof (scale ${scale})`, () => {
-  for (const plan of Object.values(BYE.WONDER_CINEMATICS)) {
+  for (const plan of [...Object.values(BYE.WONDER_CINEMATICS), ...Object.values(BYE.GOODBYE_CLOSE_UPS)]) {
     assertCameraClear(plan, BYE.goodbyeGround, 30, scale, BYE.GOODBYE_POSE);
     const orbit = createSceneOrbit(BYE.GOODBYE_POSE); orbit.setDistanceScale(scale); const intro = createStoryIntro(plan); intro.play();
     for (let frame = 0; frame <= plan.duration * 60; frame++) { const [x, y] = intro.apply(orbit.pose(), scale).position; assert.ok(y < roofAt(x) - .4, `under the roof at frame ${frame}`); intro.update(1 / 60); }
@@ -220,14 +220,14 @@ test('invitation: reduced motion starts with everybody in place', () => {
 });
 
 test('goodbye: the coach stands ready, she waves, and the mice give her a ribbon; twice', () => {
-  const b = open(2), { GOODBYE_LAYOUT: P, GOODBYE_STEPS: T } = BYE, coach = b.at('Family coach');
+  const b = open(2), T = BS, { GOODBYE_LAYOUT: P } = BYE, coach = b.at('Family coach');
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, goodbyeTime);
-    to(1); assert.ok(Math.hypot(b.at('Cinderella').x - P.lookout[0], b.at('Cinderella').z - P.lookout[1]) < .05, 'at the window'); assert.ok(!b.find('First star').visible && !b.find('Ribbon').visible);
+    const to = filmTo(b.scene, same);
+    to(T.window[1] + .2); assert.ok(Math.hypot(b.at('Cinderella').x - P.lookout[0], b.at('Cinderella').z - P.lookout[1]) < .05, 'at the window'); assert.ok(!b.find('First star').visible && !b.find('Ribbon').visible);
     for (const [id, seat] of [['prunella', 'left'], ['marigold', 'right'], ['stepmother', 'front'], ['coachman', 'box']]) assert.ok(wrist(b, id, 'left', 'Hip').distanceTo(b.at(`Coach seat ${seat}`)) < .35, `${id} sits`);
     to(T.wave[0] + 1.2); assert.ok(wrist(b, 'cinderella', 'left').y > 1.7, 'she waves');
     to(T.give[1] + .1); assert.ok(b.at('Ribbon').distanceTo(wrist(b, 'cinderella', 'left')) < .15 && b.find('Skirt'), 'the ribbon is hers');
-    to(T.settle + .3); assert.ok(b.find('First star').visible); assert.ok(b.at('Family coach').distanceTo(coach) < 1e-6, 'the coach has not left');
+    to(T.star + 1.5); assert.ok(b.find('First star').visible); assert.ok(b.at('Family coach').distanceTo(coach) < 1e-6, 'the coach has not left');
     b.scene.reset();
     assert.ok(!b.scene.watch.playing && b.target('cinderella').cinematic(), 'Play tap is ready after Watch');
   }
