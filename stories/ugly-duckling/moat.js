@@ -49,9 +49,10 @@ export function moatGround(x, z) {
 
 /**
  * The set. `pads` replaces the lily pads on the water ([x, z, size, flower] each) where a scene
- * needs room to swim; `keep(x, z)` can leave out trees and shrubs that would hide a nearby figure.
+ * needs room to swim; `keep(x, z)` can leave out trees and shrubs that would hide a nearby figure,
+ * and `bare(x, z)` also the fence, flower beds, wild flowers and grass (the puzzle).
  */
-export function createMoatBank(THREE, scene, kit, { pads = PADS, keep = () => true } = {}) {
+export function createMoatBank(THREE, scene, kit, { pads = PADS, keep = () => true, bare = () => false } = {}) {
   const { mesh, matte, box, round } = kit;
   const land = addGroup(THREE, scene, 'Moat bank');
   // One patterned floor: greens, clover, daisies, a worn path to the water and the moat's bed.
@@ -176,8 +177,7 @@ export function createMoatBank(THREE, scene, kit, { pads = PADS, keep = () => tr
 
   // Meadow sides: alders, a fence with a gate, a hay cart, flowers and butterflies.
   for (const [x, z, h] of M.alders) if (keep(x, z)) addAlder(THREE, kit, land, x, z, h);
-  addFence(kit, land, 3, 7.6, 11, 4.4);
-  addFence(kit, land, 11, 4.4, 12.4, -5);
+  for (const [x0, z0, x1, z1] of [[3, 7.6, 11, 4.4], [11, 4.4, 12.4, -5]]) if (!bare((x0 + x1) / 2, (z0 + z1) / 2)) addFence(kit, land, x0, z0, x1, z1);
   const cart = addGroup(THREE, scene, 'Hay cart', M.cart.x, 0, M.cart.z, -.5);
   mesh(box, matte(0x9a6e46), 0, .75, 0, 1.6, .14, 2.4, cart);
   for (const side of [-1, 1]) {
@@ -195,7 +195,7 @@ export function createMoatBank(THREE, scene, kit, { pads = PADS, keep = () => tr
   const beds = [[0xf6d24a, 0xffffff], [0xd0a0e8, 0xf6c6dc], [0xffffff, 0xf2b24a], [0xe86a6a, 0xf6d24a]];
   for (let i = 0; i < 16; i++) {
     const a = i * 2.1 + .5, r = 3.6 + (i % 5) * 1.3, x = Math.sin(a) * r + 1, z = Math.cos(a) * r;
-    if (x < moatEdge(z) + 1 || Math.hypot(x, z) < 2.4) continue;
+    if (x < moatEdge(z) + 1 || Math.hypot(x, z) < 2.4 || bare(x, z)) continue;
     addFlowers(THREE, kit, land, x, z, beds[i % 4], { count: 6 });
   }
   for (const [x, z, s] of [[4.4, -3.6, .8], [-1.8, 6.4, .9], [7.6, -3.4, .7], [2.2, 5.2, .6]]) if (keep(x, z)) addShrub(THREE, kit, land, x, z, s, 0x6f9a4a, [0xffffff, 0xf6d24a]);
@@ -204,7 +204,7 @@ export function createMoatBank(THREE, scene, kit, { pads = PADS, keep = () => tr
   batchStaticMeshes(THREE, willow);
   const path = [[-1, .85], [-3.6, 1.5]];
   const nature = addNature(THREE, scene, kit, { season: 'summer', hills: HILLS, sun: [1, .35],
-    open: (x, z) => x > moatEdge(z) + .6 && Math.hypot(x - M.nest.x, z - M.nest.z) > 1.7 && distanceToPath(path, x, z) > .6 && Math.hypot(x - M.cart.x, z - M.cart.z) > 1.3,
+    open: (x, z) => !bare(x, z) && x > moatEdge(z) + .6 && Math.hypot(x - M.nest.x, z - M.nest.z) > 1.7 && distanceToPath(path, x, z) > .6 && Math.hypot(x - M.cart.x, z - M.cart.z) > 1.3,
     woods: (x, z) => keep(x, z) && Math.abs(x - moatEdge(z) + 2.8) > 4.6 && !(x < -9 && x > -21 && Math.abs(z - M.farmhouse.z) < 9) });
   const butterflies = addButterflies(THREE, scene, kit, [[3.2, 3.6, 0xf2a03a], [-1.2, 4.8, 0xffffff], [5.4, -2, 0xf6d24a], [2.6, -3.4, 0x9ac4f0]]);
   let time = 0;
