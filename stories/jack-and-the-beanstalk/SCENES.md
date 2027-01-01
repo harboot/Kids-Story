@@ -44,6 +44,11 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 - `magic-yard.js`: enam benda ajaib, hanya tampil di luar film. Jamur dan awan bersin di (2.95, 1.45) supaya tidak masuk tajuk pohon ek.
 - `span` tidak menjepit nilai; gunakan `part` untuk gerak rata 0 sampai 1.
 
+### Scene 4: Above the Clouds (`above-clouds`)
+
+- `cloud-castle.js` (juga scene 7 dan Play di Coloring): lautan awan, pulau jauh, pulau istana, jembatan, dinding, gerbang. `gate(open, shake, time)` membuka dan menggetarkan pintu di film. Kamera Coloring mengitari jembatan, jadi jangan menaruh benda lebih tinggi dari 4,2 di dekatnya.
+- Film 78 detik, detiknya sendiri (`CLOUD_FILM`, `CLOUD_STEPS`); tarikan memanjat di `pulls`. Tangan Jack bergerak hanya selama tingginya berubah (`hauling` di `characters.js`).
+
 ### Scene 7: Run Across the Clouds (`cloud-run`)
 
 - `cloud-run-scene.js` melihat kastel dari sisi lain jembatan; awannya di `bouncy-clouds.js`, batangnya di `sky-vine.js`.
