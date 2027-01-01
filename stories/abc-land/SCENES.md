@@ -4,6 +4,7 @@ Delapan scene mencari huruf kapital (scene 1 sampai 6, A–Z) dan angka (scene 7
 
 ## Aturan
 
+- Halaman penutup (`full-story`) berisi fakta saja: asal huruf dan angka, tanpa ringkasan cerita. AR-nya parade huruf A–Z tanpa angka dan tanpa tokoh, `ar-adapter.js` (pengguna, 2027-01-01).
 - Semua benda bisa diklik. Tidak ada syarat menemukan semua huruf, skor, progres, petunjuk, atau penyimpanan (keputusan pengguna, 2026-12-16).
 
 ## Kamera
