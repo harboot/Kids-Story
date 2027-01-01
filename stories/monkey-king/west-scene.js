@@ -14,7 +14,7 @@ import { createMagicCloud, createMagicPuff, leapArc } from './magic.js';
 import { createWestFilm } from './west-watch.js';
 import { metadata } from './metadata.js';
 import { addMonkeySky } from './sky.js';
-import { VILLAGE_LAYOUT, bridgeDeck, createVillage, villageGround } from './village.js';
+import { VILLAGE_LAYOUT, bridgeDeck, createVillage, riverX, villageGround } from './village.js';
 import { createBuffalo, createFarmer, createKiteKids, createVendor } from './village-people.js';
 
 // Scene 8, "Journey to the West": a village on the road. At the market, Zhu Bajie gobbles
@@ -129,10 +129,19 @@ export function createWestScene({ THREE, scene, audio }) {
   const yaws = { horse: 0, wukong: 0, bajie: -Math.PI / 2, sha: -1.4 };
   let idle = 0, zz = 0;
 
+  // Blend the height at the bridge's side so a walker steps onto it gradually.
+  const deckAt = (x, z) => {
+    const { z: centre, half, span: width } = VILLAGE_LAYOUT.bridge, edge = .45;
+    const dz = z - centre, dx = x - riverX(centre), end = width / 2;
+    const sampleZ = centre + Math.max(-half + .001, Math.min(half - .001, dz));
+    const sampleX = riverX(centre) + Math.max(-end + .001, Math.min(end - .001, dx));
+    return bridgeDeck(sampleX, sampleZ) * smooth((half + edge - Math.abs(dz)) / (2 * edge))
+      * smooth((end + edge - Math.abs(dx)) / (2 * edge));
+  };
   // Places a walker (a hero or the horse) and returns the heading it wants.
   const place = (obj, key, at, step, yOffset = 0) => {
     if (at.yaw !== null && at.moving > .05) yaws[key] = turnToward(yaws[key], at.yaw, step, 3);
-    obj.position.set(at.x, bridgeDeck(at.x, at.z) + yOffset, at.z);
+    obj.position.set(at.x, deckAt(at.x, at.z) + yOffset, at.z);
     return yaws[key];
   };
 
@@ -163,14 +172,14 @@ export function createWestScene({ THREE, scene, audio }) {
       cloud.pose({ fly: hold(t, [S.ending[0], S.ending[1] - .3], .4) });
       Object.assign(wukong.travel, { weight: 1, x: wxNow, z: wzNow, yaw: yaws.wukong, walk: onCloud ? 0 : w.moving,
         surf: smooth(span(t, [S.hop[1] - .2, S.hop[1] + .2])), cheer: hold(t, [S.join, S.join + 1.4], .7) });
-      wukong.object.position.y = (t < S.hop[0] ? bridgeDeck(w.x, w.z) : 0) + (onCloud ? (t < S.hop[1] ? leapArc(hk, 1.2) + (L.cloudHeight + .26) * hk : L.cloudHeight + .26) : 0);
+      wukong.object.position.y = deckAt(w.x, w.z) * (1 - hk) + (onCloud ? (t < S.hop[1] ? leapArc(hk, 1.2) + (L.cloudHeight + .26) * hk : L.cloudHeight + .26) : 0);
       if (passed(S.hop[0] - .2)) { puff.emit({ x: L.cloud[0][0], y: 1, z: L.cloud[0][1] }, { amount: 14, size: .4, spread: 1 }); sound('whoosh'); }
       // Bajie: buns, a yawn, a happy wobble, then he follows along.
       const b = route(L.bajie, [[0, 0], S.bajieWalk, S.bajieEnd], t);
       if (b.moving > .05) yaws.bajie = turnToward(yaws.bajie, b.yaw, step, 3);
       else if (t > S.yawn[1] && t < S.bajieWalk[0]) yaws.bajie = turnToward(yaws.bajie, .4, step, 2.5);
       Object.assign(bajie.travel, { weight: 1, x: b.x, z: b.z, yaw: yaws.bajie, walk: b.moving, munch: hold(t, S.eat, .4), yawn: hold(t, S.yawn, .8) });
-      bajie.object.position.y = bridgeDeck(b.x, b.z);
+      bajie.object.position.y = deckAt(b.x, b.z);
       bunShown = t > S.eat[0] && t < S.eat[1];
       set.buns.forEach((bun, i) => { bun.visible = t < S.buns[0] + i * (S.buns[1] - S.buns[0]) / set.buns.length; });
       if (passed(1.2) || passed(2)) sound('munch');
