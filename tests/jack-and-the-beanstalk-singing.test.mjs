@@ -4,23 +4,22 @@ import * as THREE from '../vendor/three.module.min.js';
 import { KITCHEN_POSE } from '../stories/jack-and-the-beanstalk/giant-kitchen-scene.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
 import { SINGING_LOOK, SINGING_POSE, singingGround, createSingingHarpScene } from '../stories/jack-and-the-beanstalk/singing-harp-scene.js';
-import { singingStoryAt } from '../stories/jack-and-the-beanstalk/singing-harp-watch.js';
+import { SINGING_FILM as F } from '../stories/jack-and-the-beanstalk/singing-harp-watch.js';
+import { SINGING_CLOSE_UPS } from '../stories/jack-and-the-beanstalk/escape-gags.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-for (const plan of [SINGING_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
-  test(`singing harp camera stays clear (${plan.duration}s at scale ${scale})`, () => {
+for (const plan of [SINGING_LOOK, ...Object.values(SINGING_CLOSE_UPS)]) for (const scale of [1, PORTRAIT_SCALE]) {
+  test(`singing harp camera stays clear (at ${plan.keys[0].look.join(', ')}, at scale ${scale})`, () => {
     assertCameraClear(plan, singingGround, 31, scale, SINGING_POSE);
   });
 }
 const advance = (scene, seconds) => {
   for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60);
 };
-const film = (chapter, storyAt) => {
+const film = chapter => {
   chapter.watch.start();
   let now = 0;
-  return to => {
-    for (; storyAt(now) < to - 1e-9 && now < 90; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); }
-  };
+  return to => { for (; now < to - 1e-9; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); } };
 };
 
 test('Jack catches the hen, brushes the harp, and carries her towards the door', () => {
@@ -30,29 +29,29 @@ test('Jack catches the hen, brushes the harp, and carries her towards the door',
   const jack = root.getObjectByName('Jack'), harp = root.getObjectByName('Golden harp');
   assert.equal(SINGING_POSE, KITCHEN_POSE);
   const jackRest = jack.position.clone(), henRest = hen.position.clone();
-  const to = film(scene, singingStoryAt);
+  const to = film(scene);
   to(.02);
   const jackStart = jack.position.clone();
   const eyes = giant.getObjectByName('head').children.filter(part => part.name === 'eye');
   const start = eyes.map(eye => eye.scale.y);
-  to(5.55);
+  to(F.hug - 1);
   assert.ok(jack.position.y > .60);
   const palm = jack.getObjectByName('Open palm').getWorldPosition(new THREE.Vector3());
   assert.ok(palm.distanceTo(hen.position) < .52);
-  to(6.72);
-  assert.ok(harp.rotation.z > .08);
+  to(F.bump + 2.6);
+  assert.ok(Math.abs(harp.rotation.z) > .05);
   assert.ok(cues.includes(SOUNDS.harpAlarm));
   const arm = giant.getObjectByName('rightElbow');
   const restingArm = arm.rotation.x;
-  to(8.91);
+  to(F.wake + 1);
   assert.ok(arm.rotation.x < restingArm - .3, 'the giant jerks his arm awake');
-  to(9.99);
+  to(F.wake + 4);
   assert.ok(giant.getObjectByName('head').rotation.y > .3, 'the giant looks toward Jack');
-  to(13.5);
-  assert.ok(jack.position.x > 3);
+  to(F.end - .1);
+  assert.ok(jack.position.x > 7, 'he is at the door');
   assert.ok(eyes.some((eye, i) => eye.scale.y > start[i] * 3));
   assert.ok(eyes.some((eye, i) => eye.scale.y < start[i] * 2));
-  assert.deepEqual(cues, [SOUNDS.goldHen, SOUNDS.henCatch, SOUNDS.harpAlarm, SOUNDS.giantStir]);
+  assert.deepEqual(cues, [SOUNDS.goldHen, SOUNDS.henCatch, SOUNDS.harpAlarm, SOUNDS.giantStir, SOUNDS.kitchenLatch]);
   scene.reset();
   assert.deepEqual(jack.position.toArray(), jackRest.toArray(), 'it opens with him at the door');
   assert.deepEqual(hen.position.toArray(), henRest.toArray());

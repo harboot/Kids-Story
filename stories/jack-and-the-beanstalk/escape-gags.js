@@ -1,7 +1,10 @@
+import { closeUpPlan } from '../../core/close-ups.js';
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold, smooth, span } from '../../core/story-timeline.js';
+import { hash2, pickTone } from '../../core/terrain.js';
 import { reactiveProp } from './farm-activities.js';
+import { paintEyes, paintPart } from './kitchen-gags.js';
 
 function gagYard(context, name, build) {
   const { THREE, scene, kit, sound } = context;
@@ -17,19 +20,31 @@ function gagYard(context, name, build) {
   };
 }
 
+export const SINGING_CLOSE_UPS = Object.freeze({
+  'flour-thief': closeUpPlan({ look: [-4.1, 1, .78], angle: -.12, distance: 3.1, height: .9, arrive: 1.4, back: 1.5 }),
+  'saluting-cutlery': closeUpPlan({ look: [4.17, 1, .75], angle: -.25, distance: 3.2, height: 1.1, arrive: 1.5, back: 1.6 }),
+  'plate-balancing': closeUpPlan({ look: [-3.43, 1.1, -2.21], angle: -.5, distance: 3.2, height: 1.5, arrive: 1.6, back: 1.7 }),
+  'escape-door': closeUpPlan({ look: [8.9, 1.75, -1.75], angle: -1, distance: 4.6, height: 1.1, arrive: 1.8, back: 1.9 }),
+});
+
 export function createSingingGags(context) {
-  return gagYard(context, 'Quiet kitchen jokes', ({ THREE, mesh, matte, box, round, facet, group, prop }) => {
-    const cloth = matte(0xc3a884), wood = matte(0x8b6551), dark = matte(0x5a4240);
-    const silver = matte(0xa5adba), flour = matte(0xf0e2cb), brown = matte(0xc8935d);
+  return gagYard(context, 'Quiet kitchen jokes', ({ THREE, box, round, facet, group, prop }) => {
+    const paint = (name, parent, draw) => paintPart(THREE, name, parent, draw), ring = (radius, tube) => new THREE.TorusGeometry(radius, tube, 6, 18).rotateX(Math.PI / 2);
+    const CLOTH = 0xcdb389, WOOD = 0x8b6551, PALE = 0xa97c5c, DARK = 0x5a4240, SILVER = 0xb4bcc8, FLOUR = 0xf6ead4;
     const sack = group('Flour sack surprise', -4.1, 0, .78);
-    mesh(round, cloth, 0, .45, 0, .47, .51, .38, sack);
-    mesh(round, dark, 0, .85, 0, .37, .084, .29, sack);
-    mesh(new THREE.TorusGeometry(.34, .067, 6, 14), cloth, 0, .854, 0, 1, .83, 1, sack).rotation.x = Math.PI / 2;
+    paint('Sack', sack, add => {
+      add(new THREE.LatheGeometry([[0, 0], [.4, .01], [.5, .16], [.48, .5], [.37, .76], [.39, .86], [.31, .84], [.28, .7]].map(([r, y]) => new THREE.Vector2(r, y)), 18), (x, y, z) => pickTone([CLOTH, 0xd8c09a, 0xc4a77c], hash2(Math.round(Math.atan2(x, z) * 3), Math.round(y * 9))), [0, 0, 0], [1, 1, .84]);
+      add(round, FLOUR, [0, .74, 0], [.3, .07, .25]); add(ring(.385, .03), 0xe2cda6, [0, .855, 0], [1, 1, .84]);
+      for (const k of [-1, 0, 1]) add(round, 0xb96f4a, [k * .1, .4 + (k ? 0 : .05), .405], [.035, .09, .02], [0, 0, k * .5]); add(box, 0xb96f4a, [0, .26, .41], [.02, .18, .015]);
+      for (let k = 0; k < 7; k++) add(round, FLOUR, [Math.sin(k * 2.2) * .56, .015, Math.cos(k * 2.2) * .5], [.1, .02, .08]);
+    });
     const potato = group('Flour thief', 0, .69, .08, sack);
-    mesh(round, brown, 0, 0, 0, .20, .25, .18, potato);
-    mesh(round, flour, 0, .192, 0, .19, .092, .17, potato);
-    for (const x of [-.073, .073]) mesh(round, dark, x, .066, .16, .029, .035, .018, potato);
-    mesh(round, dark, 0, -.045, .172, .035, .025, .017, potato);
+    paint('Potato', potato, add => {
+      add(new THREE.IcosahedronGeometry(1, 2), (x, y) => (y > .55 ? FLOUR : pickTone([0xc8935d, 0xbd8650, 0xd3a26c], hash2(Math.round(x * 5), Math.round(y * 5)))), [0, 0, 0], [.2, .25, .18]);
+      paintEyes(add, round, .07, .07, .15, .038); add(round, DARK, [0, -.05, .172], [.04, .03, .017]); add(round, 0xe58a7c, [0, -.062, .18], [.024, .013, .013]);
+      for (const side of [-1, 1]) { add(round, 0xe59c80, [side * .12, .005, .145], [.03, .02, .016]); add(round, 0xc8935d, [side * .2, -.04, .05], [.06, .035, .035], [0, 0, side * .7]); }
+      add(round, 0x8fae57, [.03, .27, 0], [.035, .06, .02], [0, 0, -.5]); add(round, 0x8fae57, [-.035, .265, 0], [.03, .05, .02], [0, 0, .6]);
+    });
     const sackTap = prop('flour-thief', sack, .73, .42, 'flourThief', (_weight, t) => {
       const peek = hold(t, [.10, .72], .2);
       potato.visible = peek > .06;
@@ -38,17 +53,21 @@ export function createSingingGags(context) {
     });
 
     const drawer = group('Cutlery drill drawer', 4.17, 0, .31);
-    mesh(box, wood, 0, .59, 0, 1.03, 1.18, .87, drawer);
-    mesh(box, dark, 0, .87, .445, .92, .36, .035, drawer);
+    paint('Chest of drawers', drawer, add => {
+      add(box, WOOD, [0, .6, 0], [1.03, 1.1, .85]); add(box, PALE, [0, 1.18, 0], [1.14, .07, .96]); add(box, DARK, [0, .87, .43], [.95, .36, .02]);
+      add(box, PALE, [0, .4, .435], [.93, .42, .05]); add(ring(.06, .016), 0xe9c068, [0, .4, .475], [1, 1, 1], [Math.PI / 2, 0, 0]);
+      for (const x of [-.44, .44]) for (const z of [-.34, .34]) add(round, DARK, [x, .05, z], [.08, .07, .08]);
+      add(box, 0xa9504a, [0, 1.222, 0], [.5, .012, .98]); for (const k of [-2, -1, 0, 1, 2]) add(box, 0xf1e2c0, [k * .1, 1.224, .49], [.02, .02, .04]);
+    });
     const tray = group('Sliding cutlery tray', 0, .79, .34, drawer);
-    mesh(box, wood, 0, 0, 0, .94, .11, .7, tray);
-    mesh(box, wood, 0, .15, .358, .93, .30, .075, tray);
-    mesh(box, silver, 0, .163, .404, .22, .049, .044, tray);
+    paint('Tray', tray, add => { add(box, WOOD, [0, 0, 0], [.94, .07, .7]); add(box, PALE, [0, .1, .358], [.93, .34, .07]); add(ring(.06, .016), 0xe9c068, [0, .1, .4], [1, 1, 1], [Math.PI / 2, 0, 0]); add(box, 0x8d5a58, [0, .04, -.02], [.86, .012, .62]); });
     const tools = [-1, 0, 1].map((side, i) => {
       const utensil = group('Saluting utensil', side * .26, .062, .14, tray);
-      mesh(box, silver, 0, 0, -.129, .041, .042, .29, utensil);
-      if (i === 1) mesh(round, silver, 0, .008, -.344, .074, .029, .10, utensil);
-      else for (const x of [-.05, 0, .05]) mesh(box, silver, x, .014, -.341, .022, .022, .16, utensil);
+      paint('Utensil', utensil, add => {
+        add(box, SILVER, [0, 0, -.12], [.04, .035, .28]); add(round, SILVER, [0, 0, .03], [.032, .024, .045]);
+        if (i === 1) { add(round, SILVER, [0, .008, -.344], [.085, .03, .115]); add(round, 0xd9dee6, [0, .024, -.344], [.06, .022, .085]); } else { add(box, SILVER, [0, .005, -.27], [.14, .026, .05]); for (const x of [-.05, 0, .05]) add(box, SILVER, [x, .008, -.35], [.022, .022, .16]); }
+        for (const x of [-.02, .02]) add(round, DARK, [x * (i === 1 ? 1.4 : 1.6), .038, i === 1 ? -.35 : -.27], [.011, .01, .014]);
+      });
       return utensil;
     });
     const drawerTap = prop('saluting-cutlery', drawer, .97, .49, 'cutlerySalute', (_weight, t) => {
@@ -57,10 +76,10 @@ export function createSingingGags(context) {
     });
 
     const bowl = group('Dish stack', -3.43, 0, -2.21);
-    mesh(box, wood, 0, .44, 0, .91, .88, .75, bowl);
+    paint('Dish stand', bowl, add => { for (const x of [-.38, .38]) for (const z of [-.3, .3]) add(box, WOOD, [x, .41, z], [.09, .82, .09]); add(box, PALE, [0, .84, 0], [.95, .08, .78]); add(box, WOOD, [0, .3, 0], [.8, .05, .64]); add(round, 0x7c9fa6, [-.18, .45, 0], [.17, .14, .17]); add(round, 0xc9805f, [.2, .42, .05], [.13, .11, .13]); });
     const dishes = [0xb99caa, 0x8dacaa, 0xd0ad83, 0xc78975].map((color, i) => {
-      const dish = group('Wobbly plate', 0, .9 + i * .105, 0, bowl);
-      mesh(new THREE.CylinderGeometry(.36 - i * .019, .26 - i * .019, .094, 14), matte(color), 0, 0, 0, 1, 1, 1, dish);
+      const dish = group('Wobbly plate', 0, .9 + i * .105, 0, bowl), r = .36 - i * .019;
+      paint('Plate', dish, add => { add(new THREE.CylinderGeometry(r, r - .1, .07, 18), color, [0, 0, 0]); add(ring(r - .005, .018), 0xf3e6ca, [0, .036, 0]); for (let k = 0; k < 8; k++) add(round, 0xf3e6ca, [Math.sin(k * .785) * (r - .03), .005, Math.cos(k * .785) * (r - .03)], [.022, .018, .022]); if (i === 3) { add(facet, 0xf1c552, [.06, .08, .05], [.08, .06, .07]); add(round, 0xd9604f, [-.1, .085, 0], [.06, .06, .06]); } });
       return dish;
     });
     const dishTap = prop('plate-balancing', bowl, 1.05, .48, 'dishWobble', (weight, t) => {

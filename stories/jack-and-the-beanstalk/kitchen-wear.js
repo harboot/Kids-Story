@@ -36,7 +36,7 @@ export function dressWornKitchen(THREE, kit, room) {
     for (let i = 0; i < 3; i++) wear.add(blot, pickTone([0x9c8a78, 0xa08c74, 0x93836f], random()), { at: [x + (random() - .5) * .9, .012 + i * .003, z + (random() - .5) * 1.1], turn: [0, random() * 3, 0], scale: [.2 + random() * .3, 1, .13 + random() * .25] });
     for (let i = 0; i < 6; i++) wear.add(facet, pickTone([0xe2bd7c, 0xc98f50, 0x9dbb5e, CREAM], random()), { at: [x + (random() - .5) * 1.7, .04, z + (random() - .5) * 1.7], turn: [random(), random() * 3, 0], scale: [.05 + random() * .06, .035, .05] });
   }
-  for (const [x, z, flip] of [[-7.49, -3.84, 1], [8.1, -1.1, 0], [7.9, 2.35, 1], [-7.6, 2.6, 0]]) {
+  for (const [x, z, flip] of [[-7.49, -3.84, 1], [8.3, .75, 0], [7.9, 2.35, 1], [-7.6, 2.6, 0]]) {
     wear.add(box, TIMBER, { at: [x, .24, z], scale: [1.2, .47, .86] });
     for (let k = -2; k <= 2; k++) wear.add(box, pickTone([WOOD, 0x9c7050], hash2(k, x)), { at: [x + k * .235, .25, z + .44], scale: [.2, .5, .05] });
     wear.add(round, CREAM, { at: [x - .2, .86, z - .05], scale: [.38, .46, .33] }).add(round, CREAM, { at: [x - .2, 1.33, z - .05], scale: [.14, .11, .14] }).add(new THREE.TorusGeometry(.11, .025, 5, 12), 0xa8543f, { at: [x - .2, 1.26, z - .05], turn: [Math.PI / 2, 0, 0] });

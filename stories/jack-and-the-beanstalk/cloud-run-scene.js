@@ -84,7 +84,7 @@ export function createCloudRunScene({ THREE, scene, audio, reducedMotion = () =>
   const { sparkles } = context;
   const { rainbow, update: animateCastle } = createCloudCastle(THREE, scene, kit, sound);
   const vine = createSkyVine(THREE, scene, kit, sound);
-  const door = createEscapeDoor(THREE, scene, kit, sound, { x: 4.53, y: BRIDGE_HEIGHT, z: -7.81, yaw: Math.PI / 2 });
+  const door = createEscapeDoor(THREE, scene, kit, sound, { x: 4.53, y: BRIDGE_HEIGHT, z: -7.81, yaw: Math.PI / 2, beyond: 'hall' });
   door.object.scale.set(.64, .84, 1);
   const puffs = createBouncyClouds(THREE, scene, kit, [...RUN_CLOUDS, PERCH]);
   const jack = createPerson(context, 'jack', jackHome);
