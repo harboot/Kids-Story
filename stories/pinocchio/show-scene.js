@@ -3,6 +3,9 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene } from '../../core/story-scene.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
+import { hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createSunShadows } from './light.js';
+import { createCloseUps } from './close-up.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { metadata } from './metadata.js';
 import { createShowFilm } from './show-watch.js';
@@ -76,6 +79,16 @@ export const GIFT_CINEMATIC = Object.freeze({
   ]),
 });
 
+// The small and the far things, each with a camera moment of its own (close-up.js).
+export const SHOW_CLOSE_UPS = Object.freeze({
+  coins: { look: [L.coins.x, FLOOR + .6, L.coins.z], angle: .1, distance: 1.9, height: .5 },
+  chirp: { look: [L.chirp.x, FLOOR + .55, L.chirp.z], angle: -.15, distance: 1.9, height: .3 },
+  ducks: { look: [L.ducks.x, .35, L.ducks.z], angle: .35, distance: 2.9, height: 1 },
+  goose: { look: [L.goose.x, 1.05, L.goose.z], angle: -.95, distance: 2.6, height: .35 },
+  hedgehog: { look: [L.hedgehog.x, .55, L.hedgehog.z], angle: .9, distance: 2.6, height: .7 },
+  fountain: { look: [L.fountain.x, 1.5, L.fountain.z], angle: .25, distance: 4.6, height: 1, lead: 1.4, back: 1.6 },
+  'school-bell': { look: [0, 7.1, -24], angle: .2, distance: 6.5, height: -.6, lead: 2, hold: 2.5, back: 2.1 },
+});
 const REACH = 5.3; // a little wider: Bruno and the puppets dance beside him
 export const SHOW_POSE = pinocchioPose({ ...L.pinocchio, reach: REACH });
 
@@ -84,9 +97,9 @@ export const SHOW_POSE = pinocchioPose({ ...L.pinocchio, reach: REACH });
 export function createShowScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, ...SHOW_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const light = setupSceneLighting(THREE, scene, {
+  const { sun } = setupSceneLighting(THREE, scene, {
     sky: NOON.sky, fog: [34, 96], fogColor: NOON.fog,
-    hemisphere: [0xfff8e8, 0xb09a6a, 1.6],
+    hemisphere: [0xfff8e8, 0xb09a6a, 1.45],
     sun: { color: 0xfff0c8, intensity: 3, position: [5, 22, 8] }, // the hot noon sun, high
   });
   const sound = createStorySound(audio);
@@ -131,7 +144,7 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
 
   // The audience, people and animals, and more folk round the square.
   const audience = L.audience.map(({ kind, ...spot }) => createVillager(ctx, kind, { ...spot, audience: true, hot: true }));
-  createParasols(ctx, audienceBenches);
+  createParasols(ctx, audienceBenches.map(bench => ({ ...bench, x: bench.x * 1.4 }))); // beside the benches: they never hide the stage
   const ducks = createDuckFamily(ctx, L.ducks);
   const goose = createGoosePostman(ctx, L.goose);
   const hedgehog = createHedgehogCart(ctx, L.hedgehog);
@@ -145,9 +158,6 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
   const book = addGroup(THREE, pinocchio.hand, 'Carried school book', -.02, -.1, .1);
   kit.mesh(kit.box, kit.matte(0xd0403a), 0, 0, 0, .2, .26, .05, book);
   kit.mesh(kit.box, kit.matte(0xf6efdc), .012, 0, 0, .18, .24, .045, book);
-  const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
-  const span = (t, [a, b]) => (t - a) / (b - a), hold = (t, [a, b], edge) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
-  const turnToward = (from, to, dt) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return Math.abs(d) <= dt * 3.4 ? to : from + Math.sign(d) * dt * 3.4; }; // calm turns
   const P = L.pinocchio, B = L.bruno;
   const arrive = createPathMover(ARRIVE), toSpot = createPathMover([[HOP_TO[0], 0, HOP_TO[1]], [BOOK_SPOT[0] + .3, 0, BOOK_SPOT[1] - .1], [P.x, 0, P.z]]);
   const toGive = createPathMover([[B.x, 0, B.z], [GIVE_SPOT.x, 0, GIVE_SPOT.z]]), fromGive = createPathMover([[GIVE_SPOT.x, 0, GIVE_SPOT.z], [B.x, 0, B.z]]);
@@ -235,7 +245,8 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
     },
     reset() {},
   };
-  const ready = () => !film.playing && done.settle && giftClock < 0 && !bruno.busy;
+  const closeUps = createCloseUps({ ready: () => !film.playing && giftClock < 0 });
+  const ready = () => !film.playing && done.settle && giftClock < 0 && !bruno.busy && !closeUps.playing;
   const brunoTarget = {
     ...bruno,
     cinematic: () => (giftNext && ready() ? GIFT_CINEMATIC : null),
@@ -246,28 +257,10 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
     },
   };
 
-  // Real-time shadows under the high sun (updated every frame: things move), in a box
-  // round the theatre and its audience. Sky, ground glow and effects cast none.
-  const sun = light.sun;
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 4, far: 50 });
-  sun.shadow.bias = -.0006;
-  sun.shadow.normalBias = .03;
-  sun.target.position.set(0, 0, -1);
-  scene.add(sun.target);
-  scene.traverse(node => {
-    if (!node.isMesh || node.material?.transparent || /sky|Sparkle/i.test(node.name)) return;
-    if (/ground/i.test(node.name)) { node.receiveShadow = true; return; }
-    node.castShadow = true;
-    node.receiveShadow = true;
-  });
-  scene.userData.liveShadows = true;
-
-  const targets = [brunoTarget, pinocchioTarget, ...puppets, chirp, stage, coins, ...audience, ducks, goose, hedgehog, ...set.targets];
-  const things = [opening, giving, stage, pinocchio, ...puppets, bruno, coins, chirp, ...audience, ducks, goose, hedgehog, set];
+  const targets = [brunoTarget, pinocchioTarget, ...puppets, chirp, stage, coins, ...audience, ducks, goose, hedgehog, ...set.targets]
+    .map(target => (SHOW_CLOSE_UPS[target.id] ? closeUps.wrap(target, SHOW_CLOSE_UPS[target.id]) : target));
   const film = createShowFilm({
-    pinocchio: pinocchioTarget, puppets, audience, coins,
+    pinocchio: pinocchioTarget, hero: pinocchio, bruno, chirp, puppets, audience, coins,
     at: seconds => { filmAt = seconds; },
     start() { // before the show: Pinocchio out in the square, his book in his hand
       sparkles.clear(); notes.clear();
@@ -276,6 +269,8 @@ export function createShowScene({ THREE, scene, audio, reducedMotion = () => fal
     },
   });
   mergeColoredParts(THREE, scene, { faces: true }); // fewer draw calls on phones (many characters; no face here blinks or talks)
+  const shadows = createSunShadows(ctx, sun, { center: [0, -.8], half: 9, height: 1, intensity: .6 });
+  const things = [opening, giving, stage, pinocchio, ...puppets, bruno, coins, chirp, ...audience, ducks, goose, hedgehog, set, closeUps, shadows];
   opening.reset();
   return Object.assign(template.complete({
     tapTargets: targets.map(({ id, object, hit, onTap, cinematic }) => ({ id, object, pickObject: object, hitArea: hit, onTap, ...(cinematic ? { cinematic } : {}) })),

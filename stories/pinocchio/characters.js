@@ -1012,45 +1012,73 @@ export function createBruno({ THREE, scene, sound = () => {}, reducedMotion = ()
   const root = addGroup(THREE, parent, 'Bruno', x, y, z, yaw);
   root.add(character.root);
   const turn = createRigRotator(character), H = look.height, r = H * .14;
-  const head = addGroup(THREE, character.joints.get('head'), 'Bear head', 0, r * .7, r * .05);
-  part(THREE, head, new THREE.IcosahedronGeometry(r, 2), fur, [0, 0, 0], [1.05, .95, 1]);
-  part(THREE, head, new THREE.IcosahedronGeometry(r * .45, 1), lambert(THREE, look.muzzle), [0, -r * .25, r * .82], [1.1, .8, .8]);
-  const nose = part(THREE, head, new THREE.IcosahedronGeometry(r * .15, 1), lambert(THREE, 0x2a1e1a), [0, -r * .1, r * 1.17], [1.3, .9, 1], [0, 0, 0], 'Bear nose');
-  const white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x1e1a18);
-  const tears = [];
+  const J = name => character.joints.get(name), bodyPart = (name, joint) => character.meshes.find(m => m.name === name && m.parent === joint);
+  const head = addGroup(THREE, J('head'), 'Bear head', 0, r * .7, r * .05), pale = lambert(THREE, look.muzzle), deep = lambert(THREE, 0x5e3a20);
+  const white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x1e1a18), leaf = lambert(THREE, 0x2f6a4a), ribbon = lambert(THREE, 0xc0392b);
+  // A broad round head with full cheeks, a soft muzzle and round ears.
+  part(THREE, head, new THREE.IcosahedronGeometry(r, 3), fur, [0, 0, 0], [1.06, .96, .98]);
+  for (const s of [-1, 1]) part(THREE, head, new THREE.IcosahedronGeometry(r * .5, 2), fur, [s * r * .62, -r * .36, r * .3], [1, .85, .95]);
+  part(THREE, head, strandGeometry(THREE, [[0, -r * .1, r * .55], [0, -r * .2, r * .95], [0, -r * .24, r * 1.16]], [r * .56, r * .47, r * .28], { sides: 14, flat: .82 }), pale);
+  for (const s of [-1, 1]) part(THREE, head, new THREE.IcosahedronGeometry(r * .25, 2), pale, [s * r * .2, -r * .32, r * 1.02], [1, .8, .8]);
+  const nose = part(THREE, head, new THREE.IcosahedronGeometry(r * .15, 2), lambert(THREE, 0x2a1e1a), [0, -r * .08, r * 1.19], [1.3, .9, 1], [0, 0, 0], 'Bear nose');
+  const tears = [], brows = [], lids = [];
   for (const s of [-1, 1]) {
-    part(THREE, head, new THREE.IcosahedronGeometry(r * .14, 1), white, [s * r * .36, r * .2, r * .82], [1, 1.1, .5]);
-    part(THREE, head, new THREE.IcosahedronGeometry(r * .07, 1), black, [s * r * .35, r * .18, r * .9]);
-    part(THREE, head, new THREE.IcosahedronGeometry(r * .3, 1), fur, [s * r * .7, r * .78, 0], [1, 1, .6]); // round ears
-    part(THREE, head, new THREE.IcosahedronGeometry(r * .17, 1), lambert(THREE, look.muzzle), [s * r * .7, r * .78, r * .1], [1, 1, .4]);
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .16, 2), white, [s * r * .36, r * .2, r * .82], [1, 1.15, .55]);
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .085, 2), black, [s * r * .34, r * .18, r * .9]);
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .026, 1), white, [s * r * .34 + r * .03, r * .225, r * .972]);
+    lids.push(part(THREE, head, new THREE.IcosahedronGeometry(r * .18, 2), fur, [s * r * .36, r * .34, r * .8], [1, .3, .62], [0, 0, 0], 'Bear eyelid'));
+    brows.push(part(THREE, head, strandGeometry(THREE, [[-s * r * .15, -r * .01, r * .02], [0, r * .05, r * .03], [s * r * .17, -r * .02, -r * .05]], [r * .03, r * .065, r * .025], { sides: 6 }), deep, [s * r * .36, r * .5, r * .84], [1, 1, 1], [0, 0, 0], 'Bear brow'));
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .32, 2), fur, [s * r * .72, r * .76, -r * .02], [1, 1, .55]); // round ears
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .19, 2), pale, [s * r * .73, r * .76, r * .12], [1, 1, .4]);
     const tear = part(THREE, head, new THREE.IcosahedronGeometry(r * .06, 1), lambert(THREE, 0x8fd0ff, { transparent: true, opacity: .85 }), [s * r * .4, r * .05, r * .92], [1, 1.4, 1], [0, 0, 0], 'Tear');
     tear.visible = false;
     tears.push(tear);
   }
-  part(THREE, head, new THREE.TorusGeometry(r * .2, r * .03, 4, 10, Math.PI), black, [0, -r * .45, r * 1.05], [1, 1, 1], [-.4, 0, Math.PI]);
-  // A little green hat with a red band.
-  part(THREE, head, new THREE.CylinderGeometry(r * .4, r * .45, r * .45, 10), lambert(THREE, 0x2f6a4a), [0, r * 1.05, -r * .05], [1, 1, 1], [-.1, 0, .1]);
-  part(THREE, head, new THREE.CylinderGeometry(r * .7, r * .7, r * .05, 12), lambert(THREE, 0x2f6a4a), [0, r * .84, -r * .03], [1, 1, 1], [-.1, 0, .1]);
-  part(THREE, head, new THREE.CylinderGeometry(r * .46, r * .46, r * .1, 10), lambert(THREE, 0xc0392b), [0, r * .9, -r * .04], [1, 1, 1], [-.1, 0, .1]);
-  // Waistcoat, gold buttons and a bow tie.
-  const chest = character.joints.get('chest'), neck = character.joints.get('neck');
-  const vest = lambert(THREE, look.vest), gold = lambert(THREE, 0xf2c84a);
-  for (const s of [-1, 1]) part(THREE, chest, new THREE.BoxGeometry(H * .09, H * .17, H * .02), vest, [s * H * .06, H * .03, H * .1], [1, 1, 1], [0, s * .3, 0]);
-  part(THREE, chest, new THREE.BoxGeometry(H * .26, H * .18, H * .02), vest, [0, H * .03, -H * .1]);
-  for (let b = 0; b < 3; b++) part(THREE, chest, new THREE.IcosahedronGeometry(H * .01, 0), gold, [H * .02, H * (.08 - b * .045), H * .115]);
-  for (const s of [-1, 1]) part(THREE, neck, new THREE.ConeGeometry(H * .03, H * .06, 4).rotateZ(s * Math.PI / 2), lambert(THREE, look.bow), [s * H * .03, 0, H * .06], [1, 1, .4]);
-  // Big paws (no gloves) and the giant spotted handkerchief.
-  for (const side of ['left', 'right']) part(THREE, character.joints.get(`${side}Wrist`), new THREE.IcosahedronGeometry(H * .04, 1), fur, [0, -H * .04, 0], [1, 1.1, .9]);
-  const hanky = part(THREE, character.joints.get('leftWrist'), new THREE.PlaneGeometry(.45, .45), lambert(THREE, 0xffffff, { side: THREE.DoubleSide }), [0, -.12, .12], [1, 1, 1], [0, 0, .3], 'Handkerchief');
+  const smile = part(THREE, head, strandGeometry(THREE, [[-r * .3, -r * .36, r * .98], [-r * .14, -r * .47, r * 1.15], [0, -r * .4, r * 1.24], [r * .14, -r * .47, r * 1.15], [r * .3, -r * .36, r * .98]], [r * .012, r * .026, r * .022, r * .026, r * .012], { sides: 5 }), black, [0, 0, 0], [1, 1, 1], [0, 0, 0], 'Bear smile');
+  const mouth = addGroup(THREE, head, 'Bear mouth', 0, -r * .5, r * 1.02);
+  part(THREE, mouth, new THREE.IcosahedronGeometry(r * .24, 2), lambert(THREE, 0x7a2430), [0, 0, 0], [1, .75, .5]);
+  part(THREE, mouth, new THREE.IcosahedronGeometry(r * .15, 2), lambert(THREE, 0xe8808a), [0, -r * .07, r * .05], [1, .5, .5]);
+  mouth.visible = false;
+  // A green hunter's hat with a dented crown, a red band and a feather, tipped to one side.
+  const hat = addGroup(THREE, head, 'Bear hat', r * .05, r * .84, -r * .04);
+  hat.rotation.set(-.1, 0, .13);
+  part(THREE, hat, new THREE.LatheGeometry([[.4, 0], [.74, .03], [.78, .07], [.74, .075], [.45, .06], [.42, .36], [.34, .5], [.16, .44], [0, .42]].map(([a, h]) => new THREE.Vector2(a * r, h * r)), 20), leaf);
+  part(THREE, hat, new THREE.CylinderGeometry(r * .44, r * .462, r * .11, 20, 1, true), ribbon, [0, r * .12, 0]);
+  part(THREE, hat, leafGeometry(THREE, r * .62, r * .2), lambert(THREE, 0xf2c84a, { side: THREE.DoubleSide }), [r * .43, r * .1, r * .05], [1, 1, 1], [-.35, 0, -.3]);
+  // A fitted waistcoat, open at the collar, over his big tummy, with gold buttons and a watch chain.
+  const chest = J('chest'), neck = J('neck'), spine = J('spine'), vest = lambert(THREE, look.vest, { side: THREE.DoubleSide }), gold = lambert(THREE, 0xf2c84a), trim = lambert(THREE, 0x8a2a20);
+  const top = rowsOf(bodyPart('top', chest), { grow: 1.07, to: H * .092 }), waist = rowsOf(bodyPart('waist', spine), { grow: 1.09 });
+  part(THREE, chest, shellGeometry(THREE, top, { from: .16, to: TAU - .16, segments: 22 }), vest);
+  part(THREE, spine, shellGeometry(THREE, waist.map(([y, w, d, z = 0]) => [y, w, d * 1.1, z + H * .006]), { from: .05, to: TAU - .05, segments: 22 }), vest);
+  const front = top[top.length - 1][2], [, , belly] = waist[Math.floor(waist.length / 2)];
+  for (const s of [-1, 1]) part(THREE, chest, strandGeometry(THREE, [[s * H * .012, -H * .035, H * .093], [s * H * .05, H * .04, H * .093], [s * H * .072, H * .1, H * .05]], [H * .004, H * .02, H * .01], { sides: 6, flat: .3 }), trim); // lapels
+  for (let k = 0; k < 2; k++) part(THREE, chest, new THREE.IcosahedronGeometry(H * .0115, 1), gold, [H * .016, -H * (.008 + k * .034), H * .098]);
+  for (let k = 0; k < 3; k++) part(THREE, spine, new THREE.IcosahedronGeometry(H * .0115, 1), gold, [H * .014, H * (.082 - k * .038), belly * 1.1 + H * .012]);
+  part(THREE, spine, strandGeometry(THREE, [[H * .014, H * .044, belly * 1.1 + H * .016], [-H * .04, H * .01, belly * 1.08 + H * .016], [-H * .085, H * .03, belly * .98 + H * .01]], [H * .0045, H * .0045, H * .0045], { sides: 5 }), gold); // the watch chain
+  void front;
+  const tie = lambert(THREE, look.bow);
+  for (const s of [-1, 1]) part(THREE, neck, strandGeometry(THREE, [[0, 0, H * .062], [s * H * .028, H * .006, H * .066], [s * H * .058, 0, H * .058]], [H * .006, H * .02, H * .028], { sides: 7, flat: .42 }), tie);
+  part(THREE, neck, new THREE.IcosahedronGeometry(H * .013, 1), tie, [0, 0, H * .068]);
+  part(THREE, J('hips'), new THREE.IcosahedronGeometry(H * .042, 2), fur, [0, H * .02, -H * .095]); // a stub of a tail
+  // Big soft paws with claws, and the giant spotted handkerchief.
+  for (const side of ['left', 'right']) {
+    const paw = J(`${side}Wrist`);
+    part(THREE, paw, new THREE.IcosahedronGeometry(H * .044, 2), fur, [0, -H * .04, 0], [1, 1.1, .9]);
+    for (const s of [-1, 0, 1]) { part(THREE, paw, new THREE.IcosahedronGeometry(H * .019, 1), fur, [s * H * .025, -H * .078, H * .01], [1, 1.2, 1]); part(THREE, paw, new THREE.ConeGeometry(H * .0055, H * .018, 5), black, [s * H * .025, -H * .102, H * .014], [1, 1, 1], [Math.PI, 0, 0]); }
+  }
+  const hanky = part(THREE, J('leftWrist'), new THREE.PlaneGeometry(.45, .45, 6, 6), lambert(THREE, 0xffffff, { side: THREE.DoubleSide }), [0, -.12, .12], [1, 1, 1], [0, 0, .3], 'Handkerchief');
+  for (let i = 0, p = hanky.geometry.attributes.position; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 16) * .02 + Math.sin(p.getY(i) * 13) * .02); // crumpled
+  hanky.geometry.computeVertexNormals();
   hanky.visible = false;
   const hit = createHitBox(THREE, root, { radius: H * .38, y: H * .55, name: 'Bruno hit area' });
   const at = new THREE.Vector3();
   let clock = x + z, w = { inhale: 0, sneeze: 0, cry: 0 }, want = { ...w }, sneezed = false;
   // Story travel (the cinematic openings), as for Pinocchio and Geppetto: `weight`
   // blends him to the spot the scene sets (x, z, yaw); `walk` (0..1) a heavy, calm
-  // bear walk; `offer` (0..1) both paws held out in front (giving the coins).
-  const travel = { weight: 0, x, z, yaw, walk: 0, offer: 0 };
-  let walkClock = 0, travelled = false;
+  // bear walk; `offer` (0..1) both paws held out in front (giving the coins). His face and moods
+  // (0..1): `talk`, `joy` (a laugh, brows up), `clap`; `look` (-1..1) turns his head (+ = his left).
+  const travel = { weight: 0, x, z, yaw, walk: 0, offer: 0, talk: 0, joy: 0, clap: 0, look: 0 }, eased = { talk: 0, joy: 0, clap: 0, look: 0 };
+  let walkClock = 0, travelled = false, gape = 0;
   const reaction = createTapReaction({ duration: 2.6, variations: 2,
     apply(t, v) {
       want = { inhale: 0, sneeze: 0, cry: 0 };
@@ -1097,10 +1125,20 @@ export function createBruno({ THREE, scene, sound = () => {}, reducedMotion = ()
       }
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -1.1 * travel.offer, 0, -sign * .2 * travel.offer); turn(`${side}Elbow`, -.6 * travel.offer); }
       turn('spine', .15 * travel.offer); turn('head', .2 * travel.offer);
+      for (const key in eased) eased[key] = ease(eased[key], travel[key], dt, 7, 3);
+      const beat = Math.abs(Math.sin(clock * 7)) * eased.clap; // a slow, heavy clap
+      for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.85 * eased.clap, -sign * .35 * eased.clap, sign * (.16 * beat - .3 * eased.clap)); turn(`${side}Elbow`, -.75 * eased.clap); }
+      turn('head', -.08 * eased.joy + Math.sin(clock * 2.6) * .05 * eased.talk, .7 * eased.look);
+      // His face: the mouth opens to talk, laugh and sneeze; lids close for the sneeze and now and then a blink.
+      gape = ease(gape, Math.max(w.sneeze, .55 * w.inhale, .6 * eased.joy, eased.talk * (.3 + .7 * Math.abs(Math.sin(clock * 8)))), dt, 14, 6);
+      mouth.visible = gape > .08; mouth.scale.set(.7 + .3 * gape, Math.max(.05, gape), 1); smile.visible = !mouth.visible;
+      const blink = Math.max(w.sneeze, .6 * w.cry, (clock % 4.7) < .18 ? Math.sin(Math.PI * (clock % 4.7) / .18) : 0);
+      for (const lid of lids) { lid.scale.y = .3 + .85 * blink; lid.position.y = r * (.34 - .13 * blink); }
+      brows.forEach((brow, i) => { const s = i ? 1 : -1; brow.position.y = r * (.5 + .07 * Math.max(eased.joy, w.inhale) - .05 * w.sneeze); brow.rotation.z = -s * (.35 * w.cry - .25 * w.sneeze); });
     },
     reset() {
       reaction.reset(); for (const key of Object.keys(w)) w[key] = want[key] = 0;
-      Object.assign(travel, { weight: 0, walk: 0, offer: 0 });
+      Object.assign(travel, { weight: 0, walk: 0, offer: 0, talk: 0, joy: 0, clap: 0, look: 0 }); for (const key in eased) eased[key] = 0; gape = 0;
       if (travelled) { root.position.x = x; root.position.z = z; root.rotation.y = yaw; travelled = false; }
     },
   };
