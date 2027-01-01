@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-import { farmStoryAt } from '../stories/jack-and-the-beanstalk/farm-watch.js';
+import { FARM_FILM as F } from '../stories/jack-and-the-beanstalk/farm-watch.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
-import { createFarmScene, FARM_LAYOUT, FAREWELL_CINEMATIC } from '../stories/jack-and-the-beanstalk/farm-scene.js';
+import { createFarmScene, FARM_LAYOUT, FARM_STEPS as S, FAREWELL_CINEMATIC, FARM_CLOSE_UPS } from '../stories/jack-and-the-beanstalk/farm-scene.js';
 
-// Plays the film up to `to` seconds of the story; call again to go on.
-const film = (farm, storyAt) => { let now = 0; farm.watch.start(); return to => { for (; storyAt(now) < to && now < 90; now += 1 / 60) { farm.watch.update(1 / 60); farm.update(1 / 60); } }; };
+// Plays the film up to `to` seconds; call again to go on.
+const film = farm => { let now = 0; farm.watch.start(); return to => { for (; now < to; now += 1 / 60) { farm.watch.update(1 / 60); farm.update(1 / 60); } }; };
 const advance = (farm, seconds) => {
   for (let frame = 0; frame < Math.round(seconds * 60); frame++) farm.update(1 / 60);
 };
@@ -18,27 +18,30 @@ test('Jack receives the lead, walks out with the cow, waves and can replay', () 
   const farm = createFarmScene({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
   const [jack, mother, cow] = farm.tapTargets;
   const ropeStart = root.getObjectByName('Cow lead rope').children[0].position;
-  const initialRope = ropeStart.clone();
-  const to = film(farm, farmStoryAt);
+  const at = (node, offset) => node.localToWorld(new THREE.Vector3(...offset));
+  const to = film(farm);
   to(.02);
   assert.deepEqual(position(jack), [FARM_LAYOUT.jackStart.x, FARM_LAYOUT.jackStart.z]);
   assert.deepEqual(position(cow), [FARM_LAYOUT.cowStart.x, FARM_LAYOUT.cowStart.z]);
-  to(5.2);
-  assert.deepEqual(cues, [SOUNDS.pail, SOUNDS.rope, SOUNDS.moo]);
-  assert.ok(ropeStart.distanceTo(initialRope) > .3, 'lead transfers to Jack');
+  assert.ok(ropeStart.distanceTo(at(root.getObjectByName('Post ring'), [0, 0, 0])) < .15, 'the cow is tied to her post');
+  to(S.handoff[0]);
+  assert.ok(ropeStart.distanceTo(at(mother.object.getObjectByName('Lead grip'), [0, 0, 0])) < .15, 'Mother has untied her');
+  to(S.pat[0] + 2);
+  assert.ok(ropeStart.distanceTo(at(jack.object.getObjectByName('Lead grip'), [0, 0, 0])) < .15, 'the lead passes to Jack');
+  assert.deepEqual(cues, [SOUNDS.moo, SOUNDS.pail, SOUNDS.rope, SOUNDS.moo]);
   const hand = jack.object.getObjectByName('rightWrist').localToWorld(new THREE.Vector3(0, -.06, 0));
   const muzzle = cow.object.getObjectByName('Cow head').localToWorld(new THREE.Vector3(0, .01, .53));
   assert.ok(hand.distanceTo(muzzle) < .14, 'Jack can reach the cow’s muzzle');
-  to(7.4);
+  to(S.walk[0] + 3);
   assert.ok(jack.object.position.z > FARM_LAYOUT.jackStart.z);
   assert.ok(cow.object.position.z > FARM_LAYOUT.cowStart.z);
-  to(10.25);
+  to(S.wave[0] + 2);
   assert.ok(jack.object.getObjectByName('rightShoulder').rotation.x < -1, 'Jack waves');
   assert.ok(mother.object.getObjectByName('leftShoulder').rotation.x < -1, 'Mother waves back');
-  to(12.25);
+  to(F.end + .2);
   assert.deepEqual(position(jack), [FARM_LAYOUT.jack.x, FARM_LAYOUT.jack.z]);
   assert.deepEqual(position(cow), [FARM_LAYOUT.cow.x, FARM_LAYOUT.cow.z]);
-  assert.deepEqual(cues, [SOUNDS.pail, SOUNDS.rope, SOUNDS.moo, SOUNDS.steps, SOUNDS.wave]);
+  assert.deepEqual(cues, [SOUNDS.moo, SOUNDS.pail, SOUNDS.rope, SOUNDS.moo, SOUNDS.steps, SOUNDS.wave]);
 
   farm.reset();
   assert.deepEqual(position(jack), [FARM_LAYOUT.jack.x, FARM_LAYOUT.jack.z], 'at rest they are by the gate');
@@ -129,4 +132,13 @@ test('feeding, watering, and the sparrow tell different short stories and replay
   assert.equal(bloom.scale.x, 1);
   assert.equal(drop.visible, false);
   assert.equal(bird.visible, false);
+});
+
+test('the small things of the yard get a close-up, not during the film', () => {
+  const farm = createFarmScene({ THREE, scene: new THREE.Scene(), audio: {} });
+  const basket = farm.tapTargets.find(({ id }) => id === 'apple-basket'), well = farm.tapTargets.find(({ id }) => id === 'well');
+  assert.equal(basket.cinematic(), FARM_CLOSE_UPS['apple-basket']);
+  assert.equal(well.cinematic(), null, 'one close-up at a time');
+  farm.watch.start();
+  assert.equal(basket.cinematic(), null);
 });

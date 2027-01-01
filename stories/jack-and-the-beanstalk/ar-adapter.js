@@ -5,7 +5,7 @@
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { addGroup } from '../../core/geometry.js';
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { smooth } from '../../core/story-timeline.js';
 import { beanstalkPoint, createBeanstalk, createStalkCloudBank } from './beanstalk.js';
@@ -110,7 +110,7 @@ export function createBeanstalkAR({ THREE, reducedMotion = () => false }) {
     cloud.position.x = cloudX + .09 * Math.sin(time * .5) * calm;
   }
   update(0);
-  mergeRigidParts(THREE, object);
+  mergeColoredParts(THREE, object);
 
   object.updateMatrixWorld(true);
   const bounds = new THREE.Box3();
