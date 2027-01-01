@@ -115,7 +115,7 @@ export function addClearingGround(THREE, parent, { grass, moss, tower, stream })
 }
 
 /** The forest floor: the `road` (polylines), the stream's banks, moss, old leaves and sunlit grass. */
-export function addWoodsGround(THREE, parent, { road, streamZ, width }) {
+export function addWoodsGround(THREE, parent, { road, streamZ, width, height }) {
   const grass = meadow([0x6b8b50, 0x759556, 0x809f5f, 0x8dab67], 0xeee8cc, 0xa3c274);
   return floor(THREE, parent, 'Forest floor', (x, z, h) => {
     const bank = Math.abs(z - streamZ(x)) - width / 2;
@@ -128,5 +128,5 @@ export function addWoodsGround(THREE, parent, { road, streamZ, width }) {
     if (light > .72 && Math.hypot(x, z) < 13) return h < .5 ? 0xaac474 : 0xb4cc7e; // sun through the leaves
     if (light < .26) return pickTone([0x64804a, 0x5d7845, 0x86794f], hash2(z, x)); // moss and old leaves
     return grass(x, z, h);
-  }, 100, 144);
+  }, 100, 144, height);
 }

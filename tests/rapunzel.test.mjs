@@ -4,7 +4,7 @@ import story from '../stories/rapunzel/index.js';
 import { SOUNDS } from '../stories/rapunzel/audio.js';
 import { GARDEN_CLOSEUPS, GARDEN_LAYOUT, GARDEN_POSE, GARDEN_STEPS, STERN_REPLAY, gardenSceneGround } from '../stories/rapunzel/garden-scene.js';
 import { CLIMBED, SING_REPLAY, TOWER_CLOSEUPS, TOWER_LAYOUT, TOWER_POSE, TOWER_STEPS, towerSceneGround } from '../stories/rapunzel/tower-scene.js';
-import { LISTEN_REPLAY, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '../stories/rapunzel/song-scene.js';
+import { LISTEN_REPLAY, SONG_CLOSEUPS, SONG_LAYOUT, SONG_POSE, SONG_STEPS, songGround } from '../stories/rapunzel/song-scene.js';
 import { CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PRINCE_CLIMBED, climbGround } from '../stories/rapunzel/climb-scene.js';
 import { FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
 import { SCISSORS_REPLAY, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
@@ -20,7 +20,6 @@ import { AWAY_FILM_MAP } from '../stories/rapunzel/away-watch.js';
 import { FALL_FILM_MAP } from '../stories/rapunzel/fall-watch.js';
 import { FOUND_FILM_MAP } from '../stories/rapunzel/found-watch.js';
 import { HOME_FILM_MAP } from '../stories/rapunzel/home-watch.js';
-import { SONG_FILM_MAP } from '../stories/rapunzel/song-watch.js';
 import { CLIMB_FILM_MAP } from '../stories/rapunzel/climb-watch.js';
 
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
@@ -130,7 +129,7 @@ test('Dame Gothel calls up, the braid tumbles to the ground, and she starts to c
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Song cameras clear the bridge and trees at scale ${scale}`, () => {
-  for (const plan of [LISTEN_REPLAY]) assertCameraClear(plan, songGround, 30, scale, SONG_POSE);
+  for (const plan of [LISTEN_REPLAY, ...Object.values(SONG_CLOSEUPS)]) assertCameraClear(plan, songGround, 30, scale, SONG_POSE);
 });
 
 test('The prince rides over the bridge, stops to listen, and turns his horse toward the song', () => {
@@ -141,16 +140,19 @@ test('The prince rides over the bridge, stops to listen, and turns his horse tow
   const prince = scene.scene.getObjectByName('Prince');
   assert.equal(prince.parent.name, 'Saddle', 'the prince sits in the saddle');
   assert.ok(scene.scene.getObjectByName('Stone bridge'));
-  const clock = { t: 0 };
+  const clock = { t: 0 }, SCRIPT = [[0, 0], [SONG_STEPS.settle, SONG_STEPS.settle]]; // the film's own seconds
   scene.watch.start();
-  watchTo(scene, clock, SONG_FILM_MAP, SONG_STEPS.ride[1] * .5);
-  assert.ok(horse.position.y > .3, 'the horse is up on the humped bridge');
-  watchTo(scene, clock, SONG_FILM_MAP, (SONG_STEPS.listen[0] + SONG_STEPS.listen[1]) / 2);
+  let highest = 0;
+  for (let t = 7; t < SONG_STEPS.ride[1]; t += .25) { watchTo(scene, clock, SCRIPT, t); highest = Math.max(highest, horse.position.y); }
+  assert.ok(highest > .6, 'the horse goes over the humped bridge');
+  watchTo(scene, clock, SCRIPT, (SONG_STEPS.listen[0] + SONG_STEPS.listen[1]) / 2);
   assert.ok(Math.abs(horse.position.z - SONG_LAYOUT.stop[1]) < 1e-6, 'he has stopped on the near bank');
   assert.ok(scene.scene.getObjectsByProperty('name', 'Song note').some(note => note.visible), 'song notes drift in');
   assert.ok(cues.includes(SOUNDS.hooves) && cues.includes(SOUNDS.sing));
-  watchTo(scene, clock, SONG_FILM_MAP, SONG_STEPS.settle);
-  assert.ok(Math.abs(horse.rotation.y - SONG_LAYOUT.turnedYaw) < 1e-6, 'he turns toward the song');
+  watchTo(scene, clock, SCRIPT, SONG_STEPS.leave[0]);
+  assert.ok(Math.abs(horse.rotation.y - SONG_LAYOUT.turnedYaw) < .1, 'he turns toward the song');
+  watchTo(scene, clock, SCRIPT, SONG_STEPS.settle - .1);
+  assert.ok(horse.position.x > 6, 'and rides off toward the tower');
   scene.reset();
   const target = scene.tapTargets.find(entry => entry.id === 'prince');
   assert.ok(target.cinematic());

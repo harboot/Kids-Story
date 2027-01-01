@@ -1,8 +1,14 @@
 import { addGroup } from '../../core/geometry.js';
-import { addBirch, addOak } from './garden.js';
-import { addPine, pineShapes } from './tower.js';
-import { addBush, addButterfly, addDeer, addFern, addFlowerClump, addFrog, addHedgehog, addRabbit, addRock, addSnail, addSongbird } from './critters.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
+import { distanceToPath, hash2, pickTone, waves } from '../../core/terrain.js';
+import { addBush, addButterfly, addDeer, addDuck, addFern, addFlowerClump, addFrog, addHedgehog, addRabbit, addRock, addSnail, addSongbird } from './critters.js';
+import { addPines, addUndergrowth } from './clearing-nature.js';
 import { addWoodsGround } from './ground.js';
+import { createPainter } from './painted.js';
+import { TOWER } from './tower.js';
+import { addTower } from './tower-build.js';
+import { addLeafyTree, scatter } from './valley-land.js';
+import { addBridge, addStream } from './woods-bridge.js';
 
 // Scene 3's set: a forest road crossing a clear stream on a humped stone bridge, at
 // midday with light through the leaves. The stream runs along x; the bridge spans it
@@ -10,7 +16,9 @@ import { addWoodsGround } from './ground.js';
 export const WOODS = Object.freeze({
   stream: { z: -1.5, width: 2.4 },
   bridge: { from: -3.6, to: .6, rise: .72, width: 1.7 },
-  rabbit: { x: -3.6, z: 2.2 }, ducks: { x: 3.6, z: -1.3 }, fish: { x: -2.2, z: -1.6 }, flowers: { x: 3.4, z: 2.6 },
+  rabbit: { x: -3.6, z: 2.2 }, ducks: { x: 3.6, z: -1.3 }, fish: { x: -2.2, z: -1.6 }, flowers: { x: 4.6, z: .55 },
+  // The dirt road: to the bridge from both sides, and on through the wood to the tower.
+  road: [[[0, 9.6], [0, .2]], [[0, -3.2], [0, -14]], [[.4, 1.8], [3.4, 2], [5.4, 2.9], [8, 4.3], [12, 4.7], [20, 4], [30, 2]]],
   farTower: { x: 30, z: -8 },
   // Trees this close to the tower are pines, as round it in scenes 2 and 4.
   towerWood: 22,
@@ -22,7 +30,7 @@ export const WOODS = Object.freeze({
     return [Math.sin(a) * r, Math.cos(a) * r, 4.6 + (i % 3) * .7];
   }).filter(([x, z]) => !(x > 8 && Math.abs(z + 2) < 6))),
 });
-const W = WOODS;
+const W = WOODS, TOWER_SIZE = { ...TOWER, x: 0, z: 0 };
 // The busier wood's taller props, [x, z, radius, height], away from the road, the
 // bridge and the camera's corner of the bank.
 export const WOODS_PROPS = Object.freeze([
@@ -54,77 +62,43 @@ export function streamZ(x) {
   return W.stream.z + 1.8 * Math.sin(x * .13) * k * k * (3 - 2 * k);
 }
 
+/** The wood's floor rises outside, except along the stream, with a low hill under the tower. */
+export function woodsHeight(x, z) {
+  const ease = k => { const u = Math.max(0, Math.min(1, k)); return u * u * (3 - 2 * u); };
+  const r = Math.hypot(x, z), dry = ease((Math.abs(z - streamZ(x)) - 2.2) / 7);
+  const hill = 3.2 * Math.exp(-(((x - W.farTower.x - 2) / 9) ** 2) - ((z - W.farTower.z + 3) / 8) ** 2);
+  return dry * (ease((r - 22) / 18) * (2.6 + 3.4 * waves(x * .5, z * .5)) + ease((r - 20) / 6) * hill);
+}
+
 export function createWoods(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const land = addGroup(THREE, scene, 'Forest road and stream');
-  const S = W.stream, B = W.bridge;
-  // The forest floor, and the stream winding over it: water on a darker bed that shows
-  // as a muddy edge, laid in short pieces that follow its bends.
-  // The dirt road, which runs to the bridge from both sides, is part of the floor's pattern.
-  const road = [[[0, 9.6], [0, B.to - .4]], [[0, B.from + .4], [0, B.from - 9]], [[.4, B.to + 1.2], [6.4, B.to + 1.2]]];
-  addWoodsGround(THREE, land, { road, streamZ, width: S.width });
-  const water = new THREE.MeshLambertMaterial({ color: 0x6fb4c8 });
-  const stream = addGroup(THREE, scene, 'Stream');
-  const bed = matte(0x5e7a5a), step = 1.4;
-  for (let x = -44; x < 44; x += step) {
-    const z0 = streamZ(x), z1 = streamZ(x + step), yaw = -Math.atan2(z1 - z0, step), length = Math.hypot(step, z1 - z0) + .12;
-    mesh(box, bed, x + step / 2, -.005, (z0 + z1) / 2, length, .02, S.width + .5, land).rotation.y = yaw;
-    mesh(box, water, x + step / 2, .012, (z0 + z1) / 2, length, .02, S.width, stream).rotation.y = yaw;
-  }
-  const sparkle = new THREE.MeshBasicMaterial({ color: 0xeefcff });
-  for (let i = 0; i < 30; i++) {
-    const x = -24 + i * 1.6 + (i % 3) * .4;
-    mesh(box, sparkle, x, .03, streamZ(x) - .8 + (i * .37) % 1.6, .5, .01, .04, stream);
-  }
-  // White foam where the water meets the bridge's arch.
-  for (let i = 0; i < 8; i++) mesh(round, sparkle, (i % 2 ? 1 : -1) * (.95 + (i % 4) * .12), .03, S.z - .9 + (i >> 1) * .55, .16, .03, .1, stream);
-  // Lily pads with a flower or two, and stepping stones across a bend upstream.
-  for (const [x, dz, flower] of [[-5.6, .5, true], [-6.3, -.3, false], [5.2, -.6, false], [6.1, .4, true], [-9.4, .2, false], [9.8, -.4, true]]) {
-    mesh(new THREE.CylinderGeometry(.24, .24, .02, 8), matte(0x5f9a4a), x, .03, streamZ(x) + dz, 1, 1, 1, stream);
-    if (flower) mesh(round, matte(0xf6c6dc), x + .05, .08, streamZ(x) + dz, .07, .05, .07, stream);
-  }
-  for (let i = 0; i < 4; i++) mesh(facet, matte(0x9a958a), -11.5 + (i % 2) * .2, .06, streamZ(-11.5) - .95 + i * .62, .3, .14, .26, land);
-  // Pebbles and reeds along both banks.
-  for (let i = 0; i < 44; i++) {
-    const x = -21 + i * .97, side = i % 2 ? 1 : -1;
-    if (Math.abs(x) < 1.4) continue;
-    const z = streamZ(x);
-    mesh(facet, matte(i % 3 ? 0x9a958a : 0xb2ab9c), x, .02, z + side * (S.width / 2 + .12), .2, .12, .16, land);
-    if (i % 3 === 0) mesh(box, matte(0x6a8a44), x + .3, .35, z + side * (S.width / 2 + .3), .04, .7, .04, land);
-    if (i % 5 === 1) mesh(round, matte(0x4f7a42), x - .2, .22, z + side * (S.width / 2 + .55), .45, .3, .4, land);
-  }
-  // The humped stone bridge: a deck of slabs following the arch, parapets, and the arch below.
-  const bridge = addGroup(THREE, scene, 'Stone bridge');
-  const stone = matte(0xa49e90), stoneDark = matte(0x8d877b), moss = matte(0x6d8d50);
-  const slabs = 12;
-  for (let i = 0; i < slabs; i++) {
-    const z0 = B.from + (i / slabs) * (B.to - B.from), z1 = B.from + ((i + 1) / slabs) * (B.to - B.from);
-    const y0 = bridgeHeight(z0 + 1e-3), y1 = bridgeHeight(z1 - 1e-3), mid = (z0 + z1) / 2;
-    const slope = Math.atan2(y1 - y0, z1 - z0), length = Math.hypot(y1 - y0, z1 - z0) + .03;
-    mesh(box, i % 2 ? stone : stoneDark, 0, (y0 + y1) / 2 - .08, mid, B.width, .18, length, bridge).rotation.x = -slope;
-    for (const side of [-1, 1]) {
-      mesh(box, stoneDark, side * (B.width / 2 - .08), (y0 + y1) / 2 + .22, mid, .18, .45, length, bridge).rotation.x = -slope;
-      // Moss on a few parapet stones.
-      if ((i + (side > 0 ? 1 : 0)) % 3 === 0) mesh(round, moss, side * (B.width / 2 - .08), (y0 + y1) / 2 + .46, mid, .12, .05, length * .4, bridge);
-    }
-  }
-  for (const side of [-1, 1]) {
-    mesh(new THREE.TorusGeometry(1.25, .22, 4, 10, Math.PI), stoneDark, side * (B.width / 2 - .25), -.45, S.z, 1, .55, 1, bridge).rotation.y = Math.PI / 2;
-    // The keystone at the top of each arch, and ferns at its feet.
-    mesh(box, stone, side * (B.width / 2 + .02), .2, S.z, .1, .26, .22, bridge);
-    for (const end of [-1, 1]) {
-      mesh(new THREE.ConeGeometry(.22, .5, 5), matte(0x4f7a42), side * (B.width / 2 + .15), .22, S.z + end * 1.45, 1, 1, 1, bridge);
-      mesh(new THREE.ConeGeometry(.18, .42, 5), matte(0x5d8a4a), side * (B.width / 2 + .35), .19, S.z + end * 1.3, 1, 1, 1, bridge).rotation.z = side * .3;
-    }
-  }
+  const S = W.stream;
+  addWoodsGround(THREE, land, { road: W.road, streamZ, width: S.width, height: woodsHeight });
+  const { stream, flow } = addStream(THREE, scene, kit, { streamZ, width: S.width, x0: -46, x1: 46 });
+  const bridge = addBridge(THREE, scene, { ...W.bridge, z: S.z, height: bridgeHeight }), moss = matte(0x6d8d50);
 
-  // Trees: oaks and birches, a denser ring behind them so no bare grass shows to the
-  // horizon.
+  // Oaks and birches by the road, a denser ring behind them, and the wood that goes on over
+  // the rising ground to the horizon. Round the tower the trees are pines.
   const trees = addGroup(THREE, scene, 'Forest trees');
-  const pines = pineShapes(THREE);
-  const byTower = (x, z) => Math.hypot(x - W.farTower.x, z - W.farTower.z) < W.towerWood;
-  W.trees.forEach(([x, z, h], i) => (byTower(x, z) ? addPine(kit, pines, trees, x, z, h, i) : i % 4 === 3 ? addBirch(kit, trees, x, z, h) : addOak(kit, trees, x, z, h, i)));
-  W.backTrees.forEach(([x, z, h], i) => (byTower(x, z) ? addPine(kit, pines, trees, x, z, h, i) : i % 5 === 2 ? addBirch(kit, trees, x, z, h) : addOak(kit, trees, x, z, h, i + 1)));
+  const byTower = (x, z) => Math.hypot(x - W.farTower.x, z - W.farTower.z) < W.towerWood, pines = [];
+  [...W.trees, ...W.backTrees].forEach(([x, z, h], i) => (byTower(x, z) ? pines.push([x, z, h * 1.3])
+    : addLeafyTree(THREE, kit, trees, x, 0, z, h * 1.3, i % 4 === 3 ? 'birch' : 'broad', 'Forest tree')));
+  const crowns = [], firs = [];
+  for (let i = 0; i < 620; i++) {
+    const a = i * 2.39996, r = 20 + 28 * Math.sqrt((i + .5) / 620), x = Math.cos(a) * r, z = Math.sin(a) * r, h = hash2(x, z);
+    if (Math.abs(x) > 48 || Math.abs(z) > 48 || Math.abs(z - streamZ(x)) < 3 || distanceToPath([[6, 0], [W.farTower.x, W.farTower.z + 2]], x, z) < 2.6 || Math.hypot(x - W.farTower.x, z - W.farTower.z) < 3.6) continue;
+    const size = 1.5 + 1.1 * h, y = woodsHeight(x, z);
+    if (byTower(x, z) || hash2(z, x) < .25) { if (i % 2) pines.push([x, z, 5 + 3 * h]); continue; }
+    crowns.push([x, y + size * 1.25, z, size, size * 1.1, size, h * 6, pickTone([0x5a7f40, 0x689047, 0x779f50, 0x8cad59], hash2(x + 3, z))]);
+    firs.push([x, y + size * .3, z, .16, size, .16, 0, 0x6a5140]);
+  }
+  scatter(THREE, trees, new THREE.IcosahedronGeometry(1, 1), 'Far crowns', crowns);
+  scatter(THREE, trees, new THREE.CylinderGeometry(1, 1.3, 1, 5), 'Far trunks', firs);
+  addPines(THREE, trees, 'Pines round the tower', pines, { tiers: 5, sides: 8, height: woodsHeight });
+  addUndergrowth(THREE, land, { count: 1800, inner: 1.6, radius: 17, grass: [0x6d9450, 0x7ca258, 0x8fb263, 0xa3be6c], blooms: [0xf2d060, 0xffffff, 0xe86a8a, 0x9a8ae0],
+    open: (x, z) => Math.min(...W.road.map(line => distanceToPath(line, x, z))) > .95 && Math.abs(z - streamZ(x)) > S.width / 2 + .25 && !(Math.abs(x) < 1.3 && z > W.bridge.from - .2 && z < W.bridge.to + .2),
+    stage: (x, z) => Math.hypot(x + 1.9, z - 4.3) < 2 });
   // Undergrowth: ferns, bushes, mossy rocks, mushrooms and a fallen log.
   const greens = [matte(0x4f7a42), matte(0x5d8a4a), matte(0x46703c)];
   for (let i = 0; i < 26; i++) {
@@ -147,14 +121,9 @@ export function createWoods(THREE, scene, kit) {
   for (let i = 0; i < 3; i++) mesh(round, moss, -.7 + i * .6, .5, .04, .28, .08, .2, log);
 
   // The tower far away above the trees, pale in the haze, with birds circling its roof.
-  const far = addGroup(THREE, scene, 'Far tower', W.farTower.x, 0, W.farTower.z);
-  mesh(new THREE.CylinderGeometry(1.4, 1.6, 9, 10), matte(0xc6c2c4), 0, 4.5, 0, 1, 1, 1, far);
-  mesh(new THREE.CylinderGeometry(1.8, 1.5, 2.4, 10), matte(0xbab6ba), 0, 10, 0, 1, 1, 1, far);
-  mesh(new THREE.ConeGeometry(2.3, 3, 10), matte(0x9a94b8), 0, 12.7, 0, 1, 1, 1, far);
-  mesh(box, new THREE.MeshBasicMaterial({ color: 0xffe6b0 }), 0, 10, 1.75, .8, 1, .1, far);
-  [[-5, 3, 7], [-3.5, -3, 8], [4, 2.5, 7.5], [-1, 5, 6.5], [3.5, -4, 8.5], [-6, -1, 7.5], [-8, 5, 6], [-9, -5, 7], [-4, 8.5, 7.5],
-    [1, -7, 6.5], [6, -1, 6], [-10, 1.5, 6.5]].forEach(([x, z, h], i) => addPine(kit, pines, far, x, z, h, i));
-  const birds = addGroup(THREE, far, 'Tower birds', 0, 14.5, 0);
+  const far = addGroup(THREE, scene, 'Far tower', W.farTower.x, woodsHeight(W.farTower.x, W.farTower.z) - .2, W.farTower.z, -1.1);
+  addTower(THREE, far, kit, TOWER_SIZE, { windowLight: 0xffe6b0, roomGlow: 0xe8c08a });
+  const birds = addGroup(THREE, far, 'Tower birds', 0, 14, 0);
   const birdList = [0, 1, 2].map(i => {
     const bird = addGroup(THREE, birds, 'Tower bird');
     for (const side of [-1, 1]) mesh(box, matte(0x4a4658), side * .22, 0, 0, .45, .04, .12, bird).rotation.z = side * .35;
@@ -162,30 +131,30 @@ export function createWoods(THREE, scene, kit) {
   });
 
   // A rabbit by a burrow.
-  const rabbit = addGroup(THREE, scene, 'Rabbit', W.rabbit.x, 0, W.rabbit.z, .8);
-  const bunny = addGroup(THREE, rabbit, 'Rabbit body');
-  const fur = matte(0xb8a48a);
-  mesh(round, fur, 0, .2, 0, .17, .19, .23, bunny);
-  mesh(round, fur, 0, .4, .15, .12, .12, .12, bunny);
-  for (const side of [-1, 1]) mesh(round, fur, side * .05, .6, .12, .035, .13, .03, bunny);
-  mesh(round, matte(0xf4efe6), 0, .22, -.22, .07, .07, .07, bunny);
-  mesh(round, matte(0x5a4a3a), -.5, .05, -.3, .3, .12, .25, rabbit);
+  const rabbit = addGroup(THREE, scene, 'Rabbit by its burrow', W.rabbit.x, 0, W.rabbit.z, .8);
+  const bunny = addRabbit(THREE, kit, rabbit, 0, 0, 0);
+  bunny.scale.setScalar(1.35);
+  mesh(round, matte(0x6b5843), -.55, .05, -.35, .38, .17, .32, rabbit);
+  mesh(round, matte(0x2f261f), -.45, .08, -.2, .17, .13, .16, rabbit);
 
   // Ducks paddling on the stream.
   const ducks = addGroup(THREE, scene, 'Duck family', W.ducks.x, -.03, streamZ(W.ducks.x));
   const duckList = [0, 1, 2].map(i => {
-    const duck = addGroup(THREE, ducks, 'Duck', -i * .55, 0, (i % 2) * .2);
-    const size = i ? .6 : 1;
-    mesh(round, matte(i ? 0xe8d070 : 0xf1ece2), 0, .1 * size, 0, .16 * size, .11 * size, .24 * size, duck);
-    mesh(round, matte(i ? 0xe8d070 : 0x3a7a4a), 0, .25 * size, .15 * size, .09 * size, .09 * size, .09 * size, duck);
-    mesh(facet, matte(0xe8963a), 0, .24 * size, .26 * size, .04 * size, .02 * size, .06 * size, duck);
+    const duck = addDuck(THREE, kit, ducks, -i * .55, 0, (i % 2) * .2, 1.57, { small: i > 0, drake: !i });
     return duck;
   });
 
   // A fish that leaps from the stream.
   const fish = addGroup(THREE, scene, 'Leaping fish', W.fish.x, 0, W.fish.z);
-  mesh(round, matte(0xc8a0b8), 0, 0, 0, .08, .1, .22, fish);
-  mesh(facet, matte(0xb88aa8), 0, 0, -.24, .02, .1, .08, fish);
+  const scales = createPainter(THREE), lump = new THREE.SphereGeometry(1, 10, 7);
+  scales.add(lump, (x, y) => (y > .2 ? 0x8a93b8 : y < -.3 ? 0xf0dcd8 : 0xd29aa8), { scale: [.065, .1, .23] });
+  for (const side of [-1, 1]) {
+    scales.add(lump, 0xb0809a, { at: [0, side * .07, -.27], turn: [side * .7, 0, 0], scale: [.014, .035, .1] });
+    scales.add(lump, 0xb0809a, { at: [side * .065, -.03, .05], turn: [0, side * -.6, .4], scale: [.05, .012, .035] });
+    scales.add(lump, 0x1e1a18, { at: [side * .05, .02, .15], scale: [.012, .016, .016] });
+  }
+  scales.add(lump, 0x8a93b8, { at: [0, .11, -.02], turn: [-.4, 0, 0], scale: [.01, .05, .08] });
+  scales.mesh('Fish scales', fish);
   fish.visible = false;
 
   // Wild flowers with butterflies.
@@ -204,8 +173,10 @@ export function createWoods(THREE, scene, kit) {
     });
     return { fly, wings, phase: i * 3 };
   });
-  addWoodsLife(THREE, scene, kit);
-  return { stream, bridge, rabbit, bunny, ducks, duckList, fish, flowerBed, butterflies, birds: birdList };
+  const wanderers = addWoodsLife(THREE, scene, kit);
+  // The whole set is still: everything that shares a group becomes one mesh.
+  mergeColoredParts(THREE, scene);
+  return { wanderers, flow, stream, bridge, rabbit, bunny, ducks, duckList, fish, flowerBed, butterflies, birds: birdList };
 }
 
 // The busier wood (user, 2026-12-19): a deer drinking, a heron, frogs on the lily pads,
@@ -214,7 +185,7 @@ function addWoodsLife(THREE, scene, kit) {
   const { mesh, matte, box, round, facet } = kit;
   const life = addGroup(THREE, scene, 'Woods life');
   const P = WOODS_PROPS, S = W.stream;
-  const offRoad = (x, z) => !(Math.abs(x) < 1.5 && z > -13 && z < 10) && !(x > -.2 && x < 7 && Math.abs(z - (W.bridge.to + 1.2)) < 1);
+  const offRoad = (x, z) => Math.min(...W.road.map(line => distanceToPath(line, x, z))) > 1.15 && !(Math.abs(x) < 1.5 && z > W.bridge.from - .3 && z < W.bridge.to + .3);
   const onBank = (x, z) => Math.abs(z - streamZ(x)) < S.width / 2 + .3;
 
   addDeer(THREE, kit, life, P[0][0], P[0][1], Math.PI, { drinking: true });
@@ -281,5 +252,7 @@ function addWoodsLife(THREE, scene, kit) {
   mesh(round, red, 0, .26, .03, .06, .06, .06, squirrel);
   for (const side of [-1, 1]) mesh(new THREE.ConeGeometry(.02, .05, 4), red, side * .03, .32, .02, 1, 1, 1, squirrel);
   mesh(round, matte(0xc8743a), 0, .18, -.1, .07, .18, .05, squirrel);
-  for (const [x, y, z, color] of [[-4.2, .7, 6, 0xf2e07a], [5.8, .8, 6.4, 0xe86a9a], [-8.6, .9, -5.8, 0x6a9ae8], [9.4, .7, -2.6, 0xf2a03a]]) addButterfly(THREE, kit, life, x, y, z, x, color);
+  const flies = [];
+  for (const [x, y, z, color] of [[-4.2, .7, 6, 0xf2e07a], [5.8, .8, 6.4, 0xe86a9a], [-8.6, .9, -5.8, 0x6a9ae8], [9.4, .7, -2.6, 0xf2a03a]]) flies.push(addButterfly(THREE, kit, life, x, y, z, x, color));
+  return flies;
 }

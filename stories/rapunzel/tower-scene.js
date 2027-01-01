@@ -1,4 +1,4 @@
-import { addGroup, paintCanvasTexture } from '../../core/geometry.js';
+import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createShadowClock } from '../../core/shadow-clock.js';
@@ -15,7 +15,7 @@ import { createFlyingBird } from './critters.js';
 import { addFoodBasket } from './garden-props.js';
 import { createTowerFilm, TOWER_FILM as F } from './tower-watch.js';
 import { metadata } from './metadata.js';
-import { addSkyDome } from './sky.js';
+import { addSkyDome, addSunbeams, softLayer } from './sky.js';
 import { createTowerClearing, TOWER, towerGround } from './tower.js';
 import { addBraidCoil, createBraid } from './tower-braid.js';
 
@@ -74,27 +74,9 @@ export const TOWER_CLOSEUPS = Object.freeze({
 });
 export const towerSceneGround = towerGround;
 
-/** Soft morning light: slanting beams, and low mist between the trees (each needs a canvas for its soft edges). */
-function addMorningAir(THREE, scene) {
-  const soft = paintCanvasTexture(THREE, globalThis.document, 64, 64, (ink, w, h) => {
-    const picture = ink.createImageData(w, h);
-    for (let i = 0; i < w * h; i++) {
-      const u = (i % w) / (w - 1) * 2 - 1, v = Math.floor(i / w) / (h - 1) * 2 - 1;
-      picture.data.set([255, 255, 255, 255 * (1 - u * u) ** 2 * (1 - v * v)], i * 4);
-    }
-    ink.putImageData(picture, 0, 0);
-  });
-  const air = addGroup(THREE, scene, 'Morning air'), plane = new THREE.PlaneGeometry(1, 1);
-  const layer = (color, opacity) => new THREE.MeshBasicMaterial({ color, map: soft, transparent: true, opacity: soft ? opacity : opacity * .3, depthWrite: false, fog: false, side: THREE.DoubleSide });
-  const light = layer(0xfff0bc, .26), mist = layer(0xf4f4ea, .55);
-  for (const [x, z, yaw, wide] of [[7.5, 4.5, .9, 2.4], [9, -1.5, 1.1, 1.8], [5.5, 8.5, .7, 2], [-2.6, 9.5, .5, 1.5], [6.4, 1, 1, 1.2]]) {
-    const beam = new THREE.Mesh(plane, light);
-    beam.name = 'Sunbeam';
-    beam.scale.set(wide, 17, 1);
-    beam.position.set(x, 6, z);
-    beam.rotation.set(0, yaw, .55);
-    air.add(beam);
-  }
+/** Low mist between the trees. */
+function addMist(THREE, scene) {
+  const air = addGroup(THREE, scene, 'Morning air'), plane = new THREE.PlaneGeometry(1, 1), mist = softLayer(THREE, 0xf4f4ea, .55);
   return Array.from({ length: 9 }, (_, i) => {
     const a = i / 9 * Math.PI * 2 + .3, r = 15.5 + (i % 3) * 1.6, bank = new THREE.Mesh(plane, mist);
     bank.name = 'Morning mist';
@@ -120,7 +102,8 @@ export function createTowerScene({ THREE, scene, audio, reducedMotion = () => fa
   addSkyDome(THREE, scene, { top: 0x7fb4e2, horizon: 0xf8ecd0, below: 0xe4ebe0,
     sun: { direction: [1, .3, .55], color: 0xfffbe6, glow: 0xffe6a0, size: 4 } });
   const clouds = addClearingHorizon(THREE, scene, kit, { mountain: 0xb9c8cc, snow: 0xe9eef0, cloud: 0xffffff, glow: 0x8a8478 });
-  const mists = addMorningAir(THREE, scene);
+  const mists = addMist(THREE, scene);
+  addSunbeams(THREE, scene, [[7.5, 4.5, .9, 2.4], [9, -1.5, 1.1, 1.8], [5.5, 8.5, .7, 2], [-2.6, 9.5, .5, 1.5], [6.4, 1, 1, 1.2]], { color: 0xfff0bc, opacity: .26, lean: .55 });
   const sound = createStorySound(audio);
   const set = createTowerClearing(THREE, scene, kit);
 
