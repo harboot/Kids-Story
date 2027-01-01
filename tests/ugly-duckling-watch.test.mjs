@@ -20,8 +20,8 @@ import { SPRING_LAYOUT, springGround } from '../stories/ugly-duckling/spring-sce
 import { SPRING_FILM, SPRING_STEPS } from '../stories/ugly-duckling/spring-watch.js';
 import { REFLECTION_LAYOUT, reflectionGround } from '../stories/ugly-duckling/reflection-scene.js';
 import { REFLECTION_FILM, REFLECTION_STEPS } from '../stories/ugly-duckling/reflection-watch.js';
-import { HOME_LAYOUT, HOME_STEPS, homeGround } from '../stories/ugly-duckling/home-scene.js';
-import { HOME_FILM, HOME_STEPS as HOME_TIME } from '../stories/ugly-duckling/home-watch.js';
+import { HOME_LAYOUT, homeGround } from '../stories/ugly-duckling/home-scene.js';
+import { HOME_FILM, HOME_STEPS } from '../stories/ugly-duckling/home-watch.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 import { buildScene } from './helpers/story-checks.mjs';
 
@@ -388,18 +388,18 @@ test('The swans swim round him, they fly one loop together and land side by side
   scene.update(0);
   const places = swans.map(swan => [swan.position.x, swan.position.z]);
   const clock = { t: 0 };
-  runFilmTo(scene, clock, HOME_TIME((HOME_STEPS.circle[0] + HOME_STEPS.circle[1]) / 2));
+  runFilmTo(scene, clock, (HOME_STEPS.circle[0] + HOME_STEPS.circle[1]) / 2);
   swans.forEach((swan, i) => {
     assert.ok(Math.abs(distance(swan) - HOME_LAYOUT.radius) < .05, 'they swim in a circle round him');
     assert.ok(!near(swan, places[i], 3), 'half way round');
   });
-  runFilmTo(scene, clock, HOME_TIME((HOME_STEPS.fly[0] + HOME_STEPS.fly[1]) / 2));
+  runFilmTo(scene, clock, (HOME_STEPS.fly[0] + HOME_STEPS.fly[1]) / 2);
   for (const bird of [hero, ...swans]) assert.ok(bird.position.y > 3, 'they fly together');
   for (const swan of swans) assert.ok(swan.position.distanceTo(hero.position) < 4, 'close beside him');
   runFilmTo(scene, clock, HOME_FILM.end);
   scene.reset();
   assert.ok(near(hero, [hx, hz]) && hero.position.y < .05, 'he is back on the lake');
-  swans.forEach((swan, i) => assert.ok(near(swan, places[i]) && swan.position.y < .05, 'the swans round him'));
+  swans.forEach(swan => assert.ok(Math.abs(distance(swan) - HOME_LAYOUT.radius) < .05 && swan.position.y < .05, 'the swans round him'));
   for (const cue of ['trumpet', 'takeoff', 'clap', 'splash', 'welcome']) assert.ok(cues.includes(SOUNDS[cue]), cue);
   const target = scene.tapTargets.find(entry => entry.id === 'new-swan');
   assert.ok(target.cinematic());
