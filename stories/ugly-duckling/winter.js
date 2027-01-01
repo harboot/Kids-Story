@@ -79,7 +79,7 @@ export function createWinterFarm(THREE, scene, kit) {
   addFence(kit, scene, W.fence[0][0], W.fence[0][1], W.fence[1][0], W.fence[1][1], { color: 0x7a6250 });
   mesh(box, snow, (W.fence[0][0] + W.fence[1][0]) / 2, .98, (W.fence[0][1] + W.fence[1][1]) / 2, .14, .06, 3.1, scene).rotation.y = Math.atan2(W.fence[1][0] - W.fence[0][0], W.fence[1][1] - W.fence[0][1]);
   const bush = addGroup(THREE, scene, 'Snowy bush', W.bush.x, 0, W.bush.z);
-  addShrub(kit, bush, 0, 0, .9, 0x4a6a4a, [0xc83a3a, 0xa82a2a]);
+  addShrub(THREE, kit, bush, 0, 0, .9, 0x4a6a4a, [0xc83a3a, 0xa82a2a]);
   mesh(round, snow, 0, .95, 0, .8, .22, .7, bush);
 
   // Fir trees under snow: tiers of dark green with white caps.

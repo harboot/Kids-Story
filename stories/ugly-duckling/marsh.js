@@ -77,11 +77,11 @@ export function createMarsh(THREE, scene, kit) {
   addFence(kit, land, M.gap[0] + .9, M.gap[1] - .6, M.gap[0] + 3.6, M.gap[1] - 2.4, { color: 0x8a7458 });
   mesh(box, matte(0x8a7458), M.gap[0] - .2, .95, M.gap[1] + .3, .07, .1, 2, land).rotation.set(0, -1, .1);
   // Stones, wild flowers, a willow and alders on the far edges, low hills.
-  for (const [x, z, s] of [[-.8, 1.2, .35], [3.4, .6, .4], [-4.6, -3.8, .5], [6.6, -2.4, .45], [-2.4, 6, .5]]) addStone(kit, land, x, z, s);
-  for (const [x, z] of [[2, 1.4], [-1.6, 5.6], [5.4, 5.2], [-6, 5.6]]) addFlowers(kit, land, x, z, [0xd0a0e8, 0xf6d24a, 0xffffff], { count: 5, h: .35 });
+  for (const [x, z, s] of [[-.8, 1.2, .35], [3.4, .6, .4], [-4.6, -3.8, .5], [6.6, -2.4, .45], [-2.4, 6, .5]]) addStone(THREE, kit, land, x, z, s);
+  for (const [x, z] of [[2, 1.4], [-1.6, 5.6], [5.4, 5.2], [-6, 5.6]]) addFlowers(THREE, kit, land, x, z, [0xd0a0e8, 0xf6d24a, 0xffffff], { count: 5, h: .35 });
   addWillow(THREE, kit, land, -10.6, -9, 6.4, { lean: -.15 });
   for (const [x, z, h] of M.trees) addAlder(THREE, kit, land, x, z, h);
-  addHills(kit, land, [[-32, -20, 18, 5, 12, 0x7a8e5a], [0, -34, 26, 6, 12, 0x748a56], [30, -14, 16, 5, 12, 0x7e9058],
+  addHills(THREE, kit, land, [[-32, -20, 18, 5, 12, 0x7a8e5a], [0, -34, 26, 6, 12, 0x748a56], [30, -14, 16, 5, 12, 0x7e9058],
     [30, 16, 16, 5, 12, 0x7a8c56], [2, 32, 22, 5, 12, 0x7e9058], [-30, 20, 16, 5, 12, 0x788c56]]);
   return { log, pools };
 }

@@ -1,40 +1,49 @@
 import { createFilm } from '../../core/story-watch.js';
 
-export const HATCH_FILM = Object.freeze({ nest: 0, small: 10, large: 20, hatch: 30, face: 40, wonder: 50, welcome: 60, end: 70 });
+export const HATCH_FILM = Object.freeze({ nest: 0, peep: 8, small: 16, large: 27, wait: 35.5, hatch: 44, face: 51, wonder: 59, welcome: 67, end: 77 });
 const F = HATCH_FILM;
 export const HATCH_STEPS = Object.freeze({
-  rise: [4, 6], walk: [6, 9.7], cracks: [11.3, 13.7, 16.1, 18.5],
-  approach: [22, 24.8], knock: [25, 28.1], back: [28.6, 30.6],
-  wobble: [29.4, 33.2], hatch: [33.2, 34.25], blink: [35, 44.4],
-  step: [41, 43.25], wonder: [50, 60], welcome: [60.5, 68.4], settle: F.end,
+  tuck: [1.6, 6.2], listen: [8.6, 10.8], rise: [10.9, 12.3], walk: [12.3, 15.3], cracks: [17.6, 19.9, 22.1, 24.2],
+  approach: [27.6, 29.7], knock: [30, 33], back: [33.2, 35], gather: [35.6, 37.4], nudge: [37.2, 39.2], still: [39.6, 42.6],
+  wobble: [43.4, 46.2], hatch: [46.2, 47.2], shake: [48.4, 50], blink: [51, 57.5], step: [53.8, 56.2], preen: [56.4, 58.6],
+  wonder: [59.4, 67], look: [61.8, 66.6], welcome: [67.5, 76], settle: F.end,
 });
 
 export function createHatchFilm({ setTime, resetPose, sound }) {
   const S = HATCH_STEPS;
   const shots = [
-    { at: F.nest, look: [-.22, .64, .02], angle: .42, distance: 4.15, height: 1.36 },
-    { at: F.small, look: [-.23, .55, .23], angle: .02, distance: 4.1, height: 1.42 },
-    { at: F.large, look: [-.57, .65, -.42], angle: .12, distance: 3.5, height: 1.38 },
-    { at: F.hatch, look: [-.12, .7, -.60], angle: -.05, distance: 3.08, height: 1.35 },
-    { at: F.face, look: [.22, .82, -.10], angle: .41, distance: 3.10, height: 1.30 },
-    { at: F.wonder, look: [-.28, .66, .12], angle: .19, distance: 4.03, height: 1.37 },
-    { at: F.welcome, look: [-.45, .74, .24], angle: .30, distance: 4.22, height: 1.29 },
+    { at: F.nest, look: [-.06, .72, .02], angle: .36, distance: 3.45, height: 1.34 },
+    { at: F.peep, look: [-.6, .7, .02], angle: .1, distance: 3.7, height: 1.3 },
+    { at: F.small, look: [-.32, .46, .1], angle: -.04, distance: 3.75, height: 1.62 },
+    { at: F.large, look: [-.75, .76, -.5], angle: .16, distance: 3.2, height: 1.3 },
+    { at: F.wait, look: [-.4, .6, -.3], angle: -.1, distance: 4, height: 1.5 },
+    { at: F.hatch, look: [-.02, .72, -.66], angle: .04, distance: 3, height: 1.3 },
+    { at: F.face, look: [.26, .8, -.02], angle: .42, distance: 2.85, height: 1.2, drift: .1 },
+    { at: F.wonder, look: [-.3, .6, .1], angle: .17, distance: 3.95, height: 1.42 },
+    { at: F.welcome, look: [-.34, .74, .28], angle: .32, distance: 3.5, height: 1.24 },
   ];
   return createFilm({
     duration: F.end, shots, captionTimes: shots.map(s => s.at), drift: .17,
     start: resetPose,
     act(t, passed) {
       setTime(t);
-      if (passed(S.rise[0] + .2)) sound('quack');
+      if (passed(S.listen[0])) sound('peeps');
+      if (passed(S.rise[0] + .1)) sound('quack');
       for (const c of S.cracks) {
-        if (passed(c - .45)) sound('crack');
-        if (passed(c)) sound('peep');
+        if (passed(c - .7)) sound('crack');
+        if (passed(c)) sound('pop');
+        if (passed(c + .5)) sound('peep');
       }
-      if (passed(S.knock[0] + .45) || passed(S.knock[0] + 1.43)) sound('knock');
+      if (passed(S.knock[0] + .45) || passed(S.knock[0] + 1.45)) sound('knock');
+      if (passed(S.nudge[0])) sound('crack');
+      if (passed(S.still[0] + .8)) sound('wonder');
+      if (passed(S.wobble[0] + .5)) sound('crack');
       if (passed(S.hatch[0] - .25)) sound('hatch');
-      if (passed(S.blink[0]) || passed(42.2)) sound('cheep');
-      if (passed(S.wonder[0] + .5)) sound('wonder');
-      if (passed(S.welcome[0] + 1.1)) sound('welcome');
+      if (passed(S.shake[0])) sound('flutter');
+      if (passed(S.blink[0] + .8) || passed(S.preen[0])) sound('cheep');
+      if (passed(S.wonder[0] + .5)) sound('peeps');
+      if (passed(S.look[0] + .4)) sound('sad');
+      if (passed(S.welcome[0] + .9)) sound('welcome');
     },
   });
 }

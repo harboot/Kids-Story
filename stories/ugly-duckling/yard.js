@@ -128,9 +128,9 @@ export function createFarmyard(THREE, scene, kit) {
     addFence(kit, land, x0, z0, x1, z1, { posts: 2 });
   }
   for (const [x, z, h] of Y.trees) addAlder(THREE, kit, land, x, z, h);
-  for (const [x, z, s] of [[-9.6, -6.6, 1.1], [9.8, 6.2, 1], [-3.2, 9.6, .9], [11, -1, 1.2]]) addShrub(kit, land, x, z, s, 0x6f9a4a, [0xf6d24a, 0xffffff]);
-  for (const [x, z] of [[-5.6, 7.6], [4.6, 8.4], [-9.2, 3.8], [9.4, -4]]) addFlowers(kit, land, x, z, [0xf6d24a, 0xffffff, 0xe86a6a], { count: 6 });
-  for (const [x, z] of [[-3.6, -5.4], [7.2, -.2]]) addStone(kit, land, x, z, .5, { moss: 0 });
+  for (const [x, z, s] of [[-9.6, -6.6, 1.1], [9.8, 6.2, 1], [-3.2, 9.6, .9], [11, -1, 1.2]]) addShrub(THREE, kit, land, x, z, s, 0x6f9a4a, [0xf6d24a, 0xffffff]);
+  for (const [x, z] of [[-5.6, 7.6], [4.6, 8.4], [-9.2, 3.8], [9.4, -4]]) addFlowers(THREE, kit, land, x, z, [0xf6d24a, 0xffffff, 0xe86a6a], { count: 6 });
+  for (const [x, z] of [[-3.6, -5.4], [7.2, -.2]]) addStone(THREE, kit, land, x, z, .5, { moss: 0 });
   // A wheelbarrow and a farm cart by the barn.
   const barrow = addGroup(THREE, land, 'Wheelbarrow', 3.8, 0, -5.6, .4);
   mesh(box, matte(0x6a8aa0), 0, .55, 0, .8, .35, 1.1, barrow);
@@ -156,7 +156,7 @@ export function createFarmyard(THREE, scene, kit) {
   for (let i = 0; i < 14; i++) {
     const a = i / 14 * Math.PI * 2 + .2, x = Math.sin(a) * (Y.fence - .6), z = Math.cos(a) * (Y.fence - .6);
     if (Math.hypot(x - Y.gate[0], z - Y.gate[1]) < 2.6 || Math.hypot(x - Y.pen.x, z - Y.pen.z) < 3) continue;
-    addFlowers(kit, land, x, z, [[0xf6d24a, 0xffffff], [0xe86a6a, 0xf4a0c8], [0xb08ae0, 0xffffff]][i % 3], { count: 5, h: .45 });
+    addFlowers(THREE, kit, land, x, z, [[0xf6d24a, 0xffffff], [0xe86a6a, 0xf4a0c8], [0xb08ae0, 0xffffff]][i % 3], { count: 5, h: .45 });
   }
   for (const [x, z, yaw, peck] of [[-7.2, -1.6, 1.2, 1], [-6.4, -2.4, 2.4, 0], [6.8, 6.4, -2.4, 1]]) {
     const hen = addGroup(THREE, land, 'Pecking hen', x, 0, z, yaw);
@@ -168,7 +168,7 @@ export function createFarmyard(THREE, scene, kit) {
     mesh(facet, matte(0xf2b23a), 0, peck ? .17 : .48, peck ? .37 : .33, .03, .03, .05, hen);
     for (const side of [-1, 1]) mesh(box, matte(0xf2b23a), side * .07, .08, 0, .03, .16, .03, hen);
   }
-  addHills(kit, land, [[-30, -24, 18, 7, 12, 0x8aa462], [4, -34, 26, 8, 12, 0x82a05e], [30, -14, 16, 6, 12, 0x8ea866],
+  addHills(THREE, kit, land, [[-30, -24, 18, 7, 12, 0x8aa462], [4, -34, 26, 8, 12, 0x82a05e], [30, -14, 16, 6, 12, 0x8ea866],
     [30, 16, 16, 6, 12, 0x86a262], [2, 32, 22, 6, 12, 0x8aa466], [-30, 20, 16, 6, 12, 0x84a060]]);
   return { pond };
 }

@@ -21,7 +21,7 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 - `birds.js`: `createBird(THREE, scene, kit, kind, x, z, yaw, sound, options)` untuk semua bebek, anak itik, dan angsa. Satu rig: `object › model › body › (tail, wings, neck › … › head › beak, eyes, brows), legs`. Jenis (`KINDS`): `mother` (Induk Bebek putih, pita biru di leher), `chick` (anak itik kuning), `ugly` (anak itik abu-abu), `swan`, `wild` (bebek liar), `farm` (bebek halaman). `growth` 0…1 mengubah anak itik abu-abu perlahan menjadi angsa muda (warna, leher, ukuran).
 - Bentuk (`bird-shapes.js`, 2026-12-23): badan, kepala, dan leher adalah permukaan loft berwarna per titik, tanpa sambungan bola dan tabung. Leher angsa (`createNeckTube`) dibengkokkan di CPU mengikuti sendi leher; sayapnya benar-benar melipat. Semua bebek lain memakai rig yang sama.
-- Kanal pose (default 0): walk (berjalan terhuyung), swim (badan rendah di air, kaki mengayuh), sit (mengeram), flap, spread, fly, bow (menunduk malu/sedih), stretch, look, lookUp, tilt (memiringkan kepala, heran), peck, huddle, proud, hop, curl (meringkuk di dalam telur), quack (paruh membuka), expression ('happy' | 'sad' | 'surprised'), closed. Mata berkedip sendiri; alis miring sesuai ekspresi.
+- Kanal pose (default 0): walk (berjalan terhuyung), swim (badan rendah di air, kaki mengayuh), sit (mengeram), flap, spread, fly, bow (menunduk malu/sedih), stretch, look, lookUp, tilt (memiringkan kepala, heran), peck, huddle, proud, hop, curl (meringkuk di dalam telur), quack (paruh membuka), wave (satu sayap terangkat: menyapa atau menunjuk), shake (menggigil atau mengibaskan air), lean (badan condong), pace (kecepatan langkah), expression ('happy' | 'sad' | 'surprised'), closed. Mata berkedip sendiri; alis miring sesuai ekspresi.
 - Reaksi ketuk: tubuh memantul, sayap mengepak, paruh membuka, suara (`tapSound`). `react()` = reaksi tanpa suara (sekelompok burung menjawab satu ketukan). Nilai reaksi mengikuti targetnya dengan halus, jadi ketukan di tengah reaksi tidak membuat sendi melompat.
 - Ukuran: anak itik abu-abu bukan tokoh terbesar (Induk Bebek, angsa, dan manusia lebih besar). Pengecualian ini disetujui pengguna (2026-12-20); kamera rendah dan close-up membuatnya tetap menonjol. Semua tokoh yang bisa diketuk tetap ≥ 1,4.
 - Alis burung (birds.js): dalam keadaan biasa ujung dalam alis sedikit naik, supaya wajah tidak terlihat marah.
@@ -29,6 +29,13 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 - `people.js`: `createPerson(THREE, scene, kit, id, x, z, yaw, sound)` untuk nenek (`oldWoman`: sanggul abu-abu, selendang rajut, kacamata bundar, celemek), petani (`farmer`: jaket musim dingin, syal merah, topi wol, janggut), anak petani (`child`), dan dua anak di taman (`girl`, `boy`). Universal Humanoid diperbesar `PERSON_SCALE` (1,45) supaya burung tetap seukuran mainan di sampingnya. Kanal pose: walk, sit, knit, beckon, point, crouch, carry, clap, throw, look, lookUp, bow, expression, talking. `grip` = grup di tangan kanan.
 
 ## Modul bersama
+
+- Perbaikan 2027-01-01 (pengguna: model, lingkungan, dan animasi dulu, lalu film; satu scene per tahap): alat bersama di bawah ini dipakai semua scene; jangan membuat salinan baru.
+- `leaves.js`: bentuk daun, bilah, bunga, dan gumpalan (`leafShape(THREE, kit, 'lump' | 'blade' | 'tuft' | 'bloom' | 'heart' | 'frond')`).
+- `nature.js`: `addNature(…, { season, hills, open, woods, sun })` = hutan di bukit, punggung bukit jauh, awan, rumput, dan bunga liar untuk semua set luar; `hills` harus daftar yang sama dengan `addHills`. `addButterflies`, `scatter` (instanced).
+- `idle.js`: `restless(waktu, seed)` = gerak kecil burung saat diam di Play. `eggs.js`: telur dengan retakan yang menjalar.
+- Benda kecil atau jauh yang diketuk memakai `createCloseUps` (CORE); sudutnya dicek `tests/ugly-duckling-close-ups.test.mjs`. Bayangan memakai `createSunShadows` (CORE), dipanggil setelah penggabungan mesh.
+- Set statis digabung dengan `batchStaticMeshes` di akhir pembuatannya: benda yang bergerak harus berada di luar grup itu.
 
 - `flora.js`: pohon khusus cerita ini: dedalu menjuntai (`addWillow`), alder (`addAlder`), apel berbunga (`addAppleTree`); musim lewat `season` (`LEAVES`: summer, autumn, spring, winter = ranting gundul, bisa bersalju).
 - Tepi air: `addReeds` (alang-alang dan cattail), `addLilyPad`, `addBurdock` (daun burdock besar; tiap daun di tangkai sendiri, `userData.lean` untuk animasi). Lainnya: `addFlowers`, `addStone`, `addShrub`, `addHills`, `addFence`.
