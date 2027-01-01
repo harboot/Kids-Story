@@ -202,7 +202,7 @@ export function createCottageScene({ THREE, scene, audio }) {
     const c = crackle.update(dt), cK = c < 0 ? 0 : hold(c, [0, 1.8], .4);
     fire.update(idle, cK);
     fireLight.intensity = 3 + .22 * Math.sin(idle * 11) + .14 * Math.sin(idle * 17.3) + 1.2 * cK;
-    rain.update(idle, settled ? .25 : 1 - .75 * span(t, [F.window + 4, F.leave + 2]));
+    rain.update(idle, settled ? .25 : 1 - .75 * smooth(span(t, [F.window + 4, F.leave + 2])));
     dream.show(dreaming, idle);
     const k = call.update(dt);
     cuckoo.update(idle, k < 0 ? 0 : hold(k, [.05, 2.05], .6), k < 0 ? 0 : Math.max(0, Math.sin((k - .4) * 5.2)) * hold(k, [.4, 2], .2));

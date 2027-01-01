@@ -82,7 +82,10 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 
 ### Scene 6: The Swans Fly South (`swans`)
 
-- File: `swans-scene.js`, `swans-watch.js`, `lake.js`. Film mengikuti kawanan angsa di atas danau; Play mempertahankan ketukan untuk mengulang lintasannya.
+- File: `swans-scene.js`, `swans-watch.js`, `lake.js`, `lake-life.js`.
+- `createLake` (juga Scene 7) memakai `addPools` untuk air atau es, `addNature` untuk hutan dan langit jauh, dan mengembalikan `air` (kilau, kabut, awan).
+- Kawanan: di film tiap shot punya ruasnya sendiri (`SWANS_LAYOUT.legs`); ketukan di Play memakai `sky`, sekali lintas 6,6 detik. Arah terbang selalu `SKY_YAW`.
+- `lake-life.js`: berang-berang, rusa, ikan, daun gugur (satu instanced mesh), dan bulu angsa (`createFeather`, `fall(k)` 0 sampai 1). Di Play bulu mengapung di sampingnya.
 
 ### Scene 7: Winter (`winter`)
 
