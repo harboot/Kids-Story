@@ -135,3 +135,37 @@ export function addButterflies(THREE, scene, kit, spots) {
   });
   return { update(dt) { time += dt; beat += dt * 9; show(); }, reset() { time = beat = 0; show(); } };
 }
+
+/** Swallows that sweep in wide figures of eight high over `center`: dark wings, a forked tail, a few beats and a long glide. */
+export function addSwallows(THREE, scene, kit, { center = [0, 5.5, 0], reach = [9, 6], count = 3, color = 0x2f4a78, belly = 0xfff4e6 } = {}) {
+  const blade = kit.swallowWing ??= (() => {
+    const wing = new THREE.BufferGeometry();
+    wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .07, .26, .02, .03, 0, 0, -.07, .26, .02, .03, .56, 0, -.2, 0, 0, -.07], 3));
+    wing.computeVertexNormals();
+    return wing;
+  })();
+  const paint = kit.swallowPaint ??= new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, flatShading: true });
+  const birds = Array.from({ length: count }, (_, i) => {
+    const bird = addGroup(THREE, scene, 'Swallow');
+    kit.mesh(kit.round, paint, 0, 0, 0, .05, .045, .17, bird);
+    kit.mesh(kit.round, kit.matte(belly), 0, -.018, .03, .042, .036, .12, bird);
+    for (const side of [-1, 1]) kit.mesh(blade, paint, side * .01, 0, -.13, side * .28, 1, .9, bird).rotation.y = side * -.9;
+    const wings = [-1, 1].map(side => {
+      const wing = addGroup(THREE, bird, 'Swallow wing');
+      kit.mesh(blade, paint, 0, .01, .02, side, 1, 1, wing);
+      return { wing, side };
+    });
+    return { bird, wings, i };
+  });
+  const spot = a => [center[0] + reach[0] * Math.sin(a), center[1] + .9 * Math.sin(a * 1.7), center[2] + reach[1] * Math.sin(a * 2) * .6];
+  let time = 0;
+  const show = () => birds.forEach(({ bird, wings, i }) => {
+    const a = time * (.3 + i * .025) + i * 2.3, here = spot(a), next = spot(a + .03);
+    bird.position.set(...here);
+    bird.rotation.set(0, Math.atan2(next[0] - here[0], next[2] - here[2]), .4 * Math.sin(a * 2), 'YXZ');
+    const beating = Math.max(0, Math.sin(time * 1.1 + i * 2)) ** .5;
+    for (const { wing, side } of wings) wing.rotation.z = side * (.12 + .55 * beating * Math.sin(time * 11 + i));
+  });
+  show();
+  return { update(dt) { time += dt; show(); }, reset() { time = 0; show(); } };
+}
