@@ -115,10 +115,11 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   const OfflineContext = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
   let muted = false;
   let volume = defaultVolume, ducked = false;
+  const volumeListeners = new Set();
   // Headless gameplay has fixed default audio; legacy controls may opt in to preferences.
   if (button || volumeSlider) try {
     muted = localStorage.getItem(muteKey) === '1';
-    const saved = volumeSlider ? localStorage.getItem(volumeKey) : null;
+    const saved = localStorage.getItem(volumeKey);
     if (saved != null && saved !== '' && Number.isFinite(Number(saved))) volume = Math.max(0, Math.min(100, Math.round(Number(saved))));
   } catch {
     // The sound control still works when storage is unavailable.
@@ -154,6 +155,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
     }
     if (volumeDisplay) volumeDisplay.textContent = volume + '%';
     if (master) master.gain.setTargetAtTime(muted ? minVolume : volume / 100, context.currentTime, .015);
+    for (const notify of volumeListeners) notify();
   }
   function setVolume(value) {
     if (!Number.isFinite(Number(value))) return;
@@ -433,6 +435,8 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
     return true;
   }
 
-  return { unlock, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, setListener, speak, createAmbientChannel, resetTransient, setARActive };
+  const narrationVolume = () => muted ? 0 : volume / 100;
+  const onVolumeChange = listener => { volumeListeners.add(listener); return () => volumeListeners.delete(listener); };
+  return { unlock, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, narrationVolume, onVolumeChange, setListener, speak, createAmbientChannel, resetTransient, setARActive };
 }
 

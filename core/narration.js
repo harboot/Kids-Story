@@ -157,10 +157,20 @@ export function updateDownloadedPacks() {
   if (audioAuto()) for (const lang of packs()) downloadPack(lang).catch(() => {});
 }
 /** Plays cached audio only. Absence, revoked playback permission and cache errors are silent. */
-export function createWatchNarration({ onMissing = () => {}, onClear = () => {} } = {}) {
-  let audio = null, objectUrl = null, generation = 0, playing = true;
+export function createWatchNarration({ onMissing = () => {}, onClear = () => {}, onDucking = () => {}, getVolume = () => 1 } = {}) {
+  let audio = null, objectUrl = null, generation = 0, playing = true, audible = false;
+  const setDuck = value => onDucking(Boolean(value));
+  function refreshVolume() {
+    if (!audio) return;
+    const value = Number(getVolume());
+    audio.volume = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1;
+    audio.muted = audio.volume === 0;
+    setDuck(audible && playing && !audio.muted);
+  }
   function stop() {
     generation++;
+    audible = false;
+    setDuck(false);
     onClear();
     if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null; }
     if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
@@ -183,7 +193,12 @@ export function createWatchNarration({ onMissing = () => {}, onClear = () => {} 
       if (ticket !== generation) return;
       objectUrl = URL.createObjectURL(blob);
       audio = new Audio(objectUrl);
-      audio.muted = storage.get('kids-story-muted') === '1';
+      const current = audio;
+      current.addEventListener('playing', () => { if (audio === current) { audible = true; refreshVolume(); } });
+      for (const event of ['pause','ended','error','waiting']) current.addEventListener(event, () => {
+        if (audio === current) { audible = false; setDuck(false); }
+      });
+      refreshVolume();
       audio.currentTime = Math.max(0, clock());
       if (playing) audio.play().catch(() => {});
     } catch { /* Narration is optional; captions still work. */ }
@@ -191,13 +206,13 @@ export function createWatchNarration({ onMissing = () => {}, onClear = () => {} 
   function sync(time) {
     if (audio && Number.isFinite(audio.duration) && Math.abs(audio.currentTime - time) > 0.4) audio.currentTime = Math.min(time, audio.duration);
   }
-  function refreshMute() { if (audio) audio.muted = storage.get('kids-story-muted') === '1'; if (storage.get('kids-story-muted') === '1') onClear(); }
+  function refreshMute() { refreshVolume(); if (getVolume() === 0) onClear(); }
   function setPlaying(value) {
     playing = value;
-    if (!value) onClear();
+    if (!value) { audible = false; setDuck(false); onClear(); }
     if (!audio) return;
     if (value) audio.play().catch(() => {});
     else audio.pause();
   }
-  return { start, stop, sync, setPlaying, refreshMute };
+  return { start, stop, sync, setPlaying, refreshMute, refreshVolume };
 }
