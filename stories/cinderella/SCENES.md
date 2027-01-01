@@ -145,6 +145,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ### Scene 9: The Slipper Fits (`slipper`)
 
+- Film baru. Ruangan tertutup, tanpa peta luas; hiasan kecil ruang tamu menjadi satu mesh `Parlour details` (`fix` menaruh benda di dinding ke-`i`).
 - File: `slipper-scene.js`. Duduk di kursi memakai pose `ride` dan menurunkan `object.position.y` (`seatAt`).
 - Pangeran membawa sepatu kiri, Cinderella menyimpan yang kanan. Letak sepatu pangeran di opening dihitung di `carry` setelah semua tokoh
   diperbarui. Sesudah opening Cinderella memakai keduanya (`Worn slipper`).
