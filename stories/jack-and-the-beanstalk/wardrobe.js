@@ -151,9 +151,67 @@ export function dressTrader(THREE, kit, rig) {
 }
 
 /** How loose things follow a walk: `phase` is the step's, `time` the figure's own clock. */
-export function swingClothes({ skirt, satchel, coat }, { walk, phase, time, seat = 0 }) {
+export function swingClothes({ skirt, satchel, coat, keys }, { walk, phase, time, seat = 0 }) {
   const w = Math.min(1.2, walk), step = Math.sin(phase);
   if (skirt) skirt.rotation.set(.045 * w + .008 * Math.sin(time * 1.1), .07 * w * step, .03 * w * step);
   if (coat) coat.rotation.set(.05 * w + .008 * Math.sin(time * 1.2), .05 * w * step, .02 * w * step - 0 * seat);
+  if (keys) keys.rotation.set(.16 * w * Math.cos(phase * 2), .8, .22 * w * step + .05 * Math.sin(time * 1.3));
   if (satchel) satchel.rotation.set(.1 * w * Math.cos(phase * 2) + .012 * Math.sin(time * 1.4), -1.25, .09 * w * step);
+}
+
+/**
+ * The giant: what he wears over the shirt and vest of characters.js. Every piece carries a
+ * name that the coloring page knows (coloring.js `NAMED`).
+ */
+export function dressGiantExtras(THREE, kit, rig) {
+  const { on, fit, joint } = tailor(THREE, kit, rig), { mesh, matte, box, round, facet } = kit, hips = joint('hips'), chest = joint('chest'), spine = joint('spine');
+  const named = (piece, name) => { piece.name = name; return piece; };
+  const rust = 0xc9863f, deep = 0xa96a2f, hide = 0x7a4a30, fur = [0xd9c19a, 0xc7ab80], boot = 0x4a3227;
+  const rowsOf = (parent, name, options) => bodyRows(parent.children.find(child => child.name === name), options), nearest = (rows, y) => rows.reduce((best, row) => (Math.abs(row[0] - y) < Math.abs(best[0] - y) ? row : best));
+  const onBody = (rows, y, angle, out = 1) => { const [, wide, deepness, shift] = nearest(rows, y); return [Math.sin(angle) * wide * out, y, Math.cos(angle) * deepness * out + shift]; };
+  // The shirt's tail hangs over his trousers in folds, with a darker hem.
+  const hem = rowsOf(hips, 'giant seat hem', { grow: .004 }), [, wide, deepness, shift] = nearest(hem, .02), tail = (y, k) => [y, wide * k, deepness * k, shift];
+  named(on(hips, [tail(-.1, 1.13), tail(-.02, 1.07), tail(.07, 1.015)], rust, { folds: 11, amp: .05, segments: 36 }), 'giant seat hem');
+  named(on(hips, [tail(-.108, 1.145), tail(-.075, 1.125)], deep, { folds: 11, amp: .05, segments: 36, taper: false }), 'giant seat hem');
+  // A soft collar, open over laces.
+  const shirt = rowsOf(chest, 'giant shirt', { grow: .006 }), neck = (y, from, grow) => { const [, w, d, z] = nearest(shirt, from); return [y, w + grow, d + grow, z]; };
+  named(on(chest, [neck(.2, .2, .02), neck(.235, .22, .02), neck(.262, .24, .03)], 0xe2a55c, { from: .3, to: TAU - .3, folds: 7, amp: .05, taper: false }), 'giant shirt');
+  for (const y of [.06, .11]) for (const side of [-1, 1]) named(mesh(box, matte(0xf3e2bd), ...onBody(shirt, y, 0, 1.02), .09, .01, .008, chest), 'giant shirt').rotation.z = side * .5;
+  // Fur along the open edges of the vest, two pockets and a wooden toggle.
+  for (const [parent, source, low, high] of [[chest, 'giant shirt', -.06, .17], [spine, 'giant belly', -.03, .19]]) {
+    const rows = bodyRows(parent.children.find(child => child.name === source), { grow: .012, from: low, to: high });
+    for (let k = 0; k < 6; k++) for (const side of [-1, 1]) {
+      const y = low + (high - low) * (k + .5) / 6, row = rows.reduce((best, r) => (Math.abs(r[0] - y) < Math.abs(best[0] - y) ? r : best)), a = side * .46;
+      named(mesh(facet, matte(fur[k % 2]), Math.sin(a) * row[1] * 1.05, y, Math.cos(a) * row[2] * 1.05 + row[3], .028, .03, .024, parent), 'Giant vest').rotation.set(k, k * 2, 0);
+    }
+  }
+  for (const side of [-1, 1]) {
+    const pocket = addGroup(THREE, spine, 'Vest pocket', ...onBody(rowsOf(spine, 'giant belly', {}), .06, side * .75, 1.07), side * .75);
+    named(mesh(box, matte(0x8d5a3b), 0, 0, 0, .085, .075, .016, pocket), 'Giant vest');
+    named(mesh(box, matte(hide), 0, .036, .005, .095, .024, .018, pocket), 'Giant vest');
+  }
+  // A ring of keys and a wooden spoon at his belt.
+  const keys = addGroup(THREE, hips, 'Giant’s keys', ...onBody(hem, .05, .8, 1.16), .8);
+  named(mesh(new THREE.TorusGeometry(.035, .006, 5, 14), matte(0xe9c068), 0, -.03, 0, 1, 1, 1, keys), 'gold');
+  for (const k of [-1, 0, 1]) { named(mesh(box, matte(0xe9c068), k * .02, -.095, .006 * k, .01, .07, .008, keys), 'gold').rotation.z = k * .3; named(mesh(box, matte(0xe9c068), k * .035 + .01, -.122, .006 * k, .022, .01, .008, keys), 'gold'); }
+  // Rolled sleeves, a patch on one knee, and fur round his boots.
+  for (const side of ['left', 'right']) {
+    const thigh = joint(`${side}Hip`).children.find(child => child.name === 'thigh'), shin = joint(`${side}Knee`).children.find(child => child.name === 'shin');
+    const sleeve = joint(`${side}Elbow`).children.find(child => child.name === 'cuff');
+    if (sleeve) named(fit(`${side}Elbow`, sleeve.name, 0xe2a55c, { grow: .012 }), 'cuff');
+    if (shin) {
+      const rows = bodyRows(shin, { grow: .014 }), low = rows.slice(0, Math.max(2, Math.ceil(rows.length / 3)));
+      for (let k = 0; k < 9; k++) { const a = k * .698; named(mesh(facet, matte(fur[k % 2]), Math.sin(a) * low.at(-1)[1], low.at(-1)[0], Math.cos(a) * low.at(-1)[2] + low.at(-1)[3], .038, .034, .034, joint(`${side}Knee`)), 'boot upper').rotation.set(k, a, 0); }
+    }
+    if (thigh && side === 'left') { const row = bodyRows(thigh, { grow: .004 })[1]; named(mesh(box, matte(0x8a6a4a), .01, row[0] + .05, row[2] + row[3], .075, .075, .012, joint('leftHip')), 'pants').rotation.z = .15; }
+  }
+  return { keys };
+}
+
+// The face's moving parts, which keep their names.
+const FACE = new Set(['cream', 'mouth', 'mouth corner', 'eye', 'iris', 'eyebrow']);
+/** Names are only for the coloring page: without them a scene can merge the giant's clothes. */
+export function unnameClothes(person) {
+  for (const joint of person.rig.joints.values()) for (const child of joint.children) if (child.isMesh && !child.userData.humanoidPart && !FACE.has(child.name)) child.name = '';
+  return person;
 }

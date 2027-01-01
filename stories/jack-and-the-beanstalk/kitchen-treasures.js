@@ -1,28 +1,33 @@
 import { addGroup } from '../../core/geometry.js';
+import { createPainter } from '../../core/painter.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
+import { hash2, pickTone } from '../../core/terrain.js';
+import { growingTube } from './beanstalk.js';
 import { reactiveProp } from './farm-activities.js';
 
 export function createGoldenHen(THREE, scene, kit, sound, position) {
-  const { mesh, matte, round, facet, box } = kit;
-  const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z);
-  const gold = matte(0xe7ac38), dark = matte(0x543c43);
-  const cream = matte(0xf8e2b7), feathers = matte(0xe5b876), coral = matte(0xc87560);
-  const hen = group('Golden hen', position.x, position.y, position.z);
-  const henBody = group('Hen bounce', 0, 0, 0, hen);
-  mesh(round, cream, 0, .44, 0, .41, .32, .47, henBody);
-  mesh(round, cream, 0, .76, .29, .25, .26, .24, henBody);
-  mesh(facet, gold, 0, .73, .523, .121, .076, .129, henBody);
-  for (let i = 0; i < 3; i++) {
-    mesh(round, coral, 0, .996 - i * .022, .28 - i * .074, .061, .104, .069, henBody);
-    mesh(facet, feathers, (i - 1) * .13, .595 + .064 * i, -.477, .164, .29, .167, henBody).rotation.x = -.44;
+  const { round, box } = kit, GOLD = 0xe7ac38, PALE = 0xffe7a6, DEEP = 0xd9952e, CORAL = 0xd45f4c, DARK = 0x3f2f33;
+  const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z), plume = new THREE.IcosahedronGeometry(1, 1);
+  const hen = group('Golden hen', position.x, position.y, position.z), henBody = group('Hen bounce', 0, 0, 0, hen), body = createPainter(THREE);
+  // A plump golden hen: overlapping feathers, a pale breast, a fan of a tail, comb and wattles.
+  body.add(new THREE.SphereGeometry(1, 18, 12), (x, y, z) => (z > .35 && y < .5 ? PALE : pickTone([0xf2c34f, 0xf6ce62, 0xecb945], hash2(Math.round(x * 6), Math.round(y * 6 + z * 5)))), { at: [0, .44, 0], turn: [-.18, 0, 0], scale: [.4, .33, .47] });
+  for (let row = 0; row < 4; row++) for (let k = -2; k <= 2; k++) body.add(plume, pickTone([0xf2c34f, 0xe3a838, 0xf9d878], hash2(row, k)), { at: [k * .125, .73 - .02 * k * k - row * .03, .1 - row * .15], turn: [-.5 - row * .1, k * .2, 0], scale: [.085, .035, .13] });
+  for (let k = -3; k <= 3; k++) body.add(plume, k % 2 ? GOLD : 0xf7d06a, { at: [k * .055, .82 - Math.abs(k) * .03, -.5], turn: [-1.0, k * .2, k * -.16], scale: [.07, .04, .27 - Math.abs(k) * .02] });
+  body.add(round, 0xf6ce62, { at: [0, .66, .24], turn: [-.5, 0, 0], scale: [.22, .25, .2] }).add(round, 0xf9d878, { at: [0, .82, .3], scale: [.19, .19, .19] });
+  for (let k = 0; k < 9; k++) { const a = (k - 4) * .42; body.add(plume, k % 2 ? GOLD : 0xf9d878, { at: [Math.sin(a) * .2, .6, .24 + Math.cos(a) * .17], turn: [1.1, a, 0], scale: [.05, .03, .11] }); }
+  body.add(new THREE.ConeGeometry(1, 1, 6), DEEP, { at: [0, .81, .54], turn: [Math.PI / 2 + .1, 0, 0], scale: [.06, .16, .05] });
+  for (let i = 0; i < 4; i++) body.add(round, CORAL, { at: [0, 1.03 - Math.abs(i - 1) * .025, .4 - i * .075], scale: [.032, .075, .05] });
+  for (const side of [-1, 1]) {
+    body.add(round, CORAL, { at: [side * .03, .69, .49], scale: [.03, .06, .03] }).add(round, 0xffffff, { at: [side * .135, .855, .42], scale: [.045, .052, .04] }).add(round, DARK, { at: [side * .15, .857, .445], scale: [.028, .036, .026] }).add(round, 0xffffff, { at: [side * .158, .872, .464], scale: [.01, .011, .008] }).add(round, 0xf2a88a, { at: [side * .13, .78, .43], scale: [.035, .022, .02] });
   }
-  for (const side of [-1, 1]) mesh(round, dark, side * .17, .804, .455, .037, .039, .03, henBody);
+  body.mesh('Golden feathers', henBody, { flatShading: true });
   // Each leg swings from its hip, so she can walk.
   const legs = [-1, 1].map(side => {
-    const leg = group('Golden hen leg', side * .126, .26, .06, henBody);
-    mesh(box, gold, 0, -.13, 0, .051, .259, .048, leg);
-    mesh(box, gold, 0, -.234, .06, .13, .043, .174, leg);
+    const leg = group('Golden hen leg', side * .126, .26, .06, henBody), paint = createPainter(THREE);
+    paint.add(round, 0xf2c34f, { at: [0, .01, 0], scale: [.08, .09, .08] }).add(box, DEEP, { at: [0, -.13, 0], scale: [.036, .22, .036] });
+    for (const k of [-1, 0, 1]) paint.add(box, DEEP, { at: [k * .035, -.243, .06], turn: [0, k * .4, 0], scale: [.03, .03, .15] });
+    paint.add(box, DEEP, { at: [0, -.243, -.04], scale: [.03, .03, .07] }).mesh('Leg', leg, { flatShading: true });
     return leg;
   });
   /** `amount` 0..1 of a walk at `phase` radians; the legs step in turn. */
@@ -32,8 +37,10 @@ export function createGoldenHen(THREE, scene, kit, sound, position) {
     leg.position.y = .26 + .07 * Math.max(0, -Math.cos(phase) * (i ? -1 : 1)) * amount;
   });
   const wings = [-1, 1].map(side => {
-    const wing = group('Golden hen wing', side * .29, .48, 0, henBody);
-    mesh(round, feathers, side * .07, -.02, -.018, .155, .196, .32, wing);
+    const wing = group('Golden hen wing', side * .29, .52, 0, henBody), paint = createPainter(THREE);
+    paint.add(round, 0xf4c757, { at: [side * .07, -.02, .03], scale: [.11, .17, .24] });
+    for (let row = 0; row < 3; row++) for (let k = 0; k < 4; k++) paint.add(plume, pickTone([GOLD, 0xf9d878, 0xe3a838], hash2(row, k + 3)), { at: [side * (.12 + .02 * row), .05 - k * .07, .08 - row * .14], turn: [.25, side * .08, 0], scale: [.04, .05, .14] });
+    paint.mesh('Wing', wing, { flatShading: true });
     return wing;
   });
   const henTap = reactiveProp('golden-hen', hen, createHitBox(THREE, hen, { y: .53, radius: .61 }),
@@ -47,14 +54,15 @@ export function createGoldenHen(THREE, scene, kit, sound, position) {
 
 /** The golden egg itself; its centre is .242 above whatever it lies on. */
 export function addGoldenEggShape({ mesh, matte, round }, parent) {
-  mesh(round, matte(0xffdc75), 0, 0, 0, .18, .242, .179, parent);
-  mesh(round, matte(0xffedaa), -.082, .065, .123, .057, .105, .034, parent);
+  mesh(round, matte(0xffd45e), 0, 0, 0, .18, .242, .179, parent);
+  mesh(round, matte(0xffe594), -.03, .05, .03, .158, .192, .157, parent);
+  mesh(round, matte(0xfff8dc), -.085, .09, .125, .036, .07, .025, parent);
 }
 
 export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
   const { mesh, matte, round, box } = kit;
   const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z);
-  const gold = matte(0xe7ac38), bright = matte(0xffdc75);
+  const bright = matte(0xfff0b4);
   const { hen, henBody, henTap, step } = createGoldenHen(THREE, scene, kit, sound, layout.hen);
   const egg = group('Golden egg', layout.hen.x - .46, layout.hen.y + .225, layout.hen.z + .46);
   const eggBody = group('Golden egg wobble', 0, 0, 0, egg);
@@ -64,14 +72,21 @@ export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
     () => { eggBody.rotation.z = eggBody.position.y = 0; });
 
   const harp = group('Golden harp', layout.harp.x, layout.harp.y, layout.harp.z);
-  const frame = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-.45, .13, 0), new THREE.Vector3(-.56, 1.72, 0),
-    new THREE.Vector3(-.02, 1.47, 0), new THREE.Vector3(.36, 1.32, 0),
-    new THREE.Vector3(.57, 1.47, 0), new THREE.Vector3(.64, 1.17, 0),
-    new THREE.Vector3(.42, .64, 0), new THREE.Vector3(-.45, .13, 0),
-  ]);
-  mesh(new THREE.TubeGeometry(frame, 48, .078, 8, false), gold, 0, 0, 0, 1, 1, 1, harp);
-  mesh(box, gold, 0, .069, 0, 1.25, .139, .5, harp);
+  // A golden harp with a sleeping lady's head on its pillar, leaves along the neck and a carved foot.
+  const carved = createPainter(THREE), line = points => new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), ball = new THREE.IcosahedronGeometry(1, 2), GOLD = 0xe7ac38, LIGHT = 0xffdc75, DEEP = 0xc98a2a;
+  carved.add(growingTube(THREE, line([[-.47, .13, 0], [-.57, .6, 0], [-.56, 1.2, 0], [-.5, 1.72, 0]]), 26, 9, t => .085 - .02 * Math.sin(Math.PI * t)), GOLD)
+    .add(growingTube(THREE, line([[-.5, 1.68, 0], [-.2, 1.62, 0], [.12, 1.36, 0], [.42, 1.42, 0], [.66, 1.5, 0], [.7, 1.32, 0], [.58, 1.27, 0]]), 34, 9, t => .085 - .035 * t), LIGHT)
+    .add(growingTube(THREE, line([[-.45, .12, 0], [.05, .3, 0], [.4, .72, 0], [.6, 1.36, 0]]), 26, 9, t => .13 - .05 * t), DEEP);
+  for (let k = 0; k < 9; k++) carved.add(ball, k % 2 ? LIGHT : DEEP, { at: [-.56 + .02 * Math.sin(k), .28 + k * .15, .075], turn: [0, 0, k % 2 ? .6 : -.6], scale: [.03, .07, .018] });
+  for (let k = 0; k < 6; k++) carved.add(ball, LIGHT, { at: [-.22 + k * .15, 1.66 - .24 * Math.sin(k * .62) + (k > 3 ? .12 : 0), .06], turn: [0, 0, .5 * (k % 2 ? 1 : -1)], scale: [.07, .032, .02] });
+  carved.add(box, DEEP, { at: [0, .03, 0], scale: [1.3, .07, .56] }).add(box, GOLD, { at: [0, .1, 0], scale: [1.18, .09, .44] });
+  for (const side of [-1, 1]) for (const end of [-1, 1]) carved.add(ball, LIGHT, { at: [side * .58, .05, end * .22], scale: [.08, .06, .08] });
+  const head = [-.52, 1.93, .02];
+  carved.add(ball, 0xf6c958, { at: head, scale: [.15, .18, .15] }).add(ball, DEEP, { at: [head[0], head[1] + .05, head[2] - .04], scale: [.175, .19, .16] }).add(ball, 0xf6c958, { at: [head[0], head[1] - .01, head[2] + .035], scale: [.135, .155, .13] });
+  for (let k = -3; k <= 3; k++) carved.add(ball, k % 2 ? GOLD : LIGHT, { at: [head[0] + k * .05, head[1] + .16 - k * k * .012, head[2] + .06], scale: [.035, .04, .035] });
+  for (const side of [-1, 1]) { for (let k = 0; k < 4; k++) carved.add(ball, k % 2 ? GOLD : DEEP, { at: [head[0] + side * (.15 - k * .008), head[1] - .02 - k * .075, head[2]], scale: [.05, .055, .06] }); carved.add(box, 0x6b4416, { at: [head[0] + side * .055, head[1] + .02, head[2] + .158], turn: [0, side * .3, side * -.15], scale: [.055, .012, .012] }).add(ball, 0xf0a064, { at: [head[0] + side * .08, head[1] - .045, head[2] + .135], scale: [.028, .018, .015] }); }
+  carved.add(ball, LIGHT, { at: [head[0], head[1] - .025, head[2] + .165], scale: [.017, .026, .02] }).add(ball, 0xb9553c, { at: [head[0], head[1] - .085, head[2] + .148], scale: [.032, .013, .014] });
+  carved.mesh('Carved golden frame', harp, { flatShading: true });
   const strings = [];
   for (let i = 0; i < 8; i++) {
     const x = -.43 + i * .122, low = .19 + i * .059, high = 1.68 - i * .05;

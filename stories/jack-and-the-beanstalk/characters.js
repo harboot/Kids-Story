@@ -5,7 +5,7 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTravel, createTravelMover, createWalkCycle, resetTravel, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
-import { dressJack, dressMother, dressTrader, swingClothes } from './wardrobe.js';
+import { dressGiantExtras, dressJack, dressMother, dressTrader, swingClothes } from './wardrobe.js';
 
 export { createCow } from './cow.js';
 
@@ -97,6 +97,12 @@ function dressGiant({ THREE, rig, kit }) {
     mesh(round, bark, side * .165, .2, -.01, .08, .12, .11, head).name = 'Giant hair';
   }
   tuft(brown, 0, -.092, .138, .08, .085, .065);
+  // Curls hang from the beard, and his brows are as bushy as hedges.
+  for (let k = -3; k <= 3; k++) tuft(k % 2 ? brown : bark, k * .047, -.118 - .035 * (1 - Math.abs(k) / 3.4), .15 - Math.abs(k) * .016, .033, .062, .034).rotation.z = k * .12;
+  for (let k = 0; k < 15; k++) {
+    const a = k * 2.4, high = k / 15, out = Math.sqrt(1 - high * high * .8) * .17;
+    mesh(facet, k % 3 ? bark : brown, Math.sin(a) * out, .2 + high * .12, Math.min(.085, Math.cos(a) * out) - .02, .062, .056, .062, head).name = 'Giant hair';
+  }
   for (const [x, y, z, size] of [[-.09, .29, .075, .09], [0, .315, .085, .1], [.09, .29, .072, .088], [.02, .31, -.04, .11]]) {
     mesh(facet, x ? bark : brown, x, y, z, size, size * .72, size, head).name = 'Giant hair';
   }
@@ -169,6 +175,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
     clothes = dressTrader(THREE, kit, rig);
   } else if (giant) {
     dressGiant({ THREE, rig, kit });
+    clothes = dressGiantExtras(THREE, kit, rig);
   } else {
     clothes = dressMother(THREE, kit, rig);
   }

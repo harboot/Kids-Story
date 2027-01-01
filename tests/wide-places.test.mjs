@@ -14,7 +14,7 @@ const OLD = Object.freeze({
   'little-mermaid': 'under-the-sea treasures birthday storm beach palace cave garden party air',
   'three-little-pigs': 'farm straw sticks bricks huff puff chase strong chimney dinner',
   'pinocchio': 'workshop alive square show treehouse playtime shore belly swim home',
-  'jack-and-the-beanstalk': 'giant-kitchen singing-harp cloud-run down-beanstalk falling-beanstalk happy-home',
+  'jack-and-the-beanstalk': 'cloud-run down-beanstalk falling-beanstalk happy-home',
   'rapunzel': 'tower song climb friend snip away fall found home',
   'ugly-duckling': 'winter spring reflection home',
   'aladdin': 'bazaar stone-door jewel-garden hello-genie big-feast princess new-palace lamp-gone sleepy-magician lantern-party',
@@ -42,6 +42,8 @@ const OLD = Object.freeze({
 const isOld = (story, scene) => (OLD[story] ?? '').split(' ').includes(scene);
 // Truly closed places, as 'story/scene': 'why nothing can be seen outside'.
 const CLOSED = Object.freeze({
+  'jack-and-the-beanstalk/giant-kitchen': 'indoors (user, 2026-12-26): the giant’s kitchen, only what its windows show',
+  'jack-and-the-beanstalk/singing-harp': 'indoors (user, 2026-12-26): the same kitchen',
   'beauty-and-the-beast/the-royal-dance': 'castle interior with ceiling and window scenery',
   'beauty-and-the-beast/a-growing-friendship': 'castle interior with ceiling and window scenery',
   'beauty-and-the-beast/the-enchanted-castle': 'castle interior with ceiling and window scenery',
