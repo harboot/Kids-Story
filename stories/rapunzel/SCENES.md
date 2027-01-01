@@ -19,7 +19,7 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 ## Tokoh
 
 - `characters.js`: `createPerson(THREE, scene, kit, id, x, z, yaw, sound)` untuk Rapunzel, Dame Gothel, Pangeran, Ayah, dan Ibu. Semua memakai Universal Humanoid dengan wajah `createNpcFace` (berkedip, bicara, senyum, sedih, kaget, marah).
-- Pakaian di sendi rig: rok panjang untuk tokoh perempuan, celemek Rapunzel, tudung dan jubah ungu Dame Gothel, topi berbulu dan jubah pendek Pangeran, rompi Ayah, celemek dan kerudung Ibu.
+- Pakaian di sendi rig. Ibu, Ayah, dan Dame Gothel memakai `wardrobe.js`: kain berlipat (`drape`), rok dan jubah sebagai grup sendiri yang mengayun saat berjalan (`swingClothes`). Bahan kain dua sisi dari `cloth`, jangan membuat bahan baru per bagian.
 - Kanal pose: walk, bow, point, cross (tangan bersedekap, tegas), wag (jari teracung), crouch, reach, climb, cheek, think, open, look, lookUp, wave, hold. `grip` adalah grup di tangan kanan untuk benda yang dibawa.
 
 ## Modul bersama
@@ -39,7 +39,11 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 ### Scene 1: The Witch’s Garden (`garden`)
 
 - File: `garden-scene.js`, `garden.js`.
-- Lentera: satu di tangan (`Witch’s lantern`) dan satu di tanah (`Lantern on the ground`); `Lantern light` (PointLight) dan halo mengikuti yang terlihat.
+- `GARDEN_STEPS` memakai detik film itu sendiri (tanpa `timeMap`); orang berpindah tempat hanya saat gambar gelap (`CUTS`). Saat diam, Ayah tertangkap di kebun dan Ibu menggendong bayi di balik tembok.
+- Lentera (`Witch’s lantern`) satu benda di scene: mengikuti `Lantern hand`, lalu diletakkan di tanah. `Lantern light` dan halo mengikutinya.
+- Bayangan: satu peta 1024 yang mengikuti kebun. Rumah dan pohon tidak menjatuhkan bayangan, karena matahari rendah akan menggelapkan seluruh scene.
+- Close-up benda kecil atau jauh: `GARDEN_CLOSEUPS` (`closeups.js`, satu `createCloseUps` per scene; reaksi mulai setelah kamera tiba).
+- Rumah ada di `garden-houses.js`, hutan, awan, dan rumput di `garden-nature.js`, daun, bayi, dan lentera di `garden-props.js`. Scene 10 memakai semuanya; `createCottageGarden` sudah menggabungkan bagian diam (`mergeColoredParts`).
 
 ### Scene 2: The Tall Tower (`tower`)
 

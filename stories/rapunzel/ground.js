@@ -1,3 +1,4 @@
+import { paintCanvasTexture } from '../../core/geometry.js';
 import { createPatternGround, distanceToPath, hash2, pickTone, waves } from '../../core/terrain.js';
 
 // The patterned floors of the garden (scenes 1 and 10), the tower clearing (2, 4 and 8)
@@ -9,9 +10,34 @@ const wobble = (x, z) => Math.sin(x * 1.3 + z * .7) * .5 + Math.sin(z * 1.9 - x 
 /** A colour made `k` times as bright. */
 const shade = (hex, k) => [16, 8, 0].reduce((sum, bit) => sum + (Math.min(255, Math.round((hex >> bit & 255) * k)) << bit), 0);
 
+/** Fine light and dark strokes over the painted triangles, so the ground holds up close by (null without a canvas). */
+function groundGrain(THREE, repeat) {
+  const texture = paintCanvasTexture(THREE, globalThis.document, 128, 128, (ink, w, h) => {
+    ink.fillStyle = '#f4f4f0';
+    ink.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) {
+      const x = hash2(i, 1) * w, y = hash2(2, i) * h, long = 2 + hash2(i, 5) * 5, dark = hash2(i, 9) < .6;
+      ink.strokeStyle = dark ? `rgba(120,118,96,${.1 + hash2(i, 3) * .16})` : 'rgba(255,255,255,.5)';
+      // Drawn again across the edges, so the tile repeats without a seam.
+      for (const ox of [0, -w, w]) for (const oy of [0, -h, h]) {
+        ink.beginPath();
+        ink.moveTo(x + ox, y + oy);
+        ink.lineTo(x + ox + (hash2(i, 7) - .5) * 3, y + oy - long);
+        ink.stroke();
+      }
+    }
+  });
+  if (!texture) return null;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeat, repeat);
+  return texture;
+}
+
 /** Builds a floor from `tint`; `size` and `segments` as in createPatternGround. */
 function floor(THREE, parent, name, tint, size, segments, height) {
   const ground = createPatternGround(THREE, { size, segments, tint, height, y: TOP, name });
+  ground.material.map = groundGrain(THREE, size / 2.4);
+  ground.receiveShadow = true;
   parent.add(ground);
   return ground;
 }
@@ -30,8 +56,8 @@ function meadow(greens, daisy, clover) {
 //   x, z, half-width, height, half-depth, middle colour
 const HILLS = [[-24, -22, 16, 6, 10, 0x7f9668], [2, -30, 22, 8, 12, 0x738c62], [26, -18, 14, 6.5, 10, 0x86986a],
   [30, 10, 14, 5, 12, 0x7b9265], [6, 30, 20, 6, 10, 0x87996b], [-26, 18, 16, 6, 12, 0x7c9366]];
-/** The rolling hill over (x, z): its height above the floor and its colour. */
-function hillAt(x, z) {
+/** The garden's rolling hill over (x, z): its height above the floor and its colour. */
+export function hillAt(x, z) {
   let best = { height: 0, tone: 0 };
   for (const [hx, hz, w, h, d, tone] of HILLS) {
     const q = ((x - hx) / w) ** 2 + ((z - hz) / d) ** 2;

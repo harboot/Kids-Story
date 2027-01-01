@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
+import { createShadowClock } from '../../core/shadow-clock.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
@@ -9,32 +10,39 @@ import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './characters.js';
 import { createCottageGarden, gardenGround, moveGardenAir } from './garden.js';
-import { createGardenFilm, gardenStoryAt } from './garden-watch.js';
+import { createGardenFilm, GARDEN_FILM as F } from './garden-watch.js';
+import { closeUpPlan, createCloseUps } from './closeups.js';
+import { addBaby, addBundle, addLantern } from './garden-props.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
 
-// Scene 1: the witch's walled garden at dusk. Mother points at the rapunzel leaves,
-// Father climbs over the low wall (his face toward the camera) and picks a bundle,
-// looks up surprised, and Dame Gothel steps out from behind the tall hedge with her
-// glowing lantern and folds her arms (her stern face, about 3 s). Father turns to her
-// and bows, sorry; then she points over the wall to Mother, who now holds their baby
-// girl ("one day she took their baby girl"). The camera stands on one spot inside the
-// garden and turns in place; the opening's camera visits each beat close up.
+// Scene 1: the witch's walled garden at dusk. Mother longs for the rapunzel leaves behind
+// the wall; Father climbs over and picks a bundle, and Dame Gothel steps out from behind
+// the tall hedge with her glowing lantern and folds her arms. He bows, sorry, and she lets
+// him go home through the gate. Later a baby girl is born, and the witch carries her away
+// to her house. The film (garden-watch.js) plays all of it; at rest the scene shows Father
+// caught in the garden and Mother by the wall with their baby. The camera stands on one
+// spot inside the garden and turns in place.
+/** The film's script, in its own seconds. `CUTS` are where the picture is dark: people change places there. */
 export const GARDEN_STEPS = Object.freeze({
-  point: [.3, 2.4], walk: [.9, 2.4], climb: [2.4, 3.8], step: [3.8, 4.3], pick: [4.3, 5.7], notice: [5.5, 6.6],
-  appear: [5.6, 7.1], stern: [7, 9.4], bow: [8.3, 9.7], claim: [9.5, 10.9], baby: 7.2, settle: 12,
+  long: [1.2, 5.8], point: [8.4, 12], walk: [14.9, 18.4], up: [18.7, 19.9], across: [19.4, 20.3], peek: [20.2, 21.2], off: [21.2, 21.8], down: [21.45, 22.1], step: [22.5, 23.7],
+  pick: [24.3, 29.4], plucks: [25.3, 26.7, 28.1], show: [29.5, 30.6], appear: [31.6, 35], notice: [32.6, 45], setDown: [35.1, 36.2], stern: [36.4, 50.4], wag: [38.6, 41.6],
+  bow: [47.2, 50], release: [53.1, 56.4], open: [53.6, 55], leave: [55.2, 60.2], rock: [60.6, 67], carry: [71, 73.8], settle: 79,
 });
 const S = GARDEN_STEPS;
+const CUTS = { notice: F.notice, family: F.family, goodbye: F.goodbye, taken: F.taken };
 export const GARDEN_LAYOUT = Object.freeze({
-  mother: { x: -2.5, z: -.35, yaw: 1.75, wall: [-.85, 0, -4.2] },
-  father: { walk: [[-1.4, 0, -.25], [.2, 0, -.85], [1, 0, -1.25]], over: [1.15, 0, -2.15], pick: [2, 0, -2.35] },
-  gothel: { path: [[4.9, 0, -5.8], [5.4, 0, -4.7], [4.4, 0, -4.1], [3.3, 0, -4.3]] },
+  mother: { x: -1.3, z: -.75, yaw: 2.16, wall: [-.85, 0, -4.2], home: [-1.25, 0, .5], goodbye: [-.95, 0, -3.25] },
+  father: { walk: [[-2, 0, -.1], [-.7, 0, -.05], [.4, 0, -.6], [1, 0, -1.2]], top: [1.08, 0, -1.7], over: [1.15, 0, -2.2], pick: [2, 0, -2.35],
+    leave: [[2, 0, -2.35], [2.9, 0, -2.2], [4.15, 0, -2.45], [4.6, 0, -1.7], [4.6, 0, -.7]], home: [-.58, 0, .38], wall: [-1.45, 0, -2.75] },
+  gothel: { path: [[4.9, 0, -5.8], [5.4, 0, -4.7], [4.4, 0, -4.1], [3.3, 0, -4.3]], carry: [[4.6, 0, -5.75], [4.6, 0, -6.4]] },
 });
-const L = GARDEN_LAYOUT;
-const approach = createPathMover(L.father.walk);
+const L = GARDEN_LAYOUT, WALL_TOP = 1.13;
+const approach = createPathMover(L.father.walk), leaving = createPathMover(L.father.leave);
 const entrance = createPathMover(L.gothel.path);
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const turnPart = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
+const mix = (a, b, k) => a.map((value, i) => value + (b[i] - value) * k);
 const GOTHEL_SPOT = L.gothel.path.at(-1);
 
 export const GARDEN_POSE = {
@@ -45,7 +53,7 @@ export const GARDEN_POSE = {
 // spot so both faces read (three-quarter) in the closing two-shot.
 const FATHER_TO_WITCH = turnPart(yawTo(L.father.pick, GOTHEL_SPOT), yawTo(L.father.pick, GARDEN_POSE.position), .45);
 const WITCH_TO_FATHER = turnPart(yawTo(GOTHEL_SPOT, L.father.pick), yawTo(GOTHEL_SPOT, GARDEN_POSE.position), .45);
-const WITCH_TO_MOTHER = yawTo(GOTHEL_SPOT, L.mother.wall);
+const WITCH_TO_GATE = yawTo(GOTHEL_SPOT, [4.6, 0, -1.7]);
 const MOTHER_TO_GARDEN = yawTo(L.mother.wall, [4, 0, -2.9]);
 // Dame Gothel's story tap: a close-up while she folds her arms and wags a finger again.
 export const STERN_REPLAY = Object.freeze({
@@ -55,17 +63,27 @@ export const STERN_REPLAY = Object.freeze({
     { t: 3.8, look: [3.3, 1.6, -4.3], angle: .72, distance: 1.8, height: .35 },
   ],
 });
+/** Close-ups of what is small or far from the camera's spot (closeups.js). */
+const near = plan => closeUpPlan({ from: GARDEN_POSE, ...plan });
+export const GARDEN_CLOSEUPS = Object.freeze({
+  mother: near({ look: [-.85, 1.3, -4.2], angle: 1.33, distance: 2.3, height: .65, arrive: 1.3, stay: 2.6, back: 1.3 }),
+  'rapunzel-bed': near({ look: [2.2, .4, -3.1], angle: 1.6, distance: 1.9, height: 1.35, arrive: .9 }),
+  'wall-cat': near({ look: [6.6, 1.45, -1.7], angle: Math.PI + .9, distance: 1.35, height: .62, arrive: .9 }),
+  scarecrow: near({ look: [7, 1.45, -4.4], angle: -.72, distance: 1.95, height: .8, arrive: .9 }),
+  'garden-gate': near({ look: [4.6, .75, -1.7], angle: Math.PI - .5, distance: 1.7, height: 1.15, arrive: .9 }),
+  well: near({ look: [-1.9, 1.25, 2.6], angle: 2.15, distance: 3.1, height: 1.35, arrive: 1.9, stay: 2.5, back: 1.9, lift: 1.3 }),
+});
 export const gardenSceneGround = gardenGround;
 
 export function createGardenScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'garden'),
     renderScene: scene, ...GARDEN_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const { mesh, matte, round, facet, box } = kit;
-  setupSceneLighting(THREE, scene, {
+  const { round } = kit;
+  const { sun } = setupSceneLighting(THREE, scene, {
     sky: 0xf6b98a, fog: [26, 80], fogColor: 0xf0b48c,
-    hemisphere: [0xffd2b0, 0x6f6a72, 1.5],
-    sun: { color: 0xffa868, intensity: 1.9, position: [-10, 4.5, 2] },
+    hemisphere: [0xffd6b8, 0x77707c, 1.45],
+    sun: { color: 0xffb070, intensity: 2.25, position: [-10, 5.6, 2.6] },
   });
   // A dusk sky: violet overhead, warm orange at the horizon, the sun low in the west.
   addSkyDome(THREE, scene, { top: 0x7d7ab8, horizon: 0xffb47a, below: 0xf0b48c,
@@ -78,167 +96,201 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
   const father = createPerson(THREE, scene, kit, 'father', start.position[0], start.position[2], start.yaw, sound, { tapSound: 'sorry' });
   const first = entrance.progress(0);
   const gothel = createPerson(THREE, scene, kit, 'gothel', first.position[0], first.position[2], first.yaw, sound, { tapSound: 'wag' });
-  // Father's bundle of leaves (shown once he has picked it) and the witch's lantern.
-  const bundle = addGroup(THREE, father.grip, 'Bundle of rapunzel leaves');
-  for (let i = 0; i < 6; i++) {
-    const leaf = mesh(facet, matte(i % 2 ? 0x8ed05a : 0x5fae45), Math.cos(i) * .05, .05 + (i % 3) * .03, Math.sin(i) * .05, .05, .13, .03, bundle);
-    leaf.rotation.z = Math.cos(i) * .6;
-  }
-  // The witch's lantern: in her hand while she walks, then set down by her feet when
-  // she folds her arms. A warm light and a soft halo follow whichever one shows.
-  const buildLantern = (parent, name, x, y, z) => {
-    const group = addGroup(THREE, parent, name, x, y, z);
-    mesh(box, matte(0x3a3340), 0, .14, 0, .02, .1, .02, group);
-    mesh(box, new THREE.MeshBasicMaterial({ color: 0xffc75a }), 0, 0, 0, .085, .12, .085, group);
-    mesh(new THREE.ConeGeometry(.1, .08, 4), matte(0x3a3340), 0, .11, 0, 1, 1, 1, group).rotation.y = Math.PI / 4;
-    return group;
-  };
-  const lantern = buildLantern(gothel.grip, 'Witch’s lantern', 0, -.12, 0);
-  const setDown = buildLantern(scene, 'Lantern on the ground', GOTHEL_SPOT[0] - .35, .07, GOTHEL_SPOT[2] + .25);
-  const lanternLight = new THREE.PointLight(0xffb45a, 0, 4.5, 1.6);
+  // Father's bundle grows leaf by leaf as he picks. The witch carries her lantern, then sets
+  // it down by her feet; its warm light and soft halo go with it.
+  const bundle = addBundle(THREE, kit, father.grip);
+  const lanternHand = addGroup(THREE, gothel.grip, 'Lantern hand', 0, -.17, 0);
+  const { lantern, flame } = addLantern(THREE, kit, scene, 'Witch’s lantern', 0, 0, 0);
+  const lanternSpots = { ground: new THREE.Vector3(GOTHEL_SPOT[0] - .42, .07, GOTHEL_SPOT[2] + .28), arch: new THREE.Vector3(5.25, .07, -6.75) };
+  const lanternLight = new THREE.PointLight(0xffb45a, 0, 5, 1.6);
   lanternLight.name = 'Lantern light';
   scene.add(lanternLight);
-  const halo = new THREE.Mesh(round, new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .28, depthWrite: false }));
+  const halo = new THREE.Mesh(round, new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .24, depthWrite: false }));
   halo.name = 'Lantern halo';
   scene.add(halo);
-  const lanternSpot = new THREE.Vector3();
-  // Mother's baby girl, wrapped in a cream blanket, held in her folded arms.
-  const baby = addGroup(THREE, mother.object, 'Baby girl', 0, 1.14, .24);
-  mesh(round, matte(0xf4ead6), 0, 0, 0, .2, .11, .11, baby);
-  mesh(round, matte(0xf0c4a0), .13, .04, 0, .07, .07, .07, baby);
-  mesh(round, matte(0xe8a8b8), .15, .08, 0, .065, .045, .065, baby);
+  // The baby girl, in Mother's folded arms and, at the end of the film, in the witch's.
+  const baby = addBaby(THREE, kit, mother.object, 'Baby girl', 0, 1.14, .25);
+  const carried = addBaby(THREE, kit, gothel.object, 'Baby girl with the witch', 0, 1.25, .29);
+
+  // The low sun throws one soft shadow map over the garden. The houses and trees do not cast:
+  // their shadows would cover the whole scene.
+  sun.target.position.set(2, 0, -2.6);
+  sun.position.add(sun.target.position);
+  scene.add(sun.target);
+  for (const root of [mother.object, father.object, gothel.object, set.scarecrow, set.well, set.cat]) root.traverse(node => {
+    if (node.isMesh && node.material.visible !== false && !node.material.transparent) node.castShadow = true;
+  });
+  scene.getObjectByName('Vegetable beds').traverse(node => { if (node.isMesh) node.receiveShadow = true; });
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -7.5, right: 7.5, top: 6, bottom: -6, near: .5, far: 30 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -.0004;
+  sun.shadow.normalBias = .03;
+  sun.shadow.intensity = .55;
+  const shadows = createShadowClock(scene, sun);
 
   const clock = createStoryClock({ settle: S.settle, reducedMotion,
     ready: () => !gothel.busy && !father.busy });
+  const closeUps = createCloseUps();
   const sternAgain = createActionClock(STERN_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: STERN_REPLAY,
-    ready: () => clock.settled && !sternAgain.active,
+    ready: () => clock.settled && !sternAgain.active && !closeUps.active,
     playing: () => sternAgain.active,
-    start() { sternAgain.start(); sound('caught'); },
+    start() { sternAgain.start(); closeUps.block(STERN_REPLAY.duration); sound('caught'); },
     react() { gothel.onTap(); },
   });
   const wiggle = createActionClock(2.2), scare = createActionClock(2.4), purr = createActionClock(2.2);
-  const draw = createActionClock(2.5), swing = createActionClock(2.6);
-  let fatherHeading = start.yaw, gothelHeading = first.yaw, idle = 0, tail = 0;
+  const draw = createActionClock(2.5), swing = createActionClock(2.6), lull = createActionClock(2.8);
+  let fatherHeading = start.yaw, gothelHeading = first.yaw, motherHeading = L.mother.yaw, idle = 0, tail = 0;
 
   // The story, played by the film (garden-watch.js); at rest it is already over.
-  let filmAt = 0, storyAt = 0, was = 0;
+  let filmAt = 0, was = 0;
 
   function update(dt) {
     idle += dt;
     tail += dt * 2.2;
-    was = storyAt;
-    if (film.playing) storyAt = gardenStoryAt(filmAt);
-    const t = film.playing ? storyAt : clock.update(dt), again = sternAgain.update(dt), settled = !film.playing && clock.settled;
-    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
+    closeUps.update(dt);
+    const showing = film.playing, t = showing ? filmAt : clock.update(dt), again = sternAgain.update(dt), settled = !showing;
+    const passed = step => showing && was < step && t >= step;
+    // While the picture is dark at a cut, people stand at once where the next shot needs them.
+    const quick = showing && Object.values(CUTS).some(cut => passed(cut)) ? 100 : dt;
+    const act = (window, edge = .5) => (showing ? hold(t, window, edge) : 0);
     if (!reducedMotion()) {
-      if (passed(S.point[0])) sound('longing');
-      if (passed(S.climb[0])) sound('climb');
-      if (passed(S.pick[0] + .4)) sound('rustle');
-      if (passed(S.stern[0])) sound('caught');
-      if (passed(S.bow[0] + .3)) sound('sorry');
-      if (passed(S.claim[0] + .6)) sound('cradle');
+      if (passed(S.long[0])) sound('longing');
+      if (passed(S.up[0])) sound('climb');
+      for (const pluck of S.plucks) if (passed(pluck)) sound('rustle');
+      if (passed(S.stern[0] + .4)) sound('caught');
+      if (passed(S.bow[0])) sound('sorry');
+      if (passed(S.open[0])) sound('gate');
+      if (passed(S.rock[0] + 1)) sound('cradle');
     }
-    // Mother points at the garden and asks for the leaves. Later (out of sight while the
-    // camera is on the witch) she stands by the wall holding their baby girl.
-    const withBaby = settled || t >= S.baby;
-    baby.visible = withBaby;
-    if (withBaby) { mother.object.position.set(L.mother.wall[0], 0, L.mother.wall[2]); mother.object.rotation.y = MOTHER_TO_GARDEN; }
-    else { mother.object.position.set(L.mother.x, 0, L.mother.z); mother.object.rotation.y = L.mother.yaw; }
-    const pointing = withBaby ? 0 : hold(t, S.point, .6);
-    mother.pose(dt, withBaby
-      ? { cross: 1, bow: .35, expression: 'smile', talking: !settled && t > S.claim[0] + .4 && t < S.claim[1] }
-      : { point: pointing, talking: pointing > .5, expression: 'smile', cheek: .3 * hold(t, [S.pick[0], S.settle], .6) });
+    const atHome = showing && t >= CUTS.family && t < CUTS.goodbye, parted = showing && t >= CUTS.goodbye, taken = showing && t >= CUTS.taken;
 
-    // Father walks to the wall, climbs over, steps to the bed, crouches and picks.
-    let spot, facing;
-    if (settled || t >= S.step[1]) { spot = L.father.pick; facing = t >= S.bow[0] - .5 || settled ? FATHER_TO_WITCH : Math.PI * .92; }
-    else if (t < S.climb[0]) { const p = approach.progress(smooth(span(t, S.walk))); spot = p.position; facing = p.yaw; }
-    else if (t < S.climb[1]) {
-      const u = smooth(span(t, S.climb)), a = L.father.walk.at(-1), b = L.father.over;
-      spot = [a[0] + (b[0] - a[0]) * u, 0, a[2] + (b[2] - a[2]) * u]; facing = Math.PI;
-    } else {
-      const u = smooth(span(t, S.step)), a = L.father.over, b = L.father.pick;
-      spot = [a[0] + (b[0] - a[0]) * u, 0, a[2] + (b[2] - a[2]) * u]; facing = Math.PI * .92;
+    // Mother longs for the leaves and points at them. Once Father is caught she watches over
+    // the wall. Later she rocks their baby girl, and at the end she sees her go.
+    const byWall = settled || t >= CUTS.notice, lullaby = lull.update(dt), lulling = lullaby < 0 ? 0 : hold(lullaby, [.1, 2], .6);
+    const motherSpot = atHome ? L.mother.home : parted ? L.mother.goodbye : byWall ? L.mother.wall : [L.mother.x, 0, L.mother.z];
+    motherHeading = turnToward(motherHeading, atHome ? .5 : parted ? yawTo(L.mother.goodbye, L.gothel.carry[1]) : byWall ? MOTHER_TO_GARDEN : L.mother.yaw, quick, 3);
+    mother.object.position.set(...motherSpot);
+    mother.object.rotation.y = motherHeading;
+    baby.visible = settled || atHome;
+    const pointing = act(S.point, .7), longing = act(S.long, .8);
+    const rocking = .04 * Math.sin(idle * 1.5) + .12 * lulling * Math.sin(lullaby * 3.2);
+    baby.rotation.set(0, 0, rocking);
+    baby.position.y = 1.14 + .012 * Math.sin(idle * 1.5) + .03 * lulling;
+    mother.pose(dt, baby.visible
+      ? { cross: 1, bow: .4 + .25 * lulling, look: .15 + rocking, expression: 'smile', talking: lulling > .5 || act([S.rock[0] + 1, S.rock[1] - 2]) > .5 }
+      : byWall ? { cheek: .75, expression: 'sad', bow: .2 }
+        : { point: pointing, cheek: .8 * longing + .5 * act([15.5, 18], .8), talking: pointing > .5, expression: 'smile', bow: .25 * longing });
+
+    // Father: to the wall, up, a look round on top, down, and three good handfuls of leaves.
+    const walking = act([S.walk[0], S.walk[1] - .2], .3), up = smooth(span(t, S.up)), down = smooth(span(t, S.down));
+    const homeward = leaving.progress(smooth(span(t, S.leave)));
+    let spot = L.father.pick, facing = FATHER_TO_WITCH, lift = 0;
+    if (showing) {
+      if (t < S.up[0]) { const p = approach.progress(smooth(span(t, S.walk))); spot = p.position; facing = t < S.walk[0] - .8 ? L.mother.yaw : p.yaw; }
+      else if (t < S.step[0]) {
+        const over = smooth(span(t, S.across)), off = smooth(span(t, S.off));
+        spot = off > 0 ? mix(L.father.top, L.father.over, off) : mix(L.father.walk.at(-1), L.father.top, over);
+        lift = WALL_TOP * (up - down);
+        facing = Math.PI;
+      } else if (t < S.notice[0] + .5) { spot = mix(L.father.over, L.father.pick, smooth(span(t, S.step))); facing = t < S.step[1] - .2 ? 1.9 : Math.PI * .92; }
+      else if (parted) { spot = L.father.wall; facing = yawTo(spot, L.gothel.carry[1]); }
+      else if (t >= CUTS.family) { spot = L.father.home; facing = -.55; }
+      else if (t >= S.leave[0] - .4) { spot = homeward.position; facing = homeward.yaw; }
     }
-    const lift = settled ? 0 : 1.12 * Math.sin(Math.PI * Math.max(0, Math.min(1, span(t, S.climb))));
     father.object.position.set(spot[0], lift, spot[2]);
-    fatherHeading = settled ? FATHER_TO_WITCH : turnToward(fatherHeading, facing, dt, 3);
+    fatherHeading = settled ? FATHER_TO_WITCH : turnToward(fatherHeading, facing, quick, 3);
     father.object.rotation.y = fatherHeading;
-    const picking = settled ? 0 : hold(t, [S.pick[0], S.bow[0] - .2], .5);
-    const bowing = settled ? 0 : hold(t, S.bow, .6);
-    bundle.visible = settled || t > S.pick[0] + .9;
-    const noticing = settled ? 0 : hold(t, S.notice, .4);
+    const picking = act(S.pick, .6), reaching = S.plucks.reduce((sum, at) => sum + act([at - .6, at], .45), 0);
+    const bowing = act(S.bow, .7), noticing = act(S.notice, .5), showingOff = act(S.show, .45), peeking = act(S.peek, .35);
+    bundle.visible = settled || t > S.plucks[0];
+    bundle.scale.setScalar(settled ? 1 : .01 + .99 * S.plucks.reduce((sum, at) => sum + smooth((t - at) / .35), 0) / 3);
+    const going = act([S.leave[0], S.leave[1] - .3], .35);
+    // At rest he looks down now and then, ashamed.
+    const ashamed = settled ? hold(idle % 9, [2, 4.6], .8) : act([43.6, 46.4], .8);
     father.pose(dt, {
-      walk: settled ? 0 : hold(t, [S.walk[0], S.walk[1] - .1], .25) + hold(t, S.step, .2),
-      climb: settled ? 0 : hold(t, S.climb, .3), crouch: picking, reach: picking * (1 - .7 * smooth((t - S.pick[1] + .5) / .4)),
-      bow: bowing, hold: settled ? .4 : .5 * hold(t, [S.pick[1] - .5, S.settle + 1], .5),
-      lookUp: .5 * noticing, look: -.35 * noticing,
-      expression: noticing > .3 && t < S.stern[0] ? 'surprised' : t > S.stern[0] || settled ? 'sad' : 'smile',
-      talking: bowing > .6 && t < S.bow[1] - .4,
+      walk: walking + act([S.step[0], S.step[1] - .15], .25) + .9 * going,
+      climb: act([S.up[0] - .1, S.across[1] - .4], .35), crouch: Math.max(picking, .55 * peeking, .5 * act([S.down[1] - .1, S.down[1]], .25)),
+      reach: reaching, bow: bowing + .7 * ashamed + .25 * (atHome ? 1 : 0),
+      wave: act([CUTS.goodbye + .7, CUTS.taken - .2], .8), hold: settled ? .4 : parted || atHome ? 0 : .45 * smooth((t - S.show[0]) / .8) + .5 * showingOff,
+      look: peeking * .6 * Math.sin((t - S.peek[0]) * 5) - .3 * noticing * (1 - smooth((t - 33.6) / .6)) + (atHome ? .3 : 0), lookUp: .35 * showingOff + .3 * act([33, 35.5]),
+      expression: settled || parted ? 'sad' : noticing > .3 && t < 43.4 ? 'surprised' : t > 43 && t < S.release[0] + 1 ? 'sad' : 'smile',
+      talking: bowing > .6 && t < S.bow[1] - .5,
     });
 
-    // Dame Gothel steps out from behind the hedge with her lantern and folds her arms.
+    // Dame Gothel steps out from behind the hedge, sets her lantern down and folds her arms.
+    // She lets Father go, and at the end carries the baby home under the rose arch.
     const g = entrance.progress(settled ? 1 : smooth(span(t, S.appear)));
-    gothel.object.position.set(...g.position);
-    gothel.object.visible = settled || t > S.appear[0] - .05;
-    const claiming = settled ? 0 : hold(t, S.claim, .5);
-    const gFacing = settled ? WITCH_TO_FATHER : claiming > .2 ? WITCH_TO_MOTHER : t > S.appear[1] - .3 ? WITCH_TO_FATHER : g.yaw;
-    gothelHeading = settled ? WITCH_TO_FATHER : turnToward(gothelHeading, gFacing, dt, 3);
+    const carry = smooth(span(t, S.carry)), releasing = act(S.release, .6);
+    gothel.object.position.set(...(taken ? mix(...L.gothel.carry, carry) : g.position));
+    gothel.object.visible = settled || (t > S.appear[0] - .05 && (taken || t < CUTS.family));
+    const gFacing = taken ? Math.PI - .5 * smooth(span(t, [73.4, 75])) : settled ? WITCH_TO_FATHER : t > S.release[0] - .6 ? WITCH_TO_GATE : t > S.appear[1] - .5 ? WITCH_TO_FATHER : g.yaw;
+    gothelHeading = settled ? WITCH_TO_FATHER : turnToward(gothelHeading, gFacing, quick, 2.6);
     gothel.object.rotation.y = gothelHeading;
     const replay = again < 0 ? 0 : hold(again, [1.2, 4.4], .6);
-    const stern = Math.max(settled ? 1 : hold(t, [S.stern[0], S.settle + 1], .6), replay);
-    const wag = Math.max(settled ? 0 : hold(t, [S.stern[0] + 1.1, S.stern[0] + 2.4], .5), again < 0 ? 0 : hold(again, [2, 3.6], .5));
+    const stern = Math.max(settled ? 1 : act(S.stern, .7), replay);
+    const wag = Math.max(act(S.wag, .5), settled && again < 0 ? hold(idle % 9, [5.6, 7.4], .5) : 0, again < 0 ? 0 : hold(again, [2, 3.6], .5));
+    const placing = act(S.setDown, .45);
+    carried.visible = taken;
+    carried.rotation.z = .05 * Math.sin(idle * 1.4);
     gothel.pose(dt, {
-      walk: settled ? 0 : hold(t, [S.appear[0], S.appear[1] - .1], .3),
-      cross: stern * (1 - claiming), wag, point: claiming, hold: (1 - stern) * .55,
-      expression: stern > .3 && claiming < .5 ? 'angry' : undefined,
-      talking: (t > S.stern[0] + .4 && t < S.stern[0] + 2.4 && !settled) || (claiming > .6) || (again > 1.4 && again < 3.6),
+      walk: act([S.appear[0], S.appear[1] - .25], .35) + .7 * act([S.carry[0], S.carry[1] - .3], .35),
+      cross: taken ? 1 : stern, wag: taken ? 0 : wag, point: releasing,
+      reach: .7 * placing, bow: .8 * placing + (taken ? .5 * smooth(span(t, [74, 75.1])) : 0),
+      hold: showing && t < S.setDown[0] + .6 ? .55 * (1 - placing) : 0,
+      expression: taken ? 'smile' : stern > .3 ? 'angry' : undefined,
+      talking: act([S.wag[0] - .4, S.wag[1]]) > .5 || releasing > .6 || (taken && t > 75.2 && t < 77.8) || (again > 1.4 && again < 3.6),
     });
-    const inHand = stern < .5;
-    lantern.visible = inHand;
-    setDown.visible = !inHand && gothel.object.visible;
-    (inHand ? lantern : setDown).getWorldPosition(lanternSpot);
-    const shine = gothel.object.visible ? 1 : 0;
-    lanternLight.position.copy(lanternSpot);
-    lanternLight.intensity = 1.8 * shine * (1 + .06 * Math.sin(idle * 7));
-    halo.position.copy(lanternSpot);
-    halo.visible = shine > 0;
+    lanternHand.getWorldPosition(lantern.position);
+    if (taken) lantern.position.copy(lanternSpots.arch);
+    else lantern.position.lerp(lanternSpots.ground, settled ? 1 : smooth(span(t, [S.setDown[0] + .25, S.setDown[1]])));
+    const shine = gothel.object.visible ? settled ? 1 : smooth(span(t, [S.appear[0], S.appear[0] + 1])) : 0;
+    lantern.visible = halo.visible = shine > 0;
+    const flicker = 1 + .06 * Math.sin(idle * 7) + .04 * Math.sin(idle * 11.3);
+    flame.scale.set(.03, .05 * flicker, .03);
+    lanternLight.position.copy(lantern.position).y += .12;
+    lanternLight.intensity = 2.4 * shine * flicker;
+    halo.position.copy(lantern.position);
     halo.scale.setScalar(.2 + .015 * Math.sin(idle * 5));
 
     // Smoke, birds flying home, and fireflies that wake when the witch comes.
     moveGardenAir(set, idle, settled ? 1 : smooth(span(t, [S.appear[0], S.stern[0]])));
 
     // Props: leaves wiggle, the scarecrow swings, the cat stretches, the bucket, the gate.
-    const w = wiggle.update(dt);
+    const w = wiggle.update(dt), ripple = w < 0 ? 0 : hold(w, [0, 1.6], .5);
     set.rosettes.forEach((rosette, i) => {
-      const k = w < 0 ? 0 : hold(w, [0, 1.7], .4);
-      rosette.rotation.y = .05 * Math.sin(idle * .8 + i) + .5 * k * Math.sin(w * 6 + i);
-      rosette.scale.setScalar(1 + .25 * k);
+      const plucked = i > 10 && i < 14 ? act([S.plucks[i - 11] - .25, S.plucks[i - 11]], .25) : 0;
+      rosette.rotation.y = set.leafTurns[i] + .05 * Math.sin(idle * .8 + i) + .45 * ripple * Math.sin(w * 6 + i);
+      rosette.scale.setScalar(1 + .22 * ripple + .12 * ripple * Math.sin(w * 5 - i * .6) + .2 * plucked);
     });
     const sc = scare.update(dt), scK = sc < 0 ? 0 : hold(sc, [0, 1.9], .45);
-    set.scareArms.rotation.z = .35 * scK * Math.sin(sc * 5);
+    set.scareArms.rotation.z = .35 * scK * Math.sin(sc * 5) + .03 * Math.sin(idle * .9);
     set.scareHat.position.y = 1.95 + .25 * scK;
     set.crow.position.set(.08 + 1.2 * scK, .3 + .9 * scK, 0);
-    set.crow.rotation.y = 2 * scK;
+    set.crow.rotation.y = 2 * scK + .25 * Math.sin(idle * .6);
     const pr = purr.update(dt), prK = pr < 0 ? 0 : hold(pr, [0, 1.7], .45);
     set.catBody.position.y = .08 * prK;
-    set.catHead.rotation.x = -.35 * prK;
+    set.catHead.rotation.set(-.35 * prK, .3 * Math.sin(idle * .5) * (1 - prK), 0);
     set.catTail.rotation.x = -.3 - .9 * prK + .15 * Math.sin(tail);
     const dr = draw.update(dt), drK = dr < 0 ? 0 : hold(dr, [0, 1.8], .6);
     set.bucket.position.y = 1.35 - .8 * drK;
-    const sw = swing.update(dt), swK = sw < 0 ? 0 : hold(sw, [0, 1.9], .6);
+    const sw = swing.update(dt), swK = Math.max(sw < 0 ? 0 : hold(sw, [0, 1.9], .6), act([S.open[0], F.family + .2], .9));
     set.door.rotation.y = -1.4 * swK;
+    shadows.update(dt);
+    was = t;
   }
 
   function rewind() {
-    filmAt = storyAt = was = 0;
-    idle = 0;
-    tail = 0;
+    filmAt = was = 0;
+    idle = tail = 0;
     fatherHeading = start.yaw;
     gothelHeading = first.yaw;
-    for (const action of [clock, sternAgain, storyTap, wiggle, scare, purr, draw, swing]) action.reset();
+    motherHeading = L.mother.yaw;
+    shadows.reset();
+    for (const action of [clock, sternAgain, storyTap, closeUps, wiggle, scare, purr, draw, swing, lull]) action.reset();
     for (const actor of [mother, father, gothel]) actor.reset();
   }
   const film = createGardenFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
@@ -250,13 +302,15 @@ export function createGardenScene({ THREE, scene, audio, reducedMotion = () => f
   }
   reset();
   mergeRigidParts(THREE, scene);
+  // A tap during a reaction only sounds again: starting over would make the thing jump.
+  const play = (action, cue) => () => { if (!action.active) action.start(); sound(cue); };
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
-    onTap() { action.start(); sound(cue); } });
+    ...closeUps.target(GARDEN_CLOSEUPS[id], play(action, cue)) });
   return Object.assign(template.complete({
     update, reset, music: MUSIC.garden,
     tapTargets: [
       { ...gothel, cinematic: storyTap.cinematic, onTap: storyTap.onTap },
-      father, mother,
+      father, { ...mother, ...closeUps.target(GARDEN_CLOSEUPS.mother, play(lull, 'cradle')) },
       prop('rapunzel-bed', set.rapunzel, 1.3, .2, wiggle, 'leaves'),
       prop('scarecrow', set.scarecrow, .8, 1.3, scare, 'scarecrow'),
       prop('wall-cat', set.cat, .55, .3, purr, 'meow'),
