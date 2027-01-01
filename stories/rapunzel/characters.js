@@ -5,7 +5,7 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createWalkCycle, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
-import { dressFather, dressGothel, dressMother, swingClothes } from './wardrobe.js';
+import { dressFather, dressGothel, dressMother, dressRapunzel, swingClothes } from './wardrobe.js';
 
 // The cast of Rapunzel: original designs (not a film's look). Every figure is a
 // Universal Humanoid with a dress, cloak, hat or apron of its own on the rig's joints.
@@ -25,7 +25,7 @@ const PEOPLE = {
  * one frame; channels default to 0:
  *   sit (legs out in front, as when falling on his seat), walk, bow, point (right arm straight out), cross (arms folded, stern), wag (a finger
  *   raised and shaking), crouch, reach (a hand down to the ground), climb (hands up a
- *   wall or a braid), cheek, think, open (arms wide), look (head turn), lookUp,
+ *   wall or a braid), haul (-1..1: which hand and foot is higher while climbing), cheek, think, open (arms wide), look (head turn), lookUp,
  *   wave (left hand), hold (the right hand up in front, holding something), ride (seated
  *   astride a horse, the reins in both hands), ear (the left hand cupped by the ear),
  *   expression ('smile' | 'sad' | 'surprised' | 'angry'), talking, closed.
@@ -51,22 +51,10 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
   const { mesh, matte, box, round } = kit;
   const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
   const scale = height / 1.82;
-  const joints = Object.fromEntries(['hips', 'spine', 'chest', 'head', 'rightKnee'].map(key => [key, rig.joints.get(key)]));
-  const DRESS = { mother: dressMother, father: dressFather, gothel: dressGothel };
+  const joints = Object.fromEntries(['hips', 'spine', 'chest', 'head', 'rightKnee', 'leftShoulder', 'rightShoulder'].map(key => [key, rig.joints.get(key)]));
+  const DRESS = { rapunzel: dressRapunzel, mother: dressMother, father: dressFather, gothel: dressGothel };
   const clothes = DRESS[id]?.(THREE, kit, joints, scale) ?? {};
-  if (id === 'rapunzel') {
-    // A long skirt from the waist to just above the ankles, with a hem band.
-    const skirt = new THREE.CylinderGeometry(.19 * scale, .33 * scale, .84 * scale, 12);
-    mesh(skirt, matte(dress), 0, -.36 * scale, 0, 1, 1, .82, hips);
-    mesh(new THREE.CylinderGeometry(.335 * scale, .34 * scale, .06, 12), matte(0xe9dcb8),
-      0, -.76 * scale, 0, 1, 1, .82, hips);
-  }
-  if (id === 'rapunzel') {
-    // A cream apron, a laced bodice and a ribbon round the end of her hair.
-    mesh(box, matte(0xf1e4c4), 0, -.32, .17, .3, .66, .03, hips).rotation.x = -.18;
-    for (let i = 0; i < 3; i++) mesh(box, matte(0xd8b46a), 0, .04 - i * .07, .13, .12, .012, .012, chest);
-    mesh(round, matte(0xf1e4c4), 0, .16, -.13, .05, .05, .04, head);
-  } else if (id === 'prince') {
+  if (id === 'prince') {
     // A feathered cap (left off with `hat: false`, when a scene moves it on its own),
     // a short brick-red cape and a gold belt.
     if (hat) addPrinceHat(THREE, kit, head);
@@ -102,7 +90,7 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
     get busy() { return tap.active; },
     onTap() { tap.trigger(); sound(tapSound); },
     reset() { time = 0; waving = 0; gait.reset(); tap.reset(); face.reset(); },
-    pose(dt, { walk = 0, bow = 0, point = 0, cross = 0, wag = 0, crouch = 0, reach = 0, climb = 0, cheek = 0,
+    pose(dt, { walk = 0, bow = 0, point = 0, cross = 0, wag = 0, crouch = 0, reach = 0, climb = 0, haul = 0, cheek = 0,
       think = 0, open = 0, sit = 0, look = 0, lookUp = 0, wave = 0, hold = 0, ride = 0, ear = 0, expression, talking = false, closed = false } = {}) {
       time += dt;
       waving += dt * 6;
@@ -128,8 +116,11 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
       // Crouching low, with knees bent.
       rig.root.position.y -= .42 * crouch * scale;
       for (const side of ['left', 'right']) {
-        turn(`${side}Hip`, -1.05 * crouch - .5 * climb);
-        turn(`${side}Knee`, 1.6 * crouch + .7 * climb);
+        const high = (side === 'left' ? 1 : -1) * haul * climb;
+        turn(`${side}Hip`, -1.05 * crouch - .5 * climb + .4 * high);
+        turn(`${side}Knee`, 1.6 * crouch + .7 * climb - .45 * high);
+        turn(`${side}Shoulder`, -.38 * high);
+        turn(`${side}Elbow`, .5 * Math.min(0, high));
         turn(`${side}Ankle`, -.45 * crouch);
       }
       // Arms: folded (stern), straight pointing, a finger wagging, reaching down,
