@@ -2,7 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { hash2, pickTone } from '../../core/terrain.js';
 import { createPainter } from './painted.js';
 import { leafGeometry } from './garden-props.js';
-import { cloth, drape } from './wardrobe.js';
+import { cloth, drape } from '../../core/cloth.js';
 
 // The stone tower itself (scenes 2, 4 and 8): courses of cut stone on a mossy foot, a wider
 // room at the top on corbels, one arched window with shutters and flowers, a shingled roof
