@@ -57,8 +57,8 @@ test('birthday visual finish retains opaque animated water, soft gradients and b
   } finally { loader.unload(); }
 });
 
-test('storm and dawn keep legacy sea and ship visuals', () => {
-  for (const index of [3, 9]) {
+test('dawn keeps legacy sea and ship visuals', () => {
+  for (const index of [9]) {
     const { loader, scene } = buildScene(factories, index);
     try {
       const world = scene.scene;

@@ -9,11 +9,11 @@ const TAU = Math.PI * 2;
 
 /** A wooden plank riding the waves. Taps alternate: tossed up with a flip, then spun round. */
 export function createPlank(ctx, { id, x, z, yaw = 0, length = 1.9 }) {
-  const { THREE, scene, kit, sea, splash, sound = () => {}, reducedMotion = () => false } = ctx;
+  const { THREE, scene, kit, sea, finish, splash, sound = () => {}, reducedMotion = () => false } = ctx;
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, `Plank ${id}`, x, 0, z, yaw);
   const board = addGroup(THREE, root, 'Plank board');
-  mesh(kit.box, matte(0x8a5f3e), 0, 0, 0, length, .12, .42, board);
+  mesh(kit.box, finish?.wood(0x8a5f3e) ?? matte(0x8a5f3e), 0, 0, 0, length, .12, .42, board);
   mesh(kit.box, matte(0x6b4630), -length * .3, .07, 0, .08, .03, .44, board);
   mesh(kit.box, matte(0x6b4630), length * .3, .07, 0, .08, .03, .44, board);
   for (const px of [-length * .3, length * .3]) for (const pz of [-.12, .12]) mesh(kit.round, matte(0x40464d), px, .09, pz, .025, .02, .025, board);
@@ -51,8 +51,8 @@ export function createPlank(ctx, { id, x, z, yaw = 0, length = 1.9 }) {
  * The prince floating on his back in the waves, eyes closed and calm, a little
  * way from the Little Mermaid. Tap: he rocks from side to side on the swell.
  */
-export function createFloatingPrince({ THREE, scene, sea, splash, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0 }) {
-  const prince = createPrinceCharacter({ expression: 'neutral' });
+export function createFloatingPrince({ THREE, scene, sea, splash, sound = () => {}, reducedMotion = () => false }, { x, z, yaw = 0, pilot = false }) {
+  const prince = createPrinceCharacter({ expression: 'neutral', pilot });
   const root = addGroup(THREE, scene, 'Prince in the waves', x, 0, z, yaw);
   const body = addGroup(THREE, root, 'Prince floating');
   body.add(prince.root);
@@ -105,7 +105,7 @@ export function createFloatingPrince({ THREE, scene, sea, splash, sound = () => 
  * broken beams, all in one instanced draw call. Not tap targets (the big planks are).
  * `keepOut` lists circles {x, z, r} to leave clear.
  */
-export function createDebris({ THREE, scene, sea, reducedMotion = () => false }, { count = 26, seed = 4, keepOut = [] } = {}) {
+export function createDebris({ THREE, scene, sea, finish, reducedMotion = () => false }, { count = 26, seed = 4, keepOut = [] } = {}) {
   let s = seed;
   const random = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
   const woods = [0x8a5f3e, 0x6b4630, 0x9c7048, 0x5a3b28].map(color => new THREE.Color(color));
@@ -117,7 +117,7 @@ export function createDebris({ THREE, scene, sea, reducedMotion = () => false },
     const kind = kinds[pieces.length % kinds.length];
     pieces.push({ x, z, yaw: random() * TAU, size: new THREE.Vector3(...kind).multiplyScalar(.85 + random() * .3), phase: random() * TAU, spin: (random() - .5) * .3 });
   }
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ flatShading: true }), count);
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), finish?.wood(0xffffff) ?? new THREE.MeshLambertMaterial({ flatShading: true }), count);
   mesh.name = 'Floating wreckage';
   mesh.frustumCulled = false;
   pieces.forEach((piece, i) => mesh.setColorAt(i, woods[i % woods.length]));
