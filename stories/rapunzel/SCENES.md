@@ -99,6 +99,10 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 - File: `fall-scene.js`.
 - `createTowerClearing` warna malam. Malam berangin tanpa petir. Kamera melihat dari timur.
 - Kepang yang sudah digunting diikat Dame Gothel pada kait di jendela (`createBraid` dipasang di `Window hook`). Topi pangeran dibuat terpisah (`addPrinceHat`, `createPerson(..., { hat: false })`) supaya bisa terbang.
+- Langkah `FALL_STEPS` memakai detik film. Pangeran berpindah tempat hanya saat ganti shot (`CUTS`): puncak menara, meluncur, dan semak.
+- Ia jatuh pelan dan duduk di semak mawar. Jangan memperlihatkan luka: cukup mata terpejam, tangan di pipi, lalu meraba jalan dengan ranting.
+- Semak = `addFlowerBush` + ranting berduri (`Thorny canes`). Daun dan kelopak yang tertiup angin masing-masing satu instanced mesh.
+- Close-up saat diketuk: `FALL_CLOSEUPS` (penyihir, kuda, semak, topi, burung hantu). Mengetuk pangeran memutar `FEEL_REPLAY`.
 
 ### Scene 9: Found by a Song (`found`)
 

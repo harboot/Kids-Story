@@ -1,26 +1,27 @@
-// The film of scene 8 (docs/WATCH.md): the prince calls in the windy night, climbs,
-// finds Dame Gothel waiting, drops into the thorn bush and walks away with his eyes
-// shut. fall-scene.js plays the story's own steps; the film says how fast.
-import { createFilm, timeMap } from '../../core/story-watch.js';
+// The film of scene 8 (docs/WATCH.md): on a windy night the prince calls and climbs, but
+// Dame Gothel waits at the window; he slides down, lets go and drops into the rose bush,
+// and wanders away with his eyes shut, feeling his way with a branch. No hurt is shown. The
+// acting is in fall-scene.js (FALL_STEPS), in the film's own seconds.
+import { createFilm } from '../../core/story-watch.js';
 
-/** When each part starts (seconds). */
-export const FALL_FILM = Object.freeze({ call: 0, braid: 9, climb: 18, witch: 27, gone: 36, slide: 45, drop: 52, lost: 61, end: 74 });
+/** When each shot starts (seconds). At `top`, `slide` and `bush` the prince has changed place in the dark. */
+export const FALL_FILM = Object.freeze({ night: 0, call: 6.5, braid: 13, climb: 19, top: 25.5, gone: 31.5, heart: 37.5, slide: 43.5, bush: 49.5, eyes: 55.5, branch: 61.5, away: 67.5, end: 76 });
 const F = FALL_FILM;
-/** [film seconds, story seconds]. */
-export const FALL_FILM_MAP = Object.freeze([[0, 0], [9, 1.8], [18, 4], [27, 6.3], [36, 7.4], [45, 8.4], [52, 9.3], [53.8, 9.9], [61, 10.7], [74, 13]]);
-export const fallStoryAt = timeMap(FALL_FILM_MAP);
 
 export function createFallFilm({ at, start }) {
   const shots = [
-    { at: F.call, look: [-1.1, 1.75, 2.05], angle: -2.2, distance: 2.2, height: 0.3 },
-    { at: F.braid, look: [0, 5.2, 1.1], angle: -.5, distance: 8, height: -2.2 },
-    { at: F.climb, look: [.06, 3.2, 1.5], angle: 1.5, distance: 4.2, height: 0.5 },
-    { at: F.witch, look: [0, 9.4, .7], angle: .35, distance: 3.8, height: -0.6 },
-    { at: F.gone, look: [.05, 4.9, 1.5], angle: 1.3, distance: 3.6, height: 0.3 },
-    { at: F.slide, look: [.3, 2.8, 1.8], angle: 1, distance: 6, height: 0.5 },
-    { at: F.drop, look: [.9, 1.2, 2.5], angle: .8, distance: 3.6, height: 0.8 },
-    { at: F.lost, look: [2.3, 1.5, 3.8], angle: .7, distance: 3, height: 0.3 },
+    { at: F.night, look: [.6, 4.8, 0], angle: .42, distance: 10, height: -1.9, drift: .1 },
+    { at: F.call, look: [-1.08, 1.76, 2.02], angle: .62, distance: 2.5, height: .05, push: .1 },
+    { at: F.braid, look: [0, 5.4, 1.1], angle: .45, distance: 8, height: -2.3, drift: .1 },
+    { at: F.climb, look: [.06, 3.6, 1.5], angle: 1.3, distance: 4.8, height: -.4, drift: .14 },
+    { at: F.top, look: [.05, 8.75, 1.05], angle: .85, distance: 3.1, height: .2, push: .12 },
+    { at: F.gone, look: [0, 9.35, .6], angle: .2, distance: 2.5, height: -.15, push: .12 },
+    { at: F.heart, look: [.06, 7.75, 1.5], angle: 1.25, distance: 2.2, height: .15, push: .12 },
+    { at: F.slide, look: [.35, 2.7, 1.9], angle: .95, distance: 6, height: .4 },
+    { at: F.bush, look: [.9, 1.15, 2.45], angle: .75, distance: 3.1, height: .75, push: .1 },
+    { at: F.eyes, look: [1.6, 1.5, 2.95], angle: .72, distance: 2.5, height: .2, drift: .12 },
+    { at: F.branch, look: [2.3, 1.3, 3.8], angle: .95, distance: 3, height: .3, drift: .12 },
+    { at: F.away, look: [3.3, 1.9, 4.7], angle: .74, distance: 6.3, height: .5, drift: .12 },
   ];
-  return createFilm({ drift: .16, duration: F.end, shots, act: t => { at(t); }, start,
-    captionTimes: [F.call, F.braid, F.climb, F.witch, F.gone, F.slide, F.drop, F.lost] });
+  return createFilm({ drift: .14, duration: F.end, shots, act: t => { at(t); }, start, captionTimes: shots.map(shot => shot.at) });
 }

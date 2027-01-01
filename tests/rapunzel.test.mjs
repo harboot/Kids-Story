@@ -9,12 +9,11 @@ import { CLIMB_CLOSEUPS, CLIMB_LAYOUT, CLIMB_POSE, CLIMB_REPLAY, CLIMB_STEPS, PR
 import { FRIEND_CLOSEUPS, FRIEND_LAYOUT, FRIEND_POSE, FRIEND_STEPS, RUNGS, WEAVE_REPLAY, friendGround } from '../stories/rapunzel/friend-scene.js';
 import { SCISSORS_REPLAY, SNIP_CLOSEUPS, SNIP_POSE, SNIP_STEPS, snipGround } from '../stories/rapunzel/snip-scene.js';
 import { AWAY_CLOSEUPS, AWAY_LAYOUT, AWAY_POSE, AWAY_STEPS, EVENING_SONG_REPLAY, SING_YAW, awayGround } from '../stories/rapunzel/away-scene.js';
-import { FALL_LAYOUT, FALL_POSE, FALL_STEPS, FEEL_REPLAY, LOST_YAW, TOP_CLIMB, fallGround } from '../stories/rapunzel/fall-scene.js';
+import { FALL_CLOSEUPS, FALL_LAYOUT, FALL_POSE, FALL_STEPS, FEEL_REPLAY, LOST_YAW, TOP_CLIMB, fallGround } from '../stories/rapunzel/fall-scene.js';
 import { FOUND_LAYOUT, FOUND_POSE, FOUND_STEPS, RIDE_YAW, TEARS_REPLAY, foundGround } from '../stories/rapunzel/found-scene.js';
 import { DANCE_REPLAY, HOME_LAYOUT, HOME_POSE, HOME_REST, HOME_STEPS, homeGround } from '../stories/rapunzel/home-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-import { FALL_FILM_MAP } from '../stories/rapunzel/fall-watch.js';
 import { FOUND_FILM_MAP } from '../stories/rapunzel/found-watch.js';
 import { HOME_FILM_MAP } from '../stories/rapunzel/home-watch.js';
 
@@ -319,7 +318,7 @@ test('Rapunzel walks into the empty valley, builds her home, a sparrow lands on 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`Windy night cameras clear the tower, bush and pines at scale ${scale}`, () => {
-  for (const plan of [FEEL_REPLAY]) assertCameraClear(plan, fallGround, 30, scale, FALL_POSE);
+  for (const plan of [FEEL_REPLAY, ...Object.values(FALL_CLOSEUPS)]) assertCameraClear(plan, fallGround, 30, scale, FALL_POSE);
 });
 
 test('The prince climbs, the witch leans out, he drops softly into the bush, and stands with his eyes shut', () => {
@@ -330,24 +329,25 @@ test('The prince climbs, the witch leans out, he drops softly into the bush, and
   const gothel = scene.scene.getObjectByName('Dame Gothel');
   const cap = scene.scene.getObjectByName('Prince’s hat');
   let backZ;
-  const clock = { t: 0 };
+  const clock = { t: 0 }, SCRIPT = [[0, 0], [FALL_STEPS.settle, FALL_STEPS.settle]]; // the film's own seconds
   scene.watch.start();
   scene.update(1 / 60);
   backZ = gothel.position.z;
-  watchTo(scene, clock, FALL_FILM_MAP, FALL_STEPS.reveal[0]);
+  watchTo(scene, clock, SCRIPT, FALL_STEPS.reveal[0]);
   assert.ok(prince.position.y > TOP_CLIMB - .2, 'he has climbed high');
   let parent = cap.parent; while (parent && parent.name !== 'Prince') parent = parent.parent;
   assert.ok(parent, 'his cap is on his head');
-  watchTo(scene, clock, FALL_FILM_MAP, FALL_STEPS.drop[0]);
+  watchTo(scene, clock, SCRIPT, FALL_STEPS.drop[0]);
   assert.ok(gothel.position.z > backZ + .5, 'the witch has stepped to the window');
   assert.ok(cues.includes(SOUNDS.caught));
-  watchTo(scene, clock, FALL_FILM_MAP, FALL_STEPS.feel[0]);
+  watchTo(scene, clock, SCRIPT, FALL_STEPS.feel[0]);
   const landed = FALL_LAYOUT.prince.landed;
   assert.ok(Math.abs(prince.position.y) < 1e-6 && Math.hypot(prince.position.x - landed[0], prince.position.z - landed[2]) < 1e-6, 'he is down by the bush');
   assert.equal(cap.parent, scene.scene, 'his cap has flown off');
-  watchTo(scene, clock, FALL_FILM_MAP, FALL_STEPS.settle);
-  assert.ok(Math.abs(prince.rotation.y - LOST_YAW) < 1e-6);
+  watchTo(scene, clock, SCRIPT, FALL_STEPS.settle - .1);
+  assert.ok(prince.position.z > FALL_LAYOUT.prince.wander[2] + 2, 'he wanders off');
   scene.reset();
+  assert.ok(Math.abs(prince.rotation.y - LOST_YAW) < 1e-6);
   const target = scene.tapTargets.find(entry => entry.id === 'prince');
   assert.ok(target.cinematic());
   target.onTap();
