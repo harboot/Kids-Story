@@ -43,7 +43,7 @@ const scenes = Object.freeze([Object.freeze({
   id: 'climb',
   title: 'The Prince Climbs',
   text: 'When the witch had gone, the prince called, “Rapunzel, Rapunzel, let down your hair!” And up he climbed.',
-  narration: Object.freeze(['The witch walked home with her empty basket.', 'Up in the tower, the braid went back inside.', 'The prince peeked out from behind a bush.', 'When the witch was gone, he stepped out.', '“Rapunzel, let down your hair!” he called.', 'Rapunzel leaned out. Who could that be?', 'Down, down came the long golden braid.', 'The prince held on tight and climbed up.']),
+  narration: Object.freeze(['That evening, the witch went home through the trees.', 'Up in the tower, the golden braid went back inside.', 'But someone had seen it all. It was the prince!', 'He waited until the woods were quiet.', 'Then he tiptoed to the foot of the tower.', '“Rapunzel, Rapunzel, let down your hair!”', 'Rapunzel looked out. Whose voice was that?', 'Down, down came the long golden braid.', 'The prince took hold with both hands.', 'Hand over hand, up and up he went.', 'At the window, two surprised faces met.']),
 }), Object.freeze({
   id: 'friend',
   title: 'A Friend in the Tower',

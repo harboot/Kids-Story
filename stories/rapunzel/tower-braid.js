@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { smooth } from '../../core/story-timeline.js';
 import { createPainter } from './painted.js';
 
 // Rapunzel's braid outside the tower (scenes 2, 4 and 8) and the coil of it in her hand.
@@ -84,4 +85,13 @@ export function addBraidCoil(THREE, parent, glow = 1) {
   }
   painter.mesh('Coiled hair', coil, hairMaterial(glow));
   return coil;
+}
+
+/**
+ * Climbing hand over hand: at `u` (0..1) of a climb in `pulls` hauls, how far up (0..1) the
+ * climber is, in little surges, and which hand is higher (`haul` for a person's pose).
+ */
+export function handOverHand(u, pulls) {
+  const k = Math.max(0, Math.min(1, u)), phase = k * pulls * Math.PI;
+  return { up: smooth(Math.min(1, k * 12)) * (k - .75 * Math.sin(phase * 2) / (pulls * Math.PI * 2)), haul: k > 0 ? Math.cos(phase) * smooth(k * 14) : 0 };
 }
