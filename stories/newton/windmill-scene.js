@@ -52,7 +52,7 @@ export function createWindmillScene({ THREE, scene, audio, reducedMotion = () =>
   const film = createWindmillFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const windStory = createActionClock(WIND_STORY.end, { onEnd() { resetTravel(isaac.travel); miller.run = miller.cheer = 0; roof.wind.strength = 1; } });
   const story = createStoryTap({ plan: WIND_CINEMATIC, ready: () => !film.playing && !windStory.active && !isaac.busy, playing: () => windStory.active,
-    start: () => windStory.start(), react: () => isaac.onTap() });
+    start: () => { heading = isaac.object.rotation.y; windStory.start(); }, react: () => isaac.onTap() });
   let heading = L.isaac.yaw;
 
   /** Miller's place in the wheel, where he stays once play starts. */
