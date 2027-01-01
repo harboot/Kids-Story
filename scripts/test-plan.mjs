@@ -99,6 +99,10 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
       for (const [name, source] of Object.entries(tests)) if (source.includes(`models/${model}/`)) files.add(name);
       continue;
     }
+    if (file.startsWith('music/')) { // the music page: apart from the stories too
+      for (const [name, source] of Object.entries(tests)) if (source.includes('../music/')) files.add(name);
+      continue;
+    }
     const story = storyOf(file);
     // CORE, the shell, the catalog, test helpers and anything unknown can affect every story.
     if (stories.includes(story)) touched.add(story);

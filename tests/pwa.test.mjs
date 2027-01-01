@@ -320,6 +320,16 @@ test('static cache lookups are exact and deep links still open the cached app', 
   assert.equal(h.downloaded.length, 2, 'deep link needs no network');
 });
 
+test('the music page opens its own page, also offline, and its songs come from the network', async () => {
+  const h = workerHarness(['./index.html', './music/index.html']);
+  await h.install();
+  const go = (path, mode = 'navigate') => ({ path, mode, url: 'https://example.test/' + path, method: 'GET' });
+  assert.match(await (await h.request(go('music/'))).text(), /id="picture"/);
+  const moved = await h.request(go('music'));
+  assert.deepEqual([moved.status, moved.headers.get('location')], [302, 'https://example.test/music/']);
+  assert.equal(h.request(go('music/songs/kimci-ceria.mp3', 'cors')), undefined, 'left to the browser');
+});
+
 test('waiting activation is gated and old clients keep exact release assets after worker restart', async () => {
   const h = workerHarness(['./index.html', './story.js', './style.css'], { previous: 'fingerprinted' });
   await h.install();
