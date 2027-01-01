@@ -1,94 +1,123 @@
-import { createTreasureScene } from './treasure-scene.js';
+import { createSceneKit } from '../../core/scene-kit.js';
 import { disposeObjectTree } from '../../core/scene-loader.js';
-import { seaFloorHeight } from './sea-floor.js';
+import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createStorySound } from './audio.js';
+import { createGrotto, grottoHeight } from './puzzle-grotto.js';
+import { createMermaid, MERMAIDS } from './mermaids.js';
+import { createCrab, createStarfish } from './seabed-creatures.js';
+import { createChest, createMirror, createMusicBox, createSpoon } from './treasures.js';
 
-// A puzzle-specific arrangement in the existing Scene 2 underwater setting.
-export function createMermaidPuzzle({ THREE, audio, reducedMotion }) {
-  const scene=new THREE.Scene();
+// The puzzle of the closing page: seven things of scene 2 go back to their places in the
+// Little Mermaid's treasure grotto. Each is the scene's own live model, so a placed item
+// plays the same reaction as in the story (the mermaid, the chest and the mirror add to it here).
+const TAU = Math.PI * 2;
+const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - (b - edge)) / edge));
+
+/** In the order of the box: [x, z], the longest side, the rotation, and how high it floats. */
+export const PUZZLE_PLACES = Object.freeze({
+  spoon: { at: [-1.05, 1.6], size: 1.65, rotation: [.95, .5, 0] },
+  mirror: { at: [2.35, -2.45], size: 2.1, rotation: [0, -.25, 0] },
+  'music-box': { at: [-2.9, -.35], size: 1.5, rotation: [0, .35, 0] },
+  chest: { at: [-2.45, -2.5], size: 1.75, rotation: [0, .3, 0] },
+  crab: { at: [3.1, -.3], size: 1.6, rotation: [0, -.3, 0] },
+  starfish: { at: [1.05, 1.5], size: 1.3, rotation: [1, 0, 0] },
+  hero: { at: [0, -.75], size: 3, rotation: [0, 0, 0], float: .2 },
+});
+export const SWIM_TIME = 2.6;
+
+export function createMermaidPuzzle({ THREE, audio, reducedMotion = () => false }) {
+  const scene = new THREE.Scene();
   try {
-    const storyScene=createTreasureScene({ THREE, scene, audio, reducedMotion });
-    const objects=storyScene.puzzlePieces;
-    // The same arrangement is used in both orientations.
-    // Stone tops follow the actual sand height. Every piece rests on its own stone.
-    const definitions=[
-      ['spoon',[-2.0,1.4],2.2,.4,1.2],
-      ['mirror',[2.3,1],2.2,-.2,.85],
-      ['music-box',[-3.6,-1.1],2.25,.2,1.15],
-      ['chest',[-2.3,-2.5],2.4,.35,1.25],
-      ['crab-1',[3.6,-1.1],1.9,-.4,1.0],
-      ['starfish-1',[1.3,2.2],2,0,1.1],
-      ['hero',[0,-1.0],3,0,1.05],
-    ];
-    const pieces=definitions.map(([id,[x,z],size,yaw,radius])=>({id,object:objects[id],position:[x,seaFloorHeight(x,z)+.22,z],size,yaw,radius,grounded:true,snapPixels:90}));
-    if(pieces.some(p=>!p.object)) throw new Error('Missing Scene 2 puzzle model');
-    // Keep the original backdrop, but clear obstructions and all original story actors.
-    const hide=Object.values(objects).map(object=>object.parent?.name?.startsWith('Fish school') ? object.parent : object);
-    scene.traverse(object=>{if(['Light ray','Kelp','Kelp segments','Rock cliffs','Sea palace','Coral garden','Pebbles','Water dome'].includes(object.name))hide.push(object);});
-    const backgroundFish=[];
-    return {
-      scene, pieces, hide,
-      camera:{position:[0,4.7,9.6],target:[0,1.1,0],fov:42,yawLimit:.85},
-      createDecor(target,items) {
-        target.background=new THREE.Color(0x55b9d2);
-        const stoneGeo=new THREE.CylinderGeometry(1,1.1,.24,12);
-        const stoneMat=new THREE.MeshStandardMaterial({color:0x8da8a4,roughness:.9,flatShading:true});
-        for(const item of items) {
-          const {position,radius}=item.piece;
-          const stone=new THREE.Mesh(stoneGeo,stoneMat);
-          stone.name='Treasure stone'; stone.position.set(position[0],position[1]-.12,position[2]);
-          stone.scale.set(radius,1,radius*.78); target.add(stone);
-        }
-        // Coral and rounded plants frame the play area without crossing target positions.
-        const coralGeo=new THREE.SphereGeometry(1,12,8);
-        const colors=[0xff8e9f,0xffc67e,0xb6a5e9,0x74c6ae];
-        const locations=[[-5.7,-3.9],[5.7,-3.9],[-6.2,0],[6.2,0],[-5,-5.5],[5,-5.5]];
-        locations.forEach(([x,z],i)=>{
-          const y=seaFloorHeight(x,z), group=new THREE.Group();
-          group.position.set(x,y,z);
-          const stone=new THREE.Mesh(new THREE.SphereGeometry(.65,10,7),stoneMat);
-          stone.scale.set(1,.38,.7);stone.position.y=.16;group.add(stone);
-          for(let j=0;j<3;j++) {
-            const coral=new THREE.Mesh(coralGeo,new THREE.MeshStandardMaterial({color:colors[(i+j)%colors.length],roughness:.8}));
-            coral.position.set((j-1)*.3,.42+j*.08,(j%2)*.16);
-            coral.scale.set(.19,.4+j*.08,.19);group.add(coral);
-          }
-          // Rounded flowing fronds sit behind the play area.
-          const grassMat=new THREE.MeshStandardMaterial({color:i%2?0x258b79:0x3da58a,roughness:.8});
-          for(let j=0;j<3;j++) {
-            const x0=(j-1)*.24, h=1.0+j*.22;
-            const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0,.15,-.35),new THREE.Vector3(x0+.25,h*.55,-.35),new THREE.Vector3(x0+.1,h,-.35));
-            group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,8,.055,6,false),grassMat));
-          }
-          target.add(group);
-        });
-        for(let i=0;i<4;i++) {
-          const source=objects[i%2?'blue-tang':'clownfish'], fish=source.clone(true);
-          fish.name='Puzzle background fish'; fish.visible=true; fish.scale.multiplyScalar(.65);
-          target.add(fish); backgroundFish.push(fish);
-        }
-      },
-      update(time) {
-        backgroundFish.forEach((fish,i)=>{
-          const phase=time*.23+i*1.5;
-          fish.position.set(Math.sin(phase)*5,2.4+(i%2)*.7+Math.sin(phase*1.6)*.15,-6.5-(i%2)*.6);
-          fish.rotation.y=Math.cos(phase)>=0?Math.PI/2:-Math.PI/2;
-          fish.traverse(node=>{if(node.name?.includes('tail')&&node.isGroup)node.rotation.y=Math.sin(time*5+i)*.28;});
-        });
-      },
-      celebrate(target) {
-        const group=new THREE.Group(), geometry=new THREE.SphereGeometry(.075,8,6);
-        const material=new THREE.MeshBasicMaterial({color:0xe4ffff,transparent:true,opacity:.8,depthTest:false});
-        for(let i=0;i<24;i++) group.add(new THREE.Mesh(geometry,material));
-        target.add(group);
-        return {
-          update(t) {
-            group.visible=t<2;
-            group.children.forEach((bubble,i)=>bubble.position.set(Math.sin(i*7.3)*4.5,.4+((t*2+i*.37)%5),2));
-          },
-          dispose(){group.removeFromParent();geometry.dispose();material.dispose();},
-        };
-      },
-      dispose(){storyScene.unload?.();},
+    const kit = createSceneKit(THREE, scene, { flatShading: true });
+    setupSceneLighting(THREE, scene, { sky: 0x35428a, hemisphere: [0xdffaff, 0x6a6fb0, 2.3], sun: { color: 0xfff0d0, intensity: 2, position: [-3, 9, 7] } });
+    const play = createStorySound(audio);
+    let quiet = false; // one sound for everybody when all move together
+    const sound = key => { if (!quiet) play(key); };
+    const grotto = createGrotto({ THREE, scene, kit, sound, reducedMotion }), { bubbles, sparkles } = grotto;
+    // Each model stands at the middle of its own group, on a floor of height 0. Its bubbles
+    // come from here (the models would send them from their place in the story).
+    const models = {};
+    const build = (id, make) => {
+      const model = new THREE.Group();
+      model.name = `Puzzle ${id}`;
+      models[id] = { model, ...make({ THREE, scene: model, kit, sea: { height: () => 0 }, bubbles: { emit() {} }, sparkles, sound, reducedMotion }) };
     };
-  } catch(error) { disposeObjectTree(scene); throw error; }
+    const spot = { x: 0, z: 0 };
+    build('spoon', ctx => createSpoon(ctx, spot));
+    build('mirror', ctx => createMirror(ctx, spot));
+    build('music-box', ctx => createMusicBox(ctx, spot));
+    build('chest', ctx => createChest(ctx, spot));
+    build('crab', ctx => createCrab(ctx, { id: 'crab', ...spot }));
+    build('starfish', ctx => createStarfish(ctx, { id: 'starfish', ...spot, color: 0xff4f6b }));
+    build('hero', ctx => createMermaid(ctx, { ...MERMAIDS[0], x: 0, y: 0, z: 0, yaw: 0 }));
+    models.crab.face(0); // stays on its place
+
+    // The mermaid swims one round and waves; the chest opens wide and lets its bubbles out.
+    const { hero, chest } = models, lid = chest.root.getObjectByName('Chest lid'), travel = hero.travel;
+    let swim = -1, open = -1, ajar = 0, puffs = 0, shine = -1;
+    const actions = {
+      hero() { swim = 0; sound('mermaid'); },
+      chest() { open = 0; puffs = 0; sound('chest'); },
+      mirror() { shine = 0; models.mirror.onTap(); }, // it turns with its beam of light
+    };
+    function updateHero(dt) {
+      if (swim < 0) return;
+      swim += dt;
+      const radius = reducedMotion() ? .25 : .75, angle = TAU * smooth(swim / SWIM_TIME);
+      travel.weight = hold(swim, 0, SWIM_TIME, .35);
+      travel.swim = .7 * hold(swim, .1, SWIM_TIME - .1, .5);
+      travel.position.set(Math.sin(angle) * radius, .15 * Math.sin(angle / 2), (Math.cos(angle) - 1) * radius);
+      travel.yaw = angle + Math.PI / 2 * hold(swim, 0, SWIM_TIME, .5);
+      travel.greet = hold(swim, SWIM_TIME - .7, SWIM_TIME + 1, .4);
+      if (swim > SWIM_TIME + 1) { swim = -1; travel.weight = travel.swim = travel.greet = 0; }
+    }
+    const point = new THREE.Vector3();
+    function updateChest(dt) {
+      if (open >= 0) {
+        open += dt;
+        ajar = Math.max(ajar, .45 * smooth(open / .5)); // stays a little open, its gold in sight
+        while (puffs < 5 && open > .35 + puffs * .28) {
+          bubbles.emit(chest.root.localToWorld(point.set(0, .9, .1)), { amount: 5, speed: 1.6, spread: .9, size: .09 });
+          puffs++;
+        }
+        if (open > 2.3) open = -1;
+      }
+      const wide = open < 0 ? 0 : hold(open, 0, 2.3, .5) * (1 + .06 * Math.sin(open * 7));
+      lid.rotation.x = -1.35 * (ajar + (1 - ajar) * wide);
+    }
+    const update = (dt, time) => {
+      updateHero(dt);
+      for (const item of Object.values(models)) item.update(dt, time);
+      if (shine >= 0) {
+        shine = Math.min(1, shine + dt / 2.4);
+        models.mirror.model.rotation.y = Math.sin(shine * TAU) * .6 * Math.sin(shine * Math.PI) * (reducedMotion() ? .3 : 1);
+        if (shine === 1) shine = -1;
+      }
+      updateChest(dt); // after the chest's own idle pose
+    };
+    update(1 / 60, 0); // the pose the silhouettes are made from
+
+    const pieces = Object.entries(PUZZLE_PLACES).map(([id, { at: [x, z], size, rotation, float = 0 }]) => {
+      const { model, root, onTap, reset } = models[id], at = new THREE.Vector3();
+      return {
+        id, model, size, rotation, position: [x, grottoHeight(x, z) + float, z],
+        act({ together = false } = {}) {
+          quiet = together;
+          try { (actions[id] ?? onTap)(); } finally { quiet = false; }
+          root.getWorldPosition(at);
+          sparkles.emit(at, { amount: 9, spread: size * .7, size: .11, speed: .9, tint: 0xfff0a8 });
+          if (!together && id !== 'chest') bubbles.emit(at, { amount: 7, speed: 1.3, spread: size * .6, size: .07 });
+        },
+        reset,
+      };
+    });
+    return {
+      scene, pieces, reducedMotion, snapPixels: 90,
+      camera: { direction: [0, .21, 1], target: [0, 1.5, -.4], fit: [4.15, 2.95], yawLimit: .4 },
+      update(dt, time) { grotto.update(dt); update(dt, time); },
+      celebrate() { play('cheer'); grotto.celebrate(); },
+      reset() { swim = open = shine = -1; ajar = 0; models.mirror.model.rotation.y = 0; travel.weight = travel.swim = travel.greet = 0; grotto.reset(); },
+    };
+  } catch (error) { disposeObjectTree(scene); throw error; }
 }
