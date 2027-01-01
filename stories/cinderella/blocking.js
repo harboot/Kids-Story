@@ -50,3 +50,10 @@ export function createPart(marks, { turn = 2.8 } = {}) {
 
 /** Plays a cue list: `cues` is [[second, () => {}], …]; call it with the film's `passed`. */
 export const playCues = (cues, passed) => { for (const [at, run] of cues) if (passed(at)) run(); };
+
+/** A tap target for `one`: with a plan for its id the camera goes close first, unless `busy()` (a film or a wonder plays). */
+export const withCloseUps = (closeUps, plans, busy) => ({ id, object, hit, onTap }) => {
+  if (!plans[id]) return { id, object, hit, onTap };
+  const close = closeUps.target(plans[id], onTap);
+  return { id, object, hit, onTap: close.onTap, cinematic: () => (busy() ? null : close.cinematic()) };
+};

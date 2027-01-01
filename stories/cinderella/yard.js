@@ -1,5 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, distanceToPath, hash2, pickTone, waves } from '../../core/terrain.js';
+import { createGreenery } from './greenery.js';
 import { createFarPalace } from './palace.js';
 import { TAU, createInstances, createPropSet, lambert } from './props.js';
 
@@ -10,7 +11,7 @@ export const YARD = Object.freeze({
   well: Object.freeze([-8.6, -4]), tree: Object.freeze([-9.4, 1.6]), washing: Object.freeze([-6.6, 6.6]), dovecote: Object.freeze([10.4, -3.8]), topiary: Object.freeze([5.4, -7.4]),
   pumpkins: Object.freeze([-1.9, 9.6]), pond: Object.freeze([4.6, 9.4]), cart: Object.freeze([9.1, 6.4]),
 });
-const Y = YARD, H = Y.house, DRIVE = [[16, 4.4], [10, 2.6], [4, .2], [0, -1.2], [Y.door[0], Y.door[1]]];
+const Y = YARD, H = Y.house, DRIVE = [[62, 17], [42, 14], [27, 6.5], [16, 4.4], [10, 2.6], [4, .2], [0, -1.2], [Y.door[0], Y.door[1]]];
 
 /** What the camera must clear at (x, z). */
 export function yardGround(x, z) {
@@ -75,8 +76,11 @@ export function createYard(THREE, scene, kit, { sound = () => {} } = {}) {
   const blocks = createInstances(THREE, scene, 'Yard wall', new THREE.BoxGeometry(1, 1, 1), matte(0xbcae98), 84), caps = createInstances(THREE, scene, 'Yard wall caps', new THREE.BoxGeometry(1, 1, 1), matte(0xa39482), 84), gateAngle = Math.atan2(Y.gate[0], Y.gate[1]);
   for (let i = 0; i < 84; i++) { const a = gateAngle + .135 + (i + .5) / 84 * (TAU - .27), x = Math.sin(a) * Y.wall, z = Math.cos(a) * Y.wall, behind = Math.abs(x - H.x) < H.width / 2 + 2 && z < H.z; const s = behind ? .001 : 1; blocks.put(i, [x, .45, z], [1.13 * s, .9 * s, .42 * s], [0, a, 0]); caps.put(i, [x, .95, z], [1.17 * s, .14 * s, .56 * s], [0, a, 0]); }
   for (const s of [-1, 1]) { const a = gateAngle + s * .125, x = Math.sin(a) * Y.wall, z = Math.cos(a) * Y.wall; mesh(box, stones[2], x, .95, z, .7, 1.9, .7).rotation.y = a; mesh(box, stones[1], x, 1.95, z, .9, .16, .9).rotation.y = a; mesh(box, brass, x, 2.28, z, .32, .46, .32).rotation.y = a; mesh(new THREE.ConeGeometry(.32, .26, 4), iron, x, 2.63, z, 1, 1, 1).rotation.y = a + Math.PI / 4; }
-  const trunks = createInstances(THREE, scene, 'Tree trunks', drum(.2, .3, 1, 7), matte(0x7a5232), 26), crowns = createInstances(THREE, scene, 'Tree crowns', new THREE.IcosahedronGeometry(1, 1), leaf[1], 78);
-  for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + .14 * hash2(i, 3), r = 21 + 12 * hash2(i, 7), x = Math.sin(a) * r, z = Math.cos(a) * r, h = 2.2 + 1.6 * hash2(i, 1), hide = Math.abs(a - gateAngle) < .3 || (x > 6 && z < -8 && Math.abs(Math.atan2(x, -z) - .66) < .3) ? .001 : 1; trunks.put(i, [x, h / 2, z], [hide, h * hide, hide]); [[0, .9, 0, 1.7], [.9, .1, .3, 1.2], [-.9, .2, -.3, 1.25]].forEach(([dx, dy, dz, s], j) => crowns.put(i * 3 + j, [x + dx, h + dy, z + dz], s * hide)); }
+  const free = ([px, pz], r, x, z) => Math.hypot(x - px, z - pz) > r, onDrive = (x, z) => Math.min(distanceToPath(DRIVE, x, z) - 1.5, Math.hypot(x * .85, z) - 4.9);
+  createGreenery(THREE, scene, { season: 'day', from: 19.5, count: 210, tufts: 1700, reach: 21, near: [[-12.4, 7.6, 4.6], [-11.2, 10, 4], [11.8, -7.6, 6, 'poplar'], [12.9, -5.4, 5.2, 'poplar'], [-12.8, -6.4, 4.4]],
+    open: (x, z) => onDrive(x, z) > 0 && Math.abs(Math.hypot(x, z) - Y.wall) > .5 && !(Math.abs(x - H.x) < H.width / 2 + 2 && z < H.z + H.depth / 2 + .5) && free(Y.pond, 2.4, x, z) && free(Y.well, 1.2, x, z) && free(Y.pumpkins, 2, x, z) && free(Y.cart, 1.3, x, z) && free(Y.topiary, .7, x, z) && free(Y.tree, .5, x, z) && free(Y.dovecote, .5, x, z),
+    // Open toward the gate, and toward the palace on its hill.
+    trees: (x, z) => distanceToPath(DRIVE, x, z) > 4 && !(x > 6 && z < -8 && Math.abs(Math.atan2(x, -z) - .66) < .3) && !(Math.abs(x - H.x) < 8 && z < H.z && z > -24) });
   // Flower borders along the drive and the house.
   const blooms = [0xf07aa0, 0xf6d04a, 0xffffff, 0x8a7ad8].map(color => createInstances(THREE, scene, 'Border flowers', new THREE.IcosahedronGeometry(.11, 0), matte(color), 26)), stems = createInstances(THREE, scene, 'Border leaves', new THREE.ConeGeometry(.12, .34, 5), leaf[0], 104);
   for (let i = 0; i < 104; i++) { const a = i * 2.39996, r = 7.1 + 5.6 * Math.sqrt(hash2(i, 5)); let x = Math.sin(a) * r, z = Math.cos(a) * r; if (z < -7.2) { x = -6 + 10 * hash2(i, 9); z = -7.5; if (Math.abs(x - Y.door[0]) < 1.7) x += 3.6; } const s = distanceToPath(DRIVE, x, z) < 1.7 || Math.hypot(x - Y.pond[0], z - Y.pond[1]) < 2.4 ? .001 : .8 + .5 * hash2(i, 2); stems.put(i, [x, .16 * s, z], s); blooms[i % 4].put(i >> 2, [x, .38 * s, z], s); }

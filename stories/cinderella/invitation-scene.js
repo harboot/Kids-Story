@@ -1,4 +1,5 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
+import { closeUpPlan, createCloseUps } from '../../core/close-ups.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
@@ -7,12 +8,14 @@ import { between } from '../../core/story-watch.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { createSunShadows } from '../../core/sun-shadows.js';
 import { createCat, createMice } from './animals.js';
 import { createStorySound } from './audio.js';
+import { createPart, playCues, stride, withCloseUps } from './blocking.js';
 import { cinderellaPose } from './camera.js';
 import { createHorse, mount } from './horse.js';
 import { createInvitation, createPretendGown } from './invitation.js';
-import { createInvitationFilm } from './invitation-watch.js';
+import { INVITATION_FILM as F, INVITATION_STEPS, createInvitationFilm } from './invitation-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -21,18 +24,16 @@ import { addSky } from './sky.js';
 import { YARD, createYard, yardGround } from './yard.js';
 
 // Scene 2, "The Royal Invitation": a royal messenger rides into the yard and blows his
-// trumpet. The stepfamily hurries out of the door, the invitation flies to the stepmother,
-// and the sisters jump for joy. Cinderella asks to come too, but her stepmother shakes her
-// head. Every tap on her is the next of three wonders: a pretend ball gown, a paper bird
+// trumpet; the stepfamily hurries out, the invitation flies to the stepmother, and the sisters
+// jump for joy. Cinderella asks to come too, but her stepmother shakes her head; only the
+// palace horse bows to her (the film is in invitation-watch.js). Every tap on her is the next of three wonders: a pretend ball gown, a paper bird
 // made of the invitation, and a bow from the palace horse.
 export const INVITATION_LAYOUT = Object.freeze({
   cinderella: Object.freeze({ x: 0, z: .4, yaw: .12 }), horse: Object.freeze({ x: 2.9, z: -.6, yaw: -1.2 }),
   stepmother: Object.freeze({ x: -2.1, z: -.2, yaw: 1.05 }), prunella: Object.freeze({ x: -3.5, z: -.6, yaw: .8 }), marigold: Object.freeze({ x: -1.2, z: -2.2, yaw: .35 }),
   cat: Object.freeze({ x: .95, z: -3.6, yaw: .2 }),
 });
-const L = INVITATION_LAYOUT, FAMILY = ['stepmother', 'prunella', 'marigold'];
-export const INVITATION_STEPS = Object.freeze({ sweep: [-1, 1.9], ride: [0, 3.1], fanfare: [3.2, 4.9], door: 3.4, enter: [3.6, 6], show: [5.1, 6.3], give: [6.2, 7.1], joy: [7.2, 8.7], plead: [8.5, 10.2], no: [9.9, 11.5], droop: [11.2, 12.9], settle: 13.8 });
-const S = INVITATION_STEPS;
+const S = INVITATION_STEPS, L = INVITATION_LAYOUT, FAMILY = ['stepmother', 'prunella', 'marigold'];
 export const invitationGround = (x, z) => {
   const near = ({ x: px, z: pz }, r) => Math.hypot(x - px, z - pz) < r;
   return Math.hypot(x - 3.1, z + .7) < 1.15 ? 2.7 : FAMILY.some(who => near(L[who], .8)) ? 2 : near(L.cat, 1) ? .8 : yardGround(x, z);
@@ -51,22 +52,31 @@ export const WONDER_CINEMATICS = Object.freeze({
   bow: view(7.6, { t: 1.6, look: [1.2, 1.4, 0], angle: -.1, distance: 5, height: .8 }, { t: 5, look: [.8, 1.5, .1], angle: -.2, distance: 4.2, height: .7 }),
 });
 
+/** Close-ups of what is small or far away. */
+const near = (look, angle, distance, height, more) => closeUpPlan({ look, angle, distance, height, from: INVITATION_POSE, ...more });
+export const INVITATION_CLOSE_UPS = Object.freeze({
+  house: near([-1.6, 3.4, -8], .12, 6.4, .6), well: near([-8.4, 1.3, -3.9], 1, 4.2, 1.1, { lift: 1.8 }), tree: near([-8.8, 2.3, 1.6], 1.35, 4.6, .6), washing: near([-6.4, 1.4, 6.4], 1.35, 3.8, .7, { lift: .6 }), dovecote: near([10.2, 2.9, -3.6], -.6, 4.3, .5),
+  topiary: near([5.3, 1.3, -7.2], -.1, 4, .9, { lift: 2.3 }), pumpkins: near([-1.9, .5, 9.4], .55, 3.6, 1.6, { lift: .5 }), geese: near([4.6, .4, 9.2], -.5, 3.8, 1.6, { lift: .5 }), 'flower-cart': near([8.9, .9, 6.2], -.9, 3.6, 1.2), cat: near([.95, .5, -3.5], .1, 2.7, 1), mice: near([.9, .35, 1.2], .5, 2.5, 1.2),
+});
+
 export function createInvitationScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'invitation'), ...INVITATION_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, { sky: 0xbfe4f4, fog: [50, 125], fogColor: 0xdff0ee, hemisphere: [0xf4faff, 0x9aa868, 2.1], sun: { color: 0xfff0cc, intensity: 1.9, position: [6, 12, 9] } });
+  scene.userData.renderProfile = 'daylight';
+  const { sun } = setupSceneLighting(THREE, scene, { sky: 0xbfe4f4, fog: [50, 125], fogColor: 0xdff0ee, hemisphere: [0xf4faff, 0x9aa868, 2.1], sun: { color: 0xfff0cc, intensity: 1.9, position: [5, 9, 8] } });
   const sky = addSky(THREE, scene, { top: 0x4aa0e4, mid: 0xa4d8f4, horizon: 0xeaf6ee, sun: { direction: [.55, .72, .3], color: 0xfff6cc, size: 6 }, shade: 0x8a949c });
-  const sound = createStorySound(audio), yard = createYard(THREE, scene, kit, { sound });
+  const home = L.cinderella, sound = createStorySound(audio), yard = createYard(THREE, scene, kit, { sound });
   const person = (who, home = L[who]) => createPerson(THREE, scene, kit, who, { ...home, sound });
   const heroine = person('cinderella'), family = FAMILY.map(who => person(who)), [stepmother, prunella, marigold] = family, herald = person('herald', { x: 0, z: 0, yaw: 0 });
   const horse = createHorse(THREE, scene, kit, { ...L.horse, sound }); mount(THREE, horse.saddle, herald);
   const mice = createMice(THREE, scene, kit, { sound }), cat = createCat(THREE, scene, kit, { ...L.cat, sound });
-  const letter = createInvitation(THREE, scene, kit), home = L.cinderella, spot = [home.x, home.z], gown = createPretendGown(THREE, scene, kit, heroine, [YARD.washing[0] + .6, 1.9, YARD.washing[1] - .6]), sparkles = createSparkles(THREE, scene, { count: 60 });
+  const letter = createInvitation(THREE, scene, kit), spot = [home.x, home.z], gown = createPretendGown(THREE, scene, kit, heroine, [YARD.washing[0] + .6, 1.9, YARD.washing[1] - .6]), sparkles = createSparkles(THREE, scene, { count: 60 });
 
   const drive = createPathMover([[15.5, 0, 4.4], [10, 0, 2.7], [5.5, 0, .5], [L.horse.x, 0, L.horse.z]]);
   // Out of the door, down the steps, to their places. The house is solid: indoors they are hidden.
   const [dx, dz] = YARD.door, onSteps = z => .48 * smooth((-6.6 - z) / 1.1);
-  const entrances = family.map((who, i) => { const { x, z } = L[who.id]; return { who, late: i * .28, yaw: 0, path: createPathMover([[dx, 0, dz - .7 - .15 * i], [dx, 0, dz + 1.6], [lerp(dx, x, .6), 0, lerp(dz, z, .62)], [x, 0, z]]) }; });
+  const entrances = family.map((who, i) => { const { x, z } = L[who.id]; return { who, late: i * .5, yaw: 0, path: createPathMover([[dx, 0, dz - .7 - .15 * i], [dx, 0, dz + 1.6], [lerp(dx, x, .6), 0, lerp(dz, z, .62)], [x, 0, z]]) }; });
+  const part = createPart([{ at: 0, x: home.x, z: home.z, yaw: .5 }, { at: F.ride + 1.5, yaw: 1.2 }, { at: F.family + .6, yaw: -2.2 }, { at: F.family + 4.5, yaw: -1.1 }, { at: F.read, yaw: 1.1 }, { at: S.give[0], yaw: -1.2 }, { at: S.near[0], to: S.near[1], x: home.x - 1.08, z: home.z + .37, yaw: -1.15 }, { at: S.back[0], to: S.back[1], x: home.x, z: home.z, yaw: .35 }, { at: F.hope + 1, yaw: 1.05 }, { at: F.end - 1.4, yaw: .6 }]);
   const atFeet = i => { const a = .35 + i * .2, r = 1.25 + .2 * (i % 2); return { x: home.x + Math.sin(a) * r, z: home.z + Math.cos(a) * r, yaw: a + Math.PI * .6 }; };
   const hiding = i => ({ x: -1.5 + .3 * i, z: 3.1 + .16 * (i % 2), yaw: Math.PI });
   const point = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, options) => sparkles.emit(Object.assign(point, { x, y, z }), options);
@@ -79,13 +89,14 @@ export function createInvitationScene({ THREE, scene, audio }) {
   const film = createInvitationFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end));
   const wonder = createActionClock(longest, { onEnd() { resetTravel(heroine.travel); rest(); } });
-  let next = 0, now = WONDERS.order[0], heading = 0, birdYaw = 0;
-  const ready = () => !film.playing && !wonder.active && !heroine.busy;
+  let next = 0, now = WONDERS.order[0], heading = 0, birdYaw = 0, stroke = 0, shadows = null;
+  const closeUps = createCloseUps();
+  const ready = () => !film.playing && !wonder.active && !heroine.busy && !closeUps.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() {
       if (!ready()) { sound('hello'); return; } // she is in the middle of something: a friendly answer
-      now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; heading = home.yaw; wonder.start();
+      now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; heading = home.yaw; wonder.start(); closeUps.block(WONDER_CINEMATICS[now].duration);
     },
   };
 
@@ -101,38 +112,34 @@ export function createInvitationScene({ THREE, scene, audio }) {
     horse.object.position.set(L.horse.x, 0, L.horse.z); horse.object.rotation.y = L.horse.yaw;
   }
 
+  const CUES = [
+    [.05, () => sound('morning')], [.5, () => sound('broom')], [3.4, () => sound('broom')], [F.ride + .1, () => sound('trot')], [F.ride + 3.2, () => sound('trot')], [S.ride[1] - .2, () => sound('neigh')],
+    [S.fanfare[0] + .3, () => sound('fanfare')], [S.fanfare[0] + 2.3, () => sound('fanfare')], [S.door + .1, () => sound('door')], [S.enter[0] + 1, () => sound('heels')], [S.enter[0] + 3, () => sound('heels')],
+    [S.show[0] + .2, () => sound('hear')], [S.show[0] + 2.2, () => sound('hear')], [S.give[0], () => sound('whoosh')], [S.give[1], () => { sound('kind'); sparkle(L.stepmother.x + .4, 1.5, L.stepmother.z + .3, { amount: 14, spread: .6, tint: 0xffe08a }); }],
+    [S.joy[0], () => sound('joy')], [S.joy[0] + 2, () => sound('joy')], [F.wish + 1.2, () => { sound('dream'); sparkle(0, 1.6, .6, { amount: 12, spread: .8, tint: 0xffe08a }); }], [S.near[0], () => sound('steps')], [S.plead[0] + .2, () => sound('plead')],
+    [S.no[0] + .3, () => sound('no')], [S.no[0] + 2.4, () => sound('no')], [F.sad + .3, () => sound('sigh')], [S.bow[0], () => sound('snort')], [S.curtsy[0], () => sound('curtsy')], [S.curtsy[0] + 1.6, () => sound('kind')],
+  ];
   function act(t, dt) {
-    const T = heroine.travel, trot = smooth(span(t, S.ride) * .5 + .5) * 2 - 1, ridden = drive.progress(Math.max(0, trot));
-    const want = t < 1.7 ? .3 : t < 6.5 ? 1.15 : t < S.droop[1] ? -1.2 : home.yaw; heading = t < .05 ? .3 : turnToward(heading, want, dt, 2.6);
-    const approach = smooth(span(t, [7.95, 8.96])) * (1 - smooth(span(t, [11.62, 13.35])));
-    const steps = .55 * (between(t, 7.95, 8.96, .25) + between(t, 11.62, 13.35, .33));
-    Object.assign(T, { weight: 1, x: home.x - 1.08 * approach, z: home.z + .37 * approach, yaw: heading, walk: steps, sweep: hold(t, S.sweep, .5), curtsy: hold(t, [4.7, 5.6], .5), gasp: hold(t, [2.2, 3.7], .7), plead: hold(t, S.plead, .6), droop: hold(t, S.droop, .6) });
-    // The messenger trots up the drive and blows his trumpet.
-    horse.object.position.set(ridden.position[0], 0, ridden.position[2]); horse.object.rotation.y = t < .05 ? ridden.yaw : turnToward(horse.object.rotation.y, t > S.ride[1] - .6 ? L.horse.yaw : ridden.yaw, dt, 2);
-    horse.walk = 1 - smooth((t - S.ride[1] + .6) / .7); horse.low = hold(t, [S.fanfare[0] - .4, S.fanfare[1]], .5); horse.look = t > S.settle - 2 ? .3 : 0;
-    Object.assign(herald.travel, { trumpet: hold(t, S.fanfare, .5), show: hold(t, [S.show[0], S.give[0] + .2], .5) });
+    const T = heroine.travel, during = (a, b, edge = .7) => between(t, a, b, edge), her = part.move(t, dt), ridden = drive.progress(stride(span(t, S.ride)));
+    Object.assign(T, { weight: 1, ...her, sweep: hold(t, S.sweep, .6), wave: during(F.fanfare - 2.5, F.fanfare - .2, .6), gasp: during(F.fanfare + 1.2, F.fanfare + 4, .6), look: .35 * during(F.family + 5, F.read, .6) - .3 * during(F.wish + 3.5, F.ask, 1),
+      wow: during(F.read + .8, F.letter, .8), joy: Math.max(during(0, F.ride + 1), during(F.wish, F.ask + 1), during(S.curtsy[0] - .8, F.end + 1)), gaze: .35 * during(F.wish + 1, F.wish + 4.5, 1.1), lean: .35 * during(F.ask + 2.2, F.no, .7), plead: hold(t, S.plead, .6), talk: during(S.plead[0], S.plead[1] - .6, .3),
+      sad: during(S.no[0] + .8, S.bow[1]), droop: .75 * hold(t, S.droop, .9), offer: 0, curtsy: hold(t, S.curtsy, .8) });
+    const beat = Math.sign(Math.cos(heroine.swing * .55)); if (beat !== stroke && T.sweep > .6) sparkle(her.x + Math.sin(her.yaw) * .8, .12, her.z + Math.cos(her.yaw) * .8, { amount: 5, spread: .3, speed: .5, size: .07, life: 1, tint: 0xe6cc9c }); stroke = beat;
+    // The messenger trots up the drive, blows his trumpet and reads what the prince wrote.
+    horse.object.position.set(ridden.position[0], 0, ridden.position[2]); horse.object.rotation.y = t < F.ride ? ridden.yaw : turnToward(horse.object.rotation.y, t > S.ride[1] - .8 ? L.horse.yaw : ridden.yaw, dt, 2);
+    horse.walk = hold(t, [S.ride[0], S.ride[1] - .3], .6); horse.low = hold(t, [S.fanfare[0] - .4, S.fanfare[1]], .5); horse.bow = hold(t, S.bow, .9); horse.look = .3 * during(S.show[0], F.hope, 1) - .2 * during(F.hope, F.end + 1, .8);
+    Object.assign(herald.travel, { trumpet: hold(t, S.fanfare, .5), show: hold(t, [S.show[0], S.give[0] + .3], .5), talk: during(S.show[0] + .4, F.letter, .3), look: -.4 * during(F.family + 1, F.read, .8), joy: during(F.hope, F.end + 1), nod: during(F.read + 3.4, F.letter, .5), point: 0 });
     // The stepfamily hurries out.
-    yard.house.door = hold(t, [S.door, S.enter[1] - .6], .6);
+    yard.house.door = hold(t, [S.door - .2, S.enter[1] - 1], .7);
     for (const entrance of entrances) {
-      const { who, late, path } = entrance, window = [S.enter[0] + late, S.enter[1] + late], { position: [x, , z], yaw } = path.progress(smooth(span(t, window)));
-      entrance.yaw = t < .05 ? 0 : turnToward(entrance.yaw, t < window[1] - .5 ? yaw : L[who.id].yaw, dt, 3.2); who.object.position.y = onSteps(z);
-      Object.assign(who.travel, { weight: 1, x, z, yaw: entrance.yaw, walk: hold(t, [window[0], window[1] - .35], .3) });
+      const { who, late, path } = entrance, window = [S.enter[0] + late, S.enter[1] - 1 + late], { position: [x, , z], yaw } = path.progress(stride(span(t, window))), there = t > window[1] - .5;
+      entrance.yaw = t < S.enter[0] ? 0 : turnToward(entrance.yaw, there ? (t > F.read && t < S.give[1] ? 1.15 : L[who.id].yaw) : yaw, dt, 3.2); who.object.position.y = onSteps(z);
+      Object.assign(who.travel, { weight: 1, x, z, yaw: entrance.yaw, walk: hold(t, [window[0], window[1] - .3], .35), wow: during(F.read + 1, F.letter + .6, .5), joy: 0 });
     }
-    prunella.travel.clap = marigold.travel.clap = hold(t, S.joy, .5); prunella.travel.hop = marigold.travel.hop = hold(t, S.joy, .4); prunella.travel.fan = hold(t, [S.no[0], 12.8], .6); marigold.travel.laugh = hold(t, [S.no[0] + .5, 12.4], .6);
-    stepmother.travel.show = smooth((t - S.give[0]) / .6); stepmother.travel.wag = hold(t, S.no, .6);
-    if (t < S.ride[1]) mice.go(hiding); else mice.go(atFeet); mice.cheer = hold(t, [4.4, 6.4], .4); cat.awake = hold(t, [1, 12], .4);
-    if (passed(.05)) { sound('trot'); sound('morning'); }
-    if (passed(S.ride[1] - .3)) sound('neigh');
-    if (passed(S.fanfare[0] + .15)) sound('fanfare');
-    if (passed(S.door)) sound('door');
-    if (passed(S.enter[0] + .5)) sound('heels');
-    if (passed(S.show[0] + .1)) sound('hear');
-    if (passed(S.give[0])) sound('whoosh');
-    if (passed(S.give[1])) { sound('kind'); sparkle(L.stepmother.x + .4, 1.5, L.stepmother.z + .3, { amount: 14, spread: .6, tint: 0xffe08a }); }
-    if (passed(S.joy[0])) sound('joy');
-    if (passed(S.plead[0] + .2)) sound('plead');
-    if (passed(S.no[0] + .3)) sound('no');
-    if (passed(S.droop[0] + .3)) sound('sigh');
+    for (const sister of [prunella, marigold]) { const first = sister === prunella; Object.assign(sister.travel, { clap: during(S.joy[0], S.joy[1] - (first ? 1.6 : 0), .5), cheer: first ? during(S.joy[1] - 2, S.joy[1], .6) : 0, hop: hold(t, S.joy, .4), laugh: first ? 0 : during(S.no[0] + 1.6, F.sad, .6), fan: first ? during(S.no[0], F.sad, .7) : during(F.hope, F.end + 1, .8), gasp: first ? during(S.bow[0] + .6, F.end + 1, .7) : 0, look: first ? .2 : 0 }); }
+    Object.assign(stepmother.travel, { show: smooth((t - S.give[0]) / .8), joy: during(S.give[1], F.ask), cross: during(F.ask + 3, F.sad + 1), wag: hold(t, S.no, .6), talk: during(...S.no, .3), hips: during(F.hope, F.end + 1, .8), look: -.25 * during(F.letter + 4, F.wish, .7) });
+    if (t < F.fanfare) mice.go(hiding); else mice.go(atFeet); mice.cheer = Math.max(during(F.fanfare + 1, F.family, .5), during(S.curtsy[0], F.end + 1, .5)); cat.awake = during(F.ride, F.sad);
+    playCues(CUES, passed);
   }
 
   function work(n, dt) {
@@ -188,13 +195,14 @@ export function createInvitationScene({ THREE, scene, audio }) {
     const step = dt > 0 ? dt : 0; let n = -1;
     if (film.playing) { act(storyTime, step); passed = () => false; }
     else { n = wonder.update(step); if (wonder.active) work(n, step); }
+    closeUps.update(step);
     for (const thing of [horse, heroine, ...family, herald, mice, cat, yard, sky, gown, sparkles]) thing.update(step);
-    carry(storyTime, n, step);
+    carry(storyTime, n, step); shadows?.update(step);
   }
   function resetPose() {
     storyTime = 0; passed = () => false;
-    for (const thing of [wonder, horse, heroine, ...family, herald, cat, yard, sky, letter, gown]) thing.reset();
-    sparkles.clear(); next = heading = birdYaw = 0; now = WONDERS.order[0]; settled();
+    for (const thing of [wonder, closeUps, part, horse, heroine, ...family, herald, cat, yard, sky, letter, gown]) thing.reset();
+    shadows?.reset(); sparkles.clear(); next = stroke = heading = birdYaw = 0; now = WONDERS.order[0]; settled();
     if (film.playing) mice.go(hiding);
     mice.reset();
     for (const entrance of entrances) entrance.yaw = 0;
@@ -203,9 +211,10 @@ export function createInvitationScene({ THREE, scene, audio }) {
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene);
+  shadows = createSunShadows({ THREE, scene }, sun, { center: [.4, -1], half: 8.5 });
+  const target = withCloseUps(closeUps, INVITATION_CLOSE_UPS, () => film.playing || wonder.active);
   return Object.assign(template.complete({ update, reset, music: MUSIC.invitation, tapTargets: [
-    { ...targetOf(heroine), cinematic: story.cinematic, onTap: story.onTap },
-    ...[...family, herald, horse, mice, cat, ...yard.targets].map(targetOf),
+    { id: heroine.id, object: heroine.object, hit: heroine.hit, cinematic: story.cinematic, onTap: story.onTap },
+    ...[...family, herald, horse, mice, cat, ...yard.targets].map(target),
   ].map(toTapTarget) }), { watch: film });
 }
-const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
