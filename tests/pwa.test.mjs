@@ -5,7 +5,7 @@ import { dirname, join, normalize } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { webcrypto } from 'node:crypto';
 import { renderServiceWorker, root, runtimeAssets } from '../scripts/sw-assets.mjs';
-import { MIN_CHECK_GAP, UPDATE_CHECK_INTERVAL, askVersion, createUpdateChecker, shouldRegisterServiceWorker, shouldReloadNow,
+import { MIN_CHECK_GAP, UPDATE_CHECK_INTERVAL, askVersion, createUpdateChecker, registerServiceWorker, shouldRegisterServiceWorker, shouldReloadNow,
   topModalDialog, watchForUpdates } from '../core/pwa.js';
 
 test('sw.js is generated from the current runtime files', () => {
@@ -66,14 +66,70 @@ test('a downloaded update may activate only when the app is safe', () => {
   const source = renderServiceWorker();
   assert.doesNotMatch(source.slice(source.indexOf('async function installRelease'), source.indexOf("self.addEventListener('install'")), /skipWaiting/);
   const page = (visibilityState, dialogs, opening = false) => ({ visibilityState, querySelectorAll: () => dialogs,
-    querySelector: selector => opening && selector === '#startup-update' ? {} : null });
+    querySelector: selector => opening && selector === '#startup-update' ? { hidden: opening === 'hidden' } : null });
   const picker = { id: 'story-picker', matches: selector => selector === ':modal' };
   assert.equal(shouldReloadNow(page('visible', [], true)), true);
-  assert.equal(shouldReloadNow(page('visible', [], true), { entered: true }), false);
+  assert.equal(shouldReloadNow(page('visible', [], true), { entered: true }), false, 'a committed menu click cannot race activation');
+  assert.equal(shouldReloadNow(page('visible', [], 'hidden')), false, 'a hidden welcome screen is not safe');
   assert.equal(shouldReloadNow(page('visible', [])), false);
   assert.equal(shouldReloadNow(page('visible', [picker])), true);
   assert.equal(shouldReloadNow(page('hidden', [picker])), false);
   assert.equal(shouldReloadNow(page('visible', [{ ...picker, id: 'reading' }])), false);
+});
+
+test('a verified update automatically activates when returning home, and retries a deferred activation without a click', { timeout: 3000 }, async () => {
+  const listeners = {}, registrationListeners = {};
+  const choice = { disabled: false };
+  const status = { textContent: '', removeAttribute() {} };
+  const screen = { hidden: false, querySelector: selector => selector.includes('role') ? status : null, querySelectorAll: () => [choice] };
+  const picker = { open: false, inert: false, addEventListener() {} };
+  const loc = { protocol: 'https:', hostname: 'story.harboot.com', href: 'https://story.harboot.com/?story=pinocchio&scene=home&lang=id' };
+  let reloads = 0, attempts = 0, reloaded;
+  const done = new Promise(resolve => { reloaded = resolve; });
+  loc.reload = () => { reloads++; reloaded(); };
+  const doc = {
+    visibilityState: 'visible',
+    querySelector: selector => selector === '#startup-update' ? screen : selector === '#story-picker' ? picker : null,
+    querySelectorAll: () => [],
+    addEventListener(type, fn) { listeners[type] = fn; },
+    defaultView: {
+      history: { state: {}, replaceState(_state, _title, target) { loc.href = target.href; } },
+      addEventListener() {}, setInterval() { return 1; }, clearInterval() {},
+    },
+  };
+  const old = { postMessage(message, ports) { if (message === 'version') ports[0].postMessage('34.01'); } };
+  const waiting = { state: 'installed', postMessage() {}, addEventListener() {} };
+  const registration = { waiting: null, installing: null, active: old, update: async () => {},
+    addEventListener(type, fn) { registrationListeners[type] = fn; } };
+  const serviceWorker = { controller: old, register: async () => registration,
+    addEventListener(type, fn) { listeners[type] = fn; } };
+  const session = registerServiceWorker({ root: { ownerDocument: doc }, nav: { serviceWorker }, loc, observe() {},
+    activationRetryMs: 5,
+    async activate(worker) {
+      assert.equal(worker, waiting);
+      assert.equal(screen.hidden, false, 'activation happens only on visible homepage');
+      assert.equal(choice.disabled, true, 'menu is locked while asking the gate');
+      attempts++;
+      if (attempts === 1) return 'deferred';
+      serviceWorker.controller = waiting;
+      listeners.controllerchange();
+      return 'activating';
+    },
+  });
+  await session.ready;
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(session.beginReading(), true);
+  screen.hidden = true;
+  registration.waiting = waiting; registrationListeners.updatefound();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(attempts, 0, 'download completes while playing; do not interrupt');
+  assert.equal(reloads, 0);
+  screen.hidden = false;
+  session.returnHome();
+  await done;
+  assert.equal(attempts, 2, 'retry the deferred gate automatically');
+  assert.equal(reloads, 1);
+  assert.equal(new URL(loc.href).search, '?lang=id', 'return to actual homepage rather than a stale scene');
 });
 
 test('the page asks for a new version itself, at most once a minute except at startup', async () => {

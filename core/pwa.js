@@ -16,7 +16,7 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
   nav = globalThis.navigator, loc = globalThis.location,
   observe = (doc, fn) => new MutationObserver(fn).observe(doc.documentElement, {
     subtree: true, attributes: true, attributeFilter: ['open'],
-  }), activate = askActivation } = {}) {
+  }), activate = askActivation, activationRetryMs = 5000 } = {}) {
   const doc = root.ownerDocument;
   const screen = doc.querySelector('#startup-update');
   const status = screen?.querySelector(':scope > [role="status"]');
@@ -30,8 +30,8 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
   const serviceWorker = nav?.serviceWorker;
   const initialController = serviceWorker?.controller;
   const cached = Boolean(initialController);
-  let registration = null, watched = null, entered = false, locked = false, reloading = false;
-  let changedController = false, requested = null, activateTimer = null, versionText = null;
+  let registration = null, watched = null, entered = false, hasEntered = false, locked = false, reloading = false;
+  let changedController = false, requested = null, activateTimer = null, retryTimer = null, versionText = null;
   let phase = 'checking', completed = 0, total = 0;
   let resolveReady, released = false;
   const ready = new Promise(resolve => { resolveReady = resolve; });
@@ -68,9 +68,10 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
   const safe = () => shouldReloadNow(doc, { entered });
   function reloadIfSafe() {
     if (reloading || !changedController || !safe()) return false;
-    reloading = true; lock(true); setPhase('applying');
-    // A reload from Choose Story should reopen the library, not the old story.
-    if (entered && picker?.open) {
+    reloading = true; clearTimeout(retryTimer); lock(true); setPhase('applying');
+    // A reload from a returned homepage or the library must not open the old
+    // scene via its URL. Preserve a fresh incoming deep link before first entry.
+    if (hasEntered) {
       try {
         const target = new URL(loc.href);
         target.searchParams.delete('story'); target.searchParams.delete('scene');
@@ -83,10 +84,18 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
   function showVersion(worker) {
     askVersion(worker).then(value => { if (value) { versionText = value; render(); } }).catch(() => {});
   }
+  // The waiting worker can defer (e.g. another app tab is still open, or its
+  // install/activation state is in transition). Recheck the gate automatically
+  // while the homepage or library is safe, not only on the next user's click.
+  function retryActivation() {
+    if (retryTimer !== null || !safe() || changedController || reloading) return;
+    retryTimer = setTimeout(() => { retryTimer = null; maybeActivate(); }, activationRetryMs);
+  }
   async function maybeActivate() {
     if (reloadIfSafe() || reloading || !safe() || !cached || changedController) return;
     const waiting = registration?.waiting ?? (watched?.state === 'installed' ? watched : null);
     if (!waiting || requested === waiting) return;
+    clearTimeout(retryTimer); retryTimer = null;
     requested = waiting;
     lock(true);
     setPhase('applying');
@@ -95,12 +104,13 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
     if (changedController || reloading) return;
     if (answer !== 'activating') {
       requested = null; lock(false); setPhase('waiting');
+      retryActivation();
       return;
     }
     // Do not strand the UI if activation itself fails. Live-release routing
     // protects a document even if a late controllerchange races this timeout.
     activateTimer = setTimeout(() => {
-      if (!changedController && !reloading) { requested = null; lock(false); setPhase('waiting'); }
+      if (!changedController && !reloading) { requested = null; lock(false); setPhase('waiting'); retryActivation(); }
     }, 10000);
   }
   function onWorker() {
@@ -113,7 +123,7 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
     function stateChanged() {
       if (watched !== worker) return;
       if (worker.state === 'installed') {
-        setPhase('waiting');
+        if (!locked) setPhase('waiting');
         // waiting may be assigned just after the state event.
         queueMicrotask(maybeActivate);
       } else if (worker.state === 'redundant') {
@@ -134,9 +144,16 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
     get registration() { return registration; },
     beginReading() {
       if (!released || locked || reloading) return false;
-      entered = true;
-      // Only the menu can request an activation from this moment onward.
+      entered = hasEntered = true;
+      clearTimeout(retryTimer); retryTimer = null;
+      // The click has committed to leaving the welcome screen, even before its
+      // hidden attribute is changed in the next microtask.
       return true;
+    },
+    returnHome() {
+      // The welcome screen is visible again; it is safe even after prior play.
+      entered = false;
+      maybeActivate();
     },
   };
   onLanguageChange(render);
@@ -157,6 +174,7 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
     const controller = serviceWorker.controller;
     if (!controller) return;
     clearTimeout(activateTimer);
+    clearTimeout(retryTimer); retryTimer = null;
     if (!cached) { setPhase('ready'); showVersion(controller); release(); return; }
     if (controller === initialController) return;
     changedController = true;
@@ -217,7 +235,8 @@ export function registerServiceWorker({ root = document.body, url = './sw.js',
 /** Only the opening or the library is safe; a hidden story is still in use. */
 export function shouldReloadNow(doc = globalThis.document, { entered = false } = {}) {
   if (doc?.visibilityState === 'hidden') return false;
-  if (!entered && doc?.querySelector?.('#startup-update')) return true;
+  const welcome = doc?.querySelector?.('#startup-update');
+  if (!entered && welcome && !welcome.hidden) return true;
   const modal = topModalDialog(doc);
   return modal?.id === 'story-picker' && !doc?.querySelector?.('#story')?.hasAttribute('data-ar')
     && doc?.querySelector?.('#story')?.dataset?.state !== 'loading';
