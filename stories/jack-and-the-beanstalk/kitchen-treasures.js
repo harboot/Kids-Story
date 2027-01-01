@@ -62,19 +62,10 @@ export function addGoldenEggShape({ mesh, matte, round }, parent) {
   mesh(round, matte(0xfff8dc), -.085, .09, .125, .036, .07, .025, parent);
 }
 
-export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
-  const { mesh, matte, round, box } = kit;
-  const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z);
-  const bright = matte(0xfff0b4);
-  const { hen, henBody, henTap, step, flap } = createGoldenHen(THREE, scene, kit, sound, layout.hen);
-  const egg = group('Golden egg', layout.hen.x - .46, layout.hen.y + .225, layout.hen.z + .46);
-  const eggBody = group('Golden egg wobble', 0, 0, 0, egg);
-  addGoldenEggShape(kit, eggBody);
-  const eggTap = reactiveProp('golden-egg', egg, createHitBox(THREE, egg, { radius: .29 }),
-    () => sound('goldEgg'), (weight, t) => { eggBody.rotation.z = .41 * weight * Math.sin(t * 12); eggBody.position.y = .24 * weight; },
-    () => { eggBody.rotation.z = eggBody.position.y = 0; });
-
-  const harp = group('Golden harp', layout.harp.x, layout.harp.y, layout.harp.z);
+/** The singing harp. `play(time, amount)`: her strings, notes and song, by the story or by a tap. */
+export function createGoldenHarp(THREE, scene, { mesh, matte, round, box }, sound, position) {
+  const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z), bright = matte(0xfff0b4);
+  const harp = group('Golden harp', position.x, position.y, position.z);
   // A golden harp with a sleeping lady's head on its pillar, leaves along the neck and a carved foot.
   const carved = createPainter(THREE), line = points => new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), ball = new THREE.IcosahedronGeometry(1, 2), GOLD = 0xe7ac38, LIGHT = 0xffdc75, DEEP = 0xc98a2a;
   carved.add(growingTube(THREE, line([[-.47, .13, 0], [-.57, .6, 0], [-.56, 1.2, 0], [-.5, 1.72, 0]]), 26, 9, t => .085 - .02 * Math.sin(Math.PI * t)), GOLD)
@@ -123,13 +114,28 @@ export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
   let tapTime = 0, pluck = 0;
   const harpTap = reactiveProp('golden-harp', harp, createHitBox(THREE, harp, { y: .89, radius: .74 }),
     () => sound('goldHarp'), (weight, t) => { pluck = weight; tapTime = t * 3; }, () => { pluck = tapTime = 0; });
+  const play = (time, amount) => musicPose(amount > pluck ? time : tapTime, Math.max(amount, pluck));
+  return { harp, harpTap, play };
+}
+
+export function createKitchenTreasures(THREE, scene, kit, sound, layout) {
+  const group = (name, x, y, z, parent = scene) => addGroup(THREE, parent, name, x, y, z);
+  const { hen, henBody, henTap, step, flap } = createGoldenHen(THREE, scene, kit, sound, layout.hen);
+  const egg = group('Golden egg', layout.hen.x - .46, layout.hen.y + .225, layout.hen.z + .46);
+  const eggBody = group('Golden egg wobble', 0, 0, 0, egg);
+  addGoldenEggShape(kit, eggBody);
+  const eggTap = reactiveProp('golden-egg', egg, createHitBox(THREE, egg, { radius: .29 }),
+    () => sound('goldEgg'), (weight, t) => { eggBody.rotation.z = .41 * weight * Math.sin(t * 12); eggBody.position.y = .24 * weight; },
+    () => { eggBody.rotation.z = eggBody.position.y = 0; });
+
+  const { harp, harpTap, play } = createGoldenHarp(THREE, scene, kit, sound, layout.harp);
 
   return {
     hen, egg, harp, step, flap, props: [henTap, eggTap, harpTap],
     update(dt, time, orchestra, laying) {
       for (const prop of this.props) prop.update(dt);
       henBody.rotation.x = -.2 * hold(laying, [.16, .4], .21);
-      musicPose(orchestra > pluck ? time : tapTime, Math.max(orchestra, pluck));
+      play(time, orchestra);
     },
   };
 }
