@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
-import { createHappyHomeScene, DANCE_LOOK, HOME_LAYOUT as L, HOME_POSE, homeGround } from '../stories/jack-and-the-beanstalk/happy-home-scene.js';
-import { homeStoryAt } from '../stories/jack-and-the-beanstalk/happy-home-watch.js';
+import { createHappyHomeScene, DANCE_LOOK, HOME_CLOSE_UPS, HOME_LAYOUT as L, HOME_POSE, homeGround } from '../stories/jack-and-the-beanstalk/happy-home-scene.js';
+import { HOME_FILM as F } from '../stories/jack-and-the-beanstalk/happy-home-watch.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-for (const plan of [DANCE_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
-  test(`happy home camera stays clear (${plan.duration}s, scale ${scale})`, () => {
+for (const plan of [DANCE_LOOK, ...Object.values(HOME_CLOSE_UPS)]) for (const scale of [1, PORTRAIT_SCALE]) {
+  test(`happy home camera stays clear (at ${plan.keys[0].look.join(', ')}, scale ${scale})`, () => {
     assertCameraClear(plan, homeGround, 31, scale, HOME_POSE);
   });
 }
@@ -21,12 +21,10 @@ const build = (options = {}) => {
 };
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-const film = (chapter, storyAt) => {
+const film = chapter => {
   chapter.watch.start();
   let now = 0;
-  return (to, each = () => {}) => {
-    for (; storyAt(now) < to - 1e-9 && now < 90; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); each(); }
-  };
+  return (to, each = () => {}) => { for (; now < to - 1e-9; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); each(); } };
 };
 
 test('an egg is laid, Jack leads the cow home, the pail fills and Mother hugs him', () => {
@@ -34,24 +32,24 @@ test('an egg is laid, Jack leads the cow home, the pail fills and Mother hugs hi
   const jack = root.getObjectByName('Jack'), mother = root.getObjectByName('Mother'), cow = root.getObjectByName('Cow');
   const milk = root.getObjectByName('Fresh milk'), rope = root.getObjectByName('Cow lead rope');
   const rest = cow.position.clone();
-  const to = film(chapter, homeStoryAt);
-  to(.02);
-  const start = cow.position.clone();
+  const to = film(chapter);
+  to(F.plan - .2);
+  assert.equal(root.getObjectByName('Laid golden egg').visible, true);
   assert.equal(milk.visible, false);
+  to(F.home + .2);
+  const start = cow.position.clone();
   assert.equal(rope.visible, true);
   let apart = Infinity;
   const watch = () => { apart = Math.min(apart, flat(cow.position, jack.position), flat(cow.position, mother.position)); };
-  to(2.2, watch);
-  assert.equal(root.getObjectByName('Laid golden egg').visible, true);
-  to(8.5, watch);
+  to(F.milk, watch);
   assert.ok(flat(cow.position, L.cow) < .01);
   assert.equal(rope.visible, false);
   assert.ok(apart > 1, `the cow never walks into anyone (${apart.toFixed(2)})`);
-  to(10.4);
+  to(F.hug + 3);
   assert.equal(milk.visible, true);
   assert.ok(flat(jack.position, mother.position) < .7);
   assert.ok(mother.getObjectByName('rightShoulder').rotation.x < -.5, 'her arms are round him');
-  to(13.5);
+  to(F.end - .1);
   assert.ok(flat(jack.position, L.jack) < .01);
   assert.ok(cues.includes(SOUNDS.goldEgg) && cues.includes(SOUNDS.moo) && cues.includes(SOUNDS.party));
   chapter.reset();
