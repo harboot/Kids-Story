@@ -153,6 +153,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ### Scene 10: Happily Ever After (`wedding`)
 
+- Film baru. Hiasan taman menjadi satu mesh `Wedding details` (`createRosePainter` di `bower.js` membuat mawar). Scene ini dekat batas 700 mesh; tambahkan hiasan hanya ke sana.
 - File: `wedding-scene.js`. Cinderella memakai `ball` ditambah kerudung dan mahkota mawar (`dressBride`); buketnya di tangan kanan (`show`).
 - Keluarga tiri meminta maaf dan dimaafkan; jangan membuat mereka dihukum atau diusir.
 - `WONDERS`: `bouquet` (ibu tiri yang menangkap buket), `doves` (merpati membentuk hati), `round` (semua menari melingkari pengantin).

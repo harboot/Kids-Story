@@ -159,15 +159,19 @@ export const scenes = Object.freeze([Object.freeze({
   id: 'wedding',
   title: 'Happily Ever After',
   text: 'There were bells, cake and roses at the royal wedding. The stepmother and her daughters said sorry, and Cinderella forgave them with a warm smile. Her fairy godmother filled the garden with stars, and they all lived happily ever after!',
-  narration: Object.freeze([
-    "Bells ring under the roses on the royal wedding day.",
-    "Cinderella and the prince walk down the aisle together.",
-    "There’s a wedding cake, and the guests cheer for the happy couple.",
-    "“We’re sorry,” say Cinderella’s stepmother and stepsisters.",
-    "Cinderella forgives them with a warm smile.",
-    "The fairy godmother floats down, bringing a trail of stars.",
-    "Stars fill the garden, and they all live happily ever after.",
-  ]),
+  narration: [
+    "Ding, dong! Wedding bells rang over the palace garden.",
+    "Under the roses, the prince held out his hand to Cinderella.",
+    "Side by side they walked along, in a rain of petals.",
+    "Everybody had come, and the king clapped loudest of all.",
+    "Then three people came closer, with their heads down.",
+    "“We were unkind to you. We are so sorry,” said her stepmother.",
+    "Cinderella smiled at them. “I forgive you,” she said.",
+    "And who came floating down from the sky? The fairy godmother!",
+    "She waved her wand, and the whole garden filled with stars.",
+    "Round and round they danced, and the six little mice danced too.",
+    "White doves made a heart in the sky, and they all lived happily ever after.",
+  ],
 })]);
 export const metadata = Object.freeze({ id: 'cinderella', title: 'Cinderella',
   canvasLabel: 'Cinderella interactive 3D fairy tale', scenes: Object.freeze([...scenes, completeStoryMetadata]) });
