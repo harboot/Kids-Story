@@ -115,7 +115,6 @@ export default Object.freeze({
   'puzzle.drag': 'Seret benda ke tempatnya',
   'puzzle.back': 'Kembali ke cerita',
   'puzzle.again': 'Main lagi',
-  'puzzle.done': 'Hebat! 🎉',
   'puzzle.failed': 'Puzzle tidak bisa dibuka. Coba lagi.',
   'coloring.open': 'Warnai gambar',
   'coloring.title': 'Mewarnai',

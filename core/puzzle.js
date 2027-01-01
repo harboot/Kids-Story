@@ -441,7 +441,6 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       const age = time - finished;
       if (!celebrated && age >= PUZZLE_TIMES.celebrate) {
         celebrated = true;
-        progress.textContent = t('puzzle.done');
         config.celebrate?.();
         for (const item of items) item.piece.act?.({ together: true });
       }

@@ -1,6 +1,7 @@
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { smooth } from '../../core/math.js';
+import { createHideouts } from '../../core/puzzle-hide.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
@@ -9,7 +10,17 @@ import { createChirp, createMusicNotes } from './characters.js';
 import { createDuckFamily } from './folk.js';
 import { mergeRigidParts } from './merge-parts.js';
 import { buildSquareSet, MORNING, SQUARE_LAYOUT } from './square-scene.js';
-import { createSignpost } from './village.js';
+import { createSignpost, createSquareDecor } from './village.js';
+
+// What the items hide behind, all from the square of scene 3: [x, z], the turn and the size.
+export const HIDEOUTS = Object.freeze({
+  lemonTree: { at: [-5.9, 1.2], size: 1.3 }, // Geppetto
+  bench: { at: [-1.9, 1], yaw: .1, size: 1 }, // Pinocchio
+  potTree: { at: [-4.15, -3.1], size: 1 }, // Stella
+  crates: { at: [4.8, -2.9], yaw: -.2, size: 1.7 }, // Bruno
+  geraniums: { at: [1.4, 1.1], size: 1.4 }, // Wick
+  barrels: { at: [4, 1.3], yaw: .2, size: .9 }, // the rocking horse
+});
 
 // The place of the puzzle: the village square of scene 3 on market morning, without its puppet
 // tent, which the child puts back. The paving rises in one gentle slope, so what stands behind
@@ -43,12 +54,18 @@ export function createPuzzleSquare({ THREE, scene, sound, reducedMotion }, { hei
   const ducks = createDuckFamily({ ...ctx, scene: pond }, { x: 0, z: 0, radius: 1 });
   const friends = [set.school, set.laundry, chirp, ducks];
   mergeRigidParts(THREE, scene);
-  for (const { x, z, r } of places) createSoftShadow(THREE, scene, { radius: r * 1.35, opacity: .34, x, y: height(x, z) + .03, z, name: 'Puzzle shadow' });
+  const shadows = Object.fromEntries(places.filter(place => place.id).map(({ id, x, z, r }) => [id, createSoftShadow(THREE, scene, { radius: r * 1.35, opacity: .34, x, y: height(x, z) + .03, z, name: 'Puzzle shadow' })]));
+
+  const decor = list => parent => createSquareDecor({ ...ctx, scene: parent }, list), still = { x: 0, z: 0 };
+  const covers = createHideouts(THREE, scene, { table: HIDEOUTS, height, make: {
+    lemonTree: decor({ pots: [{ ...still, kind: 'lemon' }] }), potTree: decor({ pots: [{ ...still, kind: 'lemon' }] }), geraniums: decor({ pots: [{ ...still, kind: 'geranium' }] }),
+    bench: decor({ benches: [still] }), crates: decor({ crates: [still] }), barrels: decor({ crates: [still] }),
+  } });
 
   const point = new THREE.Vector3();
   let party = 0, wait = 0, beat = 0;
   return {
-    kit, sparkles,
+    kit, sparkles, shadows, covers,
     update(dt) {
       set.update(dt); chirp.update(dt); ducks.update(dt); notes.update(dt);
       if (party > 0) {

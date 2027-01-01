@@ -1,5 +1,6 @@
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPuzzleAction } from '../../core/puzzle-action.js';
+import { jumpOut, levelSpots } from '../../core/puzzle-hide.js';
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { createStorySound } from './audio.js';
 import { addLongBraid, createPerson } from './characters.js';
@@ -15,17 +16,19 @@ import { TOWER } from './tower.js';
 // the prince's horse, Rapunzel's little cottage and a sheep go to their places in the
 // forest clearing (puzzle-clearing.js). They are the scenes' own live models.
 
-/** In the order of the box: [x, z], the longest side and the turn. The people at one scale. */
+/** In the order of the box: [x, z], the longest side and the turn. The people at one scale.
+ * Hide and seek (user, 2027-01-01): the places are spread over the whole width, near and far; who hides
+ * behind something (HIDEOUTS) jumps to `out` once placed. */
 export const PUZZLE_PLACES = Object.freeze({
-  tower: { at: [-.1, -3], size: 4.5, yaw: 0 },
-  gothel: { at: [-2.45, 1.5], size: 1.95, yaw: .2 },
-  rapunzel: { at: [-.85, 1.5], size: 1.74, yaw: .3 },
-  prince: { at: [.85, 1.5], size: 2, yaw: -.1 },
-  horse: { at: [2.75, -2.7], size: 2.5, yaw: -.75 },
-  cottage: { at: [-2.85, -2.9], size: 2.9, yaw: .3 },
-  sheep: { at: [2.55, 1.5], size: 1.35, yaw: -.7 },
+  tower: { at: [.9, -5.2], size: 4.5, yaw: 0 },
+  gothel: { at: [-5.9, .5], out: [-4.5, 1.6], size: 1.95, yaw: .3 },
+  rapunzel: { at: [-1.9, .2], out: [-.8, 1.5], size: 1.74, yaw: .3 },
+  prince: { at: [1.2, .2], out: [2.3, 1.5], size: 2, yaw: -.1 },
+  horse: { at: [4.9, -4], out: [3.6, -2.3], size: 2.5, yaw: -.75 },
+  cottage: { at: [-3.4, -4.2], size: 2.9, yaw: .3 },
+  sheep: { at: [3.7, .3], out: [4.4, 1.7], size: 1.35, yaw: -.7 },
 });
-const LEVEL = Object.values(PUZZLE_PLACES).map(({ at: [x, z] }) => ({ x, z, r: z < 0 ? 1.05 : .5 }));
+const LEVEL = levelSpots(PUZZLE_PLACES, ({ at }) => (at[1] < -2 ? 1.05 : .5));
 export const puzzleGround = createPuzzleGround(LEVEL);
 
 export function createRapunzelPuzzle({ THREE, audio, reducedMotion = () => false }) {
@@ -95,8 +98,8 @@ export function createRapunzelPuzzle({ THREE, audio, reducedMotion = () => false
       return [id, item];
     }));
 
-    const pieces = Object.entries(PUZZLE_PLACES).map(([id, { at: [x, z], size, yaw }]) => {
-      const item = items[id];
+    const pieces = Object.entries(PUZZLE_PLACES).map(([id, { at, out, size, yaw }]) => {
+      const [x, z] = at, item = items[id];
       return {
         id, model: item.model, size, rotation: [0, yaw, 0], position: [x, puzzleGround(x, z), z],
         act({ together = false } = {}) {
@@ -106,11 +109,12 @@ export function createRapunzelPuzzle({ THREE, audio, reducedMotion = () => false
           sparkles.emit(point, { amount: 9, spread: size * .6, size: .11, speed: .9, tint: 0xfff0a8 });
         },
         reset: () => item.reset(),
+        ...(out && jumpOut({ at, out }, { height: puzzleGround, shadow: clearing.shadows[id] })),
       };
     });
     return {
-      scene, pieces, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 2.38, -.6], fit: [4.15, 3.85], yawLimit: .4, fog: [24, 95] },
+      scene, pieces, covers: clearing.covers, reducedMotion, snapPixels: 90,
+      camera: { direction: [0, .21, 1], target: [0, 2.38, -.6], fit: [4.15, 3.85], yawLimit: .4, spread: 8, fog: [24, 95] },
       update(dt) { clearing.update(dt); for (const item of Object.values(items)) item.update(dt); },
       celebrate() { clearing.celebrate(); play('joy'); },
       reset() { clearing.reset(); },

@@ -1,6 +1,7 @@
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPuzzleAction } from '../../core/puzzle-action.js';
+import { jumpOut, levelSpots } from '../../core/puzzle-hide.js';
 import { createStorySound } from './audio.js';
 import { createPuzzleGround, createPuzzleMeadow } from './puzzle-meadow.js';
 import { createPig, createWolf } from './characters.js';
@@ -26,8 +27,7 @@ export const PUZZLE_PLACES = Object.freeze({
   penny: { at: [3.9, .4], out: [5, 1.7], size: 1.85, yaw: -.05 },
   wolfie: { at: [-4.5, .55], out: [-3.5, 1.7], size: 2.08, yaw: .3 },
 });
-const LEVEL = Object.entries(PUZZLE_PLACES).flatMap(([id, { at: [x, z], out, size }]) =>
-  [{ id, x, z, r: size > 2.5 ? size * .42 : .5 }, ...(out ? [{ x: out[0], z: out[1], r: .5 }] : [])]);
+const LEVEL = levelSpots(PUZZLE_PLACES, ({ size }) => (size > 2.5 ? size * .42 : .5));
 export const puzzleGround = createPuzzleGround(LEVEL);
 
 export function createThreePigsPuzzle({ THREE, audio, reducedMotion = () => false }) {
@@ -98,15 +98,6 @@ export function createThreePigsPuzzle({ THREE, audio, reducedMotion = () => fals
       const wave = createPuzzleAction(2.4, weight => { models[id].travel.wave = weight; });
       return [id, { ...wave, start() { sound('pigWave'); wave.start(); } }];
     }));
-    // Where he jumps to out of hiding; his shadow goes with him.
-    const hiding = (id, from, to) => ({
-      out: [to[0], puzzleGround(...to), to[1]],
-      moved(k, high) {
-        const x = from[0] + (to[0] - from[0]) * k, z = from[1] + (to[1] - from[1]) * k, shadow = meadow.shadows[id];
-        shadow.mesh.position.set(x, puzzleGround(x, z) + .025, z);
-        shadow.setHeight(high * .6);
-      },
-    });
     const update = (dt, time) => {
       for (const action of [...Object.values(houses), ...Object.values(greet)]) action.update(dt);
       for (const item of Object.values(models)) item.update(dt, time);
@@ -129,7 +120,7 @@ export function createThreePigsPuzzle({ THREE, audio, reducedMotion = () => fals
           sparkles.emit(middle, { amount: 9, spread: size * .7, size: .11, speed: .9, tint: 0xfff0a8 });
         },
         reset() { houses[id]?.reset(); greet[id]?.reset(); item.reset(); },
-        ...(out && hiding(id, at, out)),
+        ...(out && jumpOut({ at, out }, { height: puzzleGround, shadow: meadow.shadows[id] })), // his shadow goes with him
       };
     });
     return {

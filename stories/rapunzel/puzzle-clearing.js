@@ -1,14 +1,27 @@
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { smooth } from '../../core/math.js';
+import { createHideouts } from '../../core/puzzle-hide.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { addClearingHorizon } from './clearing-nature.js';
+import { addBush, addRock } from './critters.js';
 import { clearingHeight } from './ground.js';
 import { addSkyDome } from './sky.js';
 import { addSongNotes } from './song-notes.js';
 import { createTowerClearing } from './tower.js';
+import { addLeafyTree } from './valley-land.js';
+
+// What the items hide behind, things of the forest and the valley: [x, z], the turn and the size.
+export const HIDEOUTS = Object.freeze({
+  tree: { at: [-5.8, 1.2], size: .95 }, // Dame Gothel
+  bush: { at: [-1.9, 1.1], size: 1 }, // Rapunzel
+  cottageBush: { at: [-2.5, -2.3], size: 1 }, // the cottage
+  rock: { at: [1.2, .95], yaw: .3, size: 1.1 }, // the prince
+  horseBush: { at: [4.8, -2.9], size: 1 }, // the horse
+  berryBush: { at: [3.7, .95], size: 1.15 }, // the sheep
+});
 
 // The place of the puzzle: the forest clearing of scene 2 on a clear morning, without its
 // tower, which the child puts back. The grass rises in one gentle slope, so the tower, the
@@ -65,14 +78,23 @@ export function createPuzzleClearing({ THREE, scene, sound, reducedMotion }, { h
     for (const child of node.children) lift(child);
   };
   lift(wood);
-  for (const { x, z, r } of places) createSoftShadow(THREE, scene, { radius: r * 1.3, opacity: .34, x, y: height(x, z) + .03, z, name: 'Puzzle shadow' });
+  const shadows = Object.fromEntries(places.filter(place => place.id).map(({ id, x, z, r }) => [id, createSoftShadow(THREE, scene, { radius: r * 1.3, opacity: .34, x, y: height(x, z) + .03, z, name: 'Puzzle shadow' })]));
+
+  const covers = createHideouts(THREE, scene, { table: HIDEOUTS, height, make: {
+    tree: parent => addLeafyTree(THREE, kit, parent, 0, 0, 0, 4, 'broad'),
+    bush: parent => addBush(kit, parent, 0, 0, .55, 0x4f7d48, [0xf2f0e6, 0xf6d0e0]),
+    cottageBush: parent => addBush(kit, parent, 0, 0, .5, 0x568a4c, [0xf2d060, 0xffffff]),
+    rock: parent => { addRock(kit, parent, 0, 0, 1.2); addRock(kit, parent, .6, -.1, .8, 1, { moss: 0 }); },
+    horseBush: parent => addBush(kit, parent, 0, 0, .65, 0x4f7d48, [0x3a5f9a]),
+    berryBush: parent => addBush(kit, parent, 0, 0, .5, 0x5f8a4a, [0xd24a4a]),
+  } });
 
   const notes = addSongNotes(THREE, scene, kit, 6), point = new THREE.Vector3();
   for (const note of notes) note.visible = false;
   const hover = set.butterflies.map(fly => fly.position.y);
   let time = 0, party = 0, wait = 0;
   return {
-    kit, sparkles,
+    kit, sparkles, shadows, covers,
     update(dt) {
       time += dt;
       party = Math.max(0, party - dt);

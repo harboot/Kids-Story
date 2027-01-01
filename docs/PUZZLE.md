@@ -18,7 +18,8 @@ Add it to another story only when asked. Do not copy the screen into a story.
   (user, 2027-01-01).
 - **Action:** an item plays its action (about two seconds, with its sound) as soon as it is placed.
   The next item never waits for it. A tap on a placed item plays it again.
-- **All placed:** everything moves together for a moment, the background joins in, with one sound.
+- **All placed:** everything moves together for a moment, the background joins in, with one sound. No words of praise
+  on the screen (user, 2027-01-01); the counter stays at 7 / 7.
 - **Play again** is an icon only, beside Back at the top left; it shows when all are placed.
 - **App logo** at the bottom right, as in the story; it takes no taps.
 - **Looking around:** the camera stands still and turns its head left and right (user, 2027-01-01); it never circles
@@ -30,8 +31,7 @@ Add it to another story only when asked. Do not copy the screen into a story.
 
 ## Hide and seek
 
-The arrangement to use (user, 2027-01-01). Tried first on The Three Little Pigs; the other puzzles still stand in rows:
-change them only when asked.
+The arrangement of every puzzle (user, 2027-01-01).
 
 - Spread the places over the whole width, near and large, far and small, high and low: no rows. Some lie outside the
   first view or behind the box until the child looks around; three or more are free at once.
@@ -41,6 +41,8 @@ change them only when asked.
   of story objects; leave the scenery that is already there as it is.
 - A character that hid jumps out once placed (`out`), greets (`act({ first: true })`) and stays there in the open.
   `out` is free of the hiding place and of the other silhouettes. His shadow goes along (`moved`).
+- Each story keeps its places in `PUZZLE_PLACES` and what hides them in `HIDEOUTS`; `core/puzzle-hide.js` builds the rest
+  (`createHideouts`, `jumpOut`, `levelSpots`).
 
 ## The place
 
@@ -61,6 +63,7 @@ change them only when asked.
   are camera layers; a story must not use layers 1 and 2.
 - `core/puzzle-floor.js`: `levelPlaces` makes the story's slope level under each place.
 - `core/puzzle-action.js`: `createPuzzleAction`, an item's own action that always ends in exactly its silhouette's pose.
+- `core/puzzle-hide.js`: the hiding places and the jump out of them.
 - Words: `puzzle.*` in `core/lang/en.js` and `id.js`. The button and `puzzleOpen` are in `core/story-shell.js`.
 
 ## Adding a story
@@ -83,8 +86,7 @@ change them only when asked.
 
 ## Verification
 
-Copy `tests/little-mermaid-puzzle.test.mjs`. It checks, without a browser, that on five screens (phones
-and tablets, both ways) every place is in view, apart from the others and clear of the box; that every
-item moves and comes back to its pose; and a whole play-through (wrong place, all placed, tap, play again, Back).
-For hide and seek copy `tests/three-little-pigs-puzzle.test.mjs`: every place can be found by looking around, about half
-of it in sight, with nothing but `covers` before it.
+Copy `tests/three-little-pigs-puzzle.test.mjs`. It checks, without a browser, that on five screens (phones and tablets,
+both ways) every place can be found by looking around, apart from the others and clear of the box; that about half or more
+of each is in sight with nothing but `covers` before it (both in `tests/helpers/puzzle-checks.mjs`; `SHOW=1` prints the shares);
+that every item moves and comes back to its pose; and a whole play-through (wrong place, all placed, tap, play again, Back).

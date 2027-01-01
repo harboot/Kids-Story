@@ -1,6 +1,7 @@
 import { createBubbles } from '../../core/effects/bubbles.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
+import { createHideouts } from '../../core/puzzle-hide.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
 import { createSeaFloor, seaFloorHeight } from './sea-floor.js';
 import { createFishSchool, createJellyfish } from './swimmers.js';
@@ -8,6 +9,16 @@ import { createClam, createCrab, createStarfish } from './seabed-creatures.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createOctopus } from './octopus.js';
 import { createShipwreck } from './treasures.js';
+
+// What the items hide behind, all from the sea floor of scene 1: [x, z], the turn and the size.
+export const HIDEOUTS = Object.freeze({
+  rock: { at: [3.9, .9], yaw: .4, size: 1 }, // the crab
+  corals: { at: [-4.5, 1.5], yaw: .2, size: .8 }, // the music box
+  chestCorals: { at: [-3.2, -2.7], yaw: 1, size: .55 }, // the chest
+  mirrorKelp: { at: [3.6, -3.1], size: 1 }, // the mirror
+  boulder: { at: [.8, -3.1], yaw: -.3, size: 1.5 }, // the mermaid
+  starKelp: { at: [.8, 2.2], size: .65 }, // the starfish
+});
 
 // The place of the puzzle: the sea floor of scenes 1 and 2 with everything that lives
 // there, arranged round the seven places. The sand rises in one gentle slope, so the
@@ -45,9 +56,32 @@ export function createPuzzleSea({ THREE, scene, kit, sound = () => {}, reducedMo
   cliffs.scale.y = .5;
   scene.getObjectByName('Pebbles').scale.set(1.4, 1, 1.4); // out of the way of the places
   // The stones that the spoon and the starfish lean on.
-  for (const [x, z, w, h] of [[-1.25, .6, .75, .5], [1.1, .55, .65, .5]])
+  for (const [x, z, w, h] of [[-1.9, .5, .75, .5], [.55, .55, .65, .5]])
     kit.mesh(kit.facet, kit.matte(0x6e7c93), x, height(x, z) + h * .25, z, w, h, .45).rotation.y = x;
-  for (const { x, z, r } of places) createSoftShadow(THREE, scene, { radius: r * 1.15, opacity: .3, x, y: height(x, z) + .025, z, name: 'Puzzle shadow' });
+  const shadows = Object.fromEntries(places.filter(place => place.id).map(({ id, x, z, r }) => [id, createSoftShadow(THREE, scene, { radius: r * 1.15, opacity: .3, x, y: height(x, z) + .025, z, name: 'Puzzle shadow' })]));
+
+  // Kelp like that of createSeaFloor, and a copy of its coral gardens, on a floor of height 0.
+  const segment = new THREE.ConeGeometry(.17, 1, 5).translate(0, .5, 0);
+  const kelpTuft = parent => {
+    for (let k = 0; k < 3; k++) for (let s = 0; s < 4; s++)
+      kit.mesh(segment, kit.matte(k % 2 ? 0x3fa25f : 0x2c8650), (k - 1) * .2 + .06 * Math.sin(s + k), s * .62, (k % 2) * .12, 1 - s * .12, .75, 1 - s * .12, parent).rotation.z = .1 * Math.sin(s * 1.5 + k);
+  };
+  const gardens = scene.children.filter(node => node.name === 'Coral garden');
+  const coralPatch = index => parent => {
+    const patch = gardens[index].clone(true), box = new THREE.Box3();
+    patch.position.set(0, 0, 0); patch.rotation.set(0, 0, 0);
+    for (const hit of patch.children.filter(node => node.material?.visible === false)) hit.removeFromParent();
+    box.setFromObject(patch, true);
+    patch.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+    parent.add(patch);
+  };
+  const rocks = parent => {
+    kit.mesh(kit.facet, kit.matte(0x6e7c93), 0, .3, 0, .9, .6, .6, parent);
+    kit.mesh(kit.facet, kit.matte(0x7a6f92), .65, .2, .15, .5, .4, .45, parent).rotation.y = 1;
+  };
+  const covers = createHideouts(THREE, scene, { table: HIDEOUTS, height, make: {
+    rock: rocks, boulder: rocks, corals: coralPatch(0), chestCorals: coralPatch(1), mirrorKelp: kelpTuft, starKelp: kelpTuft,
+  } });
 
   const bubbles = createBubbles(THREE, scene, { count: 110, ceiling: 9.5 }), sparkles = createSparkles(THREE, scene, { count: 96 });
   const context = { THREE, scene, kit, sea, bubbles, sparkles, sound, reducedMotion };
@@ -83,7 +117,7 @@ export function createPuzzleSea({ THREE, scene, kit, sound = () => {}, reducedMo
     bubbles.update(dt); sparkles.update(dt);
   };
   return {
-    bubbles, sparkles, update,
+    bubbles, sparkles, shadows, covers, update,
     /** Everybody in the background joins in, and bubbles rise. */
     celebrate() { rising = 2.6; wait = 0; for (const one of life) one.onTap(); },
     reset() { rising = 0; sea.reset(); bubbles.clear(); sparkles.clear(); for (const one of life) one.reset(); },

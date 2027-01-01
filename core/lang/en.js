@@ -115,7 +115,6 @@ export default Object.freeze({
   'puzzle.drag': 'Drag the item to its place',
   'puzzle.back': 'Back to the story',
   'puzzle.again': 'Play again',
-  'puzzle.done': 'Well done! 🎉',
   'puzzle.failed': 'The puzzle could not be opened. Please try again.',
   'coloring.open': 'Color the picture',
   'coloring.title': 'Coloring',
