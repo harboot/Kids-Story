@@ -73,9 +73,9 @@ export function createLake(THREE, scene, kit, { winter = false } = {}) {
     addAlder(THREE, kit, land, x, z, 6 + (i % 3) * .7, { season, snow: winter });
   }
   LAKE.reeds.forEach(([x, z], i) => addReeds(THREE, kit, land, x, z, 1.6, { count: 8, cattails: 2, dry: winter || i % 2 === 0 }));
-  for (const [x, z, s] of LAKE.stones) addStone(kit, land, x, z, s, { snow: winter, moss: winter ? 0xeef2f8 : 0x8a8a48 });
+  for (const [x, z, s] of LAKE.stones) addStone(THREE, kit, land, x, z, s, { snow: winter, moss: winter ? 0xeef2f8 : 0x8a8a48 });
   const hills = winter ? [0xe4eaf2, 0xdce4ee, 0xe8eef6] : [0x8a7c58, 0x7e7a54, 0x8e8058];
-  addHills(kit, land, [[-36, -22, 18, 5, 12, hills[0]], [0, -38, 26, 6, 12, hills[1]], [32, -16, 16, 5, 12, hills[2]],
+  addHills(THREE, kit, land, [[-36, -22, 18, 5, 12, hills[0]], [0, -38, 26, 6, 12, hills[1]], [32, -16, 16, 5, 12, hills[2]],
     [32, 18, 16, 5, 12, hills[0]], [2, 34, 22, 5, 12, hills[1]], [-32, 20, 16, 5, 12, hills[2]]]);
   return { land, lake };
 }

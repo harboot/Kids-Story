@@ -1,14 +1,18 @@
 import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
+import { closeUpPlan, createCloseUps } from '../../core/close-ups.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createSunShadows } from '../../core/sun-shadows.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { createBird } from './birds.js';
 import { heroPose } from './camera-track.js';
+import { createEgg } from './eggs.js';
+import { restless } from './idle.js';
 import { metadata } from './metadata.js';
 import { createDragonfly, createFrog, createLilies } from './moat-life.js';
 import { createMoatBank, MOAT, moatGround } from './moat.js';
@@ -59,50 +63,24 @@ export const GREY_REPLAY = Object.freeze({
 });
 export const hatchGround = moatGround;
 
-/** An egg in the nest: a bottom half with a jagged rim and a top that pops off. */
-function makeEgg(THREE, kit, parent, name, x, z, rx, ry, color, spots) {
-  const { mesh, matte, facet } = kit;
-  const egg = addGroup(THREE, parent, name, x, NEST_FLOOR, z);
-  const shell = matte(color);
-  // The inside of the shell, so a broken half reads as a cup and not a see-through ring.
-  const inside = new THREE.MeshLambertMaterial({ color: new THREE.Color(color).multiplyScalar(.82), side: THREE.BackSide, flatShading: true });
-  const bottom = new THREE.SphereGeometry(1, 12, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
-  const top = new THREE.SphereGeometry(1, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
-  // Shell shards: thin triangles standing on the rim, all pointing up (a zigzag edge).
-  const shard = new THREE.ConeGeometry(1, 1, 3).translate(0, .5, 0);
-  const lower = addGroup(THREE, egg, 'Egg bottom', 0, ry, 0);
-  mesh(bottom, shell, 0, 0, 0, rx, ry, rx, lower);
-  mesh(bottom, inside, 0, 0, 0, rx * .99, ry * .99, rx * .99, lower);
-  for (let i = 0; i < 12; i++) {
-    const a = i * Math.PI / 6;
-    mesh(shard, shell, Math.cos(a) * rx * .96, -.01, Math.sin(a) * rx * .96, rx * .15, rx * (i % 2 ? .2 : .32), rx * .05, lower).rotation.y = -a;
-  }
-  const cap = addGroup(THREE, egg, 'Egg top', 0, ry, 0);
-  mesh(top, shell, 0, 0, 0, rx, ry, rx, cap);
-  mesh(top, inside, 0, 0, 0, rx * .99, ry * .99, rx * .99, cap);
-  if (spots) for (let i = 0; i < 7; i++) {
-    const a = i * 2.4, h = (i % 3) * .3 - .3, rr = Math.sqrt(1 - h * h);
-    mesh(facet, matte(spots), Math.cos(a) * rx * rr * .98, h * ry, Math.sin(a) * rx * rr * .98, rx * .14, rx * .12, rx * .14, h > 0 ? cap : lower);
-  }
-  // Crack lines that show once the egg starts to break.
-  const cracks = addGroup(THREE, egg, 'Egg cracks', 0, ry, 0);
-  for (let i = 0; i < 4; i++) {
-    const a = i * .5 - .7;
-    mesh(kit.box, matte(0x5a5048), Math.sin(a) * rx * 1.01, (i % 2 ? .05 : -.05) * ry, Math.cos(a) * rx * 1.01, rx * .32, .02, .02, cracks).rotation.set(0, a + Math.PI / 2, i % 2 ? .6 : -.6);
-  }
-  cracks.visible = false;
-  return { egg, cap, lower, cracks, rx, ry };
-}
+// Close-ups of what is small or across the path (core/close-ups.js): the reaction waits for the camera.
+const near = plan => closeUpPlan({ from: HATCH_POSE, arrive: 1.2, ...plan });
+export const HATCH_CLOSE_UPS = Object.freeze({
+  burdock: near({ look: [-.9, 1.75, -2.1], angle: .62, distance: 2.7, height: .5 }),
+  frog: near({ look: [-4.25, .85, 1.4], angle: 1.02, distance: 2.1, height: .95 }),
+  dragonfly: near({ look: [-3, 1.3, .8], angle: .95, distance: 2.9, height: .6 }),
+  'water-lilies': near({ look: [-5.25, .4, -.2], angle: .96, distance: 2.95, height: 1.75 }),
+});
 
 export function createHatchScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'hatch'),
     renderScene: scene, ...HATCH_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const { mesh, matte, round } = kit;
-  setupSceneLighting(THREE, scene, {
+  const { sun } = setupSceneLighting(THREE, scene, {
     sky: 0xd8ecf4, fog: [26, 80], fogColor: 0xe4f0ee,
-    hemisphere: [0xfff6e0, 0x7a9a5a, 1.9],
-    sun: { color: 0xfff0cc, intensity: 2, position: [8, 9, 6] },
+    hemisphere: [0xf4f4ea, 0x86a468, 1.6],
+    sun: { color: 0xffebc2, intensity: 2.5, position: [8, 9, 6] },
   });
   // An early summer morning: clear blue overhead, warm cream at the horizon, the sun low in the east.
   addSkyDome(THREE, scene, { top: 0x6aaee6, horizon: 0xfbeed2, below: 0xe4f0ee,
@@ -113,11 +91,11 @@ export function createHatchScene({ THREE, scene, audio }) {
   // Eggs: four small cream ones under Mother Duck, and the big speckled grey one.
   // The yellow ducklings and their eggs answer a tap together.
   const brood = addGroup(THREE, scene, 'Yellow ducklings');
-  const eggs = L.eggs.map(([x, z], i) => makeEgg(THREE, kit, brood, 'Small egg', x, z, .19, .25, 0xf6efd8, i % 2 ? 0xe6dcc0 : null));
+  const eggs = L.eggs.map(([x, z], i) => createEgg(THREE, kit, brood, 'Small egg', x, NEST_FLOOR, z, { rx: .2, ry: .25, color: 0xf8f0da, spots: 0xe2d2ac, speckle: i % 2 ? .2 : .08 }));
   // The grey duckling and his big egg share one tap target: until he hatches he waits
   // curled up inside it (the shell stays in the nest afterwards).
   const greyHome = addGroup(THREE, scene, 'Grey duckling and his egg');
-  const big = makeEgg(THREE, kit, greyHome, 'Big egg', L.bigEgg[0], L.bigEgg[1], .5, .72, 0xb8b6a8, 0x8e8a80);
+  const big = createEgg(THREE, kit, greyHome, 'Big egg', L.bigEgg[0], NEST_FLOOR, L.bigEgg[1], { rx: .53, ry: .72, color: 0xbfc0b4, spots: 0x8a8880, speckle: .2 });
   const mother = createBird(THREE, scene, kit, 'mother', 0, 0, 0, sound);
   const chicks = L.eggs.map(([x, z]) => createBird(THREE, scene, kit, 'chick', x, z, 0, sound, { tapSound: 'peep', parent: brood }));
   const grey = createBird(THREE, scene, kit, 'ugly', L.bigEgg[0], L.bigEgg[1], 0, sound, { tapSound: 'cheep', parent: greyHome });
@@ -132,24 +110,27 @@ export function createHatchScene({ THREE, scene, audio }) {
     return fluff;
   });
 
+  const closeUps = createCloseUps();
   const flapAgain = createActionClock(GREY_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: GREY_REPLAY,
-    ready: () => !film.playing && !flapAgain.active,
+    ready: () => !film.playing && !flapAgain.active && !closeUps.active,
     playing: () => flapAgain.active,
-    start() { flapAgain.start(); sound('cheep'); },
+    start() { flapAgain.start(); closeUps.block(GREY_REPLAY.duration); sound('cheep'); },
     react() { grey.onTap(); },
   });
   const hopAll = createActionClock(2.2), bounce = createActionClock(2.3);
-  let motherHeading = 0, greyHeading = 0, idle = 0, rock = 0, time = 0;
+  let shadows = null, motherHeading = 0, greyHeading = 0, idle = 0, rock = 0, time = 0;
   const chickHeadings = chicks.map(() => 0);
   const film = createHatchFilm({ setTime(t) { time = t; }, resetPose, sound });
 
   function update(dt) {
     idle += dt;
     rock += dt * 12;
+    closeUps.update(dt);
+    set.air.update(dt);
     const settled = !film.playing, t = settled ? S.settle : time, again = flapAgain.update(dt);
-    const at = step => settled || t >= step;
+    const at = step => settled || t >= step, act = (window, edge = .5) => (settled ? 0 : hold(t, window, edge)), easy = settled ? restless : () => ({});
 
     // Mother Duck: sits on the eggs, stands, steps aside, knocks on the big egg, steps back.
     let spot, facing;
@@ -162,7 +143,7 @@ export function createHatchScene({ THREE, scene, audio }) {
       spot = L.mother.side.map((v, i) => v + (L.mother.welcome[i] - v) * u);
       facing = yawTo(L.mother.side, L.mother.welcome);
     }
-    else if (t >= S.back[1]) { spot = L.mother.side; facing = yawTo(L.mother.side, BIG); }
+    else if (t >= S.back[1]) { spot = L.mother.side; facing = t < S.wobble[0] - 1.6 && t > S.gather[0] ? .55 : yawTo(L.mother.side, BIG); }
     else if (t < S.approach[0]) { spot = L.mother.side; facing = yawTo(L.mother.side, BIG); }
     else if (t < S.back[0]) {
       const u = smooth(span(t, S.approach));
@@ -179,40 +160,51 @@ export function createHatchScene({ THREE, scene, audio }) {
     const walking = settled ? 0 : hold(t, [S.walk[0], S.walk[1] - .1], .25) + hold(t, [S.approach[0], S.approach[1] - .05], .2) + hold(t, [S.back[0], S.back[1] - .05], .2) + hold(t, [S.welcome[0], S.welcome[0] + WELCOME_WALK - .05], .2);
     const knocking = settled ? 0 : hold(t, S.knock, .25);
     const welcome = settled ? .35 : hold(t, [S.welcome[0], S.settle], 1.2);
+    const tucking = act(S.tuck, .7), listening = act(S.listen, .45), own = easy(idle, 1, { peck: 0 });
     mother.pose(dt, {
       sit: settled ? 0 : 1 - smooth(span(t, S.rise)), walk: walking,
-      peck: knocking * (.55 + .45 * Math.abs(Math.sin((t - S.knock[0]) * Math.PI * 2))),
-      look: settled ? 0 : .5 * hold(t, [S.cracks[0] - .3, S.cracks[3] + .6], .4) * Math.sin((t - S.cracks[0]) * 1.1),
-      bow: .45 * welcome, spread: settled ? .15 : .5 * hold(t, [S.welcome[0], S.welcome[1]], .8),
-      quack: settled ? 0 : hold(t, [S.rise[0], S.rise[0] + .6], .15) + hold(t, [S.welcome[0] + .3, S.welcome[0] + 1.2], .2),
-      expression: 'happy',
+      // She bows over the nest and tucks the eggs in; then she hears them and looks under herself.
+      peck: knocking * (.55 + .45 * Math.abs(Math.sin((t - S.knock[0]) * Math.PI * 2))) + .34 * tucking,
+      huddle: .5 * tucking, shake: .8 * act([S.tuck[1] - .9, S.tuck[1]], .35), wave: 0,
+      look: settled ? own.look : .5 * act([S.cracks[0] - .3, S.cracks[3] + .6], .4) * Math.sin((t - S.cracks[0]) * 1.1) + .6 * tucking * Math.sin((t - S.tuck[0]) * 1.15) + .8 * act([S.look[0] - .4, S.welcome[0] - .2], .6),
+      tilt: settled ? own.tilt : .45 * listening + .4 * act([S.knock[1] + .2, S.back[1]], .4) - .35 * act(S.still, .6),
+      bow: .45 * welcome + .55 * listening, spread: settled ? .15 : .75 * hold(t, [S.welcome[0], S.welcome[1]], .8),
+      quack: settled ? 0 : act([S.rise[0], S.rise[0] + .6], .15) + act([S.welcome[0] + .3, S.welcome[0] + 1.8], .2) + act([S.still[1] - 1.4, S.still[1] - .6], .2),
+      expression: listening > .4 || act([S.hatch[0], S.hatch[1] + 1.4]) > .4 ? 'surprised' : 'happy',
     });
 
     // The small eggs: each rocks, cracks, its top pops off and a yellow duckling pops out
     // and hops to its place.
     eggs.forEach((egg, i) => {
       const c = S.cracks[i], chick = chicks[i];
-      animateEgg(egg, t, settled, c, .8, dt);
+      animateEgg(egg, t, settled, c, 1.3, dt);
       // Until it hatches, the duckling waits curled up inside its closed shell.
       const hop = settled ? 1 : smooth(span(t, [c + .9, c + 1.6]));
       const [ex, ez] = L.eggs[i], [cx, cz] = L.chicks[i];
       const x = ex + (cx - ex) * hop, z = ez + (cz - ez) * hop;
       chick.object.position.set(x, footY(x, z) + .25 * Math.sin(Math.PI * hop), z);
-      const want = at(S.wonder[0]) ? yawTo([x, 0, z], grey.object.position.toArray()) : hop > .02 && hop < .98 ? Math.atan2(cx - ex, cz - ez) : hop >= .98 ? .5 : 0;
+      const want = at(S.wonder[0]) ? yawTo([x, 0, z], grey.object.position.toArray()) : at(S.gather[0] + i * .15) ? yawTo([x, 0, z], BIG) : hop > .02 && hop < .98 ? Math.atan2(cx - ex, cz - ez) : hop >= .98 ? .5 : 0;
       chickHeadings[i] = settled ? want : turnToward(chickHeadings[i], want, dt, 4);
       chick.object.rotation.y = chickHeadings[i];
-      const wonder = settled ? .6 : hold(t, [S.wonder[0] + i * .15, S.settle + 1], .5);
+      const wonder = settled ? 0 : hold(t, [S.wonder[0] + i * .15, S.welcome[0] + 1 + i * .2], .5), mine = easy(idle, i + 2);
+      const waiting = act([S.gather[0] + .4 + i * .2, S.still[1]], .5), startled = act([S.hatch[0], S.hatch[1] + .9 + i * .1], .25), glad = act([S.welcome[0] + 2 + i * .25, S.welcome[1]], .5);
+      // Out of his shell he shakes his down dry; then they wait, one of them yawning, until the egg bursts.
       chick.pose(dt, {
-        curl: settled ? 0 : 1 - smooth(span(t, [c, c + .5])), hop: settled ? 0 : Math.sin(Math.PI * Math.max(0, Math.min(1, hop))),
-        tilt: (i % 2 ? 1 : -1) * wonder, flap: settled ? 0 : hold(t, [c + .3, c + 1], .3) * .6,
-        quack: settled ? 0 : hold(t, [c, c + .5], .1), expression: wonder > .3 ? 'surprised' : 'happy', closed: !at(c),
+        curl: settled ? 0 : 1 - smooth(span(t, [c, c + .5])), hop: settled ? 0 : Math.sin(Math.PI * Math.max(0, Math.min(1, hop))) + .8 * (glad + .7 * startled) * Math.abs(Math.sin((t + i * .31) * 5)),
+        walk: act([S.gather[0] + i * .15, S.gather[0] + .7 + i * .15], .2) * .7, shake: settled ? mine.shake : act([c + 1.8, c + 2.5], .3),
+        look: settled ? mine.look : .35 * act([S.look[0], S.welcome[0]], .5) * (i % 2 ? 1 : -1), peck: settled ? mine.peck : .5 * (i === 2 ? act([S.still[0], S.still[0] + 1.5], .5) : 0),
+        tilt: settled ? mine.tilt : (i % 2 ? 1 : -1) * (wonder + .6 * waiting), flap: settled ? 0 : Math.max(.6 * hold(t, [c + .3, c + 1], .3), .7 * glad, .5 * startled),
+        bow: .3 * waiting * (i % 2), quack: settled ? 0 : Math.max(act([c + .4, c + 1], .1), i === 1 ? act([S.still[0] + 1, S.still[0] + 2.2], .4) : 0, .7 * act([S.wonder[0] + .4 + i * .5, S.wonder[0] + 1.3 + i * .5], .2)),
+        expression: wonder > .3 || startled > .3 ? 'surprised' : 'happy', closed: !at(c) || (i === 1 && act([S.still[0] + 1, S.still[0] + 2], .2) > .5),
       });
     });
 
     // The big egg rocks harder after Mother's knock, cracks, and the grey duckling tumbles out.
     const hatchAt = S.hatch[0];
     animateEgg(big, t, settled, hatchAt, S.wobble[1] - S.wobble[0], dt);
-    big.cracks.visible = at(S.knock[0] + 1.0);
+    // One small crack after her knock, a nudge from inside, a long wait, and then all round.
+    big.crack(settled || t >= hatchAt ? 0 : .2 * smooth(span(t, [S.knock[1] - .4, S.knock[1]])) + .22 * smooth(span(t, S.nudge)) + .58 * smooth(span(t, [S.wobble[0] + .4, S.hatch[0]])));
+    big.egg.rotation.z += .09 * act(S.nudge, .5) * Math.sin(rock * .8);
     const g = settled ? 1 : smooth(span(t, S.step));
     const gp = greyPath.progress(g);
     // Curled up in the egg he sits a little smaller and higher, inside the shell's widest part,
@@ -224,16 +216,18 @@ export function createHatchScene({ THREE, scene, audio }) {
     greyHeading = settled ? GREY_FRONT : turnToward(greyHeading, gFacing, dt, 2.5);
     grey.object.rotation.y = greyHeading;
     const replay = again < 0 ? 0 : hold(again, [1, 3.8], .5);
+    const mine = easy(idle, 0), dry = act(S.shake, .35), shy = act(S.look, .6);
     const blinking = !settled && t > S.blink[0] && t < S.blink[1] && ((t - S.blink[0]) % 1.1) < .14;
     grey.pose(dt, {
       curl: settled ? 0 : 1 - smooth(span(t, S.hatch)), walk: settled ? 0 : hold(t, [S.step[0], S.step[1] - .1], .25),
-      flap: Math.max(replay, settled ? 0 : .7 * hold(t, [S.hatch[1] - .2, S.blink[0] + .8], .3), .34 * hold(t, [64, 67], .55)),
-      look: settled ? 0 : .4 * hold(t, [S.hatch[0] + .4, S.blink[0] + .2], .3) * Math.sin((t - S.hatch[0]) * 2.4),
-      tilt: settled ? .15 : .30 * hold(t, [S.blink[0] + .2, S.blink[1]], .4) * Math.sin(t*.9),
-      bow: settled ? 0 : .3 * hold(t, [S.wonder[0] + .4, S.welcome[0] + .2], .4),
+      flap: Math.max(replay, .7 * act([S.hatch[1] - .2, S.shake[0]], .3), .45 * act(S.preen, .4), .6 * act([S.welcome[0] + 3, S.welcome[1] - 1], .55)),
+      shake: settled ? mine.shake : dry, lean: .5 * act([S.hatch[0] + .3, S.hatch[1] + .7], .3), hop: .8 * act([S.preen[0], S.preen[0] + 1.1], .2) * Math.abs(Math.sin((t - S.preen[0]) * 5)),
+      look: settled ? mine.look : .4 * act([S.hatch[1] + .4, S.shake[0]], .3) * Math.sin((t - S.hatch[0]) * 2.4) + .55 * shy * Math.sin((t - S.look[0]) * 1.3),
+      tilt: settled ? .15 + mine.tilt : .30 * act([S.blink[0] + .2, S.blink[1]], .4) * Math.sin(t * .9),
+      bow: settled ? 0 : .5 * shy, peck: settled ? mine.peck : 0,
       lookUp: .3 * welcome,
-      quack: Math.max(settled ? 0 : hold(t, [S.blink[0], S.blink[0] + .6], .15), replay * .8),
-      expression: settled || t > S.welcome[0] || replay > .2 ? 'happy' : t > S.wonder[0] + .4 ? 'sad' : 'happy',
+      quack: Math.max(act([S.blink[0] + .8, S.blink[0] + 1.5], .15), act([S.preen[0], S.preen[0] + .9], .15), replay * .8),
+      expression: settled || t > S.welcome[0] + .6 || replay > .2 ? 'happy' : t > S.look[0] ? 'sad' : t < S.blink[0] + .8 ? 'surprised' : 'happy',
       closed: !at(S.hatch[0]) || blinking,
     });
 
@@ -253,16 +247,19 @@ export function createHatchScene({ THREE, scene, audio }) {
     const h = hopAll.update(dt);
     if (h >= 0) chicks.forEach((chick, i) => { chick.model.position.y += chick.scale * .25 * hold(h, [0, 1.8], .3) * Math.abs(Math.sin(h * 5 + i)); });
     const b = bounce.update(dt), bK = b < 0 ? 0 : hold(b, [0, 1.9], .45);
-    set.burdock.leaves.forEach((leaf, i) => { leaf.rotation.x = leaf.userData.lean + .03 * Math.sin(idle * .9 + i) + .25 * bK * Math.sin(b * 5 + i); });
+    set.burdock.leaves.forEach((leaf, i) => { leaf.rotation.x = leaf.userData.lean + .035 * Math.sin(idle * .9 + i) + .25 * bK * Math.sin(b * 5 + i); });
     for (const life of [dragonfly, frog, lilies]) life.update(dt);
+    shadows?.update(dt);
   }
   // The egg rocks (a phase clock), then its top pops off and lands upside down beside it.
   function animateEgg(egg, t, settled, crackAt, wobbleFor, dt) {
     const shake = settled ? 0 : hold(t, [crackAt - wobbleFor, crackAt], .3);
+    if (egg !== big) egg.crack(settled || t >= crackAt ? 0 : span(t, [crackAt - wobbleFor * .7, crackAt - .05]));
     egg.egg.rotation.set(.12 * shake * Math.sin(rock * .7), 0, .18 * shake * Math.sin(rock));
-    const u = settled ? 1 : smooth(span(t, [crackAt, crackAt + .8]));
-    egg.cap.position.set(.6 * egg.rx * 2 * u, egg.ry + .7 * Math.sin(Math.PI * u) - egg.ry * .55 * u, -.3 * u);
-    egg.cap.rotation.set(0, 0, 2.6 * u);
+    // The top flies off in an arc at its own pace and lies upside down beside the nest's rim.
+    const u = settled ? 1 : Math.max(0, Math.min(1, span(t, [crackAt, crackAt + .75]))), out = u * (2 - u);
+    egg.cap.position.set(1.2 * egg.rx * out, egg.ry + 2.6 * u * (1 - u) - egg.ry * .55 * u, -.3 * out);
+    egg.cap.rotation.set(0, 0, 2.6 * out);
   }
 
   function resetPose() {
@@ -270,15 +267,18 @@ export function createHatchScene({ THREE, scene, audio }) {
     motherHeading = 0;
     greyHeading = 0;
     chickHeadings.fill(0);
-    for (const action of [flapAgain, storyTap, hopAll, bounce, dragonfly, frog, lilies]) action.reset();
+    for (const action of [flapAgain, storyTap, hopAll, bounce, dragonfly, frog, lilies, closeUps, set.air]) action.reset();
+    shadows?.reset();
     for (const bird of [mother, grey, ...chicks]) bird.reset();
     update(0);
   }
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
+  shadows = createSunShadows({ THREE, scene }, sun, { center: [-1, .2], half: 6.5, keep: node => !/Floating down|Crack/.test(node.name) });
+  // (a tap while the reaction still plays only sounds again)
   const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
-    onTap() { action.start(); sound(cue); } });
+    ...closeUps.target(HATCH_CLOSE_UPS[id], () => { if (!action.active) action.start(); sound(cue); }) });
   return Object.assign(template.complete({
     update, reset, music: MUSIC.hatch,
     tapTargets: [

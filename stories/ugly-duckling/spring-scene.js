@@ -130,7 +130,7 @@ export function createSpringScene({ THREE, scene, audio }) {
   // A butterfly over the flowers on the knoll.
   const Fl = ORCHARD.flowers;
   const flowers = addGroup(THREE, scene, 'Wild flowers', Fl.x, knollHeight(Fl.x, Fl.z) - .1, Fl.z);
-  addFlowers(kit, flowers, 0, 0, [0xf6d24a, 0xf08aa8, 0xffffff, 0xd0a0e8], { count: 9, spread: .6, h: .45 });
+  addFlowers(THREE, kit, flowers, 0, 0, [0xf6d24a, 0xf08aa8, 0xffffff, 0xd0a0e8], { count: 9, spread: .6, h: .45 });
   const butterfly = addGroup(THREE, scene, 'Butterfly');
   mesh(box, matte(0x3a3028), 0, 0, 0, .03, .03, .14, butterfly);
   const butterflyWings = [-1, 1].map(s => {

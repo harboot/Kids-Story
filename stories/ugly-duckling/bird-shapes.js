@@ -76,11 +76,14 @@ export function featherGeometry(THREE) {
   return geometry;
 }
 
-/** A webbed foot, flat on the ground: three toes with skin between them, 1 long toward +z. */
+/** A webbed foot on the ground: three ridged toes with skin between them, 1 long toward +z, and a small toe behind. */
 export function webGeometry(THREE) {
-  const outline = [[-.12, -.12], [-.52, .72], [-.24, .7], [0, 1], [.24, .7], [.52, .72], [.12, -.12]];
-  const positions = [], top = [0, .16, .2];
-  outline.forEach(([x, z], i) => { const [u, w] = outline[(i + 1) % outline.length]; positions.push(...top, x, 0, z, u, 0, w, 0, 0, .2, u, 0, w, x, 0, z); });
+  const heel = [0, .2, -.06], tips = [[-.52, .05, .7], [0, .05, 1], [.52, .05, .7]], skin = [[-.25, .02, .66], [.25, .02, .66]], sides = [[-.13, .02, -.1], [.13, .02, -.1]];
+  const ridge = tips.map(tip => tip.map((v, i) => (i === 1 ? .17 : heel[i] + (v - heel[i]) * .6)));
+  const positions = [], face = (...points) => { for (const p of points) positions.push(...p); };
+  const slope = (left, toe, right) => face(heel, left, ridge[toe], left, tips[toe], ridge[toe], heel, ridge[toe], right, ridge[toe], tips[toe], right);
+  slope(sides[0], 0, skin[0]); slope(skin[0], 1, skin[1]); slope(skin[1], 2, sides[1]);
+  face(heel, sides[1], [0, .05, -.34], heel, [0, .05, -.34], sides[0]);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.computeVertexNormals();

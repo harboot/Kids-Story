@@ -54,7 +54,7 @@ export function createOrchard(THREE, scene, kit) {
   // barn, lush banks by the brook and the lake's grassy mud rim.
   createSetGround(THREE, land, { size: 120, tint: orchardTint(O, BROOK), height: knollHeight });
   const K = O.knoll;
-  addStone(kit, land, K.x + 1.6, K.z + .9, .45, { y: .6, moss: 0x7ab452 });
+  addStone(THREE, kit, land, K.x + 1.6, K.z + .9, .45, { y: .6, moss: 0x7ab452 });
   // The lake beyond the knoll is the same shore the duckling visits next.
   const { lake } = createParkLake(THREE, kit, land, { offsetX: lakeOffset[0], offsetZ: lakeOffset[1], reflective: false });
   // The farm brook meets the east channel on the far side of the landmark bridge.
@@ -92,9 +92,9 @@ export function createOrchard(THREE, scene, kit) {
   addFence(kit, land, -9.6, 9.2, -2.4, 10.4);
   addFence(kit, land, 9.2, 6.6, 11.6, 1.6);
   for (const [x, z] of [[-1.6, 3.8], [2.8, 3], [-4.6, .4], [4.8, -1], [.2, -3.6], [-8, 6.6], [4.4, 6.6], [-.6, -9.2], [6, -10.4]])
-    addFlowers(kit, land, x, z, [0xf6d24a, 0xffffff, 0xd0a0e8, 0xf08aa8], { count: 6, h: .35 });
+    addFlowers(THREE, kit, land, x, z, [0xf6d24a, 0xffffff, 0xd0a0e8, 0xf08aa8], { count: 6, h: .35 });
   // Flowering bushes, a beehive with bees' door, haystacks and wild flowers round the knoll.
-  for (const [x, z, s, bloom] of O.bushes) addShrub(kit, land, x, z, s, 0x5a9a48, [bloom, 0xffffff]);
+  for (const [x, z, s, bloom] of O.bushes) addShrub(THREE, kit, land, x, z, s, 0x5a9a48, [bloom, 0xffffff]);
   const hive = addGroup(THREE, land, 'Beehive', O.hive.x, 0, O.hive.z, -.6);
   mesh(box, matte(0x8a6a4a), 0, .25, 0, .6, .5, .6, hive);
   for (let i = 0; i < 3; i++) mesh(box, matte(i % 2 ? 0xe8c060 : 0xf0d078), 0, .62 + i * .26, 0, .74 - i * .08, .24, .74 - i * .08, hive);
@@ -105,8 +105,8 @@ export function createOrchard(THREE, scene, kit) {
     mesh(new THREE.ConeGeometry(.9, .8, 7), matte(0xd8b858), x, 1.45, z, 1, 1, 1, land);
   }
   for (const [x, z] of [[1.2, -11.2], [5.4, -9.6], [-1.6, -7.2], [4.2, -12.4], [7.4, -8.2], [.6, -6]])
-    addFlowers(kit, land, x, z, [0xf08aa8, 0xffffff, 0xf6d24a], { count: 5, h: .3 });
-  addHills(kit, land, [[-34, -26, 18, 6, 12, 0x7ab452], [10, -44, 26, 7, 12, 0x86bc5c], [36, -12, 16, 5, 12, 0x7cb456],
+    addFlowers(THREE, kit, land, x, z, [0xf08aa8, 0xffffff, 0xf6d24a], { count: 5, h: .3 });
+  addHills(THREE, kit, land, [[-34, -26, 18, 6, 12, 0x7ab452], [10, -44, 26, 7, 12, 0x86bc5c], [36, -12, 16, 5, 12, 0x7cb456],
     [32, 22, 16, 5, 12, 0x82ba5a], [0, 38, 24, 6, 12, 0x7ab452], [-34, 18, 16, 5, 12, 0x86bc5c]]);
   return { barn, lake };
 }

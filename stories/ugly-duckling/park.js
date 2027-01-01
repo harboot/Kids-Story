@@ -117,10 +117,10 @@ export function createParkLake(THREE, kit, parent, { offsetX = 0, offsetZ = 0, r
   const rim = addGroup(THREE, grounds, 'Rocky shoreline');
   const stoneColors = [0x8b938c, 0x9b8b7e, 0xb1ada2, 0x798886];
   shoreStones.forEach(({x, z, angle, size}, i) => {
-    addStone(kit, rim, x, z, size, { y: -.09, stone: stoneColors[i % 4], moss: i % 3 === 0 ? 0x759452 : 0 });
+    addStone(THREE, kit, rim, x, z, size, { y: -.09, stone: stoneColors[i % 4], moss: i % 3 === 0 ? 0x759452 : 0 });
     if (i % 2 === 0) {
       const side = i % 4 ? 1 : -1;
-      addStone(kit, rim, x + Math.cos(angle) * .34 - Math.sin(angle) * .22 * side,
+      addStone(THREE, kit, rim, x + Math.cos(angle) * .34 - Math.sin(angle) * .22 * side,
         z + Math.sin(angle) * .34 + Math.cos(angle) * .22 * side,
         .17 + .06 * (i % 3), { y: -.04, stone: stoneColors[(i + 2) % 4], moss: 0 });
     }
@@ -155,9 +155,9 @@ export function createPark(THREE, scene, kit) {
     mesh(box, matte(0x3a3a3e), side * .8, .7, -.3, .06, .5, .06, bench);
   }
   for (const [x, z] of [[-5.6, 4.4], [1.6, 4.6], [4.6, 3.4], [-8.6, 6.4], [6.8, -12], [-2, -12.6]])
-    addFlowers(kit, land, x, z, [0xf6d24a, 0xf08aa8, 0xffffff, 0xe85a6a, 0xd0a0e8], { count: 8, spread: .7, h: .4 });
-  for (const [x, z, s] of [[-6.8, 5.6, .9], [5.8, 4.6, .8], [-12.4, -1, 1], [11.6, -9, .9], [2.6, -13.2, 1]]) addShrub(kit, land, x, z, s, 0x5a9a4a, [0xf6c6dc, 0xffffff]);
-  addHills(kit, land, [[-34, -26, 18, 6, 12, 0x7ab452], [8, -42, 26, 7, 12, 0x86bc5c], [36, -12, 16, 5, 12, 0x7cb456],
+    addFlowers(THREE, kit, land, x, z, [0xf6d24a, 0xf08aa8, 0xffffff, 0xe85a6a, 0xd0a0e8], { count: 8, spread: .7, h: .4 });
+  for (const [x, z, s] of [[-6.8, 5.6, .9], [5.8, 4.6, .8], [-12.4, -1, 1], [11.6, -9, .9], [2.6, -13.2, 1]]) addShrub(THREE, kit, land, x, z, s, 0x5a9a4a, [0xf6c6dc, 0xffffff]);
+  addHills(THREE, kit, land, [[-34, -26, 18, 6, 12, 0x7ab452], [8, -42, 26, 7, 12, 0x86bc5c], [36, -12, 16, 5, 12, 0x7cb456],
     [32, 22, 16, 5, 12, 0x82ba5a], [0, 38, 24, 6, 12, 0x7ab452], [-34, 18, 16, 5, 12, 0x86bc5c]]);
   return { lake, bridge, bench };
 }
