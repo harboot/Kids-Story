@@ -4,6 +4,7 @@ import { createHumanoidCharacter } from '../../core/humanoid/character-builder.j
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createWalkCycle, walkPose } from '../../core/story-travel.js';
+import { dressOldWoman } from './old-woman.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 
 // The people of The Ugly Duckling (original designs): the old woman of the cottage
@@ -23,7 +24,7 @@ const PEOPLE = {
 /**
  * A person at (x, z) facing `yaw`. pose(dt, channels), channels default to 0:
  *   walk, sit (on a chair), knit (hands working needles in front), beckon (the right
- *   hand waves him over), point (right arm out), crouch, carry (both arms hold something
+ *   hand waves him over), wave (the right hand high: goodbye), point (right arm out), crouch, carry (both arms hold something
  *   in front), clap, throw (the right arm tosses crumbs), look (head turn), lookUp,
  *   bow (head and chest forward), expression ('smile' | 'sad' | 'surprised'), talking.
  * The tap reaction (a nod and a little wave) blends on top.
@@ -50,16 +51,13 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
   const { mesh, matte, box, round } = kit;
   const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
   const s = height / 1.82;
-  if (dress) {
+  if (dress && id !== 'oldWoman') {
     const skirt = new THREE.CylinderGeometry(.19 * s, .33 * s, .84 * s, 12);
     mesh(skirt, matte(dress), 0, -.36 * s, 0, 1, 1, .82, hips);
     mesh(new THREE.CylinderGeometry(.335 * s, .34 * s, .06, 12), matte(0xf4ead6), 0, -.76 * s, 0, 1, 1, .82, hips);
   }
   if (id === 'oldWoman') {
-    // A knitted shawl round her shoulders, round spectacles and a white apron.
-    mesh(new THREE.CylinderGeometry(.16, .26, .2, 10, 1, true), matte(0xc87a5a), 0, .14, -.01, 1, 1, .9, chest);
-    mesh(box, matte(0xf4ead6), 0, -.3, .15, .3, .56, .03, hips).rotation.x = -.15;
-    for (const side of [-1, 1]) mesh(new THREE.TorusGeometry(.035, .007, 4, 10), matte(0x8a7a5a), side * .045, .045, .115, 1, 1, 1, head);
+    dressOldWoman(THREE, kit, { hips, chest, head }, s);
   } else if (id === 'farmer') {
     // A red knitted scarf and a brown wool cap.
     mesh(new THREE.TorusGeometry(.12, .045, 5, 10), matte(0xc83a32), 0, .2, 0, 1, 1, 1, chest).rotation.x = Math.PI / 2;
@@ -84,7 +82,7 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
     get busy() { return tap.active; },
     onTap() { tap.trigger(); sound(tapSound); },
     reset() { time = needles = waving = nod = nodTo = 0; gait.reset(); tap.reset(); face.reset(); },
-    pose(dt, { walk = 0, sit = 0, knit = 0, beckon = 0, point = 0, crouch = 0, carry = 0, clap = 0, throw: toss = 0,
+    pose(dt, { walk = 0, sit = 0, knit = 0, beckon = 0, wave = 0, point = 0, crouch = 0, carry = 0, clap = 0, throw: toss = 0,
       look = 0, lookUp = 0, bow = 0, expression, talking = false } = {}) {
       time += dt;
       needles += dt * 5;
@@ -105,11 +103,11 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
       turn('head', .2 * bow + .12 * nod * Math.sin(waving) - .3 * lookUp + .15 * knit, .7 * look);
       // Arms: knitting in front, beckoning, pointing, carrying, clapping, tossing crumbs.
       const k = Math.sin(needles);
-      turn('leftShoulder', -.75 * knit - 1.05 * carry - 1.1 * clap, 0, .2 * carry + .2 * clap * (1 - Math.abs(Math.sin(waving * 1.3))));
+      turn('leftShoulder', -.45 * knit - 1.05 * carry - 1.1 * clap, -.5 * knit, -.1 * knit + .2 * carry + .2 * clap * (1 - Math.abs(Math.sin(waving * 1.3))));
       turn('leftElbow', -1.35 * knit - .6 * carry - .9 * clap + .12 * knit * k);
-      turn('rightShoulder', -.75 * knit - 1.05 * carry - 1.1 * clap - 1.4 * point - 1.2 * beckon - .9 * toss - .6 * nod, 0,
-        -.2 * carry - .2 * clap * (1 - Math.abs(Math.sin(waving * 1.3))) - .15 * point - .2 * nod);
-      turn('rightElbow', -1.35 * knit - .6 * carry - .9 * clap - .1 * point - (1.2 + .5 * Math.sin(waving)) * beckon
+      turn('rightShoulder', -.45 * knit - 1.05 * carry - 1.1 * clap - 1.4 * point - 1.2 * beckon - 2.2 * wave - .9 * toss - .6 * nod, .5 * knit,
+        -(.3 + .22 * Math.sin(waving)) * wave + .1 * knit - .2 * carry - .2 * clap * (1 - Math.abs(Math.sin(waving * 1.3))) - .15 * point - .2 * nod);
+      turn('rightElbow', -1.35 * knit - .6 * carry - .9 * clap - .1 * point - .55 * wave - (1.2 + .5 * Math.sin(waving)) * beckon
         - .5 * toss * (1 + Math.sin(waving * .8)) - .12 * knit * k - .5 * nod);
       turn('rightWrist', .3 * nod * Math.sin(waving));
       face.update(dt, { expression, talking });

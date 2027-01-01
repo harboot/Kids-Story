@@ -41,6 +41,7 @@ export const SOUNDS = Object.freeze({
   creak: [tone(55, 62, .5, .02), tone(62, 53, .45, .018, .5)],
   hello: bell([67, 72, 76], .026, { step: .18, duration: .4 }),
   crackle: Array.from({ length: 7 }, (_, i) => noise(84 - (i % 3) * 4, 70, .05, .03, i * .14 + (i % 2) * .05, 5)),
+  cuckoo: [tone(79, 79, .22, .026), tone(75, 75, .34, .026, .3), tone(79, 79, .22, .024, 1), tone(75, 75, .34, .024, 1.3)],
   boing: [tone(60, 72, .2, .03), tone(62, 74, .2, .026, .3)],
   // Swans: a soft trumpet call; the scene's wing beats reuse `flutter`.
   trumpet: [tone(62, 67, .3, .03), tone(64, 60, .4, .028, .34), tone(67, 64, .35, .022, .8)],
