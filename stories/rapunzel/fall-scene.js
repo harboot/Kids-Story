@@ -13,7 +13,8 @@ import { addBadger } from './critters.js';
 import { createHorse } from './horse.js';
 import { metadata } from './metadata.js';
 import { addSkyDome } from './sky.js';
-import { createBraid, createTowerClearing, TOWER, towerGround } from './tower.js';
+import { createTowerClearing, TOWER, towerGround } from './tower.js';
+import { createBraid } from './tower-braid.js';
 
 // Scene 8: the tower at night in the wind (leaves fly, clouds drift across the moon, no
 // lightning). The prince calls (his face), the braid comes down, and he climbs, but at

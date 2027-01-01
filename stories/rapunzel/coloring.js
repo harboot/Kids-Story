@@ -24,17 +24,13 @@ const NAMED = {
   waist: 'dress', 'top hem': 'dress', pants: 'dress', shin: 'dress', 'trouser cuff': 'dress', thigh: 'dress', seat: 'dress',
   'Braid ribbon': 'ribbon',
 };
+const CLOTH = { 0x6f9a58: 'dress', 0x557d44: 'dress', 0xf1e4c4: 'apron', 0xf8efdc: 'apron', 0xe9dcb8: 'trim', 0xd8b46a: 'trim', 0x5f8f4a: 'ribbon' };
 export function partOf(name, _color, mesh) {
   if (mesh.userData.humanoidPart === 'hair' || name === 'Braid plait') return 'hair';
   if (Object.hasOwn(NAMED, name)) return NAMED[name];
-  const hex = mesh.material.color.getHex();
-  if (!name && mesh.parent.name === 'hips') {
-    if (hex === 0x6f9a58) return 'dress';
-    if (hex === 0xf1e4c4) return 'apron';
-    if (hex === 0xe9dcb8) return 'trim';
-  }
-  if (!name && mesh.parent.name === 'chest' && hex === 0xd8b46a) return 'trim';
-  if (!name && mesh.parent.name === 'head' && hex === 0xf1e4c4) return 'ribbon';
+  // Her clothes (wardrobe.js) have no names: their colours tell them apart.
+  const part = !name && CLOTH[mesh.material.color.getHex()];
+  if (part) return part;
   throw new RangeError(`Unknown Rapunzel coloring mesh: ${name} (${mesh.parent.name})`);
 }
 

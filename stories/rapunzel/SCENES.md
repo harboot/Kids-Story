@@ -47,9 +47,14 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ### Scene 2: The Tall Tower (`tower`)
 
-- File: `tower-scene.js`, `tower.js`.
-- Jendela menara menghadap +z; cahaya kamarnya `Tower room glow`. Pinus muda (`YOUNG_PINES`) di radius 17–20, pinus besar di luar orbit kamera.
-- `createTowerClearing` dan `createBraid` dipakai lagi di scene 4 dan 8 (detail lapangan ikut; cahaya tetap per scene). Kepang: rantai mata kepang tiga untai berwarna emas terang (sedikit emissive) dipasang di root Rapunzel: `setLength(meter)` menurunkannya dengan ujung berpita (`Braid tip`) yang memimpin dan sedikit berayun selama jatuh, `sway()` mengayunkannya.
+- File: `tower-scene.js`, `tower-watch.js`, `tower.js` (lapangan dan ukuran `TOWER`), `tower-build.js` (menara), `tower-braid.js` (kepang dan gulungannya), `clearing-nature.js` (pinus, rumput, gunung, awan).
+- Film 76 detik memakai detiknya sendiri (`TOWER_STEPS`, tanpa timeMap). Pada `hold`, `inside`, dan `alone` orang berpindah tempat saat layar gelap. Saat diam, kepang tergantung dan Dame Gothel sedang memanjat.
+- Jendela menara menghadap +z; cahaya kamarnya `Tower room glow`. Menara tidak punya pintu. Pinus muda (`YOUNG_PINES`) di radius 17–20, pinus besar di luar orbit kamera; tanah naik di luar radius 25 (`clearingHeight`).
+- `createTowerClearing`, `createBraid`, dan `addBraidCoil` dipakai lagi di scene 4 dan 8, lapangannya juga di Coloring. Gunung dan awan (`addClearingHorizon`) dan cahaya dipasang per scene. Terang rumput dan pinus mengikuti `grass`.
+- Kepang dipasang di root Rapunzel: `setLength(meter)` mengulurnya lewat ambang jendela di belakang ujung berpita (`Braid tip`) dan berombak selama jatuh, `sway()` mengayunkannya.
+- Benda dari banyak bagian kecil berwarna (dinding batu, atap, ivy, keranjang) dibuat dengan `createPainter` (`painted.js`): satu mesh, satu draw call.
+- Memanjat: channel `climb` bersama `haul` (-1..1, tangan dan kaki mana yang lebih tinggi) di `characters.js`.
+- Baju Rapunzel (`dressRapunzel` di `wardrobe.js`) tidak bernama; Coloring mengenalinya dari warnanya (`CLOTH` di `coloring.js`), jadi ubah keduanya bersama.
 
 ### Scene 3: A Song in the Woods (`song`)
 

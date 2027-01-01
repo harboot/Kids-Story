@@ -91,6 +91,36 @@ export function dressMother(THREE, kit, { hips, chest, head }, s) {
   return { skirt };
 }
 
+/** Rapunzel: a leaf-green dress with a laced bodice, a cream blouse with puffed sleeves, an apron and a ribbon in her hair. */
+export function dressRapunzel(THREE, kit, { hips, spine, chest, head, leftShoulder, rightShoulder }, s) {
+  const green = cloth(THREE, kit, 0x557d44), cream = cloth(THREE, kit, 0xf8efdc), gold = cloth(THREE, kit, 0xd8b46a), ribbon = cloth(THREE, kit, 0x5f8f4a);
+  const skirt = addSkirt(THREE, kit, hips, s, { color: 0x6f9a58, hem: 0xe9dcb8, folds: 11, amp: .055 });
+  addApron(THREE, kit, skirt, s, { color: 0xf1e4c4, trim: 0xd8b46a, folds: 11 });
+  const put = (joint, rings, material, options) => kit.mesh(drape(THREE, rings, { segments: 26, ...options }), material, 0, 0, 0, 1, 1, 1, joint);
+  // The bodice is shaped to her waist and opens in front over the blouse.
+  put(spine, [[-.07, .174, .122], [-.01, .15, .12], [.06, .143, .122], [.13, .15, .126], [.18, .162, .13]], green);
+  put(chest, [[-.1, .172, .13], [-.03, .184, .152, .012], [.04, .197, .165, .025], [.1, .203, .168, .027]], green);
+  put(chest, [[.092, .207, .172, .027], [.108, .206, .171, .027]], gold);
+  put(chest, [[-.1, .178, .136], [-.03, .19, .158, .012], [.04, .203, .171, .025], [.092, .209, .174, .027]], cream, { from: -.24, to: .24, segments: 5 });
+  put(chest, [[.09, .2, .163, .026], [.145, .205, .14, .016], [.18, .165, .115, .01], [.205, .128, .094, .006]], cream);
+  put(chest, [[.196, .142, .106, .008], [.222, .118, .09, .004]], cream, { folds: 12, amp: .06, taper: false });
+  for (let i = 0; i < 4; i++) for (const side of [-1, 1]) {
+    const y = -.075 + i * .045;
+    kit.mesh(kit.box, gold, 0, y, .142 + .018 * i, .085, .009, .009, chest).rotation.set(-.3, 0, side * .5);
+  }
+  // Puffed sleeves with a gold band.
+  for (const [joint, side] of [[leftShoulder, 1], [rightShoulder, -1]]) {
+    kit.mesh(kit.round, cream, side * .012, -.035, 0, .098, .092, .096, joint);
+    put(joint, [[-.135, .068, .068], [-.11, .072, .072]], gold, { segments: 14 });
+  }
+  // A ribbon over her hair with a bow at one side.
+  const band = new THREE.CatmullRomCurve3([[-.174, .1, .03], [-.168, .18, .03], [-.124, .262, .026], [0, .312, .02], [.124, .262, .026], [.168, .18, .03], [.174, .1, .03]].map(p => new THREE.Vector3(...p)));
+  kit.mesh(new THREE.TubeGeometry(band, 24, .013, 5), ribbon, 0, 0, 0, 1, 1, 1.5, head);
+  for (const side of [-1, 1]) kit.mesh(kit.round, ribbon, .135 + side * .034, .262 - side * .03, .035, .04, .024, .018, head).rotation.z = -.75;
+  kit.mesh(kit.round, ribbon, .137, .264, .044, .016, .016, .014, head);
+  return { skirt };
+}
+
 /** Father: a leather vest that is open in front, a belt, a neckerchief, a straw hat and a patched knee. */
 export function dressFather(THREE, kit, { hips, spine, chest, head, rightKnee }, s) {
   const leather = cloth(THREE, kit, 0x6e4c32), edge = kit.matte(0x4c3423);
