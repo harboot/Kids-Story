@@ -105,7 +105,9 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 
 - Istana terdiri dari 14 potong yang diatur satu angka, `palace.built`; `hill.day` mengubah malam menjadi pagi (langit, lampu, kabut, kota).
 - Warna kubah diatur `palace.scheme`; tiap kubah diberi nama supaya tidak digabung dan warnanya boleh berubah.
-- Sisi depan bukit (z > 5,5) harus tetap terbuka: kamera pembukaan mundur sampai ke sana.
+- Sisi depan bukit (z > 5,5) tetap rendah (paling tinggi 1,1): kamera film mundur sampai ke sana.
+- `hill-land.js` berisi lereng, lembah, dan `hillSlope`, tinggi tanah di luar rumput; rumah kota berdiri mengikuti tinggi itu.
+- Ukiran dan balkon istana (`Palace trim`) adalah bagian dari potongnya, jadi ikut terbang; scene 10 memakai istana yang sama.
 - Pinggul Aladdin saat duduk tetap di ketinggian berdiri, jadi takhta setinggi itu dan punya pijakan kaki.
 
 ### Scene 8: The Lamp Is Gone! (`lamp-gone`)
