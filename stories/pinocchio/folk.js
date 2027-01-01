@@ -3,6 +3,7 @@ import { createHumanoidCharacter } from '../../core/humanoid/character-builder.j
 import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
+import { leafGeometry, strandGeometry } from './finish.js';
 
 // The village folk of "Pinocchio": a mix of people and animals, all original designs.
 // People use the Universal Humanoid body; the goat baker wears a goat head on it (the
@@ -12,7 +13,7 @@ const TAU = Math.PI * 2;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const hold = (t, a, b, edge = .2) => smooth((t - a) / edge) * (1 - smooth((t - b) / edge));
 const ease = (value, target, dt, rate = 7, speed = 2.4) => value + Math.max(-dt * speed, Math.min(dt * speed, (target - value) * Math.min(1, dt * rate)));
-const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
+const lambert = (THREE, color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 const part = (THREE, parent, geometry, material, [x, y, z] = [0, 0, 0], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0, 0, 0], name = '') => {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.rotation.set(rx, ry, rz);
@@ -60,34 +61,48 @@ const PEOPLE = Object.freeze({
     top: { style: 'long_sleeve_shirt', color: '#f2c23a' }, bottom: { style: 'trousers', color: '#e89a3a' }, skirt: 0xe89a3a, shoes: '#e89a3a', hat: { type: 'bonnet', color: 0x8ac8f0 } },
 });
 
+/** A pleated skirt or dress hem: `top` and `hem` are its radii, `long` its length, hanging from y = 0. */
+function pleatedGeometry(THREE, top, hem, long, pleats = 10) {
+  const geometry = new THREE.CylinderGeometry(top, hem, long, pleats * 2, 3, true).translate(0, -long / 2, 0), p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) { const down = -p.getY(i) / long, fold = 1 + (i % (pleats * 2 + 1) % 2 ? -.1 : .06) * down; p.setX(i, p.getX(i) * fold); p.setZ(i, p.getZ(i) * fold * .86); }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 /** Animal heads for villagers on the humanoid body (dog, badger, hen). Returns the hat height. */
 function animalHead(THREE, head, kind, fur, r) {
   const white = lambert(THREE, 0xffffff), black = lambert(THREE, 0x1e1e1e);
-  part(THREE, head, new THREE.IcosahedronGeometry(r, 2), fur, [0, 0, 0], [.95, 1, 1]);
-  const eyes = (y, z, x = .38) => { for (const s of [-1, 1]) { part(THREE, head, new THREE.IcosahedronGeometry(r * .15, 1), white, [s * r * x, y, z], [1, 1.1, .5]); part(THREE, head, new THREE.IcosahedronGeometry(r * .08, 1), black, [s * r * x, y - r * .02, z + r * .07]); } };
+  part(THREE, head, new THREE.IcosahedronGeometry(r, 3), fur, [0, 0, 0], [.95, 1, 1]);
+  const eyes = (y, z, x = .38) => { for (const s of [-1, 1]) { part(THREE, head, new THREE.IcosahedronGeometry(r * .17, 2), white, [s * r * x, y, z], [1, 1.1, .5]); part(THREE, head, new THREE.IcosahedronGeometry(r * .095, 2), black, [s * r * x, y - r * .02, z + r * .07]); } };
+  const whites = eyes, smile = (y, z, size = .17) => part(THREE, head, new THREE.TorusGeometry(r * size, r * .025, 5, 12, Math.PI), black, [0, y, z], [1, .8, 1], [-.3, 0, Math.PI]);
+  const brows = (y, z, x) => { for (const s of [-1, 1]) part(THREE, head, strandGeometry(THREE, [[s * r * (x - .16), y, z + r * .04], [s * r * x, y + r * .07, z + r * .05], [s * r * (x + .16), y - r * .01, z - r * .04]], [r * .02, r * .045, r * .015], { sides: 5 }), black); };
   if (kind === 'dog') {
-    part(THREE, head, new THREE.IcosahedronGeometry(r * .55, 1), lambert(THREE, 0xe8c8a0), [0, -r * .3, r * .75], [.9, .7, 1]);
-    part(THREE, head, new THREE.IcosahedronGeometry(r * .17, 1), black, [0, -r * .15, r * 1.28], [1.3, .9, 1]);
-    for (const s of [-1, 1]) part(THREE, head, new THREE.IcosahedronGeometry(r * .35, 1), lambert(THREE, 0x8a5a34), [s * r * .95, -r * .25, 0], [.45, 1.3, .8], [0, 0, s * .2]); // floppy ears
-    part(THREE, head, new THREE.TorusGeometry(r * .18, r * .03, 4, 10, Math.PI), black, [0, -r * .55, r * 1.05], [1, 1, 1], [-.3, 0, Math.PI]);
-    part(THREE, head, new THREE.IcosahedronGeometry(r * .14, 1), lambert(THREE, 0xe86a7a), [0, -r * .72, r * 1], [1, .5, .6]); // a happy tongue
-    eyes(r * .22, r * .82);
+    const pale = lambert(THREE, 0xf0d8b4), ear = lambert(THREE, 0x8a5a34);
+    part(THREE, head, strandGeometry(THREE, [[0, r * .05, r * .55], [0, -r * .18, r * .95], [0, -r * .26, r * 1.28]], [r * .5, r * .42, r * .27], { sides: 12, flat: .82 }), pale); // the muzzle
+    for (const s of [-1, 1]) {
+      part(THREE, head, new THREE.IcosahedronGeometry(r * .27, 2), pale, [s * r * .17, -r * .36, r * 1.06], [1, .8, 1]); // jowls
+      part(THREE, head, strandGeometry(THREE, [[s * r * .62, r * .72, -r * .05], [s * r * 1.02, r * .6, 0], [s * r * 1.16, r * .05, r * .08], [s * r * 1.04, -r * .5, r * .14]], [r * .14, r * .25, r * .3, r * .07], { sides: 7, flat: .36 }), ear); // floppy ears
+    }
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .16, 2), black, [0, -r * .13, r * 1.34], [1.25, .85, .9]);
+    part(THREE, head, new THREE.IcosahedronGeometry(r * .15, 2), lambert(THREE, 0xe86a7a), [0, -r * .62, r * 1.06], [.95, .45, .8], [.3, 0, 0]); // a happy tongue
+    whites(r * .24, r * .84); brows(r * .5, r * .86, .38);
     return r * .85;
   }
   if (kind === 'badger') {
-    part(THREE, head, new THREE.ConeGeometry(r * .45, r * .9, 8).rotateX(Math.PI / 2), white, [0, -r * .2, r * .85]);
+    part(THREE, head, strandGeometry(THREE, [[0, 0, r * .45], [0, -r * .14, r * .95], [0, -r * .2, r * 1.3]], [r * .56, r * .34, r * .13], { sides: 12, flat: .85 }), white);
     part(THREE, head, new THREE.IcosahedronGeometry(r * .12, 1), black, [0, -r * .2, r * 1.3]);
-    part(THREE, head, new THREE.BoxGeometry(r * .4, r * .25, r * 2), white, [0, r * .88, 0], [1, 1, 1], [0, 0, 0]); // the white stripe
+    part(THREE, head, strandGeometry(THREE, [[0, -r * .05, r * .96], [0, r * .6, r * .82], [0, r * .98, r * .25], [0, r * .9, -r * .5]], [r * .2, r * .2, r * .2, r * .1], { sides: 8, flat: .5 }), white); // the white stripe
     for (const s of [-1, 1]) {
       part(THREE, head, new THREE.IcosahedronGeometry(r * .3, 1), lambert(THREE, 0x2a2a2a), [s * r * .42, r * .2, r * .72], [1, 1.4, .4], [0, 0, s * .3]); // eye stripes
       part(THREE, head, new THREE.IcosahedronGeometry(r * .22, 1), fur, [s * r * .7, r * .7, -r * .1], [1, 1, .5]);
     }
     eyes(r * .22, r * .84, .42);
-    part(THREE, head, new THREE.TorusGeometry(r * .15, r * .03, 4, 10, Math.PI), black, [0, -r * .45, r * 1], [1, 1, 1], [-.3, 0, Math.PI]);
+    smile(-r * .46, r * .98); brows(r * .46, r * .88, .42);
     return r * .95;
   }
   // hen
-  part(THREE, head, new THREE.ConeGeometry(r * .22, r * .6, 6).rotateX(Math.PI / 2), lambert(THREE, 0xf0a030), [0, -r * .1, r * 1.15], [1, .8, 1]);
+  part(THREE, head, strandGeometry(THREE, [[0, 0, r * .85], [0, -r * .06, r * 1.15], [0, -r * .16, r * 1.45]], [r * .24, r * .17, r * .02], { sides: 9, flat: .85 }), lambert(THREE, 0xf0a030));
+  for (const s of [-1, 1]) part(THREE, head, new THREE.IcosahedronGeometry(r * .16, 2), lambert(THREE, 0xf6a8a0), [s * r * .62, -r * .18, r * .7], [1, .8, .4]); // rosy cheeks
   part(THREE, head, new THREE.IcosahedronGeometry(r * .18, 1), lambert(THREE, 0xe8403a), [0, -r * .5, r * .9], [.7, 1.3, .6]); // wattle
   for (let k = 0; k < 3; k++) part(THREE, head, new THREE.IcosahedronGeometry(r * .2, 1), lambert(THREE, 0xe8403a), [0, r * (1 + (k === 1 ? .12 : 0)), r * (.35 - k * .3)], [.5, 1, 1]); // comb
   eyes(r * .2, r * .8, .45);
@@ -102,11 +117,12 @@ function addHat(THREE, head, { type, color, band = 0x8a5a34 }, y, k) {
   head.add(hat);
   const m = lambert(THREE, color, { side: THREE.DoubleSide }), b = lambert(THREE, band);
   if (type === 'cap') {
-    part(THREE, hat, new THREE.IcosahedronGeometry(.12 * k, 1), m, [0, 0, 0], [1.05, .45, 1.05]);
-    part(THREE, hat, new THREE.BoxGeometry(.16 * k, .015 * k, .1 * k), m, [0, -.02 * k, .1 * k]);
+    part(THREE, hat, new THREE.LatheGeometry([[.128, -.03], [.132, -.005], [.122, .035], [.08, .062], [0, .072]].map(([a, h]) => new THREE.Vector2(a * k, h * k)), 14), m);
+    part(THREE, hat, new THREE.CylinderGeometry(.09 * k, .095 * k, .012 * k, 14, 1, false, -Math.PI / 2, Math.PI), m, [0, -.018 * k, .1 * k], [1, 1, 1], [.18, 0, 0]);
+    part(THREE, hat, new THREE.IcosahedronGeometry(.014 * k, 1), m, [0, .074 * k, 0]);
   } else if (type === 'sun') {
-    part(THREE, hat, new THREE.CylinderGeometry(.26 * k, .26 * k, .015 * k, 14), m, [0, -.02 * k, 0]);
-    part(THREE, hat, new THREE.CylinderGeometry(.1 * k, .12 * k, .1 * k, 10), m, [0, .03 * k, 0]);
+    part(THREE, hat, new THREE.LatheGeometry([[.11, -.012], [.19, -.022], [.27, -.045], [.272, -.052], [.19, -.032], [.11, -.022]].map(([a, h]) => new THREE.Vector2(a * k, h * k)), 20), m); // a brim that droops a little
+    part(THREE, hat, new THREE.LatheGeometry([[.125, -.02], [.118, .05], [.1, .082], [.05, .092], [0, .085]].map(([a, h]) => new THREE.Vector2(a * k, h * k)), 16), m);
     part(THREE, hat, new THREE.CylinderGeometry(.123 * k, .123 * k, .03 * k, 10), b, [0, 0, 0]);
   } else if (type === 'bowler') {
     part(THREE, hat, new THREE.IcosahedronGeometry(.12 * k, 1), m, [0, .04 * k, 0], [1, .8, 1]);
@@ -142,7 +158,7 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
   root.add(character.root);
   const turn = createRigRotator(character), H = look.height, k = H / 1.82 * look.headSize;
   const head = character.joints.get('head'), hips = character.joints.get('hips'), chest = character.joints.get('chest');
-  if (look.skirt) part(THREE, hips, new THREE.CylinderGeometry(H * .1, H * .2, H * .26, 10, 1, true).translate(0, -H * .1, 0), lambert(THREE, look.skirt, { side: THREE.DoubleSide }));
+  if (look.skirt) part(THREE, hips, pleatedGeometry(THREE, H * .088, H * .2, H * .3), lambert(THREE, look.skirt, { side: THREE.DoubleSide }), [0, H * .05, 0]);
   let hatY = .21 * k, hatHead = head;
   if (look.animal) { const r = H * .12; hatHead = addGroup(THREE, head, `${look.animal} head`, 0, r * .7, r * .1); hatY = animalHead(THREE, hatHead, look.animal, lambert(THREE, look.fur), r); }
   const hat = look.hat ? addHat(THREE, hatHead, look.hat, hatY, look.animal ? H * .12 / .13 : k) : null;
@@ -180,8 +196,11 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
     },
     rest() { want = { wave: 0, special: 0, clap: 0, toss: 0 }; } });
   const sounds = { teacher: 'handBell', boy: 'hooray', girl: 'hooray', grandpa: 'goodbye', clown: 'juggle' };
-  return {
+  let gazeYaw = 0;
+  const villager = {
     id, root, object: root, hit, character,
+    /** Someone (an Object3D) this villager follows with the eyes while near, or null. */
+    gaze: null,
     onTap() { const v = reaction.trigger(); sound(audience ? (v ? 'hooray' : 'clap') : v ? sounds[kind] ?? 'hooray' : 'hello'); },
     update(dt) {
       reaction.update(dt);
@@ -195,7 +214,14 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
       turn('leftHip', -.3 * Math.max(0, skip)); turn('leftKnee', .5 * Math.max(0, skip));
       turn('rightHip', -.3 * Math.max(0, -skip)); turn('rightKnee', .5 * Math.max(0, -skip));
       turn('spine', Math.sin(clock * 1.2) * .03 * calm);
-      turn('head', -.03, Math.sin(clock * .4) * .35 * calm);
+      let see = 0, toward = 0;
+      if (villager.gaze) {
+        const dx = villager.gaze.position.x - root.position.x, dz = villager.gaze.position.z - root.position.z, a = Math.atan2(dx, dz) - root.rotation.y - character.root.rotation.y;
+        toward = Math.atan2(Math.sin(a), Math.cos(a));
+        see = Math.hypot(dx, dz) < 6.5 && Math.abs(toward) < 1.5 ? 1 : 0;
+      }
+      gazeYaw = ease(gazeYaw, see ? Math.max(-.85, Math.min(.85, toward)) : Math.sin(clock * .4) * .35 * calm, dt, 4, 1.6);
+      turn('head', -.03, gazeYaw);
       for (const [side, sign] of [['left', 1], ['right', -1]]) { turn(`${side}Shoulder`, -.05 + (child ? skip * sign * .3 : 0), 0, sign * .18); turn(`${side}Elbow`, -.35); }
       // A wave.
       turn('rightShoulder', -2.4 * w.wave, 0, -.5 * w.wave); turn('rightElbow', -.5 * w.wave + Math.sin(clock * 5) * .35 * w.wave);
@@ -241,8 +267,9 @@ export function createVillager({ THREE, scene, sound = () => {}, reducedMotion }
         }
       }
     },
-    reset() { reaction.reset(); spin = hatSpin = 0; if (hat) hat.position.y = hatY; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
+    reset() { reaction.reset(); spin = hatSpin = gazeYaw = 0; if (hat) hat.position.y = hatY; for (const key of Object.keys(w)) w[key] = want[key] = 0; },
   };
+  return villager;
 }
 
 /**
@@ -262,7 +289,7 @@ export function createGoatBaker({ THREE, scene, sound = () => {}, reducedMotion,
   root.add(character.root);
   const turn = createRigRotator(character), H = 1.75, r = H * .12;
   const head = addGroup(THREE, character.joints.get('head'), 'Goat head', 0, r * .7, r * .1);
-  part(THREE, head, new THREE.IcosahedronGeometry(r, 2), fur, [0, 0, 0], [.9, 1, 1]);
+  part(THREE, head, new THREE.IcosahedronGeometry(r, 3), fur, [0, 0, 0], [.9, 1, 1]);
   part(THREE, head, new THREE.IcosahedronGeometry(r * .55, 1), fur, [0, -r * .35, r * .75], [.8, .7, 1]);
   part(THREE, head, new THREE.IcosahedronGeometry(r * .12, 1), lambert(THREE, 0xe89aa0), [0, -r * .28, r * 1.28], [1.3, .8, .6]);
   const dark = lambert(THREE, 0x2a2420), horn = lambert(THREE, 0xc8b89a), white = lambert(THREE, 0xffffff);
@@ -338,13 +365,13 @@ export function createGoosePostman({ THREE, scene, sound = () => {}, reducedMoti
   const white = lambert(THREE, 0xf6f4ee), orange = lambert(THREE, 0xf08a2a), black = lambert(THREE, 0x1e1e1e), blue = lambert(THREE, 0x2f5a9a), bag = lambert(THREE, 0x8a5a34), paper = lambert(THREE, 0xf6efdc);
   const bob = addGroup(THREE, root, 'Goose body', 0, 0, 0);
   for (const s of [-1, 1]) { part(THREE, bob, new THREE.CylinderGeometry(.04, .04, .4, 5), orange, [s * .14, .2, 0]); part(THREE, bob, new THREE.BoxGeometry(.18, .04, .26), orange, [s * .14, .02, .06]); }
-  part(THREE, bob, new THREE.IcosahedronGeometry(.42, 1), white, [0, .72, 0], [.85, 1, 1.05]);
+  part(THREE, bob, strandGeometry(THREE, [[0, 1.02, -.62], [0, .86, -.45], [0, .74, -.15], [0, .72, .15], [0, .88, .36]], [.03, .22, .4, .4, .2], { sides: 14, flat: 1.06 }), white);
   const wings = [-1, 1].map(s => { const wing = addGroup(THREE, bob, 'Goose wing', s * .34, .85, -.05); part(THREE, wing, new THREE.IcosahedronGeometry(.3, 1), white, [0, -.15, 0], [.25, .8, .7]); return { wing, s }; });
   const neck = addGroup(THREE, bob, 'Goose neck', 0, 1.05, .15);
-  part(THREE, neck, new THREE.CylinderGeometry(.09, .12, .45, 7), white, [0, .2, 0]);
+  part(THREE, neck, strandGeometry(THREE, [[0, -.14, -.04], [0, .06, .04], [0, .24, .05], [0, .42, .01], [0, .5, .03]], [.2, .13, .095, .09, .1], { sides: 10 }), white);
   const head = addGroup(THREE, neck, 'Goose head', 0, .48, .02);
   part(THREE, head, new THREE.IcosahedronGeometry(.14, 1), white);
-  part(THREE, head, new THREE.ConeGeometry(.06, .22, 6).rotateX(Math.PI / 2), orange, [0, -.02, .2]);
+  part(THREE, head, strandGeometry(THREE, [[0, 0, .1], [0, -.02, .2], [0, -.03, .31]], [.075, .055, .03], { sides: 8, flat: .6 }), orange);
   for (const s of [-1, 1]) part(THREE, head, new THREE.IcosahedronGeometry(.025, 0), black, [s * .09, .04, .08]);
   part(THREE, head, new THREE.CylinderGeometry(.15, .15, .08, 10), blue, [0, .12, -.01]);
   part(THREE, head, new THREE.BoxGeometry(.18, .02, .12), blue, [0, .09, .12]);
@@ -390,8 +417,10 @@ export function createDuckFamily({ THREE, scene, sound = () => {}, reducedMotion
   const root = addGroup(THREE, scene, 'Duck family', x, 0, z);
   const make = (size, body, cap) => {
     const duck = addGroup(THREE, root, 'Duck', 0, 0, 0);
-    part(THREE, duck, new THREE.IcosahedronGeometry(size, 1), lambert(THREE, body), [0, size, 0], [.85, .8, 1.15]);
-    part(THREE, duck, new THREE.IcosahedronGeometry(size * .6, 1), lambert(THREE, body), [0, size * 1.75, size * .55]);
+    part(THREE, duck, strandGeometry(THREE, [[0, size * 1.5, -size * 1.45], [0, size * 1.15, -size * .9], [0, size * .92, -size * .1], [0, size * 1.02, size * .6], [0, size * 1.3, size * .9]], [size * .06, size * .5, size * .82, size * .62, size * .2], { sides: 12, flat: 1.05 }), lambert(THREE, body));
+    for (const s of [-1, 1]) part(THREE, duck, new THREE.IcosahedronGeometry(size * .55, 2), lambert(THREE, body), [s * size * .72, size * 1.08, -size * .2], [.28, .62, 1.15], [.12, 0, 0]); // folded wings
+    for (const s of [-1, 1]) part(THREE, duck, new THREE.IcosahedronGeometry(size * .22, 1), lambert(THREE, 0xf0a030), [s * size * .32, size * .08, size * .1], [.9, .3, 1.5]); // feet
+    part(THREE, duck, new THREE.IcosahedronGeometry(size * .58, 2), lambert(THREE, body), [0, size * 1.82, size * .6]);
     part(THREE, duck, new THREE.ConeGeometry(size * .2, size * .5, 5).rotateX(Math.PI / 2), lambert(THREE, 0xf0a030), [0, size * 1.7, size * 1.15], [1.4, .6, 1]);
     for (const s of [-1, 1]) part(THREE, duck, new THREE.IcosahedronGeometry(size * .1, 0), lambert(THREE, 0x1e1e1e), [s * size * .3, size * 1.9, size * .95]);
     if (cap) part(THREE, duck, new THREE.CylinderGeometry(size * .5, size * .5, size * .2, 8), lambert(THREE, cap), [0, size * 2.3, size * .5]);
@@ -447,7 +476,14 @@ export function createHedgehogCart({ THREE, scene, sound = () => {}, reducedMoti
   const hog = addGroup(THREE, root, 'Hedgehog', -.35, 0, 0);
   const ball = addGroup(THREE, hog, 'Hedgehog body', 0, .42, 0);
   part(THREE, ball, new THREE.IcosahedronGeometry(.32, 1), face, [0, 0, .06], [.85, 1, .8]);
-  for (let k = 0; k < 18; k++) { const a = k / 18 * TAU; part(THREE, ball, new THREE.ConeGeometry(.06, .26, 4), brown, [Math.sin(a) * .2, .1 + Math.cos(a * 2) * .1, -.1 - Math.abs(Math.cos(a)) * .12], [1, 1, 1], [-1.2 - Math.cos(a) * .3, 0, Math.sin(a) * .9]); }
+  part(THREE, ball, new THREE.IcosahedronGeometry(.3, 2), brown, [0, .01, -.06], [1, 1.04, .86]);
+  const spine = new THREE.ConeGeometry(.035, .17, 5).translate(0, .07, 0), straight = new THREE.Vector3(0, 1, 0), out = new THREE.Vector3();
+  for (let k = 0; k < 64; k++) { // spines all over his back, each pointing out
+    const y = 1 - (k + .5) / 32, a = k * 2.39996, flat = Math.sqrt(1 - y * y), zz = Math.cos(a) * flat;
+    if (zz > .25) continue;
+    out.set(Math.sin(a) * flat, y, zz);
+    part(THREE, ball, spine, brown, [out.x * .28, .01 + out.y * .29, -.06 + out.z * .24]).quaternion.setFromUnitVectors(straight, out.addScaledVector(straight, .25).normalize());
+  }
   const snout = part(THREE, ball, new THREE.ConeGeometry(.07, .18, 6).rotateX(Math.PI / 2), face, [0, .08, .32]);
   part(THREE, ball, new THREE.IcosahedronGeometry(.03, 0), black, [0, .08, .42]);
   for (const s of [-1, 1]) part(THREE, ball, new THREE.IcosahedronGeometry(.025, 0), black, [s * .1, .17, .26]);

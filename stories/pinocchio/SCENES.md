@@ -50,6 +50,13 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 - Pergelangan tangan dan kaki punya batas putar (`core/humanoid/humanoid.json`); untuk mengarahkan tongkat Stella yang diputar adalah tongkatnya.
 - Cahaya lembut di sekitar bintang, tongkat, dan lilin memakai `createHalo` (`finish.js`), bukan lampu tambahan.
 
+### Scene 3: Off to School (`square`)
+
+- Akting film ada di `square-watch.js` (`SQUARE_STEPS`). Mantel dan buku mengikuti kedua tangan Geppetto lewat `carrying` di scene, yang dijalankan sesudah tokoh bergerak supaya tidak tertinggal.
+- Warga (`createVillager`) melirik siapa pun yang dipasang di `gaze` selama ia dekat.
+- Bayangan luar ruangan: `createSunShadows` (`light.js`), satu peta 1024 dari matahari scene. Rumah, bukit, dan tanah hanya menerima bayangan.
+- Semua kamera dekat scene 3 dan seterusnya diperiksa di `tests/pinocchio-close-ups.test.mjs`; daftarkan `*_CLOSE_UPS` baru di sana.
+
 ### Scene 4: Bruno's Puppet Show (`show`)
 
 - Memakai bayangan yang bergerak (`scene.userData.liveShadows`).
