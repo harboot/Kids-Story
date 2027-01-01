@@ -34,3 +34,17 @@ export function cloth(THREE, kit, color) {
   if (!cache.has(color)) cache.set(color, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }));
   return cache.get(color);
 }
+
+/** The rings of a fitted humanoid part (one of a joint's own meshes), `grow` units wider, for a `drape` that follows it. */
+export function bodyRows(mesh, { grow = .01, from = -Infinity, to = Infinity } = {}) {
+  const p = mesh.geometry.attributes.position, rows = new Map();
+  for (let i = 0; i < p.count; i++) {
+    const y = +(p.getY(i) * mesh.scale.y).toFixed(4), row = rows.get(y) ?? [y, 0, -Infinity, Infinity];
+    row[1] = Math.max(row[1], Math.abs(p.getX(i)) * mesh.scale.x);
+    row[2] = Math.max(row[2], p.getZ(i) * mesh.scale.z);
+    row[3] = Math.min(row[3], p.getZ(i) * mesh.scale.z);
+    rows.set(y, row);
+  }
+  return [...rows.values()].filter(([y, wide]) => wide > .001 && y >= from && y <= to).sort((a, b) => a[0] - b[0])
+    .map(([y, wide, front, back]) => [y, wide + grow, (front - back) / 2 + grow, (front + back) / 2]);
+}
