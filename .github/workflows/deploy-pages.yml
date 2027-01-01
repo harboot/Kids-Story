@@ -93,6 +93,7 @@ jobs:
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
         part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
