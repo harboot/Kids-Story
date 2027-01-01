@@ -16,7 +16,6 @@ const OLD = Object.freeze({
   'pinocchio': 'workshop alive square show treehouse playtime shore belly swim home',
   'rapunzel': 'tower song climb friend snip away fall found home',
   'aladdin': 'jewel-garden hello-genie',
-  'cinderella': 'wedding',
   'malin-kundang': 'work rantau',
   'prambanan': 'garden proposal condition summon builders worry false-dawn flee statue today',
   'danau-toba': 'fishing promise home lunch nibble broken-promise warning flood lake island',

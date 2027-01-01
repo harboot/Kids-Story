@@ -1,5 +1,5 @@
 import { SLIPPER_STEPS as SLIPPER_TIMES } from '../stories/cinderella/slipper-watch.js';
-import { WEDDING_TIME as weddingTime } from '../stories/cinderella/wedding-watch.js';
+import { WEDDING_STEPS as WEDDING_TIMES } from '../stories/cinderella/wedding-watch.js';
 import { MIDNIGHT_STEPS } from '../stories/cinderella/midnight-watch.js';
 import { PUMPKIN_STEPS } from '../stories/cinderella/pumpkin-watch.js';
 import { GOWN_STEPS } from '../stories/cinderella/gown-watch.js';
@@ -69,7 +69,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`slipper: the cameras clear the pa
   for (const plan of [...Object.values(SL.WONDER_CINEMATICS), ...Object.values(SL.SLIPPER_CLOSE_UPS)]) assertCameraClear(plan, SL.slipperGround, 30, scale, SL.SLIPPER_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`wedding: the cameras clear the garden (scale ${scale})`, () => {
-  for (const plan of Object.values(WD.WONDER_CINEMATICS)) assertCameraClear(plan, WD.weddingGround, 30, scale, WD.WEDDING_POSE);
+  for (const plan of [...Object.values(WD.WONDER_CINEMATICS), ...Object.values(WD.WEDDING_CLOSE_UPS)]) assertCameraClear(plan, WD.weddingGround, 30, scale, WD.WEDDING_POSE);
 });
 
 const FACTORIES = story.load().sceneFactories;
@@ -467,9 +467,9 @@ test('slipper: reduced motion starts with both slippers on her feet', () => {
 });
 
 test('wedding: down the aisle, the stepfamily says sorry, and the godmother floats down; twice', () => {
-  const b = open(9), { WEDDING_STEPS: T, WEDDING_LAYOUT: P } = WD, her = b.target('cinderella').object, fairy = b.target('godmother').object;
+  const b = open(9), T = WEDDING_TIMES, { WEDDING_LAYOUT: P } = WD, her = b.target('cinderella').object, fairy = b.target('godmother').object;
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, weddingTime);
+    const to = filmTo(b.scene, same);
     to(1); assert.ok(her.position.z < -7.9 && !fairy.visible, 'under the arch');
     to(T.sorry[0] + .6); for (const who of ['stepmother', 'prunella', 'marigold']) assert.ok(b.target(who).object.position.distanceTo(her.position) < 3.1, who);
     to(T.float[0] + .3); assert.ok(fairy.visible && fairy.position.y > 2.5, 'in the air');
