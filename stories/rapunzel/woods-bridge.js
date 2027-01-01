@@ -5,16 +5,23 @@ import { createPainter } from './painted.js';
 // The clear stream of scene 3 and the humped stone bridge over it.
 const STONES = [0x8d877b, 0x9a9486, 0xa8a192, 0xb6af9e];
 
-/** Water from x0 to x1 along `streamZ(x)`: deep in the middle, pale at the banks. `flow(time)` moves its ripples. */
-export function addStream(THREE, scene, kit, { streamZ, width, x0, x1 }) {
+// Lily pads of scene 3: x, off the middle, with a flower?
+const WOOD_LILIES = [[-5.6, .5, 1], [-6.3, -.3, 0], [-5.9, .1, 0], [5.2, -.6, 0], [6.1, .4, 1], [6.6, .15, 0], [-9.4, .2, 0], [9.8, -.4, 1]];
+
+/** Water from x0 to x1 along `streamZ(x)`: deep in the middle, pale at the banks (`tint`). `flow(time)` moves its ripples. */
+export function addStream(THREE, scene, kit, { streamZ, width, x0, x1, bridge = true, tint = [0xb9d6c4, 0x86c3cb, 0x5ba6bd], lilies = WOOD_LILIES, day = 1 }) {
+  const lean = x => Math.atan2(streamZ(x + .2) - streamZ(x - .2), .4);
+  /** The point `d` off the middle of the stream at x, square to its flow. */
+  const beside = (x, d) => [x - Math.sin(lean(x)) * d, streamZ(x) + Math.cos(lean(x)) * d];
+  const shade = hex => [16, 8, 0].reduce((sum, bit) => sum + (Math.round((hex >> bit & 255) * day) << bit), 0);
   const stream = addGroup(THREE, scene, 'Stream'), steps = 96, across = [-.54, -.38, -.16, .12, .36, .54];
   const points = [], colors = [], uvs = [], index = [], tone = new THREE.Color();
   for (let i = 0; i <= steps; i++) {
-    const x = x0 + (x1 - x0) * i / steps, slope = Math.atan2(streamZ(x + .2) - streamZ(x - .2), .4);
+    const x = x0 + (x1 - x0) * i / steps, along = lean(x);
     across.forEach((v, k) => {
       const edge = 1 + .07 * Math.sin(x * 1.9 + k), d = v * width * edge;
-      points.push(x - Math.sin(slope) * d, .018, streamZ(x) + Math.cos(slope) * d);
-      tone.set(Math.abs(v) > .5 ? 0xb9d6c4 : Math.abs(v) > .3 ? 0x86c3cb : 0x5ba6bd);
+      points.push(x - Math.sin(along) * d, .018, streamZ(x) + Math.cos(along) * d);
+      tone.set(tint[Math.abs(v) > .5 ? 0 : Math.abs(v) > .3 ? 1 : 2]);
       colors.push(tone.r, tone.g, tone.b);
       uvs.push(x / 3, (v + .5) * .9);
     });
@@ -52,28 +59,29 @@ export function addStream(THREE, scene, kit, { streamZ, width, x0, x1 }) {
     return { glint, lane: (hash2(4, i) - .5) * width * .8, at: i / 26 };
   });
   const banks = createPainter(THREE), rock = new THREE.IcosahedronGeometry(1, 0), ball = new THREE.IcosahedronGeometry(1, 1), blade = new THREE.ConeGeometry(1, 1, 4);
-  for (let i = 0; i < 8; i++) banks.add(ball, 0xf2fbfc, { at: [(i % 2 ? 1 : -1) * (.97 + (i % 4) * .12), .025, streamZ(0) - .9 + (i >> 1) * .55], scale: [.17, .025, .1] });
-  for (const [x, dz, flower] of [[-5.6, .5, 1], [-6.3, -.3, 0], [-5.9, .1, 0], [5.2, -.6, 0], [6.1, .4, 1], [6.6, .15, 0], [-9.4, .2, 0], [9.8, -.4, 1]]) {
-    const z = streamZ(x) + dz;
-    banks.add(new THREE.CircleGeometry(1, 11, .25, 5.8), 0x5f9a4a, { at: [x, .036, z], turn: [-Math.PI / 2, 0, x], scale: [.25, .25, 1] });
-    if (flower) for (let k = 0; k < 7; k++) banks.add(ball, k ? 0xf8cfe0 : 0xf6d465, { at: [x + (k ? Math.cos(k * 1.05) * .05 : 0), .07, z + (k ? Math.sin(k * 1.05) * .05 : 0)], turn: [0, -k * 1.05, .5], scale: k ? [.05, .02, .028] : [.022, .03, .022] });
+  if (bridge) for (let i = 0; i < 8; i++) banks.add(ball, 0xf2fbfc, { at: [(i % 2 ? 1 : -1) * (.97 + (i % 4) * .12), .025, streamZ(0) - .9 + (i >> 1) * .55], scale: [.17, .025, .1] });
+  for (const [at, off, flower] of lilies) {
+    const [x, z] = beside(at, off);
+    banks.add(new THREE.CircleGeometry(1, 11, .25, 5.8), shade(0x5f9a4a), { at: [x, .036, z], turn: [-Math.PI / 2, 0, x], scale: [.25, .25, 1] });
+    if (flower) for (let k = 0; k < 7; k++) banks.add(ball, shade(k ? 0xf8cfe0 : 0xf6d465), { at: [x + (k ? Math.cos(k * 1.05) * .05 : 0), .07, z + (k ? Math.sin(k * 1.05) * .05 : 0)], turn: [0, -k * 1.05, .5], scale: k ? [.05, .02, .028] : [.022, .03, .022] });
   }
-  for (let i = 0; i < 4; i++) banks.add(ball, STONES[i], { at: [-11.5 + (i % 2) * .2, .05, streamZ(-11.5) - .95 + i * .62], turn: [0, i, 0], scale: [.3, .1, .25] });
+  if (bridge) for (let i = 0; i < 4; i++) banks.add(ball, STONES[i], { at: [-11.5 + (i % 2) * .2, .05, streamZ(-11.5) - .95 + i * .62], turn: [0, i, 0], scale: [.3, .1, .25] });
   for (let i = 0; i < 190; i++) {
-    const x = -24 + i * .255, side = i % 2 ? 1 : -1, h = hash2(i, 12), z = streamZ(x) + side * (width * .53 + h * .22);
-    if (Math.abs(x) < 1.1) continue;
+    const at = -24 + i * .255, side = i % 2 ? 1 : -1, h = hash2(i, 12), [x, z] = beside(at, side * (width * .53 + h * .22));
+    if (bridge && Math.abs(at) < 1.1) continue;
     const size = .05 + .13 * h * hash2(12, i) + (i % 9 === 0 ? .1 : 0);
-    banks.add(rock, pickTone([...STONES, 0xc6bfae], h), { at: [x, size * .3, z], turn: [h, h * 6, 0], scale: [size * 1.3, size * .8, size] });
-    if (i % 7 === 2) for (let k = 0; k < 6; k++) banks.add(blade, pickTone([0x5f8a44, 0x71994c, 0x86a958], hash2(i, k)), { at: [x + (k - 2.5) * .05, .24 + .05 * (k % 3), z + side * (.14 + .04 * (k % 2))], turn: [.1 * (k % 3 - 1), k, (k - 2.5) * .07], scale: [.018, .5 + .12 * (k % 3), .018] });
-    if (i % 21 === 2) for (const k of [-1, 1]) banks.add(ball, 0x6a4630, { at: [x + k * .07, .62 + k * .04, z + side * .16], scale: [.024, .09, .024] });
+    banks.add(rock, shade(pickTone([...STONES, 0xc6bfae], h)), { at: [x, size * .3, z], turn: [h, h * 6, 0], scale: [size * 1.3, size * .8, size] });
+    if (i % 7 === 2) for (let k = 0; k < 6; k++) banks.add(blade, shade(pickTone([0x5f8a44, 0x71994c, 0x86a958], hash2(i, k))), { at: [x + (k - 2.5) * .05, .24 + .05 * (k % 3), z + side * (.14 + .04 * (k % 2))], turn: [.1 * (k % 3 - 1), k, (k - 2.5) * .07], scale: [.018, .5 + .12 * (k % 3), .018] });
+    if (i % 21 === 2) for (const k of [-1, 1]) banks.add(ball, shade(0x6a4630), { at: [x + k * .07, .62 + k * .04, z + side * .16], scale: [.024, .09, .024] });
   }
   banks.mesh('Stream banks', stream, { side: THREE.DoubleSide, flatShading: true }).receiveShadow = true;
   const flow = time => {
     if (ripples) ripples.offset.x = -time * .11;
     for (const { glint, lane, at } of glints) {
       const u = (at + time * .012) % 1, x = -22 + 44 * u;
-      glint.position.set(x, .032, streamZ(x) + lane);
-      glint.rotation.y = -Math.atan2(streamZ(x + .2) - streamZ(x - .2), .4);
+      const [gx, gz] = beside(x, lane);
+      glint.position.set(gx, .032, gz);
+      glint.rotation.y = -lean(x);
       glint.scale.z = .025 * (.35 + .65 * Math.abs(Math.sin(time * 1.6 + at * 40)));
     }
   };
