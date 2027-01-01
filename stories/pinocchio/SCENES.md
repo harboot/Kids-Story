@@ -24,12 +24,24 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 - `createChirp`, `createStella`, `createBruno`, `createBigBlue` juga di `characters.js`. `createWick` dan `createDonkeyBits` di `playtime.js`.
 - `folk.js`: `createVillager` (pilihan `audience` untuk penonton scene 4; juga `pupkid`, `chick`, `woodcutter`), `createGoatBaker`, `createGoosePostman`, `createDuckFamily`, `createHedgehogCart`. `createStagePuppet` di `stage.js`.
 
+- Bentuk tokoh (2027-01-01): baju dibuat dengan `shellGeometry(rowsOf(mesh))` di `finish.js`, jadi mengikuti badan; jangan kembali ke kotak. Wajah Pinocchio punya `Smile`, `Laugh`, `Sad mouth`, dan `Brow` yang digerakkan `travel.talk`, `joy`, `sad`, `tilt`.
+- Geppetto hanya menggerakkan mulut dan matanya bila `expressive: true`; jangan dipakai di scene yang menggabung wajah (`mergeColoredParts` dengan `faces`).
+
 ## Modul bersama
+
+- `finish.js`: serat kayu, plester, papan bersudut halus (`createJoinery`: kumpulkan papan diam, lalu `build()` menjadi satu mesh), baju, helai rambut, daun. Papan yang bergerak sendiri tidak boleh masuk ke `createJoinery`.
+- `close-up.js`: kamera mendekat ke benda kecil atau jauh, reaksinya menunggu kamera sampai. Tiap tempat perlu garis pandang yang bebas (lihat tes di `tests/pinocchio-workshop.test.mjs`).
+- `createWorkshopShadows`: satu lampu kunci dengan peta bayangan 1024 untuk bagian dalam bengkel; panggil paling akhir, sesudah penggabungan mesh.
 
 - `buildWorkshopSet`: scene 1, scene 2 (`night`), scene 10 (palet `MORNING`).
 - `buildSquareSet`: scene 3 dan scene 4 (palet `NOON`). Rumah alun-alun mulai r 18 dan hutan scene 5 mulai r 17,5, supaya kamera potret tidak menabraknya.
 
 ## Scene
+
+### Scene 1: The Woodcarver's Wish (`workshop`)
+
+- Pahat Geppetto bertemu kayu di tangan kirinya dan kedua tangannya memegang boneka saat mengangkatnya: posisi bahu dan sikunya dihitung untuk itu, dan tes memeriksanya. Jangan ubah tempat berdirinya tanpa menghitung ulang.
+- Di film, kepala boneka menoleh sedikit di akhir; matanya tetap tertutup.
 
 ### Scene 4: Bruno's Puppet Show (`show`)
 
