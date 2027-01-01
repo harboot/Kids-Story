@@ -13,7 +13,7 @@ export const storyActivities = Object.freeze({
     newton: last, columbus: last, leonardo: last, 'wright-brothers': last, edison: last, armstrong: last,
   }),
   puzzle: Object.freeze({
-    'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, rapunzel: last,
+    'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, 'jack-and-the-beanstalk': last, rapunzel: last,
   }),
   coloring: Object.freeze({
     'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, 'jack-and-the-beanstalk': last, rapunzel: last, 'ugly-duckling': last,

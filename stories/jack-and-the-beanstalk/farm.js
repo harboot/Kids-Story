@@ -7,6 +7,27 @@ import { addFarmLife } from './farm-life.js';
 import { createFarmLand, leafBall, leafy, pathCenter } from './farm-land.js';
 import { reactiveProp } from './farm-activities.js';
 
+// Small things that stand about the yard, also the hiding places of the puzzle (puzzle-farm.js).
+export function addBerryBush(THREE, { round }, parent, x, z) {
+  const ball = leafBall(THREE, 1), greens = leafy([0x557f42, 0x6f9a4c, 0x98bd5c]), bush = createPainter(THREE);
+  for (let i = 0; i < 5; i++) bush.add(ball, greens, { at: [(i - 2) * .22, .28 + .15 * ((i * 2) % 3) / 2, .1 * Math.sin(i * 4)], turn: [i, i * 2, 0], scale: [.33, .31, .31] });
+  for (let i = 0; i < 16; i++) { const a = i * 2.4, h = hash2(i, x); bush.add(round, h > .4 ? 0xcf5d62 : 0x7a4a8a, { at: [Math.cos(a) * .48, .2 + .4 * h, .18 + .2 * Math.abs(Math.sin(a))], scale: [.045, .045, .045] }); }
+  bush.mesh('Berry hedge', addGroup(THREE, parent, 'Berry bush', x, 0, z, x), { flatShading: true });
+}
+
+/** `y` is the height of its middle (.21 on the ground). */
+export function addHayBale(THREE, { mesh, matte, box }, parent, x, y, z, yaw = 0) {
+  const hay = [0xd0a64f, 0xe1bd68, 0xb88640].map(matte), bale = addGroup(THREE, parent, 'Hay bale', x, y, z, yaw);
+  mesh(box, hay[0], 0, 0, 0, .73, .41, .53, bale);
+  for (const side of [-1, 1]) mesh(box, hay[2], .21 * side, 0, 0, .049, .431, .547, bale);
+  for (let i = 0; i < 4; i++) mesh(box, hay[i % 2], 0, -.128 + i * .071, .272, .69, .016, .02, bale);
+}
+
+export function addBarrel(THREE, { mesh, matte }, parent, x, z) {
+  mesh(new THREE.CylinderGeometry(.24, .22, .62, 12), matte(0xbb8a55), x, .31, z, 1, 1, 1, parent);
+  for (const y of [.18, .47]) mesh(new THREE.CylinderGeometry(.247, .247, .052, 12, 1, true), matte(0x7b5040), x, y, z, 1, 1, 1, parent);
+}
+
 function addFarmyardDecor(THREE, kit, scenery, { shed: site }) {
   const { mesh, matte, box, facet, round } = kit;
   const fieldstone = [0x9c9381, 0xb0a68d, 0xc2b49b].map(matte);
@@ -52,13 +73,7 @@ function addFarmyardDecor(THREE, kit, scenery, { shed: site }) {
     mesh(box, boards[1], side * .61, .36, 0, .09, .15, .52, trough);
     mesh(box, wood, side * .42, .079, 0, .12, .15, .68, trough);
   }
-  const ball = leafBall(THREE, 1), greens = leafy([0x557f42, 0x6f9a4c, 0x98bd5c]);
-  for (const [x, z] of [[-6.84, 2.41], [-4.61, 5.07], [6.48, 5.11], [7.5, 1.91], [3.23, -5.3]]) {
-    const bush = createPainter(THREE);
-    for (let i = 0; i < 5; i++) bush.add(ball, greens, { at: [(i - 2) * .22, .28 + .15 * ((i * 2) % 3) / 2, .1 * Math.sin(i * 4)], turn: [i, i * 2, 0], scale: [.33, .31, .31] });
-    for (let i = 0; i < 16; i++) { const a = i * 2.4, h = hash2(i, x); bush.add(round, h > .4 ? 0xcf5d62 : 0x7a4a8a, { at: [Math.cos(a) * .48, .2 + .4 * h, .18 + .2 * Math.abs(Math.sin(a))], scale: [.045, .045, .045] }); }
-    bush.mesh('Berry hedge', addGroup(THREE, scenery, 'Berry bush', x, 0, z, x), { flatShading: true });
-  }
+  for (const [x, z] of [[-6.84, 2.41], [-4.61, 5.07], [6.48, 5.11], [7.5, 1.91], [3.23, -5.3]]) addBerryBush(THREE, kit, scenery, x, z);
   const crate = addGroup(THREE, scenery, 'Produce crates', 7.1, 0, -1.45, -.2);
   for (const [x, y, z] of [[0, .17, 0], [.66, .17, .14], [.65, .5, .15]]) {
     mesh(box, boards[1], x, y, z, .58, .33, .51, crate);
@@ -136,27 +151,14 @@ export function createFarmSet({ THREE, scene, kit, sound }, layout, { interactiv
   ropes.add(box, 0x9a6a45, { at: [0, -1.84, 0], scale: [.52, .045, .2] }).mesh('Swing seat', swing, { flatShading: true });
 
   // Cluster the small static details around farm structures and the gate edges.
-  const hay = [0xd0a64f, 0xe1bd68, 0xb88640].map(matte);
-  for (const [x, y, z, yaw] of [[5.5, .21, 2.63, .14], [6.24, .21, 2.78, -.18], [5.91, .62, 2.7, .23], [-3.41, .2, 5.38, -.3]]) {
-    const bale = addGroup(THREE, scenery, 'Hay bale', x, y, z, yaw);
-    mesh(box, hay[0], 0, 0, 0, .73, .41, .53, bale);
-    for (const side of [-1, 1]) mesh(box, hay[2], .21 * side, 0, 0, .049, .431, .547, bale);
-    for (let i = 0; i < 4; i++) {
-      mesh(box, hay[i % 2], 0, -.128 + i * .071, .272, .69, .016, .02, bale);
-    }
-  }
+  for (const [x, y, z, yaw] of [[5.5, .21, 2.63, .14], [6.24, .21, 2.78, -.18], [5.91, .62, 2.7, .23], [-3.41, .2, 5.38, -.3]]) addHayBale(THREE, kit, scenery, x, y, z, yaw);
   const log = new THREE.CylinderGeometry(.105, .116, .59, 8).rotateX(Math.PI / 2);
   const grain = new THREE.CircleGeometry(.095, 8);
   for (const [i, [dx, y]] of [[-.26, .12], [0, .12], [.26, .12], [-.13, .31], [.13, .31], [0, .49]].entries()) {
     mesh(log, beam, .71 + dx, y, -3.93 + (i % 2) * .05, 1, 1, 1, scenery);
     mesh(grain, fence, .71 + dx, y, -3.623 + (i % 2) * .05, 1, 1, 1, scenery);
   }
-  const barrel = new THREE.CylinderGeometry(.24, .22, .62, 12);
-  const hoop = new THREE.CylinderGeometry(.247, .247, .052, 12, 1, true);
-  for (const [x, z] of [[-.11, -1.18], [.53, -2.29], [-3.83, -4.88]]) {
-    mesh(barrel, fence, x, .31, z, 1, 1, 1, scenery);
-    for (const y of [.18, .47]) mesh(hoop, beam, x, y, z, 1, 1, 1, scenery);
-  }
+  for (const [x, z] of [[-.11, -1.18], [.53, -2.29], [-3.83, -4.88]]) addBarrel(THREE, kit, scenery, x, z);
   const stone = [0xaaa492, 0xbdb198, 0x9c9e88].map(matte);
   for (let i = 0; i < 14; i++) {
     const px = -6.3 + i * .38, pz = -5.4 + Math.sin(i * .6) * .2;
