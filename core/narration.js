@@ -244,6 +244,90 @@ export const NARRATION = Object.freeze({
     "file": "stories/pinocchio/narration/en/pinocchio-scene-10-en.mp3",
     "size": 439388,
     "revision": "8c439af4a86f37ec5c8f58b60dfd3211727b92b3"
+  },
+  {
+    "scene": "farm",
+    "file": "stories/jack-and-the-beanstalk/narration/en/jack-and-the-beanstalk-scene-01-en.mp3",
+    "size": 477584,
+    "revision": "e598ea9f790628258af24f19ad03b44d2122e26b"
+  },
+  {
+    "scene": "magic-beans",
+    "file": "stories/jack-and-the-beanstalk/narration/en/jack-and-the-beanstalk-scene-02-en.mp3",
+    "size": 460448,
+    "revision": "e79eeeab01b36bc49a0da4327fab82135b118538"
+  },
+  {
+    "scene": "beanstalk",
+    "file": "stories/jack-and-the-beanstalk/narration/en/jack-and-the-beanstalk-scene-03-en.mp3",
+    "size": 515240,
+    "revision": "87da7fdaedfad6d3420b8bfa7a94a8c899a8ad8a"
+  },
+  {
+    "scene": "above-clouds",
+    "file": "stories/jack-and-the-beanstalk/narration/en/jack-and-the-beanstalk-scene-04-en.mp3",
+    "size": 501596,
+    "revision": "8710632f9de6ffb0683b888f332525fae6b61bcb"
+  },
+  {
+    "scene": "giant-kitchen",
+    "file": "stories/jack-and-the-beanstalk/narration/en/jack-and-the-beanstalk-scene-05-en.mp3",
+    "size": 497636,
+    "revision": "a5f88d0b049bc4b52da04529c9e1a0120474713b"
+  },
+  {
+    "scene": "singing-harp",
+    "file": "stories/jack-and-the-beanstalk/narration/en/jack-and-the-beanstalk-scene-06-en.mp3",
+    "size": 477764,
+    "revision": "777c7be214fa08db063e47ce8932749f7401ba2a"
+  },
+  {
+    "scene": "cloud-run",
+    "file": "stories/jack-and-the-beanstalk/narration/en/jack-and-the-beanstalk-scene-07-en.mp3",
+    "size": 483236,
+    "revision": "facde95a2788da50078436c2580048425ee37ad8"
+  },
+  {
+    "scene": "down-beanstalk",
+    "file": "stories/jack-and-the-beanstalk/narration/en/jack-and-the-beanstalk-scene-08-en.mp3",
+    "size": 473228,
+    "revision": "d225451a9edb5a9820aba7d0104c4c27785e197e"
+  },
+  {
+    "scene": "falling-beanstalk",
+    "file": "stories/jack-and-the-beanstalk/narration/en/jack-and-the-beanstalk-scene-09-en.mp3",
+    "size": 446228,
+    "revision": "e095e50f94aac07142cddf639d2ddd54637d74cd"
+  },
+  {
+    "scene": "happy-home",
+    "file": "stories/jack-and-the-beanstalk/narration/en/jack-and-the-beanstalk-scene-10-en.mp3",
+    "size": 480536,
+    "revision": "6c913c40d55b4da01ba6c20dc396938e9f2baedb"
+  },
+  {
+    "scene": "hatch",
+    "file": "stories/ugly-duckling/narration/en/ugly-duckling-scene-01-en.mp3",
+    "size": 480716,
+    "revision": "805fdc39bf3ef1276c70b24ae21893841d4755bf"
+  },
+  {
+    "scene": "swim",
+    "file": "stories/ugly-duckling/narration/en/ugly-duckling-scene-02-en.mp3",
+    "size": 503540,
+    "revision": "ce1b5048d9ee45746b6766a3b6b678459c97e5b2"
+  },
+  {
+    "scene": "yard",
+    "file": "stories/ugly-duckling/narration/en/ugly-duckling-scene-03-en.mp3",
+    "size": 519884,
+    "revision": "d31845907922272e803a0e5e8b5c0a94d2cead05"
+  },
+  {
+    "scene": "marsh",
+    "file": "stories/ugly-duckling/narration/en/ugly-duckling-scene-04-en.mp3",
+    "size": 513620,
+    "revision": "4e1ab63d23e24637f7b79bcee0b7bca4eb783baf"
   }
 ],
   id: [],
