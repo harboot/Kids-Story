@@ -20,7 +20,7 @@ export function createSkyVine(THREE, scene, kit, sound) {
   addBlossom(paint, ball, [.25, 1.15, .25], -.8); addBlossom(paint, ball, [-.2, 3.5, .28], -2, 0xf3bcd2);
   paint.mesh('Wound stems', vine);
   const leaves = [], blade = beanLeaf(THREE).translate(-.95, 0, 0);
-  for (const [i, [y, yaw, size]] of [[.6, -.28, .83], [1.58, 1.28, .98], [2.64, -.77, 1.11], [3.18, .22, 1.12], [4.56, 2.08, .88]].entries()) {
+  for (const [i, [y, yaw, size]] of [[.6, 2.5, .83], [1.58, 1.28, .98], [2.64, 2.2, 1.11], [3.18, .8, 1.12], [4.56, 2.08, .88]].entries()) {
     const axis = addGroup(THREE, vine, 'Climbing leaf anchor', 0, y, 0, yaw);
     const leaf = addGroup(THREE, axis, 'Broad climbing leaf', .78 * size, 0, 0), one = new THREE.Mesh(blade, leafCoat(THREE, LEAF_GREENS[i % 4]));
     one.name = 'Leaf blade';

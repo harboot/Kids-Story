@@ -183,7 +183,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
   const ropeSide = child || trader || giant ? 'left' : 'right';
   const hand = addGroup(THREE, rig.joints.get(`${ropeSide}Wrist`), 'Lead grip', 0, -.065, .02);
   const palm = addGroup(THREE, rig.joints.get('rightWrist'), 'Open palm', 0, -.083, .016);
-  let time = 0, gesture = 0, response = 0, extra = 0;
+  let time = 0, gesture = 0, response = 0, extra = 0, hauling = 0, climbed = 0;
   const reaction = createTapReaction({
     duration: 2.3,
     variations: 2,
@@ -201,6 +201,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       const weight = mover.update(travel);
       const walking = travel.walk * weight;
       // The steps keep pace with the ground (a faster walk, faster steps), so no foot slides.
+      const rising = dt > 0 ? Math.abs(object.position.y - at.y) / dt / object.scale.x : 0;
       const moved = Math.hypot(object.position.x - at.x, object.position.z - at.z) / Math.max(dt, 1e-4) / object.scale.x;
       at.copy(object.position);
       const pace = walking > .05 && moved > .05 && moved < 6 ? Math.min(10.5, Math.max(4, moved * step / skirted)) - 8 : 0;
@@ -217,7 +218,10 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       turn('spine', 0, .03 * still * Math.sin(time * .53), .014 * still * Math.sin(time * .71));
       turn('head', .02 * Math.sin(time * .9), .1 * still * Math.sin(time * .41) * (1 - Math.min(1, Math.abs(travel.look) * 3)));
       const climb = travel.climb;
-      const reach = Math.sin(time * 6.9);
+      // Hand over hand while the ground moves past; the arms rest when the climb does.
+      hauling += ((rising > .02 && rising < 9 ? Math.min(6.9, Math.max(3, rising * 9)) : 0) - hauling) * Math.min(1, dt * 5);
+      climbed += dt * hauling;
+      const reach = Math.sin(climbed);
       turn('leftShoulder', climb * (-1.67 - .54 * reach));
       turn('rightShoulder', climb * (-1.67 + .54 * reach));
       turn('leftElbow', climb * (-.45 + .18 * reach));
@@ -263,7 +267,7 @@ export function createPerson({ THREE, scene, kit, sound }, id, home) {
       if (!(travel.drowse > .02)) expressionOf.update(dt, { expression: mood, talking: travel.talk > .5, lookYaw: travel.look });
     },
     reset() {
-      time = extra = 0;
+      time = extra = hauling = climbed = 0;
       at.x = NaN;
       reaction.reset();
       resetTravel(travel);
