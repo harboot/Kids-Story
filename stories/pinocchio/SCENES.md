@@ -43,6 +43,13 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua scene (1 sampai 
 - Pahat Geppetto bertemu kayu di tangan kirinya dan kedua tangannya memegang boneka saat mengangkatnya: posisi bahu dan sikunya dihitung untuk itu, dan tes memeriksanya. Jangan ubah tempat berdirinya tanpa menghitung ulang.
 - Di film, kepala boneka menoleh sedikit di akhir; matanya tetap tertutup.
 
+### Scene 2: Pinocchio Comes Alive (`alive`)
+
+- Seluruh akting film ada di `alive-watch.js` (`ALIVE_STEPS`), bukan lagi di scene. Stella digerakkan lewat `stella.act` (`talk`, `point`, `clasp`, `open`, `look`), Chirp lewat `chirp.act`.
+- Pelukan: Geppetto berlutut (`travel.kneel`, `travel.hug`) pada jarak `HUG_GAP` dari Pinocchio (`travel.hug`). Jaraknya sudah dihitung supaya tangannya sampai di punggung; pakai jarak yang sama di scene lain.
+- Pergelangan tangan dan kaki punya batas putar (`core/humanoid/humanoid.json`); untuk mengarahkan tongkat Stella yang diputar adalah tongkatnya.
+- Cahaya lembut di sekitar bintang, tongkat, dan lilin memakai `createHalo` (`finish.js`), bukan lampu tambahan.
+
 ### Scene 4: Bruno's Puppet Show (`show`)
 
 - Memakai bayangan yang bergerak (`scene.userData.liveShadows`).
