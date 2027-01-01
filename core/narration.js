@@ -64,6 +64,66 @@ export const NARRATION = Object.freeze({
     "file": "stories/little-mermaid/narration/en/little-mermaid-scene-10-en.mp3",
     "size": 397268,
     "revision": "bd1ad7bf32884892d3075f2f05d0c9802400de50"
+  },
+  {
+    "scene": "farm",
+    "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-01-en.mp3",
+    "size": 395828,
+    "revision": "a1f409562820b8fe998a9e037a2a0d7843023e95"
+  },
+  {
+    "scene": "straw",
+    "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-02-en.mp3",
+    "size": 400328,
+    "revision": "f8fdb444c53087d462d274e4942827984a8d6f70"
+  },
+  {
+    "scene": "sticks",
+    "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-03-en.mp3",
+    "size": 413648,
+    "revision": "7586e4ada40e49b6f91d7340e9d451bef0ec0b96"
+  },
+  {
+    "scene": "bricks",
+    "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-04-en.mp3",
+    "size": 407852,
+    "revision": "1855cf2f44c21f028fe23c74132b879e6c4cab41"
+  },
+  {
+    "scene": "huff",
+    "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-05-en.mp3",
+    "size": 411848,
+    "revision": "f657f83775b50eff6f21394adb75bbbca29d4fb0"
+  },
+  {
+    "scene": "puff",
+    "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-06-en.mp3",
+    "size": 406412,
+    "revision": "bfee4302cf27580fe18772e8f367234f773defca"
+  },
+  {
+    "scene": "chase",
+    "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-07-en.mp3",
+    "size": 403604,
+    "revision": "dac63762b789d22ea98faa61c962ae3184ef1f71"
+  },
+  {
+    "scene": "strong",
+    "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-08-en.mp3",
+    "size": 401012,
+    "revision": "ce3af7d4ed37db2ee69995a30fbf84b7f20d087c"
+  },
+  {
+    "scene": "chimney",
+    "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-09-en.mp3",
+    "size": 406736,
+    "revision": "129732e5c6f0b06653d2eb9e5e4f1298586c4a0a"
+  },
+  {
+    "scene": "dinner",
+    "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-10-en.mp3",
+    "size": 404288,
+    "revision": "2bfe03573c7ac99b0d7f7cb911a3ebafb66a42ad"
   }
 ],
   id: [],
@@ -107,7 +167,7 @@ export function createWatchNarration() {
   async function start(story, scene, language, clock) {
     stop();
     const ticket = generation;
-    const item = story === 'little-mermaid' && (NARRATION[language] || []).find(entry => entry.scene === scene);
+    const item = (NARRATION[language] || []).find(entry => entry.scene === scene && entry.file.startsWith('stories/' + story + '/'));
     if (!item || !globalThis.caches) return;
     try {
       const response = await (await caches.open(CACHE)).match(url(item));
