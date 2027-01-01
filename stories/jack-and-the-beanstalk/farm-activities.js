@@ -3,11 +3,15 @@ import { createHitBox } from '../../core/story-scene.js';
 import { hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
 
-export function reactiveProp(id, object, hit, onSound, apply, rest) {
+/** A prop that answers a tap; `idle(time)` is what it does all day long, called after every step. */
+export function reactiveProp(id, object, hit, onSound, apply, rest, idle = null) {
   const reaction = createTapReaction({ duration: 2.2, apply: t => apply(pulse(t) ** 2, t), rest });
+  let time = 0;
+  idle?.(0);
   return {
     id, object, hit, onTap() { reaction.trigger(); onSound(); },
-    update: reaction.update, reset: reaction.reset,
+    update(dt) { reaction.update(dt); time += dt; idle?.(time); },
+    reset() { reaction.reset(); time = 0; idle?.(0); },
   };
 }
 
@@ -26,7 +30,7 @@ export function createFeeder({ THREE, kit, sound }, yard, chickens) {
   });
   const reset = () => {
     grains.forEach(grain => { grain.position.y = .139; grain.visible = true; });
-    chickens.forEach(({ hen, head, home, yaw }) => { hen.position.copy(home); hen.rotation.y = yaw; head.rotation.x = 0; });
+    chickens.forEach(chicken => { chicken.hen.position.copy(chicken.home); chicken.hen.rotation.y = chicken.yaw; chicken.fed = 0; });
   };
   return reactiveProp('chicken-feeder', root, createHitBox(THREE, root, { radius: .38, y: .14 }),
     () => sound('feed'), (_lift, t) => {
@@ -37,11 +41,13 @@ export function createFeeder({ THREE, kit, sound }, yard, chickens) {
         grain.position.y = .139 + scatter * (.16 + i % 3 * .09);
         grain.visible = t < .55 + i * .015 || t > .97;
       });
-      chickens.forEach(({ hen, head, home, yaw }, i) => {
+      chickens.forEach((chicken, i) => {
+        const { hen, head, home, yaw } = chicken;
+        chicken.fed = approach;
         hen.position.x = home.x + approach * (i ? .55 : .85);
         hen.position.z = home.z + approach * (i ? .59 : .42);
         hen.rotation.y = yaw + approach * (i ? .21 : 1.56);
-        head.rotation.x = eat * .33 * (1 - Math.cos(15 * t + i));
+        head.rotation.x += eat * .33 * (1 - Math.cos(15 * t + i));
       });
     }, reset);
 }

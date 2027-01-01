@@ -1,26 +1,11 @@
 import { addGroup } from '../../core/geometry.js';
-import { seededRandom } from '../../core/random.js';
-import { createGroundMesh } from '../../core/terrain.js';
+import { createPainter } from '../../core/painter.js';
+import { hash2, pickTone } from '../../core/terrain.js';
 import { createHitBox } from '../../core/story-scene.js';
-import { addFarmLandscape } from './farm-landscape.js';
+import { createCottage } from './farm-cottage.js';
+import { addFarmLife } from './farm-life.js';
+import { createFarmLand, leafBall, leafy, pathCenter } from './farm-land.js';
 import { reactiveProp } from './farm-activities.js';
-
-const pathCenter = z => .62 + .3 * Math.max(0, z - 1);
-
-function createTerrainPath(THREE) {
-  const green = new THREE.Color(0x95ba61);
-  const shade = new THREE.Color(0x78a452);
-  const dirt = new THREE.Color(0xc59d6b);
-  return createGroundMesh(THREE, {
-    size: [72, 72], segments: [132, 132], name: 'Farm grass and road',
-    tint(x, z, color) {
-      const texture = .45 + .35 * Math.sin(x * 1.4) * Math.cos(z * .8);
-      const verge = Math.cos(z * 2.1) * .12;
-      const road = z > .15 ? Math.min(1, Math.max(0, 2.3 * (1.55 + verge - Math.abs(x - pathCenter(z))))) : 0;
-      return color.copy(green).lerp(shade, texture).lerp(dirt, road);
-    },
-  });
-}
 
 function addFarmyardDecor(THREE, kit, scenery, { shed: site }) {
   const { mesh, matte, box, facet, round } = kit;
@@ -67,15 +52,12 @@ function addFarmyardDecor(THREE, kit, scenery, { shed: site }) {
     mesh(box, boards[1], side * .61, .36, 0, .09, .15, .52, trough);
     mesh(box, wood, side * .42, .079, 0, .12, .15, .68, trough);
   }
-  const berry = matte(0xd07369);
-  const greens = [0x629154, 0x789d5d, 0x8ca952].map(matte);
+  const ball = leafBall(THREE, 1), greens = leafy([0x557f42, 0x6f9a4c, 0x98bd5c]);
   for (const [x, z] of [[-6.84, 2.41], [-4.61, 5.07], [6.48, 5.11], [7.5, 1.91], [3.23, -5.3]]) {
-    const bush = addGroup(THREE, scenery, 'Berry hedge', x, 0, z);
-    for (let i = 0; i < 3; i++) {
-      mesh(round, greens[i], (i - 1) * .31, .33 + .13 * (i % 2), 0, .38, .37, .34, bush);
-      mesh(round, berry, (i - 1) * .31, .44, .27, .052, .052, .05, bush);
-      mesh(round, berry, (i - 1) * .31 + .13, .31, .28, .049, .051, .048, bush);
-    }
+    const bush = createPainter(THREE);
+    for (let i = 0; i < 5; i++) bush.add(ball, greens, { at: [(i - 2) * .22, .28 + .15 * ((i * 2) % 3) / 2, .1 * Math.sin(i * 4)], turn: [i, i * 2, 0], scale: [.33, .31, .31] });
+    for (let i = 0; i < 16; i++) { const a = i * 2.4, h = hash2(i, x); bush.add(round, h > .4 ? 0xcf5d62 : 0x7a4a8a, { at: [Math.cos(a) * .48, .2 + .4 * h, .18 + .2 * Math.abs(Math.sin(a))], scale: [.045, .045, .045] }); }
+    bush.mesh('Berry hedge', addGroup(THREE, scenery, 'Berry bush', x, 0, z, x), { flatShading: true });
   }
   const crate = addGroup(THREE, scenery, 'Produce crates', 7.1, 0, -1.45, -.2);
   for (const [x, y, z] of [[0, .17, 0], [.66, .17, .14], [.65, .5, .15]]) {
@@ -89,65 +71,15 @@ function addFarmyardDecor(THREE, kit, scenery, { shed: site }) {
 
 export function createFarmSet({ THREE, scene, kit, sound }, layout, { interactiveWindow = false } = {}) {
   const { mesh, matte, box, round, facet } = kit;
-  const scenery = addGroup(THREE, scene, 'Farm scenery');
+  const scenery = addGroup(THREE, scene, 'Farm yard');
   addFarmyardDecor(THREE, kit, scenery, layout);
-  scene.add(createTerrainPath(THREE));
-  const random = seededRandom(21);
-  const plaster = matte(0xf8d994), beam = matte(0x7b5040), fence = matte(0xbb8a55);
-  const roof = [0xb85f45, 0xca7150, 0xa75141].map(matte);
+  const sites = Object.values(layout).filter(item => item && Number.isFinite(item.x));
+  const { clouds } = createFarmLand(THREE, scene, layout, { open: (x, z) => plantable(x, z, layout, sites) });
+  const life = addFarmLife(THREE, scene);
+  const beam = matte(0x7b5040), fence = matte(0xbb8a55);
   const leaves = [0x7da543, 0x60914b, 0xaac04f].map(matte);
 
-  const { x, z, width, depth } = layout.cottage;
-  const house = addGroup(THREE, scenery, 'Farm cottage', x, 0, z);
-  mesh(box, matte(0x9b9583), 0, .13, 0, width + .2, .26, depth + .2, house);
-  mesh(box, plaster, 0, 1.23, 0, width, 2.15, depth, house);
-  const gable = new THREE.Shape();
-  gable.moveTo(-width / 2, 2.3);
-  gable.lineTo(0, 3.55);
-  gable.lineTo(width / 2, 2.3);
-  gable.closePath();
-  const gableShape = new THREE.ExtrudeGeometry(gable, { depth, bevelEnabled: false }).translate(0, 0, -depth / 2);
-  mesh(gableShape, plaster, 0, 0, 0, 1, 1, 1, house);
-  const rise = 1.25, run = width / 2;
-  const slope = Math.atan2(rise, run);
-  for (const side of [-1, 1]) {
-    const roofHalf = addGroup(THREE, house, 'Roof slope', side * run / 2, 2.99, 0);
-    roofHalf.rotation.z = -side * slope;
-    mesh(box, roof[2], 0, 0, 0, Math.hypot(rise, run) + .38, .15, depth + .59, roofHalf);
-    for (let row = 0; row < 5; row++) {
-      for (let tile = 0; tile < 8; tile++) {
-        const bz = (tile - 3.5) * .47 + (row % 2) * .07;
-        mesh(box, roof[(row + tile) % roof.length], (row - 2) * .47, .085, bz,
-          .49, .115, .46, roofHalf);
-      }
-    }
-    for (const cx of [-1.9, 1.9]) mesh(box, beam, cx, 1.22, side * depth / 2, .12, 2.15, .075, house);
-    mesh(box, beam, 0, 2.14, side * depth / 2 + side * .035, width, .12, .1, house);
-  }
-  mesh(box, matte(0x956f65), -.98, 3.12, -.7, .43, 1.65, .5, house);
-  mesh(box, matte(0x877575), -.98, 3.96, -.7, .56, .13, .59, house);
-  const glass = matte(0x7eb0b6), shutter = matte(0x457c71), trim = matte(0x80533b);
-  const window = addGroup(THREE, house, 'Cottage windows');
-  for (const face of [-1, 1]) {
-    for (const side of [-1, 1]) {
-      const wz = face * (depth / 2 + .035), wx = side * 1.17;
-      mesh(box, trim, wx, 1.36, wz, .70, .74, .11, window);
-      mesh(box, glass, wx, 1.36, wz + face * .06, .55, .58, .04, window);
-      mesh(box, trim, wx, 1.36, wz + face * .086, .05, .6, .04, window);
-      mesh(box, trim, wx, 1.36, wz + face * .086, .58, .05, .04, window);
-      for (const hinge of [-1, 1]) mesh(box, shutter, wx + hinge * .46, 1.36, wz, .25, .72, .12, window);
-    }
-  }
-  for (const side of [-1, 1]) {
-    mesh(box, trim, side * width / 2, 1.35, 0, .1, .74, .9, window);
-    mesh(box, glass, side * (width / 2 + .06), 1.35, 0, .06, .56, .68, window);
-    mesh(box, trim, side * (width / 2 + .104), 1.35, 0, .04, .57, .06, window);
-  }
-  const door = addGroup(THREE, house, 'Door hinge', -.46, .26, depth / 2 + .08);
-  mesh(box, matte(0x3e2c2a), 0, .96, depth / 2 + .06, .94, 1.56, .06, house);
-  for (let i = 0; i < 5; i++) mesh(box, i % 2 ? shutter : matte(0x548979), .09 + i * .18, .71, .035, .175, 1.43, .075, door);
-  mesh(round, matte(0xe4b33c), .75, .72, .102, .067, .067, .05, door);
-  mesh(box, matte(0xb4a18c), 0, .12, depth / 2 + .28, 1.16, .24, .54, house);
+  const { house, door, windows, glass, drawSmoke } = createCottage(THREE, kit, scenery, layout.cottage);
 
   const pail = addGroup(THREE, scene, 'Empty milk pail', layout.pail.x, 0, layout.pail.z);
   mesh(box, fence, 0, .08, 0, .57, .16, .53, pail);
@@ -160,27 +92,49 @@ export function createFarmSet({ THREE, scene, kit, sound }, layout, { interactiv
   mesh(new THREE.TorusGeometry(.24, .012, 5, 14, Math.PI), matte(0x5a6265), 0, .28, 0, 1, 1, 1, bucket).rotation.x = -.55;
 
   // The open gate lines up with the dirt path and the walk to market.
-  const gateZ = 4.3, gateX = pathCenter(gateZ);
+  const gateZ = 4.3, gateX = pathCenter(gateZ), rails = createPainter(THREE), pine = [0xbb8a55, 0xc79861, 0xad7c4b];
   for (const side of [-1, 1]) {
     for (let i = 0; i < 4; i++) {
-      const px = gateX + side * (1.67 + i * 1.09);
-      mesh(box, beam, px, .38, gateZ, .13, .76, .13, scenery);
-      if (i < 3) for (const y of [.29, .57]) mesh(box, fence, px + side * .55, y, gateZ, 1.1, .10, .075, scenery);
+      const px = gateX + side * (1.67 + i * 1.09), tall = i ? .8 : 1.06;
+      rails.add(box, 0x7b5040, { at: [px, tall / 2, gateZ], turn: [0, 0, .025 * Math.sin(px * 7)], scale: [.14, tall, .14] })
+        .add(new THREE.ConeGeometry(.11, .1, 4), 0x8c5f4a, { at: [px, tall + .04, gateZ], turn: [0, Math.PI / 4, 0] });
+      if (i < 3) for (const y of [.26, .46, .66]) rails.add(box, pickTone(pine, hash2(px, y)), { at: [px + side * .545, y, gateZ + .01], turn: [0, 0, .03 * Math.sin(px * 5 + y * 9)], scale: [1.12, .09, .05] });
+    }
+    for (let k = 0; k < 7; k++) { // ox-eye daisies and grass at the foot of the gate posts
+      const px = gateX + side * (1.5 + .12 * Math.cos(k * 2)), pz = gateZ + .16 * Math.sin(k * 2.4);
+      rails.add(new THREE.ConeGeometry(.02, .26, 3), 0x7aa54a, { at: [px, .12, pz], turn: [.2 * Math.sin(k), k, 0] });
+      if (k % 2) rails.add(round, k % 3 ? 0xffffff : 0xf3c04a, { at: [px, .27, pz], scale: [.045, .03, .045] });
     }
   }
-  const oak = addGroup(THREE, scenery, 'Orchard tree', layout.tree.x, 0, layout.tree.z);
-  mesh(new THREE.CylinderGeometry(.12, .22, 2.34, 8), beam, 0, 1.17, 0, 1, 1, 1, oak);
-  const crown = addGroup(THREE, oak, 'Moving foliage', 0, 2.15, 0);
-  for (let i = 0; i < 7; i++) {
-    const a = i * 2.399;
-    mesh(round, leaves[i % leaves.length], Math.sin(a) * .73, .28 + i % 3 * .35, Math.cos(a) * .64, .84, .85, .87, crown);
-    mesh(round, matte(0xe47744), Math.sin(a) * 1.02, .24, Math.cos(a) * .99, .108, .115, .1, crown);
+  // The gate itself stands wide open against the fence.
+  const open = (t, y, sx, sy, sz, roll = 0) => rails.add(box, 0xd2a871, { at: [gateX - 1.67 - t * .62, y, gateZ - .1 - t * .84], turn: [0, Math.PI / 2 + .64, roll], scale: [sx, sy, sz] });
+  for (const y of [.24, .5, .78]) open(.62, y, 1.2, .1, .045);
+  for (const t of [.06, 1.18]) open(t, .52, .1, .74, .06);
+  open(.62, .51, 1.24, .08, .03, .42);
+  rails.mesh('Yard fence', scenery, { flatShading: true });
+
+  // The old oak: a trunk that flares into roots, boughs, a deep crown with apples, and a swing.
+  const oak = addGroup(THREE, scenery, 'Orchard tree', layout.tree.x, 0, layout.tree.z), wood = createPainter(THREE), bark = (px, py, pz) => pickTone([0x6b4a39, 0x7b5744, 0x8a6650], hash2(Math.round(px * 30), Math.round(py * 9 + pz * 30)));
+  wood.add(new THREE.LatheGeometry([[.42, 0], [.27, .16], [.21, .5], [.18, 1.1], [.17, 1.7], [.19, 2.3]].map(([r, y]) => new THREE.Vector2(r, y)), 9), bark);
+  for (let k = 0; k < 6; k++) wood.add(new THREE.ConeGeometry(.1, .6, 5), bark, { at: [Math.sin(k * 1.05) * .36, .06, Math.cos(k * 1.05) * .36], turn: [1.25, k * 1.05, 0] });
+  for (const [a, tilt, long, y] of [[.3, .85, 1.3, 2.2], [1.7, .7, 1.2, 2.3], [2.9, .9, 1.25, 2.15], [4.2, .6, 1.3, 2.35], [5.3, .8, 1.15, 2.2]])
+    wood.add(new THREE.CylinderGeometry(.045, .1, long, 6).translate(0, long / 2, 0), bark, { at: [0, y, 0], turn: [tilt, a, 0] });
+  wood.add(round, 0x4a3430, { at: [.02, 1.35, .175], scale: [.07, .1, .03] });
+  wood.mesh('Oak trunk', oak, { flatShading: true });
+  const crown = addGroup(THREE, oak, 'Moving foliage', 0, 2.15, 0), foliage = createPainter(THREE), leaf = leafBall(THREE, 2, .2), tones = leafy([0x5b8a3f, 0x7ba747, 0xa9c956]);
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.399, k = i < 7 ? .78 : .42, size = i < 7 ? .7 : .62;
+    foliage.add(leaf, tones, { at: [Math.sin(a) * k, .42 + (i < 7 ? (i % 3) * .24 : .95 + (i % 2) * .22), Math.cos(a) * k], turn: [i, i * 2, 0], scale: [size, size * .82, size] });
   }
-  for (let i = 0; i < 14; i++) {
-    const a = i * Math.PI / 7;
-    const distance = 19 + random() * 8;
-    mesh(round, leaves[i % leaves.length], Math.sin(a) * distance, -.9, Math.cos(a) * distance, 7 + random() * 5, 2.6 + random() * 3, 7, scenery);
+  for (let i = 0; i < 15; i++) {
+    const a = i * 2.399, px = Math.sin(a) * 1.2, pz = Math.cos(a) * 1.2, y = .18 + .75 * hash2(i, 3);
+    foliage.add(round, i % 3 ? 0xdb5a3c : 0xeb8a4a, { at: [px, y, pz], scale: [.085, .088, .085] }).add(box, 0x5f4636, { at: [px, y + .1, pz], scale: [.014, .06, .014] });
   }
+  foliage.mesh('Crown of leaves', crown, { flatShading: true });
+  const swing = addGroup(THREE, oak, 'Tree swing', -.92, 2.42, .5), ropes = createPainter(THREE);
+  for (const side of [-1, 1]) ropes.add(box, 0xcbb07c, { at: [side * .2, -.92, 0], scale: [.022, 1.84, .022] });
+  ropes.add(box, 0x9a6a45, { at: [0, -1.84, 0], scale: [.52, .045, .2] }).mesh('Swing seat', swing, { flatShading: true });
+
   // Cluster the small static details around farm structures and the gate edges.
   const hay = [0xd0a64f, 0xe1bd68, 0xb88640].map(matte);
   for (const [x, y, z, yaw] of [[5.5, .21, 2.63, .14], [6.24, .21, 2.78, -.18], [5.91, .62, 2.7, .23], [-3.41, .2, 5.38, -.3]]) {
@@ -217,32 +171,33 @@ export function createFarmSet({ THREE, scene, kit, sound }, layout, { interactiv
       mesh(round, matte(i === 0 ? 0xf0c168 : 0xd48b8e), px + i * .18, .42, pz, .071, .058, .066, scenery);
     }
   }
-  for (const [x, z] of [[-5.6, -7.4], [-8, -.5], [8.6, -.8], [7.8, -7.2]]) {
-    const tree = addGroup(THREE, scenery, 'Distant orchard tree', x, 0, z);
-    mesh(new THREE.CylinderGeometry(.09, .15, 1.83, 7), beam, 0, .91, 0, 1, 1, 1, tree);
-    mesh(round, leaves[0], -.31, 1.85, 0, .67, .86, .72, tree);
-    mesh(round, leaves[1], .32, 2, -.07, .66, .85, .67, tree);
-    mesh(round, leaves[2], 0, 2.33, 0, .59, .73, .67, tree);
-  }
-  addFarmLandscape(THREE, kit, scenery, layout, pathCenter);
-  const cloud = matte(0xfff8e8);
-  for (const [cx, cy, cz] of [[-10, 8, -20], [8, 9, -25], [23, 10, -6], [-22, 9, 8], [7, 10, 22]]) {
-    for (let i = -1; i <= 1; i++) mesh(round, cloud, cx + i * 1.65, cy + .5 * (1 - Math.abs(i)), cz, 2, .83, 1.24, scenery);
-  }
-
   const tipping = reactiveProp('pail', pail, createHitBox(THREE, pail, { radius: .36, y: .38 }),
     () => sound('pail'), weight => { bucket.rotation.x = .82 * weight; }, () => { bucket.rotation.x = 0; });
   const windowTarget = interactiveWindow
-    ? reactiveProp('cottage-window', window, undefined, () => sound('windowLight'),
+    ? reactiveProp('cottage-window', windows, undefined, () => sound('windowLight'),
       amount => { glass.emissive.setHex(0xf5c36b); glass.emissiveIntensity = amount * .68; },
       () => { glass.emissiveIntensity = 0; })
     : null;
+  let shake = 0;
   return {
+    clouds, life,
     window: windowTarget,
     pail: tipping,
     cottage: reactiveProp('cottage', house, undefined, () => sound('door'),
-      weight => { door.rotation.y = -.78 * weight; }, () => { door.rotation.y = 0; }),
+      weight => { door.rotation.y = -.78 * weight; }, () => { door.rotation.y = 0; }, time => { drawSmoke(time); life.update(time); clouds.rotation.y = time * .0012; }),
     tree: reactiveProp('orchard-tree', oak, createHitBox(THREE, oak, { radius: 1.47, y: 2.6 }), () => sound('leaves'),
-      weight => { crown.rotation.z = .22 * weight; }, () => { crown.rotation.z = 0; }),
+      weight => { shake = weight; }, () => { shake = 0; }, time => {
+        crown.rotation.z = .016 * Math.sin(time * 1.1) + .2 * shake * Math.cos(time * 9);
+        crown.rotation.x = .012 * Math.sin(time * .8 + 1);
+        swing.rotation.x = .07 * Math.sin(time * 1.7) + .5 * shake * Math.sin(time * 3);
+      }),
   };
+}
+
+/** May long grass grow at (x, z)? Not on a thing, a wall or a place where people walk. */
+function plantable(x, z, layout, sites) {
+  if (Math.abs(x - layout.cottage.x) < 2.35 && Math.abs(z - layout.cottage.z) < 2.3) return false;
+  if (Math.abs(x - layout.shed.x) < 1.2 && Math.abs(z - layout.shed.z) < 1) return false;
+  if (Math.hypot(x - 2.3, z + 1.8) < 1.25 || Math.hypot((x + 1) / 2.3, (z - .8) / 1.3) < 1) return false;
+  return sites.every(item => Math.hypot(x - item.x, z - item.z) > (item === layout.garden ? 1.5 : item === layout.chickens ? 1.9 : .72));
 }

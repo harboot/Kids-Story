@@ -14,7 +14,7 @@ const OLD = Object.freeze({
   'little-mermaid': 'under-the-sea treasures birthday storm beach palace cave garden party air',
   'three-little-pigs': 'farm straw sticks bricks huff puff chase strong chimney dinner',
   'pinocchio': 'workshop alive square show treehouse playtime shore belly swim home',
-  'jack-and-the-beanstalk': 'farm magic-beans beanstalk above-clouds giant-kitchen singing-harp cloud-run down-beanstalk falling-beanstalk happy-home',
+  'jack-and-the-beanstalk': 'magic-beans beanstalk above-clouds giant-kitchen singing-harp cloud-run down-beanstalk falling-beanstalk happy-home',
   'rapunzel': 'tower song climb friend snip away fall found home',
   'ugly-duckling': 'marsh cottage swans winter spring reflection home',
   'aladdin': 'bazaar stone-door jewel-garden hello-genie big-feast princess new-palace lamp-gone sleepy-magician lantern-party',
