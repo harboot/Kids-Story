@@ -95,7 +95,7 @@ export function createSlipperScene({ THREE, scene, audio }) {
     const H = heroine.travel, Pr = prunella.travel, M = marigold.travel, P = prince.travel;
     herald.travel.trumpet = hold(t, S.fanfare, .5); herald.travel.wave = hold(t, [10.4, 12], .7);
     // Prunella sits already and pushes; then she stamps away.
-    const p = 1 - smooth(span(t, S.leave)), pw = smooth(span(t, S.away)), [px, pz, pyaw] = along(from.prunella, Math.min(.9999, Math.max(0, pw))); seatAt(prunella, p, p > 0 ? L.front : [px, pz]);
+    const p = 1 - smooth(span(t, S.leave)), pw = smooth(span(t, [S.leave[1], S.away[1]])), [px, pz, pyaw] = along(from.prunella, Math.min(.9999, Math.max(0, pw))); seatAt(prunella, p, p > 0 ? L.front : [px, pz]);
     Object.assign(Pr, { yaw: t < .05 ? (headings.prunella = C.yaw) : turn('prunella', t < S.away[0] ? C.yaw : t < S.away[1] - .2 ? pyaw : L.prunella.yaw, dt), walk: hold(t, [S.away[0], S.away[1] - .4], .3), fan: .7 * hold(t, [S.away[1], 20], .7), gasp: Math.max(hold(t, [3.2, 3.8], .5), hold(t, [10, 12.4], .7)), point: hold(t, [1.6, 2.9], .6) });
     // Marigold runs to the chair, tugs, and has to give up too.
     const comes = smooth(span(t, S.come)), goes = smooth(span(t, S.back)), m = smooth(span(t, S.sit)) * (1 - smooth(span(t, S.rise))), [mx, mz, myaw] = goes > 0 ? along(from.marigoldBack, Math.min(.9999, goes)) : along(from.marigold, Math.min(.9999, Math.max(0, comes))); seatAt(marigold, m, [mx, mz]);

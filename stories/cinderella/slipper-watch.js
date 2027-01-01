@@ -1,7 +1,7 @@
 import { createFilm, timeMap } from '../../core/story-watch.js';
 
 export const SLIPPER_FILM = Object.freeze({ end: 70 });
-const pace = [[0, 0], [9, 1.3], [18, 3.35], [19.2, 4.15], [20, 4.32], [28.8, 6.95], [30, 7.75], [40, 9.42], [50, 10.65], [60, 12.15], [70, 13.8]];
+const pace = [[0, 0], [9, 1.3], [18, 3.5], [19.2, 3.86], [20, 4.1], [28.8, 6.95], [30, 7.75], [40, 9.42], [50, 10.65], [60, 12.15], [70, 13.8]];
 const storyTime = timeMap(pace);
 export const SLIPPER_TIME = timeMap(pace.map(([film, story]) => [story, film]));
 

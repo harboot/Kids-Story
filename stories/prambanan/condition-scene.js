@@ -19,7 +19,7 @@ import { metadata } from './metadata.js';
 export const CONDITION_STEPS = Object.freeze({ walk: [0, 3], idea: [3.2, 4.7], ask: [4.9, 7.7], nod: [7.9, 9.8], settle: 10.8 });
 const S = CONDITION_STEPS;
 export const CONDITION_LAYOUT = Object.freeze({
-  rara: { from: [-3.4, 0, .55], to: [-1.2, 0, 1.0], toBandung: 1.25 },
+  rara: { from: [-3.8, 0, .55], to: [-1.2, 0, 1.0], toBandung: 1.25 },
   bandung: { x: 1.45, z: 1.35, yaw: -1.15 },
 });
 const L = CONDITION_LAYOUT;
