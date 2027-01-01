@@ -176,9 +176,60 @@ export function dressGothel(THREE, kit, { hips, chest, head }, s) {
   return { skirt, cloak };
 }
 
+/** The prince: a blue tunic with gold edges, a belt and pouch, boots, and a short red cape on one clasp. */
+export function dressPrince(THREE, kit, { hips, spine, chest, leftShoulder, rightShoulder, leftKnee, rightKnee }, s) {
+  const blue = cloth(THREE, kit, 0x35598c), gold = cloth(THREE, kit, 0xd6aa55), cream = cloth(THREE, kit, 0xf4ead2), leather = cloth(THREE, kit, 0x5c4030);
+  const put = (joint, rings, material, options) => kit.mesh(drape(THREE, scaled(rings, s), { segments: 26, ...options }), material, 0, 0, 0, 1, 1, 1, joint);
+  // The tunic's skirt is open in front, so it parts over a saddle.
+  const tails = [[-.2, .225, .17], [-.1, .205, .15], [.02, .18, .13], [.13, .164, .12]], open = { from: .16, to: TAU - .16, folds: 12, amp: .045 };
+  put(hips, tails, blue, open);
+  put(hips, [[-.204, .229, .174], [-.172, .223, .168]], gold, { ...open, taper: false, off: .004 });
+  put(hips, [[.085, .176, .127], [.135, .17, .124]], leather);
+  kit.mesh(kit.box, gold, 0, .11 * s, .128 * s, .06, .05, .014, hips);
+  kit.mesh(kit.box, leather, 0, .11 * s, .136 * s, .032, .026, .012, hips);
+  kit.mesh(kit.round, leather, .175 * s, .04 * s, .06 * s, .045, .06, .05, hips);
+  put(spine, [[-.07, .158, .117], [.06, .156, .116], [.21, .172, .121]], blue);
+  put(chest, [[-.11, .165, .12], [0, .18, .128], [.1, .204, .135], [.165, .202, .124], [.215, .15, .094]], blue);
+  put(chest, [[.196, .158, .1], [.232, .11, .086], [.262, .1, .086]], cream, { folds: 9, amp: .05, taper: false });
+  // A gold seam with buttons down the front.
+  put(spine, [[-.07, .161, .121], [.21, .175, .125]], gold, { from: -.13, to: .13, segments: 3 });
+  put(chest, [[-.11, .168, .124], [0, .183, .132], [.1, .207, .139], [.165, .205, .128]], gold, { from: -.12, to: .12, segments: 3 });
+  for (const [joint, y, z] of [[spine, .02, .124], [spine, .13, .126], [chest, .02, .136], [chest, .12, .139]]) kit.mesh(kit.round, kit.matte(0xf3d68a), 0, y * s, z * s, .013, .013, .009, joint);
+  for (const joint of [leftShoulder, rightShoulder]) {
+    kit.mesh(kit.round, blue, 0, -.03, 0, .09 * s, .1 * s, .09 * s, joint);
+    put(joint, [[-.145, .068, .068], [-.115, .074, .074]], gold, { segments: 14 });
+  }
+  for (const joint of [leftKnee, rightKnee]) {
+    put(joint, [[-.37, .06, .066], [-.24, .066, .074], [-.08, .077, .08]], leather, { segments: 14 });
+    put(joint, [[-.13, .09, .094], [-.06, .083, .087]], cloth(THREE, kit, 0x7a5840), { segments: 14 });
+  }
+  const cape = addGroup(THREE, chest, 'Cape', 0, .16 * s, -.01), red = cloth(THREE, kit, 0xa4473a);
+  const rings = scaled([[-.66, .31, .27], [-.44, .29, .235], [-.2, .268, .195], [-.03, .24, .16], [.05, .168, .12]], s), back = { from: 1.98, to: TAU - 1.98, segments: 22, folds: 10, amp: .07 };
+  kit.mesh(drape(THREE, rings, back), red, 0, 0, 0, 1, 1, 1, cape);
+  kit.mesh(drape(THREE, rings, { ...back, off: -.009 }), cloth(THREE, kit, 0x7c3029), 0, 0, 0, 1, 1, 1, cape);
+  kit.mesh(drape(THREE, between(rings, -.658 * s, -.615 * s), { ...back, off: .006, taper: false }), gold, 0, 0, 0, 1, 1, 1, cape);
+  put(chest, [[.14, .224, .15], [.195, .168, .124], [.238, .134, .112], [.262, .142, .12, -.006]], red, { from: .62, to: TAU - .62, folds: 6, amp: .035 });
+  for (const side of [-1, 1]) kit.mesh(kit.round, kit.matte(0xf3d68a), side * .1 * s, .185 * s, .118 * s, .02, .02, .012, chest);
+  return { cloak: cape };
+}
+
+/** The prince's velvet cap with a turned-up brim and a long white feather. */
+export function shapeCap(THREE, kit, cap) {
+  const velvet = cloth(THREE, kit, 0x7a2f2a), edge = cloth(THREE, kit, 0xd6aa55);
+  const put = (rings, material, options) => kit.mesh(drape(THREE, rings, { segments: 22, ...options }), material, 0, 0, 0, 1, 1, 1, cap);
+  put([[-.045, .168, .172], [0, .178, .184], [.05, .176, .186, -.01], [.09, .14, .152, -.02], [.108, .06, .07, -.025], [.11, .002, .002, -.025]], velvet, { folds: 8, amp: .03 });
+  put([[-.05, .174, .178], [-.02, .194, .2], [.014, .2, .206]], cloth(THREE, kit, 0x9a4038), { folds: 3, amp: .03 });
+  put([[.006, .201, .207], [.02, .202, .208]], edge, { folds: 3, amp: .03 });
+  kit.mesh(kit.round, kit.matte(0xf3d68a), -.15, .01, .1, .022, .022, .018, cap);
+  for (let i = 0; i < 9; i++) {
+    const v = i / 8, plume = kit.mesh(kit.facet, kit.matte(i % 3 === 1 ? 0xe6dcc8 : 0xfaf5e8), -.155 - .07 * Math.sin(v * 2.4), .03 + .17 * Math.sin(v * 1.9), .08 - .3 * v, .012, .05 * (1 - .5 * v) + .012, .045, cap);
+    plume.rotation.set(-.7 - v * .9, 0, .35);
+  }
+}
+
 /** How the loose cloth follows a walk: `phase` is the step's, `time` the figure's own clock. */
-export function swingClothes({ skirt, cloak }, { walk, phase, time }) {
+export function swingClothes({ skirt, cloak }, { walk, phase, time, ride = 0 }) {
   const w = Math.min(1.2, walk), step = Math.sin(phase);
   if (skirt) skirt.rotation.set(.045 * w + .008 * Math.sin(time * 1.1), .07 * w * step, .03 * w * step);
-  if (cloak) cloak.rotation.set(.03 + .13 * w + .018 * Math.sin(time * 1.3) + .02 * w * Math.cos(phase * 2), -.04 * w * step, -.03 * w * step);
+  if (cloak) cloak.rotation.set(.03 + .34 * ride + .13 * w + .018 * Math.sin(time * 1.3) + .02 * w * Math.cos(phase * 2), -.04 * w * step, -.03 * w * step);
 }

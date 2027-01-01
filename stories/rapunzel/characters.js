@@ -5,7 +5,7 @@ import { createRigRotator } from '../../core/humanoid/idle-variations.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createWalkCycle, walkPose, wavePose } from '../../core/story-travel.js';
 import { createTapReaction, pulse } from '../../core/tap-reactions.js';
-import { dressFather, dressGothel, dressMother, dressRapunzel, swingClothes } from './wardrobe.js';
+import { dressFather, dressGothel, dressMother, dressPrince, dressRapunzel, shapeCap, swingClothes } from './wardrobe.js';
 
 // The cast of Rapunzel: original designs (not a film's look). Every figure is a
 // Universal Humanoid with a dress, cloak, hat or apron of its own on the rig's joints.
@@ -51,20 +51,10 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
   const { mesh, matte, box, round } = kit;
   const head = rig.joints.get('head'), hips = rig.joints.get('hips'), chest = rig.joints.get('chest');
   const scale = height / 1.82;
-  const joints = Object.fromEntries(['hips', 'spine', 'chest', 'head', 'rightKnee', 'leftShoulder', 'rightShoulder'].map(key => [key, rig.joints.get(key)]));
-  const DRESS = { rapunzel: dressRapunzel, mother: dressMother, father: dressFather, gothel: dressGothel };
+  const joints = Object.fromEntries(['hips', 'spine', 'chest', 'head', 'leftKnee', 'rightKnee', 'leftShoulder', 'rightShoulder'].map(key => [key, rig.joints.get(key)]));
+  const DRESS = { rapunzel: dressRapunzel, mother: dressMother, father: dressFather, gothel: dressGothel, prince: dressPrince };
   const clothes = DRESS[id]?.(THREE, kit, joints, scale) ?? {};
-  if (id === 'prince') {
-    // A feathered cap (left off with `hat: false`, when a scene moves it on its own),
-    // a short brick-red cape and a gold belt.
-    if (hat) addPrinceHat(THREE, kit, head);
-    // The cape drapes round the back as a curved half-cylinder that flares to its hem
-    // (not a flat board), under a rolled collar.
-    const cape = new THREE.MeshLambertMaterial({ color: 0xa4473a, flatShading: true, side: THREE.DoubleSide });
-    mesh(new THREE.CylinderGeometry(.2, .26, .5, 9, 1, true, Math.PI / 2, Math.PI), cape, 0, -.17, -.05, 1, 1, .7, chest).rotation.x = .2;
-    mesh(new THREE.TorusGeometry(.16, .035, 4, 10, Math.PI), matte(0x8c3a30), 0, .11, -.02, 1, 1, .75, chest).rotation.set(-Math.PI / 2, 0, Math.PI);
-    mesh(box, matte(0xd6aa55), 0, .02, 0, .36, .05, .24, hips);
-  }
+  if (id === 'prince' && hat) addPrinceHat(THREE, kit, head); // left off when a scene moves it on its own
   // Something carried in the right hand (a lantern, a bundle of leaves): scenes add to it.
   const grip = addGroup(THREE, rig.joints.get('rightWrist'), `${name}’s hand`, 0, -.09, .03);
   const turn = createRigRotator(rig), gait = createWalkCycle({ rate: 7.4 });
@@ -100,7 +90,7 @@ export function createPerson(THREE, scene, kit, id, x, z, yaw, sound, { tapSound
       openHand.forEach(part => { part.visible = !pointer.visible; });
       const nod = reaction;
       rig.root.position.y += walkPose(turn, gait.update(dt, walk), walk, { armFree: 1 - Math.max(cross, climb, hold) });
-      swingClothes(clothes, { walk, phase: gait.phase, time });
+      swingClothes(clothes, { walk, phase: gait.phase, time, ride });
       // Nobody stands like a statue: a slow shift of weight and a small glance now and then.
       turn('spine', 0, .02 * Math.sin(time * .53), .012 * Math.sin(time * .71));
       turn('head', 0, .05 * Math.sin(time * .37) * (1 - Math.min(1, Math.abs(look) * 3)));
@@ -196,9 +186,7 @@ export function braidMaterials(THREE) {
 
 /** The prince's feathered cap, built on `parent` at the top of his head. */
 export function addPrinceHat(THREE, kit, parent, name = 'Prince’s hat') {
-  const { mesh, matte, facet } = kit;
   const cap = addGroup(THREE, parent, name, 0, .22, 0);
-  mesh(new THREE.CylinderGeometry(.15, .16, .09, 10), matte(0x7a2f2a), 0, 0, 0, 1, 1, 1, cap);
-  mesh(facet, matte(0xf1ead8), -.12, .08, -.05, .03, .16, .03, cap).rotation.z = .5;
+  shapeCap(THREE, kit, cap);
   return cap;
 }

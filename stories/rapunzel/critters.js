@@ -68,11 +68,21 @@ export function addDeer(THREE, kit, parent, x, z, yaw, { scale = 1, drinking = f
 export function addRabbit(THREE, kit, parent, x, z, yaw, { color = 0xb8a48a } = {}) {
   const { mesh, matte, round } = kit;
   const rabbit = addGroup(THREE, parent, 'Rabbit', x, 0, z, yaw);
-  const fur = matte(color);
-  mesh(round, fur, 0, .14, 0, .12, .13, .16, rabbit);
-  mesh(round, fur, 0, .27, .11, .085, .085, .085, rabbit);
-  for (const side of [-1, 1]) mesh(round, fur, side * .035, .41, .08, .025, .09, .02, rabbit);
-  mesh(round, matte(0xf4efe6), 0, .15, -.16, .05, .05, .05, rabbit);
+  const fur = matte(color), pale = matte(0xf4efe6), pink = matte(0xe0a8a0), dark = matte(0x2a201c);
+  mesh(round, fur, 0, .14, -.02, .115, .125, .165, rabbit);
+  mesh(round, pale, 0, .13, .08, .07, .09, .07, rabbit);
+  mesh(round, fur, 0, .27, .11, .08, .078, .09, rabbit);
+  mesh(round, pale, 0, .25, .17, .045, .035, .04, rabbit);
+  mesh(round, pink, 0, .268, .21, .013, .01, .01, rabbit);
+  for (const side of [-1, 1]) {
+    mesh(round, fur, side * .036, .41, .07, .026, .095, .018, rabbit).rotation.set(-.15, 0, -side * .14);
+    mesh(round, pink, side * .037, .41, .083, .014, .07, .01, rabbit).rotation.set(-.15, 0, -side * .14);
+    mesh(round, dark, side * .062, .29, .155, .013, .016, .014, rabbit);
+    mesh(round, fur, side * .085, .09, -.07, .055, .09, .095, rabbit);
+    mesh(round, fur, side * .08, .022, -.02, .032, .022, .075, rabbit);
+    mesh(round, pale, side * .045, .03, .13, .026, .03, .04, rabbit);
+  }
+  mesh(round, pale, 0, .16, -.185, .045, .045, .042, rabbit);
   return rabbit;
 }
 
@@ -87,13 +97,23 @@ export function addHedgehog(THREE, kit, parent, x, z, yaw) {
 }
 
 export function addDuck(THREE, kit, parent, x, y, z, yaw, { small = false, drake = false } = {}) {
-  const { mesh, matte, round, facet } = kit;
+  const { mesh, matte, round } = kit;
   const duck = addGroup(THREE, parent, 'Duck', x, y, z, yaw);
   const s = small ? .6 : 1;
   const body = small ? 0xe8d070 : drake ? 0xd8d0c0 : 0xb89a70;
-  mesh(round, matte(body), 0, .1 * s, 0, .15 * s, .1 * s, .22 * s, duck);
-  mesh(round, matte(small ? 0xe8d070 : drake ? 0x2f7a4a : 0xa08460), 0, .24 * s, .14 * s, .085 * s, .085 * s, .085 * s, duck);
-  mesh(facet, matte(0xe8963a), 0, .23 * s, .24 * s, .035 * s, .02 * s, .06 * s, duck);
+  const headTone = small ? 0xe8d070 : drake ? 0x2f7a4a : 0xa08460, wing = small ? 0xd8bc58 : drake ? 0xb0a694 : 0x967a54;
+  const put = (shape, tone, x0, y0, z0, sx, sy, sz) => mesh(shape, matte(tone), x0 * s, y0 * s, z0 * s, sx * s, sy * s, sz * s, duck);
+  put(round, body, 0, .1, 0, .145, .1, .22);
+  put(round, body, 0, .13, .11, .1, .1, .1);
+  put(round, wing, 0, .15, -.19, .06, .035, .1).rotation.x = .5;
+  for (const side of [-1, 1]) {
+    put(round, wing, side * .115, .13, -.03, .045, .07, .15).rotation.z = side * .2;
+    put(round, 0x1e1a18, side * .066, .27, .18, .011, .012, .012);
+  }
+  put(round, headTone, 0, .19, .13, .055, .08, .055);
+  if (drake) put(round, 0xf4f0e6, 0, .165, .13, .066, .016, .066);
+  put(round, headTone, 0, .255, .145, .076, .074, .082);
+  put(round, 0xe8963a, 0, .238, .245, .036, .013, .055);
   return duck;
 }
 

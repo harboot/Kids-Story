@@ -36,7 +36,7 @@ export default Object.freeze({
       ] },
     song: { title: 'Nyanyian di Hutan',
       text: 'Suatu hari seorang pangeran berkuda melewati hutan. Ia mendengar nyanyian merdu dan mengikutinya.',
-      narration: ['Seorang pangeran berkuda di hutan yang hijau.', 'Tuk, tik, tuk, melewati jembatan batu tua.', 'Lalu ia berhenti. Suara apa itu?', 'Nada-nada merdu melayang di antara pohon.', 'Nyanyian itu datang dari menara yang jauh.', 'Pangeran tersenyum. Ia suka lagu itu.', 'Ia membelokkan kudanya ke arah musik.', 'Ia pun pergi mencari si penyanyi.'] },
+      narration: ['Seorang pangeran berkuda di hutan yang hijau.', 'Tuk, tik, tuk, melewati jembatan batu tua.', 'Lalu ia berhenti. Suara apa itu?', 'Nada-nada merdu melayang di antara pohon.', 'Kudanya pun menegakkan telinga.', 'Pangeran memandang jauh ke atas pepohonan.', 'Nyanyian itu datang dari menara tinggi yang jauh.', 'Ia tersenyum. Belum pernah ia dengar lagu semerdu itu.', 'Ia membelokkan kudanya ke arah musik.', 'Ia pun berkuda pergi mencari si penyanyi.'] },
     climb: { title: 'Pangeran Memanjat',
       text: 'Ketika si penyihir sudah pergi, pangeran berseru, “Rapunzel, Rapunzel, turunkan rambutmu!” Lalu ia pun memanjat.',
       narration: ['Si penyihir pulang membawa keranjang kosong.', 'Di menara, rambut kepang ditarik masuk.', 'Pangeran mengintip dari balik semak.', 'Setelah penyihir pergi, ia pun keluar.', '“Rapunzel, turunkan rambutmu!” serunya.', 'Rapunzel menengok. Siapa itu, ya?', 'Turun, turun, kepang emas yang panjang.', 'Pangeran berpegangan erat lalu memanjat.'] },
