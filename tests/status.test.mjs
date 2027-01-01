@@ -29,7 +29,7 @@ test('AR counts the scenes with a model; the reading page is not a scene', async
   const figures = id => { const { scenes, arScenes } = stories.find(story => story.id === id); return [scenes, arScenes]; };
   assert.deepEqual(figures('thor'), [10, 1]);
   assert.deepEqual(figures('when-i-grow-up'), [10, 10]);
-  assert.deepEqual(figures('abc-land'), [8, 0]);
+  assert.deepEqual(figures('abc-land'), [8, 1]);
 });
 
 test('the status page comes from the network, not from the offline cache', () => {
