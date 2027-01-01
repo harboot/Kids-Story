@@ -1,6 +1,6 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
@@ -159,7 +159,7 @@ export function createGownScene({ THREE, scene, audio }) {
   }
   function reset() { film.reset(); resetPose(); }
   reset();
-  mergeRigidParts(THREE, scene);
+  mergeColoredParts(THREE, scene);
   return Object.assign(template.complete({ update, reset, music: MUSIC.gown, tapTargets: [
     { ...targetOf(ball), id: 'cinderella', cinematic: story.cinematic, onTap: story.onTap },
     ...[godmother, coach, coach.horses, mice, ...pond.targets].map(targetOf),

@@ -2,7 +2,8 @@ import { addGroup } from '../../core/geometry.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createHitBox } from '../../core/story-scene.js';
-import { headdress, skirt, sleeves } from './cast.js';
+import { headdress, sleeves } from './cast.js';
+import { skirt } from './wardrobe.js';
 import { TAU, createReaction, lambert } from './props.js';
 
 // Guests of the palace, for the ball and the wedding: ladies and gentlemen with the same

@@ -1,22 +1,29 @@
-import { createFilm, timeMap } from '../../core/story-watch.js';
+// The film of scene 1 (docs/WATCH.md): sweeping and scrubbing, the bells, the stepsisters and
+// their gown, and the bread she shares. hearth-scene.js acts in these same seconds.
+import { createFilm } from '../../core/story-watch.js';
 
-export const HEARTH_FILM = Object.freeze({ end: 70 });
-const pace = [[0,0], [10,1.42], [20,3.23], [30,5.25], [36.7,6.3], [37.75,7.1], [40,7.76], [50,9.36], [60,10.66], [70,13.8]];
-const storyTime = timeMap(pace);
-export const HEARTH_STEPS = timeMap(pace.map(([film, story]) => [story, film]));
+/** When each line and its shot starts (seconds). */
+export const HEARTH_FILM = Object.freeze({ sweep: 0, scrub: 7.5, bells: 15, enter: 20.5, faster: 28, gown: 34.5, curtsy: 41, bread: 47.5, mice: 54, share: 60, smile: 68, end: 76 });
+const F = HEARTH_FILM;
+/** What happens when. */
+export const HEARTH_STEPS = Object.freeze({
+  sweep: [-1, F.scrub + .2], scrub: [F.scrub - .5, F.bells + .2], ring: [F.bells - .2, F.enter + 1.4], enter: [F.enter + .2, F.enter + 5.4], call: [F.faster + .5, F.faster + 5.2],
+  toss: [F.gown + 1.7, F.gown + 2.7], curtsy: [F.curtsy + 1.4, F.curtsy + 4], walk: [F.bread + 1.2, F.bread + 4.6], scurry: F.mice + 1, kneel: [F.share - 1, F.end - 1.2], eat: [F.share + 2.6, F.end - .6], settle: F.end,
+});
 
 export function createHearthFilm({ resetPose, render }) {
   const shots = [
-    { at: 0, look: [-1.06, 1.29, -2.74], angle: 0.3, distance: 4.3, height: 1.08 },
-    { at: 10, look: [-0.64, 0.89, -1.98], angle: 0.33, distance: 3.6, height: 1.06 },
-    { at: 20, look: [3.57, 1.41, -4.15], angle: -0.13, distance: 4.5, height: 1.2 },
-    { at: 30, look: [2.55, 1.42, -2.14], angle: 0.01, distance: 4.65, height: 1.13 },
-    { at: 40, look: [-0.32, 1.34, -1.14], angle: 0.12, distance: 4.35, height: 1.03 },
-    { at: 50, look: [0.18, 1.01, 0.64], angle: 0.15, distance: 3.6, height: 0.93 },
-    { at: 60, look: [0.32, 0.82, 1.03], angle: 0.2, distance: 3.35, height: 0.88 },
+    { at: F.sweep, look: [-1, 1.2, -2.3], angle: .35, distance: 4.5, height: 1 },
+    { at: F.scrub, look: [-.35, .6, -1.1], angle: .55, distance: 3.7, height: 1.2 },
+    { at: F.bells, look: [3.95, 4.2, -5.1], angle: -.2, distance: 3.7, height: -.5 },
+    { at: F.enter, look: [3.85, 1.15, -4], angle: -.2, distance: 4.7, height: .75 },
+    { at: F.faster, look: [2.15, 1.15, -2.3], angle: .05, distance: 5.2, height: .8 },
+    { at: F.gown, look: [2, 1.05, -2.45], angle: -.25, distance: 4.7, height: .95 },
+    { at: F.curtsy, look: [.6, 1.25, -1.75], angle: .35, distance: 3.5, height: .4 },
+    { at: F.bread, look: [.15, 1.15, -.5], angle: .2, distance: 4.3, height: .8 },
+    { at: F.mice, look: [.9, .35, -4.5], angle: -.38, distance: 3.1, height: 1.05 },
+    { at: F.share, look: [.3, .75, .95], angle: .25, distance: 3.5, height: .9 },
+    { at: F.smile, look: [.05, .95, .6], angle: .05, distance: 4.5, height: .9 },
   ];
-  return createFilm({
-    duration: HEARTH_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .14, start: resetPose,
-    act(t, passed) { render(storyTime(t), cue => passed(HEARTH_STEPS(cue))); },
-  });
+  return createFilm({ duration: F.end, shots, captionTimes: Object.values(F).slice(0, -1), drift: .2, start: resetPose, act: render });
 }

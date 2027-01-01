@@ -12,8 +12,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/cinderella/index.js';
 import { storyMetadata } from '../stories/catalog.js';
 import { MUSIC } from '../stories/cinderella/music.js';
-import { HEARTH_LAYOUT as L, HEARTH_POSE, HEARTH_STEPS as S, TOWER, WONDERS, WONDER_CINEMATICS, createHearthScene, hearthGround } from '../stories/cinderella/hearth-scene.js';
-import { HEARTH_STEPS as hearthTime } from '../stories/cinderella/hearth-watch.js';
+import { HEARTH_CLOSE_UPS, HEARTH_LAYOUT as L, HEARTH_POSE, TOWER, WONDERS, WONDER_CINEMATICS, createHearthScene, hearthGround } from '../stories/cinderella/hearth-scene.js';
+import { HEARTH_FILM as HF, HEARTH_STEPS as S } from '../stories/cinderella/hearth-watch.js';
 import { INVITATION_STEPS as invitationTime } from '../stories/cinderella/invitation-watch.js';
 import * as INV from '../stories/cinderella/invitation-scene.js';
 import * as BYE from '../stories/cinderella/goodbye-scene.js';
@@ -30,14 +30,15 @@ import * as MN from '../stories/cinderella/midnight-scene.js';
 import { roofAt } from '../stories/cinderella/attic.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { createStoryIntro } from '../core/story-intro.js';
-import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
+import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo } from './helpers/story-checks.mjs';
 
 // "Cinderella" (stories/cinderella/SCENES.md).
 checkScaleAndTempo(story, { retap: true, main: 'cinderella', scenery: /^(hearth|window|pump|clock|pans|bells|table|pumpkin|dresser|laundry|horse|house|well|tree|washing|dovecote|topiary|pumpkins|geese|flower-cart|bed|washstand|mirror|sewing|trunk|chair|shelf|lantern|nest|coach|horses|owl|gate|barrow|hives|bath|cabbages|lilies|swans|frogs|boat|willow|lamp|bench|hedgehogs|mushrooms|chandelier|throne|guests|buffet|band|armour|portrait|tower|sentries|lions|fountain|lamps|roses|topiary|sign|log|bluebells|squirrel|rabbits|fireplace|harpsichord|case|canary|tea|vase|arch|cake|dovecote|gifts|maypole|peacock|company|prince)$/ }); // the prince is as tall as Cinderella (user, 2026-12-24)
 checkMergeSafety(story);
+for (const { id, kind } of story.scenes) if (kind !== 'reading') checkColorMerge(story, id);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: [3, 4] }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`hearth: the cameras clear the kitchen (scale ${scale})`, () => {
-  for (const plan of [...Object.values(WONDER_CINEMATICS)]) assertCameraClear(plan, hearthGround, 30, scale, HEARTH_POSE);
+  for (const plan of [...Object.values(WONDER_CINEMATICS), ...Object.values(HEARTH_CLOSE_UPS)]) assertCameraClear(plan, hearthGround, 30, scale, HEARTH_POSE);
 });
 for (const scale of [1, PORTRAIT_SCALE]) test(`invitation: the cameras clear the yard (scale ${scale})`, () => {
   for (const plan of [...Object.values(INV.WONDER_CINEMATICS)]) assertCameraClear(plan, INV.invitationGround, 30, scale, INV.INVITATION_POSE);
@@ -89,6 +90,8 @@ test('a fairy tale: Cinderella is in every scene, and the camera turns round her
   });
 });
 
+/** A film that plays its scene's steps in its own seconds. */
+const same = t => t;
 function filmTo(scene, storyTime) {
   scene.watch.start();
   scene.update(0);
@@ -106,14 +109,17 @@ function filmTo(scene, storyTime) {
 test('hearth: she sweeps, her stepsisters come and throw a gown, and she shares her bread; twice', () => {
   const b = open();
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, hearthTime);
-    to(2); assert.ok(b.find('Scrubbing cloth').visible, 'she scrubs the floor'); assert.ok(b.at('Cinderella').distanceTo(new THREE.Vector3(L.sweeping[0], 0, L.sweeping[1])) < .05);
+    const to = filmTo(b.scene, same), off = id => Math.hypot(b.target(id).object.position.x - L[id].x, b.target(id).object.position.z - L[id].z);
+    to(3); assert.ok(b.at('Cinderella').distanceTo(new THREE.Vector3(L.sweeping[0], 0, L.sweeping[1])) < .05 && !b.find('Scrubbing brush').visible);
     assert.ok(b.at('Prunella').z < -6 && b.at('Marigold').z < -6, 'still behind the door');
+    to(S.scrub[0] + 3); assert.ok(b.find('Scrubbing brush').visible && b.find('Resting broom').visible && !b.find('Broom').visible, 'she scrubs the floor');
+    for (const side of ['left', 'right']) assert.ok(wrist(b, 'cinderella', side).distanceTo(b.at('Scrubbing brush')) < .5, 'with both hands on the brush');
     assert.ok(b.mice().every(mouse => mouse.position.z < -5.3), 'the mice are in their hole');
-    to(S.call[1]); for (const id of ['prunella', 'marigold']) assert.ok(Math.hypot(b.target(id).object.position.x - L[id].x, b.target(id).object.position.z - L[id].z) < .05, id);
+    to(S.enter[1] + .2); for (const id of ['prunella', 'marigold']) assert.ok(off(id) < .05, id);
     to((S.toss[0] + S.toss[1]) / 2); assert.ok(b.find('Thrown gown').visible && b.at('Thrown gown').y > 1.7, 'the gown flies');
     to(S.toss[1] + .1); assert.ok(b.at('Thrown gown').distanceTo(b.at('Laundry basket')) < .9, 'and lands on the laundry');
-    to(S.kneel[1] - .4); assert.ok(b.find('Skirt').scale.y < .7, 'on her knees');
+    to(HF.share - .3); assert.ok(b.mice().every(mouse => mouse.position.z > -4.4), 'the mice came out'); assert.ok(b.find('Bread in her hand').visible);
+    to(S.eat[0] + 2); assert.ok(b.find('Skirt').scale.y < .7, 'on her knees');
     assert.ok(b.mice().every(mouse => mouse.position.distanceTo(b.at('Cinderella')) < 1.6), 'the mice sit round her');
     assert.ok(b.find('Crumb').visible, 'and eat');
     to(S.settle);
@@ -127,9 +133,16 @@ test('hearth: the broom stays in her hands, and its foot on the floor', () => {
   const b = open(), along = new THREE.Vector3(), up = new THREE.Vector3(), wrists = [];
   b.target('cinderella').object.traverse(node => { if (/Wrist$/.test(node.name)) wrists.push(node); });
   const gap = side => { b.scene.scene.updateMatrixWorld(true); const broom = b.find('Broom'), foot = broom.getWorldPosition(new THREE.Vector3()); up.setFromMatrixColumn(broom.matrixWorld, 1).normalize(); along.copy(wrists.find(node => node.name.startsWith(side)).getWorldPosition(new THREE.Vector3())).sub(foot); return along.addScaledVector(up, -along.dot(up)).length(); };
-  const to = filmTo(b.scene, hearthTime);
-  for (let t = .35; t < 1.4; t += .25) { to(t); assert.ok(gap('right') < .15 && gap('left') < .3, `sweeping: ${gap('left').toFixed(2)}`); assert.ok(Math.abs(b.at('Broom').y) < .03); }
+  const to = filmTo(b.scene, same);
+  for (let t = 1.5; t < 7; t += .5) { to(t); assert.ok(gap('right') < .15 && gap('left') < .3, `sweeping: ${gap('left').toFixed(2)}`); assert.ok(Math.abs(b.at('Broom').y) < .03); }
   b.scene.reset(); b.target('cinderella').onTap({}); b.run(3); assert.ok(gap('right') < .15 && gap('left') < .3, `waltzing: ${gap('left').toFixed(2)}`);
+  b.loader.unload();
+});
+
+test('hearth: small and far things get a close-up, one at a time and not during the film', () => {
+  const b = open(), clock = b.target('clock'), pump = b.target('pump');
+  assert.equal(clock.cinematic(), HEARTH_CLOSE_UPS.clock); clock.onTap({}); assert.equal(pump.cinematic(), null); assert.equal(b.target('cinderella').cinematic(), null);
+  b.run(6); assert.equal(pump.cinematic(), HEARTH_CLOSE_UPS.pump); b.scene.watch.start(); assert.equal(clock.cinematic(), null);
   b.loader.unload();
 });
 

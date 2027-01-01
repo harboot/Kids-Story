@@ -35,7 +35,23 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 - `animals.js` — `createMice`: enam tikus, satu bidang ketuk. Scene memberi tujuan dengan `mice.go(i => ({ x, y, z, yaw }))` dan mereka
   berlari sendiri; `place()` langsung menempatkan. `createCat`.
 
+- `wardrobe.js` — jahitan pakaian: `tailor` (kain mengikuti badan), `skirt` (lipit, lapis, pita), `bodice`, `makeUp`, `strand`, `plait`. Baju
+  baru dibuat dengan ini di `cast.js`. Kepang dipasang di dada dan mengikuti permukaan badan, jangan di `hips` (tenggelam di badan).
+- Saluran pose akting: `cheer`, `carry`, `scrub`, `lean`, `nod`, `talk`, `joy`, `sad`, `cross`, `wow`, dan `travel.look` (menoleh, bertanda).
+  `person.broomAway` menyimpan sapu dan membebaskan tangan kanannya; ubah hanya di potongan gelap.
+- `blocking.js` — `createPart(marks)` (jalan dari titik ke titik dengan langkah yang cocok dengan kecepatannya) dan `playCues` (suara film).
+
+## Film dan interaksi
+
+- Scene yang sudah diperbarui (daftar di bagian Scene: "film baru") memakai detik filmnya sendiri: `*_FILM` berisi awal tiap kalimat, `*_STEPS`
+  kejadian; tidak ada `timeMap`. Belum ada rekaman narasi, jadi waktu dan teks masih boleh diubah.
+- Benda kecil atau jauh mendapat close-up saat diketuk (`*_CLOSE_UPS`, `closeUpPlan`); tidak selama film.
+- Semua scene memakai `mergeColoredParts`. Bahan yang warnanya berubah harus `userData.recolors`, bagian yang bergerak harus bernama atau
+  punya grup sendiri.
+
 ## Modul bersama
+
+- `masonry.js` — lantai batu (`flagstones`) dan dinding plester tidak rata (`plasterWall`).
 
 - `cookroom.js` — dapur (`ROOM`, `roomGround`), pemandangan jendela dengan istana jauh, dan `createFireDream` (percikan api yang menggambar).
 - `yard.js` — halaman depan rumah (`YARD`, `yardGround`, `createYard`); `yard.house.door` 0..1 membuka pintu. Jendela lengkung di atap adalah kamar
@@ -60,6 +76,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ### Scene 1: The Girl by the Fire (`hearth`)
 
+- Film baru. Ruangan tertutup, tanpa peta luas; perabot kecil menjadi satu mesh `Kitchen things` di `furnish` (`cookroom.js`).
 - File: `hearth-scene.js`. Saudara tiri masuk dari lorong di balik pintu; benda tinggi jangan ditaruh di antara kamera depan dan pintu itu.
 - `WONDERS`: `waltz` (berdansa dengan sapu), `dream` (istana lalu kereta dari percikan api), `tower` (menara tikus, `TOWER`).
 - Jam, labu, dan istana di jendela sengaja mendahului scene berikutnya.

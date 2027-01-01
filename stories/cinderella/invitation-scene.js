@@ -1,5 +1,5 @@
 import { createSparkles } from '../../core/effects/sparkles.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
@@ -202,7 +202,7 @@ export function createInvitationScene({ THREE, scene, audio }) {
   }
   function reset() { film.reset(); resetPose(); }
   reset();
-  mergeRigidParts(THREE, scene);
+  mergeColoredParts(THREE, scene);
   return Object.assign(template.complete({ update, reset, music: MUSIC.invitation, tapTargets: [
     { ...targetOf(heroine), cinematic: story.cinematic, onTap: story.onTap },
     ...[...family, herald, horse, mice, cat, ...yard.targets].map(targetOf),

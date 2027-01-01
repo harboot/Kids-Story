@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { TAU, lambert } from './props.js';
 import { createSlipper } from './slipper.js';
+import { bodice, bow, makeUp, plait, skirt, strand, tailor } from './wardrobe.js';
 
 // Who is who in "Cinderella": looks for createPerson (people.js). Original designs, not a
 // film's look: Cinderella has a long chestnut plait and a patched russet skirt.
@@ -10,25 +11,6 @@ import { createSlipper } from './slipper.js';
  * is in the middle of the head, between the ears (`s` is the scale of the head).
  */
 export const headdress = (THREE, joint, s) => addGroup(THREE, joint('head'), 'Headdress', 0, .098 * s, 0);
-
-/** A pleated skirt in a group at the waist, `length` metres long, with a hem band. */
-export function skirt({ THREE, joint, k }, { color, hem, top = .175, wide = .36, length = .77, pleats = 9, depth = .06, layers = [] }) {
-  const group = addGroup(THREE, joint('hips'), 'Skirt', 0, .06 * k, 0);
-  const cone = (material, r0, r1, from, to) => {
-    const geometry = new THREE.CylinderGeometry(r0 * k, r1 * k, (to - from) * k, pleats * 4, 3, true), at = geometry.attributes.position;
-    for (let i = 0; i < at.count; i++) {
-      const px = at.getX(i), pz = at.getZ(i), down = .5 - at.getY(i) / ((to - from) * k), fold = 1 + depth * Math.cos(Math.atan2(px, pz) * pleats) * (.3 + .7 * down);
-      at.setX(i, px * fold); at.setZ(i, pz * fold * .86);
-    }
-    geometry.computeVertexNormals();
-    const part = new THREE.Mesh(geometry, material); part.position.y = -(from + to) / 2 * k; group.add(part);
-  };
-  const cloth = tint => lambert(THREE, tint, { side: THREE.DoubleSide }), at = y => top + (wide - top) * y / length;
-  cone(cloth(color), top, wide, 0, length);
-  cone(cloth(hem), at(length - .07) + .008, wide + .01, length - .07, length + .005);
-  for (const [tint, from, to, out] of layers) cone(cloth(tint), at(from) + out * .5, at(to) + out, from, to);
-  return { skirt: group, length: length * k };
-}
 
 /** A folding fan in the right hand. */
 function handFan({ THREE, kit, joint, k }, color, edge) {
@@ -59,32 +41,41 @@ export const LOOKS = Object.freeze({
     face: { eyeColor: '#4f7a3a' }, clothing: sleeves('#fbf0dc', '#d8c4a4', '#8a5a34'),
     reactions: ['wave', 'curtsy'], sounds: ['hello', 'curtsy'],
     dress(tools) {
-      const { THREE, kit, joint, k, head: s } = tools, { mesh, box, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s);
-      const worn = skirt(tools, { color: 0xc0623c, hem: 0x9a4a2e, layers: [] });
-      // An oat-coloured apron over the front, with a pocket, and patches on the skirt.
-      const apron = new THREE.CylinderGeometry(.19 * k, .345 * k, .6 * k, 12, 1, true, -.75, 1.5); apron.scale(1.05, 1, .95);
-      const cloth = lambert(THREE, 0xf1e2c2, { side: THREE.DoubleSide });
-      worn.skirt.add(Object.assign(new THREE.Mesh(apron, cloth), { name: 'Apron' })); worn.skirt.children.at(-1).position.y = -.31 * k;
-      mesh(box, matte(0x7fa6a0), .1 * k, -.4 * k, .305 * k, .1 * k, .1 * k, .02 * k, worn.skirt).rotation.set(-.26, .3, .1);
-      mesh(box, matte(0xe0a83c), -.27 * k, -.52 * k, .15 * k, .1 * k, .12 * k, .03 * k, worn.skirt).rotation.set(-.2, -1.05, .15);
-      // A laced teal bodice and a mustard shawl knotted in front.
-      const teal = matte(0x3f8078), cord = matte(0xf4dca4), shawl = matte(0xe4ac3e);
-      mesh(new THREE.CylinderGeometry(.176 * k, .165 * k, .27 * k, 14), teal, 0, -.065 * k, 0, 1, 1, .8, chest);
-      for (let i = 0; i < 3; i++) for (const side of [-1, 1]) mesh(box, cord, 0, (.02 - i * .065) * k, .144 * k, .1 * k, .012 * k, .012 * k, chest).rotation.z = side * .5;
-      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; mesh(round, shawl, Math.sin(a) * .155 * k, (.185 + .025 * Math.cos(a + Math.PI)) * k, Math.cos(a) * .115 * k, .062 * k, .042 * k, .055 * k, chest); }
-      mesh(round, shawl, 0, .13 * k, .145 * k, .04 * k, .035 * k, .03 * k, chest);
-      for (const side of [-1, 1]) mesh(new THREE.ConeGeometry(.035 * k, .13 * k, 5), shawl, side * .035 * k, .06 * k, .15 * k, 1, 1, .5, chest).rotation.z = side * .3;
-      // Soot on one cheek, freckles, and the long plait over her left shoulder.
-      for (const [dx, dy, r] of [[.075, -.035, .016], [.088, -.022, .01]]) mesh(round, matte(0xa88a78), dx * s, dy * s, .105 * s, r * s, r * .7 * s, .008 * s, head);
-      const hair = matte(0x7a4526), light = matte(0x91562f), plait = addGroup(THREE, head, 'Plait', .1 * s, -.02 * s, -.07 * s);
-      for (let i = 0; i < 8; i++) mesh(round, i % 2 ? light : hair, (.03 + .012 * (i % 2 ? 1 : -1) + .02 * Math.sin(i * .5)) * s, -i * .052 * s, (.012 * i + .01) * s, (.05 - i * .002) * s, .04 * s, .045 * s, plait);
-      const ribbon = matte(0x7fa6a0); for (const side of [-1, 1]) mesh(round, ribbon, (.035 + side * .035) * s, -.415 * s, .115 * s, .036 * s, .022 * s, .018 * s, plait).rotation.z = side * .4;
-      mesh(new THREE.ConeGeometry(.035 * s, .09 * s, 6), light, .035 * s, -.47 * s, .11 * s, 1, 1, 1, plait).rotation.x = Math.PI;
+      const { THREE, kit, joint, k, head: s } = tools, { mesh, box, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), { on, part } = tailor(tools);
+      const top = part('chest', 'top'), waist = part('spine', 'waist'), hips = part('hips', 'top hem'), linen = 0xfbf0dc, mustard = 0xe4ac3e, teal = 0x3f8078;
+      // A russet skirt in soft folds over a petticoat, an oat-coloured apron with a pocket, and patches.
+      const worn = skirt(tools, { color: 0xc0623c, hem: 0x9a4a2e, wide: .37, pleats: 12, layers: [[linen, .735, .79, -.012]] }), { spot } = worn;
+      const apron = (from, to, half, out, tint) => { const rows = []; for (let i = 0; i <= 5; i++) { const [, y, z] = spot(to + (from - to) * i / 5, 0, 0), r = z / .88; rows.push([y / k, r / k, r * .88 / k]); } return on(worn.skirt, rows, tint, { from: -half, to: half, segments: 16, folds: 12, amp: .02, off: out }); };
+      apron(.0, .6, .78, .022, 0xf1e2c2).name = 'Apron'; apron(.55, .6, .8, .027, 0xd8b98a); apron(.24, .42, .27, .028, 0xe2cfa6); apron(.24, .262, .29, .031, 0xb98f5c);
+      for (const [a, d, tint, roll] of [[1.15, .44, 0xe0a83c, .15], [-1.3, .56, 0x7fa6a0, -.2], [-.98, .3, 0x9a4a2e, .1]]) {
+        const patch = addGroup(THREE, worn.skirt, 'Patch', ...spot(d, a, .016), a); patch.rotation.order = 'YXZ'; patch.rotation.x = -.24;
+        mesh(box, matte(tint), 0, 0, 0, .1 * k, .11 * k, .012 * k, patch).rotation.z = roll;
+        for (const [x, y, turn] of [[-.05, .01, 0], [.05, -.01, 0], [.01, .055, 1.57], [-.01, -.055, 1.57]]) mesh(box, matte(0xfbf0dc), x * k, y * k, .008 * k, .007 * k, .026 * k, .006 * k, patch).rotation.z = roll + turn;
+      }
+      on('hips', [hips.ring(.07, .019), hips.ring(.12, .018)], 0xd8b98a, { taper: false });
+      bow(tools, joint('hips'), [0, .09 * k, -.15 * k], .07 * k, 0xf1e2c2, { yaw: Math.PI, tails: 1.5 });
+      // A laced teal bodice, open over her linen shirt, and rolled sleeves.
+      const open = { from: .3, to: TAU - .3 }; waist.fit(teal, { grow: .011, ...open }); top.fit(teal, { grow: .012, high: .085, ...open }); top.fit(0x2f635d, { grow: .016, low: .07, high: .088, ...open });
+      for (const [source, name, y] of [[waist, 'spine', .03], [waist, 'spine', .1], [waist, 'spine', .17], [top, 'chest', -.03], [top, 'chest', .04]]) for (const side of [-1, 1]) { const [, h, z] = source.spot(y, 0, .016); mesh(box, matte(0xf4dca4), 0, h, z, .115 * k, .011 * k, .009 * k, joint(name)).rotation.z = side * .42; }
+      for (const side of ['left', 'right']) { part(`${side}Elbow`, 'fore sleeve').fit(linen, { grow: .008, low: -.19 }); on(`${side}Elbow`, [[-.2, .064, .066], [-.17, .072, .074], [-.14, .066, .068]], 0xe8d6b4, { folds: 7, amp: .04, taper: false }); on(`${side}Shoulder`, [[-.17, .086, .09], [-.1, .1, .1], [-.02, .1, .096], [.05, .062, .062]], linen, { folds: 8, amp: .06 }); }
+      // A mustard shawl over her shoulders, its two ends knotted in front.
+      on('chest', [top.ring(.045, .032), top.ring(.1, .034), top.ring(.155, .028), [.212, .125, .1], [.236, .088, .082]], mustard, { from: .42, to: TAU - .42, folds: 15, amp: .035, segments: 45, taper: false });
+      on('chest', [top.ring(.03, .036), top.ring(.056, .036)], 0xb9822a, { from: .48, to: TAU - .48, folds: 15, amp: .035, segments: 45, taper: false });
+      const [, knotY, knotZ] = top.spot(.085, 0, .03); mesh(round, matte(mustard), 0, knotY, knotZ, .034 * k, .03 * k, .026 * k, chest);
+      for (const side of [-1, 1]) { mesh(round, matte(mustard), side * .06 * k, knotY + .05 * k, knotZ - .012 * k, .062 * k, .032 * k, .02 * k, chest).rotation.z = side * .7; mesh(round, matte(0xd09a30), side * .028 * k, knotY - .06 * k, knotZ, .022 * k, .06 * k, .012 * k, chest).rotation.z = side * .25; }
+      // Freckles, a smudge of soot, loose strands, and a long plait over her left shoulder.
+      makeUp(tools, head, { freckles: 0xc98a68, lips: 0xd0705e }); for (const [dx, dy, r] of [[-.068, -.05, .012], [-.08, -.042, .008]]) mesh(round, matte(0xa88a78), dx * s, dy * s, .083 * s, r * s, r * .7 * s, .006 * s, head).rotation.y = -.7;
+      const hair = matte(0x7a4526), light = matte(0x91562f);
+      for (const side of [-1, 1]) { strand(tools, head, [[side * .03, .118, .088], [side * .088, .09, .088], [side * .122, .03, .052], [side * .119, -.05, .046]].map(p => p.map(n => n * s)), .013 * s, side < 0 ? light : hair); strand(tools, head, [[side * .01, .145, .06], [side * .08, .125, .07], [side * .126, .07, .02], [side * .09, .0, -.085]].map(p => p.map(n => n * s)), .018 * s, side < 0 ? hair : light); }
+      mesh(round, hair, 0, .0, -.088 * s, .07 * s, .062 * s, .045 * s, head); // gathered at the nape
+      const swing = addGroup(THREE, chest, 'Plait', .09 * k, .25 * k, -.05 * k), lies = (x, y, out) => { const [, rx, rz, dz] = top.ring(y); return [(x - .09) * k, (y - .25) * k, (Math.sqrt(Math.max(0, 1 - (x / rx) ** 2)) * rz + dz + out + .05) * k]; };
+      const end = plait(tools, swing, [[-.045 * k, .07 * k, -.03 * k], [.02 * k, .035 * k, .01 * k], [.05 * k, .015 * k, .1 * k], lies(.125, .15, .07), lies(.12, .03, .068), lies(.11, -.08, .066), [.01 * k, -.44 * k, .225 * k]], .046 * k, [hair, light], 20);
+      bow(tools, swing, [end.x, end.y, end.z + .02 * k], .036 * k, 0x7fa6a0, { knot: 0x5f8a84, tails: .8 }); mesh(new THREE.ConeGeometry(.026 * k, .1 * k, 7), light, end.x, end.y - .055 * k, end.z, 1, 1, 1, swing).rotation.x = Math.PI;
       // A small loaf in her left hand, shown when she shares it.
       const loaf = addGroup(THREE, joint('leftWrist'), 'Bread in her hand', 0, -.1 * k, .05 * k);
-      mesh(round, matte(0xd8964a), 0, 0, 0, .06 * k, .045 * k, .1 * k, loaf); for (const z of [-.04, .02]) mesh(box, matte(0xf6dca4), 0, .042 * k, z * k, .06 * k, .01 * k, .016 * k, loaf);
+      mesh(round, matte(0xd8964a), 0, 0, 0, .06 * k, .045 * k, .1 * k, loaf); for (const z of [-.05, -.005, .04]) mesh(box, matte(0xf6dca4), 0, .04 * k, z * k, .06 * k, .01 * k, .014 * k, loaf).rotation.y = .4;
       loaf.visible = false;
-      return { ...worn, loaf, update(time, lively, swing) { plait.rotation.z = .05 * Math.sin(time * 1.4) + .14 * lively * Math.sin(swing * .5); plait.rotation.x = .04 * Math.sin(time * 1.1) - .1 * lively; } };
+      return { ...worn, loaf, update(time, lively, phase) { swing.rotation.x = -.03 - .02 * Math.sin(time * 1.1) - .1 * lively; swing.rotation.z = .02 * Math.sin(time * 1.4) + .05 * lively * Math.sin(phase * .5); } };
     } },
   // Cinderella in her ball gown, silver with gold, with glass slippers and her hair up.
   ball: { name: 'Cinderella at the ball', height: 2.12, skin: '#efc3a0', hair: { style: 'bun', color: '#7a4526' },
@@ -109,14 +100,19 @@ export const LOOKS = Object.freeze({
     face: { preset: 'oval', expression: 'neutral', noseShape: 'aquiline', noseSize: 1.15, eyebrowShape: 'arched', eyeColor: '#6a4a7a' }, clothing: sleeves('#8a4a8c', '#5a3a62', '#4a2c50'),
     reactions: ['fan', 'laugh'], sounds: ['fan', 'titter'],
     dress(tools) {
-      const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), hair = matte(0x3f2a34), pearl = matte(0xf6ecdc);
-      const worn = skirt(tools, { color: 0x8a4a8c, hem: 0xf0c850, wide: .46, pleats: 10, layers: [[0xb274b0, 0, .4, .05], [0xf0c850, .38, .41, .055]] });
-      for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; mesh(round, pearl, Math.sin(a) * .1 * k, .215 * k, Math.cos(a) * .085 * k, .05 * k, .022 * k, .045 * k, chest); } // a ruff
-      for (const y of [.1, .02, -.06]) mesh(round, matte(0xf0c850), 0, y * k, .135 * k, .018 * k, .018 * k, .012 * k, chest);
-      for (const [y, r] of [[.18, .1], [.245, .083], [.3, .062]]) mesh(round, hair, 0, y * s, -.03 * s, r * s, .05 * s, r * s, head);
-      for (let i = 0; i < 7; i++) { const a = (i - 3) * .42; mesh(round, pearl, Math.sin(a) * .098 * s, .2 * s, (-.03 + Math.cos(a) * .098) * s, .014 * s, .014 * s, .014 * s, head); }
-      const plume = mesh(round, matte(0xf07aa0), .05 * s, .35 * s, -.05 * s, .02 * s, .06 * s, .035 * s, head); plume.rotation.z = -.4;
-      const fan = handFan(tools, 0xf07aa0, 0xfbe4ea), locks = ringlets(tools, hair, { rows: 3 });
+      const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), hair = matte(0x3f2a34), shine = matte(0x59404c), pearl = matte(0xf6ecdc), gold = 0xf0c850, lilac = 0xb274b0;
+      const worn = skirt(tools, { color: 0xe9cfe4, hem: gold, wide: .47, pleats: 13, curve: .62, layers: [[0x8a4a8c, 0, .72, .03, .55, .05], [gold, .69, .725, .036, .55, .05], [lilac, 0, .3, .07, .75, .1]] });
+      const { chest: top, waist } = bodice(tools, { color: 0x8a4a8c, panel: 0xe9cfe4, neck: .14, ruffle: 0xf6ecdc, cuff: 0xf6ecdc, band: gold });
+      for (const [one, name, y, r] of [[waist, 'spine', .05, .028], [waist, 'spine', .15, .034], [top, 'chest', .0, .04], [top, 'chest', .09, .046]]) { const [x, h, z] = one.spot(y, 0, .024); bow(tools, joint(name), [x, h, z], r * k, 0xf07aa0, { tails: 0 }); }
+      for (let i = 0; i < 9; i++) { const a = (i - 4) * .3; mesh(round, pearl, Math.sin(a) * .088 * k, (.232 - .012 * Math.cos(a)) * k, Math.cos(a) * .084 * k, .013 * k, .013 * k, .013 * k, chest); }
+      bow(tools, joint('hips'), [0, .1 * k, -.17 * k], .1 * k, 0xf07aa0, { yaw: Math.PI, tails: 1.3 });
+      // Hair piled up in coils, with pearls and a plume; a beauty spot and a long neck.
+      for (const [y, r, tube] of [[.128, .092, .038], [.18, .076, .036], [.226, .056, .032]]) { mesh(new THREE.TorusGeometry(r * s, tube * s, 7, 18).rotateX(Math.PI / 2), y === .18 ? shine : hair, 0, y * s, -.022 * s, 1, 1, .95, head); } mesh(round, hair, 0, .25 * s, -.022 * s, .05 * s, .045 * s, .05 * s, head);
+      for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; mesh(round, pearl, Math.sin(a) * .109 * s, .156 * s, (-.022 + Math.cos(a) * .104) * s, .0115 * s, .0115 * s, .0115 * s, head); }
+      for (const [i, tint] of [0xf07aa0, 0xfbd0de, 0xf07aa0].entries()) strand(tools, head, [[.055, .24, -.04], [.085 + .02 * i, .33, -.05 - .02 * i], [.12 + .035 * i, .36 - .03 * i, -.07 - .03 * i]].map(p => p.map(n => n * s)), .019 * s, matte(tint), { flat: .6 });
+      makeUp(tools, head, { lash: 0x2a1c24, blush: 0xe08a94, lips: 0xb04a68 }); mesh(round, matte(0x3a2430), .052 * s, -.052 * s, .094 * s, .0055 * s, .0055 * s, .004 * s, head);
+      for (const side of [-1, 1]) mesh(round, pearl, side * .137 * s, -.058 * s, .01 * s, .012 * s, .019 * s, .012 * s, head);
+      const fan = handFan(tools, 0xf07aa0, 0xfbe4ea), locks = ringlets(tools, hair, { rows: 4 });
       return { ...worn, fan, update: bounce(locks) };
     } },
   // The round one, in marigold yellow, all curls and bows.
@@ -124,14 +120,17 @@ export const LOOKS = Object.freeze({
     face: { expression: 'neutral', cheekShape: 'full', eyebrowShape: 'arched', eyeColor: '#4a7a9a' }, clothing: sleeves('#f0b03a', '#c07a2a', '#a8502e'),
     reactions: ['point', 'laugh'], sounds: ['faster', 'titter'],
     dress(tools) {
-      const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), hair = matte(0xd8743a), mint = matte(0x6cc0a8), cream = matte(0xfff2d8);
-      const worn = skirt(tools, { color: 0xf0b03a, hem: 0x6cc0a8, top: .2, wide: .52, pleats: 11, layers: [[0xffd27a, 0, .3, .05], [0xfff2d8, .28, .33, .06], [0xffd27a, .5, .56, .02]] });
-      mesh(round, matte(0xf0b03a), 0, -.07 * k, .015 * k, .19 * k, .17 * k, .15 * k, chest);
-      for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; mesh(round, cream, Math.sin(a) * .15 * k, .17 * k, Math.cos(a) * .11 * k, .05 * k, .035 * k, .05 * k, chest); }
-      const bow = (parent, x, y, z, r) => { for (const side of [-1, 1]) mesh(round, mint, x + side * r, y, z, r, r * .62, r * .4, parent).rotation.z = side * .35; mesh(round, cream, x, y, z + r * .2, r * .36, r * .36, r * .36, parent); };
-      bow(chest, 0, .06 * k, .155 * k, .055 * k); bow(head, 0, .2 * s, .02 * s, .07 * s);
-      for (let i = 0; i < 9; i++) { const a = Math.PI * .5 + (i / 8) * Math.PI; mesh(round, hair, Math.sin(a - Math.PI / 2 + Math.PI) * .115 * s, (.1 + .05 * (i % 2)) * s, Math.cos(a - Math.PI / 2 + Math.PI) * .115 * s, .045 * s, .042 * s, .045 * s, head); }
-      const fan = handFan(tools, 0x6cc0a8, 0xe6fbf2), locks = ringlets(tools, hair, { rows: 5, out: .135 });
+      const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, head = headdress(THREE, joint, s), hair = matte(0xd8743a), bright = matte(0xe88a4c), cream = 0xfff2d8, mint = 0x6cc0a8;
+      const worn = skirt(tools, { color: 0xffe2a0, hem: mint, top: .2, wide: .54, pleats: 13, curve: .55, layers: [[0xf0b03a, 0, .5, .04, 0, .09], [cream, .44, .52, .034, 0, .09], [0xffcf6a, 0, .26, .085, 0, .08]] });
+      const { chest: top, waist } = bodice(tools, { color: 0xf0b03a, panel: cream, neck: .135, ruffle: cream, cuff: cream, band: mint, grow: .03 });
+      for (const [one, name, y, r] of [[waist, 'spine', .09, .03], [top, 'chest', -.03, .036]]) { const [x, h, z] = one.spot(y, 0, .045); bow(tools, joint(name), [x, h, z], r * k, mint, { knot: cream, tails: 0 }); }
+      { const [x, h, z] = top.spot(.09, 0, .05); bow(tools, joint('chest'), [x, h, z], .06 * k, mint, { knot: cream }); }
+      bow(tools, joint('hips'), [0, .1 * k, -.2 * k], .12 * k, mint, { knot: cream, yaw: Math.PI, tails: 1.2 }); bow(tools, head, [.03 * s, .2 * s, .0], .075 * s, mint, { knot: cream, tails: 0 });
+      // A head full of curls, each a little different.
+      for (let i = 0; i < 22; i++) { const a = i * 2.39996, up = .02 + .15 * (i / 22), r = .122 * Math.sqrt(Math.max(.1, 1 - (up / .19) ** 2)), z = Math.cos(a) * r - .018; if (z > .055 && up < .1) continue; mesh(round, i % 3 ? hair : bright, Math.sin(a) * r * s, up * s, z * s, .043 * s, .039 * s, .043 * s, head); }
+      for (const x of [-.06, -.01, .045]) mesh(round, x ? bright : hair, x * s, .1 * s, .088 * s, .032 * s, .026 * s, .026 * s, head);
+      makeUp(tools, head, { lash: 0x6a3a22, blush: 0xf08a7c, lips: 0xd0604e }); for (const side of [-1, 1]) mesh(round, matte(mint), side * .14 * s, -.058 * s, .01 * s, .014 * s, .016 * s, .014 * s, head);
+      const fan = handFan(tools, mint, 0xe6fbf2), locks = ringlets(tools, hair, { rows: 5, out: .135 });
       return { ...worn, fan, update: bounce(locks) };
     } },
   // Tall and stiff, in bottle green, with a wide feathered hat.

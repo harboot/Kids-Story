@@ -16,7 +16,7 @@ export const HARNESS = Object.freeze([Object.freeze([-.66, 3.9]), Object.freeze(
  */
 export function createGoldenCoach(THREE, scene, kit, { x = 0, z = 0, yaw = 0, sound = () => {} } = {}) {
   const { mesh, box, round, matte } = kit, object = addGroup(THREE, scene, 'Golden coach', x, 0, z, yaw), drum = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), ring = (r, tube, n = 22) => new THREE.TorusGeometry(r, tube, 6, n);
-  const orange = new THREE.Color(0xf0862e), golden = new THREE.Color(0xf4c040), ember = new THREE.Color(0x3a2400), skins = [lambert(THREE, 0xf0862e), lambert(THREE, 0xe2742a)], deep = new THREE.Color(0xe0a02c), rust = new THREE.Color(0xe2742a);
+  const orange = new THREE.Color(0xf0862e), golden = new THREE.Color(0xf4c040), ember = new THREE.Color(0x3a2400), skins = [0xf0862e, 0xe2742a].map(color => lambert(THREE, color, { userData: { recolors: true } })), deep = new THREE.Color(0xe0a02c), rust = new THREE.Color(0xe2742a);
   const gold = lambert(THREE, 0xf6d060, { emissive: 0x4a3204 }), vine = matte(0x7ab858), glow = lambert(THREE, 0xffe9a0, { emissive: 0xc8912a }), cream = matte(0xfff4dc);
   const body = addGroup(THREE, object, 'Pumpkin body', 0, 0, 0); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; mesh(round, skins[i % 2], Math.sin(a) * .66, 0, Math.cos(a) * .66, .5, 1.02, .5, body).rotation.y = a; }
   mesh(drum(.07, .15, .4, 8), vine, 0, 1.08, 0, 1, 1, 1, body).rotation.z = -.25; mesh(new THREE.TorusGeometry(.16, .04, 5, 12, 4.6), vine, .18, 1.32, 0, 1, 1, 1, body); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; mesh(round, vine, Math.sin(a) * .4, .96, Math.cos(a) * .4, .26, .05, .2, body).rotation.y = a; }
