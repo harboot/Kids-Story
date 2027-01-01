@@ -1,4 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
+import { createPainter } from '../../core/painter.js';
+import { hash2 } from '../../core/terrain.js';
 
 /**
  * The big soft clouds of scene 7. `spots` are { x, z, top, r, h }: feet stand at `top`.
@@ -6,17 +8,18 @@ import { addGroup } from '../../core/geometry.js';
  * a heavy figure presses it down, `offset` how far it is off its rest height now.
  */
 export function createBouncyClouds(THREE, scene, kit, spots) {
-  const { mesh, matte, round } = kit;
-  const white = matte(0xfdfaf2), soft = matte(0xeaf0f3), shade = matte(0xd3e0ea);
+  const ball = new THREE.IcosahedronGeometry(1, 2), low = new THREE.IcosahedronGeometry(1, 1);
+  // White on top, blue below, a warm edge where the sun comes from.
+  const soft = (x, y) => (y < -.45 ? 0xc9d8ea : y < -.05 ? 0xe2eaf3 : x > .55 ? 0xfff3df : 0xffffff);
   const clouds = spots.map(({ x, z, top, r, h }, i) => {
-    const object = addGroup(THREE, scene, 'Bouncy cloud', x, top, z);
-    mesh(round, white, 0, -h, 0, r, h, r, object);
-    for (let j = 0; j < 7; j++) {
-      const a = j * Math.PI * 2 / 7 + i, big = .47 + .1 * (j % 3);
-      mesh(round, j % 2 ? white : soft, Math.sin(a) * r * .77, -h * (1.02 + .12 * (j % 2)), Math.cos(a) * r * .77,
-        r * big, h * .82, r * big, object);
+    const object = addGroup(THREE, scene, 'Bouncy cloud', x, top, z), puffs = createPainter(THREE);
+    puffs.add(ball, soft, { at: [0, -h, 0], scale: [r * .98, h, r * .98] });
+    for (let j = 0; j < 9; j++) { // round billows along the rim, lower than the feet
+      const a = j * Math.PI * 2 / 9 + i, big = .3 + .12 * hash2(j, i), out = r * (.82 + .1 * hash2(j, i + 3));
+      puffs.add(ball, soft, { at: [Math.sin(a) * out, -h * (.95 + .25 * hash2(i, j)), Math.cos(a) * out], turn: [0, a, 0], scale: [r * big, h * (.62 + .2 * (j % 2)), r * big] });
     }
-    mesh(round, shade, 0, -h * 1.65, 0, r * .74, h * .62, r * .74, object);
+    for (let j = 0; j < 5; j++) { const a = j * 1.257 + i * 2; puffs.add(low, soft, { at: [Math.sin(a) * r * .5, -h * 1.75, Math.cos(a) * r * .5], scale: [r * .42, h * .7, r * .42] }); }
+    puffs.add(low, soft, { at: [0, -h * 2.35, 0], scale: [r * .34, h * .5, r * .34] }).mesh('Cloud billows', object);
     return { object, top, y: 0, v: 0, load: 0 };
   });
   return {

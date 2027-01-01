@@ -63,7 +63,9 @@ Sepuluh scene dan halaman penutup dengan AR. Judul dan teks kartu ada di `metada
 
 ### Scene 7: Run Across the Clouds (`cloud-run`)
 
-- `cloud-run-scene.js` melihat kastel dari sisi lain jembatan; awannya di `bouncy-clouds.js`, batangnya di `sky-vine.js`.
+- `cloud-run-scene.js` melihat kastel dari sisi lain jembatan; awannya di `bouncy-clouds.js` (satu mesh cat per awan, naik turun dengan pegas), batangnya di `sky-vine.js`.
+- Film 76 detik, detiknya sendiri (`RUN_FILM`, `RUN_STEPS`: lima lompatan Jack, tiga langkah raksasa, tarikan, bersin). Test film memakai `RUN_STEPS` untuk saat mendarat. Sebelum `F.follow` raksasa disembunyikan di dalam kastel.
+- Gumpalan `Nose wisp` hanya tampil di film; di Play bersin dimulai dari ketukan raksasa (`SNEEZE_STEPS`).
 
 ### Scene 8: Down the Beanstalk (`down-beanstalk`)
 

@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
-import { createCloudRunScene, RUN_CLOUDS, RUN_POSE, runGround, SNEEZE_LOOK } from '../stories/jack-and-the-beanstalk/cloud-run-scene.js';
-import { runStoryAt } from '../stories/jack-and-the-beanstalk/cloud-run-watch.js';
+import { createCloudRunScene, RUN_CLOSE_UPS, RUN_CLOUDS, RUN_POSE, runGround, SNEEZE_LOOK } from '../stories/jack-and-the-beanstalk/cloud-run-scene.js';
+import { RUN_FILM } from '../stories/jack-and-the-beanstalk/cloud-run-watch.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-for (const plan of [SNEEZE_LOOK]) for (const scale of [1, PORTRAIT_SCALE]) {
-  test(`cloud run camera stays clear (${plan.duration}s, scale ${scale})`, () => {
+for (const plan of [SNEEZE_LOOK, ...Object.values(RUN_CLOSE_UPS)]) for (const scale of [1, PORTRAIT_SCALE]) {
+  test(`cloud run camera stays clear (at ${plan.keys[0].look.join(', ')}, scale ${scale})`, () => {
     assertCameraClear(plan, runGround, 34, scale, RUN_POSE);
   });
 }
@@ -30,7 +30,7 @@ test('Jack outruns the giant over the clouds, and the giant sinks into one', () 
   assert.ok(far(jack, rest) > 3, 'the film starts at the castle door');
   let closest = Infinity, highest = 0;
   let now = 0;
-  const run = each => { for (; runStoryAt(now) < 13.4 - 1e-9; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); each(); } };
+  const run = each => { for (; now < RUN_FILM.end - .1; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); each(); } };
   run(() => {
     closest = Math.min(closest, far(jack, giant.position));
     highest = Math.max(highest, jack.position.y);
