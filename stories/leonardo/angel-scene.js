@@ -85,7 +85,7 @@ export function createAngelScene({ THREE, scene, audio, reducedMotion = () => fa
   let next = 0, now = TRICKS.order[0], heading = PAINT.yaw, turns = [0, 0];
   const story = {
     cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
-    onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; trick.start(); },
+    onTap() { if (!ready()) { sound('hello'); return; } heading = boy.object.rotation.y; now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; trick.start(); },
   };
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 14) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: 1.2, tint });
   const shine = () => sparkle(L.painting.x - .2, 1.9, L.painting.z + .4, 0xfff2a8, 18);
