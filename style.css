@@ -270,9 +270,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 .startup-note[hidden] { display: none; }
 .startup-enter[aria-disabled="true"] { filter: grayscale(.85); opacity: .75; cursor: default; }
 #startup-update[hidden] { display: none; }
-/* Reuse the Puzzle WebP icon in its own bright illustrated tile. */
-.startup-puzzle-art { display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #fff8d9 0%, #b3ebdd 48%, #379cae 100%); }
-.startup-puzzle-art img { width: min(52%, 96px); height: auto; filter: drop-shadow(0 6px 5px #174c6155); }
 #language { position: relative; }
 .settings-audio-badge:not([hidden]) { position: absolute; right: 1px; top: 1px; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #f4a329; box-shadow: 0 1px 3px #173e5588; pointer-events: none; }
 /* The sparkles make room for the cards. */
