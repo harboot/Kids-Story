@@ -40,6 +40,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #watch-shade { position: absolute; inset: 0; background: #06263d; pointer-events: none; z-index: 0; }
 .hud-top { z-index: 1; }
 #watch-caption { z-index: 2; }
+#watch-narration-notice { position: absolute; left: max(12px, env(safe-area-inset-left));
+  bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 2; max-width: min(300px, calc(100% - 24px));
+  margin: 0; padding: 8px 12px; border-radius: 12px; background: #06263de8; color: white;
+  font-size: 14px; line-height: 1.35; pointer-events: none; }
+#watch-narration-notice[hidden], #story:not([data-watch]) #watch-narration-notice { display: none; }
 #story:not([data-state="playing"]) #watch-shade { display: none; }
 #scene-position { min-width: 64px; padding: 8px 12px; border-radius: 24px; text-align: center; background: var(--surface);
   font-weight: 700; font-size: 18px; box-shadow: 0 3px 12px #06263d55; }
