@@ -46,7 +46,8 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
   `cavern-land.js` — bagian gua yang jauh (lebih dari 12,4 dari tengah) dan `caveHeight`, tinggi lantainya. `jewels.js` — kupu-kupu permata,
   cincin kristal, dan sinar lampu.
 - `smoke.js` — gambar dari asap dan awan tunggangan (scene 4).
-- `rooftop.js` — `createRooftop` (teras, atap kota, lentera, bintang; istana dari `city.js`). `feast.js` — meja, hidangan, dan tiga kejutan scene 5.
+- `rooftop.js` — `createRooftop` (teras, atap kota, lentera, bintang; istana dari `city.js`). `rooftop-home.js` — isi
+  teras, atap tetangga, jalan di bawah, dan kota jauh. `feast.js` — meja, hidangan, dan tiga kejutan scene 5.
 - `garden.js` — `createGarden` (pelataran, kolam panjang, istana, hewan; `bloom` membuka bunga). `jewel-magic.js` — permata hadiah, bunga raksasa,
   kelopak, dan pelangi.
 - `new-palace.js` — `createNewPalace`, istana mini, bola cat, dan takhta. `night-hill.js` — `createNightHill` (bukit di atas kota, malam ke pagi,
@@ -88,11 +89,15 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 ### Scene 5: The Big Feast (`big-feast`)
 
 - Teras atap rumah mereka; benda tinggi hanya di atap tetangga (jarak 9,5 atau lebih). Atap tetangga setinggi y = -0,06, jadi benda di sana berdiri di y = 0.
+- Benda di teras sendiri lebih rendah dari tembok (0,6), karena kamera berputar di atasnya.
 - Hidangan (`Dish 1` sampai `Dish 10`) dan mangkuk kosong diatur satu angka, `feast.show(arrive, from)`; `roof.evening` menyalakan lentera dan bintang.
 
 ### Scene 6: Princess Badra (`princess`)
 
 - Permata hadiah adalah satu objek (`Gift jewel`, `place()`): di atas tangan Aladdin, menjadi liontin di dada Badra, lalu pelukis pelangi.
+- `garden-land.js` berisi kebun di luar pelataran, hiasan depan istana, dan kota di luar tembok. Di dalam jarak 14,6 semua benda diam lebih rendah dari 0,5.
+- Pemain film berdiri di dalam pelataran (jarak < 5,7): di luarnya ada petak bunga.
+- Film memanggil reaksi merak dan gajah lewat `garden.targets`.
 - Saat menari keduanya berputar mengelilingi `dance.centre`; Aladdin mulai dan berakhir tepat di (0, 0).
 - Rumput lebih gelap daripada daun, dengan bercak tanah (keputusan pengguna untuk semua cerita).
 
@@ -100,7 +105,9 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 
 - Istana terdiri dari 14 potong yang diatur satu angka, `palace.built`; `hill.day` mengubah malam menjadi pagi (langit, lampu, kabut, kota).
 - Warna kubah diatur `palace.scheme`; tiap kubah diberi nama supaya tidak digabung dan warnanya boleh berubah.
-- Sisi depan bukit (z > 5,5) harus tetap terbuka: kamera pembukaan mundur sampai ke sana.
+- Sisi depan bukit (z > 5,5) tetap rendah (paling tinggi 1,1): kamera film mundur sampai ke sana.
+- `hill-land.js` berisi lereng, lembah, dan `hillSlope`, tinggi tanah di luar rumput; rumah kota berdiri mengikuti tinggi itu.
+- Ukiran dan balkon istana (`Palace trim`) adalah bagian dari potongnya, jadi ikut terbang; scene 10 memakai istana yang sama.
 - Pinggul Aladdin saat duduk tetap di ketinggian berdiri, jadi takhta setinggi itu dan punya pijakan kaki.
 
 ### Scene 8: The Lamp Is Gone! (`lamp-gone`)

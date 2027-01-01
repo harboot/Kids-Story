@@ -2,6 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { shapesOf } from './bazaar.js';
 import { buildPalace } from './city.js';
 import { TAU, chance, createInstances, createPropSet, lambert } from './props.js';
+import { addRooftopHome } from './rooftop-home.js';
 
 // Aladdin's home (scene 5): the little roof terrace on top of their house, above the streets of
 // the city at nightfall. The neighbours' flat roofs lie all round at almost the same height;
@@ -10,13 +11,13 @@ const spot = (deg, r = 11.6) => Object.freeze([Math.sin(deg * TAU / 360) * r, Ma
 export const ROOFTOP = Object.freeze({ terrace: 7, stork: spot(140), laundry: spot(220), cats: spot(100), oranges: spot(260), drums: spot(60), kite: spot(300), pillows: spot(20), samovar: spot(340) });
 const R = ROOFTOP, { terrace, ...PLACES } = R;
 /** The height the camera must clear. */
-export const rooftopGround = (x, z) => { const r = Math.hypot(x, z); return Object.values(PLACES).some(p => Math.hypot(x - p[0], z - p[1]) < 1.9) ? 3.4 : r > 16 ? 5 : r > 6.6 && r < 7.6 ? .8 : .2; };
+export const rooftopGround = (x, z) => { const r = Math.hypot(x, z); return Object.values(PLACES).some(p => Math.hypot(x - p[0], z - p[1]) < 1.9) ? 3.4 : r > 16 ? 5 : r > 5.8 && r < 7.6 ? .8 : .2; };
 const CLAY = [0xd8a878, 0xc89468, 0xe0b48c, 0xc48860, 0xdcae84];
 
 function buildRoofs(THREE, scene, kit) {
   const town = addGroup(THREE, scene, 'Rooftops'), { mesh, matte } = kit, white = matte(0xffffff), unit = new THREE.BoxGeometry(1, 1, 1).translate(0, -.5, 0), blocks = [], domes = [], windows = [];
   const block = (a, r, w, d, top, tint, high = 9) => blocks.push({ at: [Math.sin(a) * r, top, Math.cos(a) * r], size: [w, high, d], yaw: a, tint });
-  mesh(new THREE.CylinderGeometry(120, 120, .2, 40), matte(0xa87858), 0, -7.6, 0, 1, 1, 1, town);
+  mesh(new THREE.CylinderGeometry(120, 120, .2, 64), matte(0xa87858), 0, -7.6, 0, 1, 1, 1, town);
   // Their own house, with a floor of clay tiles laid in rings and a low wall with a painted edge.
   mesh(new THREE.CylinderGeometry(7.3, 7.5, 8, 8), matte(0xe0b080), 0, -4.12, 0, 1, 1, 1, town).rotation.y = Math.PI / 8;
   const tiles = []; for (let r = .5, ring = 0; r < 6.6; r += .92, ring++) { const n = Math.max(6, Math.round(TAU * r / 1.1)); for (let i = 0; i < n; i++) tiles.push([(i + ring % 2 / 2) / n * TAU, r, TAU * (r - .4) / n * .97, ring]); }
@@ -96,7 +97,7 @@ function addNeighbours(THREE, kit, own, prop) {
 /** The terrace and everything round it. The scene sets `evening` (0..1): the lanterns and the stars. */
 export function createRooftop(THREE, scene, kit, { sound = () => {} } = {}) {
   const set = createPropSet(THREE, scene, sound); buildRoofs(THREE, scene, kit); addNeighbours(THREE, kit, shapesOf(THREE, kit), set.prop);
-  const lights = buildLights(THREE, scene, kit); let time = 0;
-  const roof = { targets: set.targets, evening: 0, update(dt) { time += dt; lights(roof.evening, time); set.update(dt); }, reset() { time = 0; roof.evening = 0; lights(0, 0); set.reset(); } };
+  const lights = buildLights(THREE, scene, kit), smoke = addRooftopHome(THREE, scene); let time = 0;
+  const roof = { targets: set.targets, evening: 0, update(dt) { time += dt; lights(roof.evening, time); smoke(time); set.update(dt); }, reset() { time = 0; roof.evening = 0; lights(0, 0); smoke(0); set.reset(); } };
   return roof;
 }

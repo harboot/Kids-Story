@@ -1,22 +1,23 @@
-import { createFilm, timeMap } from '../../core/story-watch.js';
+// The film of scene 5 (docs/WATCH.md): home again with an empty bowl, and then the genie's
+// dinner. big-feast-scene.js plays its steps in these same seconds.
+import { createFilm } from '../../core/story-watch.js';
 
-export const FEAST_FILM = Object.freeze({ end: 70 });
-const pace = [[0,0], [10,1.48], [20,3.7], [23,4.2], [44.9,8.8], [50,9.65], [60,11.35], [70,13.4]];
-const storyTime = timeMap(pace);
-export const FEAST_STEPS = timeMap(pace.map(([film, story]) => [story, film]));
+/** When each line and its shot starts (seconds). */
+export const FEAST_FILM = Object.freeze({ home: 0, empty: 7, wish: 14.5, hello: 21.5, serve: 29, dance: 36.5, table: 44, eat: 50.5, lights: 58, thanks: 65.5, end: 73 });
+const F = FEAST_FILM;
 
-export function createBigFeastFilm({ resetPose, render }) {
+export function createBigFeastFilm({ at, start }) {
   const shots = [
-    { at: 0, look: [-0.55, 1.28, 0.67], angle: 0.16, distance: 5.1, height: 1.27 },
-    { at: 10, look: [0.79, 1.96, -0.4], angle: -0.1, distance: 5.8, height: 0.73 },
-    { at: 20, look: [0.76, 2.12, -0.34], angle: -0.13, distance: 6.18, height: 0.78 },
-    { at: 30, look: [0.23, 1.73, 0.61], angle: 0.16, distance: 5.7, height: 1.1 },
-    { at: 40, look: [0, 1.26, 1.1], angle: 0.16, distance: 5.25, height: 1.42 },
-    { at: 50, look: [-0.88, 1.31, 0.43], angle: 0.12, distance: 4.55, height: 1.05 },
-    { at: 60, look: [-0.18, 2.32, -0.28], angle: 0.08, distance: 5.9, height: 0.48 },
+    { at: F.home, look: [-1.35, 1.35, -.2], angle: .3, distance: 4.6, height: .7 },
+    { at: F.empty, look: [-.35, 1.1, .9], angle: .14, distance: 4.5, height: 1.15 },
+    { at: F.wish, look: [.75, 1.05, -.3], angle: -.3, distance: 4, height: .6 },
+    { at: F.hello, look: [.25, 2, -.6], angle: .1, distance: 6, height: .3 },
+    { at: F.serve, look: [.75, 2.3, -.5], angle: -.18, distance: 6, height: .1 },
+    { at: F.dance, look: [0, 1.8, .6], angle: .14, distance: 6.1, height: .7 },
+    { at: F.table, look: [0, .85, 1.75], angle: -.2, distance: 3.9, height: 1.7 },
+    { at: F.eat, look: [-.5, 1.2, .55], angle: .14, distance: 4.2, height: .7 },
+    { at: F.lights, look: [-.2, 2.9, -3], angle: -.14, distance: 7.2, height: -.3 },
+    { at: F.thanks, look: [.2, 2.1, -.4], angle: .08, distance: 6.3, height: .35 },
   ];
-  return createFilm({
-    duration: FEAST_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .14, start: resetPose,
-    act(t, passed) { render(storyTime(t), cue => passed(FEAST_STEPS(cue))); },
-  });
+  return createFilm({ drift: .18, duration: F.end, shots, captionTimes: Object.values(F).slice(0, -1), act: at, start });
 }

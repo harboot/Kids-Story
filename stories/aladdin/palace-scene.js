@@ -1,31 +1,38 @@
+import { createCloseUps } from '../../core/close-ups.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
-import { between } from '../../core/story-watch.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { between } from '../../core/story-watch.js';
+import { createSunShadows } from '../../core/sun-shadows.js';
 import { createStorySound } from './audio.js';
 import { aladdinPose } from './camera.js';
 import { createCharacter } from './cast.js';
 import { createCrowd } from './crowd.js';
 import { createGenie } from './genie.js';
 import { createLamp } from './lamp.js';
-import { createPalaceFilm } from './palace-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createNewPalace, createPaintBalls, createThrone, createTinyPalace } from './new-palace.js';
-import { createNightHill, hillGround } from './night-hill.js';
+import { HILL, createNightHill, hillGround } from './night-hill.js';
 import { addSky } from './sky.js';
+import { closeUpOf, createActor, createCuts, createWalk, facing } from './stage.js';
+import { PALACE_FILM as F, createPalaceFilm } from './palace-watch.js';
 
-// Scene 7, "A Palace in One Night": on a hill above the city Aladdin wishes for a new home. The
-// genie claps, and the palace flies together piece by piece while the night turns into morning.
-// Every tap on Aladdin is the next surprise: a tiny palace full of fireworks opens over his
+// Scene 7, "A Palace in One Night". The film (palace-watch.js): on a hill above the city Aladdin
+// wishes for a new home. The palace flies together piece by piece, the sun comes up, and he
+// walks his mother to the gate. In play every tap on Aladdin is the next surprise: a tiny palace full of fireworks opens over his
 // hands, balls of paint give the domes new colours, and a throne builds itself under him.
 export const PALACE_LAYOUT = Object.freeze({ aladdin: Object.freeze({ x: 0, z: 0, yaw: .1 }), mother: Object.freeze({ x: -2, z: -.25, yaw: .4 }), lamp: Object.freeze([1.35, 0, -.55]), genie: Object.freeze({ hips: Object.freeze([2.4, 1.75, -1.7]), yaw: -.4 }) });
-const L = PALACE_LAYOUT, SPOUT = Object.freeze([L.lamp[0] + .16, .26, L.lamp[2] - .31]), AWAY = 2.9;
-export const PALACE_STEPS = Object.freeze({ wish: [1.03, 2.24], bow: [1.5, 2.5], turn: 2.1, spell: [2.6, 4.2], build: [2.9, 9.6], gasp: [4.4, 6.2], look: [3.2, 8.8], dawn: [8, 11.2], back: 9.3, cheer: [10.1, 11.8], clap: [9.9, 12], laugh: [10.4, 12], hello: [12.1, 13], settle: 13.8 });
+const L = PALACE_LAYOUT, SPOUT = Object.freeze([L.lamp[0] + .16, .26, L.lamp[2] - .31]);
+/** What happens when, in the film's own seconds. */
+export const PALACE_STEPS = Object.freeze({
+  climb: [F.climb, F.wish - .6], wish: [F.wish + 1, F.wish + 4.4], spot: [F.wish + 4, F.wish + 6.4], bow: [F.spell + .5, F.spell + 2.6], spell: [F.spell + 3.2, F.walls + .6], conduct: [F.walls - .2, F.amazed], build: [F.walls + .6, F.amazed - .8], gasp: [F.amazed - .2, F.amazed + 3.4],
+  dawn: [F.dawn + .4, F.dawn + 6.2], hug: [F.hug + 2.6, F.hug + 6.8], walk: [F.home + .2, F.home + 5.6], wave: [F.home + 6.2, F.end + 1],
+});
 const S = PALACE_STEPS, close = (x, z, p, r) => Math.hypot(x - p[0], z - p[1]) < r;
 export const palaceGround = (x, z) => (close(x, z, [L.genie.hips[0], L.genie.hips[2]], 1.4) ? 5 : close(x, z, [L.mother.x, L.mother.z], .8) ? 2.1 : hillGround(x, z));
 export const PALACE_POSE = aladdinPose([L.aladdin.x, L.aladdin.z], { position: Object.freeze([.5, 2.6, 6]), target: Object.freeze([0, 1.9, 0]), orbitGround: palaceGround });
@@ -33,6 +40,15 @@ export const TRICKS = Object.freeze({ order: Object.freeze(['tiny', 'paint', 'th
   tiny: Object.freeze({ end: 8.6, hands: [.1, 7.4], grow: [.4, 2], open: [2.3, 3], burst: [2.8, 6], shut: [6, 6.7], away: [6.8, 7.8] }),
   paint: Object.freeze({ end: 9, throws: Object.freeze([Object.freeze([1.1, 2.7]), Object.freeze([3.2, 4.8]), Object.freeze([5.3, 6.9])]), cheer: [7, 8.2] }),
   throne: Object.freeze({ end: 9, sit: [.9, 7.1], build: [.3, 3.1], wave: [3.4, 5.2], cheer: [5.5, 6.7], away: [6.8, 8.4] }) });
+// Where the two stand in the film.
+const HUG = Object.freeze({ x: -1.24, z: -.2 }), AWAY_AT = Object.freeze([Object.freeze({ x: -.35, z: .2 }), Object.freeze({ x: -1.5, z: .05 })]), SPOT = Object.freeze([0, -14]);
+/** Camera moments of the things that stand far off or are small. */
+const H = HILL;
+export const PALACE_CLOSE_UPS = Object.freeze({
+  'donkey-cart': closeUpOf(H.donkey, { y: 1.3, distance: 5, height: 0.8, side: 0.38 }), 'firefly-tree': closeUpOf(H.fireflies, { y: 2.3, distance: 5.6, height: 0.3, side: 0.18, from: PALACE_POSE, lift: 1.2 }), crickets: closeUpOf(H.crickets, { y: 1, distance: 3.6, height: 1.0, side: 0.18 }), 'star-globe': closeUpOf(H.globe, { y: 1.6, distance: 4, height: .5 }),
+  'moon-flowers': closeUpOf(H.flowers, { y: .9, distance: 3.9, height: 0.9, side: 0.18, from: PALACE_POSE, lift: 0 }), 'moon-well': closeUpOf(H.well, { y: 1.5, distance: 4.4, height: .7 }), hedgehogs: closeUpOf(H.hedgehogs, { y: .5, distance: 3.6, height: 1.5, side: 0.18 }), sheep: closeUpOf(H.sheep, { y: .8, distance: 4.2, height: 1 }),
+  palace: closeUpOf(SPOT, { y: 6, distance: 17, height: .2, look: [0, 6, -14], angle: .08 }),
+});
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const TRICK_CINEMATICS = Object.freeze({
   tiny: view(8.8, { t: 2, look: [0, 2.7, 0], angle: .12, distance: 7.2, height: -.3 }, { t: 5.6, look: [0, 3, 0], angle: -.12, distance: 7.6, height: -.4 }),
@@ -50,34 +66,46 @@ export function createPalaceScene({ THREE, scene, audio }) {
   const lamp = createLamp(THREE, scene, kit), tiny = createTinyPalace(THREE, scene, kit), paint = createPaintBalls(THREE, scene), throne = createThrone(THREE, scene); lamp.scale.setScalar(.62); lamp.position.set(...L.lamp); lamp.rotation.y = 1.09;
   Object.assign(genie, { hips: [...L.genie.hips], yaw: L.genie.yaw, spout: SPOUT });
   const sparkles = createSparkles(THREE, scene, { count: 100, name: 'Palace sparkles' }), spot = new THREE.Vector3(), sparkle = (x, y, z, tint, amount = 16, size = .12) => sparkles.emit(spot.set(x, y, z), { amount, spread: 1, speed: .9, size, life: 1.3, tint });
-  const together = createCrowd([mother]), { ask } = together; let heading = 0, hers = 0, next = 0, now = TRICKS.order[0];
+  const together = createCrowd([mother]), { ask } = together; let heading = 0, next = 0, now = TRICKS.order[0];
 
-  let storyTime = 0, passed = () => false;
-  const film = createPalaceFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
+  let time = 0, before = 0, shadows = null;
+  const film = createPalaceFilm({ at: seconds => { time = seconds; }, start() { resetPose(); } });
+  const cuts = createCuts(() => film), actors = { hero: createActor(hero, { speed: 3.4 }), mother: createActor(mother) }, closeUps = createCloseUps();
+  const climbs = [createWalk([[.75, 12.6], [.7, 9.4], [.55, 6.6]], S.climb), createWalk([[-.6, 12.4], [-.55, 9.2], [-.6, 6.5]], S.climb)], walks = [createWalk([[.55, -2.6], [.5, -5], [.5, -7.4]], S.walk), createWalk([[-.55, -2.6], [-.5, -5], [-.5, -7.4]], S.walk)];
   const trick = createActionClock(Math.max(...TRICKS.order.map(name => TRICKS[name].end)), { onEnd: rest });
-  const ready = () => !film.playing && !trick.active && !hero.busy;
+  const ready = () => !film.playing && !trick.active && !hero.busy && !closeUps.active;
   function hide() { tiny.show(0, 0, 0, 0); paint.hide(); throne.show(0, 0); for (const name of Object.keys(genie.pose)) genie.pose[name] = 0; }
   /** In Play: the palace stands in the morning sun. */
   function rest() { resetTravel(hero.travel); resetTravel(mother.travel); hide(); genie.yaw = L.genie.yaw; palace.built = hill.day = 1; }
 
+  /** The film at `t` seconds: where the two are, what the genie does, and how far the palace and the morning are. */
   function act(t, dt) {
-    const T = hero.travel, M = mother.travel, P = genie.pose, away = t > S.turn && t < S.back;
-    const walk = [0, 1.32], approach = 1 - smooth(span(t, walk)), walkingYaw = Math.atan2(1.28, -1.72);
-    const want = t < 1.08 ? walkingYaw : away ? AWAY : t < S.turn ? 1.43 : L.aladdin.yaw;
-    heading = t < .05 ? walkingYaw : turnToward(heading, want, dt, 3.2); hers = t < .05 ? L.mother.yaw : turnToward(hers, away ? AWAY - .2 : L.mother.yaw, dt, 2.8); genie.yaw = t < .05 ? L.genie.yaw : turnToward(genie.yaw, away ? -2.8 : L.genie.yaw, dt, 2.6);
-    Object.assign(T, { weight: 1, x: L.aladdin.x - 1.28 * approach, z: L.aladdin.z + 1.72 * approach,
-      yaw: heading, walk: .76 * between(t, walk[0], walk[1], .32), spell: .8 * hold(t, S.wish, .6), lookUp: .6 * hold(t, S.look, .7), cheer: hold(t, S.cheer, .7), wave: hold(t, S.hello, .69) });
-    Object.assign(M, { weight: 1, x: L.mother.x, z: L.mother.z, yaw: hers, lookUp: .5 * hold(t, S.look, .7), call: .9 * hold(t, S.gasp, .6), clap: hold(t, S.clap, .69) });
-    P.bow = hold(t, S.bow, .5); P.cheer = hold(t, S.spell, .6); P.offer = hold(t, [S.spell[1], S.build[1] - .6], .6); P.laugh = hold(t, S.laugh, .6); palace.built = part(t, S.build); hill.day = smooth(part(t, S.dawn));
-    if (passed(.3)) sound('hello');
-    if (passed(S.bow[0])) sound('hoho');
+    const cut = cuts.cut(t), passed = at => before < at && t >= at, on = (a, b, edge = .7) => between(t, a, b, edge), P = genie.pose, toGenie = facing(L.aladdin, [L.genie.hips[0], L.genie.hips[2]]);
+    let his, her, turn = L.genie.yaw;
+    if (t < F.wish) { const [a, b] = climbs; his = { ...a.at(t), look: -.45 * on(1, 3) + .4 * on(3.6, 5.8), lookUp: .4 * on(3.4, 6), point: on(3.8, 5.6), joy: 1 }; her = { ...b.at(t), look: .45 * on(1.4, 3.4), lookUp: .5 * on(3.8, 6.6), joy: 1, talk: on(1, 3, .3) }; }
+    else if (t < F.spell) { his = { ...L.aladdin, yaw: t < S.spot[0] ? toGenie - .5 : 2.7, talk: on(...S.wish, .3), palm: on(...S.wish), point: on(...S.spot), joy: 1, look: .3 * on(...S.spot) }; her = { ...L.mother, yaw: facing(L.mother, L.aladdin), gasp: .7 * on(F.wish + 2.4, F.wish + 4.6), hug: 0, joy: 1, clap: on(F.wish + 5, F.spell + .4) }; }
+    else if (t < F.walls) { his = { ...L.aladdin, yaw: toGenie - .2, bow: .4 * on(F.spell + 1, F.spell + 2.6), lookUp: .7 * on(S.spell[0], F.walls + .5), joy: 1, cheer: on(F.spell + 4.4, F.walls) }; her = { ...L.mother, yaw: 1.1, lookUp: .6 * on(S.spell[0], F.walls + .5), joy: 1, call: .8 * on(F.spell + 4, F.spell + 6.4) }; }
+    else if (t < F.dawn) { const [a, b] = AWAY_AT, sway = Math.sin((t - F.walls) * .8); his = { ...a, yaw: Math.PI + .12 * sway, lookUp: .7, look: .35 * sway, gasp: on(...S.gasp), call: .8 * on(F.amazed + .4, F.amazed + 2.8), cheer: on(F.walls + 3, F.walls + 5) + on(F.domes + 2, F.domes + 4.4) + on(F.amazed + 3.6, F.dawn + .2), joy: 1 }; her = { ...b, yaw: Math.PI - .2 + .12 * sway, lookUp: .7, look: .35 * Math.sin((t - F.walls) * .8 - .6), gasp: on(F.amazed - .2, F.amazed + 4), clap: on(F.towers + 2, F.towers + 5) + on(F.amazed + 4.2, F.dawn + .2), akimbo: 0, joy: 1 }; }
+    else if (t < F.hug) { const [a, b] = AWAY_AT; his = { ...a, yaw: Math.PI, lookUp: .4, cheer: on(F.dawn + 2.6, F.dawn + 5.4), joy: 1 }; her = { ...b, yaw: Math.PI - .2, lookUp: .4, clap: on(F.dawn + 3, F.dawn + 6), joy: 1 }; }
+    else if (t < F.home) { his = { ...HUG, yaw: facing(HUG, L.mother) + .25 * (1 - on(S.hug[0] - .6, F.home + 1)), talk: on(F.hug + .3, F.hug + 2.2, .3), palm: on(F.hug + .2, F.hug + 2.2), hug: on(...S.hug), joy: 1 }; her = { ...L.mother, yaw: facing(L.mother, HUG), call: .7 * on(F.hug + .2, F.hug + 2), hug: on(S.hug[0] - .3, S.hug[1]), joy: 1 }; }
+    else { const [a, b] = walks, there = t > S.walk[1]; his = { ...a.at(t), look: .5 * on(F.home + 1, F.home + 3.4), lookUp: .3 * on(F.home, F.home + 5), wave: on(...S.wave), joy: 1 }; her = { ...b.at(t), look: -.5 * on(F.home + 1.6, F.home + 4), wave: on(S.wave[0] + .3, S.wave[1]), joy: 1 }; if (there) his.yaw = her.yaw = 0; }
+    actors.hero.pose(his, dt, cut); actors.mother.pose(her, dt, cut);
+    if (t >= S.conduct[0] && t < F.hug) turn = -2.8; if (t >= F.home) turn = -2.6;
+    genie.yaw = cut ? turn : turnToward(genie.yaw, turn, dt, 2.6);
+    P.think = on(F.wish + 1.6, F.wish + 4.4); P.talk = on(F.spell + .4, F.spell + 2.8, .3); P.bow = on(...S.bow); P.cheer = on(...S.spell, .6) + on(F.dawn + 2, F.hug, .6); P.offer = on(...S.conduct, .8); P.laugh = on(F.hug + .4, F.hug + 4, .6); P.wave = on(F.home + 1, F.end + 1);
+    genie.look = t < F.spell ? [-.6, -.4] : t < F.walls ? [-.3, 0] : t < F.hug ? [.4 * Math.sin(t * .9), .5] : [-.3, -.3];
+    palace.built = part(t, S.build); hill.day = smooth(part(t, S.dawn));
+    if (passed(.2) || passed(S.walk[0])) sound('steps');
+    if (passed(S.wish[0])) sound('hello');
+    if (passed(S.bow[0]) || passed(F.hug + .5)) sound('hoho');
     if (passed(S.spell[0])) { sound('genie'); sparkle(2.2, 3.6, -1.6, 0xd8a0ff, 26); }
+    if (passed(S.spell[0] + 2)) sparkle(2.2, 3.8, -1.6, 0xffe07a, 26);
     for (let i = 0; i < palace.count; i++) if (passed(S.build[0] + (S.build[1] - S.build[0]) * palace.landed(i))) sound(i % 2 ? 'place' : 'build');
-    if (passed(S.gasp[0] + .2)) sound('gasp');
+    if (passed(S.gasp[0] + .3)) sound('gasp');
     if (passed(S.dawn[0] + .5)) sound('sunrise');
-    if (passed(S.build[1])) sparkle(0, 13, -16, 0xffe07a, 30, .4);
-    if (passed(S.cheer[0])) sound('cheer');
-    if (passed(S.hello[0])) sound('hello');
+    if (passed(S.dawn[1] - 1.4)) { sparkle(0, 13, -16, 0xffe07a, 30, .4); sound('cheer'); }
+    if (passed(S.wave[0])) { sound('hello'); sparkle(0, 9, -13, 0xffe07a, 30, .4); }
+    before = t;
   }
 
   function perform(n, dt) {
@@ -106,21 +134,29 @@ export function createPalaceScene({ THREE, scene, audio }) {
 
   function update(dt) {
     const step = dt > 0 ? dt : 0;
-    if (film.playing) { act(storyTime, step); passed = () => false; } else { const n = trick.update(step); if (trick.active) perform(n, step); together.join(step); }
-    for (const thing of [hero, mother, genie, hill, palace, sky, sparkles]) thing.update(step);
+    if (film.playing) act(time, step); else { const n = trick.update(step); if (trick.active) perform(n, step); together.join(step); }
+    for (const thing of [hero, mother, genie, hill, palace, sky, sparkles, closeUps]) thing.update(step);
+    shadows?.update(step);
   }
   function resetPose() {
-    storyTime = 0; passed = () => false;
-    for (const thing of [trick, hero, mother, genie, hill, palace, sky]) thing.reset();
-    together.reset(); sparkles.clear(); heading = L.aladdin.yaw; hers = L.mother.yaw; next = 0; now = TRICKS.order[0]; rest(); genie.grow = 1; update(0);
+    time = before = 0;
+    for (const thing of [trick, closeUps, cuts, hero, mother, genie, hill, palace, sky]) thing.reset();
+    for (const actor of Object.values(actors)) actor.release();
+    shadows?.reset();
+    together.reset(); sparkles.clear(); heading = L.aladdin.yaw; next = 0; now = TRICKS.order[0]; rest(); genie.grow = 1; update(0);
   }
   function reset() { film.reset(); resetPose(); }
+  const near = target => { // a tap on a thing far off brings the camera to it first
+    const plan = PALACE_CLOSE_UPS[target.id]; if (!plan) return target;
+    const close = closeUps.target(plan, target.onTap); return { ...target, onTap: close.onTap, cinematic: () => (film.playing || trick.active ? null : close.cinematic()) };
+  };
   reset();
-  mergeRigidParts(THREE, scene);
+  mergeColoredParts(THREE, scene);
+  shadows = createSunShadows({ THREE, scene }, lights.sun, { center: [0, -1], half: 9, intensity: .5, keep: node => !/new palace|valley/i.test(node.name) });
   return Object.assign(template.complete({ update, reset, music: MUSIC['new-palace'], tapTargets: [
     { ...targetOf(hero), cinematic: () => (ready() ? TRICK_CINEMATICS[TRICKS.order[next]] : null),
-      onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.aladdin.yaw; trick.start(); } },
-    ...[mother, genie, palace, ...hill.targets].map(targetOf),
+      onTap() { if (!ready()) { sound('hello'); return; } now = TRICKS.order[next]; next = (next + 1) % TRICKS.order.length; heading = L.aladdin.yaw; trick.start(); closeUps.block(TRICK_CINEMATICS[now].duration); } },
+    ...[mother, genie, palace, ...hill.targets].map(one => near(targetOf(one))),
   ].map(toTapTarget) }), { watch: film });
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
