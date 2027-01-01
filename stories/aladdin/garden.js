@@ -14,9 +14,9 @@ const G = GARDEN, HEIGHTS = Object.freeze({ elephant: [2, 3.7], peacock: [1.7, 2
 /** The height the camera must clear. */
 export const gardenLawn = (x, z) => { for (const [id, [r, high]] of Object.entries(HEIGHTS)) if (Math.hypot(x - G[id][0], z - G[id][1]) < r) return high; return Math.hypot(x, z) > 14.6 ? 7 : .5; };
 
-/** A round lawn of dark grass with patches of bare soil, `rings` × 1.15 in radius, just under y = 0. */
-export function addLawn(THREE, parent, { grass = 0x4d8238, moss = 0x3c6c30, soil = 0x8a5c38, rings = 26 } = {}) {
-  const corners = [], colors = [], tint = new THREE.Color(), [green, dark, earth] = [grass, moss, soil].map(hex => new THREE.Color(hex)), at = (i, j) => { const r = i * 1.15, a = j / 72 * TAU; return [Math.sin(a) * r, -.1, Math.cos(a) * r]; };
+/** A round lawn of dark grass with patches of bare soil, `rings` × `step` in radius, just under y = 0. */
+export function addLawn(THREE, parent, { grass = 0x4d8238, moss = 0x3c6c30, soil = 0x8a5c38, rings = 26, step = 1.15 } = {}) {
+  const corners = [], colors = [], tint = new THREE.Color(), [green, dark, earth] = [grass, moss, soil].map(hex => new THREE.Color(hex)), at = (i, j) => { const r = i * step, a = j / 72 * TAU; return [Math.sin(a) * r, -.1, Math.cos(a) * r]; };
   for (let i = 0; i < rings; i++) for (let j = 0; j < 72; j++) for (const three of [[at(i, j), at(i + 1, j), at(i + 1, j + 1)], [at(i, j), at(i + 1, j + 1), at(i, j + 1)]]) { const x = (three[0][0] + three[1][0] + three[2][0]) / 3, z = (three[0][2] + three[1][2] + three[2][2]) / 3, patch = Math.sin(x * .7 + 1.3 * Math.sin(z * .5)) + Math.sin(z * .8 - x * .3); tint.copy(green).lerp(dark, .5 + .5 * Math.sin(x * 1.3 + z)).lerp(earth, patch > 1.35 ? .75 : .08 * chance(i * 72 + j)); for (const p of three) { corners.push(...p); colors.push(tint.r, tint.g, tint.b); } }
   const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3)); geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); geometry.computeVertexNormals(); const lawn = new THREE.Mesh(geometry, lambert(THREE, 0xffffff, { vertexColors: true, side: THREE.DoubleSide })); lawn.name = 'Lawn'; parent.add(lawn);
 }
