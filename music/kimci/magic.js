@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { seededRandom } from '../../core/random.js';
 import { smooth } from '../../core/story-timeline.js';
-import { chorusTime, dusk, heartAt, petalTime } from './dance.js';
+import { AIR, chorusTime, dusk, floatAt, heartAt, petalTime } from './dance.js';
 import { heartGeometry, petalGeometry } from './model.js';
 import { toWorld } from './shots.js';
 import { CLAPS, beat } from './song.js';
@@ -37,7 +37,7 @@ function createGlows(scene, name, count, size, rays) {
   };
 }
 
-const GOLD = [1, .82, .42], ROSE = [1, .5, .68], PEARL = [1, .95, .85], SKY = [.55, .8, 1];
+const GOLD = [1, .82, .42], ROSE = [1, .5, .68], PEARL = [1, .95, .85];
 export function createMagic(scene, stage, creatures) {
   const random = seededRandom(77), between = (a, b) => a + (b - a) * random(), spot = new THREE.Object3D(), tint = new THREE.Color();
   // A beam is a sheet of light, black (nothing) at its edges and foot.
@@ -71,22 +71,22 @@ export function createMagic(scene, stage, creatures) {
 
   return {
     update(t, { shot, pose, calm = false }) {
-      const world = (x, y, z) => toWorld(shot.spot, x, y, z), night = dusk(t), size = calm ? .3 : 1;
+      const world = (x, y, z) => toWorld(shot.spot, x, y, z), night = dusk(t), up = floatAt(t), size = calm ? .3 : 1;
       shine.opacity = .2 * (1 - night * .75);
       for (const { mesh, x, z, i } of beams) { mesh.position.set(x, 5.6, z); mesh.rotation.z = -.42 + .03 * Math.sin(t * .4 + i); }
       dust.begin(); stars.begin();
       // Fireflies blink slowly, more of them as the evening comes.
       flies.forEach(({ p, a, v, near }, i) => {
         const q = [p[0] + Math.sin(t * v + a) * .5, p[1] + Math.sin(t * v * 1.4 + a * 2) * .25, p[2] + Math.cos(t * v + a) * .4];
-        dust.add(near ? world(...q) : q, i % 4 ? [1, .9, .4] : [.7, 1, .5], Math.max(0, Math.sin(t * (.9 + v) + a * 3)) ** 2 * (.5 + .5 * night) * (i % 3 && !night ? .7 : 1));
+        dust.add(near ? world(q[0], q[1] + up, q[2]) : q, i % 4 ? [1, .9, .4] : [.7, 1, .5], Math.max(0, Math.sin(t * (.9 + v) + a * 3)) ** 2 * (.5 + .5 * night) * (i % 3 && !night ? .7 : 1));
       });
-      air.forEach(({ p, a, v }) => stars.add(world(p[0] + Math.sin(t * v + a) * .5, p[1] + Math.sin(t * v * .8 + a * 2) * .3, p[2] + Math.cos(t * v + a) * .4), PEARL, .28 * Math.sin(t * 1.1 + a) ** 2));
+      air.forEach(({ p, a, v }) => stars.add(world(p[0] + Math.sin(t * v + a) * .5, up + p[1] + Math.sin(t * v * .8 + a * 2) * .3, p[2] + Math.cos(t * v + a) * .4), PEARL, .28 * Math.sin(t * 1.1 + a) ** 2));
       // Each fairy shines and leaves a trail that sinks and goes out.
       creatures.fairies.forEach(({ color }, i) => {
         dust.add(world(...creatures.flight(i, t)), color, .8);
         for (let k = 1; k < 22; k++) {
-          const then = Math.max(shot.at, t - k * .05), q = creatures.flight(i, then), old = t - then;
-          if (then === shot.at && k * .05 > t - shot.at + .05) break;
+          const then = Math.max(shot.since, t - k * .05), q = creatures.flight(i, then), old = t - then;
+          if (then === shot.since && k * .05 > t - shot.since + .05) break;
           stars.add(world(q[0] + Math.sin(k * 5.1) * .05 * k * .2, q[1] - old * old * .35 - .1 + Math.sin(k * 3.7) * .05, q[2]), k % 2 ? color : PEARL, (1 - k / 22) * (.5 + .5 * Math.sin(t * 9 + k * 2)));
         }
       });
@@ -97,8 +97,7 @@ export function createMagic(scene, stage, creatures) {
       };
       const own = chorusTime(t);
       if (own !== null) {
-        // A star on each counted number, a ring for "yey".
-        [33, 34, 35].forEach((n, i) => burst(own - beat(n), [pose.right[0] + pose.x, 1.55 + pose.y, .34], .3, .7, [GOLD, ROSE, SKY][i], 14));
+        // A ring for "yey".
         burst(own - beat(36), [0, 1.7, .1], 1.7, 1.6, GOLD, 64);
         for (const n of [28, 30, 32]) burst(own - beat(n), [pose.x, .12, .1], .6, .6, GOLD, 14);
         burst(own - beat(40), [.2, 1.1, .8], .9, 1.1, ROSE, 30);
@@ -107,6 +106,15 @@ export function createMagic(scene, stage, creatures) {
       burst(t - beat(54), [0, 1.3, .1], 1.1, 1, ROSE, 36);
       burst(t - beat(8), [0, 1.4, .1], 1.1, 1.1, GOLD, 36);
       burst(t - beat(1.2), [0, 1.3, .2], .6, 1, GOLD, 24); // the ears appear
+      // Light falls from the flower she floats with; it opens and goes in a burst.
+      if (pose.parasol > .1) for (let i = 0; i < 46; i++) {
+        const { a, out, s } = bits[i], u = ((t * (.25 + .2 * s) + a) % 1 + 1) % 1;
+        stars.add(world(pose.x + Math.sin(a * 5) * 1.05 * out, pose.y + 2.85 - u * 2.6, Math.cos(a * 5) * out - .1), i % 3 ? GOLD : ROSE, pose.parasol * Math.sin(Math.PI * u) * .9);
+      }
+      burst(t - AIR.hide - .35, [0, 1, .5], 1.3, 1.2, ROSE, 64);
+      burst(t - AIR.land, [0, .15, .1], .8, .8, GOLD, 24);
+      burst(t - AIR.bloom - .4, [.2, 2.6, .1], 1.5, 1.4, ROSE, 64);
+      burst(t - AIR.off, [0, .15, .1], .9, .9, GOLD, 30);
       // A ribbon of light winds up round her while she turns.
       const winding = smooth((t - beat(46)) / .6) * (1 - smooth((t - beat(49.3)) / .3));
       if (winding) for (let k = 0; k < 90; k++) {

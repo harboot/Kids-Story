@@ -3,7 +3,7 @@
 // "left" jump goes to -x. Places are in the shot's space (shots.js), hands in her chest's space
 // (model.js). Each part of the song has its own steps; parts change only on a cut.
 import { smooth, span } from '../../core/story-timeline.js';
-import { BEAT, CHORUS_2, CLAPS, LINES, OUTRO, REPEAT, beat, beatAt } from './song.js';
+import { BEAT, CHORUS_2, CLAPS, CLIP, FILM, LINES, OUTRO, REPEAT, beat, beatAt } from './song.js';
 
 const mix = (a, b, u) => a + (b - a) * u, TURN = Math.PI * 2;
 /** A value that eases to each key's `v`, arriving at beat `n` after `d` seconds. */
@@ -21,15 +21,46 @@ function track(keys) {
   return read;
 }
 const still = track([[0, .1, 0]]);
+// Keys of the silent opening and ending are in seconds.
+const timed = keys => track(keys.map(([s, d, v]) => [beatAt(s), d, v]));
+/** Cuts in the opening and the ending, when she lands, hides and takes off. */
+export const AIR = { cut: -5.9, land: -1.5, hide: -1.05, bloom: 58.1, off: 59.5, sky: 62.6 };
 
 const REST = [.33, -.06, .08], UP = [.46, .5, .12], CHEEK = [.25, .42, .32], WIDE = [.57, .47, .12], LOW = [.34, -.08, -.02], OUT = [.58, .22, .1],
-  HIGH = [.43, .62, .06], HIP = [.27, .02, .12], COUNT = [.49, .46, .26], HEART = [.075, .25, .36], GIVE = [.1, .26, .44], CLAP = [.2, .3, .34], CALL = [.22, .36, .42], PULL = [.27, .3, .24],
+  HIGH = [.43, .62, .06], HIP = [.27, .02, .12], HOLD = [.3, .5, .27], HEART = [.075, .25, .36], GIVE = [.1, .26, .44], CLAP = [.2, .3, .34], CALL = [.22, .36, .42], PULL = [.27, .3, .24],
   RUN = [.3, .08, .2], WAVE = [.5, .56, .14];
 const hops = list => list.map(([a, b, from, to, high]) => ({ a: beat(a), b: beat(b), from, to, high }));
 // The hands of a line of calls: out to the viewer and back, twice.
 const call = from => [[from, .35, CALL], [from + 1, .4, PULL], [from + 2, .4, CALL], [from + 3, .4, PULL]];
 
 const PARTS = {
+  // She floats down under a flower, waves, lands and hides in the leaves.
+  open: {
+    hops: [], yaw: still,
+    sink: timed([[-11, .1, 0], [-.35, .65, 2.45]]),
+    right: timed([[-11, .1, WIDE], [-9, .8, WAVE], [-6.6, .6, WAVE], [-5.8, .1, OUT], [-1.6, .9, LOW], [-.7, .4, REST]]),
+    left: timed([[-11, .1, HOLD], [-.7, .5, HOLD], [-.2, .4, REST]]),
+    parasol: timed([[-11, .1, 1], [-.9, .1, 1], [-.45, .4, 0]]),
+    facing: timed([[-11, .1, .6], [-9, .6, 1], [-6, .1, .6], [-1.6, .6, 0]]),
+    wave: timed([[-11, .1, 0], [-8.6, .5, 1], [-6.9, .1, 1], [-6.4, .4, 0]]),
+    headYaw: timed([[-11, .1, .25], [-8.8, .9, -.06], [-6.2, .1, -.06], [-5.8, .1, .2], [-3, 1, -.15], [-1, .6, -.1]]),
+    headPitch: timed([[-11, .1, .12], [-8.8, .9, .04], [-5.8, .1, .2], [-2, 1, .28], [-.6, .5, .05]]),
+    headRoll: timed([[-11, .1, -.1], [-8.5, 1, .1], [-6.4, 1, -.04], [-3.5, 1, .08], [-1.2, .6, 0]]),
+    sway: still, joy: [[-7.9, -6.5], [-2.7, -1.9]].map(pair => pair.map(beatAt)), blink: [-9.4, -4.6].map(beatAt),
+  },
+  // The flower grows in her hand again, and she floats away into the evening.
+  close: {
+    hops: [], yaw: still,
+    right: timed([[57, .1, WAVE], [58.1, .6, CHEEK], [59.4, .5, LOW], [60.2, .6, WIDE], [62.7, .6, WAVE]]),
+    left: timed([[57, .1, REST], [58.2, .7, HOLD]]),
+    parasol: timed([[57, .1, 0], [59.1, 1, 1]]),
+    facing: timed([[57, .1, 1], [59.4, .5, .2], [60.2, .6, .6], [62.7, .5, 1]]),
+    wave: timed([[57.3, .1, .5], [58, .6, 0], [62.9, .4, 0], [63.4, .5, 1]]),
+    headYaw: timed([[57, .1, -.06], [58.3, .6, .22], [59.6, .6, 0], [63, .8, -.05]]),
+    headPitch: timed([[57, .1, .02], [58.4, .6, -.22], [59.6, .6, .04]]),
+    headRoll: timed([[57, .1, .1], [58.4, .7, -.06], [60.6, 1, .1], [63.4, 1, -.1], [66, 1.6, .1]]),
+    sway: timed([[57.3, .1, .15], [59, .8, 0]]), joy: [[59.7, 61.4], [64.6, 68.5]].map(pair => pair.map(beatAt)), blink: [57.8, 62.2, 63.7].map(beatAt),
+  },
   intro: {
     hops: hops([[7.5, 8.5, 0, 0, .3], [14, 14.9, 0, 0, .12], [15, 15.9, 0, 0, .12]]),
     // Hidden behind the leaves: ears first, then her face, then she stands up.
@@ -48,15 +79,16 @@ const PARTS = {
     hops: hops([[23.5, 24.5, 0, 0, .2], [27, 28, 0, -.5, .36], [29, 30, -.5, .5, .36], [31, 32, .5, 0, .26], [35.5, 36.5, 0, 0, .42]]),
     ...(() => {
       const both = [[16, .1, REST], [18, .42, UP], [22, .42, CHEEK], [23.4, .5, LOW], [24, .28, WIDE], [26.6, .7, LOW], [27.5, .3, WIDE], [28.5, .3, LOW], [29.5, .3, WIDE], [30.5, .3, LOW], [31.5, .28, WIDE]];
+      // "Satu, dua, tiga" is the backing singer's: she only sways to it (user, 2027-01-01) and joins in on "yey".
+      const sway = [[33, .6, CHEEK]];
       const yes = [[35.35, .24, LOW], [36, .34, HIGH], [37.1, .45, REST], [38, .42, HEART], [40, .4, GIVE], [43, .8, UP]];
-      return { right: track([...both, [33, .5, COUNT], ...yes]), left: track([...both, [32.9, .5, HIP], ...yes]) };
+      return { right: track([...both, ...sway, ...yes]), left: track([...both, ...sway, ...yes]) };
     })(),
-    fingers: track([[16, .1, 5], [32.6, .3, 0], [33, .18, 1], [34, .18, 2], [35, .18, 3], [36, .2, 5]]),
     facing: track([[16, .1, 0], [18, .4, 1], [23.4, .5, 0], [24, .28, .35], [26.6, .6, 0], [27.5, .3, .35], [28.5, .3, 0], [29.5, .3, .35], [30.5, .3, 0], [31.5, .3, .35], [33, .5, 1], [35.35, .24, .3], [36, .34, .6], [37.1, .4, 1]]),
-    yaw: still, headYaw: track([[16, .1, .12], [18, .4, 0], [26, .5, -.3], [27.9, .3, -.1], [29, .4, .3], [30.6, .5, 0], [32.9, .5, -.2], [35.3, .3, 0]]),
+    yaw: still, headYaw: track([[16, .1, .12], [18, .4, 0], [26, .5, -.3], [27.9, .3, -.1], [29, .4, .3], [30.6, .5, 0], [33, .5, -.12], [34.2, .5, .12], [35.3, .4, 0]]),
     headPitch: track([[16, .1, .03], [18, .4, -.02], [22, .4, .06], [24, .3, -.08], [26, .5, .02], [35, .3, .03], [36, .25, -.12], [37.5, .5, .05], [40, .4, .09]]),
-    headRoll: track([[16, .1, 0], [22, .4, .1], [24, .3, 0], [26, .5, 0], [33, .5, .07], [35.4, .3, 0], [38.3, .5, -.13], [40, .45, .12]]),
-    sway: track([[16, .1, .25], [18, .5, 1], [22, .5, .6], [23.4, .3, 0], [24.9, .4, .5], [26, .4, 0], [32.8, .5, .45], [35.2, .3, 0], [37.5, .5, .7]]),
+    headRoll: track([[16, .1, 0], [22, .4, .1], [24, .3, 0], [26, .5, 0], [33, .5, .12], [34.2, .5, -.12], [35.4, .4, 0], [38.3, .5, -.13], [40, .45, .12]]),
+    sway: track([[16, .1, .25], [18, .5, 1], [22, .5, .6], [23.4, .3, 0], [24.9, .4, .5], [26, .4, 0], [32.8, .5, .9], [35.2, .3, 0], [37.5, .5, .7]]),
     earHeart: track([[16, .1, 0], [37.4, .2, 0], [38.2, .4, 1]]),
     joy: [[23.6, 25.1], [35.6, 36.8]], blink: [20.3, 25.2, 32.2, 34.6, 37.3], wink: [40, 41.1],
   },
@@ -87,11 +119,13 @@ const PARTS = {
     joy: [[92.8, 94.3], [98.2, 99.6], [101.5, 104]], blink: [90.3, 96.4, 100.6, 105],
   },
 };
-for (const part of Object.values(PARTS)) for (const name of ['sink', 'wave', 'palms', 'earHeart']) part[name] ??= still;
+for (const part of Object.values(PARTS)) for (const name of ['sink', 'wave', 'palms', 'earHeart', 'parasol']) part[name] ??= still;
 
 /** The part of the song and the second inside it; the second chorus is danced like the first. */
 export function partAt(t) {
   const n = beatAt(t);
+  if (t < CLIP.from) return [PARTS.open, t];
+  if (t > CLIP.to) return [PARTS.close, t];
   if (n < 17.5) return [PARTS.intro, t];
   if (n < 41.4) return [PARTS.chorus, t];
   if (n < CHORUS_2 - .5) return [PARTS.verse, t];
@@ -115,6 +149,16 @@ function travel(list, t, size) {
   return { x, y, air, crouch };
 }
 
+/** How high she floats: down in the opening (slower and slower), up in the ending; 0 during the song. */
+export function floatAt(t) {
+  if (t < AIR.cut) return 8.6 - .5 * (t - FILM.from);
+  if (t < AIR.land) return 3.5 * (1 - (t - AIR.cut) / (AIR.land - AIR.cut)) ** 1.4;
+  if (t < AIR.off) return 0;
+  const gone = t - AIR.off;
+  return t < AIR.sky ? 1.05 * (gone - (1 - Math.exp(-1.5 * gone)) / 1.5) : 6 + .48 * (t - AIR.sky);
+}
+const drift = t => .26 * Math.sin(t * 1.25) * smooth(floatAt(t) / 2.2);
+
 // "Lari-lari": small steps on a ring round the giant flower, two to a beat, each `STEP` long.
 const RING = 1.74, STEP = .56, RUN_FROM = beat(41.4), RUN_TO = beat(45.75);
 export const running = t => t >= RUN_FROM && t < RUN_TO;
@@ -124,7 +168,7 @@ function run(t) {
 }
 
 const within = (t, a, b, edge = .09) => smooth((t - a) / edge) * (1 - smooth((t - b + edge) / edge));
-const SUNG = LINES.filter(line => !line.text.startsWith('(Prok')).flatMap(line => line.syllables);
+const SUNG = LINES.filter(line => !line.text.startsWith('(Prok')).flatMap(line => (line.text.startsWith('Satu') ? line.syllables.slice(-1) : line.syllables));
 /** How far the mouth is open: a small opening on every sung syllable. */
 const singing = t => SUNG.reduce((open, at) => Math.max(open, smooth((t - at + .05) / .07) * (1 - smooth((t - at - .09) / .14))), 0);
 const clapped = (claps, t) => claps.reduce((shut, at) => Math.max(shut, smooth((t - at + .1) / .1) * (1 - smooth((t - at - .03) / .14))), 0);
@@ -134,25 +178,27 @@ export function poseAt(t, { calm = false } = {}) {
   const [part, own] = partAt(t), size = calm ? .3 : 1, go = travel(part.hops, own, size), before = travel(part.hops, own - .13, size);
   const phase = beatAt(own), amount = part.sway(own)[0] * size, swing = Math.sin(Math.PI * phase) * amount;
   const ring = running(t) ? run(t) : null;
-  const bounce = .026 * (1 - Math.cos(TURN * phase)) / 2 * size * (1 - go.air);
+  const bounce = .026 * (1 - Math.cos(TURN * phase)) / 2 * size * (1 - go.air) * (t < CLIP.from || t > CLIP.to ? 0 : 1);
   const right = [...part.right(own)], left = [...part.left(own)];
   const waving = part.wave(own)[0] * Math.sin(Math.PI * phase * 1.5) * (calm ? .5 : 1);
   right[0] += waving * .09;
   if (part.claps) { const shut = clapped(part.claps, own) * part.palms(own)[0]; for (const hand of [right, left]) { hand[0] = mix(hand[0], .035, shut); hand[2] += .03 * shut; } }
   if (ring) { const pump = Math.sin(Math.PI * ring.steps) * .13; right[2] += pump; left[2] -= pump; }
+  const high = floatAt(t), falls = high - (t - .13 < AIR.cut && t >= AIR.cut || t - .13 < AIR.sky && t >= AIR.sky ? high + .06 * (t < 0 ? 1 : -1) : floatAt(t - .13)), air = Math.max(go.air, smooth(high / .5));
+  const landing = t < 0 ? smooth((t - AIR.land + .1) / .15) * (1 - smooth((t - AIR.land - .15) / .3)) * .1 : smooth((t - AIR.off + .4) / .3) * (1 - smooth((t - AIR.off) / .15)) * .1;
   const spin = (part.yaw(own + .02)[0] - part.yaw(own - .1)[0]) * (ring ? 0 : 1);
   const joy = Math.max(0, ...part.joy.map(([a, b]) => within(own, beat(a), beat(b))));
   const wink = part.wink ? within(own, beat(part.wink[0]), beat(part.wink[1])) : 0;
   return {
-    x: ring ? ring.x : go.x, z: ring ? ring.z : 0, y: go.y - part.sink(own)[0], yaw: ring ? ring.yaw : part.yaw(own)[0] * (calm ? 0 : 1), air: go.air, hidden: part.sink(own)[0] > 0,
-    steps: ring ? ring.steps : null, stride: STEP, dip: go.crouch * size + bounce + (ring ? .05 + .02 * Math.cos(TURN * ring.steps) : 0),
-    hips: swing * .05, lean: -swing * .07 + (go.x - before.x) * -.35, pitch: go.crouch * size * 1.6 + (ring ? .2 : 0),
+    x: ring ? ring.x : go.x + drift(t) * size, z: ring ? ring.z : 0, y: go.y + high - part.sink(own)[0], yaw: ring ? ring.yaw : part.yaw(own)[0] * (calm ? 0 : 1), air, parasol: part.parasol(own)[0], kick: smooth(high / .8) * size, time: t, hidden: part.sink(own)[0] > 0,
+    steps: ring ? ring.steps : null, stride: STEP, dip: (go.crouch + landing) * size + bounce + (ring ? .05 + .02 * Math.cos(TURN * ring.steps) : 0),
+    hips: swing * .05, lean: -swing * .07 + (go.x - before.x) * -.35 + (drift(t) - drift(t - .2)) * size * 1.2, pitch: go.crouch * size * 1.6 + (ring ? .2 : 0),
     right: [-right[0] + swing * .05, right[1], right[2]], left: [left[0] + swing * .05, left[1], left[2]],
-    fingers: part.fingers ? part.fingers(own)[0] : 5, facing: part.facing(own)[0], palms: part.palms(own)[0],
+    facing: part.facing(own)[0], palms: part.palms(own)[0],
     // While she runs she looks over to the viewer.
     headYaw: ring ? Math.max(-.75, Math.min(.75, -ring.yaw * .55)) : part.headYaw(own)[0], headPitch: part.headPitch(own)[0], headRoll: part.headRoll(own)[0] + swing * .07,
     // What hangs loose follows a moment later: sideways, and up when she comes down.
-    drag: [go.x - before.x + (swing * .05 - Math.sin(Math.PI * (phase - .25)) * amount * .05) * 2, go.y - before.y - Math.min(.12, Math.abs(spin) * .12)],
+    drag: [go.x - before.x + (drift(t) - drift(t - .13)) * size + (swing * .05 - Math.sin(Math.PI * (phase - .25)) * amount * .05) * 2, go.y - before.y + falls - Math.min(.12, Math.abs(spin) * .12)],
     blow: ring ? .32 : Math.min(.3, Math.abs(spin) * .2), earHeart: part.earHeart(own)[0],
     joy, blink: Math.max(0, ...part.blink.map(n => within(own, beat(n), beat(n) + .2, .07))), wink, mouth: singing(t),
   };

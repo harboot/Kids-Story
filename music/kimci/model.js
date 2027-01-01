@@ -4,6 +4,7 @@
 // She stands on y 0 and faces +z; her own right hand is at -x.
 import * as THREE from '../../vendor/three.module.min.js';
 import { smooth } from '../../core/story-timeline.js';
+import { createParasol } from './parasol.js';
 import { createMold, sheet, strand } from '../mold.js';
 
 const { Group, Mesh, Vector3, Quaternion, Matrix4 } = THREE;
@@ -59,7 +60,7 @@ export function createKimci() {
     part(upper, `${name} sleeve`, createMold().loft(INK.dress, [[-.25, .1, .1], [-.2, .112, .11], [-.08, .085, .085], [.02, .055, .055]], 10));
     part(fore, `${name} cuff`, createMold().loft(INK.tights, [[-.24, .044, .042], [0, .058, .056]], 8).fur(INK.fur, -.215, .047, .045, .036, 8));
     part(hand, `${name} palm`, createMold().smooth(INK.skin, [0, -.045, 0], [.05, .056, .03]), soft);
-    hand.scale.setScalar(1.3); // large enough to read the counting on a phone
+    hand.scale.setScalar(1.3); // large enough to read on a phone
     const tip = (x, y, long, turn) => {
       const finger = group(hand, x, y, 0);
       finger.rotation.z = turn;
@@ -67,9 +68,9 @@ export function createKimci() {
       return finger;
     };
     const thumb = tip(side * -.044, -.035, .05, side * -.75);
-    // From the one next to the thumb outwards: 1, 2, 3 on the counting hand.
-    const fingers = FINGERS.map((x, i) => tip(side * x, -.086, i === 1 ? .086 : i === 3 ? .066 : .08, side * x * 3));
-    return { side, upper, fore, hand, thumb, fingers };
+    thumb.rotation.x = .1;
+    FINGERS.forEach((x, i) => { tip(side * x, -.086, i === 1 ? .086 : i === 3 ? .066 : .08, side * x * 3).rotation.x = .12; });
+    return { side, upper, fore, hand };
   });
   const legs = [-1, 1].map(side => {
     const thigh = group(object, 0, 0, 0), shin = group(object, 0, 0, 0), foot = group(object, 0, 0, 0), name = side < 0 ? 'right' : 'left';
@@ -140,6 +141,9 @@ export function createKimci() {
     return { side, bend: bendable(mesh) };
   });
 
+  const parasol = createParasol();
+  parasol.rotation.order = 'ZXY';
+  chest.add(parasol);
   const S = new Vector3(), H = new Vector3(), E = new Vector3(), dir = new Vector3(), hinge = new Vector3(), side = new Vector3(), y = new Vector3(), x = new Vector3(), z = new Vector3();
   const basis = new Matrix4();
   const aim = (q, from, to, ref) => {
@@ -182,13 +186,18 @@ export function createKimci() {
       // Along the forearm, or (facing 1) fingers up and spread toward the viewer.
       up.subVectors(H, E).normalize().multiplyScalar(1 - pose.facing * .5).addScaledVector(UP, pose.facing);
       aim(arm.hand.quaternion, ZERO, up, hinge.normalize().lerp(palm.set(Math.cos(pose.palms * Math.PI / 2), 0, arm.side * Math.sin(pose.palms * Math.PI / 2)), pose.facing));
-      const shown = arm.side < 0 ? pose.fingers : 4.2;
-      arm.fingers.forEach((finger, i) => { finger.rotation.x = 2.5 * (1 - Math.max(0, Math.min(1, shown - i))) + .12; });
-      arm.thumb.rotation.x = arm.side < 0 ? 1.1 * (1 - Math.max(0, Math.min(1, shown - 3.5))) : .1;
+      if (arm.side > 0) parasol.position.copy(H);
     }
+    // The flower stays over her head whatever her chest does.
+    parasol.visible = pose.parasol > .01;
+    parasol.scale.setScalar(Math.max(.01, pose.parasol));
+    parasol.rotation.set(-.17 - chest.rotation.x, pose.time * .12, .18 - pose.lean * .6);
     for (const leg of legs) {
       const tuck = pose.air * .1, ankle = [leg.side * .105, ANKLE + tuck, -tuck * .5];
       let toes = pose.air * .5;
+      // In the air her legs swing a little, one after the other.
+      ankle[2] += pose.kick * .09 * Math.sin(pose.time * 2.1 + (leg.side < 0 ? 0 : 2.2));
+      ankle[1] += pose.kick * .03 * (1 + leg.side * Math.sin(pose.time * 1.3));
       if (pose.steps !== null) {
         // One foot stands still on the ground while the body passes over it, the other swings forward.
         const half = ((pose.steps + (leg.side < 0 ? 1 : 0)) % 2 + 2) % 2, reach = pose.stride / 2;

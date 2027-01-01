@@ -3,6 +3,7 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { smooth } from '../../core/story-timeline.js';
 import { createMold, sheet, strand } from '../mold.js';
+import { floatAt } from './dance.js';
 import { toWorld } from './shots.js';
 
 const BLACK = 0x251d22, WHITE = 0xffffff;
@@ -139,7 +140,8 @@ export function createCreatures(scene, groundAt) {
   /** A fairy's flight in the shot's space: wide loops beside and above Kimci, never before her face. */
   const flight = (i, t) => {
     const side = i === 0 ? -1 : i === 1 ? 1 : Math.sin(t * .35) > 0 ? 1 : -1, a = t * (.75 + i * .12) + i * 2.1;
-    return i === 2 ? [Math.sin(a * .7) * 1.15, 2.85 + Math.sin(a * 1.6) * .16, -.35 + Math.cos(a * .7) * .5] : [side * (.98 + .2 * Math.sin(a)), 1.9 + .42 * Math.sin(a * 1.3 + 1), -.75 + .25 * Math.cos(a)];
+    const up = floatAt(t);
+    return i === 2 ? [Math.sin(a * .7) * 1.15, up + 2.85 + Math.sin(a * 1.6) * .16, -.35 + Math.cos(a * .7) * .5] : [side * (.98 + .2 * Math.sin(a)), up + 1.9 + .42 * Math.sin(a * 1.3 + 1), -.75 + .25 * Math.cos(a)];
   };
 
   const spot3 = new THREE.Object3D(), flap = new THREE.Object3D(), matrix = new THREE.Matrix4();
@@ -165,7 +167,7 @@ export function createCreatures(scene, groundAt) {
       for (let i = 0; i < count; i++) {
         // Half of them fly in the shot, the others live in the clearing.
         const a = t * (.5 + (i % 5) * .07) + i * 1.9, near = i < 8, side = i % 2 ? 1 : -1;
-        const own = near ? [side * (1 + .5 * Math.sin(a) + (i % 4) * .22), .8 + (i % 4) * .5 + .25 * Math.sin(a * 2.3), -.9 - (i % 3) * .5 + .4 * Math.cos(a * 1.2)] : [Math.sin(i * 2.4) * (3 + i * .3) + Math.sin(a) * .8, 1.1 + .5 * Math.sin(i) + .3 * Math.sin(a * 2), Math.cos(i * 2.4) * (3 + i * .3) + Math.cos(a) * .8];
+        const own = near ? [side * (1 + .5 * Math.sin(a) + (i % 4) * .22), floatAt(t) + .8 + (i % 4) * .5 + .25 * Math.sin(a * 2.3), -.9 - (i % 3) * .5 + .4 * Math.cos(a * 1.2)] : [Math.sin(i * 2.4) * (3 + i * .3) + Math.sin(a) * .8, 1.1 + .5 * Math.sin(i) + .3 * Math.sin(a * 2), Math.cos(i * 2.4) * (3 + i * .3) + Math.cos(a) * .8];
         spot3.position.set(...(near ? toWorld(shot.spot, ...own) : own));
         spot3.rotation.set(-.45, a * 1.3 + i, 0);
         spot3.scale.setScalar(.95 + (i % 3) * .22);
