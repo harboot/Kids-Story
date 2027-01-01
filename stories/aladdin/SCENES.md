@@ -41,7 +41,8 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 - `desert-land.js` — pelengkap gurun (jalan tua, pohon, obor, kafilah) dan `sandHeight`, tinggi pasir.
 - `desert.js` — `createDesert` (pasir, batu merah, kemah penyihir) dan pintu batu: `door.open`, `door.glow`, `door.shake` (0..1).
   `lamp.js` — `createLamp`, lampu tua untuk semua scene. `wonders.js` — percikan sihir, balon pikiran, dan tiga kejutan scene 2.
-- `cavern.js` — `createCavern` (gua, lima pohon permata, `lights` per pohon, `beam`), untuk scene 3 dan 4. `jewels.js` — kupu-kupu permata,
+- `cavern.js` — `createCavern` (gua, lima pohon permata, `lights` per pohon, `beam`), untuk scene 3 dan 4.
+  `cavern-land.js` — bagian gua yang jauh (lebih dari 12,4 dari tengah) dan `caveHeight`, tinggi lantainya. `jewels.js` — kupu-kupu permata,
   cincin kristal, dan sinar lampu.
 - `smoke.js` — gambar dari asap dan awan tunggangan (scene 4).
 - `rooftop.js` — `createRooftop` (teras, atap kota, lentera, bintang; istana dari `city.js`). `feast.js` — meja, hidangan, dan tiga kejutan scene 5.
@@ -71,7 +72,7 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 
 ### Scene 3: The Jewel Garden (`jewel-garden`)
 
-- Lampu tua adalah satu objek yang berpindah dari `Lamp stand` ke tangan kanan (`carry()`), setelah semua sendi digerakkan. Setelah pembukaan
+- Lampu tua adalah satu objek yang berpindah dari `Lamp stand` ke tangan kanan (`carry()`), setelah semua sendi digerakkan. Di mode Main
   Aladdin selalu memegangnya (`palm` = 1), jadi aksi baru tidak boleh memakai tangan kanan tanpa mengatur `over`.
 - Kristal cincin yang terlalu dekat dengan tempat lampu dilewati otomatis.
 

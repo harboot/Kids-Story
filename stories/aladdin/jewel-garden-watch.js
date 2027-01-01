@@ -1,23 +1,23 @@
-import { createFilm, timeMap } from '../../core/story-watch.js';
+// The film of scene 3 (docs/WATCH.md): down the stairs, the garden where jewels grow, and the
+// old lamp in its sunbeam. jewel-garden-scene.js plays its steps in these same seconds.
+import { createFilm } from '../../core/story-watch.js';
 
-export const GARDEN_FILM = Object.freeze({ end: 70 });
-// Give each discovery its own shot while keeping quick movements at their own pace.
-const pace = [[0,0], [10,2.55], [20,3.45], [30,5.48], [40,6.95], [46,7.5], [47.25,8.5], [50,8.85], [60,11.62], [70,13.4]];
-const storyTime = timeMap(pace);
-export const GARDEN_STEPS = timeMap(pace.map(([film, story]) => [story, film]));
+/** When each line and its shot starts (seconds). */
+export const GARDEN_FILM = Object.freeze({ stairs: 0, trees: 7, ruby: 14.5, water: 22, think: 29.5, beam: 37, lamp: 43.5, lift: 50.5, rays: 58, mine: 65.5, end: 73 });
+const F = GARDEN_FILM;
 
-export function createJewelGardenFilm({ resetPose, render }) {
+export function createJewelGardenFilm({ at, start }) {
   const shots = [
-    { at: 0, look: [3.86, 1.4, 5.05], angle: -0.78, distance: 4.55, height: 1.06 },
-    { at: 10, look: [-5.46, 2.63, -7.64], angle: 0.38, distance: 5.6, height: 1.04 },
-    { at: 20, look: [3.35, 2.7, -9], angle: -0.02, distance: 8.2, height: 1, drift: .08, push: .08 },
-    { at: 30, look: [-0.34, 1.4, 0.42], angle: 0.36, distance: 4.65, height: 1.06 },
-    { at: 40, look: [-0.71, 1.25, -0.17], angle: 0.19, distance: 3.95, height: 0.86 },
-    { at: 50, look: [0.04, 1.87, -0.05], angle: -0.24, distance: 4.45, height: 0.63 },
-    { at: 60, look: [0, 1.45, 0], angle: 0.16, distance: 4.15, height: 0.92 },
+    { at: F.stairs, look: [10.1, 1.8, 10.1], angle: -2.5, distance: 6, height: .4 },
+    { at: F.trees, look: [-.5, 2.1, -4.6], angle: .28, distance: 8.8, height: .7 },
+    { at: F.ruby, look: [-5, 1.9, -6.8], angle: 1.25, distance: 4.9, height: .4 },
+    { at: F.water, look: [-8.6, 1.25, 2.1], angle: 1.28, distance: 4.5, height: .7 },
+    { at: F.think, look: [-3.1, 1.5, 2.5], angle: .42, distance: 3.6, height: .3 },
+    { at: F.beam, look: [-.9, 1.75, .1], angle: .3, distance: 5.4, height: .7 },
+    { at: F.lamp, look: [-.65, 1.35, -.25], angle: .62, distance: 3.5, height: .5 },
+    { at: F.lift, look: [0, 1.75, 0], angle: -.2, distance: 4, height: .3 },
+    { at: F.rays, look: [0, 2.3, -1], angle: .3, distance: 7, height: 1 },
+    { at: F.mine, look: [0, 1.5, 0], angle: -.12, distance: 3.9, height: .4 },
   ];
-  return createFilm({
-    duration: GARDEN_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .14, start: resetPose,
-    act(t, passed) { render(storyTime(t), cue => passed(GARDEN_STEPS(cue))); },
-  });
+  return createFilm({ drift: .18, duration: F.end, shots, captionTimes: Object.values(F).slice(0, -1), act: at, start });
 }

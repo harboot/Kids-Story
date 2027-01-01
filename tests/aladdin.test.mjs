@@ -10,9 +10,9 @@ import { DOOR_CLOSE_UPS, DOOR_LAYOUT, DOOR_POSE, DOOR_STEPS as D, TRICKS as DOOR
 import { BAZAAR_FILM } from '../stories/aladdin/bazaar-watch.js';
 import { DOOR_FILM } from '../stories/aladdin/stone-door-watch.js';
 import { DESERT } from '../stories/aladdin/desert.js';
-import { GARDEN_POSE, GARDEN_STEPS as G, TRICKS as GARDEN_TRICKS, TRICK_CINEMATICS as GARDEN_CINEMATICS, gardenGround } from '../stories/aladdin/jewel-garden-scene.js';
+import { GARDEN_CLOSE_UPS, GARDEN_POSE, GARDEN_STEPS as G, TRICKS as GARDEN_TRICKS, TRICK_CINEMATICS as GARDEN_CINEMATICS, gardenGround } from '../stories/aladdin/jewel-garden-scene.js';
 import { GENIE_LAYOUT, GENIE_POSE, GENIE_STEPS as H, TRICKS as GENIE_TRICKS, TRICK_CINEMATICS as GENIE_CINEMATICS, genieGround } from '../stories/aladdin/hello-genie-scene.js';
-import { GARDEN_STEPS as gardenTime } from '../stories/aladdin/jewel-garden-watch.js';
+import { GARDEN_FILM } from '../stories/aladdin/jewel-garden-watch.js';
 import { GENIE_STEPS as genieTime } from '../stories/aladdin/hello-genie-watch.js';
 import { FEAST_POSE, FEAST_STEPS as F, TRICKS as FEAST_TRICKS, TRICK_CINEMATICS as FEAST_CINEMATICS, feastGround } from '../stories/aladdin/big-feast-scene.js';
 import { FEAST_STEPS as feastTime } from '../stories/aladdin/big-feast-watch.js';
@@ -40,7 +40,7 @@ import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkCol
 // The magician is taller than Aladdin because of his hat, and the genie is a giant,
 // so both are measured as scenery.
 checkScaleAndTempo(story, { retap: true, main: 'aladdin', scenery: /^(cloth-stall|spice-stall|lantern-stall|fruit-cart|fountain|dove-tower|dye-pots|bread-oven|clay-jars|camel|magician|stone-door|tent|campfire|pond|foxes|balancing-stones|desert-flowers|dust-whirl|lizard|falcon|(ruby|sapphire|emerald|amber|pearl)-tree|treasure-chest|geode|crystal-pool|glow-mushrooms|crystal-organ|bats|lamp-stand|genie|feast-table|stork|laundry|roof-cats|orange-trees|roof-drums|kite|pillows|samovar|elephant|peacock|rose-arch|pavilion|gazelles|lotus-pond|turtles|butterfly-bush|palace|donkey-cart|firefly-tree|crickets|star-globe|moon-flowers|moon-well|hedgehogs|sheep|moon-clock|harp|armour|mice|candles|vases|hourglass|fishbowl|cauldron|owl|spell-books|potions|crystal-ball|snake-basket|cactus-choir|jerboas|sleeping-camel|guests|party-cake|lantern-boat|swan-boat|frog-band|lotus-light|dolphins|party-camel|party-boat-\d+|easel|paint-table|library|parrot|treasure)$/ });
-for (const id of ['bazaar', 'stone-door']) checkColorMerge(story, id);
+for (const id of ['bazaar', 'stone-door', 'jewel-garden']) checkColorMerge(story, id);
 checkMergeSafety(story);
 test('every scene has its own music for several instruments, with changing sections', () => checkBandMusic(story, MUSIC, { beatsPerBar: 4 }));
 for (const scale of [1, PORTRAIT_SCALE]) test(`bazaar: the cameras clear the stalls, the people and the houses (scale ${scale})`, () => {
@@ -52,7 +52,7 @@ for (const scale of [1, PORTRAIT_SCALE]) test(`stone-door: the cameras clear the
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`jewel-garden: the cameras clear the trees and the cave (scale ${scale})`, () => {
-  for (const plan of [...Object.values(GARDEN_CINEMATICS)]) assertCameraClear(plan, gardenGround, 30, scale, GARDEN_POSE);
+  for (const plan of [...Object.values(GARDEN_CINEMATICS), ...Object.values(GARDEN_CLOSE_UPS)]) assertCameraClear(plan, gardenGround, 30, scale, GARDEN_POSE);
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`hello-genie: the cameras clear the genie and the cave (scale ${scale})`, () => {
@@ -156,7 +156,7 @@ test('bazaar: ribbons, the star cloth and the yarn take turns, and all are put a
   b.loader.unload();
 });
 
-for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], 0, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], 0, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], G.settle, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], H.settle, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], F.settle, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], K.settle, COURT_TRICKS], [6, 'new-palace', ['Aladdin', 'Mother', 'Genie'], N.settle, PALACE_TRICKS], [7, 'lamp-gone', ['Aladdin', 'Magician', 'Old lamp', 'Paint brush', 'Palette'], Q.settle, GONE_TRICKS], [8, 'sleepy-magician', ['Aladdin', 'Princess Badra', 'Magician', 'Old lamp'], W.settle, SLEEPY_TRICKS], [9, 'lantern-party', ['Aladdin', 'Princess Badra', 'Mother', 'Magician', 'Own lantern'], Y.settle, PARTY_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
+for (const [index, id, names, settle, tricks] of [[0, 'bazaar', ['Aladdin', 'Carried roll 1', 'Carried roll 3'], 0, TRICKS], [1, 'stone-door', ['Aladdin', 'Magician', 'Door half'], 0, DOOR_TRICKS], [2, 'jewel-garden', ['Aladdin', 'Old lamp'], 0, GARDEN_TRICKS], [3, 'hello-genie', ['Aladdin', 'Old lamp', 'Stone slab'], H.settle, GENIE_TRICKS], [4, 'big-feast', ['Aladdin', 'Mother'], F.settle, FEAST_TRICKS], [5, 'princess', ['Aladdin', 'Princess Badra', 'Gift jewel'], K.settle, COURT_TRICKS], [6, 'new-palace', ['Aladdin', 'Mother', 'Genie'], N.settle, PALACE_TRICKS], [7, 'lamp-gone', ['Aladdin', 'Magician', 'Old lamp', 'Paint brush', 'Palette'], Q.settle, GONE_TRICKS], [8, 'sleepy-magician', ['Aladdin', 'Princess Badra', 'Magician', 'Old lamp'], W.settle, SLEEPY_TRICKS], [9, 'lantern-party', ['Aladdin', 'Princess Badra', 'Mother', 'Magician', 'Own lantern'], Y.settle, PARTY_TRICKS]]) test(`${id}: nothing jumps between frames, from the opening through the three tricks`, () => {
   const b = open(index), things = names.map(b.find), nodes = []; b.scene.scene.traverse(node => { if (!node.isMesh && !node.name.startsWith('Carried')) nodes.push(node); });
   const last = things.map(node => node.position.clone()), turns = nodes.map(node => node.quaternion.clone());
   const watch = (seconds, label) => { for (let frame = 0; frame < seconds * 60; frame++) {
@@ -223,10 +223,10 @@ test('stone-door: the camp stays off the ring where the camera turns, and reduce
 test('jewel-garden: he finds the lamp on its stand, and it stays in his hand; twice', () => {
   const b = open(2), lamp = b.find('Old lamp'), hand = new THREE.Vector3(), near = () => { b.find('Aladdin').updateWorldMatrix(true, true); return lamp.position.distanceTo(b.find('rightWrist').getWorldPosition(hand)); };
   for (let play = 0; play < 2; play++) {
-    const to = filmTo(b.scene, gardenTime);
+    const to = filmTo(b.scene);
     to(G.reach[0]); assert.ok(lamp.position.distanceTo(new THREE.Vector3(CAVERN.stand[0], CAVERN.standTop, CAVERN.stand[1])) < .01, 'on the stand');
-    to((G.lift[0] + G.lift[1]) / 2); assert.ok(lamp.position.y > 2.1 && b.find('Lamp rays').visible, 'over his head');
-    to(G.settle); assert.ok(near() < .2 && !b.find('Lamp rays').visible, 'on his hand');
+    to(G.shine[0] + 4); assert.ok(lamp.position.y > 2.1 && b.find('Lamp rays').visible, 'over his head');
+    to(GARDEN_FILM.end - 1); assert.ok(near() < .2 && !b.find('Lamp rays').visible, 'on his hand');
     b.scene.reset();
     assert.ok(!b.scene.watch.playing && b.target('aladdin').cinematic(), 'Play tap is available after Watch');
   }
@@ -235,7 +235,7 @@ test('jewel-garden: he finds the lamp on its stand, and it stays in his hand; tw
 
 test('jewel-garden: the butterfly, the crystals and the light take turns, and he keeps the lamp', () => {
   const b = open(2), hero = b.target('aladdin'), shown = { butterfly: 'Jewel butterfly', crystals: 'Crystal ring', rays: 'Lamp rays' };
-  b.run(G.settle + 1);
+  b.run(1);
   for (const name of [...GARDEN_TRICKS.order, GARDEN_TRICKS.order[0]]) {
     assert.equal(hero.cinematic(), GARDEN_CINEMATICS[name]); hero.onTap({}); b.run(3);
     for (const [other, thing] of Object.entries(shown)) assert.equal(b.find(thing).visible, other === name, `${name}: ${thing}`);
