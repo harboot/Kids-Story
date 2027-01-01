@@ -59,6 +59,8 @@ static solid meshes of a group into one InstancedMesh per geometry), `path-mover
 (registers the offline service worker `sw.js`, which `scripts/generate-sw.mjs`
 generates; Kids-World's release-based PWA was not copied).
 
+The Watch button gives a one-time, three-pulse CSS hint after a new Watch scene is fully revealed; it cancels on Watch, navigation or hiding and respects reduced motion.
+
 The story shell resets the active scene each time the opening cinematic plays (scene
 start and the replay button), so a scene's own opening actions start again with the
 camera. A cinematic with world angles (`absolute`) turns the short way from key to key,

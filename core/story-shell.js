@@ -101,6 +101,15 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   // Watch mode (core/story-watch.js): { clock, captions } while the scene's film plays.
   const watchButton = $('#watch-story'), watchCaption = $('#watch-caption');
   let watching = null;
+  // Only a newly mounted Watch scene may request the short visual hint. Playback
+  // resets, language changes and returning from a menu do not queue it again.
+  let watchHintPending = false;
+  function cancelWatchHint() {
+    replayButton.removeAttribute('data-watch-hint');
+  }
+  replayButton.addEventListener('animationend', event => {
+    if (event.animationName === 'watch-button-pulse') cancelWatchHint();
+  });
   const narrationNotice = document.createElement('p');
   narrationNotice.id = 'watch-narration-notice';
   narrationNotice.setAttribute('role', 'status');
@@ -162,6 +171,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   }
   function startWatching() {
     if (!active?.watch || drone || ar.busy) return;
+    watchHintPending = false;
+    cancelWatchHint();
     watching = { clock: 0, captions: [] };
     root.setAttribute('data-watch', '');
     watchCaption.hidden = false;
@@ -520,6 +531,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       if (active?.ambient) audio.setListener(null);
       active = scene;
       firstRenderedScene = null;
+      cancelWatchHint();
+      watchHintPending = Boolean(scene?.watch && !scene.reading && !drone && !reducedMotion());
       view.sceneChanged(); // also release old render lists when entering reading or clearing
       refreshARButton();
       badge.hide();
@@ -636,6 +649,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   function syncPlayback() {
     const playing = root.dataset.state === 'playing' && !document.hidden && !pageSuspended &&
       !menuOpen() && !ar.busy && !display.lost;
+    if (!playing) cancelWatchHint();
     if (audioPlaying !== playing) {
       audioPlaying = playing;
       audio.setPlaying(playing);
@@ -682,6 +696,12 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
         loop.resetClock();
         meter.reset();
         view.resetGraphicsSamples();
+      }
+      // Wait until the freshly rendered scene is fully revealed. The CSS delay
+      // starts here, not while a scene is still loading or covered by a fade.
+      if (watchHintPending && !fade.active && !watching && !menuOpen()) {
+        watchHintPending = false;
+        if (!reducedMotion()) replayButton.setAttribute('data-watch-hint', '');
       }
       meter.sample(stamp, view.readMetrics, active.scene, fps, sceneMetrics);
       view.sampleGraphics(stamp, fps === ACTIVE_FPS && !fade.active);
@@ -924,7 +944,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     else playIntro();
   });
   function navigateScene(direction) {
-    if (manager.navigate(direction)) { taps.cancel(); orbit?.release(); }
+    if (manager.navigate(direction)) { watchHintPending = false; cancelWatchHint(); taps.cancel(); orbit?.release(); }
   }
   prev.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') navigateScene(-1); });
   next.addEventListener('click', () => { if (!ar.busy && root.dataset.state === 'playing') navigateScene(1); });

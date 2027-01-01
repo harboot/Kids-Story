@@ -116,6 +116,7 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
     picker:{open:false}, puzzleOpen:false, ar:{busy:false,state:'idle'}, display:{lost:false}, audioPlaying:false,
     active:{reading:false,ambient:{update:(dt,enabled)=>calls.push(['ambient',dt,enabled])}},
     audio:{setPlaying: value=>played.push(value), setARActive: value=>calls.push(['arAudio',value])}, watchNarration:{setPlaying:value=>narrated.push(value)}, taps:{cancel:()=>calls.push('cancel')},
+    cancelWatchHint:()=>calls.push('cancelWatchHint'),
     orbit:{release:()=>calls.push('release')}, loop:{sync:()=>calls.push('sync'),boost:()=>calls.push('boost')},
   };
   const sync=()=>runInNewContext(fn+'\nsyncPlayback();', context);
@@ -129,6 +130,7 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   assert.deepEqual(played,[true,false,true,false,true,false,true,false,true,false,true,false,true,false,true]);
   assert.deepEqual(narrated,played,'narration uses the same foreground gate');
   assert.equal(calls.filter(c=>c==='cancel').length,7);
+  assert.ok(calls.includes('cancelWatchHint'), 'foreground suspension clears the visual hint');
   assert.equal(calls.filter(c=>c==='boost').length,7);
   context.ar.busy=true; context.ar.state='active'; sync();
   assert.deepEqual(calls.filter(c=>Array.isArray(c)&&c[0]==='arAudio').at(-1), ['arAudio',true]);

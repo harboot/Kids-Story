@@ -63,6 +63,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #replay-cinematic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0;
   border-radius: 50%; background: #d9eef9; color: var(--accent); cursor: pointer; touch-action: manipulation; }
 #replay-cinematic:hover, #replay-cinematic:focus-visible { background: #c4e4f6; }
+/* One gentle, finite Watch hint; no additional timers or per-frame DOM work. */
+@keyframes watch-button-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 #ffd56a00; }
+  40% { transform: scale(1.10); box-shadow: 0 0 0 5px #ffd56aaa; }
+  82% { transform: scale(1); box-shadow: 0 0 0 11px #ffd56a00; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #story[data-state="playing"]:not([data-watch]) #replay-cinematic[data-watch-hint] {
+    animation: watch-button-pulse .95s ease-in-out 1s 3;
+  }
+}
 #story-title { margin: 4px 0 6px; font-size: clamp(18px, 2.4vw, 26px); line-height: 1.15; color: var(--accent); }
 #story-text { margin: 0; font-size: clamp(14px, 1.8vw, 19px); line-height: 1.4; }
 #story:not([data-state="playing"]) #story-card, #story:not([data-state="playing"]) #scene-navigation { display: none; }
