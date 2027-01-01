@@ -1,3 +1,4 @@
+import { closeUpPlan, createCloseUps } from '../../core/close-ups.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { addGroup } from '../../core/geometry.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
@@ -6,12 +7,15 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
+import { between } from '../../core/story-watch.js';
+import { createSunShadows } from '../../core/sun-shadows.js';
 import { createMice } from './animals.js';
 import { createStorySound } from './audio.js';
+import { createPart, playCues, stride, withCloseUps } from './blocking.js';
 import { cinderellaPose } from './camera.js';
 import { FOREST, createFawn, createForest, forestGround } from './forest.js';
 import { HARNESS, createGoldenCoach } from './golden-coach.js';
-import { createPumpkinFilm } from './pumpkin-watch.js';
+import { PUMPKIN_FILM as F, PUMPKIN_STEPS as S, createPumpkinFilm } from './pumpkin-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createPerson } from './people.js';
@@ -21,13 +25,11 @@ import { createSlipper } from './slipper.js';
 
 // Scene 8, "Only a Pumpkin": on the forest road the magic runs out. The golden coach is a
 // pumpkin again, the horses are mice, and the gown is her old dress; only one glass slipper
-// stays. The sun rises, and she walks home with it. Every tap on her is the next of three
+// stays. The sun rises, and she walks home with it (the film is in pumpkin-watch.js). Every tap on her is the next of three
 // wonders: the slipper makes a rainbow, the pumpkin rolls round her with a mouse on top, and
 // a fawn and three rabbits come to see her.
 export const PUMPKIN_LAYOUT = Object.freeze({ cinderella: Object.freeze({ x: 0, z: .3, yaw: .12 }), landing: Object.freeze([1.35, -1.5]), slipper: Object.freeze([1.05, -.75]) });
 const L = PUMPKIN_LAYOUT, K = FOREST.coach, DIR = [Math.sin(K.yaw), Math.cos(K.yaw)];
-export const PUMPKIN_STEPS = Object.freeze({ ride: [-1.2, 3.8], fading: [3.2, 4.8], shrink: [4.6, 5.9], change: 5.85, fall: [4.7, 6], sad: [6, 7.9], look: [6.2, 7.6], lift: [8, 8.9], walk: [9.3, 11.3], sun: [7.4, 13], joy: [11.6, 13], settle: 13.8 });
-const S = PUMPKIN_STEPS;
 export const pumpkinGround = forestGround;
 export const PUMPKIN_POSE = cinderellaPose([L.cinderella.x, L.cinderella.z], { orbitGround: pumpkinGround });
 /** Her wonders, in the order the taps play them. */
@@ -42,12 +44,19 @@ export const WONDER_CINEMATICS = Object.freeze({
   roll: view(9.8, { t: 1.6, look: [.3, 1, 0], angle: .15, distance: 6.2, height: 2 }, { t: 5, look: [0, 1, .2], angle: -.1, distance: 6.6, height: 2.2 }, { t: 8.2, look: [.4, 1.1, -.2], angle: .1, distance: 5.6, height: 1.5 }),
   friends: view(10, { t: 1.6, look: [-1.4, 1.1, -.4], angle: .25, distance: 6, height: 1.4 }, { t: 4.2, look: [-.2, 1, .5], angle: .1, distance: 4.6, height: 1.1 }, { t: 8, look: [-.4, 1.2, .1], angle: .12, distance: 5.2, height: 1.3 }),
 });
+/** Close-ups of what is small or far away. */
+const near = (look, angle, distance, height, more) => closeUpPlan({ look, angle, distance, height, from: PUMPKIN_POSE, ...more });
+export const PUMPKIN_CLOSE_UPS = Object.freeze({
+  pumpkin: near([K.x, .6, K.z], -.2, 3.3, 1.1), fawn: near([-7.4, 1, -4.6], .85, 3.5, .8), owl: near([-9, 2.7, .9], 1.5, 4, .2), sign: near([-6.4, 1.8, 5.9], 1.7, 3.4, .4), log: near([-4.6, .7, -7], .3, 3.8, 1.1), bluebells: near([7.2, .5, 6.2], -1.5, 3.3, 1.3),
+  squirrel: near([9.3, 2.6, 1.5], -1.45, 3, .2), rabbits: near([5.6, .4, 4.4], -1.3, 3, 1.2), mice: near([.85, .35, 1.1], .5, 2.4, 1.2),
+});
 const BANDS = [0xf07a7a, 0xf6a860, 0xf8e07a, 0x8cd88c, 0x7ab8f0, 0xb894ec];
 
 export function createPumpkinScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'pumpkin'), ...PUMPKIN_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, { sky: 0x9a90c8, fog: [34, 110], fogColor: 0xc4a4b8, hemisphere: [0xffe8e0, 0x84708c, 2.1], sun: { color: 0xffd8b0, intensity: 1.7, position: [-6, 9, 8] } });
+  scene.userData.renderProfile = 'daylight';
+  const { sun } = setupSceneLighting(THREE, scene, { sky: 0x9a90c8, fog: [34, 110], fogColor: 0xc4a4b8, hemisphere: [0xffe8e0, 0x84708c, 2.1], sun: { color: 0xffd8b0, intensity: 1.7, position: [-6, 9, 8] } });
   const sky = addSky(THREE, scene, { top: 0x3c4c94, mid: 0x9a8cc4, horizon: 0xffc49a, sun: { direction: [FOREST.sun[0], .1, FOREST.sun[1]], color: 0xfff0b8, size: 6.5 }, cloud: 0xf4b8b8, shade: 0x7a5478 }), disc = scene.getObjectByName('Sun'), risen = disc.position.y;
   const sound = createStorySound(audio), forest = createForest(THREE, scene, kit, { sound }), coach = createGoldenCoach(THREE, scene, kit, { ...K, sound }), fawn = createFawn(THREE, scene, kit, { x: FOREST.fawn[0], z: FOREST.fawn[1], yaw: 1, sound }), home = L.cinderella;
   const ragged = createPerson(THREE, scene, kit, 'cinderella', { ...home, sound, broom: false }), ball = createPerson(THREE, scene, kit, 'ball', { ...home, sound }), both = [ragged, ball], mice = createMice(THREE, scene, kit, { sound }), sparkles = createSparkles(THREE, scene, { count: 160, fog: false });
@@ -63,16 +72,18 @@ export function createPumpkinScene({ THREE, scene, audio }) {
   const longest = Math.max(...WONDERS.order.map(name => WONDERS[name].end)), wonder = createActionClock(longest, { onEnd() { rest(); } });
   let storyTime = 0, passed = () => false;
   const film = createPumpkinFilm({ resetPose, render(t, cues) { storyTime = t; passed = cues; } });
-  let next = 0, now = WONDERS.order[0], heading = home.yaw, trail = 0, time = 0, held = 1, loft = 0, spin = 0;
-  const ready = () => !film.playing && !wonder.active && !ragged.busy;
+  const closeUps = createCloseUps(), [LX, LZ] = L.landing, toSun = Math.atan2(...FOREST.sun);
+  const part = createPart([{ at: 0, x: LX, z: LZ, yaw: 0 }, { at: F.find, yaw: -.5 }, { at: F.lift + 3, yaw: .2 }, { at: F.sun, yaw: toSun + .35 }, { at: F.fawn, x: home.x, z: home.z, yaw: -1.1 }, { at: F.home, x: .9, z: -.5, yaw: .5 }, { at: S.walk[0], to: S.walk[1], x: -4.6, z: 4.4 }]);
+  let next = 0, now = WONDERS.order[0], heading = home.yaw, trail = 0, time = 0, held = 1, loft = 0, spin = 0, shadows = null;
+  const ready = () => !film.playing && !wonder.active && !ragged.busy && !closeUps.active;
   const story = {
     cinematic: () => (ready() ? WONDER_CINEMATICS[WONDERS.order[next]] : null),
     onTap() {
       if (!ready()) { sound('hello'); return; } // she is in the middle of something: a friendly answer
-      now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; heading = home.yaw; spin = 0; wonder.start();
+      now = WONDERS.order[next]; next = (next + 1) % WONDERS.order.length; heading = home.yaw; spin = 0; wonder.start(); closeUps.block(WONDER_CINEMATICS[now].duration);
     },
   };
-  const dressed = yes => { ragged.object.visible = !yes; ball.object.visible = yes; }, dawn = k => { disc.position.y = risen - 13 * (1 - k); };
+  const dressed = yes => { ragged.object.visible = !yes; ball.object.visible = yes; }, dawn = k => { disc.position.y = risen - 13 * (1 - k); forest.light = k; };
   const parkPumpkin = () => { coach.object.position.set(K.x, 0, K.z); coach.object.rotation.y = K.yaw; coach.roll = 0; };
 
   /** Everybody as they are during play: she hugs the slipper, the pumpkin lies by the road. */
@@ -82,30 +93,33 @@ export function createPumpkinScene({ THREE, scene, audio }) {
     mice.eat = mice.dance = mice.cheer = 0; mice.speed = 3.4; mice.go(atFeet); mice.crew.forEach(({ mouse }) => { mouse.visible = true; });
   }
 
+  const WAY = 26, CUES = [ // the coach comes from far down the road
+    [.05, () => sound('trot')], [2.6, () => sound('trot')], [5.2, () => sound('trot')], [S.fading[0] + .2, () => sound('fade')], [S.fading[0] + 2.4, () => sound('neigh')], [S.shrink[0], () => sound('fade')],
+    [S.change, () => sparkle(...spotOf, { amount: 50, sphere: 2, size: .17, tint: 0xfff0b0 })], [S.shrink[1] - .5, () => { sound('poof'); sparkle(K.x, .8, K.z, { amount: 34, sphere: 2, size: .17, tint: 0xffc070 }); for (const spot of HARNESS) { const [hx, hz] = aboard(...spot); sparkle(hx, .5, hz, { amount: 14, sphere: 1.4, size: .14, tint: 0xf4d8ff }); } }],
+    [F.mice + .5, () => sound('squeak')], [F.mice + 2.6, () => sound('scurry')], [F.dress + 1.4, () => sound('oh')], [F.sad + .6, () => sound('sigh')], [F.find + .4, () => { sound('glass'); sparkle(L.slipper[0], .2, L.slipper[1], { amount: 22, spread: .5, size: .1, tint: 0xc8f0ff }); }], [F.find + 3, () => sparkle(L.slipper[0], .2, L.slipper[1], { amount: 12, spread: .4, size: .09, tint: 0xffffff })],
+    [S.lift[1], () => { sound('glass'); sparkle(LX, 1.1, LZ + .4, { amount: 16, spread: .6, size: .11, tint: 0xc8f0ff }); }], [F.sun + .4, () => sound('robin')], [F.sun + 3, () => sound('dream')], [S.come[0], () => sound('fawn')], [S.come[1], () => sound('rabbits')], [S.come[1] + 1, () => sound('kind')], [S.walk[0], () => sound('steps')], [S.walk[0] + 2.4, () => sound('robin')], [S.walk[0] + 4.4, () => sound('squeak')],
+  ], spotOf = [LX, 1.1, LZ];
   function act(t, dt) {
-    const ride = 1 - (1 - Math.min(1, span(t, S.ride))) ** 2, back = 15 * (1 - ride), rolling = 1 - smooth(span(t, [2.6, 3.8])), fall = smooth(span(t, S.fall)), walked = smooth(span(t, S.walk)), [sx, sz] = aboard(0, 1.62, back), [lx, lz] = L.landing;
+    const during = (a, b, edge = .7) => between(t, a, b, edge), back = WAY * (1 - stride(span(t, S.ride), .3)), rolling = back > .02 ? Math.min(1, back / 2.5) : 0, fall = smooth(span(t, S.fall)), [sx, sz] = aboard(0, 1.62, back);
     coach.object.position.set(K.x - DIR[0] * back, 0, K.z - DIR[1] * back); for (const horse of coach.pair) horse.walk = rolling; for (const wheel of coach.wheels) wheel.rotation.x = -back / 1.4;
-    const gone = Math.max(0, Math.min(1, span(t, S.shrink))); coach.grow = 1 - gone; coach.awake = 1 - gone;
+    const gone = Math.max(0, Math.min(1, span(t, S.shrink))), flicker = .035 * during(S.fading[0], S.shrink[0], .4) * (1 + Math.sin(t * 11)); coach.grow = 1 - Math.max(gone, flicker); coach.awake = 1 - gone;
     // She sits on the coachman's seat, floats down with the last of the magic, and lands on her knees.
-    const x = lerp(lerp(sx, lx, fall), home.x, walked), z = lerp(lerp(sz, lz, fall), home.z, walked), up = seated * (1 - fall) + arc(fall, .5), walking = hold(t, [S.walk[0], S.walk[1] - .35], .35), riding = 1 - smooth(span(t, [4.6, 5.6]));
-    heading = t < 4.4 ? K.yaw : turnToward(heading, t < S.look[0] ? 0 : t < S.look[1] ? .95 : t < S.walk[0] ? -.25 : t < S.walk[1] - .1 ? Math.atan2(home.x - lx, home.z - lz) : home.yaw, dt, 2.6);
-    const kneel = hold(t, [5.6, S.lift[1] - .2], .6), pose = { weight: 1, x, z, yaw: heading, ride: riding, wave: hold(t, [.7, 2.2], .7), gasp: hold(t, [S.fading[0], S.fall[1] - .5], .7), kneel, droop: .85 * hold(t, S.sad, .6), walk: walking };
-    for (const one of both) { Object.assign(one.travel, pose); one.object.position.y = up; } dressed(t < S.change);
-    const T = ragged.travel, taken = smooth(span(t, S.lift)); held = taken; T.hug = taken; T.laugh = .5 * hold(t, S.joy, .5); slipper.visible = t > S.change;
+    const side = part.move(t, dt), on = t < S.fall[1]; heading = t < S.fall[0] ? K.yaw : on ? turnToward(heading, 0, dt, 2.6) : side.yaw;
+    const x = on ? lerp(sx, LX, fall) : side.x, z = on ? lerp(sz, LZ, fall) : side.z, up = on ? seated * (1 - fall) + arc(fall, .5) : 0, pose = {
+      weight: 1, x, z, yaw: heading, walk: on ? 0 : side.walk, ride: 1 - smooth(span(t, [S.fall[0], S.fall[0] + 1.2])), kneel: hold(t, S.kneel, .8), wave: during(1, 4, .7), joy: during(-1, S.fading[0]) + during(F.lift + 1.6, F.end + 1), gasp: Math.max(during(S.fading[0] + .4, S.fading[0] + 2.8, .6), during(S.shrink[0], S.fall[1] - .3, .5)), wow: during(S.fading[0], F.mice) + during(F.find + 1.4, S.lift[1]), look: -.5 * during(S.fading[0] + 2.6, F.shrink, .6),
+      sad: during(F.mice, F.find + 1.4), droop: Math.max(.55 * during(F.dress + .6, F.sad, .8), .85 * during(F.sad, F.find + .8, .8)), lean: .5 * during(F.find + 1, S.lift[1] + .4, .8), talk: during(F.sad + .5, F.sad + 2, .3) + during(F.home + .2, F.home + 2.4, .3), nod: during(F.home + .4, F.home + 2, .5), gaze: .3 * during(F.sun + 1, F.fawn - .3, .9),
+    };
+    for (const one of both) { resetTravel(one.travel); Object.assign(one.travel, pose); one.object.position.y = up; } dressed(t < S.change); spotOf[0] = x; spotOf[1] = up + 1.1; spotOf[2] = z;
+    const taken = smooth(span(t, S.lift)); held = taken; ragged.travel.hug = taken; slipper.visible = t > S.change;
     // Two mice were horses; the other four rode on the roof.
-    mice.speed = 9; if (t < S.shrink[0] + .4) mice.go(i => { if (i < 2) { const [mx, mz] = aboard(...HARNESS[i], back); return { x: mx, z: mz, yaw: K.yaw }; } const a = i / 4 * TAU, [mx, mz] = aboard(Math.sin(a) * .42, Math.cos(a) * .42, back); return { x: mx, y: 2.95, z: mz, yaw: K.yaw }; }); else if (t < S.walk[0]) { mice.speed = 2.6; mice.go(i => { const a = -2.4 + i * .5; return { x: lx + Math.sin(a) * 1.25, z: lz + Math.cos(a) * 1.25, yaw: a + Math.PI }; }); } else { mice.speed = 3.2; mice.go(atFeet); }
-    if (t < .05) mice.place(); mice.crew.forEach(({ mouse }, i) => { mouse.visible = i > 1 || t > S.shrink[1] - .5; }); mice.cheer = hold(t, S.joy, .4); dawn(smooth(span(t, S.sun)));
-    if (t < 6) { trail += dt * (t > S.fading[0] ? 60 : 24); while (trail >= 1) { trail -= 1; const a = t * 9 + trail * 5, [cx, cz] = aboard(Math.sin(a) * 1.2, Math.cos(a) * 1.4 - .4, back); sparkle(cx, .6 + 2.2 * Math.abs(Math.sin(a * 1.7)), cz, { amount: 1, spread: .5, speed: .5, size: .15, life: 1.1, tint: 0xffe08a }); } }
-    if (passed(.05) || passed(1.7)) sound('trot');
-    if (passed(S.fading[0])) sound('neigh');
-    if (passed(S.fading[0] + .7)) sound('fade');
-    if (passed(S.change)) sparkle(x, up + 1.1, z, { amount: 44, sphere: 2, size: .17, tint: 0xfff0b0 });
-    if (passed(S.shrink[1] - .4)) { sound('poof'); sparkle(K.x, .8, K.z, { amount: 34, sphere: 2, size: .17, tint: 0xffc070 }); for (const spot of HARNESS) { const [hx, hz] = aboard(...spot); sparkle(hx, .5, hz, { amount: 14, sphere: 1.4, size: .14, tint: 0xf4d8ff }); } }
-    if (passed(S.sad[0] + .4)) sound('sigh');
-    if (passed(S.lift[0] - .5)) { sound('glass'); sparkle(L.slipper[0], .2, L.slipper[1], { amount: 20, spread: .5, size: .11, tint: 0xc8f0ff }); }
-    if (passed(S.walk[0] + .1)) sound('steps');
-    if (passed(10.4)) sound('robin');
-    if (passed(S.joy[0])) sound('kind');
+    mice.speed = 9; if (t < S.shrink[0] + .6) mice.go(i => { if (i < 2) { const [mx, mz] = aboard(...HARNESS[i], back); return { x: mx, z: mz, yaw: K.yaw }; } const a = i / 4 * TAU, [mx, mz] = aboard(Math.sin(a) * .42, Math.cos(a) * .42, back); return { x: mx, y: 2.95, z: mz, yaw: K.yaw }; });
+    else if (t < F.sun) { mice.speed = 2.6; mice.go(i => { if (i < 2) return { x: i ? 2 : .45, z: -.35, yaw: i ? -.5 : .5 }; const a = -2.4 + i * .62; return { x: LX + Math.sin(a) * 1.35, z: LZ + Math.cos(a) * 1.35, yaw: a + Math.PI }; }); }
+    else if (t < F.home) mice.go(atFeet); else { mice.speed = 2.4; mice.go(i => ({ x: side.x + .75 + .3 * (i % 3), z: side.z - .5 - .32 * (i >> 1) + .5 * (i % 2), yaw: -.8 })); }
+    if (t < S.shrink[0]) mice.place(); mice.crew.forEach(({ mouse }, i) => { mouse.visible = i > 1 || t > S.shrink[1] - .5; }); mice.cheer = Math.max(during(F.lift + 2, F.sun, .4), during(F.fawn + 3, F.home, .4)); dawn(smooth(span(t, S.sun)));
+    // A fawn and the rabbits come out of the trees.
+    const k = smooth(span(t, S.come)); if (t >= F.fawn - .1) { Object.assign(fawn.place, { x: lerp(-4.6, -1.2, k), z: lerp(-2.4, .7, k), walk: hold(t, [S.come[0], S.come[1] - .3], .3), bow: .7 * during(S.come[1] + .4, F.home, .7), yaw: t < F.fawn + .05 ? .83 : turnToward(fawn.place.yaw, t < S.come[1] - .4 ? .83 : t < F.home ? 1.8 : -.7, dt, 3) }); } forest.rabbits.gather = Math.max(0, Math.min(1, span(t, [F.fawn - 1.2, F.fawn + 1.6]))) * (1 - Math.max(0, Math.min(1, span(t, [F.home - .6, F.home + 2]))));
+    if (t < S.shrink[1]) { trail += dt * (t > S.fading[0] ? 44 : 20); while (trail >= 1) { trail -= 1; const a = t * 9 + trail * 5, [cx, cz] = aboard(Math.sin(a) * 1.2, Math.cos(a) * 1.4 - .4, back); sparkle(cx, .6 + 2.2 * Math.abs(Math.sin(a * 1.7)), cz, { amount: 1, spread: .5, speed: .5, size: .15, life: 1.1, tint: 0xffe08a }); } }
+    playCues(CUES, passed);
   }
 
   function work(n, dt) {
@@ -146,20 +160,22 @@ export function createPumpkinScene({ THREE, scene, audio }) {
     const step = dt > 0 ? dt : 0; time += step;
     if (film.playing) { act(storyTime, step); passed = () => false; }
     else { const n = wonder.update(step); if (wonder.active) work(n, step); }
+    closeUps.update(step);
     for (const thing of [ragged, ball, coach, fawn, mice, forest, sky, sparkles]) thing.update(step);
-    carry();
+    carry(); shadows?.update(step);
   }
   function resetPose() {
     storyTime = 0; passed = () => false;
-    for (const thing of [wonder, ...both, coach, fawn, forest, sky]) thing.reset();
-    sparkles.clear(); next = trail = time = spin = 0; heading = K.yaw; now = WONDERS.order[0]; rest(); mice.reset(); update(0);
+    for (const thing of [wonder, closeUps, part, ...both, coach, fawn, forest, sky]) thing.reset();
+    shadows?.reset(); sparkles.clear(); next = trail = time = spin = 0; heading = K.yaw; now = WONDERS.order[0]; rest(); mice.reset(); update(0);
   }
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeColoredParts(THREE, scene);
+  shadows = createSunShadows({ THREE, scene }, sun, { center: [.5, -1.5], half: 8, intensity: .5 });
+  const target = withCloseUps(closeUps, PUMPKIN_CLOSE_UPS, () => film.playing || wonder.active);
   return Object.assign(template.complete({ update, reset, music: MUSIC.pumpkin, tapTargets: [
-    { ...targetOf(ragged), id: 'cinderella', cinematic: story.cinematic, onTap: story.onTap },
-    ...[{ ...coach, id: 'pumpkin' }, mice, fawn, ...forest.targets].map(targetOf),
+    { id: 'cinderella', object: ragged.object, hit: ragged.hit, cinematic: story.cinematic, onTap: story.onTap },
+    ...[{ ...coach, id: 'pumpkin' }, mice, fawn, ...forest.targets].map(target),
   ].map(toTapTarget) }), { watch: film });
 }
-const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

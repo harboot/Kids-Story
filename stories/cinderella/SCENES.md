@@ -136,6 +136,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 
 ### Scene 8: Only a Pumpkin (`pumpkin`)
 
+- Film baru. `forest.light` (berkas cahaya) ikut naik bersama matahari di `dawn`. Di akhir film ia berjalan pulang; mode Main mulai lagi di tengah.
 - File: `pumpkin-scene.js`. Kebalikan scene 4 dan 5: `coach.grow` dan `coach.awake` turun ke 0, dan `ball` bertukar dengan `cinderella`.
   Mulai di sini keenam tikus tampil lagi.
 - Cinderella tidak membawa sapu (`createPerson(..., { broom: false })`), karena kedua tangannya memeluk sepatu kaca yang tersisa
