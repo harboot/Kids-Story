@@ -1,5 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, distanceToPath, hash2, pickTone, waves } from '../../core/terrain.js';
+import { createPainter } from '../../core/painter.js';
+import { createGreenery } from './greenery.js';
 import { createFarPalace } from './palace.js';
 import { createInstances, createPropSet, lambert } from './props.js';
 
@@ -109,8 +111,28 @@ export function createAttic(THREE, scene, kit, { sound = () => {} } = {}) {
     return (amount, time, phase) => birds.forEach((one, i) => { one.position.y = 4.62 + .2 * amount * Math.sin(phase * .9 - i * .9) ** 2; one.rotation.y = .5 * Math.sin(time * .8 + i * 2); });
   });
 
+  furnish(THREE, scene);
   createAtticView(THREE, scene, kit);
   return { bed, lamp, targets: props.targets, update(dt) { props.update(dt); }, reset() { bed.press = lamp.glow = 0; props.reset(); } };
+}
+
+/** Small things that make the room hers, painted as one mesh: herbs on the beams, hat boxes, a rag doll, slippers by the bed. */
+function furnish(THREE, scene) {
+  const paint = createPainter(THREE), block = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 1), can = new THREE.CylinderGeometry(1, 1, 1, 14), cone = new THREE.ConeGeometry(1, 1, 8);
+  const put = (shape, tint, at, scale, turn) => paint.add(shape, tint, { at, scale, turn });
+  // Bunches of lavender and herbs dry on a string along the right beam.
+  for (let i = 0; i < 7; i++) { const x = 1.5 + i * .55, yy = 5.45 - .12 * Math.sin(i / 6 * Math.PI); put(can, 0xd8c4a4, [x, yy, -1.15], [.035, .2, .035]); for (let j = 0; j < 5; j++) put(cone, [0x8a7ad0, 0x86a85a, 0xe0a84a][i % 3], [x + .07 * Math.sin(j * 1.26), yy - .32, -1.15 + .07 * Math.cos(j * 1.26)], [.055, .42, .055], [Math.PI, 0, .16 * Math.sin(j * 1.26)]); }
+  // Hat boxes and a crate that the stepsisters do not want any more, with a cobweb of ribbon.
+  for (const [x, y, z, r, h, tint, lid] of [[5.6, .24, 3.3, .46, .48, 0xf0b8c8, 0xb274b0], [5.6, .64, 3.3, .38, .34, 0xf6e0a4, 0xe4ac3e], [5.55, .95, 3.35, .28, .28, 0xbcd8d0, 0x3f8078]]) { put(can, tint, [x, y, z], [r, h, r]); put(can, lid, [x, y + h / 2, z], [r * 1.07, .08, r * 1.07]); }
+  put(block, 0xb98352, [-5.7, .3, 3.6], [.95, .6, .7], [0, .2, 0]); for (const y of [.12, .48]) put(block, 0x8a5c3a, [-5.7, y, 3.6], [1, .09, .75], [0, .2, 0]);
+  // A rag doll on the crate and her clogs beside the bed.
+  put(cone, 0xc0623c, [-5.65, .82, 3.6], [.16, .42, .16]); put(ball, 0xf4d4b0, [-5.65, 1.1, 3.62], [.1, .1, .1]); for (const s of [-1, 1]) { put(ball, 0x7a4526, [-5.65 + s * .09, 1.08, 3.6], [.045, .09, .05]); put(ball, 0xa8703f, [-3.55 + s * .11, .07, -1.3], [.075, .07, .17], [0, .3, 0]); put(ball, 0x6b432a, [-3.55 + s * .11, .1, -1.33], [.05, .05, .08], [0, .3, 0]); }
+  // A little picture of her mother over the bed, in a garland of dry roses.
+  put(block, 0x8a5c3a, [-4.75, 2.55, -4.16], [.74, .92, .05]); put(block, 0xf6e4bc, [-4.75, 2.55, -4.13], [.6, .78, .03]); put(ball, 0xefc3a0, [-4.75, 2.66, -4.1], [.13, .16, .03]); put(ball, 0x7a4526, [-4.75, 2.74, -4.105], [.17, .15, .025]); put(cone, 0x5a8ab8, [-4.75, 2.36, -4.1], [.2, .34, .03]); for (let i = 0; i < 9; i++) put(ball, i % 2 ? 0xe8909c : 0xa8b46a, [-5.1 + i * .0875, 2.03 - .07 * Math.sin(i / 8 * Math.PI), -4.1], [.07, .06, .05]);
+  // A candle on the floor, a stack of plates to mend, a broken pot with a sprout.
+  put(can, 0xe6b440, [2.9, .03, -2.7], [.13, .04, .13]); put(can, 0xfff2d8, [2.9, .15, -2.7], [.045, .22, .045]); put(can, 0xc0623c, [5.75, .18, -2], [.2, .36, .2]); for (let i = 0; i < 6; i++) put(ball, 0x86c45e, [5.75 + .12 * Math.sin(i), .5 + .05 * (i % 3), -2 + .12 * Math.cos(i)], [.1, .05, .1]);
+  paint.mesh('Attic things', scene, { flatShading: true });
+  const light = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffdf9c, transparent: true, opacity: .17, depthWrite: false })); light.name = 'Evening light on the floor'; light.position.set(.7, .012, -2.6); scene.add(light);
 }
 
 /** What she sees from up there: the drive in front of the house, the wall, evening fields and the palace. */
@@ -123,7 +145,17 @@ function createAtticView(THREE, scene, kit) {
   };
   const ground = createPatternGround(THREE, { size: 130, segments: 120, jitter: .3, name: 'Yard below', y, tint }); view.add(ground);
   for (let i = 0; i < 26; i++) { const x = -20 + i * 1.6; if (Math.abs(x - 13.2) > 1.7) { mesh(box, stone, x, y + .5, -22.5, 1.52, 1, .45, view); mesh(box, matte(0xa39482), x, y + 1.05, -22.5, 1.58, .14, .6, view); } }
-  for (const [x, z, h] of [[-9, -21, 3], [-14, -26, 3.6], [-5, -27, 3.2], [21, -26, 3.4], [25, -36, 4], [-3, -42, 3.6], [4, -31, 2.4], [-20, -38, 4]]) { mesh(new THREE.CylinderGeometry(.25, .36, h, 7), matte(0x7a5232), x, y + h / 2, z, 1, 1, 1, view); [[0, .6, 1.7], [1, 0, 1.2], [-1, .1, 1.25]].forEach(([dx, dy, r], i) => mesh(round, leaf[i], x + dx, y + h + dy, z + dx * .4, r, r, r, view)); }
+  const clear = (x, z) => distanceToPath(road, x, z), land = createGreenery(THREE, view, { season: 'dawn', from: 24, to: 62, count: 230, tufts: 3400, reach: 34, open: (x, z) => z < -11 && Math.abs(x) < 24 && clear(x, z) > 1.7 && Math.hypot((x - 1.5) * .6, z + 14.5) > 4.9 && Math.abs(z + 22.5) > .5,
+    // The gap leads the eye from the window to the palace.
+    trees: (x, z) => z < -25 && clear(x, z) > 3 && Math.abs(x + z * .19) > 6.5 }); land.position.y = y;
+  // The front of the house below her window, for whoever looks up at it.
+  const face = createPainter(THREE), block = new THREE.BoxGeometry(1, 1, 1), front = A.back - .16, put = (tint, px, py, sx, sy, sz = .12, out = 0, turn = 0) => face.add(block, tint, { at: [px, py, front - .1 - out], turn: [0, 0, turn], scale: [sx, sy, sz] });
+  face.add(block, 0xf0d8ae, { at: [0, y / 2 - .05, front + .02], scale: [A.half * 2, -y, .28] });
+  for (const px of [-6.5, -3.3, 0, 3.3, 6.5]) put(0x7a4c30, px, y / 2, .24, -y); for (const py of [-.12, y + .2]) put(0x7a4c30, 0, py, A.half * 2 + .3, .26, .16, .02); for (const [px, t] of [[-4.9, .8], [4.9, -.8]]) put(0x7a4c30, px, y / 2, .16, 3.4, .1, 0, t);
+  for (const px of [-1.65, 1.65]) { put(0x8fc4dc, px, -1.5, 1.05, 1.25, .08, .02); put(0xfaf0dc, px, -1.5, .07, 1.25, .08, .05); put(0xfaf0dc, px, -1.5, 1.05, .07, .08, .05); for (const s of [-1, 1]) put(0x5a8ab8, px + s * .76, -1.5, .4, 1.32, .08, .04); put(0xa8703f, px, -2.25, 1.3, .2, .3, .12); for (let i = 0; i < 9; i++) face.add(round, [0x86c45e, 0xf07aa0, 0xf6d04a][i % 3], { at: [px - .56 + i * .14, -2.08 + .05 * (i % 2), front - .26], scale: [.1, .1, .1] }); }
+  for (const s of [-1, 1]) { const length = Math.hypot(A.ridge - A.eave, A.half) + .5, slope = Math.atan2(A.ridge - A.eave, A.half); put(0x6b432a, s * A.half / 2, (A.ridge + A.eave) / 2 + .18, length, .34, .2, .12, -s * slope); put(0x7a4c30, s * 3.9, 2.2, .2, 4.4, .1, 0, 0); } put(0x7a4c30, 0, 4.15, 6.6, .22, .1); put(0x7a4c30, 0, 5.8, .2, 3.2, .1);
+  for (let i = 0; i < 44; i++) { const u = i / 43, px = 5.9 - 1.1 * u + .35 * Math.sin(i * 1.7), py = y + .2 + 6.1 * u; face.add(round, i % 5 ? [0x6c9a44, 0x86b45a][i % 2] : 0xf07aa0, { at: [px, py, front - .26], scale: [.2, .17, .12] }); }
+  face.mesh('House front', view, { flatShading: true });
   for (const s of [-1, 1]) { mesh(box, stone, 13.2 + s * 1.5, y + 1, -22.5, .7, 2, .7, view); mesh(box, matte(0xf0c444), 13.2 + s * 1.5, y + 2.25, -22.5, .34, .46, .34, view); }
   const flowers = [0xf07aa0, 0xf6d04a, 0xffffff].map(color => createInstances(THREE, view, 'Yard flowers', new THREE.IcosahedronGeometry(.16, 0), matte(color), 18)); for (let i = 0; i < 54; i++) flowers[i % 3].put(Math.floor(i / 3), [-12 + 26 * hash2(i, 3), y + .18, -20.4 - 1.2 * hash2(i, 8)], .8 + .5 * hash2(i, 1));
   createFarPalace(THREE, view, kit, { x: 11, z: -60, yaw: -.15, lit: true });

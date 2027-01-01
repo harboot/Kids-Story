@@ -203,13 +203,18 @@ export const LOOKS = Object.freeze({
   coachman: { name: 'Coachman', height: 1.62, preset: 'slim', skin: '#d8a27c', hair: { style: 'short', color: '#8a8078' },
     face: { facialHair: 'mustache', facialHairColor: '#8a8078' }, clothing: { ...sleeves('#7a4a34', '#4a3a34', '#2e2420'), footwear: { style: 'boots', color: '#2e2420' } },
     reactions: ['wave', 'laugh'], sounds: ['hear', 'chuckle'],
-    dress({ THREE, kit, joint, k, head: s }) {
-      const { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), brown = matte(0x4a3028), red = matte(0x8a3a4a), brass = matte(0xe6b440);
-      mesh(new THREE.CylinderGeometry(.21 * s, .21 * s, .02 * s, 18), brown, 0, .15 * s, -.01 * s, 1, 1, 1, head); mesh(new THREE.CylinderGeometry(.13 * s, .115 * s, .2 * s, 14), brown, 0, .25 * s, -.01 * s, 1, 1, 1, head); mesh(new THREE.CylinderGeometry(.122 * s, .122 * s, .035 * s, 14), red, 0, .18 * s, -.01 * s, 1, 1, 1, head);
-      for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; mesh(round, red, Math.sin(a) * .13 * k, .19 * k, Math.cos(a) * .1 * k, .055 * k, .04 * k, .05 * k, chest); } for (const side of [-1, 1]) for (const y of [.08, 0, -.08]) mesh(round, brass, side * .05 * k, y * k, .13 * k, .015 * k, .015 * k, .012 * k, chest);
+    dress(tools) {
+      const { THREE, kit, joint, k, head: s } = tools, { mesh, box, round, matte } = kit, head = headdress(THREE, joint, s), brown = matte(0x4a3028), red = matte(0x8a3a4a), brass = matte(0xe6b440), { on, part } = tailor(tools);
+      // A long travelling coat with two shoulder capes, a red neckcloth and a tall hat.
+      const top = part('chest', 'top'), waist = part('spine', 'waist'), hips = part('hips', 'top hem'), coat = 0x7a4a34, open = { from: .16, to: TAU - .16 };
+      waist.fit(0xe4ac3e, { grow: .01 }); top.fit(0xe4ac3e, { grow: .01, high: .12 }); waist.fit(coat, { grow: .02, ...open }); top.fit(coat, { grow: .021, high: .18, ...open }); on('hips', [[-.3, .3, .25, -.01], [-.15, .25, .205], [0, .21, .175], [.13, .19, .158]], coat, { folds: 9, amp: .05, ...open }); on('hips', [hips.ring(.08, .03), hips.ring(.12, .028)], 0x3a2620, { taper: false });
+      on('chest', [[.0, .262, .21, -.01], [.12, .225, .175, -.005], [.2, .13, .11]], 0x8a5840, { folds: 9, amp: .03, from: .25, to: TAU - .25, segments: 40, taper: false }); on('chest', [[.08, .24, .19, -.01], [.16, .19, .15], [.225, .105, .095]], coat, { folds: 9, amp: .03, from: .3, to: TAU - .3, segments: 40, taper: false });
+      for (const side of [-1, 1]) for (const y of [.02, -.05]) { const [x, h, z] = top.spot(y, side * .26, .028); mesh(round, brass, x, h, z, .016 * k, .016 * k, .011 * k, joint('chest')); } { const [, h, z] = top.spot(.16, 0, .03); mesh(round, red, 0, h, z, .05 * k, .035 * k, .035 * k, joint('chest')); mesh(round, red, 0, h - .05 * k, z + .004, .03 * k, .05 * k, .018 * k, joint('chest')); }
+      for (const side of ['left', 'right']) { on(`${side}Shoulder`, [[-.16, .07, .074], [-.08, .084, .086], [0, .09, .088], [.05, .055, .055]], coat, { taper: false }); part(`${side}Elbow`, 'fore sleeve').fit(coat, { grow: .01 }); on(`${side}Elbow`, [[-.2, .072, .074], [-.14, .066, .068]], 0x3a2620, { taper: false }); }
+      mesh(new THREE.CylinderGeometry(.215 * s, .2 * s, .018 * s, 22), brown, 0, .145 * s, -.01 * s, 1, 1, .92, head); mesh(new THREE.CylinderGeometry(.14 * s, .116 * s, .2 * s, 18), brown, 0, .245 * s, -.012 * s, 1, 1, 1, head); mesh(new THREE.CylinderGeometry(.122 * s, .121 * s, .036 * s, 18), red, 0, .175 * s, -.012 * s, 1, 1, 1, head); mesh(box, brass, 0, .176 * s, .111 * s, .04 * s, .034 * s, .01 * s, head);
+      for (const side of [-1, 1]) for (let i = 0; i < 3; i++) mesh(round, matte(0x8a8078), side * .116 * s, (.05 - i * .032) * s, (.012 + .01 * i) * s, .022 * s, .026 * s, .032 * s, head);
       return {};
     } },
-  // The royal messenger, in the palace's blue and gold.
   herald: { name: 'Royal herald', height: 1.7, preset: 'slim', skin: '#a86c48', hair: { style: 'short', color: '#2e2220' },
     face: { facialHair: 'mustache', facialHairColor: '#2e2220' }, clothing: { ...sleeves('#4f74c4', '#f4ead4', '#3f3230'), footwear: { style: 'boots', color: '#4a3028' } },
     reactions: ['trumpet', 'wave'], sounds: ['fanfare', 'hear'],
