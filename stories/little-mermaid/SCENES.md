@@ -34,8 +34,8 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
   or composer. Existing coral and creature layout remains intact.
 - Tuned existing hemisphere / key light, one 512² PCF shadow map on sand for
   mermaids only, CORE shadow clock (~30 Hz), shadow intensity .42.
-- The quality option was initially active only here; Scenes 2 and 3 now opt in below.
-  Scenes 4–10, AR, coloring and Puzzle keep the legacy default until individually approved.
+- The quality option was initially active only here; Scenes 2–4 now opt in below.
+  Scenes 5–10, AR, coloring and Puzzle keep the legacy default until individually approved.
 - Baseline vs pilot (Node, same buildScene/measureScene helper; sample after initial
   update, every 0.5 s of 16 s play, every 1 s of Watch): 266 → 266 visible meshes;
   99,846 → 144,974 visible triangles; 111 → 111 visible materials; 0 → 1 texture;
@@ -89,7 +89,7 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
   halo and feathered moonlight glints (70 instances, same motion).
 - Ship with shared 128×128 wood grain, gold trim and four curved cloth sails.
   One warm deck point light, no shadows or full-screen bloom/extra render pass.
-  Shared storm and dawn factories keep their legacy visual defaults.
+  Storm adopts its own opt-in below; dawn keeps its legacy visual default.
 - Node scene-tree baseline → final: 171 → 171 visible meshes, 96,794 → 148,484
   triangles, 70 → 70 materials, 0 → 1 texture, 1 → 2 counted lights, and
   11 → 11 tap targets. Sampled peak triangles 100,702 → 152,392.
@@ -98,6 +98,30 @@ Urutan scene, judul, dan teks kartu ada di `metadata.js`; semua 10 scene memakai
   No browser/GPU screenshot or FPS validation.
 - Watch duration 65.454545 s at tempo 1.1; six shot cuts, subtitles, narration,
   sound cues and audio bytes unchanged.
+
+### Scene 4: The Storm (`storm`)
+
+- Scene-specific opt-in for the mermaid and floating prince, same character
+  identities, rigs, rescue routes, scale and cue times. Slightly brighter
+  existing cool key/fill makes the pair easier to distinguish from the waves.
+- Opaque Phong water with dynamic vertex-color foam-like crests on the existing
+  60×60 grid. Wave heights, surge reactions, surface sampling and camera remain
+  unchanged. No additional water plane, texture or normal recomputation.
+- The 45 cloud puffs are represented by one instanced mesh with smoother
+  shading and subtle tone variation, preserving the seeded layout. 260 rain
+  instances have longer, slanted wind-driven streaks. Existing lightning
+  cadence and bolt kept, with less intense sky/cloud flashes (especially in
+  reduced motion). No additional lights, shadows or post-processing pass.
+- Ship inherits curved cloth sails from Scene 3; one shared 128×128 wood
+  texture for ship, large planks and 26 instanced wreckage pieces.
+  No birthday deck light. Dawn retains legacy default.
+- Node scene-tree baseline → final: 185 → 141 visible meshes, 50,850 → 74,664
+  triangles, 52 → 52 materials, 0 → 1 texture, 1 → 1 counted lights,
+  9 → 9 tap targets. Sampled peak 191 → 147 meshes and 50,922 → 74,736
+  triangles. Warm CPU-only build median 71 → 109 ms (noisy).
+  Not a GPU draw-call/FPS measurement; no actual device screenshot or FPS check.
+- Watch effective duration 67.826087 s at tempo 1.15; eight cut times,
+  narration, caption, sound cues and recorded audio bytes unchanged.
 
 ### Scene 6: The Palace by the Sea (`palace`)
 

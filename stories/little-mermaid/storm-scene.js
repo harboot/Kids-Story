@@ -4,6 +4,7 @@ import { createStoryScene } from '../../core/story-scene.js';
 import { metadata } from './metadata.js';
 import { createNightSea, STORM } from './night-sea.js';
 import { createShip } from './ship.js';
+import { createTreasureFinish } from './treasure-finish.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
 import { createDebris, createFloatingPrince, createPlank } from './storm-props.js';
 import { createStorySound } from './audio.js';
@@ -116,15 +117,16 @@ export function createStormScene({ THREE, scene, audio, reducedMotion = () => fa
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, {
     sky: STORM.zenith, fog: [16, 55], fogColor: STORM.fog,
-    hemisphere: [0x8c9bb8, 0x0d1424, 1.35],
-    sun: { color: 0xc7d3ea, intensity: .9, position: [8, 14, -6] },
+    hemisphere: [0x98a9c9, 0x172131, 1.45],
+    sun: { color: 0xc7d3ea, intensity: 1.05, position: [8, 14, -6] },
   });
   const sound = createStorySound(audio);
-  const sea = createNightSea({ THREE, scene, kit, sound, reducedMotion }, { storm: true });
-  const context = { THREE, scene, kit, sea, bubbles: sea.bubbles, splash: sea.splash, sparkles: sea.sparkles, sound, reducedMotion };
-  const prince = createFloatingPrince(context, L.prince);
-  const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'rescue', water: 0, comfort: L.prince });
-  const ship = createShip(context, { ...L.ship, storm: true, prince: false });
+  const sea = createNightSea({ THREE, scene, kit, sound, reducedMotion }, { storm: true, pilot: true });
+  const finish = createTreasureFinish(THREE);
+  const context = { THREE, scene, kit, sea, finish, bubbles: sea.bubbles, splash: sea.splash, sparkles: sea.sparkles, sound, reducedMotion };
+  const prince = createFloatingPrince(context, { ...L.prince, pilot: true });
+  const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'rescue', water: 0, comfort: L.prince, pilot: true });
+  const ship = createShip(context, { ...L.ship, storm: true, prince: false, pilot: true });
   const planks = L.planks.map(plank => createPlank(context, plank));
   // Smaller wreckage all around, kept clear of the Little Mermaid, the ship and the planks.
   const debris = createDebris(context, { keepOut: [{ ...L.hero, r: 2.2 }, { ...L.ship, r: 4 }, ...L.planks.map(p => ({ ...p, r: 1.4 }))] });

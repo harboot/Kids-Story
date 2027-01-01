@@ -46,6 +46,14 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
   water.frustumCulled = false;
   scene.add(water);
   const positions = waterGeometry.attributes.position;
+  const crestColors = storm && pilot ? new THREE.BufferAttribute(new Float32Array(positions.count * 3), 3).setUsage(THREE.DynamicDrawUsage) : null;
+  const deep = new THREE.Color(STORM.water), crest = new THREE.Color(0xb5d5e0);
+  if (crestColors) {
+    for (let i = 0; i < positions.count; i++) crestColors.setXYZ(i, deep.r, deep.g, deep.b);
+    waterGeometry.setAttribute('color', crestColors);
+    water.material.color.setHex(0xffffff);
+    water.material.vertexColors = true;
+  }
 
   // Sky dome with a gradient from the glowing horizon to the deep night above.
   const domeGeometry = new THREE.SphereGeometry(80, 24, 12);
@@ -178,7 +186,7 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
   }
 
   // Storm: dark clouds, rain and soft lightning (no harsh flashes: a short glow).
-  const stormy = storm ? createStormSky({ THREE, scene, kit, random }) : null;
+  const stormy = storm ? createStormSky({ THREE, scene, kit, random, pilot, reducedMotion }) : null;
   let flash = 0, nextFlash = 4, bolt = null;
   function lightning(hit) {
     flash = 1;
@@ -203,7 +211,17 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
       t += reducedMotion() ? dt * .4 : dt;
       waves.update(dt);
       swell = baseSwell + surge * (reducedMotion() ? .4 : 1.3);
-      for (let i = 0; i < positions.count; i++) positions.setY(i, surfaceHeight(positions.getX(i), positions.getZ(i), t, swell));
+      for (let i = 0; i < positions.count; i++) {
+        const h = surfaceHeight(positions.getX(i), positions.getZ(i), t, swell);
+        positions.setY(i, h);
+        if (crestColors) {
+          // Pale foam only on wave crests; shares the existing animated grid.
+          const k = Math.max(0, Math.min(1, (h / swell - .12) / .15));
+          const foam = k * k * .8;
+          crestColors.setXYZ(i, deep.r + (crest.r - deep.r) * foam, deep.g + (crest.g - deep.g) * foam, deep.b + (crest.b - deep.b) * foam);
+        }
+      }
+      if (crestColors) crestColors.needsUpdate = true;
       positions.needsUpdate = true;
       moonReaction.update(dt);
       haloMaterial.opacity = .14 + glow * .3;
@@ -238,7 +256,7 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
           sound('thunder');
         }
         flash = Math.max(0, flash - dt * 2.5);
-        domeMaterial.color.setScalar(1 + flash * 1.6);
+        domeMaterial.color.setScalar(1 + flash * (pilot ? (reducedMotion() ? .25 : .75) : 1.6));
         stormy.update(dt, flash, bolt);
         if (flash <= 0) bolt = null;
       }
@@ -274,11 +292,16 @@ function fadedPlane(THREE, width, height, nx, ny, alpha) {
 
 // Storm clouds (low poly clusters that drift), rain streaks (one instanced mesh)
 // and the lightning bolt shown for a moment where the child tapped.
-function createStormSky({ THREE, scene, kit, random }) {
+function createStormSky({ THREE, scene, kit, random, pilot, reducedMotion }) {
   const cloudMaterial = new THREE.MeshLambertMaterial({ color: 0x3d4a63, emissive: 0x0b1020, flatShading: true });
   const clouds = new THREE.Group();
   clouds.name = 'Storm clouds';
   scene.add(clouds);
+  // All 45 puffs share a single instanced mesh; preserve the seeded layout.
+  const puffs = pilot ? new THREE.InstancedMesh(kit.round, cloudMaterial, 45) : null;
+  const cloudMatrix = new THREE.Matrix4();
+  const shade = new THREE.Color();
+  if (puffs) { puffs.name = 'Instanced storm clouds'; cloudMaterial.flatShading = false; clouds.add(puffs); }
   for (let i = 0; i < 9; i++) {
     const a = i / 9 * TAU + random() * .4, r = 13 + random() * 12;
     const cloud = new THREE.Group();
@@ -288,12 +311,19 @@ function createStormSky({ THREE, scene, kit, random }) {
       const s = 1.6 + random() * 1.8;
       puff.scale.set(s * 1.3, s * .7, s);
       puff.position.set((k - 2) * 1.7 + random(), random() * .8, random() * 1.5);
-      cloud.add(puff);
+      if (puffs) {
+        puff.position.add(cloud.position);
+        puff.updateMatrix();
+        puffs.setMatrixAt(i * 5 + k, cloudMatrix.copy(puff.matrix));
+        puffs.setColorAt(i * 5 + k, shade.setScalar(.72 + k * .07));
+      } else cloud.add(puff);
     }
-    clouds.add(cloud);
+    if (!puffs) clouds.add(cloud);
   }
   const rainCount = 260;
-  const rain = new THREE.InstancedMesh(new THREE.BoxGeometry(.02, .5, .02), new THREE.MeshBasicMaterial({ color: 0x9fb6d6 }), rainCount);
+  const rainGeometry = new THREE.BoxGeometry(.02, pilot ? .65 : .5, .02);
+  if (pilot) rainGeometry.rotateZ(.24);
+  const rain = new THREE.InstancedMesh(rainGeometry, new THREE.MeshBasicMaterial({ color: pilot ? 0x829ab7 : 0x9fb6d6 }), rainCount);
   rain.name = 'Rain';
   rain.frustumCulled = false;
   scene.add(rain);
@@ -323,10 +353,15 @@ function createStormSky({ THREE, scene, kit, random }) {
     },
     update(dt, flash, active) {
       bolt.visible = Boolean(active) && flash > .3;
-      cloudMaterial.emissive.setRGB(.04 + flash * .5, .06 + flash * .5, .12 + flash * .55);
+      const glow = flash * (pilot ? (reducedMotion() ? .25 : .65) : 1);
+      cloudMaterial.emissive.setRGB(.04 + glow * .5, .06 + glow * .5, .12 + glow * .55);
       clouds.rotation.y += dt * .01;
       drops.forEach((d, i) => {
         d.y -= d.v * dt;
+        if (pilot) {
+          d.x += d.v * dt * .24 * (reducedMotion() ? .4 : 1);
+          if (d.x > 18) d.x -= 36;
+        }
         if (d.y < 0) { d.y += 14; d.x = (random() - .5) * 36; d.z = (random() - .5) * 36; }
         rain.setMatrixAt(i, matrix.makeTranslation(d.x, d.y, d.z));
       });

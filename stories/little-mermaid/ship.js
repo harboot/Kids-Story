@@ -46,7 +46,7 @@ export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck =
   const { mesh, matte } = kit;
   const root = addGroup(THREE, scene, 'Ship', x, 0, z, yaw);
   const body = addGroup(THREE, root, 'Ship body');
-  const finish = pilot ? createTreasureFinish(THREE) : null;
+  const finish = pilot ? (ctx.finish ?? createTreasureFinish(THREE)) : null;
   const navy = finish?.wood(0x27406b) ?? matte(0x27406b);
   const gold = finish?.metal(0xe0b04a) ?? matte(0xe0b04a);
   const deckWood = finish?.wood(0xb48a5a) ?? matte(0xb48a5a);
@@ -63,7 +63,7 @@ export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck =
   mesh(kit.box, gold, -2.6, 2.7, 0, 1.55, .1, 2.15, body);
   for (const side of [-1, 1]) for (const wx of [-2.95, -2.25]) mesh(kit.box, glow, wx, 2.2, side * 1.01, .32, .36, .04, body);
   // One warm fill attached to the deck, not a light per lantern. No shadow pass.
-  if (pilot) {
+  if (pilot && !storm) {
     const fill = new THREE.PointLight(0xffbd70, 15, 7, 2);
     fill.name = 'Birthday lantern fill';
     fill.position.set(-1.4, 3.4, 1.1);
@@ -76,7 +76,7 @@ export function createShip(ctx, { x, z, yaw = 0, storm = false, prince: onDeck =
     mesh(new THREE.CylinderGeometry(.08, .11, 1, 6).translate(0, .5, 0), deckWood, 0, 0, 0, 1, h, 1, mast);
     for (const [y, w, hh] of [[h * .42, 2.2 * sail, 1.6 * sail], [h * .75, 1.7 * sail, 1.1 * sail]]) {
       const s = new THREE.Mesh(pilot ? birthdaySail(THREE) : new THREE.PlaneGeometry(1, 1, 2, 1), cream);
-      if (pilot) s.name = 'Curved birthday sail';
+      if (pilot) s.name = storm ? 'Curved storm sail' : 'Curved birthday sail';
       s.scale.set(w, hh, 1);
       sails.push({ sail: s, w });
       s.position.set(0, y, 0);
