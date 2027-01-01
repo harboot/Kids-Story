@@ -138,7 +138,7 @@ export function createOrchard(THREE, scene, kit) {
   const K = O.knoll;
   addStone(THREE, kit, land, K.x + 1.6, K.z + .9, .45, { y: .6, moss: 0x7ab452 });
   // The lake beyond the knoll is the same shore the duckling visits next.
-  const { lake } = createParkLake(THREE, kit, land, { offsetX: lakeOffset[0], offsetZ: lakeOffset[1], reflective: false });
+  const { lake, update: glitter } = createParkLake(THREE, kit, land, { offsetX: lakeOffset[0], offsetZ: lakeOffset[1], reflective: false });
   addBrook(THREE, kit, land);
   const barn = addBarn(THREE, kit, scene);
   // Apple trees, fences, flowers, flowering bushes.
@@ -180,5 +180,6 @@ export function createOrchard(THREE, scene, kit) {
   scatter(THREE, scene, leafShape(THREE, kit, 'tuft'), 'Knoll grass scenery', tufts);
   scatter(THREE, scene, leafShape(THREE, kit, 'bloom'), 'Knoll daisies scenery', daisies);
   scatter(THREE, scene, kit.facet, 'Daisy hearts scenery', hearts);
-  return { barn, lake, air };
+  let time = 0;
+  return { barn, lake, air: { update(dt) { time += dt; glitter(time); air.update(dt); }, reset() { time = 0; glitter(0); air.reset(); } } };
 }

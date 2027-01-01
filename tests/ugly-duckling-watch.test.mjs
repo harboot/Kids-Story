@@ -18,8 +18,8 @@ import { WINTER_LAYOUT, winterSceneGround } from '../stories/ugly-duckling/winte
 import { WINTER_FILM, WINTER_STEPS } from '../stories/ugly-duckling/winter-watch.js';
 import { SPRING_LAYOUT, springGround } from '../stories/ugly-duckling/spring-scene.js';
 import { SPRING_FILM, SPRING_STEPS } from '../stories/ugly-duckling/spring-watch.js';
-import { REFLECTION_LAYOUT, REFLECTION_STEPS, reflectionGround } from '../stories/ugly-duckling/reflection-scene.js';
-import { REFLECTION_FILM, REFLECTION_STEPS as REFLECTION_TIME } from '../stories/ugly-duckling/reflection-watch.js';
+import { REFLECTION_LAYOUT, reflectionGround } from '../stories/ugly-duckling/reflection-scene.js';
+import { REFLECTION_FILM, REFLECTION_STEPS } from '../stories/ugly-duckling/reflection-watch.js';
 import { HOME_LAYOUT, HOME_STEPS, homeGround } from '../stories/ugly-duckling/home-scene.js';
 import { HOME_FILM, HOME_STEPS as HOME_TIME } from '../stories/ugly-duckling/home-watch.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
@@ -357,10 +357,10 @@ test('He lands on the park lake, sees he is a swan, and the swans and children w
   scene.update(0);
   assert.ok(hero.position.y > 3, 'he starts in the air');
   const clock = { t: 0 };
-  runFilmTo(scene, clock, REFLECTION_TIME(REFLECTION_STEPS.land[1]));
+  runFilmTo(scene, clock, REFLECTION_STEPS.land[1]);
   assert.ok(hero.position.y < .05, 'he has landed on the water');
   assert.ok(cues.includes(SOUNDS.splash));
-  runFilmTo(scene, clock, REFLECTION_TIME(REFLECTION_STEPS.wow[0] + .5));
+  runFilmTo(scene, clock, REFLECTION_STEPS.wow[0] + .5);
   const spot = REFLECTION_LAYOUT.swim.at(-1);
   assert.ok(near(hero, [spot[0], spot[2]]) && near(mirror, [spot[0], spot[2]]), 'his reflection is under him');
   assert.ok(mirror.scale.y < 0 && mirror.position.y <= hero.position.y, 'the reflection is mirrored at the water line');

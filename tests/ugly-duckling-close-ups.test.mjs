@@ -7,6 +7,7 @@ import { SWIM_CLOSE_UPS, SWIM_POSE, swimGround } from '../stories/ugly-duckling/
 import { COTTAGE_CLOSE_UPS, COTTAGE_POSE, cottageSceneGround } from '../stories/ugly-duckling/cottage-scene.js';
 import { MARSH_CLOSE_UPS, MARSH_POSE, marshSceneGround } from '../stories/ugly-duckling/marsh-scene.js';
 import { SWANS_CLOSE_UPS, SWANS_POSE, swansGround } from '../stories/ugly-duckling/swans-scene.js';
+import { REFLECTION_CLOSE_UPS, REFLECTION_POSE, reflectionGround } from '../stories/ugly-duckling/reflection-scene.js';
 import { SPRING_CLOSE_UPS, SPRING_POSE, springGround } from '../stories/ugly-duckling/spring-scene.js';
 import { WINTER_CLOSE_UPS, WINTER_POSE, winterSceneGround } from '../stories/ugly-duckling/winter-scene.js';
 import { YARD_CLOSE_UPS, YARD_POSE, yardSceneGround } from '../stories/ugly-duckling/yard-scene.js';
@@ -20,6 +21,7 @@ const SCENES = {
   marsh: [MARSH_CLOSE_UPS, MARSH_POSE, marshSceneGround],
   cottage: [COTTAGE_CLOSE_UPS, COTTAGE_POSE, cottageSceneGround],
   swans: [SWANS_CLOSE_UPS, SWANS_POSE, swansGround],
+  reflection: [REFLECTION_CLOSE_UPS, REFLECTION_POSE, reflectionGround],
   spring: [SPRING_CLOSE_UPS, SPRING_POSE, springGround],
   winter: [WINTER_CLOSE_UPS, WINTER_POSE, winterSceneGround],
   yard: [YARD_CLOSE_UPS, YARD_POSE, yardSceneGround],
