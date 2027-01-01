@@ -5,7 +5,7 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
-import { batchStaticMeshes } from '../../core/static-batch.js';
+import { createHideouts } from '../../core/puzzle-hide.js';
 import { smooth } from '../../core/math.js';
 import { createMusicNotes, createPig } from './characters.js';
 import { createAppleTree, createChickens, createClothesline, createClouds, createCountryside, createFlowersAndButterflies, createHills, createMountains, createRoofBirds, createSkyDome, createWell, createWindmill, createWoodCottage } from './farm.js';
@@ -94,22 +94,14 @@ export function createPuzzleMeadow({ THREE, scene, sound = () => {}, reducedMoti
   const shadows = Object.fromEntries(places.filter(place => place.id).map(({ id, x, z, r }) => [id, createSoftShadow(THREE, scene, { radius: r * 1.25, opacity: .34, x, y: height(x, z) + .025, z, name: 'Puzzle shadow' })]));
 
   // The hiding places: still copies of things from the story, few draw calls.
-  const covers = Object.entries({
+  const covers = createHideouts(THREE, scene, { table: HIDEOUTS, height, make: {
     hayBale: parent => createHayBales({ ...ctx, scene: parent }, { spots: [{ x: 0, z: 0 }] }),
     strawBale: parent => createHayBales({ ...ctx, scene: parent }, { spots: [{ x: 0, z: 0 }] }),
     brickPile: parent => createBrickPile({ ...ctx, scene: parent }, { x: 0, z: 0 }),
     oak: parent => createOakTree({ ...ctx, scene: parent }, { id: 'puzzle-oak', x: 0, z: 0, seed: 3 }),
     hayCart: parent => createHayCart({ ...ctx, scene: parent }, { x: 0, z: 0 }),
     appleTree: parent => createAppleTree({ ...ctx, scene: parent }, { id: 'puzzle-tree-3', x: 0, z: 0, seed: 2 }),
-  }).map(([id, make]) => {
-    const { at: [x, z], yaw, size } = HIDEOUTS[id], cover = new THREE.Group();
-    cover.name = `Hideout ${id}`;
-    cover.position.set(x, height(x, z), z); cover.rotation.y = yaw; cover.scale.setScalar(size);
-    scene.add(cover);
-    make(cover);
-    batchStaticMeshes(THREE, cover);
-    return cover;
-  });
+  } });
 
   // The farm with Mother Pig at her cottage, and the animals of scenes 1 and 2.
   const cottage = createWoodCottage(ctx, COTTAGE);

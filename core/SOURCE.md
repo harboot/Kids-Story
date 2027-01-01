@@ -146,7 +146,7 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
   in `docs/COLORING.md`. The shell loads it on the first tap of its button. Play reuses the
   shared tap focus for 30%/50% approach and return (user, 2026-12-27).
 
-- `puzzle.js`, `puzzle-glow.js`, `puzzle-floor.js`, `puzzle-action.js` (local): the puzzle of a story's closing page (`puzzle` in the story's `index.js`).
+- `puzzle.js`, `puzzle-glow.js`, `puzzle-floor.js`, `puzzle-action.js`, `puzzle-hide.js` (local): the puzzle of a story's closing page (`puzzle` in the story's `index.js`).
   The core owns the box, the silhouettes, dragging and taps (full-resolution opaque exact shapes, no glow, target clues or magnetic snapping while dragging; judge only on release); the story gives the place, the live models and their
   `act()`; see `docs/PUZZLE.md`. `renderer.js` `render` takes `keepFog` for it. Its words are `puzzle.*` in `core/lang`. While it is open the shell plays taps' sounds, not music. The homepage Puzzle, AR and Coloring galleries keep an opaque loading cover until the activity owns the screen, including a fresh AR tap if activation expires. The Puzzle Back returns to the gallery; the closing-page button retains its original route.
 

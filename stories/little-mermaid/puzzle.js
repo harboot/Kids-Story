@@ -1,3 +1,4 @@
+import { jumpOut, levelSpots } from '../../core/puzzle-hide.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { createStorySound } from './audio.js';
@@ -14,17 +15,19 @@ const TAU = Math.PI * 2;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - (b - edge)) / edge));
 
-/** In the order of the box: [x, z], the longest side, the rotation, and how high it floats. */
+/** In the order of the box: [x, z], the longest side, the rotation, and how high it floats.
+ * Hide and seek (user, 2027-01-01): the places are spread over the whole width, near and far; who hides
+ * behind something (HIDEOUTS) jumps to `out` once placed. */
 export const PUZZLE_PLACES = Object.freeze({
-  spoon: { at: [-1.05, 1.6], size: 1.65, rotation: [.95, .5, 0] },
-  mirror: { at: [2.35, -2.45], size: 2.1, rotation: [0, -.25, 0] },
-  'music-box': { at: [-2.9, -.35], size: 1.5, rotation: [0, .35, 0] },
-  chest: { at: [-2.45, -2.5], size: 1.75, rotation: [0, .3, 0] },
-  crab: { at: [3.1, -.3], size: 1.6, rotation: [0, -.3, 0] },
-  starfish: { at: [1.05, 1.5], size: 1.3, rotation: [1, 0, 0] },
-  hero: { at: [0, -.75], size: 3, rotation: [0, 0, 0], float: .2 },
+  spoon: { at: [-1.7, 1.5], size: 1.65, rotation: [.95, .5, 0] },
+  mirror: { at: [3.5, -4], size: 2.1, rotation: [0, -.25, 0] },
+  'music-box': { at: [-4.3, .5], size: 1.5, rotation: [0, .35, 0] },
+  chest: { at: [-3.5, -4], size: 1.75, rotation: [0, .3, 0] },
+  crab: { at: [3.6, -.2], out: [2.5, 1.5], size: 1.6, rotation: [0, -.3, 0] },
+  starfish: { at: [.5, 1.5], size: 1.3, rotation: [1, 0, 0] },
+  hero: { at: [.6, -4.2], out: [-.7, -1.1], size: 3, rotation: [0, 0, 0], float: .2 },
 });
-const LEVEL = Object.values(PUZZLE_PLACES).map(({ at: [x, z], size, float }) => ({ x, z, r: float ? .6 : size * .42 }));
+const LEVEL = levelSpots(PUZZLE_PLACES, ({ size, float }) => (float ? .6 : size * .42));
 export const puzzleFloor = createPuzzleFloor(LEVEL);
 export const SWIM_TIME = 2.6;
 
@@ -108,8 +111,8 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion = () => false 
     };
     update(1 / 60, 0); // the pose the silhouettes are made from
 
-    const pieces = Object.entries(PUZZLE_PLACES).map(([id, { at: [x, z], size, rotation, float = 0 }]) => {
-      const { model, root, onTap, reset } = models[id], at = new THREE.Vector3();
+    const pieces = Object.entries(PUZZLE_PLACES).map(([id, { at: spot, out, size, rotation, float = 0 }]) => {
+      const [x, z] = spot, { model, root, onTap, reset } = models[id], at = new THREE.Vector3();
       return {
         id, model, size, rotation, position: [x, puzzleFloor(x, z) + float, z],
         act({ together = false } = {}) {
@@ -120,11 +123,12 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion = () => false 
           if (!together && id !== 'chest') bubbles.emit(at, { amount: 7, speed: 1.3, spread: size * .6, size: .07 });
         },
         reset,
+        ...(out && jumpOut({ at: spot, out, float }, { height: puzzleFloor, shadow: surround.shadows[id] })),
       };
     });
     return {
-      scene, pieces, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 1.5, -.4], fit: [4.15, 2.95], yawLimit: .4, fog: [3, 36] },
+      scene, pieces, covers: surround.covers, reducedMotion, snapPixels: 90,
+      camera: { direction: [0, .21, 1], target: [0, 1.5, -.4], fit: [4.15, 2.95], yawLimit: .4, spread: 7.5, fog: [3, 36] },
       update(dt, time) { surround.update(dt); update(dt, time); },
       celebrate() { quiet = true; try { surround.celebrate(); } finally { quiet = false; } play('cheer'); },
       reset() { swim = open = shine = -1; turn = turned = 0; models.spoon.model.rotation.y = models.spoon.model.position.y = 0; ajar = 0; models.mirror.model.rotation.y = 0; travel.weight = travel.swim = travel.greet = 0; surround.reset(); },

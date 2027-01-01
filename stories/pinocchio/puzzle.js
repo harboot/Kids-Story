@@ -1,4 +1,5 @@
 import { createPuzzleAction } from '../../core/puzzle-action.js';
+import { jumpOut, levelSpots } from '../../core/puzzle-hide.js';
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { createStorySound } from './audio.js';
 import { createBruno, createGeppetto, createPinocchio, createStella } from './characters.js';
@@ -12,17 +13,19 @@ import { createRockingHorse } from './workshop.js';
 // horse from the workshop go to their places on the village square (puzzle-square.js).
 // They are the scenes' own live models.
 
-/** In the order of the box: [x, z], the longest side and the turn. The people at one scale. */
+/** In the order of the box: [x, z], the longest side and the turn. The people at one scale.
+ * Hide and seek (user, 2027-01-01): the places are spread over the whole width, near and far; who hides
+ * behind something (HIDEOUTS) jumps to `out` once placed. */
 export const PUZZLE_PLACES = Object.freeze({
-  tent: { at: [-.1, -3], size: 4.5, yaw: 0 },
-  geppetto: { at: [-2.5, 1.5], size: 1.95, yaw: .3 },
-  pinocchio: { at: [-.85, 1.5], size: 1.53, yaw: .1 },
-  stella: { at: [-2.9, -2.9], size: 1.6, yaw: .35 },
-  bruno: { at: [2.8, -2.8], size: 2.44, yaw: -.3 },
-  wick: { at: [.8, 1.5], size: 1.73, yaw: -.15 },
-  horse: { at: [2.6, 1.5], size: 1.5, yaw: -.8 },
+  tent: { at: [.5, -5.4], size: 4.5, yaw: 0 },
+  geppetto: { at: [-5.7, .5], out: [-4.5, 1.6], size: 1.95, yaw: .3 },
+  pinocchio: { at: [-1.9, .2], out: [-.9, 1.6], size: 1.53, yaw: .1 },
+  stella: { at: [-4, -4.2], out: [-2.7, -3], size: 1.6, yaw: .35 },
+  bruno: { at: [4.9, -4.2], out: [3.6, -2.7], size: 2.44, yaw: -.3 },
+  wick: { at: [1.3, .2], out: [2.4, 1.6], size: 1.73, yaw: -.15 },
+  horse: { at: [4, .3], out: [4.9, 1.8], size: 1.5, yaw: -.8 },
 });
-const LEVEL = Object.entries(PUZZLE_PLACES).map(([id, { at: [x, z] }]) => ({ x, z, r: id === 'tent' ? 1.9 : z < 0 ? .8 : .5 }));
+const LEVEL = levelSpots(PUZZLE_PLACES, ({ at }, id) => (id === 'tent' ? 1.9 : at[1] < -2 ? .8 : .5));
 export const puzzleGround = createPuzzleGround(LEVEL);
 
 export function createPinocchioPuzzle({ THREE, audio, reducedMotion = () => false }) {
@@ -62,8 +65,8 @@ export function createPinocchioPuzzle({ THREE, audio, reducedMotion = () => fals
       return [id, item];
     }));
 
-    const pieces = Object.entries(PUZZLE_PLACES).map(([id, { at: [x, z], size, yaw }]) => {
-      const item = items[id];
+    const pieces = Object.entries(PUZZLE_PLACES).map(([id, { at, out, size, yaw }]) => {
+      const [x, z] = at, item = items[id];
       return {
         id, model: item.model, size, rotation: [0, yaw, 0], position: [x, puzzleGround(x, z), z],
         act({ together = false } = {}) {
@@ -73,11 +76,12 @@ export function createPinocchioPuzzle({ THREE, audio, reducedMotion = () => fals
           sparkles.emit(point, { amount: 9, spread: size * .6, size: .11, speed: .9, tint: 0xfff0a8 });
         },
         reset: () => item.reset(),
+        ...(out && jumpOut({ at, out }, { height: puzzleGround, shadow: square.shadows[id] })),
       };
     });
     return {
-      scene, pieces, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 2.38, -.6], fit: [4.15, 3.85], yawLimit: .4, fog: [34, 95] },
+      scene, pieces, covers: square.covers, reducedMotion, snapPixels: 90,
+      camera: { direction: [0, .21, 1], target: [0, 2.38, -.6], fit: [4.15, 3.85], yawLimit: .4, spread: 8, fog: [34, 95] },
       update(dt) { square.update(dt); for (const item of Object.values(items)) item.update(dt); },
       celebrate() {
         quiet = true;

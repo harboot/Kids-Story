@@ -6,6 +6,7 @@ import { SOUNDS } from '../stories/little-mermaid/audio.js';
 import { createMermaidPuzzle, puzzleFloor, PUZZLE_PLACES } from '../stories/little-mermaid/puzzle.js';
 import { framePuzzle, openPuzzle, placePiece, PUZZLE_TIMES } from '../core/puzzle.js';
 import { createPuzzleGlow } from '../core/puzzle-glow.js';
+import { checkHiding, checkSpread, SCREENS } from './helpers/puzzle-checks.mjs';
 
 test('silhouette mask uses the exact drawing buffer dimensions without a halo or reduced opacity', () => {
   const glow = createPuzzleGlow(THREE);
@@ -20,42 +21,17 @@ test('silhouette mask uses the exact drawing buffer dimensions without a halo or
   glow.dispose();
 });
 
-const SCREENS = [[844, 390], [390, 844], [1180, 820], [820, 1180], [667, 375]];
-const boxOf = ([w, h]) => { const s = Math.max(150, Math.min(230, Math.min(w, h) * .4)); return { left: 16, right: 16 + s, top: h - 16 - s - 18, bottom: h - 16 }; };
-const corners = (root, each) => {
-  const v = new THREE.Vector3();
-  root.traverse(node => { if (node.isMesh) for (let i = 0; i < node.geometry.attributes.position.count; i++) each(node.getVertexPosition(i, v).applyMatrix4(node.matrixWorld)); });
-};
-
-test('every place of the puzzle is in sight, apart from the others and clear of the box', () => {
+test('the places are spread out: some wait beside the view, and a turn of the camera brings each clear of the box', () => {
   assert.deepEqual(Object.keys(story.puzzle), ['full-story']);
-  const config = createMermaidPuzzle({ THREE });
-  assert.deepEqual(config.pieces.map(piece => piece.id), Object.keys(PUZZLE_PLACES));
-  const placed = config.pieces.map(piece => ({ id: piece.id, ...placePiece(THREE, config.scene, piece) }));
-  for (const item of placed) assert.ok(Math.abs(item.bounds.min.y - config.pieces.find(p => p.id === item.id).position[1]) < .01, `${item.id} stands`);
-  const camera = new THREE.PerspectiveCamera();
-  for (const [width, height] of SCREENS) {
-    framePuzzle(THREE, camera, config.camera, { width, height });
-    const rects = placed.map(({ id, silhouette }) => {
-      const r = { id, left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
-      corners(silhouette, v => { v.project(camera); const x = (v.x + 1) * width / 2, y = (1 - v.y) * height / 2;
-        r.left = Math.min(r.left, x); r.right = Math.max(r.right, x); r.top = Math.min(r.top, y); r.bottom = Math.max(r.bottom, y); });
-      return r;
-    });
-    if (process.env.SHOW) console.log(width, height, rects.map(r => `${r.id} ${[r.left, r.right, r.top, r.bottom].map(Math.round)}`).join(' | '), JSON.stringify(boxOf([width, height])));
-    const overlap = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
-    for (const [i, a] of rects.entries()) {
-      assert.ok(a.left > 4 && a.right < width - 4 && a.top > 4 && a.bottom < height - 4, `${a.id} in sight at ${width}x${height}`);
-      assert.ok(!overlap(a, boxOf([width, height])), `${a.id} beside the box at ${width}x${height}`);
-      for (const b of rects.slice(i + 1)) assert.ok(!overlap(a, b), `${a.id} apart from ${b.id} at ${width}x${height}`);
-    }
-  }
+  checkSpread(createMermaidPuzzle({ THREE }), Object.keys(PUZZLE_PLACES));
 });
 
-test('the camera never enters the floor and the decoration leaves the places free', () => {
+test('hide and seek: the items peek out from behind something, and who hid jumps into the open', () => checkHiding(createMermaidPuzzle({ THREE })));
+
+test('the camera never enters the floor', () => {
   const config = createMermaidPuzzle({ THREE }), camera = new THREE.PerspectiveCamera();
-  for (const [width, height] of SCREENS) for (const yaw of [-config.camera.yawLimit, 0, config.camera.yawLimit]) {
-    framePuzzle(THREE, camera, config.camera, { width, height, yaw });
+  for (const [width, height] of SCREENS) {
+    framePuzzle(THREE, camera, config.camera, { width, height });
     assert.ok(camera.position.y > puzzleFloor(camera.position.x, camera.position.z) + 1);
   }
 });
@@ -113,10 +89,11 @@ test('items go home one by one, come alive at once, can be tapped again and can 
   const celebrate = config.celebrate; config.celebrate = () => { celebrated++; celebrate(); };
   openPuzzle({ THREE, root: page.root, view: page.view, config, onClose: () => closed++ });
   const overlay = page.root.children.at(-1), [, surface, logo, back, corner, replay] = overlay.children, [progress, tray] = corner.children;
-  const camera = new THREE.PerspectiveCamera();
-  framePuzzle(THREE, camera, config.camera, { width: 844, height: 390 });
-  const place = id => {
-    const holder = config.scene.getObjectByName(`Puzzle piece ${id}`), v = new THREE.Box3().setFromObject(holder.children[1], true).getCenter(new THREE.Vector3()).project(camera);
+  let camera = null; // the live one: it turns when an item is held at the edge
+  const draw = page.view.render;
+  page.view.render = (scene, a, eye, b) => { camera = eye; return draw(scene, a, eye, b); };
+  const place = (id, part = 1) => { // 1: its silhouette, 0: the item itself
+    const holder = config.scene.getObjectByName(`Puzzle piece ${id}`), v = new THREE.Box3().setFromObject(holder.children[part], true).getCenter(new THREE.Vector3()).project(camera);
     return { holder, clientX: (v.x + 1) * 422, clientY: (1 - v.y) * 195 };
   };
   page.run(.2);
@@ -150,7 +127,7 @@ test('items go home one by one, come alive at once, can be tapped again and can 
   page.run(1);
   const carrier = place('chest').holder.children[0];
   assert.ok(carrier.visible && Math.abs(carrier.scale.x - 1) < .01 && carrier.position.length() < .02);
-  surface.fire('pointerdown', place('crab')); surface.fire('pointerup', place('crab'));
+  surface.fire('pointerdown', place('crab', 0)); surface.fire('pointerup', place('crab', 0)); // where it stands now
   assert.deepEqual(acted.at(-1), ['crab', false]);
   page.run(PUZZLE_TIMES.replay);
   assert.equal(celebrated, 1);
