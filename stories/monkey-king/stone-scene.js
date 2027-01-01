@@ -117,7 +117,7 @@ export function createStoneScene({ THREE, scene, audio }) {
         weight: 1, x: sx + (hx - sx) * u, z: sz + (hz - sz) * u, yaw: 0,
         crouch: 1 - smooth(span(t, S.rise)), cheer: hold(t, S.stretch, .7), lookUp: .6 * hold(t, S.shine, .5),
       });
-      wukong.object.position.y = L.ledge * (1 - u) + (leap > 0 && leap < 1 ? leapArc(leap, 1.1) : 0);
+      wukong.object.position.y = L.ledge * (1 - u) + (leap > 0 && leap < 1 ? leapArc(smooth(leap), 1.1) : 0);
       wukong.expression = t < S.blink ? 'sleepy' : 'smile';
     }
     // The golden eye beams (opening, and his story tap).

@@ -126,7 +126,7 @@ export function createCaveScene({ THREE, scene, audio }) {
       if (t < S.leap[1]) {
         const k = Math.max(0, span(t, S.leap)), u = smooth(k);
         x = L.behind[0] + (L.bridge[0] - L.behind[0]) * u; z = L.behind[1] + (L.bridge[1] - L.behind[1]) * u;
-        y = L.bridgeTop * u + leapArc(k, 1.2); face = 0;
+        y = L.bridgeTop * u + leapArc(smooth(k), 1.2); face = 0;
       } else if (t < S.walk[0]) {
         x = L.bridge[0]; z = L.bridge[1]; y = L.bridgeTop;
         face = t > S.call[0] && t < S.call[1] ? Math.PI : 0;
@@ -138,7 +138,7 @@ export function createCaveScene({ THREE, scene, audio }) {
       } else {
         const k = Math.min(1, span(t, S.hop)), u = smooth(k);
         x = L.front[0] + (L.seat[0] - L.front[0]) * u; z = L.front[1] + (L.seat[1] - L.front[1]) * u;
-        y = L.seatHeight * u + leapArc(k, .8); face = k < .5 ? Math.PI : 0; // up backwards, then he turns to his people
+        y = L.seatHeight * u + leapArc(smooth(k), .8); face = k < .5 ? Math.PI : 0; // up backwards, then he turns to his people
       }
       heading = turnToward(heading, face, dt, 3);
       Object.assign(wukong.travel, {
