@@ -10,6 +10,7 @@ import { createInvitationScene } from './invitation-scene.js';
 import { createMidnightScene } from './midnight-scene.js';
 import { metadata } from './metadata.js';
 import { createPumpkinScene } from './pumpkin-scene.js';
+import { createCinderellaPuzzle } from './puzzle.js';
 import { reading } from './reading.js';
 import { createSlipperScene } from './slipper-scene.js';
 import { createWeddingScene } from './wedding-scene.js';
@@ -20,6 +21,7 @@ export default {
   translations: { id },
   arModels: { 'full-story': createCinderellaAR },
   coloring: { 'full-story': createCinderellaColoring },
+  puzzle: { 'full-story': createCinderellaPuzzle },
   arText: { character: 'Cinderella', place: 'Place Cinderella' },
   load() {
     return { sceneFactories: [
