@@ -155,3 +155,28 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 `scene-lifecycle.js`, `objects/instance-batcher.js` and parts of `humanoid/` (`costume`,
 `animation-controller`, `pose`, `pose-smoother`) were imported only by tests on 2026-12-24.
 Search for imports before relying on this.
+
+
+## Reuse index for production (Phase 5, 2027-01-01)
+
+The project-level [skill standards](../docs/THREEJS-SKILLS.md) adapt geometry,
+materials/textures, animation, lighting and shader guidance to the existing r179
+WebGL renderer. No runtime modules or scene assets were changed in this phase.
+
+| Need | Inspect first |
+| --- | --- |
+| Geometry and original figures | scene-kit.js, geometry.js, humanoid/character-builder.js, humanoid/rig.js, terrain.js, outside.js |
+| Surface/material/texture | scene-kit.js, humanoid/materials.js, geometry.js (paintCanvasTexture) |
+| Static optimization | merge-parts.js, static-batch.js, geometry-template-cache.js |
+| Motion and expression | story-timeline.js, story-travel.js, path-mover.js, humanoid/animation-face.js, tap-reactions.js |
+| Lighting and shadows | scene-lighting.js, render-profile.js, shadow-clock.js |
+| Effects | effects/bubbles.js, effects/splash.js, effects/sparkles.js |
+| Watch and camera | story-watch.js, story-intro.js, tap-focus.js, scene-camera.js, cinematic.js |
+| Audio | audio.js, audio-cues.js, spatial-audio.js, story-sound.js, narration.js |
+| Performance/lifecycle | render-loop.js, graphics-quality.js, scene-preparation.js, scene-loader.js, object-distance.js, story-preloader.js |
+
+Check each helper's actual exports and runtime imports. Story-specific geometry,
+animation and effects stay story-local until a second story needs them. Recorded
+Watch films are protected by the test-only timeline fixture described in
+[WATCH.md](../docs/WATCH.md); visual edits must not alter the existing recordings
+or their cue timings.

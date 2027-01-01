@@ -10,6 +10,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { storyMetadata } from '../stories/catalog.js';
+import { NARRATION } from '../core/narration.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export const MODES = ['quick', 'full', 'auto', 'stories'];
@@ -109,6 +110,11 @@ export function planTests({ mode, changed, deleted = [], tests = readTests(), st
     else if (mode === 'stories') shared.push(file);
     else return fullPlan(`${file} can affect every story`, tests, stories);
   }
+  // Recheck the recorded timeline when a narrated story is edited, even in a
+  // quick plan. Full Test already includes the lock in test-app.
+  const recordedStories = new Set(Object.values(NARRATION).flat().map(entry => entry.file.split('/')[1]));
+  const lock = 'tests/watch-timeline-lock.test.mjs';
+  if (lock in tests && [...touched].some(id => recordedStories.has(id))) files.add(lock);
   const catalog = [];
   for (const [name, source] of Object.entries(tests)) {
     // Tests that go through every story run for the changed stories only.

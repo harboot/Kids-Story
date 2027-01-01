@@ -1,0 +1,1486 @@
+{
+  "little-mermaid": {
+    "constants": {
+      "air-watch.js": {
+        "AIR_FILM": {
+          "sunrise": 0,
+          "goodbye": 9,
+          "foam": 19,
+          "rise": 27,
+          "appear": 34,
+          "welcome": 43,
+          "breeze": 52,
+          "face": 63,
+          "end": 72
+        },
+        "AIR_STEPS": {
+          "rise": [
+            2,
+            9
+          ],
+          "splash": 20.5,
+          "appear": [
+            34.5,
+            38.5
+          ],
+          "drift": [
+            52.5,
+            63
+          ]
+        }
+      },
+      "beach-watch.js": {
+        "BEACH_FILM": {
+          "shore": 0,
+          "hide": 17,
+          "run": 29,
+          "kneel": 43,
+          "wake": 53,
+          "face": 62,
+          "watch": 72,
+          "end": 84
+        },
+        "BEACH_STEPS": {
+          "push": [
+            2,
+            13
+          ],
+          "pushFrom": 4.8,
+          "bell": 15,
+          "hide": [
+            18,
+            26
+          ],
+          "run": [
+            30,
+            42
+          ],
+          "runFrom": [
+            -7.5,
+            4.6
+          ]
+        }
+      },
+      "birthday-watch.js": {
+        "BIRTHDAY_FILM": {
+          "rise": 0,
+          "sky": 12,
+          "ship": 22,
+          "prince": 36,
+          "face": 48,
+          "fireworks": 57,
+          "end": 72
+        }
+      },
+      "garden-watch.js": {
+        "GARDEN_FILM": {
+          "wake": 0,
+          "stand": 9,
+          "come": 18,
+          "offer": 27,
+          "walk": 35,
+          "dance": 46,
+          "guests": 57,
+          "face": 63,
+          "end": 71
+        },
+        "GARDEN_STEPS": {
+          "look": [
+            8,
+            11
+          ],
+          "rise": [
+            11,
+            14
+          ],
+          "wobble": [
+            13,
+            17.5
+          ],
+          "come": [
+            18.5,
+            26
+          ],
+          "offer": [
+            27.5,
+            34.5
+          ],
+          "walk": [
+            35.5,
+            45
+          ],
+          "sway": [
+            47,
+            62
+          ]
+        }
+      },
+      "palace-watch.js": {
+        "PALACE_FILM": {
+          "swim": 0,
+          "think": 14,
+          "point": 28,
+          "palace": 40,
+          "balcony": 50,
+          "watch": 64,
+          "face": 76,
+          "end": 86
+        },
+        "PALACE_STEPS": {
+          "swim": [
+            1,
+            12
+          ],
+          "from": 9.5,
+          "point": [
+            30,
+            38
+          ]
+        }
+      },
+      "party-watch.js": {
+        "PARTY_FILM": {
+          "ship": 0,
+          "come": 9,
+          "know": 18,
+          "dance": 27,
+          "happy": 35,
+          "sad": 43,
+          "away": 50,
+          "wish": 61,
+          "end": 71
+        },
+        "PARTY_STEPS": {
+          "walk": [
+            8,
+            17.5
+          ],
+          "know": [
+            18,
+            23
+          ],
+          "together": [
+            23.5,
+            27
+          ],
+          "away": [
+            47.5,
+            52.5
+          ],
+          "back": [
+            56,
+            61
+          ],
+          "fireworks": [
+            2,
+            4,
+            6,
+            28,
+            33,
+            63,
+            65,
+            67
+          ]
+        }
+      },
+      "storm-watch.js": {
+        "STORM_FILM": {
+          "storm": 0,
+          "rail": 9,
+          "fall": 17,
+          "dart": 25,
+          "hug": 34,
+          "carry": 44,
+          "night": 57,
+          "rest": 68,
+          "end": 78
+        },
+        "STORM_STEPS": {
+          "fall": [
+            19,
+            21
+          ],
+          "dart": [
+            26,
+            30.5
+          ],
+          "hug": [
+            30.5,
+            34
+          ],
+          "carry": [
+            45,
+            66
+          ],
+          "home": [
+            99,
+            100
+          ]
+        }
+      },
+      "treasure-watch.js": {
+        "TREASURE_FILM": {
+          "wreck": 0,
+          "spoon": 8,
+          "mirror": 23,
+          "box": 37,
+          "wonder": 54,
+          "above": 64,
+          "end": 72
+        }
+      },
+      "under-the-sea-watch.js": {
+        "UNDER_THE_SEA_FILM": {
+          "deep": 0,
+          "hello": 11,
+          "fish": 20,
+          "crab": 33,
+          "octopus": 45,
+          "sisters": 58,
+          "end": 75
+        }
+      },
+      "witch-watch.js": {
+        "WITCH_FILM": {
+          "gate": 0,
+          "halfway": 8,
+          "witch": 16,
+          "staff": 25,
+          "offer": 33,
+          "yes": 44,
+          "sing": 50,
+          "bottle": 57,
+          "face": 62,
+          "end": 70
+        },
+        "WITCH_STEPS": {
+          "swim": [
+            0.5,
+            6.5
+          ],
+          "pause": [
+            8,
+            11
+          ],
+          "swimOn": [
+            11,
+            15
+          ],
+          "turn": [
+            18,
+            21
+          ]
+        }
+      }
+    },
+    "scenes": {
+      "under-the-sea": {
+        "tempo": 1.15,
+        "duration": 65.21739130434783,
+        "shots": [
+          0,
+          9.56521739130435,
+          17.39130434782609,
+          28.695652173913047,
+          39.130434782608695,
+          50.434782608695656
+        ],
+        "captionTimes": [
+          0,
+          9.56521739130435,
+          17.39130434782609,
+          28.695652173913047,
+          39.130434782608695,
+          50.434782608695656,
+          59.1304347826087
+        ],
+        "captions": {
+          "en": [
+            "Deep in the blue sea, there was a coral garden.",
+            "Here lived the Little Mermaid. “Hello!” she waved.",
+            "Every day she played with the little clownfish.",
+            "She said hello to the crab and the starfish.",
+            "Then she went to visit her friend the octopus.",
+            "“Come and play!” Her two big sisters swam in.",
+            "Round and round they twirled, all together."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "under-the-sea",
+            "file": "stories/little-mermaid/narration/en/little-mermaid-scene-01-en.mp3",
+            "size": 374588,
+            "revision": "e5eff6975535ddc04394dfb4073631bc303eb415",
+            "blobSha": "e5eff6975535ddc04394dfb4073631bc303eb415"
+          }
+        }
+      },
+      "treasures": {
+        "tempo": 1.1,
+        "duration": 65.45454545454545,
+        "shots": [
+          0,
+          7.2727272727272725,
+          20.909090909090907,
+          33.63636363636363,
+          49.090909090909086,
+          58.18181818181818
+        ],
+        "captionTimes": [
+          0,
+          7.2727272727272725,
+          14.09090909090909,
+          20.909090909090907,
+          33.63636363636363,
+          40.90909090909091,
+          49.090909090909086,
+          58.18181818181818
+        ],
+        "captions": {
+          "en": [
+            "One day, the Little Mermaid swam out of an old wreck.",
+            "“What is this?” She picked up a silver spoon.",
+            "She turned it over and over. How curious!",
+            "Nearby lay a cracked mirror. She saw herself in it!",
+            "Next, she opened an old music box.",
+            "Music floated out. She closed her eyes to listen.",
+            "“Who made all these things?” she wondered.",
+            "She looked up, up toward the world of people."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "treasures",
+            "file": "stories/little-mermaid/narration/en/little-mermaid-scene-02-en.mp3",
+            "size": 404396,
+            "revision": "c8add5d2c66679e45b2277d9e703af348e72f0ae",
+            "blobSha": "c8add5d2c66679e45b2277d9e703af348e72f0ae"
+          }
+        }
+      },
+      "birthday": {
+        "tempo": 1.1,
+        "duration": 65.45454545454545,
+        "shots": [
+          0,
+          10.909090909090908,
+          20,
+          32.72727272727273,
+          43.63636363636363,
+          51.81818181818181
+        ],
+        "captionTimes": [
+          0,
+          10.909090909090908,
+          20,
+          32.72727272727273,
+          43.63636363636363,
+          51.81818181818181,
+          58.18181818181818
+        ],
+        "captions": {
+          "en": [
+            "On her fifteenth birthday, she swam up and up.",
+            "“Oh, so many stars!” It was her first night sky.",
+            "Then a big ship sailed by, full of lanterns.",
+            "On the deck, a young prince was laughing.",
+            "“Who is he?” she wondered.",
+            "Boom! Fireworks! Her sisters came to watch too.",
+            "Even the dolphins jumped for joy."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "birthday",
+            "file": "stories/little-mermaid/narration/en/little-mermaid-scene-03-en.mp3",
+            "size": 385136,
+            "revision": "868349c389ac95b000898a1619bda5e8bed5da1f",
+            "blobSha": "868349c389ac95b000898a1619bda5e8bed5da1f"
+          }
+        }
+      },
+      "storm": {
+        "tempo": 1.15,
+        "duration": 67.82608695652175,
+        "shots": [
+          0,
+          7.82608695652174,
+          14.782608695652176,
+          21.73913043478261,
+          29.56521739130435,
+          38.2608695652174,
+          49.56521739130435,
+          59.1304347826087
+        ],
+        "captionTimes": [
+          0,
+          7.82608695652174,
+          14.782608695652176,
+          21.73913043478261,
+          29.56521739130435,
+          38.2608695652174,
+          49.56521739130435,
+          59.1304347826087
+        ],
+        "captions": {
+          "en": [
+            "Suddenly, a big storm came.",
+            "The ship rocked. The prince held on tight.",
+            "Oh no! He fell into the sea!",
+            "Quick as a fish, the Little Mermaid swam to him.",
+            "She held him close. “I will not let go.”",
+            "She kept his head above the waves.",
+            "All night long, she swam and swam.",
+            "At last, the sea grew calm."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "storm",
+            "file": "stories/little-mermaid/narration/en/little-mermaid-scene-04-en.mp3",
+            "size": 395540,
+            "revision": "f055feb8093ffb0f624b9f323bb96b7c5f7525ca",
+            "blobSha": "f055feb8093ffb0f624b9f323bb96b7c5f7525ca"
+          }
+        }
+      },
+      "beach": {
+        "tempo": 1.25,
+        "duration": 67.2,
+        "shots": [
+          0,
+          13.6,
+          23.2,
+          34.4,
+          42.4,
+          49.6,
+          57.6
+        ],
+        "captionTimes": [
+          0,
+          13.6,
+          23.2,
+          34.4,
+          42.4,
+          49.6,
+          57.6
+        ],
+        "captions": {
+          "en": [
+            "In the morning, she brought him to the shore.",
+            "Then she hid behind a rock.",
+            "A kind girl came running across the sand.",
+            "“Wake up,” she said softly, kneeling beside him.",
+            "The prince opened his eyes.",
+            "The Little Mermaid peeked from behind the rock.",
+            "He never knew that she had saved him."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "beach",
+            "file": "stories/little-mermaid/narration/en/little-mermaid-scene-05-en.mp3",
+            "size": 359108,
+            "revision": "cb5f7aa463810354beb8ea0f0db7600e1f6f56b2",
+            "blobSha": "cb5f7aa463810354beb8ea0f0db7600e1f6f56b2"
+          }
+        }
+      },
+      "palace": {
+        "tempo": 1.25,
+        "duration": 68.8,
+        "shots": [
+          0,
+          11.2,
+          22.4,
+          32,
+          40,
+          51.2,
+          60.8
+        ],
+        "captionTimes": [
+          0,
+          11.2,
+          22.4,
+          32,
+          40,
+          51.2,
+          60.8
+        ],
+        "captions": {
+          "en": [
+            "She swam home with her two sisters.",
+            "But she could not stop thinking about the prince.",
+            "“Look,” said her sister. “That is his palace!”",
+            "In the evening, its windows began to glow.",
+            "There he was, out on the balcony!",
+            "Every evening, she came back to watch.",
+            "“I wish I could walk up there,” she sighed."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "palace",
+            "file": "stories/little-mermaid/narration/en/little-mermaid-scene-06-en.mp3",
+            "size": 381716,
+            "revision": "1828a3988350cd493ef1038922a2adb6fe039570",
+            "blobSha": "1828a3988350cd493ef1038922a2adb6fe039570"
+          }
+        }
+      },
+      "cave": {
+        "tempo": 1,
+        "duration": 70,
+        "shots": [
+          0,
+          8,
+          16,
+          25,
+          33,
+          44,
+          50,
+          57,
+          62
+        ],
+        "captionTimes": [
+          0,
+          8,
+          16,
+          25,
+          33,
+          44,
+          50,
+          57,
+          62
+        ],
+        "captions": {
+          "en": [
+            "One day, she swam to a dark, glowing cave.",
+            "She felt a little scared, but she swam on.",
+            "There the old sea witch turned to see her.",
+            "Her pot bubbled with all the colours.",
+            "“I can give you legs, but I want your voice.”",
+            "She thought of the prince, and she nodded.",
+            "She sang her very last song.",
+            "Her voice flew into a little bottle.",
+            "Now she could not say a word."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "cave",
+            "file": "stories/little-mermaid/narration/en/little-mermaid-scene-07-en.mp3",
+            "size": 416852,
+            "revision": "c35b1c6c03ef12885f26021ba0de0896514c13b4",
+            "blobSha": "c35b1c6c03ef12885f26021ba0de0896514c13b4"
+          }
+        }
+      },
+      "garden": {
+        "tempo": 1,
+        "duration": 71,
+        "shots": [
+          0,
+          9,
+          18,
+          27,
+          35,
+          46,
+          57,
+          63
+        ],
+        "captionTimes": [
+          0,
+          9,
+          18,
+          27,
+          35,
+          46,
+          57,
+          63
+        ],
+        "captions": {
+          "en": [
+            "She woke up on the path to the palace.",
+            "“Legs!” She stood up, wobbling a little.",
+            "The prince came and found her there.",
+            "He held out his hand to help her.",
+            "Together, they walked into the garden.",
+            "She could not speak, but she could dance!",
+            "Everyone clapped and smiled.",
+            "The prince bowed to her."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "garden",
+            "file": "stories/little-mermaid/narration/en/little-mermaid-scene-08-en.mp3",
+            "size": 383768,
+            "revision": "2f118fe89fa151ce818e7491bfdb6d36fe89d4d4",
+            "blobSha": "2f118fe89fa151ce818e7491bfdb6d36fe89d4d4"
+          }
+        }
+      },
+      "party": {
+        "tempo": 1,
+        "duration": 71,
+        "shots": [
+          0,
+          9,
+          18,
+          27,
+          35,
+          43,
+          50,
+          61
+        ],
+        "captionTimes": [
+          0,
+          9,
+          18,
+          27,
+          35,
+          43,
+          50,
+          61
+        ],
+        "captions": {
+          "en": [
+            "One night, there was a party on a big ship.",
+            "The girl from the beach came on board.",
+            "“You saved me!” said the prince. But he was wrong.",
+            "They began to dance.",
+            "They were very happy together.",
+            "The Little Mermaid felt sad.",
+            "She walked away to be alone for a while.",
+            "Then she wished them joy with all her heart."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "party",
+            "file": "stories/little-mermaid/narration/en/little-mermaid-scene-09-en.mp3",
+            "size": 392156,
+            "revision": "f439df934cfa6ab037ee394bfbb233f700bf942a",
+            "blobSha": "f439df934cfa6ab037ee394bfbb233f700bf942a"
+          }
+        }
+      },
+      "air": {
+        "tempo": 1,
+        "duration": 72,
+        "shots": [
+          0,
+          9,
+          19,
+          27,
+          34,
+          43,
+          52,
+          63
+        ],
+        "captionTimes": [
+          0,
+          9,
+          19,
+          27,
+          34,
+          43,
+          52,
+          63
+        ],
+        "captions": {
+          "en": [
+            "The sun came up over the sea.",
+            "Her sisters rose from the waves to say goodbye.",
+            "She jumped into the sea and became shining foam.",
+            "Up, up floated the little lights.",
+            "Now she was a daughter of the air!",
+            "The other daughters of the air welcomed her.",
+            "She sends cool breezes and kind wishes.",
+            "To children everywhere. To you, too!"
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "air",
+            "file": "stories/little-mermaid/narration/en/little-mermaid-scene-10-en.mp3",
+            "size": 397268,
+            "revision": "bd1ad7bf32884892d3075f2f05d0c9802400de50",
+            "blobSha": "bd1ad7bf32884892d3075f2f05d0c9802400de50"
+          }
+        }
+      }
+    }
+  },
+  "three-little-pigs": {
+    "constants": {
+      "bricks-watch.js": {
+        "BRICKS_FILM": {
+          "night": 0,
+          "pile": 9,
+          "lay": 18,
+          "brothers": 28,
+          "laugh": 38,
+          "smile": 47,
+          "strong": 56,
+          "stars": 65,
+          "end": 75
+        },
+        "BRICKS_STEPS": {
+          "lay": [
+            3,
+            62
+          ],
+          "stroll": [
+            29,
+            36
+          ],
+          "stagger": 0.5,
+          "turn": [
+            46.5,
+            49
+          ],
+          "back": [
+            63,
+            65.5
+          ]
+        }
+      },
+      "chase-watch.js": {
+        "CHASE_FILM": {
+          "run": 0,
+          "wolf": 10,
+          "penny": 19,
+          "faster": 28,
+          "inside": 37,
+          "slam": 45.5,
+          "sore": 54,
+          "giggle": 63,
+          "end": 73
+        },
+        "CHASE_STEPS": {
+          "open": 19,
+          "out": [
+            19.5,
+            23.5
+          ],
+          "wave": [
+            23.5,
+            36
+          ],
+          "in": [
+            36,
+            40
+          ],
+          "shut": 46.3,
+          "slam": 46.55,
+          "startle": [
+            47.2,
+            51.5
+          ],
+          "rub": [
+            53,
+            60
+          ],
+          "back": [
+            61,
+            67
+          ],
+          "giggle": 64
+        }
+      },
+      "chimney-watch.js": {
+        "CHIMNEY_FILM": {
+          "warm": 0,
+          "sneak": 9,
+          "peek": 19,
+          "tub": 28,
+          "whee": 37.5,
+          "splash": 43,
+          "laugh": 47.5,
+          "foam": 60,
+          "end": 73
+        },
+        "CHIMNEY_STEPS": {
+          "sneak": [
+            10,
+            18
+          ],
+          "turn": [
+            17.5,
+            20
+          ],
+          "slide": 39,
+          "foam": 61
+        }
+      },
+      "dinner-watch.js": {
+        "DINNER_FILM": {
+          "table": 0,
+          "rumble": 9,
+          "soup": 19,
+          "mother": 28,
+          "pie": 38,
+          "eat": 46,
+          "party": 55,
+          "friends": 64,
+          "end": 73
+        },
+        "DINNER_STEPS": {
+          "walk": [
+            28.5,
+            37.5
+          ],
+          "pie": 39,
+          "rumble": [
+            10.5,
+            14.5
+          ],
+          "offer": 20.5,
+          "eat": 46.5,
+          "party": 54
+        }
+      },
+      "farm-watch.js": {
+        "FARM_FILM": {
+          "morning": 0,
+          "family": 9,
+          "big": 18,
+          "build": 27,
+          "hug": 36,
+          "walk": 45,
+          "wave": 57,
+          "far": 65,
+          "end": 73
+        },
+        "FARM_STEPS": {
+          "walk": [
+            45,
+            55
+          ],
+          "stagger": 0.5,
+          "mother": [
+            46,
+            51
+          ],
+          "back": [
+            63,
+            68
+          ],
+          "wave": [
+            57,
+            64
+          ]
+        }
+      },
+      "huff-watch.js": {
+        "HUFF_FILM": {
+          "home": 0,
+          "come": 9,
+          "knock": 19,
+          "answer": 28,
+          "threat": 36,
+          "blow": 45,
+          "whoosh": 51,
+          "pip": 61,
+          "end": 73
+        },
+        "HUFF_STEPS": {
+          "walk": [
+            9.5,
+            18
+          ],
+          "knock": [
+            19.5,
+            25
+          ],
+          "back": [
+            30,
+            36
+          ],
+          "huff": 47
+        }
+      },
+      "puff-watch.js": {
+        "PUFF_FILM": {
+          "safe": 0,
+          "peek": 9,
+          "come": 18,
+          "knock": 28,
+          "no": 36,
+          "blow": 44,
+          "crack": 51,
+          "help": 61,
+          "end": 73
+        },
+        "PUFF_STEPS": {
+          "walk": [
+            19,
+            27
+          ],
+          "knock": [
+            28.5,
+            34
+          ],
+          "back": [
+            36.5,
+            42.5
+          ],
+          "huff": 46
+        }
+      },
+      "sticks-watch.js": {
+        "STICKS_FILM": {
+          "woods": 0,
+          "pile": 10,
+          "idea": 18,
+          "walls": 27,
+          "roof": 36,
+          "watch": 45,
+          "done": 54,
+          "dance": 63,
+          "end": 75
+        },
+        "STICKS_STEPS": {
+          "toPile": [
+            1,
+            9.5
+          ],
+          "drop": 11.5,
+          "toHouse": [
+            19,
+            25
+          ],
+          "build": [
+            28,
+            43
+          ],
+          "toSpot": [
+            54.5,
+            58.5
+          ],
+          "dance": [
+            63.5,
+            73
+          ]
+        }
+      },
+      "straw-watch.js": {
+        "STRAW_FILM": {
+          "road": 0,
+          "cart": 10,
+          "need": 18,
+          "walls": 27,
+          "roof": 36,
+          "watch": 45,
+          "done": 54,
+          "flute": 63,
+          "end": 73
+        },
+        "STRAW_STEPS": {
+          "toCart": [
+            1,
+            9
+          ],
+          "pat": 12,
+          "toHouse": [
+            19,
+            25
+          ],
+          "build": [
+            28,
+            43
+          ],
+          "toSpot": [
+            55,
+            60
+          ]
+        }
+      },
+      "strong-watch.js": {
+        "STRONG_FILM": {
+          "safe": 0,
+          "come": 10,
+          "knock": 20,
+          "no": 29,
+          "blow": 38,
+          "stands": 45,
+          "tired": 54,
+          "giggle": 64,
+          "end": 73
+        },
+        "STRONG_STEPS": {
+          "walk": [
+            10.5,
+            19
+          ],
+          "knock": [
+            20.5,
+            26
+          ],
+          "back": [
+            30,
+            36.5
+          ],
+          "huffs": [
+            39.5,
+            50
+          ]
+        }
+      }
+    },
+    "scenes": {
+      "farm": {
+        "tempo": 1,
+        "duration": 73,
+        "shots": [
+          0,
+          9,
+          18,
+          27,
+          36,
+          45,
+          57,
+          65
+        ],
+        "captionTimes": [
+          0,
+          9,
+          18,
+          27,
+          36,
+          45,
+          57,
+          65
+        ],
+        "captions": {
+          "en": [
+            "Once upon a time, there was a sunny farm.",
+            "Three little pigs lived there with their mother.",
+            "One morning she said, “You are big now.”",
+            "“Go and build houses of your own!”",
+            "She gave them a big, warm hug.",
+            "Off they went, down the little path.",
+            "“Goodbye, Mother!” they waved.",
+            "Mother Pig waved and waved. “Take care!”"
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "farm",
+            "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-01-en.mp3",
+            "size": 395828,
+            "revision": "a1f409562820b8fe998a9e037a2a0d7843023e95",
+            "blobSha": "be5cad1a08de1f968ecf9736c6947525f09ae9cf"
+          }
+        }
+      },
+      "straw": {
+        "tempo": 1,
+        "duration": 73,
+        "shots": [
+          0,
+          10,
+          18,
+          27,
+          36,
+          45,
+          54,
+          63
+        ],
+        "captionTimes": [
+          0,
+          10,
+          18,
+          27,
+          36,
+          45,
+          54,
+          63
+        ],
+        "captions": {
+          "en": [
+            "One day, the first little pig, Pip, went for a walk.",
+            "He found a cart full of golden straw!",
+            "“Just what I need!” said Pip.",
+            "Swish, swish! Up went the walls.",
+            "On went a big, round straw roof.",
+            "The ducks and the rabbits watched.",
+            "“All done! That was quick!”",
+            "Then he played his flute and danced."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "straw",
+            "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-02-en.mp3",
+            "size": 400328,
+            "revision": "f8fdb444c53087d462d274e4942827984a8d6f70",
+            "blobSha": "f073b637358847fe949fccdfe30e04702e1dc68d"
+          }
+        }
+      },
+      "sticks": {
+        "tempo": 1,
+        "duration": 75,
+        "shots": [
+          0,
+          10,
+          18,
+          27,
+          36,
+          45,
+          54,
+          63
+        ],
+        "captionTimes": [
+          0,
+          10,
+          18,
+          27,
+          36,
+          45,
+          54,
+          63
+        ],
+        "captions": {
+          "en": [
+            "At the edge of the woods lived the second little pig, Pod.",
+            "He gathered a big pile of sticks.",
+            "“Sticks will make a fine house!” said Pod.",
+            "Tap, tap! Up went the walls.",
+            "Then came the roof and a round little door.",
+            "The squirrels and rabbits came to look.",
+            "“Hooray, my house is ready!”",
+            "Then he played his fiddle and danced around."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "sticks",
+            "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-03-en.mp3",
+            "size": 413648,
+            "revision": "7586e4ada40e49b6f91d7340e9d451bef0ec0b96",
+            "blobSha": "d4525f4188e3cf22ea2144dc7ee51fd89e24bcff"
+          }
+        }
+      },
+      "bricks": {
+        "tempo": 1,
+        "duration": 75,
+        "shots": [
+          0,
+          9,
+          18,
+          28,
+          38,
+          47,
+          56,
+          65
+        ],
+        "captionTimes": [
+          0,
+          9,
+          18,
+          28,
+          38,
+          47,
+          56,
+          65
+        ],
+        "captions": {
+          "en": [
+            "It was night, but the third little pig was still working.",
+            "Penny had bought a big pile of bricks.",
+            "Click, clack! One brick, then another.",
+            "Up the hill came her brothers, Pip and Pod.",
+            "“Ha ha! You work too hard!” they laughed.",
+            "But Penny just smiled.",
+            "A strong house takes a long time.",
+            "So she worked on, under the moon and stars."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "bricks",
+            "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-04-en.mp3",
+            "size": 407852,
+            "revision": "1855cf2f44c21f028fe23c74132b879e6c4cab41",
+            "blobSha": "adc9cdc7af7707678b67284564aebe204216a71e"
+          }
+        }
+      },
+      "huff": {
+        "tempo": 1,
+        "duration": 73,
+        "shots": [
+          0,
+          9,
+          19,
+          28,
+          36,
+          45,
+          51,
+          61
+        ],
+        "captionTimes": [
+          0,
+          9,
+          19,
+          28,
+          36,
+          45,
+          51,
+          61
+        ],
+        "captions": {
+          "en": [
+            "It was a windy day. Pip was resting in his straw house.",
+            "Then along came Wolfie the wolf.",
+            "Knock, knock! “Little pig, let me come in!”",
+            "“Not by the hair on my chinny chin chin!”",
+            "“Then I’ll huff, and I’ll puff!” said Wolfie.",
+            "He took a very big breath… and blew!",
+            "Whoosh! The straw house blew all away.",
+            "And there was Pip, squealing in the straw!"
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "huff",
+            "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-05-en.mp3",
+            "size": 411848,
+            "revision": "f657f83775b50eff6f21394adb75bbbca29d4fb0",
+            "blobSha": "11e6e78d8728993dace4df728496ed2e5df8eed7"
+          }
+        }
+      },
+      "puff": {
+        "tempo": 1,
+        "duration": 73,
+        "shots": [
+          0,
+          9,
+          18,
+          28,
+          36,
+          44,
+          51,
+          61
+        ],
+        "captionTimes": [
+          0,
+          9,
+          18,
+          28,
+          36,
+          44,
+          51,
+          61
+        ],
+        "captions": {
+          "en": [
+            "Pip ran to Pod’s house of sticks.",
+            "Two little pigs peeped out of the windows.",
+            "But Wolfie came walking up the path.",
+            "“Little pigs, little pigs, let me come in!”",
+            "“No, no! Go away!” said Pod and Pip.",
+            "So he huffed, and he puffed…",
+            "Crack! The stick house tumbled down.",
+            "“Help!” squealed the two little pigs."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "puff",
+            "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-06-en.mp3",
+            "size": 406412,
+            "revision": "bfee4302cf27580fe18772e8f367234f773defca",
+            "blobSha": "c59024beede07337ecf080e20285b8f7cf102614"
+          }
+        }
+      },
+      "chase": {
+        "tempo": 1,
+        "duration": 73,
+        "shots": [
+          0,
+          10,
+          19,
+          28,
+          37,
+          45.5,
+          54,
+          63
+        ],
+        "captionTimes": [
+          0,
+          10,
+          19,
+          28,
+          37,
+          45.5,
+          54,
+          63
+        ],
+        "captions": {
+          "en": [
+            "Pip and Pod ran and ran, up the hill.",
+            "Behind them came Wolfie, puffing along.",
+            "“Quick, come in!” called Penny.",
+            "“Faster, Pod! He’s coming!”",
+            "The two little pigs tumbled inside.",
+            "SLAM! The door shut right before Wolfie’s nose.",
+            "“Ouch, my poor nose!” said Wolfie.",
+            "Safe inside, Pip and Pod giggled."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "chase",
+            "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-07-en.mp3",
+            "size": 403604,
+            "revision": "dac63762b789d22ea98faa61c962ae3184ef1f71",
+            "blobSha": "1f355f38a3637021cac6cc6e85238e020f23f5a5"
+          }
+        }
+      },
+      "strong": {
+        "tempo": 1,
+        "duration": 73,
+        "shots": [
+          0,
+          10,
+          20,
+          29,
+          38,
+          45,
+          54,
+          64
+        ],
+        "captionTimes": [
+          0,
+          10,
+          20,
+          29,
+          38,
+          45,
+          54,
+          64
+        ],
+        "captions": {
+          "en": [
+            "Now all three pigs were safe in the brick house.",
+            "Wolfie came up the path once more.",
+            "Knock, knock! “Little pigs, let me come in!”",
+            "“No, no!” said the three little pigs.",
+            "So he huffed, and he puffed…",
+            "But the brick house did not move at all!",
+            "Poor Wolfie was all out of breath.",
+            "Penny, Pip and Pod giggled at the windows."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "strong",
+            "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-08-en.mp3",
+            "size": 401012,
+            "revision": "ce3af7d4ed37db2ee69995a30fbf84b7f20d087c",
+            "blobSha": "99c501fbcb3c547f63ffe1e17ac7031a2ecb62cd"
+          }
+        }
+      },
+      "chimney": {
+        "tempo": 1,
+        "duration": 73,
+        "shots": [
+          0,
+          9,
+          19,
+          28,
+          37.5,
+          42,
+          47.5,
+          60
+        ],
+        "captionTimes": [
+          0,
+          9,
+          19,
+          28,
+          37.5,
+          43,
+          47.5,
+          60
+        ],
+        "captions": {
+          "en": [
+            "That night, the three little pigs were warm inside.",
+            "Wolfie tiptoed along the roof.",
+            "He peeped into the chimney.",
+            "Down below, a big tub was full of soap.",
+            "Wheee! Down the chimney he went!",
+            "SPLASH! Right into the tub of foam!",
+            "The three little pigs laughed and laughed.",
+            "“Puff!” Wolfie blew the foam off his nose."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "chimney",
+            "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-09-en.mp3",
+            "size": 406736,
+            "revision": "129732e5c6f0b06653d2eb9e5e4f1298586c4a0a",
+            "blobSha": "38c77cda00940fb1c55c19e1406a4c98686450b7"
+          }
+        }
+      },
+      "dinner": {
+        "tempo": 1,
+        "duration": 73,
+        "shots": [
+          0,
+          9,
+          19,
+          28,
+          38,
+          46,
+          55,
+          64
+        ],
+        "captionTimes": [
+          0,
+          9,
+          19,
+          28,
+          38,
+          46,
+          55,
+          64
+        ],
+        "captions": {
+          "en": [
+            "That night, everyone sat at the long table.",
+            "Grumble! “Sorry, I’m so hungry,” said Wolfie.",
+            "“Have some warm soup,” said Penny.",
+            "Then Mother Pig came in at the door.",
+            "She had baked a big apple pie!",
+            "Wolfie ate, and his tail went wag, wag.",
+            "They sang, they laughed, they had a party.",
+            "Now Wolfie and the pigs were friends."
+          ]
+        },
+        "recordings": {
+          "en": {
+            "scene": "dinner",
+            "file": "stories/three-little-pigs/narration/en/three-little-pigs-scene-10-en.mp3",
+            "size": 404288,
+            "revision": "2bfe03573c7ac99b0d7f7cb911a3ebafb66a42ad",
+            "blobSha": "b128bda775cc8655409e0587f1c6db112b53a8ad"
+          }
+        }
+      }
+    }
+  }
+}

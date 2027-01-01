@@ -113,7 +113,24 @@ objects to see them react. The one exception is the puzzle on a closing page ([d
 - Characters must be original designs. Public-domain fairy tales are fine; do not
   copy the look of film adaptations (for example Disney's Ariel).
 
+## Three.js production standards
+
+Before modeling, texturing, lighting, animating or adding effects, follow
+[docs/THREEJS-SKILLS.md](docs/THREEJS-SKILLS.md) and the relevant task-specific guide.
+Read [docs/PERFORMANCE.md](docs/PERFORMANCE.md), the story's SCENES.md, and inspect
+existing CORE/story helpers before creating any new engine. Use the installed r179
+WebGL renderer and original low/medium-poly art; do not copy newer upstream APIs
+or add dependencies without approval. The first pilot is Little Mermaid; compare
+before/after on one scene before applying the standards to other scenes.
+
 ## Watch mode
+
+- **Recorded Watch Timeline Lock (user, 2027-01-01):** preserve the tempo, duration,
+  shot/caption timestamps, text in recorded languages, action cue times and the
+  existing audio files. Visual edits may improve poses/camera composition inside
+  the same timing. Do not retime or regenerate audio without explicit approval.
+  Run `tests/watch-timeline-lock.test.mjs` plus the relevant story Watch tests;
+  never regenerate the lock just to pass a visual edit. See [docs/WATCH.md](docs/WATCH.md).
 
 Scenes play as short films (subtitles and optional downloaded narration) from the cinematic button, instead of an
 opening cinematic (user, 2026-12-28). Built for The Little Mermaid's all 10 scenes and all 10 Three Little Pigs scenes and all of Pinocchio, and Jack and the Beanstalk's all 10 scenes. Every
@@ -292,15 +309,14 @@ have a ceiling there that may only go down. While developing and
 before merging, run only the test files that cover what you changed (`node --test tests/<file>`);
 never the whole suite, also not for a change in `core/` (user, 2026-12-23): GitHub runs that at
 the deploy. `node scripts/test-plan.mjs quick --print` lists the tests of the changed stories
-and files. For only thumbnails, CSS or notes, `node --test tests/pwa.test.mjs` is enough. The deploy workflow has three
-options (user, 2026-12-25): "Full Test" tests first and then deploys, "Small Test" does the same but
-never tests a story that was not edited, also when shared code changed, "Deploy Only" deploys without tests.
+and files. For only thumbnails, CSS or notes, `node --test tests/pwa.test.mjs` is enough. The deploy workflow has these
+options (user, 2026-12-31): "Deploy Only" deploys without tests, "Full Test" tests first and then deploys, and "Test-1" through "Test-7"/"Test-App" run a single test shard without deployment.
 Full Test chooses by itself from the changes since the last tested release (the whole suite when
 `core/`, the shell or shared test helpers changed), and runs no tests
 when only pictures, CSS or notes changed. The machines are split by story (user, 2026-12-27): at most five per job in the
 test-only order in `scripts/test-plan.mjs`, with Nusantara/Little Mermaid and
 Armstrong/Nezha exchanged to balance the measured workloads. Keep Choose Story
-order unchanged; pack only selected stories for Small Test. `test-app` runs CORE,
+order unchanged. `test-app` runs CORE,
 the shell and the checks of every story. Never claim checks passed that did not run.
 
 ## Delivery

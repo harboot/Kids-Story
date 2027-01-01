@@ -100,13 +100,22 @@ test('Small Test leaves the other stories out, also when shared code changed', (
   assert.equal(stories(['style.css']).mode, 'none');
 });
 
-test('the deploy offers three choices, and Full Test never compares with a release that was not fully tested', () => {
+test('the deployment menu offers deploy, full test and individual shards; only Full Test is the baseline', () => {
   const workflow = readFileSync(new URL('../.github/workflows/deploy-pages.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /options: \[Full Test, Small Test, Deploy Only\]\n\s+default: Full Test\n/);
-  const [, untested, partly] = /^run-name: .*inputs\.mode == 'Deploy Only' && '([^']+)' \|\| inputs\.mode == 'Small Test' && '([^']+)'/m.exec(workflow);
-  // The plan job knows such releases by their names.
-  assert.ok(workflow.includes(`mode=auto\n          skip='["${untested}", "${partly}"]'`));
-  assert.ok(workflow.includes(`mode=stories\n            skip='["${untested}"]'`));
+  assert.match(workflow, /options: \[Deploy Only, Full Test, Test-1, Test-2, Test-3, Test-4, Test-5, Test-6, Test-7, Test-App\]\n\s+default: Full Test\n/);
+  assert.match(workflow, /run-name: \$\{\{ inputs\.mode \}\}/);
+  assert.match(workflow, /select\(\.display_title == "Full Test"\)/);
+  assert.ok(workflow.includes("inputs.mode == 'Deploy Only' || inputs.mode == 'Full Test'"), 'shard runs do not deploy');
+});
+
+test('quick tests protect recorded Watch timings only when a narrated story changes', () => {
+  const lock = 'tests/watch-timeline-lock.test.mjs';
+  for (const id of ['little-mermaid', 'three-little-pigs']) {
+    const plan = quick(`stories/${id}/index.js`);
+    assert.ok(plan.parts.find(part => part.name === 'test-app').files.includes(lock), id);
+  }
+  assert.ok(!quick('stories/nezha/index.js').files.includes(lock));
+  assert.ok(planTests({ mode: 'full' }).parts.find(part => part.name === 'test-app').files.includes(lock));
 });
 
 test('stories do not import one another, so testing the changed story is enough', () => {

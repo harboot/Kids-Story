@@ -81,3 +81,32 @@ a new story gets films instead of openings.
 Keep one finished MP3 per scene and language. Add its scene ID, app-relative path, byte size and content revision to `core/narration.js`. Never add unapproved variants. These MP3s are excluded from the release precache. Settings offers independent manual language downloads; automatic updates default off and apply only to previously downloaded languages. Playback reads only the separate narration cache, follows the Watch clock and stops with the film. If a language or file is absent, Watch stays caption-only. Preserve music and effects.
 
 For Eleven v4, use natural slow audio tags per caption and provide only the caption words: no spoken timestamps, extra words, music or sound effects. Use word alignment and waveform quiet boundaries; trim end breaths while preserving consonants. Apply approximately 25 ms fades, then pitch-preserving `atempo=0.80` to each spoken segment and place it in silence at its effective cue time (authored time divided by the film tempo). Fill the complete scene duration. Encode mono 32 kHz MP3 VBR LAME q5. Verify decoding, file sizes, durations and no overlapping speech. A 30% slowdown was rejected.
+
+
+## Recorded Watch Timeline Lock
+
+User decision (2027-01-01): do not retime a film with recorded narration during
+visual improvements. Preserve authored and effective duration, tempo, shot and
+caption timestamps, recorded-language narration text, exported FILM/STEPS and
+all story action/sound cue times, including inline passed/between/glide/timeMap
+expressions. Keep event order and the same existing MP3 bytes and cache revision.
+Improve models, materials, lighting, framing, pose, expression and interpolation
+within the original beats. Do not regenerate or stretch narration.
+
+`tests/watch-timeline-lock.test.mjs` compares the actual built films against
+`tests/fixtures/watch-timeline-lock.json`. It locks effective seconds (already
+divided by tempo), exported FILM/STEPS, recorded words, file sizes, cache
+revisions and actual Git blob hashes. Initial baseline: 10 English Little
+Mermaid scenes and 10 English Three Little Pigs scenes. It excludes camera
+coordinates so visual composition can improve. It cannot automatically prove
+every inline action timing or audio waveform sync; review changed action
+expressions, run the existing story Watch tests, and watch/listen to the film
+at its original pace on a device.
+
+When adding an approved recording for a previously unrecorded scene/language,
+append its baseline intentionally after verifying the audio alignment. For an
+explicitly approved retime/re-record, review the timing and audio change
+together. Only then update the corresponding entries using the test-only
+`recordedWatchTimeline()` helper (inspect the resulting diff; preserve all
+unrelated entries). Never automatically refresh the fixture in a test or
+to make a visual-only change pass.
