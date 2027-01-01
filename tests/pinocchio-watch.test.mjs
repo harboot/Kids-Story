@@ -5,7 +5,8 @@ import story from '../stories/pinocchio/index.js';
 import { SQUARE_LAYOUT } from '../stories/pinocchio/square-scene.js';
 import { SHOW_LAYOUT } from '../stories/pinocchio/show-scene.js';
 import { TREEHOUSE_LAYOUT } from '../stories/pinocchio/treehouse-scene.js';
-import { PLAYTIME_LAYOUT } from '../stories/pinocchio/playtime-scene.js';
+import { FILM_LEAP, PLAYTIME_LAYOUT } from '../stories/pinocchio/playtime-scene.js';
+import { FILM_LEAPS } from '../stories/pinocchio/playtime-watch.js';
 import { SHORE_LAYOUT } from '../stories/pinocchio/shore-scene.js';
 import { swimGround } from '../stories/pinocchio/swim-scene.js';
 import { SEAT } from '../stories/pinocchio/alive-scene.js';
@@ -28,7 +29,8 @@ const S = SHORE_LAYOUT;
 const coast = (x, z) => (near(x, z, S.lighthouse, 3.4) ? 10 : Math.abs(x - S.whale.x) < 11 && Math.abs(z - S.whale.z) < 4 ? 4 : [...S.moored, S.rowboat].some(b => near(x, z, b, 1.8)) ? 2.6 : near(x, z, S.pinocchio, 1) ? 1 : z > 0 && Math.hypot(x, z) > 17.5 ? 6 : 0);
 checkFilms(story, { workshop: { ground: openRoom }, alive: { ground: openRoom, travel: 1.5 }, square: { ground: houses }, show: { ground: theatre, hero: 'Pinocchio' }, treehouse: { ground: woods, hero: 'Pinocchio' }, playtime: { ground: fair, hero: 'Pinocchio' }, shore: { ground: coast, hero: 'Pinocchio' }, belly: { ground: () => 0, hero: 'Pinocchio' }, swim: { ground: swimGround, hero: 'Swimmers' }, home: { ground, hero: 'Pinocchio' } }, { hero: 'Geppetto', characters: ['Geppetto', 'Pinocchio', 'Stella', 'Bruno'],
   // (scene 9: he is thrown off the boat; and his place is measured from his boy's, who leaps and turns)
-  splashes: { swim: [17, 19.7, 20, 31, 31.8].map(at => ({ name: 'Geppetto', at })), shore: [{ name: 'Pinocchio', at: 47 }, { name: 'Pinocchio', at: 48.45 }] } }); // he springs off the rock and hits the water
+  // (scene 6: the trampoline throws him up at a real leap's speed, and he lands on it again)
+  splashes: { playtime: [40.2, ...FILM_LEAPS].flatMap(at => [at, at + FILM_LEAP]).map(at => ({ name: 'Pinocchio', at })), swim: [17, 19.7, 20, 31, 31.8].map(at => ({ name: 'Geppetto', at })), shore: [{ name: 'Pinocchio', at: 47 }, { name: 'Pinocchio', at: 48.45 }] } }); // he springs off the rock and hits the water
 
 test('alive: Geppetto sleeps sitting on the barrel, then stands; the puppet\'s eyes stay shut until he lives', () => {
   const factories = story.load().sceneFactories;
