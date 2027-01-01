@@ -12,6 +12,7 @@ import { createFallScene } from './fall-scene.js';
 import { createFoundScene } from './found-scene.js';
 import { createHomeScene } from './home-scene.js';
 import { createRapunzelColoring } from './coloring.js';
+import { createRapunzelPuzzle } from './puzzle.js';
 import { createRapunzelAR } from './ar-adapter.js';
 import id from './lang/id.js';
 
@@ -19,6 +20,7 @@ export default {
   ...metadata,
   translations: { id },
   coloring: { 'full-story': createRapunzelColoring },
+  puzzle: { 'full-story': createRapunzelPuzzle },
   arModels: { 'full-story': createRapunzelAR },
   arText: { character: 'Rapunzel', place: 'Place Rapunzel' },
   load() {
