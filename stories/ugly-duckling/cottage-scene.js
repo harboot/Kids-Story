@@ -1,52 +1,50 @@
-import { addGroup } from '../../core/geometry.js';
+import { closeUpPlan, createCloseUps } from '../../core/close-ups.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
 import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { between } from '../../core/story-watch.js';
+import { createSunShadows } from '../../core/sun-shadows.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
-import { heroPose } from './camera-track.js';
 import { createBird } from './birds.js';
+import { heroPose } from './camera-track.js';
 import { cottageGround, createCottageRoom, ROOM } from './cottage.js';
+import { createCuckoo, createDream, createFire, createKnitting, createNest, createRain, createRockingChair, createWool } from './cottage-things.js';
+import { COTTAGE_FILM as F, COTTAGE_STEPS as S, createCottageFilm } from './cottage-watch.js';
 import { createCat } from './farm-animals.js';
-import { createChicken } from './poultry.js';
+import { restless } from './idle.js';
 import { metadata } from './metadata.js';
-import { createCottageFilm } from './cottage-watch.js';
 import { createPerson } from './people.js';
+import { createChicken } from './poultry.js';
 
-// Scene 5: inside the old woman's cottage on a rainy autumn night. The grey duckling,
-// wet through, steps through the open entrance and shakes himself. The old woman peers at him
-// over her spectacles from her rocking chair and beckons him in. The hen puffs up her
-// chest ("Can you lay eggs?") and lays one; the cat arches her back ("Can you purr?").
-// He shakes his head, waddles to the rain-streaked window and dreams of swimming (a
-// shimmering pond shows faintly on the glass; his face close up, about 3 s); then he
-// heads back toward the open entrance.
-export const COTTAGE_STEPS = Object.freeze({
-  enter: [.3, 2.6], shake: [2.4, 3.2], woman: [2.8, 4.8], hen: [4.8, 6.8], egg: 5.7, cat: [6.6, 8.4], no: [8.2, 9],
-  toWindow: [8.8, 10], dream: [9.8, 11.8], leave: [11.6, 13.6], settle: 14,
-});
-const S = COTTAGE_STEPS;
+// Scene 5: inside the old woman's cottage on a rainy autumn night. Watch: he peeps in, shakes
+// off the rain, is beckoned to the fire, tries to lay an egg and to purr, dreams of the pond
+// at the window and sets off. Play starts by the open door, with the evening going on round him.
+const C = ROOM.chair, N = ROOM.basket;
 export const COTTAGE_LAYOUT = Object.freeze({
-  enter: [[-6.5, 0, 1.5], [-4.8, 0, 1.3], [-2.4, 0, .6], [-.9, 0, .3]],
-  // He dreams beside the window, looking up at it, so the camera sees his face and the glass together.
-  window: [4.5, 0, -3.9],
-  door: [-3.7, 0, 1.45],
+  come: [[-9, 0, 1.75], [-7.4, 0, 1.5], [-6.15, 0, 1.5]],
+  enter: [[-6.15, 0, 1.5], [-4.8, 0, 1.4], [-3.1, 0, 1.1]],
+  woman: [[-3.1, 0, 1.1], [-1.9, 0, .2], [-1.2, 0, -.85]],
+  hen: [1.9, 0, 1.5],
   cat: [-.4, -2.2],
+  listen: [.9, 0, -1.3],
+  sill: [[3.1, 0, -2.3], [3.55, 0, -3.35]],
+  window: [3.65, ROOM.chest.h + .03, -4.3],
+  leave: [[1.2, 0, -.3], [-.6, 0, .45], [-2.5, 0, .6]],
+  out: [[-2.5, 0, .6], [-3.1, 0, 1.2], [-3.7, 0, 1.45]],
+  door: [-3.7, 0, 1.45],
 });
 const L = COTTAGE_LAYOUT;
-const inside = createPathMover(L.enter);
-const STOP = L.enter.at(-1);
-const toWindow = createPathMover([STOP, [1.4, 0, -.4], [3.4, 0, -1.6], L.window]);
-const outAgain = createPathMover([L.window, [2.8, 0, -.6], [-1.4, 0, .6], [-3.6, 0, 1.2], L.door]);
+const path = points => createPathMover(points);
+const come = path(L.come), enter = path(L.enter), toWoman = path(L.woman), toSill = path(L.sill), leave = path(L.leave), out = path(L.out);
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 const turnPart = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
-const C = ROOM.chair;
 
 // The camera orbits freely through 360° around the main character.
 export const COTTAGE_POSE = heroPose([L.door[0], .75, L.door[2]], [0, 1.8, 2], { distance: 3.6, height: 1.2, orbitGround: cottageGround });
-const TO_WINDOW = yawTo(L.window, [ROOM.window.x, 0, ROOM.window.z]);
 const AT_DOOR = turnPart(yawTo(L.door, [-8, 0, 1.45]), yawTo(L.door, COTTAGE_POSE.position), .75);
 // The grey duckling's story tap: he dreams of the water by the entrance again.
 export const DREAM_REPLAY = Object.freeze({
@@ -56,190 +54,166 @@ export const DREAM_REPLAY = Object.freeze({
     { t: 3.6, look: [L.door[0], 1, L.door[2]], angle: 1.3, distance: 2.4, height: .45 },
   ],
 });
+// Close-ups of what is small or across the room (core/close-ups.js).
+const near = plan => closeUpPlan({ from: COTTAGE_POSE, arrive: 1.3, ...plan });
+export const COTTAGE_CLOSE_UPS = Object.freeze({
+  fire: near({ look: [-.4, .75, -4], angle: .15, distance: 2.6, height: .9 }),
+  'cuckoo-clock': near({ look: [ROOM.clock.x, ROOM.clock.y - .05, ROOM.clock.z], angle: .25, distance: 2.1, height: .1, stay: 3 }),
+  'ball-of-wool': near({ look: [-1.25, .35, -3.1], angle: 1.25, distance: 1.9, height: 1.25 }),
+  hen: near({ look: [N.x - .1, .85, N.z], angle: -2.1, distance: 2.1, height: .8 }),
+});
 export const cottageSceneGround = cottageGround;
 
 export function createCottageScene({ THREE, scene, audio }) {
   const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'cottage'),
     renderScene: scene, ...COTTAGE_POSE });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const { mesh, matte, round, box } = kit;
-  // A warm room at night: dim violet light from outside, the fire's orange glow.
-  setupSceneLighting(THREE, scene, {
-    sky: 0x2a2438, hemisphere: [0xe8c8a8, 0x4a3a3a, 1.4],
-    sun: { color: 0x9ab0e0, intensity: .45, position: [4, 6, -8] },
+  const { mesh, matte, round } = kit;
+  // A warm room at night: soft light all round, the glow of the fire, and its long shadows.
+  const lights = setupSceneLighting(THREE, scene, {
+    sky: 0x1c2740, hemisphere: [0xf0d4b0, 0x4a3a3a, 1.35],
+    sun: { color: 0xffbe86, intensity: 1, position: [1.2, 5.2, -6] },
   });
   const sound = createStorySound(audio);
   createCottageRoom(THREE, scene, kit);
-  const F = ROOM.fire;
   const fireLight = new THREE.PointLight(0xffa050, 3, 15, 1.2);
   fireLight.name = 'Fire light';
-  fireLight.position.set(F.x, 1, F.z + 1.4);
-  scene.add(fireLight);
+  fireLight.position.set(ROOM.fire.x, 1.1, ROOM.fire.z + 1.4);
   const lampLight = new THREE.PointLight(0xffd090, 1, 6, 1.6);
-  lampLight.position.set(ROOM.table.x + .6, 1.8, ROOM.table.z - .3);
-  scene.add(lampLight);
-  const flames = addGroup(THREE, scene, 'Fire', F.x, .3, F.z + .7);
-  const flameShape = new THREE.ConeGeometry(1, 1, 6);
-  const flameParts = [[0xffd060, .22, .8, 0], [0xff9a3a, .3, .65, -.2], [0xff9a3a, .26, .6, .22], [0xfff0a0, .12, .45, .05]].map(([color, r, h, x], i) => {
-    const flame = new THREE.Mesh(flameShape, new THREE.MeshBasicMaterial({ color }));
-    flame.name = 'Flame';
-    flame.position.set(x, h / 2 + .05, i === 3 ? .1 : 0);
-    flame.scale.set(r, h, r);
-    flames.add(flame);
-    return { flame, h, phase: i * 1.7 };
-  });
-  // Rain outside the window and entrance: falling streaks against the night.
-  const rain = addGroup(THREE, scene, 'Rain');
-  const rainMat = new THREE.MeshBasicMaterial({ color: 0x8aa0c8 });
-  const drops = Array.from({ length: 22 }, (_, i) => {
-    const drop = mesh(box, rainMat, 0, 0, 0, .02, .35, .02, rain);
-    drop.name = 'Raindrop';
-    const atWindow = i < 14;
-    return { drop, x: atWindow ? ROOM.window.x - .9 + (i % 7) * .3 : -6.25, z: atWindow ? -5.2 : ROOM.door.z - .7 + (i % 8) * .2, phase: i * .37, lo: atWindow ? ROOM.window.sill : 0, hi: atWindow ? ROOM.window.sill + ROOM.window.h : ROOM.door.h };
-  });
-  // A dream of the pond, shimmering faintly on the window glass.
-  const dream = addGroup(THREE, scene, 'Dream pond', ROOM.window.x, ROOM.window.sill + ROOM.window.h * .45, -4.86);
-  // A soft oval pond with a sunny sky band, reeds, lily pads, faint ripples and a little
-  // duckling swimming across (a dream, so everything is pale and see-through).
-  const dreamMat = color => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .6, depthWrite: false });
-  mesh(new THREE.CircleGeometry(.75, 24), dreamMat(0xbfe8f4), 0, .05, 0, 1.2, .72, 1, dream);
-  mesh(new THREE.CircleGeometry(.75, 24), dreamMat(0x6ab8d8), 0, -.12, .005, 1.05, .42, 1, dream);
-  for (const [x, h] of [[-.72, .32], [-.62, .4], [.66, .3], [.74, .36]]) mesh(kit.box, dreamMat(0x7ab06a), x, -.1 + h / 2, .008, .03, h, .01, dream);
-  for (const [x, y, r] of [[-.4, -.22, .1], [.32, -.3, .08]]) mesh(new THREE.CircleGeometry(r, 10), dreamMat(0x8ac87a), x, y, .009, 1.4, .6, 1, dream);
-  const ripples = [0, 1, 2].map(() => {
-    const ring = mesh(new THREE.RingGeometry(.95, 1, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .3, depthWrite: false }), 0, -.14, .01, .2, .1, 1, dream);
-    ring.name = 'Dream ripple';
-    return ring;
-  });
-  const dreamDuck = addGroup(THREE, dream, 'Dream duckling', 0, -.12, .02);
-  const silhouette = new THREE.MeshBasicMaterial({ color: 0xfdfaf0, transparent: true, opacity: .85, depthWrite: false });
-  mesh(new THREE.CircleGeometry(.16, 12), silhouette, 0, .04, 0, 1.4, .75, 1, dreamDuck);
-  mesh(new THREE.CircleGeometry(.08, 10), silhouette, .16, .16, 0, 1, 1, 1, dreamDuck);
-  mesh(new THREE.CircleGeometry(.04, 3), dreamMat(0xf2a13a), .25, .15, .001, 1, .6, 1, dreamDuck);
+  lampLight.position.set(ROOM.table.x + .6, 1.9, ROOM.table.z - .35);
+  scene.add(fireLight, lampLight);
+  const fire = createFire(THREE, scene, { x: ROOM.fire.x, y: .42, z: ROOM.fire.z + .62 });
+  const rain = createRain(THREE, scene), dream = createDream(THREE, scene, kit), cuckoo = createCuckoo(THREE, scene, kit, ROOM.clock);
 
-  // The rocking chair with the old woman knitting in it.
-  const chair = addGroup(THREE, scene, 'Rocking chair', C.x, 0, C.z, C.yaw);
-  const rocker = addGroup(THREE, chair, 'Rocker');
-  const wood = matte(0x7a5434);
-  for (const side of [-1, 1]) {
-    mesh(new THREE.TorusGeometry(1.1, .05, 4, 12, 1.4), wood, side * .5, 1.12, .1, 1, 1, 1, rocker).rotation.set(0, Math.PI / 2, Math.PI + .87);
-    mesh(box, wood, side * .5, .5, .35, .08, .8, .08, rocker);
-    mesh(box, wood, side * .5, 1.2, -.35, .08, 2.2, .08, rocker).rotation.x = -.15;
-    mesh(box, wood, side * .5, 1, .1, .08, .08, .9, rocker);
-  }
-  mesh(box, matte(0xb8604a), 0, .88, 0, 1.1, .12, .95, rocker);
-  for (let i = 0; i < 4; i++) mesh(box, wood, -.3 + i * .2, 1.6, -.45, .07, 1.2, .05, rocker).rotation.x = -.15;
+  // The old woman knits in her rocking chair, a basket of wool beside her.
+  const { chair, rocker } = createRockingChair(THREE, scene, C);
   const woman = createPerson(THREE, scene, kit, 'oldWoman', 0, 0, 0, sound, { parent: rocker });
-  woman.object.position.set(0, .2, -.05);
-  // Her knitting: two needles and a growing scarf, with a ball of wool in a basket.
-  const knitting = addGroup(THREE, woman.grip, 'Knitting');
-  mesh(box, matte(0xd8d0c0), 0, 0, .05, .015, .015, .4, knitting).rotation.x = .6;
-  mesh(box, matte(0x5a8aa0), 0, -.12, .02, .2, .16, .04, knitting);
-  const yarn = addGroup(THREE, scene, 'Ball of wool', C.x + 1.1, 0, C.z + .9);
-  mesh(new THREE.CylinderGeometry(.35, .3, .35, 10), matte(0x9a7a4a), 0, .18, 0, 1, 1, 1, yarn);
-  const ball = addGroup(THREE, yarn, 'Wool ball', 0, .45, 0);
-  mesh(round, matte(0x5a8aa0), 0, 0, 0, .2, .2, .2, ball);
-  mesh(round, matte(0xe8706a), .25, -.25, .1, .14, .14, .14, yarn);
+  woman.object.position.set(0, .05, -.05);
+  const knitting = createKnitting(THREE, kit, woman.object), wool = createWool(THREE, scene, kit, -1.25, -3.1);
 
-  // The hen in her basket (with the egg she lays), and the cat on the rug.
-  const basket = addGroup(THREE, scene, 'Hen’s basket', ROOM.basket.x, 0, ROOM.basket.z);
-  mesh(new THREE.CylinderGeometry(.75, .6, .45, 12), matte(0xb8945a), 0, .22, 0, 1, 1, 1, basket);
-  mesh(new THREE.TorusGeometry(.72, .06, 4, 14), matte(0x9a7a44), 0, .45, 0, 1, 1, 1, basket).rotation.x = Math.PI / 2;
-  mesh(new THREE.CylinderGeometry(.68, .68, .04, 12), matte(0xe0c46a), 0, .42, 0, 1, 1, 1, basket);
-  const hen = createChicken(THREE, scene, kit, 0, 0, yawTo([ROOM.basket.x, 0, ROOM.basket.z], STOP), sound, { hen: true, parent: basket });
-  hen.object.position.y = .28;
-  const egg = mesh(round, matte(0xf8f0dc), .45, .5, .35, .13, .17, .13, basket);
+  // The hen in her nest (with the egg she lays), the cat on the rug, and the wet duckling.
+  const basket = createNest(THREE, scene, kit, N);
+  const hen = createChicken(THREE, scene, kit, 0, 0, yawTo([N.x, 0, N.z], L.hen), sound, { hen: true, parent: basket });
+  hen.object.position.set(.08, .28, .05);
+  const egg = mesh(round, matte(0xf8ecd8), -.42, .6, .3, .13, .17, .13, basket);
   egg.name = 'New egg';
-  const cat = createCat(THREE, scene, kit, L.cat[0], L.cat[1], yawTo([L.cat[0], 0, L.cat[1]], STOP), sound);
-  const grey = createBird(THREE, scene, kit, 'ugly', L.enter[0][0], L.enter[0][2], Math.PI / 2, sound, { tapSound: 'cheep' });
-  const wet = [0, 1, 2, 3, 4, 5].map(() => { const drip = mesh(round, matte(0xa8d0e8), 0, 0, 0, .05, .07, .05, scene); drip.name = 'Water drip'; return drip; });
+  const cat = createCat(THREE, scene, kit, L.cat[0], L.cat[1], yawTo([L.cat[0], 0, L.cat[1]], L.listen), sound);
+  const grey = createBird(THREE, scene, kit, 'ugly', L.come[0][0], L.come[0][2], Math.PI / 2, sound, { tapSound: 'cheep' });
+  // Water that drips from him, and flies off in a ring when he shakes himself.
+  const wet = new THREE.InstancedMesh(round, matte(0xb4d8ee), 18), at3 = new THREE.Matrix4();
+  wet.name = 'Water drips';
+  wet.frustumCulled = false;
+  scene.add(wet);
 
-  let time = 0;
-  const film = createCottageFilm({ setTime: value => { time = value; }, resetPose, sound });
+  let time = 0, shadows = null;
+  const film = createCottageFilm({ setTime: value => { time = value; }, resetPose, sound, cuckoo: () => call.start() });
+  const closeUps = createCloseUps();
   const dreamAgain = createActionClock(DREAM_REPLAY.duration);
   const storyTap = createStoryTap({
     plan: DREAM_REPLAY,
-    ready: () => !film.playing && !dreamAgain.active,
+    ready: () => !film.playing && !dreamAgain.active && !closeUps.active,
     playing: () => dreamAgain.active,
-    start() { dreamAgain.start(); sound('longing'); },
+    start() { dreamAgain.start(); closeUps.block(DREAM_REPLAY.duration); sound('longing'); },
     react() { grey.onTap(); },
   });
-  const rock = createActionClock(2.6), roll = createActionClock(2.4), crackle = createActionClock(2.2);
-  let heading = Math.PI / 2, idle = 0, rocking = 0, flicker = 0;
+  const rock = createActionClock(2.6), roll = createActionClock(2.4), crackle = createActionClock(2.2), call = createActionClock(2.8);
+  let heading = Math.PI / 2, idle = 0, rocking = 0, shot = 0;
+
+  /** Where he is and which way he faces at film time t. */
+  function place(t) {
+    const along = (mover, window) => { const p = mover.progress(smooth(span(t, window))); return [p.position[0], 0, p.position[2], p.yaw]; };
+    if (t < S.enter[0]) return t < S.come[1] ? along(come, S.come) : [...L.come.at(-1), Math.PI / 2];
+    if (t < S.enter[1]) return along(enter, S.enter);
+    if (t < S.toWoman[0]) return [...L.enter.at(-1), t < S.shake[1] ? 1.15 : yawTo(L.enter.at(-1), [C.x, 0, C.z])];
+    if (t < S.toWoman[1]) return along(toWoman, S.toWoman);
+    if (t < F.hen) return [...L.woman.at(-1), yawTo(L.woman.at(-1), [C.x, 0, C.z])];
+    if (t < F.cat) return [...L.hen, turnPart(yawTo(L.hen, [N.x, 0, N.z]), -2.65, t < F.tryEgg ? .22 : .9)];
+    if (t < F.window) return [...L.listen, turnPart(yawTo(L.listen, [L.cat[0], 0, L.cat[1]]), .5, t < F.tryPurr ? .2 : .8)];
+    if (t < S.toSill[1]) return along(toSill, S.toSill);
+    if (t < F.leave) {
+      const k = smooth(span(t, S.hop)), from = L.sill.at(-1);
+      return [from[0] + (L.window[0] - from[0]) * k, L.window[1] * k + .3 * Math.sin(Math.PI * k), from[2] + (L.window[2] - from[2]) * k, t < S.hop[1] ? Math.PI : -1.75];
+    }
+    if (t < S.leave[1]) return along(leave, S.leave);
+    if (t < S.out[0]) return [...L.leave.at(-1), yawTo(L.leave.at(-1), [C.x, 0, C.z])];
+    return t < S.out[1] ? along(out, S.out) : [...L.door, AT_DOOR];
+  }
 
   function update(dt) {
     idle += dt;
-    flicker += dt * 9;
-    const t = time, again = dreamAgain.update(dt), settled = !film.playing || t >= S.settle;
-    const at = step => settled || t >= step;
-    // The duckling: in from the rain, shakes off the rain, listens, to the window, out again.
-    let p, facing;
-    if (!at(S.enter[1])) { p = inside.progress(smooth(span(t, S.enter))); facing = p.yaw; }
-    else if (!at(S.toWindow[0])) { p = { position: STOP }; facing = !at(S.woman[1]) ? yawTo(STOP, [C.x, 0, C.z]) : !at(S.hen[1]) ? yawTo(STOP, [ROOM.basket.x, 0, ROOM.basket.z]) : yawTo(STOP, [L.cat[0], 0, L.cat[1]]); }
-    else if (!at(S.leave[0])) { p = toWindow.progress(smooth(span(t, S.toWindow))); facing = t > S.toWindow[1] - .2 ? TO_WINDOW : p.yaw; }
-    else if (!settled) { p = outAgain.progress(smooth(span(t, S.leave))); facing = p.yaw; }
-    else { p = { position: L.door }; facing = AT_DOOR; }
-    grey.object.position.set(p.position[0], 0, p.position[2]);
-    heading = settled ? AT_DOOR : turnToward(heading, facing, dt, 3.2);
+    closeUps.update(dt);
+    const settled = !film.playing, t = settled ? S.settle : time, again = dreamAgain.update(dt);
+    const act = (window, edge = .5) => (settled ? 0 : hold(t, window, edge)), easy = (seed, options) => (settled ? restless(idle, seed, options) : {});
+    const [x, y, z, facing] = settled ? [...L.door, AT_DOOR] : place(t);
+    const now = F.cuts.filter(cut => t >= cut).length, fresh = now !== shot;
+    shot = now;
+    grey.object.position.set(x, y, z);
+    heading = settled || fresh ? facing : turnToward(heading, facing, dt, 3.2);
     grey.object.rotation.y = heading;
     const replay = again < 0 ? 0 : hold(again, [.8, 4], .6);
-    const dreaming = Math.max(settled ? 0 : hold(t, S.dream, .6), replay);
-    const shaking = settled ? 0 : hold(t, S.no, .2);
-    const walking = settled ? 0 : Math.max(hold(t, [S.enter[0], S.enter[1] - .1], .3), hold(t, [S.toWindow[0], S.toWindow[1] - .1], .25), hold(t, [S.leave[0], S.leave[1] - .1], .3));
+    const dreaming = Math.max(settled ? 0 : between(t, S.dream[0], S.dream[1], 1.2), replay);
+    const peep = act(S.peep, .6), trying = act(S.brood, .6), under = act(S.under, .5), no = act(S.no, .3), purring = act(S.purrTry, .4), quack = act(S.quack, .16), shy = act(S.shy, .5);
+    const hum = trying * (.5 + .5 * Math.sin(t * 9)), mine = easy(0, { peck: 0, strength: .8 });
     grey.pose(dt, {
-      walk: walking, huddle: settled ? 0 : hold(t, [S.enter[0], S.shake[0]], .3),
-      flap: settled ? 0 : hold(t, S.shake, .2), look: .5 * shaking * Math.sin((t - S.no[0]) * 12),
-      lookUp: .45 * dreaming, tilt: .2 * dreaming, bow: settled ? 0 : .3 * hold(t, [S.hen[0] + .5, S.no[1]], .4),
-      expression: dreaming > .3 ? 'happy' : at(S.hen[0]) ? 'surprised' : 'sad',
+      walk: settled ? 0 : [S.come, S.enter, S.toWoman, S.toSill, S.leave, S.out].reduce((sum, [a, b]) => sum + between(t, a, b, .4), 0),
+      huddle: settled ? 0 : .8 * between(t, -1, S.enter[1], .8) + .6 * purring, shake: settled ? mine.shake : act(S.shake, .3), flap: .7 * act([S.shake[0] + .5, S.shake[1] - .3], .3),
+      hop: .5 * act([S.under[1] - .5, S.under[1] - .2], .2), sit: trying, lean: .35 * peep + .35 * under, bow: .2 * peep + .95 * under + .35 * shy,
+      look: settled ? mine.look : .7 * peep * Math.sin((t - S.peep[0]) * 2.1) + .55 * no * Math.sin((t - S.no[0]) * 8) + .45 * act(S.around, .6) * Math.sin((t - S.around[0]) * 1.6) - .55 * smooth(span(t, [S.hop[1], S.hop[1] + 1])) * (t < F.leave ? 1 : 0),
+      lookUp: .45 * replay + .25 * (settled ? 0 : between(t, S.dream[0], S.dream[1], 1)) + .45 * act([S.beckon[0] + 1, S.beckon[1]], .6),
+      tilt: settled ? mine.tilt + .2 * replay : .35 * act(S.henAsk, .5) + .35 * act(S.arch, .5) + .15 * dreaming, proud: .35 * hum + .5 * purring, spread: .2 * trying,
+      quack, wave: act(S.goodbye, .5),
+      expression: dreaming > .3 || settled || t > S.leave[0] ? 'happy' : quack > .2 || (t > S.henAsk[0] && t < S.brood[0]) || (t > S.arch[0] && t < S.purrTry[0]) ? 'surprised' : t > S.around[0] && t < S.under[0] ? 'happy' : 'sad',
+      closed: purring > .5 || hum > .4 && t < S.brood[1],
     });
-    // Rain drips off him as he comes in.
-    wet.forEach((drip, i) => {
-      const k = settled ? -1 : (t * 1.3 + i / wet.length) % 1;
-      drip.visible = !settled && t < S.shake[1] + .3;
-      drip.position.set(grey.object.position.x + Math.cos(i * 2) * .35, 1.1 * (1 - k), grey.object.position.z + Math.sin(i * 2) * .35);
-    });
+    const shower = settled ? 0 : span(t, [S.shake[0] + .2, S.shake[1]]), dripping = !settled && t < S.shake[0] + .3;
+    for (let i = 0; i < 18; i++) {
+      const a = i * 2.4, k = dripping ? (t * 1.3 + i / 18) % 1 : (shower * 2.4 + i / 18) % 1, s = dripping ? (i % 3 ? 0 : .032) : shower > 0 && shower < 1 ? .045 * Math.sin(Math.PI * k) : 0;
+      const far = dripping ? .3 : .3 + 1.1 * k;
+      at3.makeScale(s, s * 1.4, s).setPosition(x + Math.sin(a) * far, dripping ? .85 * (1 - k) : .6 + 1.7 * k * (.95 - k) * (1 + (i % 3) * .3), z + Math.cos(a) * far);
+      wet.setMatrixAt(i, at3);
+    }
+    wet.instanceMatrix.needsUpdate = true;
 
-    // The old woman rocks and knits, peers at him over her spectacles and beckons.
+    // The old woman rocks and knits, looks up, beckons him in, and waves goodbye.
     const r = rock.update(dt), rK = r < 0 ? 0 : hold(r, [0, 2.2], .5);
-    rocking += dt * (1.6 + 1.2 * rK);
-    rocker.rotation.x = (.06 + .1 * rK) * Math.sin(rocking);
-    const beckon = settled ? 0 : hold(t, S.woman, .7);
+    rocking += dt * (1.5 + 1.2 * rK);
+    rocker.rotation.x = (.035 + .06 * rK) * Math.sin(rocking);
+    const beckon = act(S.beckon, .7), bye = act([S.goodbye[0] - 1.2, S.goodbye[1]], .7), busy = Math.max(beckon, bye, woman.busy ? .4 : 0);
     woman.pose(dt, {
-      sit: 1, knit: 1 - beckon, beckon, look: -.35 * beckon, bow: .2 * beckon,
-      expression: 'smile', talking: beckon > .5 && t < S.woman[1] - .3,
+      sit: 1, knit: 1 - Math.max(beckon, bye), beckon, wave: bye, look: .35 * beckon - .3 * bye, bow: .2 * beckon,
+      expression: 'smile', talking: beckon > .5 && t < S.beckon[1] - .5,
     });
-    knitting.visible = beckon < .5;
-    const b = roll.update(dt), bK = b < 0 ? 0 : hold(b, [0, 2], .4);
-    ball.position.set(.6 * bK * smooth(b / 2), .45 - .3 * bK, .3 * bK);
-    ball.rotation.z = b < 0 ? 0 : -Math.PI * 2 * smooth(b / 2.4); // one full roll: no jump when it ends
-    // The hen asks, puffs up and lays an egg; the cat arches her back and asks too.
-    const asking = settled ? 0 : hold(t, S.hen, .4);
-    hen.pose(dt, { proud: asking, laugh: .6 * asking, look: .3 * asking * Math.sin(idle * 2) });
-    egg.visible = at(S.egg);
-    egg.scale.setScalar(.13 * (settled ? 1 : smooth(span(t, [S.egg, S.egg + .4]))) + .001);
-    const arching = settled ? 0 : hold(t, S.cat, .45);
-    cat.pose(dt, { arch: arching, purr: settled ? .3 : hold(t, [S.cat[0] + .6, S.cat[1]], .4), talk: arching });
+    knitting.group.position.set(0, .89 - .1 * Math.max(beckon, bye), .55);
+    knitting.click(Math.sin(idle * 5) * (1 - busy));
+    const b = roll.update(dt), bK = b < 0 ? 0 : hold(b, [0, 1.8], .5);
+    wool.ball.position.set(.02 + .5 * bK, .41 - .24 * bK + .12 * Math.sin(Math.PI * bK), .12 + .34 * bK);
+    wool.ball.rotation.z = b < 0 ? 0 : -Math.PI * 2 * smooth(b / 2.4); // one full roll: no jump when it ends
 
-    // The fire flickers (a tap makes it crackle up), the rain falls, the dream shimmers.
+    // The hen asks, swells with pride and shows her egg; the cat arches her back and purrs.
+    const asking = act(S.henAsk, .4), proud = act([S.egg - .9, S.egg + 2.6], .5), own = easy(3, { peck: .5 });
+    hen.pose(dt, { proud: Math.max(.5 * asking, proud), laugh: .55 * asking + .35 * proud, flap: .6 * act([S.egg - .3, S.egg + .5], .3), look: own.look ?? .3 * asking * Math.sin(t * 2), tilt: own.tilt ?? .4 * act([F.tryEgg, S.no[1]], .6), peck: own.peck ?? 0 });
+    egg.visible = settled || t >= S.egg;
+    const born = settled ? 1 : smooth(span(t, [S.egg, S.egg + .5]));
+    egg.scale.set(.13 * born + .001, .17 * born + .001, .13 * born + .001);
+    const arching = Math.max(act(S.arch, .7), .8 * act([S.quack[0] + .15, S.quack[0] + 1], .3));
+    cat.pose(dt, { arch: arching, purr: settled ? .3 + .2 * Math.sin(idle * .5) : act(S.purr, .6), talk: act([S.arch[0], S.arch[0] + 2.4], .4), look: settled ? .5 * mine.look : .25 * act([S.quack[0], S.quack[1] + 1], .4) });
+
+    // The fire crackles up on a tap, the rain thins out at the end, the cuckoo calls.
     const c = crackle.update(dt), cK = c < 0 ? 0 : hold(c, [0, 1.8], .4);
-    flameParts.forEach(({ flame, h, phase }) => { flame.scale.y = h * (1 + .12 * Math.sin(flicker + phase) + .5 * cK); flame.position.y = flame.scale.y / 2 + .05; });
-    fireLight.intensity = 3 + .25 * Math.sin(flicker * 1.3) + 1.2 * cK;
-    drops.forEach(({ drop, x, z, phase, lo, hi }) => {
-      const k = (idle * 1.6 + phase) % 1;
-      drop.position.set(x, hi - (hi - lo) * k, z);
-    });
-    dream.visible = dreaming > .05;
-    dream.scale.setScalar(.2 + .8 * dreaming);
-    ripples.forEach((ring, i) => { const k = (idle * .5 + i / 3) % 1; ring.scale.set(.2 + .6 * k, .1 + .3 * k, 1); });
-    dreamDuck.position.x = .45 * Math.sin(idle * .6);
-    dreamDuck.position.y = -.12 + .03 * Math.sin(idle * 2);
+    fire.update(idle, cK);
+    fireLight.intensity = 3 + .22 * Math.sin(idle * 11) + .14 * Math.sin(idle * 17.3) + 1.2 * cK;
+    rain.update(idle, settled ? .25 : 1 - .75 * span(t, [F.window + 4, F.leave + 2]));
+    dream.show(dreaming, idle);
+    const k = call.update(dt);
+    cuckoo.update(idle, k < 0 ? 0 : hold(k, [.05, 2.05], .6), k < 0 ? 0 : Math.max(0, Math.sin((k - .4) * 5.2)) * hold(k, [.4, 2], .2));
+    shadows?.update(dt);
   }
 
   function resetPose() {
-    time = 0;
-    idle = rocking = flicker = 0;
+    time = idle = rocking = shot = 0;
     heading = Math.PI / 2;
-    for (const action of [dreamAgain, storyTap, rock, roll, crackle]) action.reset();
+    for (const action of [dreamAgain, storyTap, rock, roll, crackle, call, closeUps]) action.reset();
+    shadows?.reset();
     for (const actor of [grey, woman, hen, cat]) actor.reset();
     update(0);
   }
@@ -249,17 +223,22 @@ export function createCottageScene({ THREE, scene, audio }) {
   }
   reset();
   mergeRigidParts(THREE, scene);
-  const prop = (id, object, radius, y, action, cue) => ({ id, object, hit: createHitBox(THREE, object, { radius, y }),
-    onTap() { action.start(); sound(cue); } });
+  shadows = createSunShadows({ THREE, scene }, lights.sun, { center: [-.2, -.2], half: 6, intensity: .5, keep: node => !/drips|Rain|Sparks|Curtains/.test(node.name) });
+  // (a tap while the reaction still plays only sounds again)
+  const prop = (id, object, radius, y, action, cue) => {
+    const react = () => { if (!action.active) action.start(); sound(cue); };
+    return { id, object, hit: createHitBox(THREE, object, { radius, y }), ...closeUps.target(COTTAGE_CLOSE_UPS[id], react) };
+  };
   return Object.assign(template.complete({
     update, reset, music: MUSIC.cottage,
     tapTargets: [
       { ...grey, id: 'grey-duckling', cinematic: storyTap.cinematic, onTap: storyTap.onTap },
       { ...woman, id: 'old-woman', object: chair, onTap() { woman.onTap(); rock.start(); } },
-      { ...hen, id: 'hen' },
+      { ...hen, id: 'hen', ...closeUps.target(COTTAGE_CLOSE_UPS.hen, () => hen.onTap()) },
       { ...cat, id: 'cat' },
-      prop('fire', flames, .9, .5, crackle, 'crackle'),
-      prop('ball-of-wool', yarn, .6, .4, roll, 'boing'),
+      prop('fire', fire.object, .8, .35, crackle, 'crackle'),
+      prop('ball-of-wool', wool.object, .55, .35, roll, 'boing'),
+      prop('cuckoo-clock', cuckoo.object, .6, 0, call, 'cuckoo'),
     ].map(toTapTarget),
   }), { watch: film });
 }

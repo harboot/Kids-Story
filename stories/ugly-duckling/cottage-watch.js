@@ -1,31 +1,46 @@
-import { createFilm, timeMap } from '../../core/story-watch.js';
+import { createFilm } from '../../core/story-watch.js';
 
-export const COTTAGE_FILM = Object.freeze({ end: 70 });
-// Match the story actions to the film's pace while retaining the original poses and routes.
-const pace = [[0,0], [8,2.45], [10,2.65], [20,4.75], [30,6.55], [40,8.3], [49,9.85], [52,10.05], [59.9,11.55], [60,11.6], [68.5,13.62], [70,14]];
-const storyTime = timeMap(pace);
-export const COTTAGE_STEPS = timeMap(pace.map(([film, story]) => [story, film]));
+const CUT = { door: 0, shake: 8.5, woman: 16, hen: 25, tryEgg: 34, cat: 42.5, tryPurr: 51, window: 59, leave: 69 };
+export const COTTAGE_FILM = Object.freeze({ ...CUT, cuts: Object.freeze(Object.values(CUT).slice(1)), end: 81 });
+const F = COTTAGE_FILM;
+export const COTTAGE_STEPS = Object.freeze({
+  come: [.3, 3.4], peep: [3.6, 5.6], enter: [6.1, 9.6], shake: [10.4, 12.4], around: [13, 15.4],
+  beckon: [17, 22.6], toWoman: [18.6, 21.4],
+  henAsk: [25.6, 29], egg: 30.2, brood: [34.5, 37.3], under: [38.2, 40], no: [40.9, 41.9],
+  arch: [43.2, 47.2], purr: [46, 50.2], purrTry: [51.6, 53.6], quack: [54.1, 54.7], shy: [55.6, 58.4],
+  toSill: [59.2, 60.5], hop: [60.6, 61.4], dream: [63, 70], leave: [69.2, 72.4], goodbye: [73.2, 75.8], out: [76.6, 78.4], settle: F.end,
+});
 
-export function createCottageFilm({ setTime, resetPose, sound }) {
+export function createCottageFilm({ setTime, resetPose, sound, cuckoo }) {
+  const S = COTTAGE_STEPS;
   const shots = [
-    { at: 0, look: [-3.95, 0.83, 1.39], angle: 1.2, distance: 2.85, height: 0.55 },
-    { at: 10, look: [-2.5, 1.85, -2.2], angle: 1.3, distance: 3.1, height: 0.28 },
-    { at: 20, look: [2.5, 1.04, 1.42], angle: -1.42, distance: 3.15, height: 0.42 },
-    { at: 30, look: [-0.5, 0.85, -1.64], angle: 0.55, distance: 2.9, height: 0.6 },
-    { at: 40, look: [1.45, 0.8, -0.92], angle: 0.88, distance: 3.6, height: 0.7 },
-    { at: 50, look: [3.95, 1.27, -4.03], angle: -1.22, distance: 2.18, height: 0.35 },
-    { at: 60, look: [-4.46, 2.51, 3.39], angle: -.70, distance: .8, height: .41, push: .04, drift: .09 },
+    { at: F.door, look: [-5.6, .85, 1.45], angle: 1.35, distance: 3.3, height: 1 },
+    { at: F.shake, look: [-3.1, .68, 1.05], angle: .9, distance: 3, height: .95 },
+    { at: F.woman, look: [-1.85, .95, -1.6], angle: 1.2, distance: 3.2, height: .75 },
+    { at: F.hen, look: [2.65, .8, 1.85], angle: -2.6, distance: 3, height: .85 },
+    { at: F.tryEgg, look: [1.95, .62, 1.5], angle: -2.9, distance: 2.5, height: .8 },
+    { at: F.cat, look: [.14, .7, -1.76], angle: -.35, distance: 3.3, height: .8 },
+    { at: F.tryPurr, look: [.55, .66, -1.45], angle: .08, distance: 2.7, height: .8 },
+    { at: F.window, look: [3.4, 1.3, -4.2], angle: -.72, distance: 2.9, height: .6 },
+    { at: F.leave, look: [-2.75, .92, -.55], angle: 1.05, distance: 4.4, height: .95 },
   ];
   return createFilm({
-    duration: COTTAGE_FILM.end, shots, captionTimes: shots.map(shot => shot.at), drift: .12, start: resetPose,
+    duration: F.end, shots, captionTimes: shots.map(shot => shot.at), drift: .12, start: resetPose,
     act(t, passed) {
-      setTime(storyTime(t));
-      if (passed(8.2)) sound('splash');
-      if (passed(12)) sound('hello');
-      if (passed(21.5)) sound('cluck');
-      if (passed(25)) sound('pop');
-      if (passed(33)) sound('purr');
-      if (passed(49.4)) sound('longing');
+      setTime(t);
+      if (passed(4)) sound('cheep');
+      if (passed(S.shake[0] + .2)) sound('splash');
+      if (passed(13.2)) sound('crackle');
+      if (passed(S.beckon[0] + .3)) sound('hello');
+      if (passed(S.henAsk[0] + .2)) sound('cluck');
+      if (passed(S.egg)) sound('pop');
+      if (passed(S.under[1] - .4)) sound('stumble');
+      if (passed(S.arch[0] + .3) || passed(S.purr[0] + .6)) sound('purr');
+      if (passed(S.quack[0])) sound('quack');
+      if (passed(S.shy[0])) sound('giggle');
+      if (passed(S.dream[0])) sound('longing');
+      if (passed(S.goodbye[0] - .9)) sound('hello');
+      if (passed(78.6)) { cuckoo(); sound('cuckoo'); }
     },
   });
 }
