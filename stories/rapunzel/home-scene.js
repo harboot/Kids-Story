@@ -264,6 +264,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     lights.hemisphere.intensity = 1.7 - .45 * night;
     lights.sun.intensity = 1.9 - 1.1 * night;
     lights.sun.color.lerpColors(sunDay, moonlight, night);
+    set.clouds.material.emissiveIntensity = 1 - .8 * night;
     moveGardenAir(set, idle, night);
     const d = draw.update(dt);
     set.bucket.position.y = 1.35 - .8 * (d < 0 ? 0 : hold(d, [0, 1.8], .6));

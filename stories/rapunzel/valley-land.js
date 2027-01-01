@@ -42,7 +42,7 @@ function valleyTint({ lake, cottage, path, worn }) {
 }
 
 /** Instances of one geometry at `list` of [x, y, z, sx, sy, sz, yaw, colour]. */
-function scatter(THREE, parent, geometry, name, list) {
+export function scatter(THREE, parent, geometry, name, list) {
   const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), list.length);
   const matrix = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
   list.forEach(([x, y, z, sx, sy, sz, yaw, tone], i) => {
@@ -56,12 +56,18 @@ function scatter(THREE, parent, geometry, name, list) {
 }
 
 /** One geometry out of several (each moved into place already). */
-function join(THREE, parts) {
+export function join(THREE, parts) {
   const flat = parts.map(part => (part.index ? part.toNonIndexed() : part));
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(flat.flatMap(part => [...part.attributes.position.array]), 3));
   geometry.computeVertexNormals();
   return geometry;
+}
+
+/** A tuft of four grass blades. */
+export function grassTuft(THREE) {
+  const blade = (x, z, lean, h) => new THREE.ConeGeometry(.028, h, 3).translate(0, h / 2, 0).rotateZ(lean).translate(x, 0, z);
+  return join(THREE, [blade(0, 0, 0, .34), blade(.05, .03, -.35, .27), blade(-.05, -.02, .38, .28), blade(.01, .06, .15, .22)]);
 }
 
 /**
@@ -104,8 +110,7 @@ export function createValleyLand(THREE, scene, kit, layout) {
   scene.add(clouds);
 
   // Meadow grass in tufts and drifts of wild flowers.
-  const blade = (x, z, lean, h) => new THREE.ConeGeometry(.028, h, 3).translate(0, h / 2, 0).rotateZ(lean).translate(x, 0, z);
-  const tuft = join(THREE, [blade(0, 0, 0, .34), blade(.05, .03, -.35, .27), blade(-.05, -.02, .38, .28), blade(.01, .06, .15, .22)]);
+  const tuft = grassTuft(THREE);
   const tufts = [], stems = [], heads = [];
   for (let i = 0; i < 1500; i++) {
     const a = i * 2.39996, r = 14.6 * Math.sqrt((i + .5) / 1500), h = hash2(i, 7), x = Math.cos(a) * r + (h - .5) * .5, z = Math.sin(a) * r + (hash2(7, i) - .5) * .5;
@@ -186,8 +191,13 @@ const TREES = {
 
 /** A tree of the valley, `h` tall. kind: 'broad' | 'birch' | 'poplar' | 'apple'. */
 export function addValleyTree(THREE, kit, parent, x, z, h, kind) {
+  return addLeafyTree(THREE, kit, parent, x, valleyHeight(x, z) - .03, z, h, kind, `Valley ${kind} tree`);
+}
+
+/** The same trees for another scene, on ground of height `y`. */
+export function addLeafyTree(THREE, kit, parent, x, y, z, h, kind, name = `${kind} tree`) {
   kit.leafClump ??= new THREE.IcosahedronGeometry(1, 1);
-  const tree = addGroup(THREE, parent, `Valley ${kind} tree`, x, valleyHeight(x, z) - .03, z, hash2(x, z) * 6);
+  const tree = addGroup(THREE, parent, name, x, y, z, hash2(x, z) * 6);
   TREES[kind](THREE, kit, tree, h);
   return tree;
 }

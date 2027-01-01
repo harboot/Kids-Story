@@ -1,6 +1,12 @@
 import { addGroup } from '../../core/geometry.js';
 import { addBush, addButterfly, addChick, addDuck, addFern, addFlowerClump, addFrog, addHedgehog, addHen, addRabbit, addRock, addSheep, addSnail, addSongbird } from './critters.js';
+import { addCottage, addFarCottage, addWitchHouse } from './garden-houses.js';
+import { addGardenNature } from './garden-nature.js';
+import { addRosette } from './garden-props.js';
 import { addGardenGround } from './ground.js';
+import { addLeafyTree } from './valley-land.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
+import { distanceToPath, hash2 } from '../../core/terrain.js';
 
 // The set of scenes 1 and 10: the parents' thatched cottage beside the witch's walled garden at dusk.
 // The garden lies behind a low stone wall (front at z = WALL.front) with beds of bright
@@ -75,16 +81,24 @@ function addStoneWall(THREE, kit, parent, x1, z1, x2, z2, height, gate) {
     for (let s = (r % 2) * size / 2; s < length; s += size) {
       const centre = Math.min(s + size / 2, length - .15);
       if (gate && Math.abs(x1 + ux * centre - gate.x) < gate.width / 2) continue;
-      const stone = mesh(box, stones[(r + Math.round(s / size)) % 3], x1 + ux * centre, (r + .5) * height / rows,
-        z1 + uz * centre, size - .05, height / rows - .03, .42, parent);
-      stone.rotation.y = -yaw;
+      // Field stones: no two quite the same size, a few set askew.
+      const h = hash2(s + x1, r + z1);
+      const stone = mesh(box, stones[Math.floor(h * 2.999)], x1 + ux * centre, (r + .5) * height / rows,
+        z1 + uz * centre, size - .03 - h * .06, height / rows - .02 - h * .02, .38 + h * .08, parent);
+      stone.rotation.set(0, -yaw + (h - .5) * .07, (h - .5) * .05);
     }
   }
-  // A mossy cap along the top.
+  // A mossy cap along the top, with tufts of moss and ivy hanging over it.
   const pieces = gate ? [[0, gate.x - gate.width / 2 - x1], [gate.x + gate.width / 2 - x1, length]] : [[0, length]];
+  const greens = [0x66783f, 0x7a8a4c, 0x58703e].map(matte);
   for (const [a, b] of pieces) {
     const m = (a + b) / 2;
     mesh(box, cap, x1 + ux * m, height + .04, z1 + uz * m, b - a, .09, .48, parent).rotation.y = -yaw;
+    for (let s = a + .3, i = 0; s < b - .2; s += .46, i++) {
+      const h = hash2(s, x1 + z2);
+      mesh(kit.facet, greens[i % 3], x1 + ux * s, height + .07, z1 + uz * s, .2 + h * .12, .05 + h * .03, .2, parent).rotation.y = h * 3;
+      if (h < .4) for (const side of [-1, 1]) for (let k = 0; k < 3; k++) mesh(kit.facet, greens[(i + k) % 3], x1 + ux * (s + (k - 1) * .09) - uz * side * .22, height - .06 - k * .13, z1 + uz * (s + (k - 1) * .09) + ux * side * .22, .1, .11, .06, parent).rotation.y = -yaw;
+    }
   }
 }
 
@@ -115,25 +129,8 @@ export function createCottageGarden(THREE, scene, kit) {
   // the cottage, and rolling hills on every side, beyond the fog's edge.
   addGardenGround(THREE, land, { wall: W, cottage: G.cottage, lane: LANE });
 
-  // The parents' cottage: plaster walls, timber beams, a thick thatch and a lit window.
-  const c = G.cottage;
-  const cottage = addGroup(THREE, scene, 'Thatched cottage', c.x, 0, c.z, c.yaw);
-  const plaster = matte(0xeadfc8), timber = matte(0x5e4434), thatch = matte(0xc39a55), thatchDark = matte(0xa98245);
-  mesh(box, plaster, 0, 1.15, 0, 3.4, 2.3, 2.8, cottage);
-  for (const x of [-1.68, -.55, .55, 1.68]) mesh(box, timber, x, 1.15, 1.41, .12, 2.3, .04, cottage);
-  mesh(box, timber, 0, 2.25, 1.41, 3.5, .12, .05, cottage);
-  for (const side of [-1, 1]) {
-    const roof = mesh(box, side < 0 ? thatch : thatchDark, 0, 2.95, side * .78, 3.9, .32, 2.1, cottage);
-    roof.rotation.x = side * .72;
-  }
-  mesh(box, thatch, 0, 3.67, 0, 3.95, .22, .34, cottage);
-  mesh(box, matte(0x8a7a6c), 1.1, 3.6, -.5, .42, 1.1, .42, cottage);
-  mesh(box, matte(0x6b4a34), -.6, .78, 1.42, .78, 1.56, .06, cottage);
-  const glow = new THREE.MeshBasicMaterial({ color: 0xffd27a });
-  mesh(box, glow, .95, 1.35, 1.42, .66, .6, .05, cottage);
-  mesh(box, timber, .95, 1.35, 1.45, .06, .64, .04, cottage);
-  mesh(box, matte(0xc06a5a), .95, .98, 1.55, .78, .14, .2, cottage);
-  for (let i = 0; i < 4; i++) mesh(round, matte([0xe56b6b, 0xf0d070, 0xe58fb0, 0xf2f2f2][i]), .7 + i * .17, 1.1, 1.58, .07, .07, .07, cottage);
+  addCottage(THREE, kit, scene, G.cottage);
+  const thatchDark = matte(0xa98245), timber = matte(0x5e4434);
 
   // The witch's walled garden: stone walls, a gate gap, beds and a gravel path.
   const walls = addGroup(THREE, scene, 'Garden walls');
@@ -167,12 +164,7 @@ export function createCottageGarden(THREE, scene, kit) {
   const leafBright = matte(0x8ed05a), leafDeep = matte(0x5fae45);
   const rosettes = [];
   for (let r = 0; r < 3; r++) for (let k = 0; k < 5; k++) {
-    const rosette = addGroup(THREE, rapunzel, 'Rapunzel rosette', -1 + k * .5, 0, -.45 + r * .45);
-    for (let l = 0; l < 5; l++) {
-      const leaf = mesh(facet, l % 2 ? leafBright : leafDeep, Math.cos(l * 1.26) * .09, .1, Math.sin(l * 1.26) * .09, .08, .2, .045, rosette);
-      leaf.rotation.set(Math.sin(l * 1.26) * .7, 0, -Math.cos(l * 1.26) * .7);
-    }
-    rosettes.push(rosette);
+    rosettes.push(addRosette(THREE, kit, rapunzel, 'Rapunzel rosette', -1 + k * .5 + (r % 2) * .06, 0, -.45 + r * .45, .78 + .12 * hash2(r, k)));
   }
 
   // The tall clipped hedge the witch steps out from behind, and a rose arch.
@@ -225,18 +217,8 @@ export function createCottageGarden(THREE, scene, kit) {
   mesh(box, plank, 7.6, .75, -2.05, .05, 1.5, .05, border).rotation.x = -.25;
   mesh(box, matte(0x6e6a64), 7.6, .06, -2.3, .26, .1, .05, border);
 
-  // The witch's tall stone house beyond the back wall: a steep slate roof, a crooked
-  // chimney, ivy and a round window.
-  const house = addGroup(THREE, scene, 'Witch’s stone house', G.witchHouse.x, 0, G.witchHouse.z);
-  const stone = matte(0x8e8794), slate = matte(0x4e4a63);
-  mesh(box, stone, 0, 2.2, 0, 3.6, 4.4, 3.2, house);
-  mesh(new THREE.ConeGeometry(2.9, 3.2, 4), slate, 0, 6, 0, 1, 1, .9, house).rotation.y = Math.PI / 4;
-  mesh(box, matte(0x6e6779), 1.1, 6.4, .4, .45, 1.8, .45, house).rotation.z = -.12;
-  mesh(new THREE.CylinderGeometry(.42, .42, .06, 12), new THREE.MeshBasicMaterial({ color: 0xffcf6a }), 0, 3.3, 1.62, 1, 1, 1, house).rotation.x = Math.PI / 2;
-  for (const x of [-1, 1]) mesh(box, new THREE.MeshBasicMaterial({ color: 0xffc35a }), x, 1.6, 1.61, .5, .6, .05, house);
-  for (let i = 0; i < 5; i++) mesh(round, matte(i % 2 ? 0x6f9a58 : 0x8aa86a), -1.2 + i * .6, .18, 1.9, .26, .22, .22, house);
-  mesh(box, matte(0x4f3a33), 0, .9, 1.61, .9, 1.8, .06, house);
-  for (let i = 0; i < 9; i++) mesh(round, matte(i % 2 ? 0x4f7a42 : 0x3d6436), -1.5 + (i % 3) * .3, .6 + i * .38, 1.62, .25, .3, .1, house);
+  // The witch's tall stone house beyond the back wall.
+  addWitchHouse(THREE, kit, scene, G.witchHouse);
 
   // The scarecrow in the garden (a tap swings its arms; a crow hops off its hat).
   const scarecrow = addGroup(THREE, scene, 'Garden scarecrow', G.scarecrow.x, 0, G.scarecrow.z, -.5);
@@ -321,19 +303,18 @@ export function createCottageGarden(THREE, scene, kit) {
     mesh(round, matte([0xe7a0c0, 0xf2e07a, 0xffffff, 0xb08ae0][i % 4]), Math.cos(a) * r - 1, .12, Math.abs(Math.sin(a)) * r * .7 + 2.5, .1, .08, .1, lane2);
   }
 
-  // Trees all round (oaks and golden birches), and distant village roofs.
+  // Trees all round (the valley's oaks, birches and wild apples), and distant cottages.
   const trees = addGroup(THREE, scene, 'Oaks and birches');
-  G.trees.forEach(([x, z, h], i) => (i % 3 === 2 ? addBirch(kit, trees, x, z, h) : addOak(kit, trees, x, z, h, i)));
-  for (const [x, z, s, yaw] of [[-14, 10, 1, .6], [-9, 14, .9, .2], [12, 12, 1.1, -.5], [17, 2, .9, -1.2]]) {
-    const roof = addGroup(THREE, scene, 'Far cottage', x, 0, z, yaw);
-    mesh(box, plaster, 0, 1 * s, 0, 2.6 * s, 2 * s, 2 * s, roof);
-    mesh(new THREE.ConeGeometry(2.1 * s, 1.6 * s, 4), thatch, 0, 2.8 * s, 0, 1, 1, .8, roof).rotation.y = Math.PI / 4;
-  }
+  G.trees.forEach(([x, z, h], i) => addLeafyTree(THREE, kit, trees, x, -.03, z, h, i % 3 === 2 ? 'birch' : i % 4 === 1 ? 'apple' : 'broad'));
+  for (const spot of [[-14, 10, 1, .6], [-9, 14, .9, .2], [12, 12, 1.1, -.5], [17, 2, .9, -1.2]]) addFarCottage(THREE, kit, scene, spot);
+  const { clouds } = addGardenNature(THREE, scene, kit, { sun: [-1, .2],
+    open: (x, z) => gardenGround(x, z) < .31 && !(x > W.left - .4 && x < W.right + .4 && z < W.front + .4 && z > W.back - .4)
+      && distanceToPath(LANE, x, z) > 1.1 && Math.hypot(x - G.cottage.x, z - G.cottage.z) > 3.1 && Math.hypot(x - 3.9, z - 5.4) > 2 });
   // Smoke from both chimneys, birds flying home, and fireflies by the hedge (the scene animates them).
   const smokeMat = new THREE.MeshLambertMaterial({ color: 0xe8ddd4, transparent: true, opacity: .55, flatShading: true });
   const puffs = [];
-  const cottageChimney = new THREE.Vector3(1.1, 4.2, -.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), c.yaw).add(new THREE.Vector3(c.x, 0, c.z));
-  for (const [origin, count] of [[cottageChimney, 4], [new THREE.Vector3(G.witchHouse.x + 1.15, 7.4, G.witchHouse.z + .4), 4]]) {
+  const cottageChimney = new THREE.Vector3(1.1, 4.5, -.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), G.cottage.yaw).add(new THREE.Vector3(G.cottage.x, 0, G.cottage.z));
+  for (const [origin, count] of [[cottageChimney, 4], [new THREE.Vector3(G.witchHouse.x - 1.2, 7.3, G.witchHouse.z + .35), 4]]) {
     for (let i = 0; i < count; i++) {
       const puff = new THREE.Mesh(round, smokeMat);
       puff.name = 'Chimney smoke';
@@ -358,8 +339,10 @@ export function createCottageGarden(THREE, scene, kit) {
     scene.add(fly);
     return { fly, phase: i * 1.7, x: G.hedge.x - 1.6 + (i % 5) * .8, z: G.hedge.z + 1 - Math.floor(i / 5) * .4 };
   });
-  addGardenLife(THREE, scene, kit);
-  return { puffs, birds, fireflies, rapunzel, rosettes, scarecrow, scareArms, scareHat, crow, cat, catBody, catHead, catTail, well, bucket, gate, door, hedge };
+  const alive = addGardenLife(THREE, scene, kit);
+  // The whole set is still: everything that shares a group becomes one mesh.
+  mergeColoredParts(THREE, scene);
+  return { ...alive, clouds, puffs, birds, fireflies, rapunzel, rosettes, leafTurns: rosettes.map(rosette => rosette.rotation.y), scarecrow, scareArms, scareHat, crow, cat, catBody, catHead, catTail, well, bucket, gate, door, hedge };
 }
 
 /**
@@ -378,6 +361,21 @@ export function moveGardenAir(set, idle, glow) {
     bird.rotation.y = Math.PI / 2;
     wings.forEach((wing, i) => { wing.rotation.z = (i ? -1 : 1) * .45 * Math.sin(idle * 6 + phase); });
   });
+  // Small lives: hens peck, ducks swim round, butterflies dance (not by night), the dog breathes.
+  for (const { thing, yaw, phase } of set.hens) {
+    thing.rotation.set(.3 * Math.max(0, Math.sin(idle * 2.6 + phase)) * Math.max(0, Math.sin(idle * .45 + phase)), yaw + .35 * Math.sin(idle * .3 + phase), 0);
+  }
+  set.ducks.forEach(({ thing, home }, i) => {
+    const a = -idle * .14 + i * .36, rx = 1.02, rz = .68;
+    thing.position.set(home.x + Math.cos(a) * rx, .012 * Math.sin(idle * 1.6 + i), home.z + Math.sin(a) * rz);
+    thing.rotation.y = Math.atan2(Math.sin(a) * rx, -Math.cos(a) * rz);
+  });
+  for (const { thing, home, yaw, phase } of set.butterflies) {
+    thing.position.set(home.x + .35 * Math.sin(idle * .7 + phase), home.y + .16 * Math.sin(idle * 1.9 + phase), home.z + .3 * Math.sin(idle * .5 + phase * 2));
+    thing.rotation.set(.2 * Math.sin(idle * 2.3 + phase), yaw + .8 * Math.sin(idle * .4 + phase), .35 * Math.sin(idle * 5 + phase));
+  }
+  for (const { thing, phase } of set.sunflowers) thing.rotation.set(.25 + .04 * Math.sin(idle * .9 + phase), .06 * Math.sin(idle * .6 + phase), 0);
+  set.dog.scale.y = 1 + .05 * Math.sin(idle * 1.5);
   set.fireflies.forEach(({ fly, phase, x, z }) => {
     fly.visible = glow > .05;
     fly.position.set(x + .3 * Math.sin(idle * .7 + phase), .5 + .6 * glow + .25 * Math.sin(idle * 1.1 + phase * 2), z + .3 * Math.cos(idle * .6 + phase));
@@ -388,6 +386,8 @@ export function moveGardenAir(set, idle, glow) {
 // birdbath, bee skeps, hens by the cottage, a woodpile, a bench and a washing line, a
 // duck pond, sheep in the meadow, flowering bushes, rocks and little animals.
 function addGardenLife(THREE, scene, kit) {
+  const alive = { hens: [], ducks: [], butterflies: [], sunflowers: [], dog: null };
+  const keep = (list, thing) => { thing.rotation.order = 'YXZ'; list.push({ thing, home: thing.position.clone(), yaw: thing.rotation.y, phase: list.length * 1.9 }); };
   const { mesh, matte, box, round, facet } = kit;
   const life = addGroup(THREE, scene, 'Garden life');
   const W = G.wall, wood = matte(0x7a5a3e), woodDark = matte(0x5e4434), stone = matte(0x9a948a);
@@ -400,6 +400,7 @@ function addGardenLife(THREE, scene, kit) {
     for (const side of [-1, 1]) mesh(facet, matte(0x5d8a4a), x + side * .12, h * .55, z, .16, .05, .1, life);
     const head = addGroup(THREE, life, 'Sunflower head', x, h, z + .04);
     head.rotation.x = .25;
+    keep(alive.sunflowers, head);
     for (let k = 0; k < 10; k++) {
       const a = k / 10 * Math.PI * 2;
       mesh(facet, matte(k % 2 ? 0xf6c83a : 0xf2b02a), Math.cos(a) * .16, Math.sin(a) * .16, 0, .07, .07, .02, head);
@@ -432,7 +433,7 @@ function addGardenLife(THREE, scene, kit) {
   addHedgehog(THREE, kit, life, G.hedge.x + 1.5, G.hedge.z - .35, -2.2);
   addSnail(THREE, kit, life, 1.5, W.height + .09, W.back, 1.4);
   addSnail(THREE, kit, life, W.left, W.height + .09, -6.1, .1);
-  for (const [x, y, z, yaw, color] of [[1.4, .55, -2.2, .6, 0xf2a03a], [.4, .6, -5.2, 2, 0x6a9ae8], [6.2, .9, -7.4, 1, 0xf2e07a], [3.9, 1.1, -8.8, -1, 0xe86a9a]]) addButterfly(THREE, kit, life, x, y, z, yaw, color);
+  for (const [x, y, z, yaw, color] of [[1.4, .55, -2.2, .6, 0xf2a03a], [.4, .6, -5.2, 2, 0x6a9ae8], [6.2, .9, -7.4, 1, 0xf2e07a], [3.9, 1.1, -8.8, -1, 0xe86a9a]]) keep(alive.butterflies, addButterfly(THREE, kit, life, x, y, z, yaw, color));
   // Herbs in pots along the inside of the left wall, and a basket of picked carrots.
   for (let i = 0; i < 4; i++) {
     const z = -7.2 - i * .45;
@@ -469,6 +470,7 @@ function addGardenLife(THREE, scene, kit) {
   }
   const [dx, dz] = byCottage(.6, 2.05);
   const dog = addGroup(THREE, life, 'Sleeping dog', dx, 0, dz, G.cottage.yaw + 1.6);
+  alive.dog = dog;
   const coat = matte(0xb07a48), light = matte(0xf0dcc0);
   mesh(round, coat, 0, .14, 0, .18, .14, .32, dog);
   mesh(round, light, .06, .1, .1, .12, .08, .16, dog);
@@ -478,7 +480,7 @@ function addGardenLife(THREE, scene, kit) {
   mesh(box, coat, -.12, .06, -.34, .05, .05, .26, dog).rotation.y = .6;
   for (const [lx, lz, yaw, pecking, color] of [[-2.9, 2.7, 1, true, 0xf2ece0], [-3.6, 3.3, -.4, false, 0xb8642e], [-2.4, 3.6, 2.4, true, 0xf2ece0], [-4.2, 2.6, .5, true, 0x8a5a34]]) {
     const [hx, hz] = byCottage(lx, lz);
-    addHen(THREE, kit, life, hx, hz, yaw, { pecking, color });
+    keep(alive.hens, addHen(THREE, kit, life, hx, hz, yaw, { pecking, color }));
   }
   for (const [lx, lz] of [[-3, 3.1], [-3.15, 3.25], [-2.8, 3.3]]) addChick(THREE, kit, life, ...byCottage(lx, lz), lx * 2);
   for (let i = 0; i < 9; i++) { const [gx, gz] = byCottage(-3.6 + (i % 3) * .5, 2.6 + Math.floor(i / 3) * .4); mesh(round, matte(0xe8d08a), gx, .01, gz, .03, .01, .03, life); }
@@ -515,9 +517,10 @@ function addGardenLife(THREE, scene, kit) {
   }
   for (const [dx2, dz2] of [[-.6, .3], [.5, -.25]]) mesh(cylinder(.2, .2, .02), matte(0x5f9a4a), ox + dx2, .03, oz + dz2, 1, 1, 1, life);
   addFrog(THREE, kit, life, ox + .5, .04, oz - .25, 2.6);
-  addDuck(THREE, kit, life, ox - .2, .0, oz + .15, 1.2, { drake: true });
-  addDuck(THREE, kit, life, ox + .25, .0, oz + .4, 1.5);
-  for (let i = 0; i < 3; i++) addDuck(THREE, kit, life, ox + .55 + i * .2, .0, oz + .5 - i * .1, 1.5, { small: true });
+  // The ducks swim round the pond in a row, the little ones last.
+  keep(alive.ducks, addDuck(THREE, kit, life, ox, 0, oz, 0, { drake: true }));
+  keep(alive.ducks, addDuck(THREE, kit, life, ox, 0, oz, 0));
+  for (let i = 0; i < 3; i++) keep(alive.ducks, addDuck(THREE, kit, life, ox, 0, oz, 0, { small: true }));
   for (const [i, prop] of GARDEN_PROPS.slice(9, 13).entries()) addSheep(THREE, kit, life, prop[0], prop[1], i * 1.7 + .4, { grazing: i % 2 === 0 });
   addSheep(THREE, kit, life, 4.6, 10.6, -2.1, { grazing: true });
   // Flowering bushes round the garden, rocks, ferns, rabbits and flower clumps in the grass.
@@ -534,4 +537,5 @@ function addGardenLife(THREE, scene, kit) {
     if (z < -1.2 || gardenGround(x, z) > .31) continue;
     addFlowerClump(kit, life, x, z, clumps[i % 4], { count: 6, spread: .28, h: .26 });
   }
+  return alive;
 }

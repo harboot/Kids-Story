@@ -13,7 +13,9 @@ const scenes = Object.freeze([Object.freeze({
     'Suddenly… who is that?',
     'It was the witch! She folded her arms and frowned.',
     '“I am sorry,” said Father, and he bowed.',
-    'One day the witch took their baby girl to raise.',
+    '“Take the leaves and go home,” said the witch.',
+    'Soon Mother and Father had a baby girl.',
+    'But one day, the witch took her away to raise.',
   ]),
 }), Object.freeze({
   id: 'tower',
