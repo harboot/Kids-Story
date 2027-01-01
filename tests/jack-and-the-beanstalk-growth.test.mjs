@@ -3,14 +3,14 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { SOUNDS } from '../stories/jack-and-the-beanstalk/audio.js';
 import {
-  BEANSTALK_LOOK, createBeanstalkScene, GROWTH_POSE, growthGround,
+  BEANSTALK_LOOK, createBeanstalkScene, GROWTH_CLOSE_UPS, GROWTH_POSE, GROWTH_STEPS as S, growthGround,
 } from '../stories/jack-and-the-beanstalk/beanstalk-scene.js';
-import { growthStoryAt } from '../stories/jack-and-the-beanstalk/beanstalk-watch.js';
+import { GROWTH_FILM as F } from '../stories/jack-and-the-beanstalk/beanstalk-watch.js';
 import { assertCameraClear, PORTRAIT_SCALE } from './helpers/story-checks.mjs';
 
-for (const plan of [BEANSTALK_LOOK]) {
+for (const plan of [BEANSTALK_LOOK, ...Object.values(GROWTH_CLOSE_UPS)]) {
   for (const scale of [1, PORTRAIT_SCALE]) {
-    test(`beanstalk camera (duration ${plan.duration}, scale ${scale}) clears the cottage and stalk`, () => {
+    test(`beanstalk camera (at ${plan.keys[0].look.join(', ')}, scale ${scale}) clears the cottage and stalk`, () => {
       assertCameraClear(plan, growthGround, 32, scale, GROWTH_POSE);
     });
   }
@@ -19,35 +19,44 @@ for (const plan of [BEANSTALK_LOOK]) {
 const advance = (scene, seconds) => {
   for (let frame = 0; frame < Math.round(seconds * 60); frame++) scene.update(1 / 60);
 };
-const film = (chapter, storyAt) => {
+const film = chapter => {
   chapter.watch.start();
   let now = 0;
-  return to => {
-    for (; storyAt(now) < to - 1e-9 && now < 90; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); }
-  };
+  return to => { for (; now < to - 1e-9; now += 1 / 60) { chapter.watch.update(1 / 60); chapter.update(1 / 60); } };
 };
 
-test('Mother tosses three beans, night falls, and the stalk emerges at sunrise', () => {
+test('Mother tosses three beans, they glow at night, and the stalk stands in the clouds in the morning', () => {
   const root = new THREE.Scene(), cues = [];
   const scene = createBeanstalkScene({ THREE, scene: root, audio: { playCue: cue => cues.push(cue) } });
-  const stalk = root.getObjectByName('Growing beanstalk');
-  const beans = [1, 2, 3].map(i => root.getObjectByName(`Thrown bean ${i}`));
+  const stalk = root.getObjectByName('Growing beanstalk'), sprout = root.getObjectByName('First sprout'), moon = root.getObjectByName('Moon');
+  const beans = [1, 2, 3].map(i => root.getObjectByName(`Thrown bean ${i}`)), at = new THREE.Vector3();
+  const jack = root.getObjectByName('Jack'), palm = jack.getObjectByName('Open palm'), motherPalm = root.getObjectByName('Mother').getObjectByName('Open palm');
+  const gap = (bean, hand) => bean.getWorldPosition(new THREE.Vector3()).distanceTo(hand.getWorldPosition(at));
   assert.equal(stalk.scale.y, 1, 'it opens with the stalk grown');
-  const to = film(scene, growthStoryAt);
+  assert.equal(moon.visible, false);
+  const to = film(scene);
   to(.02);
   const dusk = root.background.clone();
   assert.equal(stalk.visible, false);
-  to(2.85);
-  assert.ok(beans.every(bean => bean.visible));
-  to(6);
-  assert.ok(root.background.r < dusk.r);
-  assert.ok(beans.every(bean => !bean.visible));
-  to(8.85);
-  assert.ok(stalk.visible && stalk.scale.y < .6);
-  to(13.5);
+  to(F.beans + 2);
+  assert.ok(beans.every(bean => bean.visible && gap(bean, palm) < .25), 'on Jack’s hand');
+  to(F.toss + 1);
+  assert.ok(beans.every(bean => gap(bean, motherPalm) < .25), 'in Mother’s hand');
+  to(F.plop);
+  assert.ok(beans.every(bean => bean.position.y > 1.2), 'in the air');
+  to(F.night);
+  assert.ok(beans.every(bean => bean.visible && bean.position.y < .25 && Math.hypot(bean.position.x - 2.25, bean.position.z + 1.8) < .6), 'in the soil');
+  to(F.glow + 4);
+  assert.ok(root.background.b < dusk.b && moon.visible && !jack.visible);
+  to(F.grow);
+  assert.ok(sprout.visible && !stalk.visible || stalk.scale.y < .06);
+  to(F.tall);
+  assert.ok(stalk.visible && stalk.scale.y > .3 && stalk.scale.y < .8 && beans.every(bean => !bean.visible));
+  to(F.end - .1);
   assert.equal(stalk.scale.y, 1);
-  assert.ok(root.background.r > dusk.r);
-  assert.deepEqual(cues, [SOUNDS.beanToss, SOUNDS.soilCrack, SOUNDS.stalkRise]);
+  assert.ok(root.background.r > .9 && !moon.visible && jack.visible && !sprout.visible);
+  for (const cue of ['beanToss', 'soilCrack', 'stalkRise']) assert.equal(cues.filter(c => c === SOUNDS[cue]).length, 1, cue);
+  assert.ok(S.crack < S.grow[0]);
   scene.reset();
   assert.equal(stalk.scale.y, 1);
   assert.ok(beans.every(bean => !bean.visible));
