@@ -1,6 +1,8 @@
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene } from '../../core/story-scene.js';
+import { createShadowClock } from '../../core/shadow-clock.js';
+import { createTreasureFinish } from './treasure-finish.js';
 import { metadata } from './metadata.js';
 import { BEACH, beachHeight, createBeach, createChapel, createOrangeTree, createPelican, createShoreScenery } from './beach.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
@@ -60,28 +62,41 @@ export const BEACH_POSE = playPose();
 export function createBeachScene({ THREE, scene, audio, reducedMotion = () => false }) {
   const template = createStoryScene({ ...SCENE, renderScene: scene, ...BEACH_POSE, orbitGround: (x, z) => beachHeight(x, z) });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
-  setupSceneLighting(THREE, scene, {
+  const { sun } = setupSceneLighting(THREE, scene, {
     sky: BEACH.sky, fog: [20, 60], fogColor: BEACH.fog,
-    hemisphere: [0xd8ecff, 0xe8cfa0, 1.6],
-    sun: { color: 0xffe2b8, intensity: 1.9, position: [14, 10, -6] },
+    hemisphere: [0xd8ecff, 0xe8cfa0, 1.5],
+    sun: { color: 0xffe2b8, intensity: 2.0, position: [14, 10, -6] },
   });
   const sound = createStorySound(audio);
   const base = { THREE, scene, kit, sound, reducedMotion };
-  const beach = createBeach(base);
+  const beach = createBeach(base, { pilot: true });
   // On the beach there are no bubbles: taps that would blow bubbles sparkle instead.
   const glints = { emit(at, { amount = 4 } = {}) { beach.sparkles.emit(at, { amount, spread: .35, tint: 0xfff1c4 }); } };
-  const context = { ...base, sea: { height: beach.seaHeight }, bubbles: glints, splash: beach.splash, sparkles: beach.sparkles };
-  const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'peek', water: 0 });
-  const prince = createLyingPrince(context, L.prince);
-  const girl = createGirl(context, L.girl);
+  const context = { ...base, finish: createTreasureFinish(THREE), sea: { height: beach.seaHeight }, bubbles: glints, splash: beach.splash, sparkles: beach.sparkles };
+  const hero = createMermaid(context, { ...MERMAIDS[0], ...L.hero }, { reaction: 'peek', water: 0, pilot: true });
+  const prince = createLyingPrince(context, { ...L.prince, pilot: true });
+  const girl = createGirl(context, { ...L.girl, pilot: true });
   const chapel = createChapel(context, L.chapel);
   const tree = createOrangeTree(context, L.orangeTree);
   const shell = createClam({ ...context, sea: { height: beachHeight } }, { id: 'shell', ...L.shell, scale: 1.85 });
-  createShoreScenery(context, { rocks: L.rocks });
+  createShoreScenery(context, { rocks: L.rocks, pilot: true });
   const pelican = createPelican(context, { ...L.pelican, y: beachHeight(L.pelican.x, L.pelican.z) + 1.65 });
   const crabs = L.crabs.map(crab => createCrab({ ...context, sea: { height: beachHeight } }, crab));
   const wreck = createShipwreck({ ...context, sea: { height: beachHeight } }, L.wreck);
   const props = [chapel, tree, shell, pelican, ...crabs, wreck];
+  // Fit one CORE-managed shadow map to the rescue area on the sand.
+  scene.getObjectByName('Beach').receiveShadow = true;
+  for (const root of [prince.root, girl.root, tree.root]) root.traverse(node => {
+    if (node.isMesh && node.material?.visible !== false && !node.material?.transparent) node.castShadow = true;
+  });
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(512, 512);
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: .5, far: 30 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -.0003;
+  sun.shadow.normalBias = .035;
+  sun.shadow.intensity = .48;
+  const shadows = createShadowClock(scene, sun);
   let time = 0;
 
   const calm = figure => { if (!figure.busy) figure.reset(); }; // next tap starts from the first reaction (never cut one short)
@@ -135,7 +150,8 @@ export function createBeachScene({ THREE, scene, audio, reducedMotion = () => fa
       pelican.update(dt);
       for (const crab of crabs) crab.update(dt, time);
       wreck.update(dt, time);
+      shadows.update(dt);
     },
-    reset() { time = 0; beach.reset(); hero.reset(); prince.reset(); girl.reset(); for (const prop of props) prop.reset(); shoreMoment.reset(); film.reset(); },
+    reset() { time = 0; shadows.reset(); beach.reset(); hero.reset(); prince.reset(); girl.reset(); for (const prop of props) prop.reset(); shoreMoment.reset(); film.reset(); },
   }), { watch: film });
 }

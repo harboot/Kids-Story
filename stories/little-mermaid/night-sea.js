@@ -169,7 +169,14 @@ export function createNightSea({ THREE, scene, kit, sound = () => {}, reducedMot
   const tints = [0xff6b8a, 0xffd166, 0x7bdff2, 0xb69cff, 0x9be564, 0xff9f43];
   let tint = 0;
   const pending = [];
+  const burstAt = new THREE.Vector3();
   function burst(point, { size = 1 } = {}) {
+    // Scene 3: keep all birthday bursts around the top of the moon (world y=6.9),
+    // including Watch, prince reactions and sky taps. Preserve x/z and cue times.
+    if (pilot && !storm && !dawn) {
+      const top = moon.position.y + 6.5;
+      point = burstAt.set(point.x, top - .65 + Math.max(0, Math.min(.65, (point.y - 9) * .325)), point.z);
+    }
     const colour = tints[tint++ % tints.length];
     fireworks.emit(point, { amount: 36, sphere: 3.2 * size, size: .22 * size, life: 1.7, tint: colour });
     fireworks.emit(point, { amount: 12, sphere: 1.4 * size, size: .16 * size, life: 1.3, tint: 0xffffff });

@@ -69,3 +69,31 @@ test('dawn keeps legacy sea and ship visuals', () => {
     } finally { loader.unload(); }
   }
 });
+
+test('birthday sky, prince and Watch bursts originate near the top of the moon', () => {
+  for (const mode of ['sky', 'prince', 'watch']) {
+    const { loader, scene } = buildScene(factories, 2);
+    try {
+      const fireworks = scene.scene.getObjectByName('Fireworks');
+      const moon = scene.scene.getObjectByName('Moon');
+      const top = moon.position.y + 6.5;
+      const target = scene.tapTargets.find(t => t.id === mode);
+      if (mode === 'watch') scene.watch.start(); else target.onTap({});
+      const matrix = new THREE.Matrix4();
+      let seen = false;
+      const frames = mode === 'watch' ? Math.ceil(scene.watch.duration * 60) : 360;
+      for (let f = 0; f < frames && !seen; f++) {
+        if (mode === 'watch') scene.watch.update(1 / 60);
+        scene.update(1 / 60);
+        for (let i = 0; i < fireworks.count; i++) {
+          fireworks.getMatrixAt(i, matrix);
+          if (matrix.elements[0] === 0 && matrix.elements[5] === 0) continue;
+          const y = matrix.elements[13];
+          assert.ok(y >= top - .85 && y <= top + .2, mode + ': ' + y);
+          seen = true;
+        }
+      }
+      assert.ok(seen, mode);
+    } finally { loader.unload(); }
+  }
+});
