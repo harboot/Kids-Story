@@ -151,6 +151,11 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 
 - UI icon buttons use the shared transparent WebP assets under `assets/icons/` (user, 2027-01-01). Settings and Puzzle have their own icons; the closing page reuses homepage AR and Coloring icons. Puzzle Back/Replay use app-relative navigation icons, and the separate music page reuses Play/Pause/Replay. AR Place/Cancel Move keep localized text in child spans so the illustrations stay visible. Coloring loads the eraser and undo icons from app-relative WebP assets.
 
+- Shared scene tools (local, 2027-01-01), first made for Rapunzel and Pinocchio, whose files re-export them:
+  `close-ups.js` (camera to a small or far thing on a tap), `painter.js` (many coloured parts as one mesh),
+  `cloth.js` (folded clothes), `sky-dome.js` (gradient sky, sun, stars, sunbeams), `sun-shadows.js` (one soft
+  shadow map from the scene's sun).
+
 ## Copied but not used by the app
 
 `animal-motion.js`, `animal-navigation.js`, `animation-distance.js`, `interaction-sequence.js`,

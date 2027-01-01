@@ -1,6 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPainter } from './painted.js';
-import { cloth, drape } from './wardrobe.js';
+import { cloth, drape } from '../../core/cloth.js';
 
 // Things of scene 1 that are seen from close by: the rapunzel leaves, the bundle Father
 // picks, the witch's lantern and the baby girl in her blanket.
