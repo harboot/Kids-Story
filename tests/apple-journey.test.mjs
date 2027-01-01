@@ -211,8 +211,10 @@ test('slide: the flap shuts, Pipo slides in, the gate opens, and the three trick
     to(.3); assert.ok(flap.rotation.x < -1 && !pipo.visible, 'the windpipe is open');
     to(SS.slide[0] + .3); assert.ok(flap.rotation.x > -.1 && pipo.visible && pipo.position.z > 12, 'shut, and Pipo comes');
     to(SS.gate[1]); assert.ok(petal.position.x > 2, 'the gate is open');
-    to(SS.settle + .3); assert.ok(Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y) < .02 && petal.position.x < .5);
-    b.scene.reset(); const hero = b.target('pipo');
+    to(SS.settle + .3); assert.ok(Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y) < .02 && petal.position.x > 1, 'Pipo settles while the gate remains open at the end of Watch');
+    b.scene.reset();
+    assert.ok(Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y) < .02 && petal.position.x < .5, 'Play reset closes the gate and keeps Pipo settled');
+    const hero = b.target('pipo');
     for (const name of SLIDE_TRICKS.order) { assert.equal(hero.cinematic(), SLIDE_CINEMATICS[name]); hero.onTap({}); b.run(2); assert.equal(b.find('Saliva wave').visible, name === 'surf'); b.run(SLIDE_TRICKS[name].end - 1.5); assert.ok(!b.find('Saliva wave').visible, name); }
     b.scene.reset();
   }
@@ -236,8 +238,10 @@ test('stomach: Pipo drops into the pool, the tummy churns, and the three tricks 
     to(1); assert.ok(!pipo.visible);
     to(TS.drop[0] + .3); assert.ok(pipo.visible && pipo.position.z > 8 && pipo.position.y > 4, 'he comes out of the food pipe');
     to(TS.drop[1] + .2); assert.ok(b.find('Splash').visible && Math.hypot(pipo.position.x, pipo.position.z) < .1);
-    to(TS.settle + .3); assert.ok(!b.find('Splash').visible && Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y + STOMACH_LAYOUT.sink) < .1 && petal.position.x < .5);
-    b.scene.reset(); const hero = b.target('pipo');
+    to(TS.settle + .3); assert.ok(!b.find('Splash').visible && Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y + STOMACH_LAYOUT.sink) < .1 && petal.position.x > 1, 'the splash ends and the gate remains open at the end of Watch');
+    b.scene.reset();
+    assert.ok(!b.find('Splash').visible && Math.hypot(pipo.position.x, pipo.position.z) < .02 && Math.abs(pipo.position.y + STOMACH_LAYOUT.sink) < .1 && petal.position.x < .5, 'Play reset closes the gate with Pipo settled');
+    const hero = b.target('pipo');
     for (const name of STOMACH_TRICKS.order) { assert.equal(hero.cinematic(), STOMACH_CINEMATICS[name]); hero.onTap({}); b.run(3); assert.equal(b.find('Big bubble').visible, name === 'bubble'); b.run(STOMACH_TRICKS[name].end - 2.5); assert.ok(!b.find('Splash').visible && !b.find('Big bubble').visible, name); }
     b.scene.reset();
   }
