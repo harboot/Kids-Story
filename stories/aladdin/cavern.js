@@ -1,14 +1,16 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { smooth } from '../../core/story-timeline.js';
+import { createPainter } from '../../core/painter.js';
 import { shapesOf } from './bazaar.js';
+import { CAVE, addCaveLand, caveHeight } from './cavern-land.js';
 import { TAU, arc, chance, createInstances, createPropSet, createReaction, lambert } from './props.js';
 
 // The cave behind the stone door (scenes 3 and 4): a high hall of violet rock with five jewel
 // trees, each with its own shape, and small wonders between them. All of it stands outside
 // the ring where the camera turns, except the low stand of the lamp.
 export const CAVERN = Object.freeze({
-  stand: Object.freeze([-1.35, -.55]), standTop: .98, wall: 19, high: 13,
+  stand: Object.freeze([-1.35, -.55]), standTop: .98, wall: CAVE.wall, high: CAVE.high,
   ruby: Object.freeze([-6, -8]), sapphire: Object.freeze([0, -10.4]), emerald: Object.freeze([6, -8]), amber: Object.freeze([-9.8, -3.2]), pearl: Object.freeze([9.8, -3.2]),
   chest: Object.freeze([-2.9, -8]), geode: Object.freeze([2.9, -8]), pool: Object.freeze([-9.6, 2.4]), mushrooms: Object.freeze([9.6, 2.2]), organ: Object.freeze([-7.4, 7.4]), bats: Object.freeze([-2.9, 11.4]), entrance: Object.freeze([9.4, 9.4]),
 });
@@ -16,7 +18,7 @@ export const CAVERN = Object.freeze({
 export const turnCavern = (angle, moved = {}) => Object.freeze({ ...Object.fromEntries(Object.entries(CAVERN).map(([id, p]) => [id, Array.isArray(p) ? Object.freeze([p[0] * Math.cos(angle) + p[1] * Math.sin(angle), p[1] * Math.cos(angle) - p[0] * Math.sin(angle)]) : p])), ...moved });
 const near = (x, z, [px, pz], r) => Math.hypot(x - px, z - pz) < r;
 /** The height the camera must clear. */
-export const groundOf = (C, without = []) => (x, z) => (Math.hypot(x, z) > 16.6 ? 14 : ['ruby', 'sapphire', 'emerald', 'amber', 'pearl'].some(id => !without.includes(`${id}-tree`) && near(x, z, C[id], 2.1)) ? 5.2 : near(x, z, C.bats, 1.9) || near(x, z, C.entrance, 2.4) ? 4 : near(x, z, C.organ, 1.5) ? 2.8 : near(x, z, C.mushrooms, 1.4) ? 1.9 : near(x, z, C.pool, 1.8) || near(x, z, C.chest, 1.1) || near(x, z, C.geode, 1.2) ? 1.5 : !without.includes('lamp-stand') && near(x, z, C.stand, .5) ? 1.6 : .2);
+export const groundOf = (C, without = []) => (x, z) => (Math.hypot(x, z) > 16.6 ? 14 : Math.hypot(x, z) > CAVE.garden ? 7 : ['ruby', 'sapphire', 'emerald', 'amber', 'pearl'].some(id => !without.includes(`${id}-tree`) && near(x, z, C[id], 2.1)) ? 5.2 : near(x, z, C.bats, 1.9) || near(x, z, C.entrance, 2.4) ? 4 : near(x, z, C.organ, 1.5) ? 2.8 : near(x, z, C.mushrooms, 1.4) ? 1.9 : near(x, z, C.pool, 1.8) || near(x, z, C.chest, 1.1) || near(x, z, C.geode, 1.2) ? 1.5 : !without.includes('lamp-stand') && near(x, z, C.stand, .5) ? 1.6 : .2);
 export const cavernGround = groundOf(CAVERN);
 
 /** The rock hall: one closed shell seen from inside, lighter round the opening in its roof, and a floor in soft violet. */
@@ -28,20 +30,22 @@ function buildHall(THREE, cave, kit) {
     const one = new THREE.Mesh(geometry, lambert(THREE, 0xffffff, { vertexColors: true, side })); one.name = name; cave.add(one);
   };
   const deep = new THREE.Color(0x4a3a94), violet = new THREE.Color(0x8260c4), rose = new THREE.Color(0xd890c8), sand = new THREE.Color(0xa98ad0), dusk = new THREE.Color(0x7c60b0);
-  sheet(13, 46, (i, j) => { const e = i / 13 * Math.PI / 2, a = j / 46 * TAU, rough = 1 + (.17 * (chance(i * 46 + j) - .5) + .06 * Math.sin(a * 5 + i)) * Math.cos(e), r = CAVERN.wall * Math.cos(e) * rough; return [Math.sin(a) * r, -.3 + CAVERN.high * Math.sin(e) * (1 + .06 * (rough - 1)), Math.cos(a) * r]; },
-    (tint, [x, y, z]) => tint.copy(deep).lerp(violet, Math.min(1, y / 9)).lerp(rose, Math.max(0, 1 - Math.hypot(x, z) / 9) * .8).multiplyScalar(.9 + .2 * chance(Math.round(x * 5 + z * 3 + y * 7))), THREE.DoubleSide, 'Cave walls');
-  sheet(20, 60, (i, j) => { const r = i * 1.02, a = j / 60 * TAU; return [Math.sin(a) * r, -.02, Math.cos(a) * r]; },
-    (tint, [x, , z]) => tint.copy(dusk).lerp(sand, Math.max(0, 1 - Math.hypot(x, z) / 13)).multiplyScalar(.9 + .16 * chance(Math.round(x * 9 + z * 17))), THREE.DoubleSide, 'Cave floor');
+  sheet(16, 64, (i, j) => { const e = i / 16 * Math.PI / 2, a = j / 64 * TAU, rough = 1 + (.14 * (chance(i * 64 + j) - .5) + .06 * Math.sin(a * 5 + i)) * Math.cos(e), r = CAVERN.wall * Math.cos(e) * rough; return [Math.sin(a) * r, -.3 + CAVERN.high * Math.sin(e) * (1 + .06 * (rough - 1)), Math.cos(a) * r]; },
+    (tint, [x, y, z]) => tint.copy(deep).lerp(violet, Math.min(1, y / 13)).lerp(rose, Math.max(0, 1 - Math.hypot(x, z) / 15) * .8).multiplyScalar(.9 + .2 * chance(Math.round(x * 5 + z * 3 + y * 7))), THREE.DoubleSide, 'Cave walls');
+  sheet(46, 96, (i, j) => { const r = i * .784, a = j / 96 * TAU; return [Math.sin(a) * r, -.02 + caveHeight(a, r), Math.cos(a) * r]; },
+    (tint, [x, , z]) => tint.copy(dusk).lerp(sand, Math.max(0, 1 - Math.hypot(x, z) / 24)).multiplyScalar(.9 + .16 * chance(Math.round(x * 9 + z * 17))), THREE.DoubleSide, 'Cave floor');
   // Stone teeth from the roof and from the floor along the walls.
-  const teeth = 66, spikes = createInstances(THREE, cave, 'Stone teeth', new THREE.ConeGeometry(1, 1, 7).translate(0, .5, 0), kit.matte(0xffffff), teeth);
-  for (let i = 0; i < teeth; i++) { const up = i % 3 === 0, a = i * 2.4, r = up ? 15.6 + 1.6 * chance(i) : 7 + 8.6 * chance(i), top = CAVERN.high * Math.sqrt(Math.max(0, 1 - (r / CAVERN.wall) ** 2)), h = up ? 1.4 + 2.8 * chance(i + 5) : 1.2 + 2 * chance(i + 5); if (up && Math.abs(Math.atan2(Math.sin(a - .785), Math.cos(a - .785))) < .3) { spikes.put(i, [0, -9, 0], .001); continue; } spikes.put(i, [Math.sin(a) * r, up ? -.1 : top + .5, Math.cos(a) * r], [.3 + .2 * h * .6, up ? h : -h, .3 + .2 * h * .6], [0, i, 0]); spikes.color(i, [0x7a5cc0, 0x9a78d0, 0x5e48a8][i % 3]); }
+  const teeth = 120, spikes = createInstances(THREE, cave, 'Stone teeth', new THREE.ConeGeometry(1, 1, 7).translate(0, .5, 0), kit.matte(0xffffff), teeth);
+  for (let i = 0; i < teeth; i++) { const up = i % 3 === 0, a = i * 2.4, r = up ? 14.5 + 15 * chance(i) : 5 + 25 * chance(i), top = CAVERN.high * Math.sqrt(Math.max(0, 1 - (r / CAVERN.wall) ** 2)), h = up ? 1 + 2 * chance(i + 5) : 1.6 + 3.4 * chance(i + 5); if (up && Math.abs(Math.atan2(Math.sin(a - .785), Math.cos(a - .785))) < .3) { spikes.put(i, [0, -9, 0], .001); continue; } spikes.put(i, [Math.sin(a) * r, up ? caveHeight(a, r) - .1 : top + .8, Math.cos(a) * r], [.3 + .2 * h * .6, up ? h : -h, .3 + .2 * h * .6], [0, i, 0]); spikes.color(i, [0x7a5cc0, 0x9a78d0, 0x5e48a8][i % 3]); }
   // Round stepping stones with a golden rim, from the stairs to the lamp.
   const stones = 9, rims = createInstances(THREE, cave, 'Golden rims', new THREE.CylinderGeometry(.5, .54, .05, 14), kit.matte(0xffc93c), stones), tops = createInstances(THREE, cave, 'Stepping stones', new THREE.CylinderGeometry(.42, .42, .05, 14), kit.matte(0xe8d4f4), stones);
   for (let i = 0; i < stones; i++) { const u = i / (stones - 1), x = 7.6 * u ** 1.1 + .25 * Math.sin(i * 2), z = 7.5 * u + .1, s = .9 + .15 * chance(i); rims.put(i, [x, .012, z], [s, 1, s]); tops.put(i, [x, .03, z], [s, 1, s]); }
-  const worms = 90, glow = createInstances(THREE, cave, 'Glow worms', new THREE.IcosahedronGeometry(.075, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), worms), spots = Array.from({ length: worms }, (_, i) => { const e = .35 + 1.05 * chance(i), a = i * 2.4; return [Math.sin(a) * CAVERN.wall * .87 * Math.cos(e), CAVERN.high * .87 * Math.sin(e), Math.cos(a) * CAVERN.wall * .87 * Math.cos(e)]; });
+  const worms = 130, glow = createInstances(THREE, cave, 'Glow worms', new THREE.IcosahedronGeometry(.075, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), worms), spots = Array.from({ length: worms }, (_, i) => { const e = .35 + 1.05 * chance(i), a = i * 2.4; return [Math.sin(a) * CAVERN.wall * .87 * Math.cos(e), CAVERN.high * .87 * Math.sin(e), Math.cos(a) * CAVERN.wall * .87 * Math.cos(e)]; });
   for (let i = 0; i < worms; i++) glow.color(i, [0x9af8e0, 0xfff0a0, 0xffb8e8][i % 3]);
   const motes = 34, dust = createInstances(THREE, cave, 'Floating lights', new THREE.IcosahedronGeometry(.045, 0), new THREE.MeshBasicMaterial({ color: 0xffe9a0 }), motes);
+  const flow = addCaveLand(THREE, cave, { shine: (color, amount) => lambert(THREE, 0xffffff, { emissive: color, emissiveIntensity: amount }) });
   return time => {
+    flow(time);
     spots.forEach((p, i) => glow.put(i, p, .7 + .5 * Math.sin(time * (.8 + chance(i)) + i * 2)));
     for (let i = 0; i < motes; i++) { const a = i * 2.4 + time * .05, r = 3 + 8 * chance(i); dust.put(i, [Math.sin(a) * r, 1 + 3.4 * chance(i + 7) + .4 * Math.sin(time * .5 + i), Math.cos(a) * r], .7 + .5 * Math.sin(time * 1.4 + i)); }
   };
@@ -63,6 +67,15 @@ const TREES = {
 };
 export const TREE_ORDER = Object.freeze(['amber', 'ruby', 'sapphire', 'emerald', 'pearl']);
 
+/** A twisted golden trunk with roots that grip the floor and a ring of little jewels round them. */
+function goldenTrunk(THREE, object, top, n) {
+  const paint = createPainter(THREE), part = new THREE.CylinderGeometry(.86, 1, 1, 8).translate(0, .5, 0), root = new THREE.ConeGeometry(1, 1, 6).translate(0, .5, 0), ball = new THREE.IcosahedronGeometry(1, 0), steps = 9, GOLD = [0xe8b040, 0xf4c456, 0xd89c34];
+  const bend = u => [.13 * Math.sin(u * 5 + n) * u * (1 - u) * 3, .11 * Math.cos(u * 6 + n * 2) * u * (1 - u) * 3];
+  for (let i = 0; i < steps; i++) { const u = i / steps, v = (i + 1) / steps, [x, z] = bend(u), [x2, z2] = bend(v), h = top / steps, w = .26 * (1 - .62 * u) + .05 * (i === 0 ? 1 : 0); paint.add(part, GOLD[i % 3], { at: [x, u * top, z], turn: [Math.atan2(z2 - z, h), i * .4, -Math.atan2(x2 - x, h)], scale: [w, h * 1.08, w] }); }
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + n; paint.add(root, GOLD[i % 3], { at: [0, .2, 0], turn: [1.72, a, 0], scale: [.12, .75 + .3 * chance(i + n), .1] }); paint.add(ball, TREES[TREE_ORDER[n]].tints[i % 3], { at: [Math.sin(a + .4) * .8, .07, Math.cos(a + .4) * .8], scale: [.1, .09, .1] }); }
+  paint.mesh('Golden trunk', object, { flatShading: true, emissive: 0x2a1800 });
+}
+
 /**
  * The cave. `lights` holds how brightly each tree shines (0..1, in TREE_ORDER) and `beam` the
  * light on the stand; the scene sets both. `layout` and `turn` come from turnCavern,
@@ -76,7 +89,7 @@ export function createCavern(THREE, scene, kit, { sound = () => {}, layout: C = 
 
   TREE_ORDER.forEach((id, n) => { const tree = TREES[id];
     prop(`${id}-tree`, tree.name, C[id], 0, { y: 2.9, radius: 1.8 }, id, object => {
-      const [, ball, pipe] = own(object); pipe(gold, 0, tree.top / 2, 0, .1, .24, tree.top, 9); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3; ball(gold, Math.sin(a) * .3, .06, Math.cos(a) * .3, .24, .1, .16); }
+      goldenTrunk(THREE, object, tree.top, n);
       const twigs = createInstances(THREE, object, 'Golden twigs', new THREE.CylinderGeometry(.03, .06, 1, 6).translate(0, .5, 0), matte(gold), 10); for (let i = 0; i < 10; i++) twigs.put(i, [0, tree.top * (.55 + .045 * i), 0], [1, 1.15 - .06 * i, 1], [.95, i * 2.4, 0]);
       const material = shine(tree.glow, .15), gems = createInstances(THREE, object, 'Jewels', tree.round ? new THREE.SphereGeometry(.62, 9, 7) : new THREE.OctahedronGeometry(1, 0), material, tree.many); for (let i = 0; i < tree.many; i++) gems.color(i, tree.tints[i % 3]);
       let roll = 0;
@@ -128,8 +141,8 @@ export function createCavern(THREE, scene, kit, { sound = () => {}, layout: C = 
     set.targets.push({ id: 'stone-door', object: stairs, hit: createHitBox(THREE, stairs, { y: 3, radius: 1.8, name: 'Stairs hit area' }), onTap: knock.onTap });
   }
   // A round opening in the roof, and the sunbeam that falls on the lamp.
-  const [sx, sz] = CAVERN.stand, hole = new THREE.Mesh(new THREE.CircleGeometry(1.25, 9).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff4c8, fog: false, side: THREE.DoubleSide })); hole.name = 'Opening in the roof'; hole.position.set(sx, 11.9, sz); if (here('lamp-stand')) cave.add(hole);
-  const glare = new THREE.Mesh(new THREE.CylinderGeometry(1.15, .62, 11.8, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })); glare.name = 'Sunbeam'; glare.position.set(sx, 5.95, sz); if (here('lamp-stand')) cave.add(glare);
+  const [sx, sz] = CAVERN.stand, hole = new THREE.Mesh(new THREE.CircleGeometry(1.25, 9).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff4c8, fog: false, side: THREE.DoubleSide })); hole.name = 'Opening in the roof'; hole.position.set(sx, CAVERN.high - 1.1, sz); if (here('lamp-stand')) cave.add(hole);
+  const glare = new THREE.Mesh(new THREE.CylinderGeometry(1.25, .62, CAVERN.high - 1.2, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })); glare.name = 'Sunbeam'; glare.position.set(sx, (CAVERN.high - 1.1) / 2, sz); if (here('lamp-stand')) cave.add(glare);
 
   let time = 0;
   const cavern = { targets: set.targets, lights, beam: 1, door: 0,
