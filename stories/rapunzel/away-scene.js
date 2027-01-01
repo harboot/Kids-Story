@@ -284,7 +284,7 @@ export function createAwayScene({ THREE, scene, audio, reducedMotion = () => fal
     const down = settled ? 1 : smooth(span(t, S.bird));
     const f = flight.update(dt), fK = f < 0 ? 0 : hold(f, [0, 1.8], .55);
     const round1 = f < 0 ? 0 : smooth(f / 2.5) * Math.PI * 2;
-    const flying = Math.max(1 - smooth((down - .9) / .1), smooth(fK * 2));
+    const flying = Math.max(1 - smooth((down - .9) / .1), f < 0 ? 0 : hold(f, [0, 1.55], .9));
     sparrow.visible = settled || t >= S.bird[0];
     sparrow.position.set(
       hand.x + 3.4 * (1 - down) + .75 * fK * Math.sin(round1 + 1),
