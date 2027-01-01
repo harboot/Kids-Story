@@ -1,5 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, hash2, pickTone } from '../../core/terrain.js';
+import { createPainter } from '../../core/painter.js';
+import { flagstones, plasterWall } from './masonry.js';
 import { createFarPalace } from './palace.js';
 import { TAU, arc, createInstances, createPropSet, lambert } from './props.js';
 
@@ -22,6 +24,7 @@ export function roomGround(x, z) {
   if (near(R.clock, .9)) return 4;
   if (Math.abs(x - R.dresser[0]) < .75 && Math.abs(z - R.dresser[1]) < 1.6) return 3.6;
   if (near(R.sink, 1.3) || near(R.table, 1.5)) return 1.5;
+  if (x > 5 && z > 2.6) return 1.6; // the barrel and the pails
   if (near(R.pumpkin, 1) || near(R.laundry, .85)) return 1.2;
   return 0;
 }
@@ -33,13 +36,14 @@ export function createCookroom(THREE, scene, kit, { sound = () => {} } = {}) {
   const drum = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), ring = (r, tube, n = 18) => new THREE.TorusGeometry(r, tube, 6, n);
   const depth = R.front - R.back, mid = (R.front + R.back) / 2, W = R.window, D = R.door;
 
-  // Worn flagstones inside, a cobbled yard and grass outside.
-  scene.add(createPatternGround(THREE, { size: 44, segments: 88, jitter: .3, name: 'Kitchen floor',
+  // Worn flagstones inside; outside the open front a cobbled yard and grass.
+  flagstones(THREE, scene, { x0: -R.half - .1, x1: R.half + .1, z0: R.back - .1, z1: R.front + .1, tones: [0xc9a987, 0xbd9a78, 0xd3b593, 0xb9977a, 0xc4a58e], name: 'Kitchen flagstones' });
+  const land = createPatternGround(THREE, { size: 44, segments: 88, jitter: .3, name: 'Kitchen floor',
     tint(x, z, h) {
-      if (Math.abs(x) < R.half + .3 && z > R.back - 3 && z < R.front) { const row = Math.floor(z), slab = hash2(Math.floor((x + row % 2 * .5) / 1.5), row); return pickTone([0xc9a987, 0xbd9a78, 0xd3b593, 0xb38f70], slab * .85 + h * .15); }
       if (z < 9.5 && z > 0) return pickTone([0xb9ac96, 0xaea08a, 0xc6b9a2], hash2(Math.floor(x), Math.floor(z)) * .7 + h * .3);
       return pickTone([0x6fa552, 0x7db35c, 0x8cbf64, 0x9ac96e], hash2(Math.floor(x / 2), Math.floor(z / 2)) * .5 + h * .5);
-    } }));
+    } });
+  land.position.y = -.06; scene.add(land);
 
   // The back wall with its arched door, and the left wall with its window.
   const backWall = (x0, x1, y0, y1) => mesh(box, plaster, (x0 + x1) / 2, (y0 + y1) / 2, R.back - .15, x1 - x0, y1 - y0, .3);
@@ -49,6 +53,12 @@ export function createCookroom(THREE, scene, kit, { sound = () => {} } = {}) {
   sideWall(1, R.back, R.front, 0, R.height);
   const wz0 = W.z - W.width / 2, wz1 = W.z + W.width / 2, wy0 = W.y - W.tall / 2, wy1 = W.y + W.tall / 2;
   sideWall(-1, R.back, wz0, 0, R.height); sideWall(-1, wz1, R.front, 0, R.height); sideWall(-1, wz0, wz1, 0, wy0); sideWall(-1, wz0, wz1, wy1, R.height);
+  // Uneven plaster over them, sooty above the hearth and paler near the window.
+  const soot = new THREE.Color(0x8d7460), pale = new THREE.Color(0xf6e2bc), ochre = new THREE.Color(0xe9cb97);
+  plasterWall(THREE, scene, { from: -R.half, to: R.half, height: R.height, holes: [[dl, dr, 0, D.top]], name: 'Back plaster', place: (u, y, out) => [u, y, R.back + out],
+    tint(x, y, c) { c.copy(ochre).lerp(pale, Math.min(1, y / 7)).lerp(soot, .5 * Math.exp(-(((x - R.hearth[0]) / 2.3) ** 2)) * Math.min(1, y / 3) + .18 * Math.exp(-y * 1.4)); } });
+  for (const s of [-1, 1]) plasterWall(THREE, scene, { from: R.back, to: R.front, height: R.height, holes: s < 0 ? [[wz0, wz1, wy0, wy1]] : [], name: 'Side plaster', place: (u, y, out) => [s * (R.half - out), y, u],
+    tint(z, y, c) { c.copy(ochre).lerp(pale, s < 0 ? .7 * Math.exp(-(((z - W.z) / 2.6) ** 2)) : .2).lerp(soot, .2 * Math.exp(-y * 1.2) + .14 * Math.max(0, (y - 4.4) / 2)); } });
   // A stone foot along the walls, and rough stones showing through the plaster.
   for (let i = 0; i < 17; i++) { const x = -R.half + .4 + i * .79; if (x > dl - .4 && x < dr + .4) continue; for (const row of [0, 1]) mesh(box, stones[(i + row * 2) % 3], x + row * .2, .2 + row * .38, R.back + .04, .74, .35, .14 + (i % 2) * .03); }
   for (const s of [-1, 1]) for (let i = 0; i < 13; i++) for (const row of [0, 1]) mesh(box, stones[(i * 2 + row) % 3], s * (R.half - .04), .2 + row * .38, R.back + .45 + i * .81 + row * .2, .14 + (i % 2) * .03, .35, .76);
@@ -167,7 +177,7 @@ export function createCookroom(THREE, scene, kit, { sound = () => {} } = {}) {
   // A crate of pumpkins: the biggest swells and glows, as if it knew what is coming.
   prop('pumpkin', 'Big pumpkin', R.pumpkin, -.3, { y: .55, radius: .85 }, 'pumpkin', object => {
     mesh(drum(.95, .95, .05, 18), matte(0xe0bc6c), 0, .03, 0, 1, 1, .85, object);
-    const skin = lambert(THREE, 0xf0862e, { emissive: 0x000000 }), shine = new THREE.Color(0xffb52e), pumpkin = addGroup(THREE, object, 'Pumpkin', 0, .02, 0);
+    const skin = lambert(THREE, 0xf0862e, { emissive: 0x000000, userData: { recolors: true } }), shine = new THREE.Color(0xffb52e), pumpkin = addGroup(THREE, object, 'Pumpkin', 0, .02, 0);
     for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; mesh(round, skin, Math.sin(a) * .28, .42, Math.cos(a) * .28, .3, .4, .3, pumpkin); } mesh(drum(.05, .09, .26, 7), leaf, .02, .88, 0, 1, 1, 1, pumpkin).rotation.z = -.3; mesh(round, leaf, .22, .82, .08, .2, .035, .14, pumpkin).rotation.z = -.2;
     for (const [x, z, r, tint] of [[.78, .32, .22, 0xe89a3c], [-.72, .4, .19, 0xd8b04a]]) { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; mesh(round, matte(tint), x + Math.sin(a) * r * .5, r * .85, z + Math.cos(a) * r * .5, r * .66, r * .85, r * .66, object); } mesh(drum(.025, .04, .12, 6), leaf, x, r * 1.75, z, 1, 1, 1, object); }
     return (amount, time, phase) => { pumpkin.scale.set(1 + .13 * amount, 1 + .13 * amount + .05 * amount * Math.sin(phase), 1 + .13 * amount); pumpkin.rotation.y = .4 * amount * Math.sin(phase * .5); skin.emissive.copy(shine).multiplyScalar(.55 * amount); };
@@ -190,12 +200,48 @@ export function createCookroom(THREE, scene, kit, { sound = () => {} } = {}) {
     return (amount, time, phase) => { pile.scale.y = 1 - .3 * laundry.drop + .15 * amount; socks.forEach((sock, i) => { sock.position.y = .5 + .85 * amount * Math.sin(phase * .6 - i * .6) ** 2; sock.rotation.z = .8 * amount * Math.sin(phase * .6 - i); }); };
   });
 
+  furnish(THREE, scene);
+  // Embers in the hearth, and the light of the window on the floor.
+  const patch = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.7), new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: .2, depthWrite: false, fog: false })); patch.name = 'Sunlight on the floor'; patch.rotation.set(-Math.PI / 2, 0, .12); patch.position.set(-3.1, .012, W.z + .55); patch.renderOrder = 1; scene.add(patch);
   // The mouse hole at the foot of the back wall, and a stool.
   mesh(drum(.27, .27, .1, 16).rotateX(Math.PI / 2), matte(0x2e211d), R.hole[0], .2, R.back + .14, 1, 1.2, 1); mesh(ring(.28, .05, 18), beamLight, R.hole[0], .2, R.back + .2, 1, 1.2, 1);
   mesh(drum(.36, .36, .09, 14), wood, -3.7, .52, -3.3, 1, 1, 1); for (let i = 0; i < 3; i++) mesh(drum(.045, .055, .5, 7), beamLight, -3.7 + .22 * Math.sin(i * 2.1), .25, -3.3 + .22 * Math.cos(i * 2.1), 1, 1, 1);
 
   return { fire, bells, laundry, targets: props.targets,
     update(dt) { props.update(dt); }, reset() { fire.glow = bells.ring = laundry.drop = 0; props.reset(); } };
+}
+
+/** Everything that only stands or hangs there: shelves, sacks, a barrel, tools, a candle wheel. One mesh. */
+function furnish(THREE, scene) {
+  const paint = createPainter(THREE), box = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 2), drum = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), hoop = (r, t, n = 20) => new THREE.TorusGeometry(r, t, 6, n);
+  const wood = 0xa8703f, dark = 0x6b432a, pale = 0xc8965a, iron = 0x474650, brass = 0xe6b440, cream = 0xfaf0dc, slab = (tint, at, scale, turn) => paint.add(box, tint, { at, scale, turn });
+  // A spice shelf between the hearth and the door: jars with cloth lids, and bundles of herbs under it.
+  const shelf = (x, y, z, wide, yaw) => { const c = Math.cos(yaw), n = Math.sin(yaw), at = (u, h, out) => [x + u * c + out * n, y + h, z - u * n + out * c]; slab(wood, at(0, 0, .17), [wide, .06, .34], [0, yaw, 0]); for (const u of [-.38, .38]) { slab(dark, at(u * wide, -.12, .1), [.06, .22, .2], [0, yaw, 0]); } return at; };
+  const jars = (at, list) => list.forEach(([u, r, h, tint, lid]) => { paint.add(drum(r, r * .86, h), tint, { at: at(u, .03 + h / 2, .17) }); paint.add(drum(r * .98, r * 1.1, .05), lid, { at: at(u, .05 + h, .17) }); paint.add(ball, lid, { at: at(u, .08 + h, .17), scale: [r * .8, .035, r * .8] }); });
+  const left = shelf(-R.half + .02, 2.45, 2.9, 2.2, Math.PI / 2); // on the left wall, above the table
+  jars(left, [[-.82, .13, .3, 0xd8604a, cream], [-.5, .11, .24, 0xe4ac3e, 0xd8604a], [-.18, .14, .34, 0x7fa6a0, cream], [.18, .1, .22, 0x9a5a7a, 0xf0c850], [.5, .13, .28, 0xe0904a, cream], [.84, .11, .24, 0x86b45c, 0xd8604a]]);
+  const upper = shelf(-R.half + .02, 3.25, 2.9, 2.2, Math.PI / 2);
+  for (let i = 0; i < 5; i++) { paint.add(drum(.2, .12, .07, 18), i % 2 ? 0x7fa6a0 : cream, { at: upper(-.8 + i * .4, .2, .17), turn: [Math.PI / 2 - .2, Math.PI / 2, 0] }); paint.add(hoop(.17, .014, 18), i % 2 ? cream : 0xd8604a, { at: upper(-.8 + i * .4, .2, .215), turn: [-.2, Math.PI / 2, 0] }); }
+  // Sacks of flour and a basket of leeks in the left corner.
+  for (const [x, z, r, tint] of [[-5.75, 4.35, .5, 0xe6d3ae], [-5.05, 4.75, .42, 0xdcc498]]) { paint.add(ball, tint, { at: [x, r * .82, z], scale: [r, r * .95, r * .9] }); paint.add(drum(r * .34, r * .5, r * .3, 10), tint, { at: [x, r * 1.72, z] }); paint.add(hoop(r * .36, .03, 12), 0x9a6638, { at: [x, r * 1.66, z], turn: [Math.PI / 2, 0, 0] }); paint.add(ball, cream, { at: [x, r * 1.86, z], scale: [r * .4, r * .12, r * .4] }); }
+  // On the right wall: her cloak and straw hat on pegs; a barrel, a mop and pails below.
+  const X = R.half - .05; slab(dark, [X - .04, 2.75, 2.9], [.08, .16, 2.3]); for (const z of [2, 2.6, 3.2, 3.8]) paint.add(drum(.03, .04, .2, 7), wood, { at: [X - .15, 2.76, z], turn: [0, 0, Math.PI / 2 - .25] });
+  for (let i = 0; i < 7; i++) { const a = (i - 3) * .17; paint.add(drum(.06, .15, 1.25, 7), i % 2 ? 0x4f7a72 : 0x3f6a63, { at: [X - .2, 2.06, 2.6 + a * 1.15], turn: [a * .2, 0, 0], scale: [1, 1, 1] }); } paint.add(ball, 0x4f7a72, { at: [X - .2, 2.68, 2.6], scale: [.16, .14, .4] });
+  paint.add(drum(.42, .44, .03, 22), 0xe8c87a, { at: [X - .13, 2.58, 3.75], turn: [0, 0, Math.PI / 2] }).add(ball, 0xdfba66, { at: [X - .17, 2.58, 3.75], scale: [.17, .22, .22] }).add(hoop(.225, .03, 18), 0xc0623c, { at: [X - .18, 2.58, 3.75], turn: [0, Math.PI / 2, 0] });
+  const [bx, bz] = [5.75, 3.35]; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; slab(i % 2 ? 0x9a6638 : 0xa8723f, [bx + Math.sin(a) * .47, .58, bz + Math.cos(a) * .47], [.215, 1.16, .06], [0, a, 0]); } for (const [y, r] of [[.16, .49], [.58, .515], [1, .49]]) paint.add(hoop(r, .025, 24), iron, { at: [bx, y, bz], turn: [Math.PI / 2, 0, 0] }); paint.add(drum(.46, .46, .05, 18), pale, { at: [bx, 1.14, bz] });
+  for (const [i, tint] of [0xd8483a, 0xe8b23c, 0xd8483a, 0x9cc04c, 0xd8483a].entries()) { const a = i * 1.3; paint.add(ball, tint, { at: [bx + .22 * Math.sin(a), 1.27, bz + .22 * Math.cos(a)], scale: [.12, .115, .12] }).add(drum(.01, .014, .07, 5), dark, { at: [bx + .22 * Math.sin(a), 1.4, bz + .22 * Math.cos(a)] }); }
+  for (const [x, z] of [[4.95, 4.4], [5.85, 4.45]]) { paint.add(drum(.27, .2, .36, 14), wood, { at: [x, .18, z] }).add(drum(.245, .245, .02, 14), 0x9ad4e8, { at: [x, .33, z] }); for (const y of [.08, .29]) paint.add(hoop(.232 + (y > .2 ? .035 : 0), .016, 18), iron, { at: [x, y, z], turn: [Math.PI / 2, 0, 0] }); paint.add(new THREE.TorusGeometry(.27, .014, 5, 16, Math.PI), iron, { at: [x, .33, z], turn: [.5, .3, 0] }); }
+  paint.add(drum(.025, .028, 1.9, 7), pale, { at: [X - .3, 1, 1.35], turn: [0, 0, -.2] }); for (let i = 0; i < 9; i++) paint.add(ball, i % 2 ? cream : 0xe4dcc8, { at: [X - .5 + .05 * Math.sin(i * 2), .12 + .03 * (i % 3), 1.35 + (i - 4) * .05], scale: [.05, .13, .05] });
+  // A cartwheel with candles under the beams, a horseshoe over the hearth, and cobwebs in the corners.
+  const wheel = [1.9, 5.05, 1]; paint.add(hoop(.95, .06, 26), dark, { at: wheel, turn: [Math.PI / 2, 0, 0] }); for (let i = 0; i < 3; i++) slab(dark, wheel, [1.9, .05, .07], [0, i * Math.PI / 3, 0]); paint.add(drum(.014, .014, 1, 5), iron, { at: [wheel[0], 5.55, wheel[2]] });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = wheel[0] + Math.sin(a) * .95, z = wheel[2] + Math.cos(a) * .95; paint.add(drum(.09, .07, .04, 10), brass, { at: [x, 5.12, z] }).add(drum(.04, .045, .2 + .05 * (i % 3), 8), cream, { at: [x, 5.24, z] }); }
+  for (let i = 0; i < 9; i++) { const a = -2.2 + i * .55; paint.add(ball, iron, { at: [R.hearth[0] + .2 * Math.sin(a), 3.72 + .24 * Math.cos(a), R.back + 1.02], scale: [.045, .05, .025] }); }
+  for (let i = 0; i < 14; i++) paint.add(ball, i % 3 ? 0x3b302c : 0xff8a3a, { at: [R.hearth[0] - .8 + (i * .618 % 1) * 1.6, .16, R.hearth[1] + .1 + .3 * Math.sin(i * 2.4)], scale: [.07, .045, .06], turn: [i, i, 0] });
+  // Her own few things by the hearth: a stool with mending, wooden clogs, a bellows and a poker.
+  slab(0x8a5a34, [-3.72, .6, -3.3], [.42, .03, .34], [0, .5, 0]); paint.add(ball, 0x7fa6a0, { at: [-3.72, .66, -3.3], scale: [.2, .07, .16] }).add(ball, 0xc0623c, { at: [-3.58, .72, -3.22], scale: [.06, .06, .06] });
+  for (const s of [-1, 1]) paint.add(ball, 0xb98a55, { at: [.62 + s * .1, .07, -3.95], scale: [.075, .07, .17], turn: [0, .3, 0] }).add(ball, 0x5a3a26, { at: [.62 + s * .1 - .02, .11, -4], scale: [.05, .04, .08], turn: [0, .3, 0] });
+  paint.add(drum(.018, .018, 1.35, 6), iron, { at: [-4, .7, -4.55], turn: [-.16, 0, .05] }).add(hoop(.06, .014, 10), iron, { at: [-4.03, 1.42, -4.66] });
+  paint.mesh('Kitchen things', scene, { flatShading: true });
 }
 
 /** What the window looks out on: hedges, round trees, and the palace on its far hill. */
