@@ -26,10 +26,7 @@ test('the precache covers every relative import and asset the page uses', () => 
     }
   }
   const html = readFileSync(join(root, 'index.html'), 'utf8');
-  for (const [, href] of html.matchAll(/(?:href|src)="\.\/([^"]+)"/g)) {
-    // Mini games are pages of their own, on purpose not kept offline (docs/MINIGAMES.md).
-    if (href !== 'minigames/faucet/') assert.ok(assets.has(href), `index.html uses ${href}`);
-  }
+  for (const [, href] of html.matchAll(/(?:href|src)="\.\/([^"]+)"/g)) assert.ok(assets.has(href.endsWith('/') ? href + 'index.html' : href), `index.html uses ${href}`);
 });
 
 test('the manifest is installable and its icons exist with the declared sizes', () => {
@@ -379,14 +376,27 @@ test('static cache lookups are exact and deep links still open the cached app', 
   assert.equal(h.downloaded.length, 2, 'deep link needs no network');
 });
 
-test('standalone music and mini-game pages are not downloaded with the app and are left to the network', async () => {
-  assert.ok(!runtimeAssets().some(path => ['./music/', './minigames/'].some(prefix => path.startsWith(prefix))));
+test('the standalone music page is not downloaded with the app and is left to the network', async () => {
+  assert.ok(!runtimeAssets().some(path => path.startsWith('./music/')));
   const h = workerHarness(['./index.html']);
   await h.install();
   const go = (path, mode = 'navigate') => ({ path, mode, url: 'https://example.test/' + path, method: 'GET' });
-  for (const path of ['music', 'music/', 'music/?a=1', 'minigames/faucet/', 'minigames/faucet/?lang=id']) assert.equal(h.request(go(path)), undefined, path);
-  for (const path of ['music/page.js', 'music/songs/kimci-ceria.mp3', 'minigames/faucet/page.js', 'minigames/faucet/game.css']) assert.equal(h.request(go(path, 'cors')), undefined, path);
+  for (const path of ['music', 'music/', 'music/?a=1']) assert.equal(h.request(go(path)), undefined, path);
+  for (const path of ['music/page.js', 'music/songs/kimci-ceria.mp3']) assert.equal(h.request(go(path, 'cors')), undefined, path);
   assert.ok(await h.request(go('musical')), 'only that page');
+});
+
+test('a mini game opens from the cache without a network, with or without its last slash', async () => {
+  const files = runtimeAssets().filter(path => path.startsWith('./minigames/'));
+  for (const name of ['index.html', 'page.js', 'game.css', 'audio.js', 'sounds.js']) assert.ok(files.includes('./minigames/faucet/' + name), name);
+  const h = workerHarness(['./index.html', ...files]);
+  await h.install();
+  const go = path => h.request({ path, mode: 'navigate', url: 'https://example.test/' + path, method: 'GET' });
+  const game = readFileSync(join(root, 'minigames/faucet/index.html'), 'utf8'), before = h.downloaded.length;
+  for (const path of ['minigames/faucet/', 'minigames/faucet/?lang=id']) assert.equal(await (await go(path)).text(), game, path);
+  assert.equal(await (await go('minigames/other/')).text(), readFileSync(join(root, 'index.html'), 'utf8'));
+  assert.equal(h.downloaded.length, before);
+  assert.match(renderServiceWorker(), /Response\.redirect\(pathname \+ '\/' \+ search\)/);
 });
 
 test('waiting activation is gated and old clients keep exact release assets after worker restart', async () => {

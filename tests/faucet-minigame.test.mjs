@@ -6,6 +6,9 @@ import { createFaucetGame } from '../minigames/faucet/game.js';
 import { buildFaucetScene } from '../minigames/faucet/scene.js';
 import { GROUND, WALL } from '../minigames/faucet/room.js';
 import { applyPose, createCinema, demoAt, DEMO, FILMS, FOV, handAt, poses, TAPS } from '../minigames/faucet/cinema.js';
+import { BATH_TIME, renderRoom, SOUNDS, SOUND_RATE } from '../minigames/faucet/sounds.js';
+import { waterMix } from '../minigames/faucet/audio.js';
+import { scoreNotes, scoreSeconds } from '../core/score.js';
 import en from '../core/lang/en.js';
 import id from '../core/lang/id.js';
 
@@ -81,7 +84,7 @@ test('the opening shows three taps that turn the faucet off and then starts the 
   cinema.frame(SCREENS.portrait, 'wide'); cinema.play('intro');
   for (let t = 0; t < 12 && !ended; t += .05) cinema.update(.05);
   assert.equal(ended, 'intro');
-  assert.deepEqual(heard, ['open', 'turn', 'turn', 'closed']);
+  assert.deepEqual(heard, ['open', 'turn1', 'turn2', 'closed', 'drain']);
   assert.equal(said.at(-1), null);
   assert.deepEqual([0, 2, ...TAPS].map(t => demoAt(t + .01).level), [0, 3, 2, 1, 0]);
   assert.ok(demoAt(5.5).water > .3 && demoAt(9).water < .1);
@@ -154,4 +157,33 @@ test('the rules are unchanged: idle hands lose, quick hands win', () => {
 
 test('every caption has words in both languages', () => {
   for (const film of Object.values(FILMS)) for (const [, key] of film.captions) assert.ok(en[key] && id[key], key);
+});
+
+test('every sound is clean: no clipping, silence at the end, loops without a click', () => {
+  for (const [name, render] of Object.entries(SOUNDS)) {
+    const [left, right] = render();
+    for (const channel of [left, right]) {
+      let peak = 0, energy = 0, step = 0;
+      channel.forEach((v, i) => { peak = Math.max(peak, Math.abs(v)); energy += v * v; if (i) step = Math.max(step, Math.abs(v - channel[i - 1])); });
+      assert.ok(Number.isFinite(energy) && peak <= .61 && energy / channel.length > 1e-5, `${name}: peak ${peak}`);
+      if (['stream', 'trickle', 'pour'].includes(name)) {
+        assert.equal(channel.length, 5 * SOUND_RATE);
+        assert.ok(Math.abs(channel[0] - channel.at(-1)) <= step, `${name}: the loop clicks`);
+      } else assert.ok(Math.abs(channel[0]) < .02 && Math.abs(channel.at(-1)) < .002, `${name}: starts or ends with a click`);
+    }
+  }
+  assert.ok(renderRoom()[0].every(Number.isFinite));
+});
+
+test('the water follows the faucets, and every cue has its sound', () => {
+  const shut = waterMix([0, 0, 0, 0], .5), one = waterMix([0, 3, 0, 0], .2), two = waterMix([3, 0, 0, 3], .9), thin = waterMix([0, 1, 0, 0], .2);
+  assert.deepEqual([shut.stream, shut.trickle, shut.pour], [0, 0, 0]);
+  assert.ok(two.stream > one.stream && one.stream > thin.stream && thin.trickle > one.trickle && two.pitch > one.pitch && one.pan < 0);
+  for (const film of Object.values(FILMS)) for (const [, cue] of film.cues) assert.ok(cue === 'shut' || SOUNDS[cue], cue);
+  const seconds = scoreSeconds(BATH_TIME);
+  for (const { at, pitch } of scoreNotes(BATH_TIME)) assert.ok(at < seconds && pitch >= 36 && pitch <= 108);
+  for (const { chords, tunes } of BATH_TIME.sections) for (const tune of Object.values(tunes)) {
+    assert.equal(tune.length, chords.length);
+    for (const bar of tune) for (const [at, , beats] of bar) assert.ok(at + beats <= 4);
+  }
 });

@@ -6,7 +6,6 @@ export default Object.freeze({
   'startup.start': 'Start Reading',
   'home.puzzle': 'Puzzle',
   'home.minigames': 'Mini Games',
-  'home.offline': 'Needs internet',
   'home.ar': 'Meet Them in AR',
   'home.coloring': "Let's Color",
   'home.arUnsupported': 'Not supported on this device',

@@ -4,6 +4,7 @@ import { createRenderLoop } from '../../core/render-loop.js';
 import { configureStoryRenderer, nativeAntialias } from '../../core/render-profile.js';
 import { createFaucetGame, ROUND_SECONDS } from './game.js';
 import { buildFaucetScene } from './scene.js';
+import { createFaucetAudio } from './audio.js';
 import { createCinema, demoAt, handAt, poses, applyPose, DEMO, FOV, TAPS } from './cinema.js';
 
 initLanguage();translatePage(document);
@@ -12,59 +13,17 @@ const $=id=>document.getElementById(id);
 const canvas=$('picture'), game=$('game'), cover=$('cover'), start=$('start'), timer=$('timer'), fill=$('fill'), gauge=$('gauge');
 const state=createFaucetGame();
 const sound=$('sound');
-let muted=false, audio=null, noiseGain=null, masterGain=null, lost=false;
-let masterVolume=.96;
-try { muted=localStorage.getItem('kids-story-muted')==='1';const v=localStorage.getItem('kids-story-volume');if(v!==null&&Number.isFinite(Number(v))) masterVolume=Math.max(0,Math.min(1,Number(v)/100)); } catch {}
+const audio=createFaucetAudio({onChange:updateSound});
+let lost=false;
 function updateSound(){
-  const words=t(muted?'sound.unmute':'sound.mute');
-  sound.setAttribute('aria-pressed',String(muted));sound.setAttribute('aria-label',words);sound.title=words;
-  if(masterGain)masterGain.gain.setTargetAtTime(muted?0:masterVolume,audio.currentTime,.04);
+  const words=t(audio.muted?'sound.unmute':'sound.mute');
+  sound.setAttribute('aria-pressed',String(audio.muted));sound.setAttribute('aria-label',words);sound.title=words;
 }
-function enableAudio(){
-  if(audio){audio.resume().catch(()=>{});return;}
-  try {
-    const Audio=window.AudioContext||window.webkitAudioContext;
-    if(!Audio)return;
-    audio=new Audio();masterGain=audio.createGain();masterGain.gain.value=muted?0:masterVolume;masterGain.connect(audio.destination);
-    const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);
-    const samples=buffer.getChannelData(0);let prev=0;
-    for(let i=0;i<samples.length;i++){prev=.72*prev+.28*(Math.random()*2-1);samples[i]=prev*.9;}
-    const source=audio.createBufferSource();source.buffer=buffer;source.loop=true;
-    const filter=audio.createBiquadFilter();filter.type='bandpass';filter.frequency.value=1600;filter.Q.value=.45;
-    noiseGain=audio.createGain();noiseGain.gain.value=0;
-    source.connect(filter).connect(noiseGain).connect(masterGain);source.start();
-    audio.resume().catch(()=>{});
-  }catch{audio=null;noiseGain=null;masterGain=null;}
-}
-function waterSound(flow){if(noiseGain)noiseGain.gain.setTargetAtTime(Math.min(.20,.12*flow),audio.currentTime,.085);}
-function clickSound(closed){
-  if(!audio||muted||audio.state!=='running')return;
-  const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
-  osc.type='sine';osc.frequency.setValueAtTime(closed?590:310,now);osc.frequency.exponentialRampToValueAtTime(closed?850:180,now+.07);
-  gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(.045,now+.009);gain.gain.exponentialRampToValueAtTime(.001,now+.09);
-  osc.connect(gain).connect(masterGain);osc.start(now);osc.stop(now+.10);
-}
-// Short tunes for the films: [frequency, start, length, end frequency].
-const TUNES={
-  cheer:[[523,0,.16],[659,.15,.16],[784,.3,.16],[1047,.45,.42]],
-  ohno:[[440,0,.26,392],[370,.3,.5,262]],
-  quack:[[820,0,.09,620],[900,.13,.12,640]],
-  plop:[[420,0,.16,120]],
-};
-function tune(name){
-  if(!audio||muted||audio.state!=='running')return;
-  for(const [hz,at,length,to=hz] of TUNES[name]??[]){
-    const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime+at;
-    osc.type='triangle';osc.frequency.setValueAtTime(hz,now);osc.frequency.exponentialRampToValueAtTime(to,now+length);
-    gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(.09,now+.015);gain.gain.exponentialRampToValueAtTime(.001,now+length);
-    osc.connect(gain).connect(masterGain);osc.start(now);osc.stop(now+length+.02);
-  }
-}
-sound.addEventListener('click',()=>{muted=!muted;if(!muted)enableAudio();updateSound();});updateSound();
+sound.addEventListener('click',()=>audio.toggle());updateSound();
 function fail(){
   lost=true;cover.hidden=false;$('how').hidden=true;$('skip').hidden=true;$('hand').hidden=true;$('medal').textContent='💧';
   $('heading').textContent=t('faucet.title');$('message').textContent=t('display.failed');
-  start.disabled=true;waterSound(0);
+  start.disabled=true;audio.quiet();
 }
 try {
   const renderer=new THREE.WebGLRenderer({canvas,antialias:nativeAntialias({touch:matchMedia('(pointer:coarse)').matches,nativeRatio:devicePixelRatio,width:canvas.clientWidth,height:canvas.clientHeight,memory:navigator.deviceMemory,cores:navigator.hardwareConcurrency}),powerPreference:'high-performance'});
@@ -81,9 +40,8 @@ try {
   const cinema=createCinema(camera,{calm:()=>calm.matches,
     onCaption(key){caption.hidden=!key;if(key)caption.textContent=t(key);},
     onCue(name){
-      if(name==='turn'||name==='closed')clickSound(name==='closed');
       if(name==='shut')show.levels.fill(0);
-      tune(name);effect(name);
+      audio.play(name);effect(name);
     },
     onEnd(kind){
       skip.hidden=true;hand.hidden=true;
@@ -93,9 +51,20 @@ try {
   const buttons=faucets.map((f,i)=>{
     const el=document.createElement('button');el.type='button';el.className='target';
     el.setAttribute('aria-label',t('faucet.target',{number:i+1}));el.disabled=true;
-    el.addEventListener('click',()=>{if(state.tap(i)){clickSound(state.levels[i]===0);syncHud();}});
+    el.addEventListener('click',()=>{if(state.tap(i)){tapSound(state.levels[i]);syncHud();}});
     $('targets').append(el);return el;
   });
+  // Three taps climb a small scale; the last faucet lets the sink run empty.
+  function tapSound(level){
+    audio.play(['closed','turn2','turn1'][level]);
+    if(!state.levels.some(Boolean)&&state.water>.2)audio.play('drain');
+  }
+  const heard=[0,0,0,0];let warned=false;
+  function gameSound(){
+    state.levels.forEach((level,i)=>{if(level&&!heard[i])audio.play('open');heard[i]=level;});
+    if(state.water>=.78&&!warned){warned=true;audio.play('warning');}else if(state.water<.6)warned=false;
+    audio.water(state.levels,state.water);
+  }
   const p=new THREE.Vector3();
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
@@ -138,10 +107,11 @@ try {
     syncHud();show.water=state.water;show.levels=[...state.levels];film(state.state);
   }
   function film(kind){
+    audio.duck(kind!=='back');
     ending=null;game.dataset.phase=kind;cover.hidden=true;skip.hidden=kind==='back';cinema.play(kind);
   }
   function begin(){
-    state.start();reset();ending=null;game.dataset.phase='play';syncHud();
+    state.start();reset();ending=null;game.dataset.phase='play';heard.fill(0);warned=false;audio.duck(false);syncHud();
   }
   function showResult(){
     cover.hidden=false;cover.dataset.result=state.state;$('how').hidden=false;
@@ -149,7 +119,7 @@ try {
     $('heading').textContent=t(state.state==='won'?'faucet.won':'faucet.lost');
     $('message').textContent=t(state.state==='won'?'faucet.stopped':'faucet.again',{count:state.stopped});
     $('action').textContent=t('faucet.replay');$('start-icon').src='../../assets/icons/navigation/replay.webp';
-    start.disabled=false;start.focus({preventScroll:true});waterSound(0);
+    start.disabled=false;start.focus({preventScroll:true});audio.quiet();
   }
   // The same on-screen layout works on both portrait and landscape displays.
   // Use core's display-aligned loop and pause the challenge while hidden.
@@ -158,24 +128,24 @@ try {
     frame(stamp,dt){
       if(cinema.kind){
         const kind=cinema.kind;cinema.update(dt);
-        if(kind==='intro'&&cinema.kind){const demo=demoAt(cinema.time);show.water=demo.water;show.levels[DEMO]=demo.level;waterSound(demo.level/3);placeHand();}
+        if(kind==='intro'&&cinema.kind){const demo=demoAt(cinema.time);show.water=demo.water;show.levels[DEMO]=demo.level;audio.water(show.levels,show.water);placeHand();}
         // After a win the last water runs away, but the duck keeps a little.
-        if(kind==='won'){show.levels.fill(0);show.water=Math.max(Math.min(show.water,.2),show.water-.16*dt);waterSound(0);}
-        if(kind==='lost')waterSound(cinema.kind?show.levels.some(Boolean)?2:.6:0);
+        if(kind==='won'){show.levels.fill(0);show.water=Math.max(Math.min(show.water,.2),show.water-.16*dt);audio.quiet();}
+        if(kind==='lost')audio.water(cinema.kind?show.levels:[0,0,0,0],1,cinema.kind?Math.min(1,cinema.time/1.2)*(cinema.time>4.4?Math.max(0,(6-cinema.time)/1.6):1):0);
       }else if(state.state==='playing'){
-        state.step(dt);syncHud();waterSound(state.totalFlow());
+        state.step(dt);syncHud();gameSound();
         if(state.state!=='playing')result();
       }
       const playing=state.state==='playing';
       update(playing?state:show,dt,stamp,cinema.kind==='won'||cinema.kind==='lost'?{kind:cinema.kind,time:cinema.time}:ending);
       renderer.render(scene,camera);
     },
-    onPause:()=>waterSound(0)
+    onPause:()=>audio.quiet()
   });
   // The opening plays before the first game and from How to play; a replay starts at once.
   let learned=false;
   function launch(intro){
-    enableAudio();state.reset();reset();delete cover.dataset.result;learned=true;
+    audio.unlock();state.reset();reset();delete cover.dataset.result;learned=true;
     show.water=.08;show.levels=[0,0,0,0];
     if(intro){film('intro');}else{film('back');begin();}
     syncHud();loop.resetClock();loop.sync();
@@ -188,9 +158,10 @@ try {
     if(ending){update(show,0,0,ending);renderer.render(scene,camera);}
   });
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fail();loop.stop();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){waterSound(0);if(audio)audio.suspend().catch(()=>{});}else if(audio&&(state.state==='playing'||cinema.kind))audio.resume().catch(()=>{});loop.sync();});
-  window.addEventListener('pagehide',()=>{loop.stop();waterSound(0);});
-  window.addEventListener('pageshow',()=>loop.sync());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.quiet();audio.pause();}else audio.resume();loop.sync();});
+  window.addEventListener('pagehide',()=>{loop.stop();audio.quiet();audio.pause();});
+  window.addEventListener('pageshow',()=>{audio.resume();loop.sync();});
   new ResizeObserver(resize).observe(canvas);
   cinema.frame(1,'wide');update(show,0,0);resize();syncHud();start.disabled=false;
+  audio.prepare();
 }catch(error){console.error(error);fail();}

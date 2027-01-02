@@ -288,7 +288,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 .startup-art { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 13px; }
 .startup-choices > [data-start="read"] { grid-column: 1 / -1; font-size: clamp(20px, 6vw, 26px); }
 .startup-choices > [data-start="read"] .startup-art { aspect-ratio: 2 / 1; }
-a.startup-enter { text-align: center; text-decoration: none; }
 .startup-label { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; }
 .startup-label-icon { display: block; flex: 0 0 auto; }
 .startup-note { font-size: 12px; font-weight: 700; color: #7a2630; }
@@ -336,6 +335,9 @@ a.startup-enter { text-align: center; text-decoration: none; }
 #story-picker[data-purpose] .dialog-header h2::before { margin-right: .3em; content: "📖"; }
 #story-picker[data-purpose="ar"] .dialog-header h2::before { content: "✨"; }
 #story-picker[data-purpose="coloring"] .dialog-header h2::before { content: "🎨"; }
+#story-picker[data-purpose="games"] .dialog-header h2::before { content: "🎮"; }
+/* Games have no categories. */
+#story-picker[data-purpose="games"] .story-categories { display: none; }
 #story-picker[data-purpose="ar"] .dialog-header { background: #6b4fb0; }
 #story-picker[data-purpose="coloring"] .dialog-header { background: #c2492f; }
 #story-picker[data-purpose="ar"] .dialog-header h2, #story-picker[data-purpose="coloring"] .dialog-header h2 { color: #fff; }

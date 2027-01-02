@@ -81,16 +81,17 @@ export function renderStoryList(list, { stories, current, select, category = 'al
 
 // One session-local category selection, starting at All Stories and wrapping
 // in both directions. Only a card click opens a story; rendering can suggest module preloads.
-export function createStoryGallery({ list, previous, next, label, stories, current, select, offers = () => null, purpose = () => 'read', note, onRender = () => {} }) {
+export function createStoryGallery({ list, previous, next, label, stories, games = {}, current, select, offers = () => null, purpose = () => 'read', note, onRender = () => {} }) {
   let index = 0;
   // `offers()` may give the ids of a shorter list (the stories with AR); its empty categories are skipped.
   function offered() {
+    if (purpose() === 'games') return games; // cards without a category
     const ids = offers();
     return ids ? Object.fromEntries(Object.entries(stories).filter(([id]) => ids.includes(id))) : stories;
   }
   function render() {
     const shown = offered();
-    if (offers() && !storiesIn(shown, STORY_CATEGORIES[index].id).length) index = 0;
+    if ((offers() || purpose() === 'games') && !storiesIn(shown, STORY_CATEGORIES[index].id).length) index = 0;
     const category = STORY_CATEGORIES[index];
     label.textContent = `${t(`category.${category.id}`)} (${storiesIn(shown, category.id).length})`;
     label.dataset.category = category.id;
