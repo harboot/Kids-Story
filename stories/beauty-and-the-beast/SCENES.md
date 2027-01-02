@@ -22,8 +22,9 @@
 - Film 77 detik, 11 baris, belum direkam. Ayah kembali ke papan yang sama, lalu kunang-kunang menuntunnya ke kastil yang pintunya terbuka sendiri.
 - Hutan dari `woods.js` (pinus, pakis, jamur, batu, batang) per musim; kastil dari `castle.js` (`light`, `door`); `fireflies.js` menggambar mawar cahaya saat Ayah diketuk. Koridor `LANE` menuju kastil harus bebas pohon karena kamera film melewatinya.
 ### Scene 3: The Forbidden Rose (`the-forbidden-rose`)
-- `royal.js` menggunakan rig yang sama dengan tokoh desa, dengan tanduk bercabang dan surai perak. Beast paling tinggi. `court.js` mengelola pemeran dan bayangan.
-- `garden.js` memindahkan bunga dari pot ke socket tangan kiri dalam koordinat dunia. Gapura taman menggunakan `swallow-gate.js`, sama dengan gerbang depan di Scene 4. Kastil terlihat dari sudut yang berbeda dari Scene 2. Jalur dialog mempunyai posisi tetap. `morning-wildlife.js` menyimpan objek taman yang bergerak dan sasaran ketuknya.
+- Film 77 detik, 11 baris, belum direkam. Si Buruk Rupa marah, lalu terdiam karena mawar itu hadiah; shot terakhir memperlihatkan ia kesepian.
+- `garden.js` taman bersama untuk scene 3, 9 dan 10: hamparan mawar, pagar batu, lengkungan, gerbang dan kastil. `roses.js`: semak mawar instanced, mawar hadiah, dan mawar ajaib di bawah kaca (`glow`, `fall`, `wilt`). Mawar yang dipetik Ayah tumbuh di semaknya sendiri, bukan mawar ajaib.
+- `morning-wildlife.js` menyimpan burung, embun, jangkrik dan tupai beserta sasaran ketuknya.
 ### Scene 4: Belle Meets the Beast (`belle-meets-the-beast`)
 - `estate-gate.js` menempatkan gerbang luar dan kastil pada dua titik terpisah. Pertahankan koridor jalan agar sisi kastil terlihat dari gerbang. Ornamen dan daun pintu berasal dari `swallow-gate.js`. Wedge batu dan inlay dipisahkan agar tidak tumpang tindih pada bidang yang sama. Belle meninggalkan bukunya untuk adegan ini. Posisi tokoh tetap selama dialog.
 ### Scene 5: The Enchanted Castle (`the-enchanted-castle`)
