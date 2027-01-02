@@ -11,14 +11,14 @@ import { LOOKS } from './looks.js';
 // Everybody in "Beauty and the Beast": one builder (Universal Humanoid); looks.js dresses them and
 // royal.js makes the Beast. A scene sets the pose channels (0..1) through `travel`; a tap plays one
 // of the look's `reactions`.
-//   walk, wave (right hand), read (the book in both hands), bow (a small nod forward), bend (a deep
+//   shut (eyes closed), walk, wave (right hand), read (the book in both hands), bow (a small nod forward), bend (a deep
 //   bow, right hand on the heart), curtsy, talk, cheer (both arms up), carry (both hands in front),
 //   point (right arm out), clap, hug (both arms round someone), plead (left hand on the heart), gasp
 //   (hand to the cheek), droop (head down, arms limp), lean (looking closely), kneel, reach (right
 //   hand up), offer (left hand held out), show (left hand holds something up), nod, hop, gaze (up),
 //   lead and follow (the two holds of a waltz, HOLD apart), weak (bent, a hand on the chest), and the
 //   faces joy, sad, cross, wow. `look` (-1..1) turns the head to the left (+x) or the right.
-export const POSES = Object.freeze(['walk', 'wave', 'read', 'bow', 'bend', 'curtsy', 'talk', 'cheer', 'carry', 'point', 'clap', 'hug', 'plead', 'gasp', 'droop', 'lean', 'kneel', 'reach', 'offer', 'show', 'nod', 'hop', 'gaze', 'lead', 'follow', 'weak', 'joy', 'sad', 'cross', 'wow']);
+export const POSES = Object.freeze(['walk', 'shut', 'wave', 'read', 'bow', 'bend', 'curtsy', 'talk', 'cheer', 'carry', 'point', 'clap', 'hug', 'plead', 'gasp', 'droop', 'lean', 'kneel', 'reach', 'offer', 'show', 'nod', 'hop', 'gaze', 'lead', 'follow', 'weak', 'joy', 'sad', 'cross', 'wow']);
 /** How far apart two people stand who dance together. */
 export const HOLD = 1.18;
 const TAU = Math.PI * 2, REACTION = 2.4, SPEED = 2.4, SHIN = .388, FOOT = .1;
@@ -38,6 +38,7 @@ export function createVillagePerson(THREE, scene, kit, id, home, { sound = () =>
   const book = id === 'belle' && carryBook ? createBook(THREE, kit, object, k) : null;
   const hit = createHitBox(THREE, object, { radius: id === 'belle' ? .79 : .64, y: height * .52 });
   const travel = createTravel(home, [...POSES, 'look']), mover = createTravelMover(object, home), gait = createWalkCycle(), turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: height + home.x });
+  rig.root.traverse(node => { if (node.name === 'NPC animated mouth corner') node.userData.animated = true; }); // it comes and goes with the smile: never merge it
   const wanted = Object.fromEntries(POSES.map(name => [name, 0])), shown = { ...wanted }, reactions = spec.reactions ?? ['wave'], stepping = TAU / (.8 * height), was = new THREE.Vector3(NaN, 0, 0);
   const tap = createTapReaction({ duration: REACTION, variations: reactions.length,
     apply(t, v) { for (const name of POSES) wanted[name] = name === reactions[v] ? hold(t * REACTION, [.05, 1.65], .7) : 0; }, rest() { for (const name of POSES) wanted[name] = 0; } });
@@ -84,7 +85,7 @@ export function createVillagePerson(THREE, scene, kit, id, home, { sound = () =>
     gear.update?.(time, sway, max(P.hop, P.cheer, dance * .7), gait.phase, P);
     reading = approach(reading, P.read, .95 * step); book?.follow(rig, smooth(reading), reading);
     const mood = P.cross > .5 ? 'angry' : max(P.sad, P.droop, P.weak) > .4 ? 'sad' : max(P.gasp, P.wow) > .5 ? 'surprised' : spec.mood && max(P.joy, P.wave, P.cheer, P.hug, dance) < .5 ? spec.mood : 'smile';
-    face.update(step, { expression: mood, talking: P.talk > .45, lookYaw: glance, lookPitch: P.read > .5 ? -.8 : 0 });
+    face.update(step, { expression: mood, closed: P.shut > .5, talking: P.talk > .45, lookYaw: glance, lookPitch: P.read > .5 ? -.8 : 0 });
   }
   const person = { id, object, rig, joint, hit, travel, book: book?.object ?? null, gear, costume, height, headScale: k * headSize,
     /** The phase of waving and talking (6 radians a second). */

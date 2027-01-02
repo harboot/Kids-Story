@@ -33,7 +33,8 @@
 - `palace.js`: ruangan untuk scene 5, 6 dan 8 (`createRoom`), lilin, tempat lilin dan lampu gantung. Dinding hanya menerima bayangan (`keepRoom`). Jaga kamera di dalam x ±7,4 dan di depan z -5,5.
 - `wonders.js`: kapal, bunga dan meja teh. Pisahkan azimut kelopak dari engselnya, dan benda yang bergerak dari alasnya.
 ### Scene 6: A Growing Friendship (`a-growing-friendship`)
-- Buku di tangan Belle memakai engsel asli. Atlas dan globe memiliki poros sendiri. Rak tinggi di tiga dinding dan tangga rel tetap di tepi jalur berjalan.
+- Film 78 detik, 11 baris, belum direkam. Hadiah dan kejutan, lalu persahabatan: Belle memejamkan mata (pose `shut`), cerita pelaut dan paus dibaca dari atlas.
+- `bookroom.js`: rak buku (semua buku satu instanced mesh), tangga rel, perapian, bola dunia dan atlas. Paus dan topi berada di koordinat scene agar dapat keluar dari buku; `swim`, `blow`, `rise` dan `open` masing-masing 0 sampai 1.
 ### Scene 7: A Day Together (`a-day-together`)
 - `woodland` memakai palet salju opsional. Kawanan bergerak dari cabang ke tempat makan sebagai satu sasaran, sayap tetap terpisah. Buah rowan menempel pada ranting di atas tenggeran; hanya burung dan salju yang bergerak.
 ### Scene 8: The Royal Dance (`the-royal-dance`)

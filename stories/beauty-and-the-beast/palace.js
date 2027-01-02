@@ -16,10 +16,10 @@ export const keepRoom = node => { for (let one = node; one; one = one.parent) if
  * `wall` [light, dark] panels, `wood`, `gold`, `floor` [a, b, line], `drapes`, `rug` [edge, middle, motif] or
  * null, `night` for the sky, `back`: 'windows' (three tall ones) or 'plain'.
  */
-export function createRoom({ THREE, scene }, { wall = [0x7f9fb0, 0x6a8a9d], wood = 0x6b4344, gold = 0xddb063, floor = [0xf0dfc4, 0xcfa98a, 0xb98c70], drapes = 0xa8435f, rug = [0x8c3a55, 0xb9566c, 0xe8c27e], night = false, height = 10.4, back = 'windows', columns = true, side = true } = {}) {
+export function createRoom({ THREE, scene }, { wall = [0x7f9fb0, 0x6a8a9d], wood = 0x6b4344, gold = 0xddb063, floor = [0xf0dfc4, 0xcfa98a, 0xb98c70], drapes = 0xa8435f, rug = [0x8c3a55, 0xb9566c, 0xe8c27e], night = false, height = 10.4, back = 'windows', columns = true, side = true, windows = [-5, 0, 5] } = {}) {
   const room = addGroup(THREE, scene, 'Palace room'), view = addGroup(THREE, scene, 'Palace view'), paint = createPainter(THREE), cube = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 1);
   const block = (tone, x, y, z, w, h, d, turn) => paint.add(cube, tone, { at: [x, y, z], scale: [w, h, d], turn });
-  const { half: W, back: B, front: Z } = ROOM, holes = back === 'windows' ? [-5, 0, 5] : [], deep = Z - B, mid = (Z + B) / 2, sill = 1.15, top = 6.4, wide = 2.5;
+  const { half: W, back: B, front: Z } = ROOM, holes = back === 'windows' ? windows : [], deep = Z - B, mid = (Z + B) / 2, sill = 1.15, top = 6.4, wide = 2.5;
   // Floor: big marble squares set cornerwise with small dark diamonds between.
   const marble = createPainter(THREE), slab = new THREE.BoxGeometry(1, .08, 1); marble.add(cube, floor[2], { at: [0, -.11, mid], scale: [2 * W, .1, deep] });
   for (let i = 0; i < 16; i++) for (let j = 0; j < deep; j++) { const h = hash2(i, j); marble.add(slab, h > .5 ? floor[(i + j) % 2] : new THREE.Color(floor[(i + j) % 2]).multiplyScalar(.965).getHex(), { at: [i - W + .5, -.05, B + j + .5], scale: [.97, 1, .97] }); }
@@ -30,7 +30,7 @@ export function createRoom({ THREE, scene }, { wall = [0x7f9fb0, 0x6a8a9d], wood
   for (const s of [-1, 1]) block(wall[0], s * W, height / 2, mid, .4, height, deep);
   const frame = (x, y, z, w, h, turn) => { const c = Math.cos(turn), q = Math.sin(turn), at = (d, out) => [x + d * c + out * q, z - d * q + out * c], [px, pz] = at(0, 0); block(wall[1], px, y, pz, w, h, .03, [0, turn, 0]); for (const k of [-1, 1]) { const [ax, az] = at(k * w / 2, .02); block(gold, ax, y, az, .06, h + .06, .06, [0, turn, 0]); const [bx, bz] = at(0, .02); block(gold, bx, y + k * h / 2, bz, w + .06, .06, .06, [0, turn, 0]); } };
   for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const z = B + 1.5 + i * 3; if (side) { frame(s * (W - .22), 4, z, 1.9, 4.4, -s * Math.PI / 2); frame(s * (W - .22), 7.9, z, 1.9, 1.9, -s * Math.PI / 2); } block(wood, s * (W - .24), .62, z, .08, 1.1, 2.9); frame(s * (W - .3), .62, z, 2.1, .6, -s * Math.PI / 2); }
-  if (holes.length) for (const x of [-7.1, -2.5, 2.5, 7.1]) { frame(x, 4, B + .22, x > -3 && x < 3 ? 1.6 : 1, 4.4, 0); }
+  if (holes.length === 3) for (const x of [-7.1, -2.5, 2.5, 7.1]) { frame(x, 4, B + .22, x > -3 && x < 3 ? 1.6 : 1, 4.4, 0); }
   for (const [y, h, tone, out] of [[.11, .22, wood, .34], [1.24, .12, gold, .32], [height - 1, .12, gold, .3], [height - .5, .5, wall[1], .36], [height - .2, .2, gold, .5]]) { for (const s of [-1, 1]) block(tone, s * (W - .14), y, mid, out, h, deep); if (!holes.length) block(tone, 0, y, B + .14, 2 * W, h, out); else if (y > top || y < sill) block(tone, 0, y, B + .14, 2 * W, h, out); }
   block(wall[1], 0, height + .15, mid, 2 * W + .4, .3, deep); for (let j = 0; j <= 6; j++) block(wood, 0, height - .12, B + j * 3, 2 * W, .26, .3); for (let i = -2; i <= 2; i++) block(wood, i * 3.2, height - .12, mid, .3, .24, deep);
   for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) paint.add(ball, gold, { at: [i * 3.2 - 6.4, height - .02, B + 1.5 + j * 3], scale: [.3, .08, .3] });
