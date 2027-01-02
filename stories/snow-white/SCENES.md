@@ -62,9 +62,10 @@
 - Lima kurcaci duduk (`sit`, `eat`), Moss dan Berry menari di sisi depan yang lapang. Skala kurcaci 1,13 agar tetap mudah diketuk saat duduk.
 - Dinding depan dan pintu hanya terlihat di shot pertama film; setelah itu kamera berada di depan.
 ### Scene 7: The Queen's Secret Workshop (`secret-workshop`)
-- `disguised-queen.js`: desain penyamaran nenek pengembara asli dengan rig, gaun, tudung, pose berjalan/menawarkan, serta modul apel dan keranjang yang dapat digunakan di Scene 8. Bukan desain film.
-- `workshop.js`: ruang batu cutaway dengan langit-langit, jendela, siluet kastil, rak, buku, kuali bergelembung, api, partikel instanced dan meja keranjang.
-- Satu target ratu tetap aktif untuk kedua model: transformasi dibungkus partikel magis; apel melayang ke keranjang. Klik kuali untuk cinematic ulang. Sihir fiktif ramah anak, tidak ada resep racun.
+- Film baru (10 kalimat): cermin kecil, kuali, apel, penyamaran, berangkat. Ketukan Ratu: sebentar kembali ke wujud asli. Ketukan kuali: apel dibuat lagi.
+- `disguised-queen.js`: nenek pengembara asli di atas `figure.js`, juga dipakai di scene 8. `basket` menaruh keranjang di lengan kiri; `basket.visible = false` membebaskan lengan itu.
+- Satu target `queen` untuk kedua model: hit area, pusaran dan selubung berada di grup `Queen magic` yang mengikuti dia. Ruang tertutup, tanpa peta luas.
+- `createHandMirror`: cermin bicara dengan gambar Putri Salju. Sihir fiktif ramah anak, tidak ada resep racun.
 ### Scene 8: The Enchanted Apple (`enchanted-apple`)
 - `cottage-garden.js`: taman bunga, kebun sayur, pagar, jalan batu, kelinci dan burung. Pondok asli menggunakan opsi `exterior:true` dengan dinding depan lengkap; letakkan jauh di belakang orbit agar kamera bisa 360 derajat.
 - Nenek pengembara memakai model Scene 7, membawa keranjang yang sama. Satu apel mengikuti socket keranjang dan kedua tangan; efek sihir dan pose `receive`, `taste`, `sleep` dapat dipakai ulang.
