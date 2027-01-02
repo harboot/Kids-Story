@@ -7,7 +7,7 @@ import { buildFaucetScene } from '../minigames/faucet/scene.js';
 import { GROUND, WALL } from '../minigames/faucet/room.js';
 import { applyPose, createCinema, demoAt, DEMO, FILMS, FOV, handAt, poses, TAPS } from '../minigames/faucet/cinema.js';
 import { BATH_TIME, renderRoom, SOUNDS, SOUND_RATE } from '../minigames/faucet/sounds.js';
-import { waterMix } from '../minigames/faucet/audio.js';
+import { createFaucetAudio, waterMix } from '../minigames/faucet/audio.js';
 import { scoreNotes, scoreSeconds } from '../core/score.js';
 import en from '../core/lang/en.js';
 import id from '../core/lang/id.js';
@@ -186,4 +186,58 @@ test('the water follows the faucets, and every cue has its sound', () => {
     assert.equal(tune.length, chords.length);
     for (const bar of tune) for (const [at, , beats] of bar) assert.ok(at + beats <= 4);
   }
+});
+
+test('audio unlocks at common device sample rates and still plays if reverb is unavailable', async t => {
+  const previous = Object.getOwnPropertyDescriptors(globalThis);
+  const warnings = t.mock.method(console, 'warn', () => {});
+  t.after(() => {
+    for (const key of ['AudioContext', 'Worker', 'localStorage']) {
+      if (previous[key]) Object.defineProperty(globalThis, key, previous[key]);
+      else delete globalThis[key];
+    }
+  });
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => null, setItem() {} } });
+  globalThis.Worker = class {
+    postMessage() { this.onmessage({ data: { left: new Float32Array([.1, .2]), right: new Float32Array([.1, .2]) } }); }
+    terminate() {}
+  };
+  const parameter = () => ({ value: 0, setTargetAtTime(value) { this.value = value; } });
+  const node = () => ({ connect(target) { return target; }, disconnect() {} });
+  for (const [rate, brokenEcho] of [[32000, false], [44100, false], [48000, false], [48000, true]]) {
+    let roomBuffer, drySourceCount = 0;
+    globalThis.AudioContext = class {
+      sampleRate = rate; currentTime = 0; state = 'suspended'; destination = node();
+      createGain() { return { ...node(), gain: parameter() }; }
+      createDynamicsCompressor() { return { ...node(), ...Object.fromEntries(['threshold', 'knee', 'ratio', 'attack', 'release'].map(key => [key, parameter()])) }; }
+      createConvolver() {
+        return { ...node(), set buffer(value) {
+          if (value.sampleRate !== rate || brokenEcho) throw new DOMException('Unsupported impulse response', 'NotSupportedError');
+          roomBuffer = value;
+        } };
+      }
+      createBiquadFilter() { return { ...node(), Q: parameter(), frequency: parameter() }; }
+      createStereoPanner() { return { ...node(), pan: parameter() }; }
+      createBuffer(channels, length, sampleRate) {
+        const data = Array.from({ length: channels }, () => new Float32Array(length));
+        return { sampleRate, length, getChannelData: i => data[i] };
+      }
+      createBufferSource() { return { ...node(), playbackRate: parameter(), start() { drySourceCount++; } }; }
+      resume() { this.state = 'running'; return Promise.resolve(); }
+      suspend() { this.state = 'suspended'; return Promise.resolve(); }
+      close() { this.state = 'closed'; return Promise.resolve(); }
+    };
+    const audio = createFaucetAudio(); audio.unlock();
+    assert.ok(audio.play('turn1'), `audio did not unlock at ${rate} Hz`);
+    audio.water([3, 0, 0, 0], .4); audio.quiet();
+    if (!brokenEcho) {
+      assert.equal(roomBuffer.sampleRate, rate);
+      assert.ok(Math.abs(roomBuffer.length / rate - .9) < 1 / rate);
+      assert.ok(roomBuffer.getChannelData(0).some(v => v !== 0));
+      assert.ok(roomBuffer.getChannelData(1).every(Number.isFinite));
+    }
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(drySourceCount, 5, 'three water loops, one tap and the music loop');
+  }
+  assert.equal(warnings.mock.callCount(), 1, 'only the simulated unavailable echo emits a warning');
 });
