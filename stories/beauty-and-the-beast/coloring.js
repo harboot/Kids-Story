@@ -12,7 +12,7 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { hold, smooth, span } from '../../core/story-timeline.js';
 import { createVillagePerson } from './characters.js';
 import { ballroom } from './dance-scene.js';
-import { createRoyal } from './royal.js';
+import { BEAST_COLORS, createRoyal } from './royal.js';
 
 export const COLORING_PARTS = Object.freeze(['fur', 'muzzle', 'mane', 'horns', 'coat', 'lining', 'gold', 'jewel', 'trousers', 'boots']);
 export const COLORING_FIRST_ACTION = 1.5, COLORING_ACTION_EVERY = 6.5; // seconds
@@ -21,30 +21,23 @@ const MOVES = Object.freeze({ bow: 3, wave: 3, turn: 3.6 }), ORDER = Object.free
 const SPREAD = .22; // the arms a little out for the drawing
 
 const NAMED = {
-  'Beast skull': 'fur', 'lower jaw': 'fur', skin: 'fur', arm: 'fur', 'furred paw': 'fur',
-  'snout bridge': 'muzzle', 'whisker pad': 'muzzle', 'fur cheek': 'muzzle', warm: 'muzzle',
+  'Beast skull': 'fur', 'fur cheek': 'fur', skin: 'fur', arm: 'fur', 'furred paw': 'fur',
+  'snout bridge': 'muzzle', snout: 'muzzle', 'lower jaw': 'muzzle', 'whisker pad': 'muzzle',
   mouth: null, 'NPC animated mouth corner': null, eyebrow: null, eye: null, iris: null, 'small fang': null, 'Beast nose': null,
   top: 'coat', 'upper sleeve': 'coat', 'fore sleeve': 'coat', rust: 'coat', cuff: 'coat', neckline: 'coat', waist: 'coat', 'top hem': 'coat',
   pants: 'trousers', shin: 'trousers', 'trouser cuff': 'trousers', thigh: 'trousers', seat: 'trousers',
   'Beast boot': 'boots', sole: 'boots',
 };
-// His mane, horns and coat trimmings have no names: where they sit and their color say what they are.
-const BRASS = [0xcc9658, 0xf2c87d];
+// His mane, horns, tail and clothes (royal.js) have no mesh names: their group or color says what they are.
+const GROUPS = { 'Beast mane': 'mane', 'Beast tail': 'mane', 'Beast horns': 'horns', 'Beast inner ear': 'muzzle' };
+const CLOTHES = new Map([[BEAST_COLORS.coat, 'coat'], [BEAST_COLORS.vest, 'lining'], [0x5e2440, 'lining'], [BEAST_COLORS.cravat, 'lining'], [BEAST_COLORS.gold, 'gold'], [0x75d7ba, 'jewel'], [BEAST_COLORS.mane, 'mane']]);
 export function partOf(name, _color, mesh) {
-  const { parent } = mesh, hex = mesh.material.color.getHex();
   // 'cream' is the shine in his eyes, his claws and the straps of his boots.
   if (name === 'cream') return mesh.userData.humanoidPart === 'foot' ? 'gold' : null;
   if (Object.hasOwn(NAMED, name)) return NAMED[name];
-  if (!name) {
-    if (parent.name === 'Layered Beast mane') return BRASS.includes(hex) ? 'horns' : hex === 0xc28d73 ? 'muzzle' : 'mane';
-    if (/Shoulder$/.test(parent.name)) return 'mane';
-    if (hex === 0x75d7ba) return 'jewel';
-    if (BRASS.includes(hex)) return 'gold';
-    if (/Ankle$/.test(parent.name)) return 'gold';
-    if (hex === 0x662d46 || (parent.name === 'hips' && hex === 0x412b42)) return 'lining';
-    if (parent.name === 'Tailored Beast coat' && hex === 0x2d5661) return 'coat';
-  }
-  throw new RangeError(`Unknown Beast coloring mesh: ${name} (${parent.name})`);
+  const part = name ? null : GROUPS[mesh.parent.name] ?? CLOTHES.get(mesh.material.color.getHex());
+  if (!part) throw new RangeError(`Unknown Beast coloring mesh: ${name} (${mesh.parent.name})`);
+  return part;
 }
 
 export function createBeastColoring({ THREE, reducedMotion = () => false }) {
@@ -86,7 +79,7 @@ export function createBeastColoring({ THREE, reducedMotion = () => false }) {
       const place = addGroup(THREE, scene, 'Coloring hall'), set = createSceneKit(THREE, place, { flatShading: true });
       setupSceneLighting(THREE, scene, { sky: 0xc3dfe3, fog: [30, 110], fogColor: 0xc2d8d9, hemisphere: [0xffedd5, 0x89987d, 1.92], sun: { color: 0xffe3bd, intensity: 1.92, position: [-7, 13, 6] } });
       const hall = ballroom(THREE, place, set, () => {});
-      const belle = createVillagePerson(THREE, place, set, 'belle', BELLE, { carryBook: false });
+      const belle = createVillagePerson(THREE, place, set, 'belle', BELLE, { carryBook: false, costume: 'ball' });
       mergeColoredParts(THREE, place);
       sparkles = createSparkles(THREE, scene, { count: 60, name: 'Coloring medallion glimmer', fog: false });
       shadow = createSoftShadow(THREE, scene, { radius: [.85, .6], opacity: .55, y: .015, name: 'Coloring Beast shadow' });

@@ -2,15 +2,19 @@ export default {
   title:'Si Cantik dan Si Buruk Rupa',canvasLabel:'Dongeng 3D interaktif Si Cantik dan Si Buruk Rupa',
   scenes:{'belles-village':{
     title:'Desa Belle',
-    text:'Belle tinggal bersama ayahnya di sebuah desa yang ceria. Ia suka membaca dan menyapa tetangganya di pasar. Suatu pagi, ayahnya berkata bahwa ia akan melakukan perjalanan.',
+    text:'Belle tinggal bersama ayahnya di sebuah desa yang ceria, dan ia sangat menyukai cerita. Suatu pagi, Ayah harus pergi jauh. “Kau mau oleh-oleh apa?” tanya Ayah. “Setangkai mawar saja,” jawab Belle.',
     narration:[
-      'Inilah Belle, yang tinggal di sebuah desa kecil.',
-      'Ia senang mengunjungi toko buku.',
-      '“Petualangan baru!” Belle tersenyum saat membuka bukunya.',
-      'Pasar dipenuhi bunga dan roti yang baru dipanggang.',
-      'Belle menyapa tetangganya yang ramah.',
-      '“Ayah harus melakukan perjalanan,” kata ayahnya.',
-      '“Hati-hati, Ayah!” Belle melambaikan tangan.',
+      'Inilah Belle. Ia tinggal bersama ayahnya di sebuah desa yang ceria.',
+      'Ia sangat suka buku, sampai-sampai membaca sambil berjalan. “Oh! Selamat pagi, merpati!”',
+      '“Ada cerita baru, khusus untukmu!” kata penjual buku.',
+      '“Ada kastil, perjalanan, dan rahasia… Aku tak sabar membacanya!”',
+      '“Dan roti hangat untuk si kutu buku,” kata tukang roti.',
+      'Belle menceritakan kisah itu. Semua orang bertepuk tangan!',
+      'Lalu Ayah datang membawa tas perjalanannya.',
+      '“Ayah harus pergi jauh. Kau mau oleh-oleh apa, Belle?”',
+      '“Setangkai mawar saja, Ayah. Dan pulanglah dengan selamat!”',
+      'Belle memeluk Ayah erat-erat.',
+      'Belle melambaikan tangan sampai Ayah tak terlihat lagi.',
     ],
   },'lost-in-the-forest':{
   "title": "Tersesat di Hutan",
@@ -127,11 +131,11 @@ export default {
     sections:[
       {heading:'Cahaya di hutan',paragraphs:[
         'Setiap hari pasar, Belle mampir ke toko buku dalam perjalanan pulang. Kadang ia tak sabar menceritakan bacaannya kepada Ayah. Belum lagi melewati pintu, ia sudah mulai berkisah.',
-        'Suatu pagi Ayah pergi mengadakan perjalanan. Saat senja ia tersesat di hutan pinus. Dua kali ia melewati papan penunjuk yang sama! Serombongan kunang-kunang menuntunnya ke kastil dengan jendela bercahaya bak lilin. Ayah berseru memanggil penghuni kastil dan pintu pun terbuka.',
+        'Suatu pagi Ayah harus pergi jauh. “Kau mau oleh-oleh apa?” tanyanya. “Setangkai mawar saja,” jawab Belle. Saat senja ia tersesat di hutan pinus. Dua kali ia melewati papan penunjuk yang sama! Serombongan kunang-kunang menuntunnya ke kastil dengan jendela bercahaya bak lilin. Ayah berseru memanggil penghuni kastil dan pintu pun terbuka.',
       ]},
       {heading:'Mawar untuk Belle',paragraphs:[
-        'Setelah tidur nyenyak semalaman, Ayah melangkah ke taman. Sekuntum mawar merah sedang mekar disinari matahari pagi. “Belle pasti suka,” katanya sambil memetiknya. Dari belakang terdengar suara berat bertanya, “Mengapa kau mengambil mawarku tanpa izin?”',
-        'Ayah menoleh. Di jalan setapak berdiri sosok besar berkumis perak, si Buruk Rupa. Ayah meminta maaf. Si Buruk Rupa mengizinkannya pulang untuk berpamitan, tetapi memintanya kembali dan tinggal di kastil.',
+        'Setelah tidur nyenyak semalaman, Ayah melangkah ke taman. Sekuntum mawar merah sedang mekar disinari matahari pagi. “Mawar untuk Belle!” katanya sambil memetiknya. Dari belakang terdengar suara berat bertanya, “Mengapa kau mengambil mawarku tanpa izin?”',
+        'Ayah menoleh. Di jalan setapak berdiri sosok besar bertanduk melingkar, si Buruk Rupa. Ayah meminta maaf. Si Buruk Rupa mengizinkannya pulang untuk berpamitan, tetapi memintanya kembali dan tinggal di kastil.',
         'Setelah mendengar cerita Ayah, Belle ikut kembali ke kastil. “Bolehkah aku tinggal menggantikan Ayah?” tanyanya. “Hanya jika itu keinginanmu,” jawab si Buruk Rupa. Belle mengangguk dan melambai hingga Ayah tak tampak lagi.',
       ]},
       {heading:'Pulau dan topi',paragraphs:[
