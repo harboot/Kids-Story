@@ -25,7 +25,7 @@ import { createDisplayRecovery } from './display-recovery.js';
 import { getLanguage, initLanguage, onLanguageChange, t, translatePage } from './i18n.js';
 import { createWatchNarration } from './narration.js';
 import { sceneText, storyText } from './story-text.js';
-import { captionAt, captionSchedule, CUT, cutShade, shotPose } from './story-watch.js';
+import { captionAt, captionSchedule, CUT, cutShade, shotPose, watchSeriesScenes } from './story-watch.js';
 
 const KEY_TURN = Math.PI / 8;
 
@@ -102,7 +102,100 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const arButton = $('#enter-ar'), arOverlay = $('#ar-overlay'), arMessage = $('#ar-message'), arStatus = $('#ar-status');
   // Watch mode (core/story-watch.js): { clock, captions } while the scene's film plays.
   const watchButton = $('#watch-story'), watchCaption = $('#watch-caption');
-  let watching = null;
+  const seriesControls = $('#watch-series-controls'), seriesToggle = $('#watch-series-toggle');
+  const seriesNumbers = $('#watch-series-scenes'), seriesBack = $('#watch-series-back');
+  let watching = null, series = null;
+
+  // A whole story uses the same films and the same single-scene loader. The
+  // intent to play survives a fade; the incoming film starts beneath the fade-in.
+  function labelSeries() {
+    if (!series) return;
+    const running = series.playing;
+    const label = t(running ? 'watch.seriesPause' : 'watch.seriesPlay');
+    seriesToggle.setAttribute('aria-label', label);
+    seriesToggle.title = label;
+    seriesToggle.dataset.playing = String(running);
+    const busy = fade.active || root.dataset.state !== 'playing';
+    seriesToggle.disabled = busy;
+    for (const [index, button] of [...seriesNumbers.children].entries()) {
+      button.setAttribute('aria-label', t('watch.seriesScene', { number: index + 1 }));
+      if (series.ids[index] === active?.id) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+      button.disabled = busy;
+    }
+  }
+  function openSeries(id) {
+    const ids = watchSeriesScenes(stories[id]);
+    if (!ids.length) return false;
+    series = { ids, playing: true };
+    root.setAttribute('data-watch-series', '');
+    seriesControls.hidden = seriesBack.hidden = false;
+    seriesNumbers.replaceChildren(...ids.map((sceneId, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = String(index + 1);
+      button.addEventListener('click', () => jumpSeries(sceneId));
+      return button;
+    }));
+    labelSeries();
+    return true;
+  }
+  function pauseSeries() {
+    if (!series) return;
+    series.playing = false;
+    fade.cancel();
+    const wasWatching = Boolean(watching);
+    stopWatching(true);
+    if (!wasWatching && active?.watch) playIntro();
+    fadeBack = 0;
+    shadeWatch(0);
+    labelSeries();
+    syncPlayback();
+  }
+  function leaveSeries() {
+    if (!series) return;
+    pauseSeries();
+    series = null;
+    root.removeAttribute('data-watch-series');
+    seriesControls.hidden = seriesBack.hidden = true;
+    seriesNumbers.replaceChildren();
+    labelWatch();
+    syncPlayback();
+  }
+  function playSeries() {
+    if (!series || !active?.watch) return;
+    series.playing = true;
+    labelSeries();
+    syncPlayback();
+    startWatching();
+  }
+  function jumpSeries(id, auto = false) {
+    if (!series || fade.active || root.dataset.state !== 'playing' || !series.ids.includes(id)) return;
+    audio.unlock();
+    if (active?.id === id) { playSeries(); return; }
+    const index = story.scenes.findIndex(scene => scene.id === id);
+    if (index < 0) return;
+    series.playing = true;
+    // Stop the outgoing voice immediately. Keep its final image still during
+    // the fade, rather than returning to the interactive camera for a frame.
+    stopWatching(false);
+    if (auto) shadeWatch(1);
+    fade.start(() => {
+      if (!series || !manager.select(index, 'watch-series') || !active?.watch) {
+        if (series) series.playing = false;
+        fail(t('scene.failed'));
+      }
+    });
+    labelSeries();
+    syncPlayback();
+  }
+  seriesToggle.addEventListener('click', () => {
+    if (!series || fade.active || root.dataset.state !== 'playing') return;
+    audio.unlock();
+    if (series.playing) pauseSeries();
+    else playSeries();
+  });
+  seriesBack.addEventListener('click', openPicker);
   // Only a newly mounted Watch scene may request the short visual hint. Playback
   // resets, language changes and returning from a menu do not queue it again.
   let watchHintPending = false;
@@ -151,7 +244,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   // While a film plays, a button stops it. On a scene with a film the cinematic button
   // on the story card starts it.
   function labelWatch() {
-    watchButton.hidden = !watching;
+    watchButton.hidden = !watching || Boolean(series);
     const stopLabel = t('watch.stop');
     watchButton.setAttribute('aria-label', stopLabel);
     watchButton.title = stopLabel;
@@ -204,6 +297,16 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     shadeWatch(Math.max(cutShade(shots, watching.clock), 1 - (duration - watching.clock) / CUT));
     poseCamera();
     if (watching.clock < duration) return;
+    if (series) {
+      const nextId = series.ids[series.ids.indexOf(active.id) + 1];
+      if (nextId) jumpSeries(nextId, true);
+      else {
+        pauseSeries(); // last chapter, never the reading page or a wrap
+        fadeBack = CUT;
+        shadeWatch(1);
+      }
+      return;
+    }
     stopWatching(true);
     fadeBack = CUT;
     shadeWatch(1);
@@ -533,12 +636,12 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
         tiltUp: scene.config?.tiltUp,
       });
     },
-    onChange(scene, index, count) {
+    onChange(scene, index, count, reason) {
       if (active?.ambient) audio.setListener(null);
       active = scene;
       firstRenderedScene = null;
       cancelWatchHint();
-      watchHintPending = Boolean(scene?.watch && !scene.reading && !drone && !reducedMotion());
+      watchHintPending = !series && Boolean(scene?.watch && !scene.reading && !drone && !reducedMotion());
       view.sceneChanged(); // also release old render lists when entering reading or clearing
       refreshARButton();
       badge.hide();
@@ -565,7 +668,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
           drone.open(scene);
           root.dataset.drone = 'map';
         }
-        playIntro();
+        if (series?.playing && reason === 'watch-series' && scene.watch) startWatching();
+        else playIntro();
         const started = debugFPS ? performance.now() : 0;
         const prepared = !document.hidden && !pageSuspended && !ar.busy && !display.lost &&
           view.prepareScene(scene.scene, drone?.mapping ? drone.camera : null);
@@ -578,6 +682,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       sceneUrl.searchParams.set('story', storyId);
       sceneUrl.searchParams.set('scene', scene.id);
       if (sceneUrl.href !== location.href) history.replaceState(history.state, '', sceneUrl);
+      labelSeries();
       syncPlayback();
     },
     onError(error) { console.error(error); fail(t('scene.failed')); },
@@ -601,7 +706,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const taps = createTapInteractions(THREE, {
     canvas,
     camera: view.camera,
-    enabled: () => root.dataset.state === 'playing' && !document.hidden && !pageSuspended && !display.lost && !watching && !ar.busy && Boolean(active) && !active.reading && !fade.active && !menuOpen() && !drone?.mapping,
+    enabled: () => root.dataset.state === 'playing' && !document.hidden && !pageSuspended && !display.lost && !watching && !series && !ar.busy && Boolean(active) && !active.reading && !fade.active && !menuOpen() && !drone?.mapping,
     runAction(target, hit) {
       loop.boost();
       audio.unlock();
@@ -656,12 +761,13 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     const playing = root.dataset.state === 'playing' && !document.hidden && !pageSuspended &&
       !menuOpen() && !ar.busy && !display.lost;
     if (!playing) cancelWatchHint();
-    if (audioPlaying !== playing) {
-      audioPlaying = playing;
-      audio.setPlaying(playing);
-      watchNarration.setPlaying(playing);
+    const soundPlaying = playing && (!series || series.playing);
+    if (audioPlaying !== soundPlaying) {
+      audioPlaying = soundPlaying;
+      audio.setPlaying(soundPlaying);
+      watchNarration.setPlaying(soundPlaying);
       if (playing && !active?.reading) loop?.boost();
-      if (!playing) {
+      if (!soundPlaying) {
         taps.cancel();
         orbit?.release();
         active?.ambient?.update(0, false);
@@ -675,7 +781,12 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   function frame(stamp, dt, fps) {
     if (puzzleOpen) return;
     const before = active;
+    const fading = fade.active;
     fade.update(dt);
+    if (fading && !fade.active && series) {
+      labelSeries();
+      if (root.dataset.state === 'playing' && series.playing && active?.watch && !watching) { startWatching(); dt = 0; }
+    }
     if (before !== active || fade.waitingForSwitch || !active || active.reading || root.dataset.state !== 'playing') return;
     const firstFrame = active !== firstRenderedScene;
     if (firstFrame) dt = 0;
@@ -685,7 +796,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     updateWatch(dt);
     active?.update?.(dt);
     if (active?.ambient) {
-      const listening = !document.hidden && !menuOpen() && root.dataset.state === 'playing';
+      const listening = !document.hidden && !menuOpen() && root.dataset.state === 'playing' && (!series || series.playing);
       if (listening) {
         const camera = drone?.mapping ? drone.camera : view.camera;
         const elements = camera.matrixWorld.elements;
@@ -893,7 +1004,22 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     // A mini game is a page of its own (minigames/catalog.js).
     if (purpose === 'games') { location.assign(new URL(games[id].page, location.href)); return; }
     audio.unlock();
-    const scene = activities[purpose]?.[id], wanted = purpose;
+    const wanted = purpose;
+    if (wanted === 'watch') {
+      if (!activities.watch?.[id] || !openSeries(id)) return;
+      const run = series;
+      const opened = await openStory(id, run.ids[0]);
+      if (run !== series || !opened || purpose !== 'watch' || picker.open || root.inert) {
+        if (run === series) leaveSeries();
+        return;
+      }
+      if (!active?.watch) { leaveSeries(); fail(t('scene.failed')); return; }
+      openedFor = wanted;
+      playSeries();
+      return;
+    }
+    leaveSeries();
+    const scene = activities[purpose]?.[id];
     const entry = scene && wanted !== 'read' ? { mode: wanted, launching: false } : null;
     if (entry) showActivityCover(entry);
     // Reading a story that was only open for an activity starts at the beginning.
@@ -923,6 +1049,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     translatePage(root);
     labelCardToggle();
     labelWatch();
+    labelSeries();
     if (watching && active?.watch) {
       watching.captions = watchCaptions(active.watch);
       watchNarration.start(storyId, active.id, getLanguage(), () => watching?.clock ?? 0);
@@ -934,8 +1061,9 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   labelCardToggle();
   function openPicker() {
     if (ar.busy || picker.open) return;
-    stopWatching(true); // never leave a film half played behind the list
-    pickerTitle.dataset.i18n = { ar: 'home.ar', coloring: 'home.coloring', puzzle: 'home.puzzle', games: 'home.minigames' }[purpose] ?? 'picker.title';
+    if (series) pauseSeries();
+    else stopWatching(true); // never leave a film half played behind the list
+    pickerTitle.dataset.i18n = { watch: 'home.watch', ar: 'home.ar', coloring: 'home.coloring', puzzle: 'home.puzzle', games: 'home.minigames' }[purpose] ?? 'picker.title';
     pickerTitle.textContent = t(pickerTitle.dataset.i18n);
     picker.dataset.purpose = purpose;
     const focus = gallery.render();
@@ -993,8 +1121,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   chooseButton.addEventListener('click', openPicker);
   homeButton.hidden = !onHome;
   homeButton.addEventListener('click', () => { picker.close(); onHome(); });
-  /** Back from the homepage, for `next`: 'read', 'ar', 'coloring', 'puzzle' or 'games'. */
-  function enter(next) { purpose = next; openPicker(); }
+  /** Back from the homepage, for `next`: 'read', 'watch', 'ar', 'coloring', 'puzzle' or 'games'. */
+  function enter(next) { if (next !== 'watch') leaveSeries(); purpose = next; openPicker(); }
 
   // The book button hides or shows the story text; the card keeps its buttons.
   cardToggle.addEventListener('click', () => {
@@ -1025,6 +1153,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   addEventListener('blur', () => orbit?.release());
   addEventListener('keydown', event => {
     if (puzzleOpen) return;
+    if (series) {
+      if (event.key === 'Escape' && !picker.open && !root.inert) openPicker();
+      return;
+    }
     if (watching) { if (event.key === 'Escape') stopWatching(true); return; }
     if (root.dataset.state !== 'playing' || document.hidden || pageSuspended || display.lost || ar.busy || menuOpen() || fade.active || active?.reading || event.target.closest?.('button, input, textarea')) return;
     if (drone?.mapping && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;

@@ -11,7 +11,7 @@ objects to see them react. The one exception is the puzzle on a closing page ([d
   Optional recorded narration is explicitly downloaded per language; device speech is not used for Watch.
 - The app opens with an intentional branded welcome screen: a returning reader can tap Start Reading immediately while update checks/downloads run in the background; a first installation waits for the verified cache (or offers online reading after failure). There is no automatic dismissal. A deep link still opens the requested story after Start Reading.
 - The welcome screen is also the homepage (user, 2026-12-27): Start Reading (the main menu, always the largest card; user, 2027-01-02), Puzzle, AR, Coloring and Mini Games
-  (a list of games, [docs/MINIGAMES.md](docs/MINIGAMES.md)). Puzzle, AR and Coloring open
+  (a list of games, [docs/MINIGAMES.md](docs/MINIGAMES.md)), plus Watch Stories ([docs/WATCH.md](docs/WATCH.md)) for automatic whole-story playback. Puzzle, AR and Coloring open
   Choose Story with only the stories in `stories/activities.js` (a card opens the puzzle, AR or drawing at once; closing
   it returns to the list). A story that gains Puzzle, AR or Coloring is added there (a test checks it). The house on Choose
   Story goes back to the homepage.

@@ -32,6 +32,7 @@
     <progress aria-label="Story preparation progress" data-i18n-label="startup.progress" max="100"></progress>
     <div class="startup-choices">
       <button id="startup-enter" class="startup-enter" type="button" data-start="read" hidden><img class="startup-art" src="./assets/homepage/read.webp" alt="" width="880" height="415"><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/homepage/read.webp" alt="" width="32" height="32"><span data-i18n="startup.start">Start Reading</span></span></button>
+      <button class="startup-enter" type="button" data-start="watch" hidden><span class="startup-watch-art"><img class="startup-art" src="./assets/homepage/read.webp" alt="" width="880" height="415"><span aria-hidden="true"><img src="./assets/icons/navigation/play.webp" alt="" width="48" height="48"></span></span><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/navigation/play.webp" alt="" width="32" height="32"><span data-i18n="home.watch">Watch Stories</span></span></button>
       <button class="startup-enter" type="button" data-start="puzzle" hidden><img class="startup-art" src="./assets/homepage/puzzle.webp" alt="" width="440" height="352"><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/story/puzzle.webp" alt="" width="32" height="32"><span data-i18n="home.puzzle">Puzzle</span></span></button>
       <button class="startup-enter" type="button" data-start="ar" hidden><img class="startup-art" src="./assets/homepage/ar.webp" alt="" width="440" height="386"><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/homepage/ar.webp" alt="" width="32" height="32"><span data-i18n="home.ar">Meet Them in AR</span></span><span class="startup-note" data-i18n="home.arUnsupported" hidden>Not supported on this device</span></button>
       <button class="startup-enter" type="button" data-start="coloring" hidden><img class="startup-art" src="./assets/homepage/coloring.webp" alt="" width="440" height="386"><span class="startup-label"><img class="startup-label-icon" src="./assets/icons/homepage/coloring.webp" alt="" width="32" height="32"><span data-i18n="home.coloring">Let's Color</span></span></button>
@@ -51,6 +52,7 @@
         <button id="scene-next" class="hud-button" type="button" aria-label="Next scene" data-i18n-label="scene.next"><img class="story-control-icon" src="./assets/icons/navigation/next.webp" alt="" width="28" height="28"></button>
       </nav>
       <div class="hud-actions">
+        <button id="watch-series-back" type="button" class="hud-button" aria-label="Back to the list" title="Back to the list" data-i18n-label="activity.back" hidden><img class="story-control-icon" src="./assets/icons/navigation/back.webp" alt="" width="28" height="28"></button>
         <button id="watch-story" class="hud-button" type="button" aria-label="Stop" title="Stop" hidden><img class="story-control-icon" src="./assets/icons/navigation/stop.webp" alt="" width="28" height="28"></button>
         <button id="enter-puzzle" class="hud-button" type="button" aria-label="Puzzle" title="Puzzle" data-i18n-label="puzzle.title" hidden><img class="story-control-icon" src="./assets/icons/story/puzzle.webp" alt="" width="28" height="28"></button>
         <button id="enter-ar" class="hud-button" type="button" aria-label="View in AR" title="View in AR" data-i18n-label="ar.view" hidden><img class="story-control-icon" src="./assets/icons/homepage/ar.webp" alt="" width="28" height="28"></button>
@@ -76,6 +78,10 @@
     </section>
     <div id="watch-shade" aria-hidden="true" hidden></div>
     <p id="watch-caption" aria-live="polite" hidden></p>
+    <nav id="watch-series-controls" aria-label="Scenes" data-i18n-label="scene.navigation" hidden>
+      <button id="watch-series-toggle" type="button" class="hud-button" aria-label="Play" title="Play"><img class="story-control-icon" src="./assets/icons/navigation/play.webp" alt="" width="28" height="28"><img class="story-control-icon" src="./assets/icons/navigation/pause.webp" alt="" width="28" height="28"></button>
+      <div id="watch-series-scenes"></div>
+    </nav>
     <div id="drone-marker" aria-hidden="true" hidden></div>
     <section id="drone-controls" aria-label="Drone view" hidden>
       <output id="drone-coordinates" aria-live="polite"></output>

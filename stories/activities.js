@@ -3,6 +3,15 @@
 // story's own `arModels`, `coloring` and `puzzle` (index.js).
 const last = 'full-story';
 export const storyActivities = Object.freeze({
+  // Only stories whose entire sequence has a Watch film. The final reading page
+  // belongs to Read, not to the movie. Keep this list in sync with docs/WATCH.md.
+  watch: Object.freeze(Object.fromEntries([
+    'little-mermaid', 'three-little-pigs', 'pinocchio', 'jack-and-the-beanstalk', 'rapunzel', 'ugly-duckling',
+    'aladdin', 'cinderella', 'beauty-and-the-beast', 'snow-white', 'flying-monkey',
+    'malin-kundang', 'danau-toba', 'prambanan', 'monkey-king', 'nezha', 'thor',
+    'dinosaur-world', 'seed-to-rice', 'egg-to-butterfly', 'water-drop', 'apple-journey', 'bees-and-honey',
+    'good-habits', 'nusantara', 'electricity', 'newton', 'columbus', 'leonardo', 'wright-brothers', 'edison', 'armstrong',
+  ].map(id => [id, true]))),
   ar: Object.freeze({
     'beauty-and-the-beast': last,
     'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, 'jack-and-the-beanstalk': last, rapunzel: last,

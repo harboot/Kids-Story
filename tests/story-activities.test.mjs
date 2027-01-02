@@ -7,6 +7,7 @@ import { storyActivities, storyCounts } from '../stories/activities.js';
 import { miniGames } from '../minigames/catalog.js';
 import en from '../core/lang/en.js';
 import id from '../core/lang/id.js';
+import { watchSeriesScenes } from '../core/story-watch.js';
 import { createStoryGallery } from '../core/story-picker.js';
 
 test('the AR, coloring and puzzle lists name exactly the stories that offer them, at the first scene that does', async () => {
@@ -83,9 +84,9 @@ test('the Mini Games list shows the games, also after a story category was chose
 test('the homepage has its ways in, stories first and largest, and Choose Story the way back', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const home = html.slice(html.indexOf('id="startup-update"'), html.indexOf('<main'));
-  assert.deepEqual([...home.matchAll(/data-start="(\w+)"/g)].map(match => match[1]), ['read', 'puzzle', 'ar', 'coloring', 'games']);
+  assert.deepEqual([...home.matchAll(/data-start="(\w+)"/g)].map(match => match[1]), ['read', 'watch', 'puzzle', 'ar', 'coloring', 'games']);
   assert.match(html.slice(html.indexOf('<dialog id="story-picker"'), html.indexOf('</dialog>')), /id="go-home"/);
-  assert.equal([...home.matchAll(/class="startup-art(?: [^"]*)?"/g)].length, 5, 'every card has its picture');
+  assert.equal([...home.matchAll(/class="startup-art(?: [^"]*)?"/g)].length, 6, 'every card has its picture');
   assert.match(home, /id="language"[\s\S]*id="fullscreen"/);
   assert.doesNotMatch(html.slice(html.indexOf('<dialog id="story-picker"')), /id="(language|fullscreen)"/);
   assert.match(home, /data-i18n="home.arUnsupported" hidden/);
@@ -102,7 +103,7 @@ test('direct activities keep the story covered until the activity is ready, incl
     activityEntry: null, activityCover: element(), activityMessage: element(),
     activityContinueAR: element(), activityBack: element(),
     root: { dataset: { state: 'choosing' }, inert: false }, picker: { open: true },
-    audio: { unlock() {} }, stories, activities: storyActivities, purpose: 'puzzle', openedFor: 'read',
+    audio: { unlock() {} }, leaveSeries() {}, stories, activities: storyActivities, purpose: 'puzzle', openedFor: 'read',
     arSupported: true, navigator: { userActivation: { isActive: false } },
     t: key => key, syncPlayback() {},
     async openStory(_id, scene) {
@@ -151,4 +152,75 @@ test('direct activities keep the story covered until the activity is ready, incl
   context.activityBack.click();
   assert.equal(context.picker.open, true);
   assert.equal(context.activityCover.hidden, true, 'Back reveals the gallery, not the story');
+});
+
+test('Watch Stories offers exactly the completed captioned films, not the reading pages', () => {
+  const eligible = Object.entries(stories).filter(([, story]) => !story.hidden && watchSeriesScenes(story).length).map(([id]) => id);
+  assert.deepEqual(Object.keys(storyActivities.watch).sort(), eligible.sort());
+  for (const id of eligible) {
+    const chapters = watchSeriesScenes(stories[id]);
+    assert.equal(chapters.length, 10, id);
+    assert.ok(!chapters.includes('full-story'), id);
+  }
+  for (const id of ['abc-land', 'when-i-grow-up', 'robots']) assert.ok(!storyActivities.watch[id]);
+});
+
+test('Watch Stories jumps and restarts from zero, advances only through movie chapters, and stops at the last', () => {
+  const shell = readFileSync(new URL('../core/story-shell.js', import.meta.url), 'utf8');
+  const controller = shell.slice(shell.indexOf('  let watching = null, series = null;'), shell.indexOf('  // Only a newly mounted Watch scene'));
+  const updater = shell.slice(shell.indexOf('  function updateWatch(dt)'), shell.indexOf('  let arSupported'));
+  const make = () => ({ children: [], dataset: {}, attributes: {}, hidden: false, disabled: false,
+    replaceChildren(...nodes) { this.children = nodes; }, setAttribute(key, value) { this.attributes[key] = value; },
+    removeAttribute(key) { delete this.attributes[key]; }, addEventListener(type, fn) { this[type] = fn; } });
+  const root = make(); root.dataset.state = 'playing';
+  const steps = [], scene = id => ({ id, watch: { duration: 70, shots: [], update() {} } });
+  const story = { scenes: ['a', 'b', 'c'].map(id => ({ id, narration: ['text'] })).concat({ id: 'full-story', kind: 'reading' }) };
+  let pending;
+  const fade = { active: false, start(fn) { this.active = true; pending = fn; }, cancel() { this.active = false; pending = null; } };
+  const context = {
+    root, stories: { demo: story }, story, active: scene('a'), fade, watchSeriesScenes, fadeBack: 0,
+    seriesToggle: make(), seriesNumbers: make(), seriesBack: make(), seriesControls: make(),
+    audio: { unlock() {} }, document: { createElement: make }, t: key => key,
+    watchCaption: { textContent: '' }, watchNarration: { sync() {} }, CUT: .45,
+    captionAt: () => '', cutShade: () => 0, shadeWatch() {}, poseCamera() {},
+    syncPlayback() {}, playIntro() { steps.push('reset'); }, labelWatch() {}, fail() { assert.fail('unexpected scene failure'); },
+    openPicker() { run('pauseSeries()'); },
+    manager: { select(index, reason) { assert.equal(reason, 'watch-series'); context.active = scene(story.scenes[index].id); steps.push('mount:' + context.active.id); run('startWatching()'); return true; } },
+  };
+  const run = code => runInNewContext(code, context);
+  run(controller + updater + `
+    function stopWatching(replay) { if (!watching) return; watching = null; steps.push('stop'); if (replay) playIntro(); }
+    function startWatching() { watching = { clock: 0, captions: [] }; steps.push('play:' + active.id); }
+  `.replaceAll('steps', 'events'));
+  context.events = steps;
+  run("openSeries('demo'); playSeries(); updateWatch(25)");
+  assert.equal(run('watching.clock'), 25);
+  context.seriesToggle.click();
+  assert.equal(run('watching'), null);
+  assert.equal(context.seriesToggle.dataset.playing, 'false');
+  context.seriesToggle.click();
+  assert.equal(run('watching.clock'), 0);
+  run('updateWatch(70)');
+  assert.equal(context.active.id, 'a');
+  assert.equal(fade.active, true);
+  assert.equal(context.seriesToggle.disabled, true);
+  pending(); fade.active = false; run('labelSeries()');
+  assert.equal(context.active.id, 'b');
+  assert.equal(run('watching.clock'), 0);
+  context.seriesNumbers.children[2].click();
+  pending(); fade.active = false; run('labelSeries()');
+  assert.equal(context.active.id, 'c');
+  assert.equal(context.seriesNumbers.children[2].attributes['aria-current'], 'step');
+  run('updateWatch(70)');
+  assert.equal(run('series.playing'), false);
+  assert.equal(run('watching'), null);
+  assert.deepEqual(steps.filter(x => x.startsWith('mount:')), ['mount:b','mount:c']);
+  context.seriesToggle.click();
+  assert.equal(run('watching.clock'), 0);
+  assert.equal(context.active.id, 'c');
+  context.seriesBack.click();
+  assert.equal(run('series.playing'), false);
+  run('leaveSeries()');
+  assert.equal(run('series'), null);
+  assert.equal(context.seriesControls.hidden, true);
 });
