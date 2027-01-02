@@ -1,44 +1,32 @@
-import { createFilm, between } from '../../core/story-watch.js';
-import { smooth } from '../../core/story-timeline.js';
+// The film of scene 4 (docs/WATCH.md): a tired Snow White finds the cottage at dusk, looks at
+// everything in sevens, tidies up, and falls asleep in the seventh bed, as in the Grimms' tale.
+import { createFilm } from '../../core/story-watch.js';
 
-export const COTTAGE_FILM = { dusk:0, door:10, enter:20, chairs:30, beds:40, sweep:50, rest:60, end:70 };
+/** When each line and its shot starts (seconds). */
+export const COTTAGE_FILM = Object.freeze({ tired: 0, found: 7, knock: 14, peep: 20.5, chairs: 27.5, bowls: 34.5, beds: 41, tidy: 47.5, sweep: 54, short: 61, right: 68, asleep: 74.5, end: 83 });
+const F = COTTAGE_FILM;
+/** What happens when. */
+export const COTTAGE_STEPS = Object.freeze({
+  walk: [.01, F.found - .1], arrive: [F.found + .01, F.knock - 1.2], see: [F.found + 3.8, F.knock - .3], knock: [F.knock + .7, F.knock + 2.5], call: [F.knock + 3, F.knock + 5.6], open: F.peep - .7, lean: [F.peep + .9, F.peep + 3.2], enter: [F.peep + 3, F.chairs - .2],
+  wonder: [F.chairs + .8, F.chairs + 4.6], point: [F.chairs + 2, F.chairs + 5.8], bowls: [F.bowls + .6, F.bowls + 5.4], beds: [F.beds + .01, F.beds + 2.4], count: [F.beds + 2.6, F.tidy - .5],
+  hips: [F.tidy + .5, F.tidy + 2.8], laugh: [F.tidy + 1, F.tidy + 4.6], nod: [F.tidy + 3.6, F.tidy + 5.6], sweep: [F.sweep + .1, F.short - .3], yawn: [F.short + .2, F.short + 2], look: [F.short + 1.6, F.short + 4], shake: [F.short + 3.8, F.short + 6],
+  pat: [F.right + .6, F.right + 3.2], happy: [F.right + 3.4, F.right + 5.8], sleep: F.asleep,
+});
 
-export function createLittleCottageFilm({ hero, cottage, bird, rabbit, sound, pose, reset }) {
-  const F = COTTAGE_FILM;
+export function createLittleCottageFilm({ start, reset, act }) {
   const shots = [
-    { at:F.dusk, look:[0,1.65,4.7], angle:-.23, distance:8.1, height:2.4 },
-    { at:F.door, look:[-.22,1.14,4.16], angle:-.65, distance:4.4, height:1.16 },
-    { at:F.enter, look:[-.25,1.12,1.1], angle:-.4, distance:5.7, height:1.27 },
-    { at:F.chairs, look:[2.04,.87,.05], angle:.17, distance:5.95, height:2.37 },
-    { at:F.beds, look:[-2.12,.87,-1.53], angle:-.02, distance:6.85, height:3.68 },
-    { at:F.sweep, look:[.13,.99,-.28], angle:-.27, distance:4.35, height:1.26 },
-    { at:F.rest, look:[-.19,1.39,-.66], angle:-.38, distance:3.51, height:.74 },
+    { at: F.tired, look: [2.5, 1.35, 9.2], angle: 2.75, distance: 4.6, height: .9 },
+    { at: F.found, look: [.3, 2.1, 4.4], angle: .42, distance: 8.6, height: 1.5 },
+    { at: F.knock, look: [-.1, 1.5, 4.5], angle: .95, distance: 4.3, height: .6 },
+    { at: F.peep, look: [-.05, 1.45, 2.9], angle: 2.85, distance: 4.9, height: .7 },
+    { at: F.chairs, look: [1.5, 1.15, .6], angle: -.45, distance: 5.6, height: 1.6 },
+    { at: F.bowls, look: [1.75, 1.35, .25], angle: .2, distance: 4.2, height: 1 },
+    { at: F.beds, look: [-1.95, 1, -1.5], angle: .42, distance: 6.2, height: 2.5 },
+    { at: F.tidy, look: [-.1, 1.6, -.3], angle: .12, distance: 3.7, height: .5 },
+    { at: F.sweep, look: [.15, 1.15, -.1], angle: -.25, distance: 5, height: 1.2 },
+    { at: F.short, look: [-.85, 1.2, -2.1], angle: .55, distance: 4.5, height: 1.1 },
+    { at: F.right, look: [-1.35, 1.2, -.3], angle: .3, distance: 4.5, height: 1 },
+    { at: F.asleep, look: [-1.9, 1.05, -.45], angle: .62, distance: 4.4, height: 1.6 },
   ];
-  return createFilm({ duration:F.end, shots, drift:.18, captionTimes:shots.map(s=>s.at),
-    start:reset, reset,
-    act(t, passed) {
-      const step = (a,b) => smooth((t-a)/(b-a));
-      const hold = (a,b) => between(t,a,b,1.45);
-      const approach = step(1,9), threshold = step(16,20), inside = step(20,27);
-      pose.open = step(12,14.5);
-      pose.sweep = hold(49,60);
-      pose.rest = hold(62,68);
-      Object.assign(hero.travel, {
-        weight:1, x:-.65+.55*approach, z:8.5-3.25*approach-2.7*threshold-3.2*inside,
-        yaw:2.97+.17*approach-1.91*step(26,30)-2.42*step(38,42)+1.29*step(46,50),
-        walk:hold(1,9)+between(t,16,27,.9), fear:hold(.3,7),
-        wave:.55*hold(10,14), bow:hold(14,17)+hold(32,37)+hold(42,46)+.55*hold(60,64),
-        relief:hold(23,30)+hold(59,69),
-      });
-      if (passed(5)) rabbit.onTap();
-      if (passed(8)) bird.onTap();
-      if (passed(12)) sound('door');
-      if (passed(32)||passed(36)) cottage.dining.onTap();
-      if (passed(41)) cottage.beds[3].onTap();
-      if (passed(43)) cottage.beds[6].onTap();
-      if (passed(45)) cottage.beds[4].onTap();
-      if (passed(50)||passed(54)||passed(57)) sound('sweep');
-      if (passed(62)) sound('relief');
-    },
-  });
+  return createFilm({ duration: F.end, shots, drift: .17, captionTimes: Object.values(F).slice(0, -1), start, reset, act });
 }

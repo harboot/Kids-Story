@@ -18,6 +18,7 @@ export const SOUNDS = Object.freeze({
   guide: bell([62, 67, 69], .018, { step: .22, duration: .55 }),
   relief: bell([72, 76, 81], .022, { step: .20, duration: .65 }),
   forest: [noise(68, 78, .6, .02, 0, .35, .11),tone(88,94,.16,.019,.22)],
+  knock: [noise(52, 44, .09, .04, 0, 1.2), noise(52, 44, .09, .04, .3, 1.2), noise(52, 44, .09, .04, .6, 1.2)],
   door: [noise(44, 60, .65, .025, 0, .4, .15)],
   bed: bell([69, 73, 76], .014, { step: .15, duration: .45 }),
   dishes: bell([79, 83, 86], .018, { step: .16, duration: .35 }),
