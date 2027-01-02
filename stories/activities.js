@@ -6,18 +6,18 @@ export const storyActivities = Object.freeze({
   ar: Object.freeze({
     'beauty-and-the-beast': last,
     'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, 'jack-and-the-beanstalk': last, rapunzel: last,
-    'ugly-duckling': last, aladdin: last, cinderella: last, 'snow-white': last,
+    'ugly-duckling': last, aladdin: last, cinderella: last, 'beauty-and-the-beast': last, 'snow-white': last,
     'malin-kundang': last, 'danau-toba': last, prambanan: last, 'monkey-king': last, nezha: last, thor: last,
     'dinosaur-world': 'triceratops', 'when-i-grow-up': 'firefighter', robots: 'home', nusantara: 'west-java', electricity: 'hydropower', // a model per scene
     'abc-land': last, 'seed-to-rice': last, 'egg-to-butterfly': last, 'water-drop': last, 'apple-journey': last, 'bees-and-honey': last, 'good-habits': last,
     newton: last, columbus: last, leonardo: last, 'wright-brothers': last, edison: last, armstrong: last,
   }),
   puzzle: Object.freeze({
-    'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, 'jack-and-the-beanstalk': last, rapunzel: last, 'ugly-duckling': last, aladdin: last, cinderella: last,
+    'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, 'jack-and-the-beanstalk': last, rapunzel: last, 'ugly-duckling': last, aladdin: last, cinderella: last, 'beauty-and-the-beast': last,
   }),
   coloring: Object.freeze({
     'little-mermaid': last, 'three-little-pigs': last, pinocchio: last, 'jack-and-the-beanstalk': last, rapunzel: last, 'ugly-duckling': last,
-    'monkey-king': last, nezha: last, thor: last, aladdin: last, cinderella: last, 'beauty-and-the-beast': last,
+    'monkey-king': last, nezha: last, thor: last, aladdin: last, cinderella: last, 'beauty-and-the-beast': last, 'beauty-and-the-beast': last,
     'when-i-grow-up': 'firefighter',
     'snow-white': last,
   }),

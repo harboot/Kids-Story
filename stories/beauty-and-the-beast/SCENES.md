@@ -54,3 +54,6 @@
 - `coloring.js`: halaman mewarnai dari halaman terakhir (user, 2026-12-28): Beast berbusana upacara, 10 bagian (mata, alis,
   hidung, mulut, taring, dan cakar tidak bisa diwarnai). Mainkan: aula dansa scene 8 bersama Belle; bergantian membungkuk,
   melambai, berputar. Tes: `tests/beauty-and-the-beast-coloring.test.mjs`.
+- Puzzle pada penutup (`puzzle.js`, `puzzle-lawn.js`) mengikuti `docs/PUZZLE.md`, susunan petak umpet, di halaman taman mawar
+  pagi hari: Belle, Ayah, kastil, mawar ajaib, kapal, meja teh dan Beast. Belle, Ayah dan Beast melompat keluar setelah ditemukan.
+  Saat selesai, kelopak mawar berputar di atas halaman. Tes: `tests/beauty-and-the-beast-puzzle.test.mjs`.
