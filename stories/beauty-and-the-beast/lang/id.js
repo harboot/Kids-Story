@@ -82,15 +82,19 @@ export default {
   ]
   },'a-growing-friendship':{
   "title": "Persahabatan yang Tumbuh",
-  "text": "Si Buruk Rupa mengajak Belle ke perpustakaan. Saat Belle membaca, ia mengarang akhir cerita yang lucu. Sore itu mereka sepakat untuk membaca bersama lagi.",
+  "text": "Si Buruk Rupa memberi Belle satu perpustakaan penuh! Mereka memutar bola dunia, membuka atlas besar, dan menertawakan paus yang memakai topi. Kini mereka bersahabat.",
   "narration": [
-    "“Ada yang ingin kutunjukkan,” kata si Buruk Rupa.",
-    "Rak buku menjulang hampir setinggi langit-langit.",
-    "Belle memutar globe. “Kita pergi ke mana?”",
-    "“Ke sebuah pulau!” Si Buruk Rupa membuka atlas besar.",
-    "Belle membaca kisah pelaut yang kehilangan topinya.",
-    "“Paus memakainya pulang!” Mereka tertawa bersama.",
-    "“Besok kita baca lagi?” tanya Belle. “Tentu!”"
+    "“Tutup matamu,” kata si Buruk Rupa. “Aku punya kejutan untukmu.”",
+    "“Nah… sekarang buka!”",
+    "Buku! Buku di setiap rak, sampai ke langit-langit!",
+    "“Semua ini untukmu,” kata si Buruk Rupa.",
+    "Belle memutar bola dunia. “Hari ini kita pergi ke mana?”",
+    "“Ke pulau ini!” kata si Buruk Rupa, lalu ia membuka atlas besar.",
+    "Belle membaca tentang pelaut yang topinya terbang tertiup angin.",
+    "“Lalu seekor paus memakainya pulang!”",
+    "Mereka tertawa terus sampai perut mereka sakit.",
+    "“Besok kita membaca bersama lagi, ya?” tanya Belle.",
+    "“Setiap hari,” si Buruk Rupa tersenyum. Sejak itu, mereka bersahabat."
   ]
   },'a-day-together':{
   "title": "Sehari Bersama",

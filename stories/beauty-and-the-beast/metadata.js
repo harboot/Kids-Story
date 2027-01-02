@@ -81,15 +81,19 @@ export const scenes=Object.freeze([Object.freeze({
   ]
 }),Object.freeze({id:'a-growing-friendship',
   "title": "A Growing Friendship",
-  "text": "The Beast showed Belle his library. When she read aloud, he made up a funny ending. By sunset they had planned another story hour.",
+  "text": "The Beast gave Belle a whole library! They spun the globe, opened a great atlas, and laughed about a whale with a hat. Now they were friends.",
   "narration": [
-    "“I have something to show you,” said the Beast.",
-    "Shelves of books rose almost to the ceiling.",
-    "Belle spun a globe. “Where shall we go?”",
-    "“To an island!” The Beast opened a great atlas.",
-    "Belle read about a sailor who lost his hat.",
-    "“A whale wore it home!” They both laughed.",
-    "“Another story tomorrow?” asked Belle. “Please!”"
+    "“Close your eyes,” said the Beast. “I have a surprise for you.”",
+    "“Now… open them!”",
+    "Books! Books on every shelf, right up to the ceiling!",
+    "“They are all yours,” said the Beast.",
+    "Belle spun the globe. “Where shall we go today?”",
+    "“To this island!” said the Beast, and he opened a great atlas.",
+    "Belle read about a sailor whose hat blew away.",
+    "“And a whale wore it home!”",
+    "They laughed and laughed until their tummies hurt.",
+    "“Will you read with me again tomorrow?” asked Belle.",
+    "“Every day,” smiled the Beast. And so they became friends."
   ]
 }),Object.freeze({id:'a-day-together',
   "title": "A Day Together",
