@@ -11,7 +11,7 @@ import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { LAB, codeSpot, createLab, labGround } from './lab.js';
 import { IT_FILM } from './it-watch.js';
-import { createFilmClock, createJobFilm } from './job-film.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { createPet } from './pets.js';
@@ -140,7 +140,7 @@ export function createItScene({ THREE, scene, audio }) {
     sparkles.clear(); coder.object.position.y = SEAT; sitDown(); rocket.show(0, 0); hero.aim = [...HAND]; next = dances = angle = time = flying = 0; now = 'dance'; heading = L.type;
     update(0);
   }
-  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(IDEAS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, IT_FILM);
+  const film = createPacedFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(IDEAS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, IT_FILM);
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);

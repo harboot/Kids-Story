@@ -12,6 +12,12 @@ Kategori Learning. Satu jenis robot per scene; yang sudah dibuat ada di `metadat
 
 - Scene rumah boneka: `HOME_POSE`, `FACTORY_POSE` , `WAREHOUSE_POSE` dan `FARM_POSE` di `camera.js`, putaran dibatasi ke sisi depan.
 
+## Mode Tonton
+
+- Film tiap scene di `<scene>-watch.js` (`core/paced-film.js`, `docs/WATCH.md`). Tidak ada pembuka: scene terbuka siap dimainkan.
+- `opening(t)` dan `*_STEPS` di `<scene>-scene.js` hanya dipakai film. Kalau langkahnya digeser, periksa `pace`, `shots` dan `cues` di berkas film itu.
+- Jumlah `narration` di `metadata.js` dan `lang/id.js` = jumlah `shots` tanpa `more`. Tes: `robots-watch.test.mjs`, dan seluruh film di `robots.test.mjs`.
+
 ## Tokoh
 
 - `raka.js`, `tobo.js` (`TOBO_REST`), `cat.js` (Miko), robot pembersih di `vacuum.js` (`VACUUM_REST`, `createDock`).

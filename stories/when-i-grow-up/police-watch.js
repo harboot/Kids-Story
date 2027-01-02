@@ -1,4 +1,4 @@
-// The film of this scene (docs/WATCH.md, job-film.js): the whistle, stop, the children cross, a lost little girl, the ducks, Mum; and the ducks go home.
+// The film of this scene (docs/WATCH.md, core/paced-film.js): the whistle, stop, the children cross, a lost little girl, the ducks, Mum; and the ducks go home.
 export const POLICE_FILM = Object.freeze({
   end: 68,
   // [film seconds, seconds of the scene's POLICE_STEPS]

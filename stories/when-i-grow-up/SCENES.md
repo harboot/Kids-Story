@@ -25,7 +25,7 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
 ## Modul bersama
 
 - `<profesi>-watch.js` — film mode Tonton tiap scene ([docs/WATCH.md](../../docs/WATCH.md)): `pace`, `shots`, `cues`. Jumlah baris `narration` (`metadata.js` dan `lang/id.js`) harus sama dengan jumlah shot.
-- `job-film.js` — `pace` memetakan detik film ke detik cerita scene (`opening(t)`), jadi tempo diubah di `pace`, bukan di konstanta waktu scene.
+- [`core/paced-film.js`](../../core/paced-film.js) — `pace` memetakan detik film ke detik cerita scene (`opening(t)`), jadi tempo diubah di `pace`, bukan di konstanta waktu scene.
   `cues` memanggil kunci `actions` atau id benda yang bisa diketuk, hanya setelah cerita di `opening` selesai.
 - `createFilmClock` — tanpa film, scene langsung dalam keadaan akhir cerita. `reset()` mengulang film dan pose; `resetPose()` hanya pose.
 - `vehicles.js` — `createVehicle`: car, taxi, van, lorry, bus, police. `ambient.js` — burung, kupu-kupu, dan pembantu reaksi ketukan.

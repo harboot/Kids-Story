@@ -1,9 +1,10 @@
-// The films of "Exploring Different Jobs" (docs/WATCH.md). Each scene has one timed story (its
-// `*_STEPS`, in story seconds, about 14 of them) and a few actions for taps on the worker. A film
-// tells that story at its own pace and then plays some of those actions: `pace` says which story
-// second is on at which film second, flat where the story waits while somebody reacts, steeper
-// where something jumps, falls or drives. Nobody may be walking where it is flat.
-import { createFilm } from '../../core/story-watch.js';
+// Films (docs/WATCH.md) for stories whose scenes each have one timed story (their `*_STEPS`, in
+// story seconds, about 14 of them) and a few actions for taps: "Exploring Different Jobs" and
+// "Meet the Robots". A film tells that story at its own pace and then plays some of those actions:
+// `pace` says which story second is on at which film second, flat where the story waits while
+// somebody reacts, steeper where something jumps, falls or drives. Nobody may be walking where it
+// is flat.
+import { createFilm } from './story-watch.js';
 
 /** A curve through [film seconds, story seconds] pairs without corners; it never runs back. */
 export function smoothPace(pairs) {
@@ -43,12 +44,13 @@ export function createFilmClock({ settle, onSettle }) {
 }
 
 /**
- * `plan` is { end, pace, shots, cues }: one caption for each shot; `cues` are [film seconds, name]
+ * `plan` is { end, pace, shots, cues }: one caption for each shot, but none for a shot with
+ * `more: true`, which goes on under the line before it; `cues` are [film seconds, name]
  * pairs, where a name is one of `actions` or the id of a tap target, which then reacts as if tapped.
  */
-export function createJobFilm({ clock, resetPose, actions, tap }, { end, pace, shots, cues, drift = .18 }) {
+export function createPacedFilm({ clock, resetPose, actions, tap }, { end, pace, shots, cues, drift = .18 }) {
   const story = smoothPace(pace);
-  const film = createFilm({ duration: end, shots, captionTimes: shots.map(shot => shot.at), drift,
+  const film = createFilm({ duration: end, shots, captionTimes: shots.filter(shot => !shot.more).map(shot => shot.at), drift,
     start() { clock.play(true); resetPose(); },
     reset() { clock.play(false); },
     act(t, passed) { clock.seek(story(t)); for (const [at, name] of cues) if (passed(at)) (actions[name] ?? (() => tap(name)))(); } });

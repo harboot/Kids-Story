@@ -11,7 +11,7 @@ import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { CROSSROADS, createCrossroads, createDucks, createTraffic, crossGround } from './crossroads.js';
 import { POLICE_FILM } from './police-watch.js';
-import { createFilmClock, createJobFilm } from './job-film.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
 import { metadata } from './metadata.js';
 import { addSky } from './sky.js';
 import { createVehicle } from './vehicles.js';
@@ -114,7 +114,7 @@ export function createPoliceScene({ THREE, scene, audio }) {
     hero.object.position.y = CROSSROADS.stand; sparkles.clear(); from = ducks.south;
     update(0);
   }
-  const film = createJobFilm({ clock, resetPose, actions: { story: story.onTap, hero: hero.onTap }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, POLICE_FILM);
+  const film = createPacedFilm({ clock, resetPose, actions: { story: story.onTap, hero: hero.onTap }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, POLICE_FILM);
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);

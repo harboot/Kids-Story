@@ -12,7 +12,7 @@ import { childrenView, createChild, createWorker } from './cast.js';
 import { createFlames, createPuffs, createRainbow, createWaterJet } from './fire-effects.js';
 import { STOWED, TRUCK, aimLadder, createFireTruck } from './fire-truck.js';
 import { FIRE_FILM } from './firefighter-watch.js';
-import { createFilmClock, createJobFilm } from './job-film.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
 import { metadata } from './metadata.js';
 import { createPet } from './pets.js';
 import { addSky } from './sky.js';
@@ -229,7 +229,7 @@ export function createFirefighterScene({ THREE, scene, audio }) {
     heading = puffing = steaming = lift = 0; lifting = -1; rest = 1; dogYaw = Math.atan2(binX - L.dog.x, binZ - L.dog.z); [lastX, lastZ] = L.truck[0];
     update(0);
   }
-  const film = createJobFilm({ clock, resetPose, actions: { story: story.onTap, hero: hero.onTap }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, FIRE_FILM);
+  const film = createPacedFilm({ clock, resetPose, actions: { story: story.onTap, hero: hero.onTap }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, FIRE_FILM);
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);

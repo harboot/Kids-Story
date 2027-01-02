@@ -2,12 +2,14 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
 import { OCEAN_POSE } from './camera.js';
 import { createDoctor } from './doctor.js';
+import { OCEAN_FILM } from './ocean-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createKit, lerp } from './props.js';
@@ -27,7 +29,7 @@ export const OCEAN_LAYOUT = Object.freeze({
   screen: Object.freeze([-6, -2.9]), octopus: Object.freeze([2.9, -1.2]), shell: Object.freeze([-2, .9]), top: 3.8, home: Object.freeze([-.2, 2.3, -.2]),
 });
 const L = OCEAN_LAYOUT;
-export const OCEAN_STEPS = Object.freeze({ wait: [.3, 2], dive: [2, 6.2], lamps: [3.6, 4.4], glow: [4.6, 6.5], turn: [8, 9.4], click: 10.4, wave: [10.8, 12.8], cheer: [11, 12.8], settle: 13.4 });
+export const OCEAN_STEPS = Object.freeze({ wait: [.3, 2], dive: [2, 6.2], lamps: [3.6, 4.4], glow: [4.6, 6.5], turn: [8, 9.4], click: 10.4, wave: [10.8, 12.8], cheer: [12.6, 14.4], settle: 15 });
 const S = OCEAN_STEPS;
 export const RAKA_VIEW = rakaView(L.raka, { pace: 1.7 });
 export const oceanGround = (x, z) => (z < -2.2 && x < -.6 ? SEA.deck + 1.3 : Math.hypot(x - L.octopus[0], z - L.octopus[1]) < 1.6 ? 1.8 : 1.1);
@@ -37,21 +39,9 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['light', 'shell', 'ph
   photo: Object.freeze({ end: 9, turn: [.4, 2], click: 3.2, wave: [3.6, 7], back: [6.8, 8.4] }) });
 const SHOTS = closeUps('ocean', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;
-export const OCEAN_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-3, 6, -2.6], angle: .2, distance: 6.8, height: 1.8 }, // on the boat
-    { t: 2, look: [-1.6, 5.4, -2], angle: .15, distance: 7.3, height: 2 },
-    { t: 4.4, look: [-.2, 3.2, -.4], angle: 0, distance: 6.8, height: 1.4 }, // down, down
-    { t: 6.6, look: [0, 2.4, -.6], angle: -.1, distance: 7.3, height: 1.6 }, // the lamps and the glow
-    { t: 9, look: [1.6, 1.8, -.8], angle: -.25, distance: 5.6, height: 1.6 }, // the octopus
-    { t: 11.6, look: [1.8, 1.7, -.8], angle: -.3, distance: 5.4, height: 1.6 },
-    { t: 12.8, look: [-.6, 3, -1], angle: 0, distance: 11.4, height: 4.4 },
-  ],
-});
 
-export function createOceanScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ocean'), ...OCEAN_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: oceanGround, renderScene: scene, intro: OCEAN_INTRO });
+export function createOceanScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'ocean'), ...OCEAN_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: oceanGround, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x5fb4ee, hemisphere: [0xf0fbff, 0x8ab0b8, 2.3], sun: { color: 0xe8f4ff, intensity: 1.6, position: [-2, 10, 6] } });
   const sound = createStorySound(audio);
@@ -77,7 +67,7 @@ export function createOceanScene({ THREE, scene, audio, reducedMotion = () => fa
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 10, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: .5, tint, ...options });
   const bubbles = () => sparkle(at.x, at.y + .7, at.z - .4, 0xcfefff, 3, { spread: .3, speed: .5, size: .14, life: 1.4, gravity: -1.4 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  const clock = createFilmClock({ settle: S.settle, onSettle: calm });
   const play = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
   let next = 0, now = PLAYS.order[0], beat = 0;
   const ready = () => clock.settled && !play.active;
@@ -115,7 +105,7 @@ export function createOceanScene({ THREE, scene, audio, reducedMotion = () => fa
     const joy = hold(t, S.cheer, .4);
     const top = [-.2, L.top, -.6], y = way(top, L.home, span(t, S.dive));
     const look = smooth(span(t, S.turn)) * (1 - smooth(span(t, [12, 13.2])));
-    drive(y, { lamps: smooth(span(t, S.lamps)), spin: hold(t, [1.8, 12.8], .6), yaw: 1.85 * look, flash: hold(t, [S.click, S.click + .25], .1) });
+    drive(y, { lamps: smooth(span(t, S.lamps)), spin: .6 * smooth(span(t, [1.8, 2.4])), yaw: 1.85 * look, flash: hold(t, [S.click, S.click + .25], .1) });
     captain.set({ wave: hold(t, S.wait, .4), cheer: joy });
     raka.set({ give: hold(t, [1.6, 6.4], .6), point: hold(t, [8.2, 10], .5), cheer: joy });
     raka.mood = t > 7 && t < 8.6 ? 'surprised' : 'smile';
@@ -150,7 +140,7 @@ export function createOceanScene({ THREE, scene, audio, reducedMotion = () => fa
       const grip = smooth(span(n, I.grip)) * (1 - smooth(span(n, I.open)));
       const reach = lerp(ROV.rest, ROV.reach, down);
       drive(pos, { reach, grip });
-      if (n > I.grip[1] && n < I.open[0]) shell.position.set(pos[0] + ROV.arm[0], pos[1] + ROV.arm[1] - reach - .17, pos[2] + ROV.arm[2]);
+      if (n > I.grip[0] && n < I.open[1]) shell.position.set(lerp(shell.position.x, pos[0] + ROV.arm[0], grip), lerp(shell.position.y, pos[1] + ROV.arm[1] - reach - .17, grip), lerp(shell.position.z, pos[2] + ROV.arm[2], grip));
       raka.set({ give: hold(n, [.4, 8], .6), cheer: hold(n, [5.6, 7], .5) }); captain.set({ wave: hold(n, [5.8, 7.6], .5) }); tobo.set({ wave: hold(n, [6, 7.6], .5) });
       if (play.passed(I.go[0]) || play.passed(I.back[0])) sound('spray');
       if (play.passed(I.down[0]) || play.passed(I.put[0])) sound('servo');
@@ -178,16 +168,18 @@ export function createOceanScene({ THREE, scene, audio, reducedMotion = () => fa
     octopus.update(d, octo); life.update(d, shine);
     for (const thing of [rov, tobo, raka, captain, friends, sparkles, water]) thing.update(d);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, play, toboTap, rakaTap, captainTap, octoTap, rov, octopus, life, tobo, raka, captain, friends, water]) thing.reset();
     sparkles.clear(); next = beat = 0; now = PLAYS.order[0]; calm(); update(0);
   }
   calm(); life.update(0); octopus.update(0); tobo.update(0); raka.update(0); captain.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
   water = createSurface(THREE, scene, SEA.surface);
+  const film = createPacedFilm({ clock, resetPose, actions: Object.fromEntries(PLAYS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])), tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, OCEAN_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   const octoHit = createHitBox(THREE, octopus.object, { radius: .9, y: .8, name: 'Octopus hit area' });
-  return template.complete({ update, reset, music: MUSIC.ocean, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.ocean, tapTargets: [
     { id: 'robot', object: rov.object, hit: rov.hit, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'octopus', object: octopus.object, hit: octoHit, onTap: octoTap.onTap },
     { ...tobo, onTap: toboTap.onTap },
@@ -195,4 +187,5 @@ export function createOceanScene({ THREE, scene, audio, reducedMotion = () => fa
     { ...captain, onTap: captainTap.onTap },
     ...friends.targets,
   ].map(toTapTarget) });
+  return Object.assign(done, { watch: film });
 }

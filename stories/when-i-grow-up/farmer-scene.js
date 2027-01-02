@@ -13,7 +13,7 @@ import { createCrops, createSpray } from './crops.js';
 import { FARM, createFarm, crowing, farmGround } from './farm.js';
 import { TRACTOR_SEAT, createCow, createHens, createTractor } from './farm-life.js';
 import { FARMER_FILM } from './farmer-watch.js';
-import { createFilmClock, createJobFilm } from './job-film.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { createPet } from './pets.js';
@@ -124,7 +124,7 @@ export function createFarmerScene({ THREE, scene, audio }) {
     sparkles.clear(); hand.object.position.y = .28; settled(); next = 0; now = 'water'; heading = -Math.PI / 2; hero.aim = [...CAN];
     update(0);
   }
-  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(CHORES.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, FARMER_FILM);
+  const film = createPacedFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(CHORES.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, FARMER_FILM);
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);

@@ -10,7 +10,7 @@ import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { TOY_HATS, childrenView, createChild, createWorker } from './cast.js';
 import { ASTRONAUT_FILM } from './astronaut-watch.js';
-import { createFilmClock, createJobFilm } from './job-film.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { STATION, createStation, stationGround } from './space-station.js';
@@ -118,7 +118,7 @@ export function createAstronautScene({ THREE, scene, audio }) {
     girl.object.position.y = boy.object.position.y = STATION.roof; crew.object.position.y = STATION.deck; sparkles.clear(); settled(); next = time = 0; now = 'flip'; heading = 0;
     update(0);
   }
-  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(WALKS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, ASTRONAUT_FILM);
+  const film = createPacedFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(WALKS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, ASTRONAUT_FILM);
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);

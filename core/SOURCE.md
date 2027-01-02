@@ -180,7 +180,7 @@ WebGL renderer. No runtime modules or scene assets were changed in this phase.
 | Motion and expression | story-timeline.js, story-travel.js, path-mover.js, humanoid/animation-face.js, tap-reactions.js |
 | Lighting and shadows | scene-lighting.js, render-profile.js, shadow-clock.js |
 | Effects | effects/bubbles.js, effects/splash.js, effects/sparkles.js |
-| Watch and camera | story-watch.js, story-intro.js, tap-focus.js, scene-camera.js, cinematic.js |
+| Watch and camera | story-watch.js, paced-film.js, story-intro.js, tap-focus.js, scene-camera.js, cinematic.js |
 | Audio | audio.js, audio-cues.js, spatial-audio.js, story-sound.js, narration.js |
 | Performance/lifecycle | render-loop.js, graphics-quality.js, scene-preparation.js, scene-loader.js, object-distance.js, story-preloader.js |
 

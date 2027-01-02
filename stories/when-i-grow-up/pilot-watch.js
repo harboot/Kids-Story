@@ -1,4 +1,4 @@
-// The film of this scene (docs/WATCH.md, job-film.js): the wheel, a salute, the buttons, take-off, up through the clouds; then a turn, three rings and a heart.
+// The film of this scene (docs/WATCH.md, core/paced-film.js): the wheel, a salute, the buttons, take-off, up through the clouds; then a turn, three rings and a heart.
 export const PILOT_FILM = Object.freeze({
   end: 72,
   // [film seconds, seconds of the scene's PILOT_STEPS]
