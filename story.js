@@ -184,6 +184,11 @@ export const stories = {
     thumbnail: asset('./stories/snow-white/thumbnail.webp'),
     loadModule: () => import('./stories/snow-white/index.js'),
   },
+  'flying-monkey': {
+    ...storyMetadata['flying-monkey'],
+    thumbnail: asset('./stories/flying-monkey/thumbnail.webp'),
+    loadModule: () => import('./stories/flying-monkey/index.js'),
+  },
 };
 
 for (const [id, story] of Object.entries(stories)) story.titles = storyTitles[id];
