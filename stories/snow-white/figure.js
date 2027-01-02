@@ -27,7 +27,7 @@ const toward = (from, to, step) => from + Math.max(-step, Math.min(step, to - fr
 
 /** `look.channels` adds channels of its own (a salute, watering), which its `pose` acts. */
 export function createFigure(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, sound = () => {}, ...options } = {}) {
-  const { height, headSize = 1.2, holds = false } = look, k = height / 1.82, names = [...POSES, ...(look.channels ?? [])];
+  const { height, headSize = 1.2, holds = false } = look, k = height / 1.82, legs = look.body?.legLength ?? 1, names = [...POSES, ...(look.channels ?? [])];
   const rig = createHumanoidCharacter({ version: 1, id: look.id, body: { height, headSize, preset: look.preset ?? 'female', ...look.body },
     skin: { color: look.skin }, face: { preset: 'round', expression: 'smile', eyeSize: 1.15, ...look.face }, hair: look.hair, clothing: look.clothing });
   const object = addGroup(THREE, parent, look.name, x, 0, z, yaw), body = addGroup(THREE, object, `${look.name} body`);
@@ -35,7 +35,7 @@ export function createFigure(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, 
   const joint = name => rig.joints.get(name), gear = look.dress({ THREE, kit, joint, rig, k, head: k * headSize, options }) ?? {};
   const turn = createRigRotator(rig), face = createNpcFace(rig, { initialPhase: 1 + x * 1.7 + z });
   const travel = createTravel({ x, z, yaw }, [...names, 'look']), mover = createTravelMover(object, { x, z, yaw }), gait = createWalkCycle({ rate: 7 });
-  const stepping = TAU / (.78 * height * (gear.skirt ? .84 : 1)), was = new THREE.Vector3(NaN, 0, 0);
+  const stepping = TAU / (.78 * height * legs * (gear.skirt ? .84 : 1)), was = new THREE.Vector3(NaN, 0, 0);
   const hit = createHitBox(THREE, object, { radius: height * .36, y: height * .53, name: `${look.name} hit area` });
   const wanted = Object.fromEntries(names.map(name => [name, 0])), shown = { ...wanted }, reactions = look.reactions ?? [['wave', 'hello']];
   const tap = createTapReaction({ duration: REACTION, variations: reactions.length,
@@ -67,7 +67,7 @@ export function createFigure(THREE, parent, kit, look, { x = 0, z = 0, yaw = 0, 
       const pace = walk > .05 && moved > .05 && moved < 6 ? min(11, max(3.6, moved * stepping)) - 7 : 0; extra += (pace - extra) * min(1, step * 5);
       sway = sway + (walk - sway) * min(1, step * 3); glance += (travel.look * weight - glance) * min(1, step * 5);
       const still = (1 - walk) * awake, beat = sin(swing * .8) * dance, breath = sin(time * 1.9);
-      const bend = 1.5 * kneel + .5 * curtsy, thigh = -.28 * curtsy, drop = (SHIN * (1 - cos(bend + thigh)) + FOOT * kneel + .389 * (1 - cos(thigh))) * k;
+      const bend = 1.5 * kneel + .5 * curtsy, thigh = -.28 * curtsy, drop = (SHIN * (1 - cos(bend + thigh)) + FOOT * kneel + .389 * (1 - cos(thigh))) * k * legs;
       const lie = smooth(sleep);
       body.rotation.y = PI / 2 * lie; // on her back, once the scene lays her down
       body.position.set(-(look.lie ?? 0) * lie, walkPose(turn, gait.update(step, walk, extra), walk, { hip: .42, knee: .42, armFree: 0 }) + .008 * breath * still - drop + .045 * Math.abs(beat), 0);

@@ -50,9 +50,12 @@
 - Bangunan tidak melempar bayangan (`keep`), supaya ruangan tidak gelap. Pintu membuka ke luar sampai sisi kanan: jangan taruh benda di sana.
 - Sapu mengikuti socket tangan Putri Salju; dasarnya tetap di atas lantai.
 ### Scene 5: The Seven Dwarfs (`seven-dwarfs`)
-- `dwarfs.js`: tujuh desain asli (Oak, Pip, Flint, Moss, Berry, Pebble, Spark), proporsi dan kostum berbeda, rig humanoid bersama. Gunakan kembali karakter yang sama tanpa `mining` di pondok/perayaan/AR; kanal travel bisa berjalan, melambai, bekerja atau menari.
-- `crystal-mine.js`: lembah pegunungan, portal tambang tiga dimensi, kristal instanced, rel dan gerobak bergerak. Bukaan tambang di belakang orbit, area kerja rendah dan tersusun mengelilingi pusat kamera. Tujuh kurcaci sama-sama tokoh utama (pengecualian aturan ukuran karakter utama).
-- Akhir cinematic adalah para kurcaci bersiap pulang, pertemuan dengan Snow White dilanjutkan di scene 6.
+- Film baru (11 kalimat): perkenalan dengan nama, gerobak penuh, pulang berbaris saat matahari terbenam. Ketukan kurcaci memakai close-up; gerobak memutar adegannya.
+- `dwarfs.js`: tujuh desain asli (Oak, Pip, Flint, Moss, Berry, Pebble, Spark) di atas `figure.js`; topi, janggut, pakaian dan pekerjaan berbeda. Opsi `mining` (alat di tangan kanan),
+  `dinner` (sendok), `watching`, `celebrating`. Saluran tambahan: `work`, `sit`, `eat`, `watch`, `hope`. Melambai dengan tangan kanan, kecuali memegang barang.
+- Batas AR 300 mesh dan 65.000 segitiga untuk tujuh kurcaci: hitung ulang sebelum menambah detail.
+- `crystal-mine.js`: lembah, portal tambang, rel, halaman kerja (`Mine yard props`, satu mesh). Benda tinggi di luar orbit. Tanah naik di luar radius 13: barisan harus tetap di dalamnya.
+- Tujuh kurcaci sama-sama tokoh utama (pengecualian ukuran tokoh utama).
 ### Scene 6: Dinner at the Cottage (`cottage-dinner`)
 - Pondok asli dengan varian meja makan lebih lebar; tujuh kursi, tujuh mangkuk sup, roti dan teko. Lima kurcaci duduk dan makan menggunakan pose sendi `sit` dan `eat`; Moss dan Berry menari di sisi depan yang lapang. Setelah cinematic, klik instrumen untuk mengulang tarian.
 - Gunakan `dinner:true` hanya untuk kostum tanpa alat tambang beserta sendok dan pose makan; varian dasar Scene 4–5 tetap tidak berubah.

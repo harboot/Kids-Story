@@ -70,7 +70,7 @@ test('AR contains only the seven dwarfs in a compact group, with each shadow fla
 });
 test('automatic greetings and dance animate smoothly, repeat, and respect reduced motion', () => {
   const { object, content, find, run, cues } = setup();
-  const hero = find('Oak'), elbow = hero.getObjectByName('leftShoulder'), hip = find('Oak').getObjectByName('leftHip');
+  const hero = find('Oak'), elbow = hero.getObjectByName('rightShoulder'), hip = find('Oak').getObjectByName('leftHip');
   const before = elbow.quaternion.clone(); run(1.6); assert.ok(elbow.quaternion.angleTo(before) > .2);
   run(11.2); const hipStart = hip.quaternion.clone(); let changed = 0;
   const joints = []; object.traverse(node => { if (!node.isMesh) joints.push(node); });
@@ -87,16 +87,16 @@ test('automatic greetings and dance animate smoothly, repeat, and respect reduce
 });
 test('a ray tap greets the selected character, repeats smoothly, and empty floor is ignored', () => {
   const { object, content, find, run, cues } = setup(() => true);
-  const hit = find('Oak').getObjectByName('Hit area');
-  const dwarf = find('Moss'), dHit = dwarf.getObjectByName('Hit area');
+  const hit = find('Oak hit area');
+  const dwarf = find('Moss'), dHit = find('Moss hit area');
   function tap(target) {
     object.updateMatrixWorld(true);
     const aim = target.getWorldPosition(new THREE.Vector3());
     const eye = aim.clone().add(new THREE.Vector3(0, 1, 1));
     return content.tap(new THREE.Raycaster(eye, aim.clone().sub(eye).normalize()));
   }
-  const arm = find('Oak').getObjectByName('leftShoulder'), q = arm.quaternion.clone();
-  const dwarfArm = dwarf.getObjectByName('leftShoulder'), q2 = dwarfArm.quaternion.clone();
+  const arm = find('Oak').getObjectByName('rightShoulder'), q = arm.quaternion.clone();
+  const dwarfArm = dwarf.getObjectByName('rightShoulder'), q2 = dwarfArm.quaternion.clone();
   assert.ok(tap(hit)); run(.9);
   assert.ok(arm.quaternion.angleTo(q) > .6 && dwarfArm.quaternion.angleTo(q2) < .1);
   assert.ok(tap(hit)); run(.8); assert.ok(arm.quaternion.angleTo(q) > .6);
