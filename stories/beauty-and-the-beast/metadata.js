@@ -1,7 +1,7 @@
 import {completeStoryMetadata} from '../../core/story-reading.js';
 export const scenes=Object.freeze([Object.freeze({
   id:'belles-village',title:"Belle’s Village",
-  text:'Belle lived with her father in a cheerful village, and she loved stories more than anything. One morning, Father had to go on a long journey. “What shall I bring you?” he asked. “Only a rose,” said Belle.',
+  text:'Belle lived with her father in a cheerful village, and she loved stories more than anything. One morning, Father had to go on a long journey. Belle asked him to bring her only a rose.',
   narration:[
     'This is Belle. She lives with her father in a cheerful village.',
     'She loves books so much that she reads while she walks. “Oh! Good morning, pigeons!”',
@@ -49,7 +49,7 @@ export const scenes=Object.freeze([Object.freeze({
   ]
 }),Object.freeze({id:'belle-meets-the-beast',
   "title": "Belle Meets the Beast",
-  "text": "Belle went back to the castle with her father. She was not afraid of the Beast. “Please let my father go home,” she said. “I will stay with you.”",
+  "text": "Belle went back to the castle with her father, and she was not afraid of the Beast. “Please let my father go home,” she said. “I will stay with you.”",
   "narration": [
     "Father told Belle everything. “Then I am coming with you,” she said.",
     "At the end of the road stood a tall iron gate.",

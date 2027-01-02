@@ -91,7 +91,7 @@ export const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'cottage-dinner',
   title: 'Dinner at the Cottage',
-  text: 'The seven dwarfs came home and found Snow White asleep. “Stay here with us!” they said. They shared hot soup and bread, and then there was music and dancing. Oak warned her never to open the door to strangers.',
+  text: 'The seven dwarfs came home and found Snow White asleep, and they asked her to stay. They shared hot soup and bread, and then there was music and dancing. Oak warned her never to open the door to strangers.',
   narration: [
     "When it was dark, the seven dwarfs came home.",
     "“Who has swept our floor?” whispered Oak.",
@@ -156,7 +156,7 @@ export const scenes = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'happily-ever-after',
   title: 'Happily Ever After',
-  text: 'The prince and the seven dwarfs brought Snow White home to the royal garden. Each friend laid a flower beside her, and the magic spell finally faded. She opened her eyes and thanked them all. Together they danced under falling petals and lived happily ever after.',
+  text: 'The prince and the seven dwarfs brought Snow White home to the royal garden. Each friend laid a flower beside her, and the magic spell finally faded. She opened her eyes, and together they danced under falling petals and lived happily ever after.',
   narration: [
     "The prince and the dwarfs brought Snow White home to the royal garden.",
     "Each friend laid a flower beside her.",

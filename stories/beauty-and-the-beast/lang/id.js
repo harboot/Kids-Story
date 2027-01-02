@@ -2,7 +2,7 @@ export default {
   title:'Si Cantik dan Si Buruk Rupa',canvasLabel:'Dongeng 3D interaktif Si Cantik dan Si Buruk Rupa',
   scenes:{'belles-village':{
     title:'Desa Belle',
-    text:'Belle tinggal bersama ayahnya di sebuah desa yang ceria, dan ia sangat menyukai cerita. Suatu pagi, Ayah harus pergi jauh. “Kau mau oleh-oleh apa?” tanya Ayah. “Setangkai mawar saja,” jawab Belle.',
+    text:'Belle tinggal bersama ayahnya di sebuah desa yang ceria, dan ia sangat menyukai cerita. Suatu pagi, Ayah harus pergi jauh. Belle hanya minta dibawakan setangkai mawar.',
     narration:[
       'Inilah Belle. Ia tinggal bersama ayahnya di sebuah desa yang ceria.',
       'Ia sangat suka buku, sampai-sampai membaca sambil berjalan. “Oh! Selamat pagi, merpati!”',
@@ -50,7 +50,7 @@ export default {
   ]
   },'belle-meets-the-beast':{
   "title": "Belle Bertemu Si Buruk Rupa",
-  "text": "Belle kembali ke kastil bersama ayahnya. Ia tidak takut pada si Buruk Rupa. “Biarkan Ayah pulang,” katanya. “Aku yang akan tinggal di sini.”",
+  "text": "Belle kembali ke kastil bersama ayahnya, dan ia tidak takut pada si Buruk Rupa. “Biarkan Ayah pulang,” katanya. “Aku yang akan tinggal di sini.”",
   "narration": [
     "Ayah menceritakan semuanya. “Kalau begitu, aku ikut,” kata Belle.",
     "Di ujung jalan berdiri gerbang besi yang tinggi.",
