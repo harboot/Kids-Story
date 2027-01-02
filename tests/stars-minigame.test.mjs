@@ -8,10 +8,11 @@ import * as eggs from '../minigames/eggs/game.js';
 import * as gardener from '../minigames/gardener/game.js';
 import * as traffic from '../minigames/traffic/game.js';
 import * as cleanup from '../minigames/cleanup/game.js';
+import * as animals from '../minigames/animals/game.js';
 import en from '../core/lang/en.js';
 import id from '../core/lang/id.js';
 
-const GAMES = { faucet, eggs, gardener, traffic, cleanup }, D = 1 / 30;
+const GAMES = { faucet, eggs, gardener, traffic, cleanup, animals }, D = 1 / 30;
 const dice = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 /** see: seconds to notice a thing; tap: between taps; miss: share of missed taps; hand: units a second; drag: seconds to find and carry a toy. Estimates. */
 const SMALL = { see: 1.2, tap: .6, miss: .15, hand: 7, drag: 4.5 }, BIG = { see: .65, tap: .32, miss: .06, hand: 16, drag: 2.2 };
@@ -54,6 +55,15 @@ const ROUNDS = {
     return { game, count: () => game.saved, act: child && (() => {
       if ((wait -= D) > 0 || toy >= cleanup.TOYS) return;
       wait = child.drag * (.7 + .6 * random()); game.take(toy); if (game.drop(random() > child.miss ? cleanup.kindOf(toy) : null) === 'store') toy++;
+    }) };
+  },
+  animals(seed, child, random) {
+    const game = animals.createFeedingGame({ random: dice(seed) }), { FOODS } = animals; let wait = null;
+    return { game, count: () => game.fed, act: child && (() => {
+      if (game.phase !== 'ask') { wait = null; return; }
+      wait ??= child.see * (.7 + .6 * random());
+      if ((wait -= D) > 0) return;
+      const right = game.line[0].food; game.feed(random() > child.miss ? right : FOODS[(FOODS.indexOf(right) + 1) % FOODS.length]);
     }) };
   },
 };
@@ -121,7 +131,7 @@ test('every game uses the shared stars and has their words', () => {
     for (const words of [en, id]) {
       for (const key of ['counted', 'result']) assert.ok(words[`${name}.${key}`], `${name}.${key}`);
       assert.ok(words[name + '.instructions'].includes('{goal}'));
-      for (const [, key] of (page + html).matchAll(/["']((?:minigame|faucet|eggs|gardener|traffic|cleanup)\.[\w.]+)["']/g)) assert.ok(words[key], key);
+      for (const [, key] of (page + html).matchAll(/["']((?:minigame|faucet|eggs|gardener|traffic|cleanup|animals)\.[\w.]+)["']/g)) assert.ok(words[key], key);
     }
   }
 });

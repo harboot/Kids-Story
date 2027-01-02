@@ -36,6 +36,7 @@ button skips a film, in every game.
 | Little Gardener | 40 s | 8, 14, 19 flowers | more flowers wilt at once, and sooner |
 | Traffic Helper | 40 s | 10, 17, 23 of 26 cars | cars come closer together, first one and later three in a row from a side |
 | Clean Up Time | 60 s | 10, 17, 24 of 32 toys | two kinds lie on top; below all four are mixed and hidden |
+| Feed the Animals | 40 s | 12, 16, 19 animals | four kinds of animals, then six, then eight; they come and eat faster |
 
 User approval 2027-01-02: test Stop the Splash! on its own route, `/minigames/faucet/`
 (now also linked from the homepage). Its page module is a bundle entry. The page uses the
@@ -57,7 +58,7 @@ after the prototype is tested by the user. Keep the mini-game's code isolated fr
 ## A tap brings the camera closer (user, 2027-01-02)
 
 - Stop the Splash 20%, Little Gardener 12%, Traffic Helper 10%: `TAP_PUSH` beside each game's poses, `createPush` in
-  `shared/cinema.js`. Not in Catch the Eggs: all hens must stay in view.
+  `shared/cinema.js`. Not in Catch the Eggs (all hens must stay in view) and not in Feed the Animals (the animal eats far from the tapped food).
 - The camera never turns or shakes: what was tapped stays under the finger, tap areas follow the picture, and everything
   that can be tapped stays in view on a phone. Off with reduced motion.
 
@@ -137,3 +138,19 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 - The heaps lie four by two on wide screens and two by four on upright ones (`heapAt`), so `place()` must follow every change
   between them. Keep the back row clear of the boxes: a toy let go over a box's column counts (`boxUnder`).
 - Toys move, so shadows are live (`core/shadow-clock.js`). `thumbnail.webp` is a polished illustration based on the game's own scene, not the generic menu artwork.
+
+## Feed the Animals (`minigames/animals/`; user, 2027-01-02)
+
+- User: a 3D animal farm; animals come one by one and ask for food; four foods at the bottom, tap one (never drag). Right: it eats
+  in a funny way, is glad and leaves. Wrong: it shakes its head and the child tries again. 40 s to the end, at least 12 animals.
+- User's pairs: rabbit and greens, chicken and grain, cow and grass, cat and fish. Chosen by Claude, the user may change it: duck (grain) and
+  sheep (grass) join after 10 s, tortoise (greens) and heron (fish) after 20 s (`ANIMALS` in `game.js`).
+- Only the first four animals show their food in a bubble. Never mark the right food later, also not after a wrong one.
+- A right food counts at the tap. A tap while an animal still steps forward is kept until it is there; taps while it eats or
+  shakes its head do nothing, so tapping all foods in turn is slow.
+- The next animals wait in line in view, so an older child can think ahead. Two actors of each kind (`scene.js`) are enough because the
+  same animal never comes twice in a row. A visitor keeps its actor until it has left.
+- `createAnimal` gives every animal the same parts (head, jaw, cheeks, arms, tail, `mouth`), and `pose` moves them all. A new animal needs
+  only a model, a pair in `ANIMALS`, a place in `PARTY`, a voice in `sounds.js`.
+- Shadows are drawn once; animals have soft discs. Keep the line's path, the front and the way out to the right free (`clear` in `farm.js`).
+- `thumbnail.webp` is made from the game's own scene.
