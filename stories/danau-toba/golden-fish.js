@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { AR_FISH_LENGTH, createGoldenFishModel } from './ar-fish.js';
 
 export function createGoldenFish(THREE, scene, { mesh, round, facet, matte }, name = 'Golden fish') {
   const fish = addGroup(THREE, scene, name);
@@ -12,4 +13,13 @@ export function createGoldenFish(THREE, scene, { mesh, round, facet, matte }, na
     mesh(facet, fin, -.09, -.05, side * .159, .15, .069, .049, fish).rotation.z = -.34;
   }
   return fish;
+}
+
+/** The golden fish as an actor of the film: the rounder model of the AR view, nose to +x. */
+export function createFishActor(THREE, parent, { size = 1.5, name = 'Golden fish' } = {}) {
+  const object = addGroup(THREE, parent, name), model = createGoldenFishModel(THREE, object); object.scale.setScalar(size); model.mesh.name = 'Golden fish body';
+  // `flap` 0..1: from calm breathing to a strong wriggle; the body bends by `curl`.
+  return { object, pose(time, { flap = 0, curl = 0 } = {}) {
+    model.pose({ swim: time * (3 + 6 * flap), beat: time * (4 + 6 * flap), at(along, p) { const u = along - AR_FISH_LENGTH * .42, bend = curl * u * 2.4; p.x = -u; p.y = -curl * u * u * 2; p.z = 0; p.tx = Math.cos(bend); p.ty = Math.sin(bend); p.tz = 0; } });
+  } };
 }

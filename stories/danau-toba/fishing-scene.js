@@ -1,299 +1,137 @@
-import { createFishingFilm, fishingStoryAt } from './fishing-watch.js';
 import { addGroup } from '../../core/geometry.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
-import { createSceneKit } from '../../core/scene-kit.js';
-import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
-import { createStorySound } from './audio.js';
-import { MUSIC } from './music.js';
-import { createValleyCharacter } from './characters.js';
-import { metadata } from './metadata.js';
-import { createGoldenFish } from './golden-fish.js';
-import { createRiverGarden } from './river-garden.js';
-import { createValley, hillHeight, riverCenter, fishingRiverLevel as riverLevel, valley } from './valley.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { hold, smooth, span } from '../../core/story-timeline.js';
+import { wonderPlan } from '../../core/story-stage.js';
+import { stage } from './cast.js';
+import { createFishActor } from './golden-fish.js';
+import { bankX, createHighlands, riverGround, WATER } from './highlands.js';
+import { createButterflyFlowers, createCrab, createFrog, createKingfisher } from './riverside.js';
 
-// Scene 1: Toba lives alone. On a misty morning at a quiet forest river he casts,
-// waits, and lands a shining golden fish in his basket, then turns to look at it.
-export const FISHING_STEPS = Object.freeze({
-  cast: [1.8, 3.0], wait: [3.0, 4.6], bite: [4.6, 5.5], land: [5.5, 6.8], turn: [6.8, 7.7], marvel: [7.6, 10.4], settle: 10.9,
-});
-const S = FISHING_STEPS;
-const [bankX, bankZ] = valley.bank;
-export const FISHING_LAYOUT = Object.freeze({
-  toba: { x: bankX - .69, z: bankZ, yaw: 1.08, turned: .62 },
-  float: { x: 1.77, z: .88 },
-  basket: { x: -.58, z: 1.32 },
-});
-const L = FISHING_LAYOUT;
-const FLIGHT_YAW = Math.atan2(-(L.basket.z - L.float.z), L.basket.x - L.float.x);
-export const FISHING_POSE = { position: [3.9, 2.85, 6.2], target: [-.05, .9, .75] };
-// Shots: the lonely misty river with Toba small on the bank; close on him as he casts;
-// Toba and the float together while he waits; closer as the fish bites and he pulls (his
-// face visible); following the fish into the basket; then close on his smile.
-// The float's story tap replays the bite and the catch from the waiting float.
-const REPLAY_FROM = 3.8;
-export const CATCH_REPLAY = Object.freeze({
-  duration: S.settle - REPLAY_FROM, fromPose: true, absolute: true,
-  keys: [
-    { t: .3, look: [.45, .4, .8], angle: 1.0, distance: 4.4, height: 1.0 },
-    { t: 1.4, look: [.2, .8, .8], angle: .9, distance: 3.6, height: .6 },
-    { t: 2.8, look: [-.45, .75, 1.2], angle: .7, distance: 3.2, height: .8 },
-    { t: 4.3, look: [-.8, 1.2, 1.0], angle: .62, distance: 2.5, height: .35 },
-    { t: 5.8, look: [-.75, 1.15, 1.0], angle: .55, distance: 2.8, height: .45 },
+// Scene 1, "The Golden Fish": Toba lives alone. One misty morning he walks to the river with his
+// rod and his basket, waits with a frog for company, and lands a golden fish. A tap on him: the
+// fish hops back into the river, and he has to catch it all over again.
+export const fishingGround = riverGround;
+const clamp01 = v => Math.max(0, Math.min(1, v));
+export const FISHING_LAYOUT = Object.freeze({ toba: Object.freeze({ x: .3, z: .9, yaw: 1.5 }), float: Object.freeze([2.75, 1.05]), basket: Object.freeze([.2, 2.05]), fishing: 1.5 });
+const L = FISHING_LAYOUT, [FX, FZ] = L.float, [BX, BZ] = L.basket, INSIDE = .3, LYING = Math.atan2(-(BZ - FZ), BX - FX);
+export const FISHING_POSE = Object.freeze({ position: [4.5, 2.75, 6.5], target: [.55, 1, 1] });
+/** The film's chapters, in seconds. */
+export const FISHING_FILM = Object.freeze({ walk: 0, arrive: 7, lift: 14, cast: 20, wait: 27, nibble: 34, bite: 40, land: 46, kneel: 54, marvel: 61, care: 68, end: 76 });
+const F = FISHING_FILM;
+// Flights of the fish: river to basket, 1.3 s; the wonder starts with one the other way.
+const LANDS = [F.land + .6, F.land + 1.9];
+const W = Object.freeze({ out: [.5, 1.6], fling: [2.1, 3.1], dunk: 4.6, lands: [5.6, 6.9], end: 9.6 });
+export const CATCH_REPLAY = wonderPlan(W.end, { t: 1.2, look: [1.1, .8, 1.3], angle: .55, distance: 5, height: 1.5 }, { t: 4.4, look: [1.3, .9, 1.1], angle: .75, distance: 5, height: 1.4 }, { t: 7, look: [.5, 1.05, 1.4], angle: .6, distance: 4, height: 1 }, { t: 8.6, look: [.35, 1.15, 1.4], angle: .55, distance: 3.9, height: .9 });
+
+const FILM = {
+  end: F.end, captions: [F.walk, F.arrive, F.lift, F.cast, F.wait, F.nibble, F.bite, F.land, F.kneel, F.marvel, F.care],
+  shots: [
+    [F.walk, [-.1, 1.15, -2.8], .5, 6.6, 1.5], [F.arrive, [.45, 1.05, .9], .85, 4.5, 1], [F.lift, [.35, 1.4, .9], 1.15, 3.4, .5], [F.cast, [1.1, 1.1, .9], .45, 5.8, 1.5], [F.wait, [.95, .75, .45], .75, 4.5, 1.2],
+    [F.nibble, [2.6, -.35, 1.1], .5, 3, 1.5], [F.bite, [1.15, .85, .9], .6, 4.6, 1.2], [F.land, [1, .95, 1.4], .7, 4.8, 1.2], [F.kneel, [.2, .8, 1.55], .95, 3.1, .8], [F.marvel, [.25, .75, 1.7], 1.25, 2.6, .8], [F.care, [.25, .85, 1.55], .6, 3.4, .8],
   ],
-});
-export const fishingGround = (x, z) => hillHeight(x, z);
+  marks: { toba: [
+    { at: 0, x: bankX(-7.5, .95), z: -7.5, yaw: .1 }, { at: .1, to: 7.4, x: bankX(-1.1, .85), z: -1.1, yaw: .2, via: [[bankX(-5, .95), -5], [bankX(-3, .95), -3]] },
+    { at: F.arrive, x: bankX(-.9, .8), z: -.9, yaw: .25 }, { at: F.arrive + .1, to: F.arrive + 2.7, x: L.toba.x, z: L.toba.z, yaw: .2 }, { at: F.arrive + 5, yaw: 1.1 },
+    { at: F.lift, x: L.toba.x, z: L.toba.z, yaw: L.fishing }, { at: F.kneel, x: .1, z: 1.3, yaw: .25 },
+  ] },
+  poses: { toba: {
+    shoulder: [[-2, F.arrive + 5.4, .9]], kneel: [[F.arrive + 2.7, F.arrive + 4.9, .8, .75], [F.kneel + .5, F.end + 2, 1]], gaze: [[F.arrive + 5.3, F.lift, .8, .4]], look: [[2, 5.4, 1, .6], [F.wait + 1.6, F.wait + 5.6, .9, -.55]],
+    rod: [[F.lift - 2, F.kneel, .7]], fling: [[F.lift + 2.4, F.cast + 1.1, .55, .45], [F.cast - .4, F.cast + 1.6, .6]], pull: [[F.bite + .8, LANDS[0] + .5, .5]], wow: [[F.bite + .7, F.bite + 4], [LANDS[1], F.kneel + 3], [F.marvel, F.marvel + 3]],
+    joy: [[F.wait + 2, F.nibble], [F.kneel + 3, F.marvel], [F.marvel + 3, F.end + 1]], sad: [[F.arrive + 5, F.lift + 1]], lean: [[F.nibble, F.bite + .6, .8, .5], [F.kneel + 1.5, F.care, 1, .8]], talk: [[F.marvel + 1.4, F.marvel + 5.8, .5], [F.care + .8, F.care + 5.5, .5]], heart: [[F.care + 1.2, F.care + 5.6, .8]], nod: [[F.care + 4, F.end, .7, .6]],
+  } },
+  cues: [[2, 'songbirds'], [F.arrive + 3, 'greet'], [F.cast + 1.7, 'paddle'], [F.cast + 2.9, 'puddle'], [F.wait + 1.4, ({ set }) => set.frog.hop()], [F.wait + 4.2, ({ set }) => { if (!set.bird.dive.active) set.bird.dive.start(); }], [F.nibble + .8, 'puddle'], [F.nibble + 3, 'puddle'], [F.bite + .4, 'splash'], [LANDS[0], 'splash'], [LANDS[1], 'magic'], [F.marvel + 1, 'lotus'], [F.care + 1.2, 'promise'],
+    ...[0, 2.6, F.marvel - F.land, F.care - F.land + 2].map(at => [LANDS[1] + (at < 5 ? at : at - 1.9), ({ sparkle }) => sparkle(BX, .6, BZ, { amount: 13, spread: .55, tint: 0xffd873 })])],
+};
 
-export function createFishingScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const { mesh, round, facet, box, matte } = kit;
-  const sound = createStorySound(audio);
-  const { sun, hemisphere } = createValley(THREE, scene, kit, { lowerRiver: true, forest: true });
-  // A soft misty morning: pale sky, close fog and low warm sun.
-  scene.background.setHex(0xd6e4dc);
-  scene.fog = new THREE.Fog(0xd6e4dc, 9, 38);
-  sun.color.setHex(0xffe0b8);
-  sun.intensity = 1.7;
-  sun.position.set(-10, 7, 5);
-  hemisphere.intensity = 1.65;
-  const garden = createRiverGarden(THREE, scene, kit, sound, reducedMotion);
-  const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: L.toba.x, z: L.toba.z, yaw: L.toba.yaw, animateFace: true });
+/** Rod, line, float, basket and the fish, all told by one state. */
+function createTackle({ THREE, scene, kit, sound, actors: { toba }, sparkle }) {
+  const { mesh, round, matte } = kit, V = () => new THREE.Vector3();
+  const float = addGroup(THREE, scene, 'Fishing float', FX, WATER, FZ), red = matte(0xe0483c), cream = matte(0xfff0cc);
+  mesh(round, red, 0, .14, 0, .12, .1, .12, float); mesh(round, cream, 0, .06, 0, .128, .085, .128, float); mesh(new THREE.CylinderGeometry(.014, .014, .2, 5), matte(0x5a4230), 0, .27, 0, 1, 1, 1, float);
+  const basket = addGroup(THREE, scene, 'Toba’s fish basket', BX, 0, BZ), straw = [0xd0a262, 0xb07f46, 0xe0bb7c];
+  mesh(new THREE.CylinderGeometry(.43, .33, .4, 16, 1, true), new THREE.MeshLambertMaterial({ color: straw[0], side: THREE.DoubleSide, flatShading: true }), 0, .21, 0, 1, 1, 1, basket); mesh(new THREE.CylinderGeometry(.33, .33, .03, 16), matte(straw[1]), 0, .02, 0, 1, 1, 1, basket); mesh(new THREE.CylinderGeometry(.385, .385, .02, 16), matte(0x6fb6bc), 0, .24, 0, 1, 1, 1, basket);
+  for (let i = 0; i < 4; i++) mesh(new THREE.TorusGeometry(.345 + i * .028, .022, 5, 18), matte(straw[i % 2 ? 1 : 2]), 0, .06 + i * .115, 0, 1, 1, 1, basket).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rib = mesh(kit.box, matte(straw[1]), Math.sin(a) * .385, .21, Math.cos(a) * .385, .03, .4, .016, basket); rib.rotation.set(.25, a, 0, 'YXZ'); }
+  for (const s of [-1, 1]) mesh(new THREE.TorusGeometry(.1, .018, 5, 10, Math.PI), matte(straw[1]), s * .43, .4, 0, 1, 1, 1, basket).rotation.y = Math.PI / 2;
+  const rod = addGroup(THREE, scene, 'Bamboo fishing rod'), N = 6, LONG = 2.5, tones = [0xcdb26c, 0xb89a55].map(matte);
+  const sections = Array.from({ length: N }, (_, i) => { const r = .032 - i * .0042, shaft = mesh(new THREE.CylinderGeometry(r - .004, r, 1, 7), tones[i % 2], 0, 0, 0, 1, 1, 1, rod); shaft.name = 'Bamboo rod section'; return shaft; });
+  const points = new Float32Array(12 * 3), lineShape = new THREE.BufferGeometry(); lineShape.setAttribute('position', new THREE.BufferAttribute(points, 3).setUsage(THREE.DynamicDrawUsage));
+  const line = new THREE.Line(lineShape, new THREE.LineBasicMaterial({ color: 0x5b5545 })); line.name = 'Fishing line'; line.frustumCulled = false; scene.add(line);
+  const fish = createFishActor(THREE, scene), ring = (i, mat) => { const one = mesh(new THREE.TorusGeometry(1, .035, 4, 26).rotateX(Math.PI / 2), mat, FX, WATER + .02, FZ, .1, 1, .1, scene); one.name = `Fishing ripple ${i}`; return one; };
+  const foam = new THREE.MeshBasicMaterial({ color: 0xeefaf4, transparent: true, opacity: .6, depthWrite: false }), rings = [0, 1, 2].map(i => ring(i, foam));
+  const drops = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0xc4eef0 }), 16), dummy = new THREE.Object3D(); drops.name = 'Splash droplets'; drops.frustumCulled = false; scene.add(drops);
+  const back = V(), front = V(), dir = V(), lay = V(), from = V(), to = V(), step = V(), tip = V(), end = V(), up = new THREE.Vector3(0, 1, 0), hooked = V();
 
-  const float = addGroup(THREE, scene, 'Fishing float', L.float.x, riverLevel + .04, L.float.z);
-  mesh(round, matte(0xc84b43), 0, .1, 0, .101, .086, .101, float);
-  mesh(round, matte(0xffe5af), 0, .036, 0, .114, .071, .114, float);
-  const floatHit = createHitBox(THREE, float, { radius: .43, y: .04 });
-  const fish = createGoldenFish(THREE, scene, kit);
-  const gold = matte(0xffbd45);
-
-  // A woven basket on the bank catches the fish.
-  const basket = addGroup(THREE, scene, 'Toba’s fish basket', L.basket.x, 0, L.basket.z);
-  const weave = [0xb58a52, 0x9c7443].map(matte);
-  mesh(new THREE.CylinderGeometry(.34, .25, .32, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0xb58a52, side: THREE.DoubleSide }), 0, .16, 0, 1, 1, 1, basket);
-  mesh(new THREE.CylinderGeometry(.25, .25, .03, 10), weave[1], 0, .015, 0, 1, 1, 1, basket);
-  for (let i = 0; i < 3; i++) mesh(new THREE.TorusGeometry(.26 + i * .04, .016, 4, 14), weave[i % 2], 0, .06 + i * .11, 0, 1, 1, 1, basket).rotation.x = Math.PI / 2;
-  const basketHit = createHitBox(THREE, basket, { radius: .5, y: .2 });
-
-  const rod = addGroup(THREE, scene, 'Bamboo fishing rod');
-  const bamboo = [0xb6a16b, 0xc6ae76].map(matte);
-  const sections = Array.from({ length: 4 }, (_, i) => {
-    const shaft = mesh(new THREE.CylinderGeometry(.023 - i * .0035, .027 - i * .0035, 1, 8), bamboo[i % 2], 0, 0, 0, 1, 1, 1, rod);
-    shaft.name = 'Bamboo rod section';
-    return shaft;
-  });
-  // After the catch the rod rests on the bank.
-  const restingRod = addGroup(THREE, scene, 'Resting bamboo rod', L.toba.x - .25, .04, L.toba.z - .45, -.35);
-  mesh(new THREE.CylinderGeometry(.018, .026, 1.9, 8), bamboo[0], 0, 0, 0, 1, 1, 1, restingRod).rotation.z = Math.PI / 2 - .04;
-  const linePoints = new Float32Array(9 * 3);
-  const lineGeometry = new THREE.BufferGeometry();
-  lineGeometry.setAttribute('position', new THREE.BufferAttribute(linePoints, 3).setUsage(THREE.DynamicDrawUsage));
-  const line = new THREE.Line(lineGeometry, new THREE.LineBasicMaterial({ color: 0x534f40 }));
-  line.name = 'Fishing line';
-  line.frustumCulled = false;
-  scene.add(line);
-  const up = new THREE.Vector3(0, 1, 0);
-  const handPoint = new THREE.Vector3(), rodDirection = new THREE.Vector3();
-  const from = new THREE.Vector3(), to = new THREE.Vector3(), delta = new THREE.Vector3();
-  const lineEnd = new THREE.Vector3(), hook = new THREE.Vector3(), linePoint = new THREE.Vector3();
-
-  function poseRod(cast, lift, tension) {
-    toba.object.updateMatrixWorld(true);
-    toba.hand.getWorldPosition(handPoint);
-    rod.position.copy(handPoint);
-    rodDirection.set(L.float.x - handPoint.x, .80 - 1.04 * cast + .96 * lift, L.float.z - handPoint.z).normalize();
-    from.set(0, 0, 0);
-    sections.forEach((shaft, i) => {
-      const step = (i + 1) / sections.length;
-      to.copy(rodDirection).multiplyScalar(1.77 * step);
-      to.y -= (.10 + .31 * tension) * step * step;
-      delta.subVectors(to, from);
-      shaft.scale.y = delta.length();
-      shaft.quaternion.setFromUnitVectors(up, delta.normalize());
-      shaft.position.copy(from).lerp(to, .5);
-      from.copy(to);
-    });
-    lineEnd.copy(handPoint).add(to);
-    hook.copy(float.position);
-    hook.y += .085;
-    for (let i = 0; i < linePoints.length / 3; i++) {
-      const step = i / (linePoints.length / 3 - 1);
-      linePoint.copy(lineEnd).lerp(hook, step);
-      linePoint.y -= .14 * (1 - tension) * Math.sin(step * Math.PI);
-      linePoints.set([linePoint.x, linePoint.y, linePoint.z], i * 3);
-    }
-    lineGeometry.attributes.position.needsUpdate = true;
+  /** `s`: { grip 0..1 (hands on the rod), rest (the rod lies on the bank), bend, reel 0..1 (the float hangs at the tip), flight -1..1, splash, dunk, catch } */
+  function show(s, time) {
+    scene.updateMatrixWorld(true); toba.rightHand.getWorldPosition(back); toba.leftHand.getWorldPosition(front); const yaw = toba.object.rotation.y;
+    dir.subVectors(front, back).normalize(); lay.set(-.25 * Math.sin(yaw), .62, -.25 * Math.cos(yaw)).normalize().lerp(dir, s.grip).normalize(); dir.copy(lay);
+    if (s.rest) { back.set(-.55, .06, -.35); dir.set(.16, .012, .98).normalize(); }
+    rod.position.copy(back); from.copy(dir).multiplyScalar(-.3); const start = from.clone();
+    sections.forEach((shaft, i) => { const u = (i + 1) / N; to.copy(start).addScaledVector(dir, LONG * u); to.y -= s.bend * u * u; if (!s.rest) { to.x += .25 * s.bend * u * u * Math.sin(yaw); } step.subVectors(to, from); shaft.scale.y = step.length(); shaft.quaternion.setFromUnitVectors(up, step.normalize()); shaft.position.copy(from).lerp(to, .5); from.copy(to); }); tip.copy(back).add(to);
+    // The fish: unseen below, flying in an arc (`flight` 0..1 into the basket), or lying in the basket.
+    const u = s.flight, flying = u > 0 && u < 1; fish.object.visible = u > 0;
+    if (u < 1) { fish.object.position.set(FX + (BX - FX) * u, WATER - .25 + (INSIDE - WATER + .25) * u + 2.5 * 4 * u * (1 - u) * .55, FZ + (BZ - FZ) * u); const slope = (INSIDE - WATER + .25) + 5.5 * (1 - 2 * u), lying = smooth((u - .7) / .3); fish.object.rotation.set(0, LYING + (s.way < 0 ? Math.PI * smooth((1 - u) * 1.5) : 0) + .1 * Math.sin(time * .8) * lying, (s.way < 0 ? -1 : 1) * .8 * Math.atan(slope / 2.7) * (1 - lying) + .22 * lying); }
+    else { fish.object.position.set(BX, INSIDE + .07 + .05 * Math.sin(time * 2) + .28 * Math.abs(Math.sin(s.flop * Math.PI * 3)) * (1 - s.flop) * (s.flop > 0), BZ); fish.object.rotation.set(0, LYING + .1 * Math.sin(time * .8), .22 + .25 * Math.sin(s.flop * Math.PI * 6) * (1 - s.flop)); }
+    fish.pose(time, { flap: flying ? 1 : s.flop > 0 ? 1 : .15, curl: flying ? .5 * Math.sin(time * 14) : .12 * Math.sin(time * 1.7) });
+    // The float on the water, swinging out on the line, or pulled along by the fish.
+    const bob = .03 * Math.sin(time * 2.6), hang = end.set(tip.x, Math.max(.55, tip.y - .75), tip.z + .06 * Math.sin(time * 2));
+    float.position.set(FX, WATER + bob - .24 * s.dunk - .09 * s.nibble, FZ); hooked.copy(fish.object.position).y += .5;
+    if (flying && s.way > 0) float.position.lerp(hooked, smooth(Math.min(1, u * 4)));
+    if (s.reel > 0) { const r = s.reel; float.position.lerp(hang, r); float.position.y += .9 * Math.sin(Math.PI * r) * (s.throwing ? 1 : .2); }
+    float.rotation.set(.12 * Math.sin(time * 1.7) + .5 * s.nibble, 0, .14 * Math.sin(time * 2.1) - .3 * s.dunk); float.visible = line.visible = !s.rest;
+    end.copy(float.position).y += .34; const slack = .3 * (1 - Math.min(1, s.bend * 2.5)) * (1 - s.reel);
+    for (let i = 0; i < 12; i++) { const k = i / 11; points[i * 3] = tip.x + (end.x - tip.x) * k; points[i * 3 + 1] = tip.y + (end.y - tip.y) * k - slack * Math.sin(Math.PI * k); points[i * 3 + 2] = tip.z + (end.z - tip.z) * k; } lineShape.attributes.position.needsUpdate = true;
+    rings.forEach((one, i) => { const v = clamp01(s.splash / 1.5 - i * .17); one.visible = v > 0 && v < 1; one.scale.set(.12 + .85 * v, 1, .12 + .85 * v); });
+    for (let i = 0; i < 16; i++) { const v = clamp01(s.splash / .85 - .01 * i), a = i * 2.4, r = v * (.35 + .12 * (i % 4)), size = s.small ? .4 : 1; dummy.position.set(FX + Math.sin(a) * r, WATER + Math.sin(Math.PI * v) * (.5 + .2 * (i % 3)) * size, FZ + Math.cos(a) * r); dummy.scale.setScalar(v > 0 && v < 1 ? .05 * size * (1.1 - v * .5) : .0001); dummy.updateMatrix(); drops.setMatrixAt(i, dummy.matrix); } drops.instanceMatrix.needsUpdate = true;
   }
-
-  const ripple = mesh(new THREE.TorusGeometry(1, .026, 5, 25), matte(0xa9d8c6), L.float.x, riverLevel + .016, L.float.z, .13, .13, .13);
-  ripple.name = 'Fishing ripple';
-  ripple.rotation.x = Math.PI / 2;
-  const sparks = Array.from({ length: 11 }, (_, i) => {
-    const glint = mesh(facet, i % 2 ? gold : matte(0xffedab), 0, 0, 0, .06, .06, .06);
-    glint.name = 'Golden glint';
-    return glint;
-  });
-  const droplets = Array.from({ length: 8 }, () => {
-    const drop = mesh(round, matte(0xb8ebe4), 0, 0, 0, .05, .076, .05);
-    drop.name = 'Splash droplet';
-    return drop;
-  });
-  // Drifting morning mist over the water.
-  const mistMaterial = new THREE.MeshLambertMaterial({ color: 0xf4f6f0, transparent: true, opacity: .42, depthWrite: false });
-  const mist = Array.from({ length: 7 }, (_, i) => {
-    const puff = mesh(round, mistMaterial, 0, 0, 0, 2.4 + i % 3 * .7, .28, 1.3);
-    puff.name = 'Morning mist';
-    puff.userData.phase = i * 1.7;
-    return puff;
-  });
-  const rock = addGroup(THREE, scene, 'Frog’s river stone', 1.03, 0, 2.21);
-  mesh(facet, matte(0x818779), 0, .04, 0, .38, .16, .29, rock);
-  const frog = addGroup(THREE, scene, 'Frog', 1.03, .18, 2.21, .51);
-  const green = matte(0x76a451);
-  mesh(round, green, 0, .08, 0, .148, .116, .19, frog);
-  for (const x of [-.10, .10]) {
-    mesh(round, green, x, .172, .112, .062, .058, .061, frog);
-    mesh(round, matte(0x263d38), x, .182, .162, .026, .027, .019, frog);
-  }
-  const leaf = mesh(new THREE.CylinderGeometry(.41, .32, .035, 9), matte(0x628d4c), 1.95, riverLevel + .026, 2.22, 1, 1, .78);
-  leaf.name = 'Floating leaf';
-  for (let i = 0; i < 13; i++) {
-    const z = -12 + i * 1.61;
-    mesh(box, matte(0x83b9ad), riverCenter(z) + Math.sin(i * 2.5) * 1.36, riverLevel + .012, z, .16, .008, .33);
-  }
-
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
-  const retell = createActionClock(CATCH_REPLAY.duration);
-  const bob = createActionClock(2.2), hop = createActionClock(2.2), greet = createActionClock(2.2), flop = createActionClock(2);
-  const storyTap = createStoryTap({
-    plan: CATCH_REPLAY,
-    ready: () => clock.settled && !retell.active,
-    playing: () => retell.active,
-    start() { bob.reset(); retell.start(); },
-    react() { if (clock.settled && !retell.active) { bob.start(); sound('splash'); } },
-  });
-  let idle = 0;
-
-  // The story, played by the film (fishing-watch.js); at rest it is already over.
-  let filmAt = 0, storyAt = 0, was = 0;
-
-  function update(dt) {
-    was = storyAt;
-    if (film.playing) storyAt = fishingStoryAt(filmAt);
-    idle += dt;
-    garden.update(dt);
-    const openingTime = film.playing ? storyAt : clock.update(dt);
-    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
-    const replayTime = retell.update(dt);
-    const replaying = clock.settled && retell.active && replayTime >= 0;
-    const playing = !clock.settled || replaying;
-    // Settled, the story rests at its last step; a replay runs it again from the waiting float.
-    const time = !clock.settled ? openingTime : replaying ? replayTime + REPLAY_FROM : S.settle;
-    if (!reducedMotion() && playing) {
-      if (passed(S.bite[0]) || retell.passed(S.bite[0] - REPLAY_FROM)) sound('splash');
-      if (passed(S.land[1]) || retell.passed(S.land[1] - REPLAY_FROM)) sound('magic');
-    }
-    const bobTime = bob.update(dt), frogTime = hop.update(dt), flopTime = flop.update(dt);
-    const leap = clamp01(span(time, [S.bite[0] + .3, S.land[1]]));
-    const landed = time >= S.land[1];
-    const travel = smooth(leap);
-    const basketTop = [L.basket.x, .3, L.basket.z];
-    fish.visible = time >= S.bite[0] + .3;
-    const flap = landed ? Math.sin(idle * 2.6) * .12 + .5 * Math.sin(Math.PI * clamp01(flopTime / 2)) : 0;
-    fish.position.set(
-      L.float.x + (basketTop[0] - L.float.x) * travel,
-      landed ? basketTop[1] + .06 + .22 * Math.abs(flap) : riverLevel + (basketTop[1] - riverLevel) * travel + 1.25 * Math.sin(Math.PI * leap),
-      L.float.z + (basketTop[2] - L.float.z) * travel);
-    fish.rotation.set(landed ? .35 * flap : 0, FLIGHT_YAW, landed ? .1 * flap : .6 * Math.sin(leap * Math.PI * 2));
-
-    const cast = clock.settled ? 0 : hold(time, S.cast, .45);
-    const castProgress = clock.settled ? 1 : smooth(span(time, [S.cast[0] + .15, S.cast[1] + .2]));
-    const tension = hold(time, [S.bite[0] - .2, S.land[0] + .4], .55);
-    const lift = hold(time, [S.bite[0], S.land[0] + .2], .6);
-    const holding = time < S.land[1];
-    // Toba's story pose at a step; a replay blends in from the settled pose over its first .8 s.
-    const posed = t => ({
-      yaw: L.toba.yaw + (L.toba.turned - L.toba.yaw) * smooth(span(t, S.turn)),
-      fishing: hold(t, [replaying ? REPLAY_FROM - .2 : -.7, S.land[1] - .75], .7) - .29 * cast,
-      marvel: hold(t, [S.marvel[0], 99], .6),
-      startled: hold(t, [S.bite[0], S.bite[1] + .4], .3),
-    });
-    const now = posed(time);
-    if (replaying && replayTime < .8) {
-      const rest = posed(S.settle), w = smooth(replayTime / .8);
-      for (const key of Object.keys(now)) now[key] = rest[key] + (now[key] - rest[key]) * w;
-    }
-    toba.object.rotation.y = now.yaw;
-    const greeting = pulse(greet.update(dt), 2.2);
-    toba.pose(idle, {
-      dt, fishing: now.fishing, lift, crouch: .32 * now.marvel, surprise: .6 * now.startled + .4 * now.marvel + .3 * pulse(flopTime, 2),
-      wave: greeting, expression: time >= S.land[1] ? 'smile' : undefined,
-    });
-    rod.visible = line.visible = holding;
-    restingRod.visible = !holding;
-
-    const splash = playing && time >= S.bite[0] && time < S.bite[0] + 1.22 ? time - S.bite[0] : bobTime;
-    const ripplePhase = splash >= 0 && splash < 1.22 ? splash / 1.22 : 0;
-    ripple.visible = ripplePhase > 0;
-    ripple.scale.setScalar(.14 + ripplePhase * .62);
-    const uncast = 1 - castProgress;
-    const nibble = .05 * Math.sin(Math.PI * clamp01(span(time, [S.wait[0] + .5, S.wait[0] + 1]))) + .05 * Math.sin(Math.PI * clamp01(span(time, [S.wait[1] - .6, S.wait[1] - .2])));
-    const floatHeight = riverLevel + .038 + .024 * Math.sin(idle * 3) - .075 * Math.sin(ripplePhase * Math.PI) - (playing ? nibble : 0);
-    const dunk = playing ? hold(time, [S.bite[0], S.bite[0] + .6], .2) : 0;
-    float.position.set(L.float.x - .98 * uncast, floatHeight - .12 * dunk + (1.04 - floatHeight) * uncast + .52 * Math.sin(castProgress * Math.PI), L.float.z - .21 * uncast);
-    if (rod.visible) poseRod(cast, lift, tension); // after the float moves, so the line stays attached
-    droplets.forEach((drop, i) => {
-      const step = clamp01(span(splash, [0, .73]));
-      drop.visible = step > 0 && step < 1;
-      const distance = step * (.42 + (i % 3) * .16), angle = i * Math.PI / 4;
-      drop.position.set(L.float.x + distance * Math.cos(angle), riverLevel + Math.sin(step * Math.PI) * (.34 + (i % 3) * .19), L.float.z + distance * Math.sin(angle));
-    });
-    // Glints rise from the basket when the fish lands, and again when it flops.
-    const shine = Math.max(clamp01(span(time, [S.land[1] - .1, S.land[1] + 1.6])) * (playing ? 1 : 0), clamp01(flopTime / 1.6));
-    sparks.forEach((glint, i) => {
-      const step = clamp01(shine - i * .02);
-      glint.visible = step > 0 && step < 1;
-      const angle = i * 2.4 + step * 4, radius = .15 + Math.sin(step * Math.PI) * .45;
-      glint.position.set(L.basket.x + Math.cos(angle) * radius, .35 + (i % 4) * .16 + step * .5, L.basket.z + Math.sin(angle) * radius);
-      glint.scale.setScalar(.08 * Math.sin(step * Math.PI));
-    });
-    mist.forEach((puff, i) => {
-      const z = -9 + ((i * 3.1 + idle * .16) % 21);
-      puff.position.set(riverCenter(z) + .6 * Math.sin(puff.userData.phase + idle * .1), riverLevel + .35 + .1 * (i % 3), z);
-    });
-    const jump = clamp01(span(frogTime, [0, .88])), back = clamp01(span(frogTime, [1.37, 2.2]));
-    const onLeaf = smooth(jump) - smooth(back);
-    frog.position.set(1.03 + .92 * onLeaf, .18 + (riverLevel + .05 - .18) * onLeaf + .53 * (Math.sin(jump * Math.PI) + Math.sin(back * Math.PI)), 2.21);
-    leaf.rotation.z = .35 * hold(frogTime, [.54, 1.34], .4);
-  }
-
-  function rewind() {
-    filmAt = storyAt = was = 0;
-    idle = 0;
-    garden.reset();
-    for (const action of [clock, retell, bob, hop, greet, flop, storyTap]) action.reset();
-    toba.resetFace();
-  }
-  const film = createFishingFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
-  function reset() {
-    film.reset();
-    rewind();
-    clock.update(S.settle);
-    update(0);
-  }
-  reset();
-  mergeRigidParts(THREE, scene);
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'fishing'), ...FISHING_POSE, renderScene: scene });
-  return Object.assign(template.complete({
-    tapTargets: [
-      { id: 'float', object: float, hit: floatHit, ...storyTap },
-      { id: 'golden-fish', object: basket, hit: basketHit, onTap() { flop.start(); sound('magic'); } },
-      { id: 'frog-stone', object: rock, hit: createHitBox(THREE, rock, { radius: .47, y: .12 }), onTap() { if (!hop.active) hop.start(); sound('frog'); } },
-      { ...toba, onTap() { if (!greet.active) greet.start(); sound('greet'); } },
-      ...garden.targets,
-    ].map(toTapTarget),
-    music: MUSIC.fishing, update, reset,
-  }), { watch: film });
+  return { show, float, basket, fish, targets: [
+    { id: 'float', object: float, hit: createHitBox(THREE, float, { radius: .45, y: .1 }) }, { id: 'golden-fish', object: basket, hit: createHitBox(THREE, basket, { radius: .55, y: .3 }) },
+  ], shine: () => { sound('magic'); sparkle(BX, .6, BZ, { amount: 12, spread: .5, tint: 0xffd873 }); } };
 }
+const since = (t, ...starts) => starts.reduce((best, at) => (t >= at ? t - at : best), -1);
 
-const clamp01 = value => Math.max(0, Math.min(1, value));
-const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;
+export function createFishingScene(tools) {
+  return stage(tools, {
+    id: 'fishing', hero: 'toba', pose: FISHING_POSE, ground: fishingGround, homes: { toba: L.toba }, view: { lookUpLimit: 60 }, profile: 'daylight',
+    actors: { toba: { look: { reactions: [['nod', 'greet'], ['joy', 'greet']] } } },
+    lighting: { sky: 0xe9dfca, fog: [13, 62], fogColor: 0xecdfc8, hemisphere: [0xfff0da, 0x8a9a72, 1.85], sun: { color: 0xffdcae, intensity: 2.1, position: [-10, 9, -1] } },
+    shadow: { center: [.5, .5], half: 9 },
+    build(ctx) {
+      const { THREE, scene } = ctx;
+      const walk = (x, z) => Math.abs(x - bankX(z, .9)) < .42 + .1 * Math.sin(z * 2) && z < 3.4, land = createHighlands(THREE, scene, { mood: 'mist', mist: 7, path: walk, clear: (x, z) => (z > -9 && z < 3.2 && x > bankX(z, 1.7) && x < bankX(z, 0)) || Math.hypot(x - 3.6, z - 6) < 2.6 && x < bankX(z, 0),
+        plants: { bamboo: [[-3.9, -3.4, 5.4], [-5.2, -1.6, 6], [7.4, -3.2, 5.6]], palm: [[-4.6, 3.6, 6.2], [8.6, 1.4, 6.8]], banana: [[-3.1, 1.4, 2.5], [-3.5, .5, 2.9], [6.5, -.9, 2.7]], reed: [[6, 2.2, 1.1], [5.7, 2.7, .9]] }, near: [[-6.4, .6, 5.2], [-5.4, -6.4, 5.8], [8.2, -6, 6], [9.5, 4.6, 5]] });
+      const tackle = createTackle(ctx), flowers = createButterflyFlowers(ctx, -1.35, 2.5), crab = createCrab(ctx, .55, 3.35, .5), bird = createKingfisher(ctx, 5.4, -.9), frog = createFrog(ctx, [bankX(-.35, .26), -.35], [1.95, -.5]), friends = [flowers, crab, bird, frog];
+      let dip = -1, flop = -1; const s = {};
+      const [float, basket] = tackle.targets; float.onTap = () => { dip = 0; ctx.sound('splash'); }; basket.onTap = () => { flop = 0; tackle.shine(); };
+      return { ...tackle, frog, bird, targets: [float, basket, ...friends.map(one => one.target)],
+        update(dt, { t, w, time }) {
+          land.update(dt); for (const one of friends) one.update(dt);
+          if (dip >= 0 && (dip += dt) > 1.6) dip = -1; if (flop >= 0 && (flop += dt) > 1.5) flop = -1;
+          Object.assign(s, { grip: 1, rest: false, bend: .12, reel: 0, throwing: false, flight: 1, way: 1, splash: dip, small: true, dunk: dip >= 0 ? .7 * Math.sin(Math.PI * clamp01(dip / 1.2)) : 0, nibble: 0, flop: flop >= 0 ? flop / 1.5 : 0 });
+          basket.object.visible = true; basket.object.position.set(BX, 0, BZ);
+          if (t >= 0) {
+            s.grip = smooth(span(t, [F.lift - 1, F.lift])); s.flight = clamp01(span(t, LANDS)); s.rest = t >= F.kneel; s.reel = 1 - smooth(span(t, [F.cast + 1.5, F.cast + 2.8])); s.throwing = t > F.cast + 1; if (t > F.cast + 2.8) s.reel = 0;
+            s.nibble = hold(t, [F.nibble + .7, F.nibble + 1.1], .2) + hold(t, [F.nibble + 2.9, F.nibble + 3.3], .2) + hold(t, [F.nibble + 4, F.nibble + 4.4], .2); s.dunk = hold(t, [F.bite + .4, LANDS[0]], .3) * (.8 + .2 * Math.sin(t * 9)); s.bend = .12 + .85 * hold(t, [F.bite + .5, LANDS[0] + .2], .5);
+            s.splash = since(t, F.cast + 2.8, F.nibble + .8, F.nibble + 3, F.bite + .4, F.bite + 2.4, LANDS[0] + .05); s.small = t < F.bite; s.flop = t > LANDS[1] ? clamp01(span(t, [LANDS[1], LANDS[1] + 1.5])) % 1 : 0;
+            if (t < F.arrive + 4.2) { // carried at his side, then set down where he kneels
+              const hand = ctx.actors.toba.leftHand.getWorldPosition(basket.object.position), down = smooth(span(t, [F.arrive + 3, F.arrive + 4.2])); hand.y -= .42; hand.set(hand.x + (BX - hand.x) * down, Math.max(0, hand.y * (1 - down)), hand.z + (BZ - hand.z) * down);
+            }
+          } else if (w >= 0) {
+            const leaving = w < W.out[1]; s.way = leaving ? -1 : 1; s.flight = leaving ? 1 - clamp01(span(w, W.out)) : clamp01(span(w, W.lands)); s.reel = smooth(span(w, [1.5, 2.3])) * (1 - smooth(span(w, [3, 3.9]))); s.throwing = w > 2.8;
+            s.dunk = hold(w, [W.dunk, W.lands[0]], .3); s.bend = .12 + .85 * hold(w, [W.dunk + .1, W.lands[0] + .2], .4); s.splash = since(w, W.out[1] - .1, 3.9, W.dunk, W.lands[0] + .05); s.small = w > 3.8 && w < W.dunk; s.flop = w > W.lands[1] ? clamp01(span(w, [W.lands[1], W.lands[1] + 1.5])) % 1 : 0;
+          }
+          tackle.show(s, time);
+        },
+        reset() { dip = flop = -1; land.reset(); for (const one of friends) one.reset(); } };
+    },
+    idle({ actors: { toba }, time }) { toba.travel.rod = 1; toba.travel.look = .5 * Math.max(0, Math.sin(time * .35)) - .4 * Math.max(0, Math.sin(time * .35 + 2.6)); },
+    film: FILM,
+    wonder: { end: W.end, plan: CATCH_REPLAY, poses: { toba: { rod: [[-2, W.end + 2]], wow: [[.7, 2.2, .4]], look: [[.3, 1.5, .5, -.8]], fling: [[W.fling[0], W.fling[1], .6]], pull: [[W.dunk + .1, W.lands[0] + .4, .5]], joy: [[W.lands[1], W.end]], nod: [[W.lands[1] + .4, W.end - .7, .7]] } },
+      cues: [[W.out[0], 'splash'], [W.out[1] - .1, 'splash'], [3.1, 'paddle'], [3.9, 'puddle'], [W.dunk, 'splash'], [W.lands[1], ({ set }) => set.shine()]] },
+    closeUps: {
+      float: [[FX, WATER + .2, FZ], .55, 2.6, 1.5], 'golden-fish': [[BX, .4, BZ], .75, 2.3, 1.25], 'frog-stone': [[1.35, 0, -.4], .6, 2.7, 1.25, { stay: 3.4 }], 'juggling-crab': [[.55, .4, 3.35], .5, 2.3, .9],
+      'butterfly-flowers': [[-1.35, .7, 2.5], .6, 2.9, 1], kingfisher: [[4.5, .6, -.6], .1, 4, 1.3, { stay: 3.2 }],
+    },
+  });
+}

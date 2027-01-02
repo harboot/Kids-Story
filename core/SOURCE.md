@@ -156,7 +156,8 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
   `close-ups.js` (camera to a small or far thing on a tap), `painter.js` (many coloured parts as one mesh),
   `cloth.js` (folded clothes), `wardrobe.js` (gowns, hair, bows and clean faces on the humanoid; from Cinderella),
   `blocking.js` (who walks where in a film, close-ups on taps; from Cinderella), `greenery.js` (an instanced green landscape; from Cinderella), `sky-dome.js` (gradient sky, sun, stars, sunbeams), `sun-shadows.js` (one soft
-  shadow map from the scene's sun).
+  shadow map from the scene's sun). From 2027-01-02: `figure.js` (the acting engine for tall figures; from Snow White) and
+  `story-stage.js` (one data-driven builder for a scene with its film, wonder and close-ups; from Beauty and the Beast, first used by Danau Toba).
 
 ## Copied but not used by the app
 

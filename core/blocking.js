@@ -57,3 +57,6 @@ export const withCloseUps = (closeUps, plans, busy) => ({ id, object, hit, onTap
   const close = closeUps.target(plans[id], onTap);
   return { id, object, hit, onTap: close.onTap, cinematic: () => (busy() ? null : close.cinematic()) };
 };
+
+/** The value of a pose channel at `t`: `list` is [[from, to, edge = .7, amount = 1], …]; `look` may be negative. */
+export const posed = (list, t) => list.reduce((best, [a, b, edge = .7, amount = 1]) => { const v = amount * hold(t, [a, b - edge], edge); return Math.abs(v) > Math.abs(best) ? v : best; }, 0);
