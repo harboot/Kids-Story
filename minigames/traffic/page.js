@@ -2,12 +2,12 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { initLanguage, translatePage, t } from '../../core/i18n.js';
 import { createRenderLoop } from '../../core/render-loop.js';
 import { configureStoryRenderer, nativeAntialias } from '../../core/render-profile.js';
-import { applyPose, createCinema, FOV } from '../shared/cinema.js';
+import { applyPose, createCinema, createPush, FOV } from '../shared/cinema.js';
 import { createStars } from '../shared/stars.js';
 import { carPlace, createTrafficGame, ROUND_SECONDS, STARS } from './game.js';
 import { buildTrafficScene } from './scene.js';
 import { createTrafficAudio } from './audio.js';
-import { DEMO, DEMO_PLAN, FILMS, handAt, poses } from './cinema.js';
+import { DEMO, DEMO_PLAN, FILMS, handAt, poses, TAP_PUSH } from './cinema.js';
 
 initLanguage(); translatePage(document);
 document.title = t('traffic.title') + ' | HARBOOT';
@@ -49,10 +49,11 @@ try {
       else if (kind !== 'back') { ending = { kind, time: cinema.time }; showResult(); }
     } });
   const stars = createStars({ name: 'traffic', goals: STARS, onStar() { audio.play('goal'); effect('sparkle'); } });
+  const push = createPush({ amount: TAP_PUSH, calm: () => calm.matches }), playSpot = new THREE.Vector3();
   const buttons = lights.map((light, lane) => {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'target'; el.disabled = true;
     // The light that already goes stays as it is; it only shows that it felt the tap.
-    el.addEventListener('click', () => { if (!game.tap(lane) && game.state === 'playing') light.pop = 1; react(game); syncHud(); });
+    el.addEventListener('click', () => { if (!game.tap(lane) && game.state === 'playing') light.pop = 1; push.to(light.anchor, playSpot); react(game); syncHud(); });
     $('targets').append(el); return el;
   });
   function honk(car) { car.honked = 0; audio.horn(car); effect('honk', carPlace(car)); }
@@ -70,15 +71,21 @@ try {
     const aspect = w / h;
     camera.aspect = aspect; camera.updateProjectionMatrix();
     renderer.setDrawingBufferSize(w, h, Math.min(devicePixelRatio || 1, 1.5));
-    // Tap areas belong to the playing pose, whatever a film shows right now.
-    applyPose(camera, poses(aspect).play);
+    placeTargets();
+    cinema.frame(aspect); placeHand();
+    if (!document.hidden && !broken) renderer.render(scene, camera);
+  }
+  // Tap areas belong to the playing pose, whatever a film shows right now, and follow the lights while
+  // a tap holds the camera closer. Leaves the camera there.
+  function placeTargets() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    applyPose(camera, poses(camera.aspect).play); playSpot.copy(camera.position);
+    camera.position.add(push.offset); camera.updateMatrixWorld();
     lights.forEach(({ anchor }, i) => {
       const px = h / (2 * Math.tan(FOV * Math.PI / 360) * camera.position.distanceTo(anchor));
       p.copy(anchor).project(camera);
       Object.assign(buttons[i].style, { left: (p.x * .5 + .5) * w + 'px', top: (.5 - p.y * .5) * h + 'px', width: 3.1 * px + 'px', height: 4 * px + 'px' });
     });
-    cinema.frame(aspect); placeHand();
-    if (!document.hidden && !broken) renderer.render(scene, camera);
   }
   function placeHand() {
     const at = cinema.kind === 'intro' ? handAt(cinema.time) : null;
@@ -107,7 +114,7 @@ try {
     game.start(); reset(); show = game; ending = null; root.dataset.phase = 'play'; audio.duck(false); syncHud();
   }
   // The game is over: its cars drive on in the closing film, and after a win nobody has to wait.
-  function result() { syncHud(); helper = game.state === 'won'; film(game.state); }
+  function result() { push.release(); syncHud(); helper = game.state === 'won'; film(game.state); }
   function showResult() {
     cover.hidden = false; cover.dataset.result = game.state; $('how').hidden = false;
     stars.result(game.passed);
@@ -125,6 +132,11 @@ try {
       // The short way back to the playing pose belongs to the game: its clock runs.
       if (game.state === 'playing') { game.step(dt); syncHud(); }
       react(show);
+      if (push.update(dt)) {
+        placeTargets();
+        // A film that is running keeps its own camera, with the rest of the push on top.
+        if (cinema.kind) { cinema.frame(camera.aspect); camera.position.add(push.offset); camera.updateMatrixWorld(); }
+      }
       const closing = cinema.kind === 'won' || cinema.kind === 'lost' ? { kind: cinema.kind, time: cinema.time } : ending;
       update(show, dt, closing);
       if (ending) audio.quiet(); else audio.traffic(show.cars);
@@ -136,7 +148,7 @@ try {
   // The opening plays before the first game and from How to play; a replay starts at once.
   let learned = false;
   function launch(intro) {
-    audio.unlock(); reset(); game.reset(); delete cover.dataset.result; learned = true;
+    audio.unlock(); reset(); game.reset(); push.reset(); placeTargets(); delete cover.dataset.result; learned = true;
     if (intro) { demo.reset(); show = demo; film('intro'); } else { film('back'); begin(); }
     syncHud(); loop.resetClock(); loop.sync();
   }

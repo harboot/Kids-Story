@@ -54,6 +54,13 @@ handles and preserve fixed camera framing for both device orientations.
 Game rules are separated from presentation in `game.js` so they can be tuned
 after the prototype is tested by the user. Keep the mini-game's code isolated from the stories. No external assets or paid audio generation.
 
+## A tap brings the camera closer (user, 2027-01-02)
+
+- Stop the Splash 20%, Little Gardener 12%, Traffic Helper 10%: `TAP_PUSH` beside each game's poses, `createPush` in
+  `shared/cinema.js`. Not in Catch the Eggs: all hens must stay in view.
+- The camera never turns or shakes: what was tapped stays under the finger, tap areas follow the picture, and everything
+  that can be tapped stays in view on a phone. Off with reduced motion.
+
 ## Bathroom and films (user, 2027-01-02)
 
 - The play area is a bathroom: `room.js` builds the still scenery (`buildRoom`, merged) and the
@@ -68,10 +75,6 @@ after the prototype is tested by the user. Keep the mini-game's code isolated fr
   functions of the film's time; `reset()` must put every friend back.
 - The game's clock runs only after the opening. `tests/faucet-minigame.test.mjs` covers framing,
   films, the spill and the rules.
-
-- Trial in this game only (user, 2027-01-02): a tap on a running faucet brings the camera 20% closer to it (`TAP_PUSH` in
-  `cinema.js`, `createPush` in `shared/cinema.js`). The camera never turns or shakes, the tapped faucet stays under the finger, tap
-  areas follow the picture, and all four faucets stay in view on a phone. Off with reduced motion.
 
 ## Sound (user, 2027-01-02: better quality)
 

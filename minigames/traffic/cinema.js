@@ -1,6 +1,8 @@
 // Camera poses and the three short films of Traffic Helper, as data (shared/cinema.js plays them).
 import { clamp, ease, HALF } from '../shared/cinema.js';
 
+/** How much closer a tap on a light brings the camera: .1 is 10% (user, 2027-01-02). */
+export const TAP_PUSH = .1;
 export const DEMO = 0; // The light that the opening taps.
 /** Always from above. Target, downward pitch, sideways turn and distance; wide and tall screens both fit. */
 export function poses(aspect) {

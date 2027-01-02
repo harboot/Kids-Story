@@ -4,6 +4,8 @@ import { clamp, ease, HALF } from '../shared/cinema.js';
 export const COLUMN = 3.1, ROW = 2.9;
 /** The ground spot of flower 0 to 8: three rows, the first one at the back. */
 export const spot = i => ({ x: (i % 3 - 1) * COLUMN, z: (Math.floor(i / 3) - 1) * ROW });
+/** How much closer a tap on a flower brings the camera: .12 is 12% (user, 2027-01-02). */
+export const TAP_PUSH = .12;
 export const DEMO = 7; // the flower that the opening waters: front row, middle
 export const isTall = aspect => aspect < 1;
 /** The bunny stands beside the bed on wide screens and behind it on upright ones. */
