@@ -15,8 +15,8 @@ import { addLeafyTree } from './valley-land.js';
 
 // What the items hide behind, things of the forest and the valley: the spot, the turn and the size.
 export const HIDEOUTS = Object.freeze({
-  tree: { at: ring(-96.5, 5.6), size: .9 }, // Dame Gothel
-  horseBush: { at: ring(-55, 6.6), size: 1.22 }, // the horse
+  tree: { at: ring(-93.5, 5.6), size: .9 }, // Dame Gothel
+  horseBush: { at: ring(-51.5, 6.6), size: 1.22 }, // the horse
   bush: { at: ring(-35.5, 5.3), size: 1 }, // Rapunzel
   cottageBush: { at: ring(53, 7.2), size: 1.2 }, // the cottage
   rock: { at: ring(95, 5.5), yaw: 1.4, size: 1 }, // the prince

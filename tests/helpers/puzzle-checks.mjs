@@ -109,7 +109,10 @@ export function checkHiding(config) {
     let all = 0, free = 0, strange = 0;
     const own = new Set([silhouette]), others = scenery.filter(node => !within(node, own)), to = new THREE.Vector3(), from = new THREE.Vector3();
     for (let i = 0; i < 9; i++) for (let j = 0; j < 14; j++) {
-      to.set(THREE.MathUtils.lerp(bounds.min.x, bounds.max.x, (i + .5) / 9), THREE.MathUtils.lerp(bounds.min.y, bounds.max.y, (j + .5) / 14), (bounds.min.z + bounds.max.z) / 2);
+      // The grid lies across the line of sight, whichever way the camera turns to the item.
+      const x = (bounds.min.x + bounds.max.x) / 2, z = (bounds.min.z + bounds.max.z) / 2, dx = x - camera.position.x, dz = z - camera.position.z, away = Math.hypot(dx, dz) || 1;
+      const across = ((i + .5) / 9 - .5) * Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z);
+      to.set(x - dz / away * across, THREE.MathUtils.lerp(bounds.min.y, bounds.max.y, (j + .5) / 14), z + dx / away * across);
       ray.set(from.copy(camera.position).sub(where), to.clone().sub(from).normalize());
       const hit = ray.intersectObject(silhouette, true)[0];
       if (!hit) continue;

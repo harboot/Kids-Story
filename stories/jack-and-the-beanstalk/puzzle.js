@@ -1,5 +1,6 @@
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPuzzleAction } from '../../core/puzzle-action.js';
+import { arcCamera, arcPlaces } from '../../core/puzzle-hide.js';
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { createStorySound } from './audio.js';
 import { createBeanstalk } from './beanstalk.js';
@@ -11,15 +12,19 @@ import { createPuzzleFarm, createPuzzleGround } from './puzzle-farm.js';
 // back to their places on the meadow before Jack's cottage (puzzle-farm.js). All are the scenes'
 // own live models. Whoever hides jumps to `out` once found.
 
-/** In the order of the box, which is the order of the story: [x, z], the longest side and the turn. */
-export const PUZZLE_PLACES = Object.freeze({
-  cow: { at: [-3.9, -4.1], size: 2.5, yaw: .85 },
-  trader: { at: [3.95, .35], out: [5, 1.7], size: 2.1, yaw: -.1 },
-  beanstalk: { at: [.3, -6.4], size: 3.5, yaw: 0 },
-  hen: { at: [-2, .3], out: [-1, 1.5], size: 1.3, yaw: .35 },
-  harp: { at: [4.1, -4.1], size: 2.35, yaw: -.1 },
-  mother: { at: [1.2, .2], out: [2.3, 1.5], size: 1.95, yaw: .05 },
-  jack: { at: [-4.6, .55], out: [-3.5, 1.7], size: 1.75, yaw: .3 },
+/**
+ * In the order of the places, left to right: the bearing in degrees (0 ahead, to the right), how far from
+ * the camera, the longest side and the turn; who hides behind something (HIDEOUTS) jumps to `out` once
+ * placed. Round the camera, within 180 degrees (docs/PUZZLE.md).
+ */
+export const PUZZLE_PLACES = arcPlaces({
+  jack: { spot: [-90, 6.2], out: [-82, 5.4], size: 1.75, turn: .3 },
+  cow: { spot: [-60, 8], size: 2.5, turn: .85 },
+  hen: { spot: [-30, 5.4], out: [-22, 4.8], size: 1.3, turn: .35 },
+  beanstalk: { spot: [0, 10], size: 3.5 },
+  mother: { spot: [30, 6.4], out: [38, 5.6], size: 1.95, turn: .05 },
+  harp: { spot: [60, 8], size: 2.35, turn: -.1 },
+  trader: { spot: [90, 6.6], out: [82, 5.8], size: 2.1, turn: -.1 },
 });
 const LEVEL = Object.entries(PUZZLE_PLACES).flatMap(([id, { at: [x, z], out, size }]) =>
   [{ id, x, z, r: out ? .5 : size * .42 }, ...(out ? [{ x: out[0], z: out[1], r: .5 }] : [])]);
@@ -106,8 +111,8 @@ export function createJackPuzzle({ THREE, audio, reducedMotion = () => false }) 
       };
     });
     return {
-      scene, pieces, covers: farm.covers, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 1.8, -.4], fit: [4.15, 2.95], yawLimit: .4, spread: 7.5, fog: [22, 104] },
+      scene, pieces, shuffle: true, covers: farm.covers, reducedMotion, snapPixels: 90,
+      camera: arcCamera([22, 104]),
       update(dt) { farm.update(dt); update(dt); },
       celebrate() { quiet = true; try { farm.celebrate(); } finally { quiet = false; } play('party'); },
       reset() { farm.reset(); },

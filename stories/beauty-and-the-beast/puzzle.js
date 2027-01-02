@@ -1,6 +1,6 @@
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPuzzleAction } from '../../core/puzzle-action.js';
-import { jumpOut, levelSpots } from '../../core/puzzle-hide.js';
+import { arcCamera, arcPlaces, jumpOut, levelSpots } from '../../core/puzzle-hide.js';
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { createStorySound } from './audio.js';
 import { castle } from './castle.js';
@@ -14,15 +14,19 @@ import { createSkyShip, createTeaTable } from './wonders.js';
 // story go back to their places on the garden lawn (puzzle-lawn.js). All are the scenes' own live
 // models. Whoever hides jumps to `out` once found.
 
-/** In the order of the box, which is the order of the story: [x, z], the longest side and the turn. */
-export const PUZZLE_PLACES = Object.freeze({
-  belle: { at: [-4.6, .5], out: [-3.5, 1.75], size: 1.85, yaw: .3 },
-  father: { at: [-3.9, -4.1], out: [-2.7, -3.1], size: 2, yaw: .25 },
-  castle: { at: [0, -7.4], size: 3.9, yaw: .12 },
-  rose: { at: [-1.9, .6], size: 1.5, yaw: .2 },
-  ship: { at: [1.25, .2], size: 1.7, yaw: .25 },
-  table: { at: [4.1, -6.4], size: 1.9, yaw: -.1 },
-  beast: { at: [3.95, .3], out: [5.1, 1.7], size: 2.2, yaw: -.3 },
+/**
+ * In the order of the places, left to right: the bearing in degrees (0 ahead, to the right), how far from
+ * the camera, the longest side and the turn; who hides behind something (HIDEOUTS) jumps to `out` once
+ * placed. Round the camera, within 180 degrees (docs/PUZZLE.md).
+ */
+export const PUZZLE_PLACES = arcPlaces({
+  belle: { spot: [-90, 6.2], out: [-82, 5.4], size: 1.85, turn: .3 },
+  father: { spot: [-60, 6.4], out: [-52, 5.6], size: 2, turn: .25 },
+  rose: { spot: [-30, 5.6], size: 1.5, turn: .2 },
+  castle: { spot: [0, 10.5], size: 3.9, turn: .12 },
+  ship: { spot: [30, 6.2], size: 1.7, turn: .25 },
+  table: { spot: [60, 6.8], size: 1.9, turn: -.1 },
+  beast: { spot: [90, 6.8], out: [82, 6], size: 2.2, turn: -.3 },
 });
 const LEVEL = levelSpots(PUZZLE_PLACES, ({ out, size }) => (out ? .55 : size * .42));
 export const puzzleGround = createPuzzleRise(LEVEL);
@@ -66,8 +70,8 @@ export function createBeautyPuzzle({ THREE, audio, reducedMotion = () => false }
       };
     });
     return {
-      scene, pieces, covers: lawn.covers, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 2, -.4], fit: [4.15, 3.15], yawLimit: .4, spread: 7.5, fog: [40, 120] },
+      scene, pieces, shuffle: true, covers: lawn.covers, reducedMotion, snapPixels: 90,
+      camera: arcCamera([40, 120]),
       update(dt) { lawn.update(dt); for (const piece of pieces) piece.update(dt); },
       celebrate() { lawn.celebrate(); sound('dream'); },
       reset() { lawn.reset(); },

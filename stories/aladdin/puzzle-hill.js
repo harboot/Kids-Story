@@ -4,7 +4,7 @@ import { smooth } from '../../core/math.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPainter } from '../../core/painter.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
-import { createHideouts } from '../../core/puzzle-hide.js';
+import { clearRing, createHideouts, hideAt, ring } from '../../core/puzzle-hide.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createNightHill } from './night-hill.js';
@@ -16,11 +16,11 @@ import { addSky } from './sky.js';
 
 /** What the people hide behind: copies of the things on Mother's stall, in the bazaar and in the garden. */
 export const HIDEOUTS = Object.freeze({
-  rolls: { at: [-4.75, 1.3], yaw: .1, size: 1.1 }, // Aladdin
-  roses: { at: [1.25, 1.05], yaw: 0, size: 1.1 }, // Badra
-  jars: { at: [3.95, 1.1], yaw: 0, size: 1.15 }, // the magician
-  baskets: { at: [-4.1, -2.95], yaw: .1, size: .95 }, // Mother
-  bush: { at: [4.15, -3.95], yaw: .2, size: 1.15 }, // the genie
+  rolls: hideAt(-93.9, 5.38, .1, 1.1), // Aladdin
+  roses: hideAt(24, 5.04, 0, 1.1), // Badra
+  jars: hideAt(96, 5.56, 0, 1.15), // the magician
+  baskets: hideAt(-66, 5.38, .1, 0.95), // Mother
+  bush: hideAt(65.9, 7.52, .2, 1.78), // the genie
 });
 const tools = THREE => ({ paint: createPainter(THREE), pipe: new THREE.CylinderGeometry(1, 1, 1, 14), ball: new THREE.IcosahedronGeometry(1, 1), bead: new THREE.IcosahedronGeometry(1, 0), cube: new THREE.BoxGeometry(1, 1, 1) });
 const LEAF = [0x5c9a4c, 0x74ac58, 0x4a8848], ROSE = [0xf0486a, 0xff9ab8, 0xffe07a];
@@ -56,7 +56,7 @@ const makers = THREE => ({
   },
 });
 
-const TOP = 1.6, rim = (x, z) => 1 - smooth((Math.hypot(x, z) - 16) / 8);
+const TOP = 0, rim = (x, z) => 1 - smooth((Math.hypot(x, z) - 16) / 8);
 const slope = (x, z) => TOP * smooth((1.3 - z) / 3.9) * rim(x, z);
 export const createPuzzleRise = places => levelPlaces(slope, places);
 
@@ -66,7 +66,7 @@ export function createPuzzleHill({ THREE, scene, sound = () => {}, reducedMotion
   const sky = addSky(THREE, scene, { top: 0x5a9ce8, mid: 0xf4b8c8, horizon: 0xffd090, clouds: { color: 0xf4d8e4, emissive: 0x302840 } });
   const near = [...places, ...Object.values(HIDEOUTS).map(({ at: [x, z] }) => ({ x, z, r: .9 }))];
   const hill = createNightHill(THREE, scene, kit, lights, { sound, court: false, lawn: { rings: 75, step: .4 },
-    open: (x, z) => near.every(p => Math.hypot(x - p.x, z - p.z) > p.r + .5) && !(Math.abs(x) < 8 && z > 1.4 && z < 12) });
+    open: (x, z) => near.every(p => Math.hypot(x - p.x, z - p.z) > p.r + .5) });
   hill.day = 1; hill.update(0);
 
   // Up with the ground goes all that stands on it: point by point, copy by copy, or as a whole.
@@ -82,6 +82,7 @@ export function createPuzzleHill({ THREE, scene, sound = () => {}, reducedMotion
   }
   for (const { object } of hill.targets) object.position.y += height(object.position.x, object.position.z);
 
+  clearRing(THREE, scene);
   // On the slope their front edge touches the grass, and the back sinks in a little.
   const covers = createHideouts(THREE, scene, { table: HIDEOUTS, make: makers(THREE), height: (x, z) => Math.min(height(x, z), height(x, z + .4)) });
   const soft = (x, z, radius, opacity) => createSoftShadow(THREE, scene, { radius, opacity, x, y: height(x, z) + .025, z, name: 'Puzzle shadow' });
@@ -98,7 +99,7 @@ export function createPuzzleHill({ THREE, scene, sound = () => {}, reducedMotion
         party -= dt;
         if ((wait -= dt) <= 0) {
           wait = .15;
-          const a = chance(beat) * TAU, r = 4.5 * chance(beat + 50), x = Math.sin(a) * r, z = Math.cos(a) * r * .55 - .4;
+          const [x, z] = ring(chance(beat) * 180 - 90, 4 + 3 * chance(beat + 50));
           sparkles.emit(point.set(x, height(x, z) + 1.6, z), { amount: reducedMotion() ? 1 : 6, spread: 1, size: .12, speed: .9, tint: TINTS[beat++ % 4] });
         }
       }

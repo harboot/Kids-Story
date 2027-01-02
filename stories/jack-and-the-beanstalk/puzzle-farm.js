@@ -4,6 +4,7 @@ import { addGroup } from '../../core/geometry.js';
 import { smooth } from '../../core/math.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
+import { clearRing, hideAt, ring } from '../../core/puzzle-hide.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { addBarrel, addBerryBush, addHayBale } from './farm.js';
@@ -15,12 +16,12 @@ import { createGrowthSky } from './growth-sky.js';
 
 // What the cast hides behind, all of it from Jack's farm: [x, z], the turn and the size.
 export const HIDEOUTS = Object.freeze({
-  jackBush: { at: [-4.75, 1.3], yaw: .1, size: 1.25 },
-  henBale: { at: [-2.15, .95], yaw: .2, size: 1.45 },
-  motherBarrels: { at: [1.35, 1.05], yaw: 0, size: 1.1 },
-  traderBales: { at: [3.8, 1.05], yaw: -.1, size: 1.15 },
-  harpBush: { at: [3.6, -2.9], yaw: 0, size: 1.1 },
-  cowBale: { at: [-2.75, -2.6], yaw: -.25, size: 1.3 },
+  jackBush: hideAt(-96.1, 5.2, .1, 1.25),
+  henBale: hideAt(-36.1, 4.59, .2, 1.45),
+  motherBarrels: hideAt(26, 5.37, 0, 1.1),
+  traderBales: hideAt(94, 5.54, -.1, 1.15),
+  harpBush: hideAt(64, 6.72, 0, 1.1),
+  cowBale: hideAt(-55.7, 6.62, -.25, 2.02),
 });
 const make = {
   jackBush: (THREE, kit, parent) => addBerryBush(THREE, kit, parent, 0, 0),
@@ -33,7 +34,7 @@ const make = {
 
 // The place of the puzzle: a knoll in the meadow before Jack's cottage, on a clear morning.
 // It rises in one gentle slope, so what stands behind is higher than the people in front.
-const TOP = 1.6;
+const TOP = 0;
 const slope = (x, z) => TOP * smooth((1.3 - z) / 3.9) * (1 - smooth((Math.hypot(x, z) - 17) / 8));
 export const createPuzzleGround = places => levelPlaces(slope, places);
 const YARD = Object.freeze({
@@ -58,9 +59,9 @@ export function createPuzzleFarm({ THREE, scene, sound = () => {}, reducedMotion
       return [Math.max(0, 1.2 - Math.abs(x - PATH(z)) * 1.6 + .5 * (grain - .5)) * smooth((2 - z) / 3), 0];
     },
     // Short grass where the things go back, and nothing tall before the camera.
-    open: (x, z) => places.every(p => Math.hypot(x - p.x, z - p.z) > p.r + .5) && near.every(p => Math.hypot(x - p.x, z - p.z) > (p.width ?? 1.8) * .7) && !(z < 2 && z > -8.4 && Math.abs(x - PATH(z)) < 1) && !(Math.abs(x) < 7 && z > 1.6 && z < 3.4) && z < 12,
+    open: (x, z) => places.every(p => Math.hypot(x - p.x, z - p.z) > p.r + .5) && near.every(p => Math.hypot(x - p.x, z - p.z) > (p.width ?? 1.8) * .7) && !(z < 2 && z > -8.4 && Math.abs(x - PATH(z)) < 1),
     orchard: [[-13.4, -5.6, 4.6], [-12.9, -13.6, 4.8], [-3, -14.4, 4.2], [3.2, -15.4, 4.9], [12.8, -7.4, 4.7], [13.8, -1.8, 4.3], [-14.6, 1.2, 4.4], [14.6, -14.2, 5]],
-    clear: (x, z) => z > 8 && Math.abs(x) < 16,
+    clear: (x, z) => Math.hypot(x, z) < 13,
   });
   // The countryside is flat here: its ground and all that grows on it is lifted onto the knoll.
   const matrix = new THREE.Matrix4(), position = ground.geometry.attributes.position;
@@ -79,6 +80,7 @@ export function createPuzzleFarm({ THREE, scene, sound = () => {}, reducedMotion
   const yard = addGroup(THREE, scene, 'Puzzle yard', 0, TOP, 0), wild = addFarmLife(THREE, yard);
   const cottage = createCottage(THREE, kit, yard, YARD.cottage);
   const props = createFarmProps({ THREE, scene: yard, kit, sound, sparkles }, YARD);
+  clearRing(THREE, yard);
   mergeColoredParts(THREE, yard);
 
   const covers = Object.entries(HIDEOUTS).map(([id, { at: [x, z], yaw, size }]) => {
@@ -104,7 +106,7 @@ export function createPuzzleFarm({ THREE, scene, sound = () => {}, reducedMotion
         party -= dt;
         if ((wait -= dt) <= 0) {
           wait = .16;
-          const x = (Math.random() * 2 - 1) * 4.5, z = Math.random() * 4.5 - 2.5;
+          const [x, z] = ring(Math.random() * 180 - 90, 4 + Math.random() * 3);
           sparkles.emit(point.set(x, height(x, z) + 1.5, z), { amount: reducedMotion() ? 1 : 6, spread: 1, size: .11, speed: .9, tint: TINTS[beat++ % 4] });
         }
       }

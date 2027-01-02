@@ -1,7 +1,7 @@
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { smooth } from '../../core/math.js';
-import { createHideouts } from '../../core/puzzle-hide.js';
+import { clearRing, createHideouts, hideAt, ring } from '../../core/puzzle-hide.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
@@ -14,18 +14,18 @@ import { createSignpost, createSquareDecor } from './village.js';
 
 // What the items hide behind, all from the square of scene 3: [x, z], the turn and the size.
 export const HIDEOUTS = Object.freeze({
-  lemonTree: { at: [-5.9, 1.2], size: 1.3 }, // Geppetto
-  bench: { at: [-1.9, 1], yaw: .1, size: 1 }, // Pinocchio
-  potTree: { at: [-4.15, -3.1], size: 1 }, // Stella
-  crates: { at: [4.8, -2.9], yaw: -.2, size: 1.7 }, // Bruno
-  geraniums: { at: [1.4, 1.1], size: 1.4 }, // Wick
-  barrels: { at: [4, 1.3], yaw: .2, size: .9 }, // the rocking horse
+  lemonTree: hideAt(-95.6, 5.26, 0, 1.3), // Geppetto
+  potTree: hideAt(-63.7, 5.09, 0, 1), // Stella
+  bench: hideAt(-36, 5.05, .1, 1), // Pinocchio
+  geraniums: hideAt(27.1, 5.06, 0, 1.4), // Wick
+  barrels: hideAt(54, 5.04, .2, 0.9), // the rocking horse
+  crates: hideAt(95.4, 6.3, -.2, 1.7), // Bruno
 });
 
 // The place of the puzzle: the village square of scene 3 on market morning, without its puppet
 // tent, which the child puts back. The paving rises in one gentle slope, so what stands behind
 // is higher than the people in front; it is flat again long before the houses begin.
-const TOP = 1.5, TAU = Math.PI * 2;
+const TOP = 0, TAU = Math.PI * 2;
 const slope = (x, z) => TOP * smooth((1.1 - z) / 3.4) * (1 - smooth((Math.hypot(x, z) - 9) / 5));
 export const createPuzzleGround = places => levelPlaces(slope, places);
 
@@ -53,6 +53,7 @@ export function createPuzzleSquare({ THREE, scene, sound, reducedMotion }, { hei
   const pond = addGroup(THREE, scene, 'Puzzle ducks', 6.4, 0, 2.6);
   const ducks = createDuckFamily({ ...ctx, scene: pond }, { x: 0, z: 0, radius: 1 });
   const friends = [set.school, set.laundry, chirp, ducks];
+  clearRing(THREE, scene);
   mergeRigidParts(THREE, scene);
   const shadows = Object.fromEntries(places.filter(place => place.id).map(({ id, x, z, r }) => [id, createSoftShadow(THREE, scene, { radius: r * 1.35, opacity: .34, x, y: height(x, z) + .03, z, name: 'Puzzle shadow' })]));
 
@@ -72,10 +73,10 @@ export function createPuzzleSquare({ THREE, scene, sound, reducedMotion }, { hei
         party -= dt;
         if ((wait -= dt) <= 0) {
           wait = .16;
-          const x = (Math.random() * 2 - 1) * 4, z = Math.random() * 4.5 - 2.5;
+          const [x, z] = ring(Math.random() * 180 - 90, 4 + Math.random() * 3);
           sparkles.emit(point.set(x, height(x, z) + 1.3, z), { amount: reducedMotion() ? 1 : 4, spread: 1, size: .11, speed: .9, tint: 0xfff0a8 });
           // Music notes rise round the square, one after the other.
-          if (++beat % 2) { const a = beat * 1.7 % TAU; notes.emit(point.set(Math.sin(a) * 3.6, 2.6 + beat % 3 * .5, Math.cos(a) * 1.5)); }
+          if (++beat % 2) { const a = beat * 1.7 % TAU; notes.emit(point.set(Math.sin(a) * 6, 2.6 + beat % 3 * .5, -Math.abs(Math.cos(a)) * 6)); }
         }
       }
       sparkles.update(dt);

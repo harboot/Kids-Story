@@ -1,4 +1,4 @@
-import { jumpOut, levelSpots } from '../../core/puzzle-hide.js';
+import { arcCamera, arcPlaces, jumpOut, levelSpots } from '../../core/puzzle-hide.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { createStorySound } from './audio.js';
@@ -15,17 +15,19 @@ const TAU = Math.PI * 2;
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 const hold = (t, a, b, edge) => smooth((t - a) / edge) * (1 - smooth((t - (b - edge)) / edge));
 
-/** In the order of the box: [x, z], the longest side, the rotation, and how high it floats.
- * Hide and seek (user, 2027-01-01): the places are spread over the whole width, near and far; who hides
- * behind something (HIDEOUTS) jumps to `out` once placed. */
-export const PUZZLE_PLACES = Object.freeze({
-  spoon: { at: [-1.7, 1.5], size: 1.65, rotation: [.95, .5, 0] },
-  mirror: { at: [3.5, -4], size: 2.1, rotation: [0, -.25, 0] },
-  'music-box': { at: [-4.3, .5], size: 1.5, rotation: [0, .35, 0] },
-  chest: { at: [-3.5, -4], size: 1.75, rotation: [0, .3, 0] },
-  crab: { at: [3.6, -.2], out: [2.5, 1.5], size: 1.6, rotation: [0, -.3, 0] },
-  starfish: { at: [.5, 1.5], size: 1.3, rotation: [1, 0, 0] },
-  hero: { at: [.6, -4.2], out: [-.7, -1.1], size: 3, rotation: [0, 0, 0], float: .2 },
+/**
+ * In the order of the places, left to right: the bearing in degrees (0 ahead, to the right), how far from
+ * the camera, the longest side and the turn; who hides behind something (HIDEOUTS) jumps to `out` once
+ * placed. Round the camera, within 180 degrees (docs/PUZZLE.md).
+ */
+export const PUZZLE_PLACES = arcPlaces({
+  'music-box': { spot: [-90, 6.4], size: 1.5, rotation: [0, .35, 0] },
+  chest: { spot: [-60, 6.2], size: 1.75, rotation: [0, .3, 0] },
+  spoon: { spot: [-30, 6.3], size: 1.65, rotation: [.95, .5, 0] },
+  hero: { spot: [0, 8.4], out: [8, 7], size: 3, rotation: [0, 0, 0], float: .2 },
+  starfish: { spot: [32, 6.3], size: 1.3, rotation: [1, 0, 0] },
+  mirror: { spot: [60, 7], size: 2.1, rotation: [0, -.25, 0] },
+  crab: { spot: [87, 7], out: [79, 6.2], size: 1.95, rotation: [0, -.3, 0] },
 });
 const LEVEL = levelSpots(PUZZLE_PLACES, ({ size, float }) => (float ? .6 : size * .42));
 export const puzzleFloor = createPuzzleFloor(LEVEL);
@@ -111,10 +113,10 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion = () => false 
     };
     update(1 / 60, 0); // the pose the silhouettes are made from
 
-    const pieces = Object.entries(PUZZLE_PLACES).map(([id, { at: spot, out, size, rotation, float = 0 }]) => {
+    const pieces = Object.entries(PUZZLE_PLACES).map(([id, { at: spot, out, size, rotation: [rx, ry, rz], yaw, float = 0 }]) => {
       const [x, z] = spot, { model, root, onTap, reset } = models[id], at = new THREE.Vector3();
       return {
-        id, model, size, rotation, position: [x, puzzleFloor(x, z) + float, z],
+        id, model, size, rotation: [rx, ry + yaw, rz], position: [x, puzzleFloor(x, z) + float, z],
         act({ together = false } = {}) {
           quiet = together;
           try { (actions[id] ?? onTap)(); } finally { quiet = false; }
@@ -127,8 +129,8 @@ export function createMermaidPuzzle({ THREE, audio, reducedMotion = () => false 
       };
     });
     return {
-      scene, pieces, covers: surround.covers, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 1.5, -.4], fit: [4.15, 2.95], yawLimit: .4, spread: 7.5, fog: [3, 36] },
+      scene, pieces, shuffle: true, covers: surround.covers, reducedMotion, snapPixels: 90,
+      camera: arcCamera([3, 36]),
       update(dt, time) { surround.update(dt); update(dt, time); },
       celebrate() { quiet = true; try { surround.celebrate(); } finally { quiet = false; } play('cheer'); },
       reset() { swim = open = shine = -1; turn = turned = 0; models.spoon.model.rotation.y = models.spoon.model.position.y = 0; ajar = 0; models.mirror.model.rotation.y = 0; travel.weight = travel.swim = travel.greet = 0; surround.reset(); },

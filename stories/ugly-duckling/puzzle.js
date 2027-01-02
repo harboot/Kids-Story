@@ -1,6 +1,7 @@
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPuzzleAction } from '../../core/puzzle-action.js';
+import { arcCamera, arcPlaces } from '../../core/puzzle-hide.js';
 import { createStorySound } from './audio.js';
 import { createBird } from './birds.js';
 import { createEgg } from './eggs.js';
@@ -13,15 +14,19 @@ import { createMoatRise, createPuzzleMoat } from './puzzle-moat.js';
 // goes back into the nest, then everybody the duckling met comes out, in the order of the story,
 // and last the swan he becomes. They are the scenes' own live models with actions of their own.
 
-/** In the order of the box: [x, z], where it jumps out to, the longest side and the turn. */
-export const PUZZLE_PLACES = Object.freeze({
-  'big-egg': { at: [-2.3, 0], size: 1.75, yaw: 0, r: .6 },
-  'mother-duck': { at: [-.35, .35], out: [-.95, 2.1], size: 2.15, yaw: .55, r: .75 },
-  'grey-duckling': { at: [1.7, .55], out: [2.15, 2.3], size: 2, yaw: -.35, r: .7 },
-  rooster: { at: [5.6, 0], out: [5.1, 2.5], size: 2.35, yaw: -.6, r: .7 },
-  cat: { at: [-4.45, .45], out: [-3.35, 2.1], size: 2.1, yaw: .5, r: .7 },
-  girl: { at: [4.15, -3.9], out: [2.95, -3], size: 2.8, yaw: -.15, r: .6 },
-  swan: { at: [1.35, -4.6], size: 3.9, yaw: -.75, r: 1.2 },
+/**
+ * In the order of the places, left to right: the bearing in degrees (0 ahead, to the right), how far from
+ * the camera, the longest side and the turn; who hides behind something (HIDEOUTS) jumps to `out` once
+ * placed. Round the camera, within 180 degrees (docs/PUZZLE.md).
+ */
+export const PUZZLE_PLACES = arcPlaces({
+  cat: { spot: [-90, 6.6], out: [-82, 5.8], size: 2.1, turn: .5, r: .7 },
+  'big-egg': { spot: [-60, 6], size: 1.75, r: .6 },
+  'mother-duck': { spot: [-30, 6.6], out: [-22, 5.8], size: 2.15, turn: .55, r: .75 },
+  swan: { spot: [0, 10], size: 3.9, turn: -.75, r: 1.2 },
+  'grey-duckling': { spot: [30, 6.4], out: [38, 5.6], size: 2, turn: -.35, r: .7 },
+  girl: { spot: [58, 8], out: [65, 7], size: 2.8, turn: -.15, r: .6 },
+  rooster: { spot: [87, 7.4], out: [79, 6.6], size: 2.35, turn: -.6, r: .7 },
 });
 const LEVEL = Object.entries(PUZZLE_PLACES).flatMap(([id, { at: [x, z], out, r }]) => [{ id, x, z, r }, ...(out ? [{ x: out[0], z: out[1], r }] : [])]);
 export const puzzleGround = createMoatRise(LEVEL);
@@ -84,8 +89,8 @@ export function createUglyDucklingPuzzle({ THREE, audio, reducedMotion = () => f
       };
     });
     return {
-      scene, pieces, covers: moat.covers, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 1.8, -.4], fit: [4.15, 2.95], yawLimit: .4, spread: 7.5, fog: [22, 82] },
+      scene, pieces, shuffle: true, covers: moat.covers, reducedMotion, snapPixels: 90,
+      camera: arcCamera([22, 82]),
       update(dt) { clock += dt; moat.update(dt); for (const piece of pieces) piece.update(dt); },
       celebrate() { moat.celebrate(); sound('welcome'); },
       reset() { clock = 0; moat.reset(); },
