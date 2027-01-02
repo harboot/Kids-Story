@@ -145,7 +145,7 @@ test('items go home one by one, come alive at once, can be tapped again and can 
   assert.deepEqual(page.root.children, [page.canvas]);
 });
 
-test('the view turns 240 degrees and stops: by a drag or an item held at the edge, and an arrow shows the way', () => {
+test('the view turns 180 degrees and stops: by a drag or an item held at the edge, and an arrow shows the way', () => {
   const page = fakePage(390, 844), config = createRapunzelPuzzle({ THREE });
   config.random = () => .999;
   openPuzzle({ THREE, root: page.root, view: page.view, config, onClose() {} });
@@ -156,7 +156,7 @@ test('the view turns 240 degrees and stops: by a drag or an item held at the edg
   const heading = () => { const d = eye.getWorldDirection(new THREE.Vector3()); return Math.atan2(d.x, -d.z); };
   const swipe = to => { surface.fire('pointerdown', { clientX: 200, clientY: 200 }); surface.fire('pointermove', { clientX: to, clientY: 200 }); surface.fire('pointerup', {}); page.run(1); };
   page.run(.2);
-  const stood = eye.position.clone(), end = 2 * Math.PI / 3;
+  const stood = eye.position.clone(), end = Math.PI / 2;
   for (let i = 0; i < 12; i++) swipe(20);
   assert.ok(Math.abs(heading() - end) < .01 && eye.position.equals(stood), `stops on the right (${heading()})`);
   for (let i = 0; i < 24; i++) swipe(380);

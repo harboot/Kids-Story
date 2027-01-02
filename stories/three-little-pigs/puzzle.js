@@ -1,34 +1,39 @@
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPuzzleAction } from '../../core/puzzle-action.js';
-import { jumpOut, levelSpots } from '../../core/puzzle-hide.js';
+import { jumpOut, levelSpots, ring } from '../../core/puzzle-hide.js';
 import { createStorySound } from './audio.js';
-import { createPuzzleGround, createPuzzleMeadow } from './puzzle-meadow.js';
+import { createPuzzleMeadow, puzzleGround } from './puzzle-meadow.js';
 import { createPig, createWolf } from './characters.js';
 import { createHuffBlast, createStrawHouse } from './meadow.js';
 import { createStickHouse } from './forest.js';
 import { createBrickHouse } from './bricks.js';
 
+export { puzzleGround };
+
 // The puzzle of the closing page: each house with the pig who built it, then Wolfie, go to
-// their places on the meadow (puzzle-meadow.js). They are the scenes' own live models: the
+// their places on the meadow round the camera (puzzle-meadow.js). They are the scenes' own live models: the
 // pigs and Wolfie play their reactions of the story, the houses have actions of their own here.
 
 /**
- * In the order of the box: [x, z], the longest side and the turn. Pigs at one scale, so equally big.
- * Hide and seek (user, 2027-01-01): the places are spread over the whole meadow, near and far, and
- * each pig and Wolfie peeks out from behind something (HIDEOUTS); once placed he jumps to `out`.
+ * In the order of the places, left to right: the bearing in degrees (0 ahead, to the right), how far
+ * from the camera, the longest side and the turn; each pig and Wolfie peeks out from behind something
+ * (HIDEOUTS) and once placed jumps to `out` ([bearing, distance]). Round the camera, within a turn of
+ * 180 degrees (user, 2027-01-02): each has its own bearing, so none stands above another, and they
+ * are near, so they look big. Pigs at one scale, so equally big.
  */
-export const PUZZLE_PLACES = Object.freeze({
-  'straw-house': { at: [-3.7, -4.2], size: 2.95, yaw: .15 },
-  pip: { at: [-2.15, .3], out: [-1.0, 1.4], size: 1.76, yaw: .1 },
-  'stick-house': { at: [.3, -6.6], size: 2.65, yaw: 0 },
-  pod: { at: [1, .2], out: [2.3, 1.5], size: 1.85, yaw: .05 },
-  'brick-house': { at: [4.5, -4.1], size: 2.85, yaw: -.1 },
-  penny: { at: [3.9, .4], out: [5, 1.7], size: 1.85, yaw: -.05 },
-  wolfie: { at: [-4.5, .55], out: [-3.5, 1.7], size: 2.08, yaw: .3 },
-});
+const ROUND = {
+  'straw-house': { spot: [-60, 9], size: 2.95, turn: .15 },
+  pip: { spot: [-30, 6.2], out: [-22, 5.4], size: 1.76, turn: .1 },
+  'stick-house': { spot: [0, 10], size: 2.65 },
+  pod: { spot: [30, 6.2], out: [38, 5.4], size: 1.85, turn: .05 },
+  'brick-house': { spot: [60, 9], size: 2.85, turn: -.1 },
+  penny: { spot: [90, 6.2], out: [82, 5.4], size: 1.85, turn: -.05 },
+  wolfie: { spot: [-90, 6.5], out: [-82, 5.6], size: 2.08, turn: .3 },
+};
+export const PUZZLE_PLACES = Object.freeze(Object.fromEntries(Object.entries(ROUND).map(([id, { spot, out, size, turn = 0 }]) =>
+  [id, { at: ring(...spot), ...(out && { out: ring(...out) }), size, yaw: turn - spot[0] * Math.PI / 180 }])));
 const LEVEL = levelSpots(PUZZLE_PLACES, ({ size }) => (size > 2.5 ? size * .42 : .5));
-export const puzzleGround = createPuzzleGround(LEVEL);
 
 export function createThreePigsPuzzle({ THREE, audio, reducedMotion = () => false }) {
   const scene = new THREE.Scene();
@@ -124,8 +129,8 @@ export function createThreePigsPuzzle({ THREE, audio, reducedMotion = () => fals
       };
     });
     return {
-      scene, pieces, covers: meadow.covers, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 1.8, -.4], fit: [4.15, 2.95], yawLimit: .4, spread: 7.5, fog: [22, 100] },
+      scene, pieces, shuffle: true, covers: meadow.covers, reducedMotion, snapPixels: 90,
+      camera: { eye: [0, 2.3, 0], pitch: -.09, turn: Math.PI / 2, fov: [40, 58], fog: [30, 100] },
       update(dt, time) { meadow.update(dt); update(dt, time); blast.update(dt); },
       celebrate() { quiet = true; try { meadow.celebrate(); } finally { quiet = false; } play('cheer'); },
       reset() { blast.clear(); meadow.reset(); },

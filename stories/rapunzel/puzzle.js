@@ -1,13 +1,13 @@
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createPuzzleAction } from '../../core/puzzle-action.js';
-import { jumpOut, levelSpots } from '../../core/puzzle-hide.js';
+import { jumpOut, levelSpots, ring } from '../../core/puzzle-hide.js';
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { createStorySound } from './audio.js';
 import { addLongBraid, createPerson } from './characters.js';
 import { addRapunzelCottage } from './cottage.js';
 import { createSheep } from './critters.js';
 import { createHorse } from './horse.js';
-import { createPuzzleClearing, createPuzzleGround, ring } from './puzzle-clearing.js';
+import { createPuzzleClearing, createPuzzleGround } from './puzzle-clearing.js';
 import { createBraid } from './tower-braid.js';
 import { addTower } from './tower-build.js';
 import { TOWER } from './tower.js';
@@ -19,17 +19,17 @@ import { TOWER } from './tower.js';
 /**
  * In the order of the box: the bearing in degrees (0 ahead, to the right), how far from the camera,
  * the longest side; who hides behind something (HIDEOUTS) jumps to `out` ([bearing, distance]) once placed.
- * Round the camera, within a turn of 240 degrees (user, 2027-01-02): each has its own bearing, so
+ * Round the camera, within a turn of 180 degrees (user, 2027-01-02): each has its own bearing, so
  * none stands above another, and they are near, so they look big. The people at one scale.
  */
 const ROUND = {
   tower: { spot: [0, 11], size: 4.5 },
-  gothel: { spot: [-120, 6.5], out: [-112, 5.6], size: 1.95 },
-  horse: { spot: [-80, 7.8], out: [-89, 7], size: 2.5, turn: -1.1 },
-  rapunzel: { spot: [-40, 6.2], out: [-31, 5.4], size: 1.74 },
-  cottage: { spot: [80, 8.6], size: 2.9 },
-  prince: { spot: [120, 6.5], out: [112, 5.6], size: 2 },
-  sheep: { spot: [40, 5.4], out: [49, 4.8], size: 1.35, turn: -1 },
+  gothel: { spot: [-90, 6.5], out: [-82, 5.6], size: 1.95 },
+  horse: { spot: [-60, 7.8], out: [-65, 7], size: 2.5, turn: -1.1 },
+  rapunzel: { spot: [-30, 6.2], out: [-22, 5.4], size: 1.74 },
+  cottage: { spot: [60, 8.6], size: 2.9 },
+  prince: { spot: [90, 6.5], out: [82, 5.6], size: 2 },
+  sheep: { spot: [30, 5.4], out: [38, 4.8], size: 1.35, turn: -1 },
 };
 export const PUZZLE_PLACES = Object.freeze(Object.fromEntries(Object.entries(ROUND).map(([id, { spot, out, size, turn = 0 }]) =>
   [id, { at: ring(...spot), ...(out && { out: ring(...out) }), size, yaw: turn - spot[0] * Math.PI / 180 }])));
@@ -119,7 +119,7 @@ export function createRapunzelPuzzle({ THREE, audio, reducedMotion = () => false
     });
     return {
       scene, pieces, shuffle: true, covers: clearing.covers, reducedMotion, snapPixels: 90,
-      camera: { eye: [0, 2.3, 0], pitch: -.09, turn: 2 * Math.PI / 3, fov: [40, 58], fog: [30, 95] },
+      camera: { eye: [0, 2.3, 0], pitch: -.09, turn: Math.PI / 2, fov: [40, 58], fog: [30, 95] },
       update(dt) { clearing.update(dt); for (const item of Object.values(items)) item.update(dt); },
       celebrate() { clearing.celebrate(); play('joy'); },
       reset() { clearing.reset(); },

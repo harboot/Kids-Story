@@ -3,6 +3,9 @@ import { batchStaticMeshes } from './static-batch.js';
 // Hide and seek in a puzzle (docs/PUZZLE.md): things of the story to hide behind, and the
 // jump out of hiding of an item that is found.
 
+/** [x, z] at `bearing` degrees (0 ahead, to the right) and `distance` from a camera that turns in the middle. */
+export const ring = (bearing, distance) => [distance * Math.sin(bearing * Math.PI / 180), -distance * Math.cos(bearing * Math.PI / 180)];
+
 /**
  * Stands the hiding places on the floor: `table` is { id: { at: [x, z], yaw, size } }, `make[id](parent)`
  * builds the thing at 0, 0 on a floor of height 0. Still copies in few draw calls; returns the groups for `covers`.
