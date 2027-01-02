@@ -30,6 +30,7 @@ export async function collectStatus(site, { now = new Date(), changedAt = lastCh
   // What a phone downloads to play offline; notes (.md) and design sources are published too but stay out of it.
   const offline = runtimeAssets(site).map(path => path.slice(2));
   const inside = folder => offline.filter(path => path.startsWith(folder));
+  const published = publishedFiles(site).map(path => relative(site, path).split('\\').join('/'));
 
   const list = [];
   for (const [id, story] of Object.entries(stories)) {
@@ -53,7 +54,9 @@ export async function collectStatus(site, { now = new Date(), changedAt = lastCh
   return {
     updatedAt: now.toISOString(),
     release: /^const RELEASE = "(.+)";$/m.exec(readFileSync(join(site, 'sw.js'), 'utf8'))?.[1] ?? null,
-    site: measure(publishedFiles(site).map(path => relative(site, path))),
+    site: measure(published),
+    webp: measure(published.filter(path => /\.webp$/i.test(path))),
+    narration: measure(published.filter(path => /^stories\/[^/]+\/narration\/.*\.mp3$/i.test(path))),
     offline: measure(offline),
     core: measure(inside('core/')),
     three: measure(inside('vendor/')),

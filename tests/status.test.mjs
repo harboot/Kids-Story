@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { collectStatus } from '../scripts/build-status.mjs';
@@ -22,6 +22,18 @@ test('the status figures cover every story and add up', async () => {
   const parts = [status.core, status.three, ...status.stories.map(story => story.total)].reduce((sum, part) => sum + part.bytes, 0);
   assert.ok(parts < status.offline.bytes && status.offline.bytes < status.site.bytes);
   assert.equal(status.offline.files, runtimeAssets().length);
+  // Count the real published files, including optional media outside the offline cache.
+  const walk = directory => readdirSync(directory, { withFileTypes: true })
+    .filter(entry => !['.git', 'node_modules', 'status.json'].includes(entry.name))
+    .flatMap(entry => entry.isDirectory() ? walk(join(directory, entry.name)) : [join(directory, entry.name)]);
+  const published = walk(root);
+  const media = paths => ({ files: paths.length, bytes: paths.reduce((sum, path) => sum + statSync(path).size, 0) });
+  assert.deepEqual(status.webp, media(published.filter(path => /\.webp$/i.test(path))));
+  assert.deepEqual(status.narration, media(published.filter(path => /^stories\/[^/]+\/narration\/.*\.mp3$/i.test(relative(root, path).split('\\').join('/')))));
+  assert.ok(status.webp.files > 0 && status.narration.files > 0);
+  const page = readFileSync(join(root, 'status.html'), 'utf8');
+  assert.match(page, /'WebP images', size\(webp.bytes\), files\(webp.files\)/);
+  assert.match(page, /'Narration MP3', size\(narration.bytes\)/);
 });
 
 test('AR counts the scenes with a model; the reading page is not a scene', async () => {

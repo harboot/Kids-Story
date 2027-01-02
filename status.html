@@ -131,7 +131,7 @@
     let status, sorted = 0, ascending = true;
 
     function showSummary() {
-      const { stories, site, offline, core, three } = status;
+      const { stories, site, offline, core, three, webp, narration } = status;
       const updated = new Date(status.updatedAt), sum = value => stories.reduce((total, story) => total + value(story), 0);
       const perCategory = STORY_CATEGORIES.map(({ id, label }) => [label, stories.filter(story => story.category === id).length])
         .filter(([, amount]) => amount).map(([label, amount]) => `${label} ${amount}`).join(' · ');
@@ -144,6 +144,8 @@
         ['Story files', size(sum(story => story.total.bytes)), `${files(sum(story => story.total.files))}, mostly JS`],
         ['CORE / shared chunks', size(core.bytes), files(core.files)],
         ['three.js', size(three.bytes), files(three.files)],
+        ...(webp ? [['WebP images', size(webp.bytes), files(webp.files)]] : []),
+        ...(narration ? [['Narration MP3', size(narration.bytes), `${files(narration.files)} · optional download`]] : []),
       ];
       $('#summary').replaceChildren(...cards.map(([label, value, note]) =>
         element('div', {}, element('dt', { textContent: label }), element('dd', {}, value, element('small', { textContent: note })))));
