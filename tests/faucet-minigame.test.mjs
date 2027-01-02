@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from '../vendor/three.module.min.js';
-import { createFaucetGame } from '../minigames/faucet/game.js';
+import { createFaucetGame, GOAL, ROUND_SECONDS } from '../minigames/faucet/game.js';
 import { buildFaucetScene } from '../minigames/faucet/scene.js';
 import { GROUND, WALL } from '../minigames/faucet/room.js';
 import { applyPose, createCinema as createPlayer, FOV } from '../minigames/shared/cinema.js';
@@ -150,12 +150,31 @@ test('the duck swims inside the sink at every water level', () => {
   }
 });
 
-test('the rules are unchanged: idle hands lose, quick hands win', () => {
-  const idle = createFaucetGame(() => .5), quick = createFaucetGame(() => .5);
-  idle.start(); quick.start();
-  for (let i = 0; i < 400; i++) { idle.step(.1); quick.step(.1); quick.levels.forEach((l, j) => l && quick.tap(j)); }
-  assert.equal(idle.state, 'lost'); assert.equal(quick.state, 'won');
-  quick.reset(); assert.equal(quick.state, 'ready');
+test('a round always lasts until its time is up, and the faucets turned off decide it', () => {
+  const play = limit => {
+    const game = createFaucetGame(() => .5); game.start();
+    let spilled = false;
+    while (game.state === 'playing') {
+      game.step(.1); spilled ||= game.spilling;
+      game.levels.forEach((l, j) => l && game.stopped < limit && game.tap(j));
+    }
+    assert.equal(game.time, ROUND_SECONDS);
+    return { game, spilled };
+  };
+  const idle = play(0), short = play(GOAL - 1), enough = play(GOAL), quick = play(Infinity);
+  assert.ok(idle.spilled && idle.game.water === 1 && !quick.spilled);
+  assert.deepEqual([idle, short, enough, quick].map(r => r.game.state), ['lost', 'lost', 'won', 'won']);
+  assert.ok(quick.game.stopped >= GOAL + 3, 'the goal leaves room for slower hands');
+  quick.game.reset(); assert.equal(quick.game.state, 'ready'); assert.equal(quick.game.stopped, 0);
+});
+
+test('a full sink spills over during play, and the floor dries once the faucets are off', () => {
+  const { sheet, puddle } = world.spill, run = (levels, water, seconds) => { for (let i = 0; i < seconds * 20; i++) world.update({ water, levels }, .05, i * 50); };
+  world.reset(); run([3, 0, 0, 0], .9, 3); assert.ok(!sheet.visible && !puddle.visible);
+  run([3, 0, 0, 0], 1, 8); assert.ok(sheet.visible && puddle.visible, 'it runs on for as long as the sink is full');
+  run([0, 0, 0, 0], .8, 2); assert.ok(!sheet.visible && puddle.visible);
+  run([0, 0, 0, 0], .1, 9); assert.ok(!puddle.visible);
+  world.reset();
 });
 
 test('every caption has words in both languages', () => {
