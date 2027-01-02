@@ -87,6 +87,17 @@ function wingPaint(THREE, paint, ball, s, outer) {
   for (let i = 0; i < 5; i++) paint.add(ball, i % 2 ? white : 0xeef4ff, { at: [s * (.07 + i * .12), -.1, .035], turn: [0, 0, s * .15], scale: [.078, .17, .03] });
 }
 
+/** Half a beak in one smooth piece: it narrows from `from` to one rounded point at `to` (z) and bends down by `bend`. */
+function bill(THREE, { from, to, wide, over, under, y, bend }) {
+  const RINGS = 16, SIDES = 20, points = [], index = [];
+  const at = (u, a) => { const k = (1 - u ** 2.2) ** .75, c = Math.cos(a), n = Math.sin(a); return [wide * k * c, y - bend * u ** 2.4 + (n > 0 ? over : under) * k * n, from + (to - from) * u]; };
+  for (let i = 0; i < RINGS; i++) for (let j = 0; j < SIDES; j++) points.push(...at(1 - (1 - i / RINGS) ** 1.5, j / SIDES * Math.PI * 2));
+  points.push(...at(1, 0));
+  for (let i = 0; i < RINGS; i++) for (let j = 0; j < SIDES; j++) { const a = i * SIDES + j, b = i * SIDES + (j + 1) % SIDES; if (i === RINGS - 1) index.push(a, b, RINGS * SIDES); else index.push(a, b, a + SIDES, b, b + SIDES, a + SIDES); }
+  const shape = new THREE.BufferGeometry(); shape.setAttribute('position', new THREE.Float32BufferAttribute(points, 3)); shape.setIndex(index); shape.computeVertexNormals();
+  return { shape, at };
+}
+
 /**
  * One monkey. `base` holds channels that are its normal condition in this scene (wings: 1).
  * `state` = { x, y, z, yaw, pitch, roll, gaze, …CHANNELS }; the monkey eases into all of them itself.
@@ -142,9 +153,10 @@ export function createMonkey(THREE, scene, kit, { id, name, x = 0, y = 0, z = 0,
   const smile = mouth('Smile', p => p.add(shapes.smile, 0x6d3320)), frown = mouth('Frown', p => p.add(shapes.frown, 0x6d3320));
   const laugh = mouth('Laugh', p => { p.add(shapes.open, 0x7a2424); p.add(shapes.tongue, 0xf08a86); });
   const beak = addGroup(THREE, head, 'Beak', 0, -.14, .5);
-  part(beak, 'Upper beak', p => { p.add(ball, 0xffb52e, { at: [0, .02, .12], scale: [.15, .1, .3] }); p.add(small, 0xf49a1c, { at: [0, -.035, .37], turn: [.7, 0, 0], scale: [.05, .07, .085] }); for (const s of [-1, 1]) p.add(small, 0x9a5a14, { at: [s * .05, .095, .2], scale: [.014, .012, .026] }); });
+  const upper = bill(THREE, { from: -.16, to: .43, wide: .15, over: .1, under: .05, y: .02, bend: .085 }), amber = new THREE.Color(0xffb52e), tip = new THREE.Color(0xf49a1c), mixed = new THREE.Color();
+  part(beak, 'Upper beak', p => { p.add(upper.shape, (px, py, pz) => mixed.copy(amber).lerp(tip, smooth((pz - .12) / .3)).getHex()); for (const s of [-1, 1]) p.add(small, 0x9a5a14, { at: upper.at(.56, Math.PI / 2 - s * .6), turn: [.35, 0, 0], scale: [.013, .011, .026] }); });
   const jaw = addGroup(THREE, beak, 'Lower beak', 0, -.05, 0);
-  part(jaw, 'Jaw', p => p.add(small, 0xee9420, { at: [0, -.01, .12], scale: [.105, .055, .2] }));
+  part(jaw, 'Jaw', p => p.add(bill(THREE, { from: -.14, to: .31, wide: .112, over: .03, under: .052, y: -.005, bend: .035 }).shape, 0xee9420));
 
   const tears = [-1, 1].map(s => { const tear = addGroup(THREE, head, 'Tear', s * .21, -.1, .55); part(tear, 'Tear drop', p => p.add(small, 0x8fd4ff, { scale: [.032, .048, .026] })); return { s, tear }; });
   const arms = [], legs = [], upperArm = limb(THREE, .12, .095, .36), lowerArm = limb(THREE, .096, .08, .31), thigh = limb(THREE, .165, .125, .29, 1.05), shin = limb(THREE, .125, .095, .25);
