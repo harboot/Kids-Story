@@ -36,7 +36,8 @@
 - Film 78 detik, 11 baris, belum direkam. Hadiah dan kejutan, lalu persahabatan: Belle memejamkan mata (pose `shut`), cerita pelaut dan paus dibaca dari atlas.
 - `bookroom.js`: rak buku (semua buku satu instanced mesh), tangga rel, perapian, bola dunia dan atlas. Paus dan topi berada di koordinat scene agar dapat keluar dari buku; `swim`, `blow`, `rise` dan `open` masing-masing 0 sampai 1.
 ### Scene 7: A Day Together (`a-day-together`)
-- `woodland` memakai palet salju opsional. Kawanan bergerak dari cabang ke tempat makan sebagai satu sasaran, sayap tetap terpisah. Buah rowan menempel pada ranting di atas tenggeran; hanya burung dan salju yang bergerak.
+- Film 78 detik, 11 baris, belum direkam. Hari bermain salju yang lucu: burung robin di telapak Beast, manusia salju bertanduk, lalu bola salju jatuh di kepala Beast sendiri.
+- `snow-play.js`: pohon rowan dengan tempat hinggap, lima robin, manusia salju (`build` 0 sampai 1), bola salju dan salju turun. Robin mengikuti tangan Beast pada pose `offer`; jangan pindahkan Beast selama `paw` lebih dari 0.
 ### Scene 8: The Royal Dance (`the-royal-dance`)
 - Gerak tari memakai sudut bersama untuk menjaga jarak kedua tokoh. Lampu gantung berada di atas lintasan kamera.
 ### Scene 9: The Last Petal (`the-last-petal`)

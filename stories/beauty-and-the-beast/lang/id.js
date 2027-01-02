@@ -98,15 +98,19 @@ export default {
   ]
   },'a-day-together':{
   "title": "Sehari Bersama",
-  "text": "Salju menyelimuti taman kastil. Belle dan si Buruk Rupa mengamati burung kecil terbang ke tempat makan, lalu menari di bawah salju.",
+  "text": "Salju turun! Belle dan si Buruk Rupa memberi makan burung robin, membuat manusia salju bertanduk, dan bermain bola salju sampai bola terbesar jatuh di kepala si Buruk Rupa sendiri.",
   "narration": [
-    "Pagi itu, salju menutupi setiap jalan setapak.",
-    "Belle melihat burung berdada merah di antara ranting.",
-    "“Ayo kita mundur sedikit,” bisiknya.",
-    "Burung-burung menukik untuk memakan biji-bijian.",
-    "Seekor burung terbang begitu dekat hingga si Buruk Rupa membungkuk menyapanya.",
-    "Belle berputar dan si Buruk Rupa menirunya.",
-    "Mereka melambai saat kawanan burung terbang pulang."
+    "Suatu pagi, seluruh taman menjadi putih oleh salju.",
+    "“Ayo keluar, kita bermain!” panggil Belle.",
+    "“Sst… lihat! Ada burung robin kecil di pohon.”",
+    "Mereka menaruh biji-bijian, lalu menunggu dengan tenang.",
+    "Burung-burung robin turun: satu, dua, tiga, empat, lima!",
+    "Dan seekor robin hinggap di telapak tangan si Buruk Rupa!",
+    "Lalu mereka menggulung bola salju yang besar dan bulat.",
+    "Jadilah manusia salju… bertanduk, persis seperti si Buruk Rupa!",
+    "Belle melempar bola salju kecil. Puf!",
+    "Si Buruk Rupa mengangkat yang besar… dan jatuh di kepalanya sendiri!",
+    "Mereka tertawa sepanjang hari. Musim dingin belum pernah sehangat ini."
   ]
   },'the-royal-dance':{
   "title": "Tarian Kerajaan",
