@@ -4,13 +4,15 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { createFlames, createPuffs, createRainbow, createWaterJet } from './fire-effects.js';
 import { STOWED, TRUCK, aimLadder, createFireTruck } from './fire-truck.js';
+import { FIRE_FILM } from './firefighter-watch.js';
+import { createFilmClock, createJobFilm } from './job-film.js';
 import { metadata } from './metadata.js';
 import { createPet } from './pets.js';
 import { addSky } from './sky.js';
@@ -40,24 +42,8 @@ const S = FIRE_STEPS;
 
 /** The height the camera must clear: the town, and the truck where it parks. */
 export const fireGround = (x, z) => Math.max(townGround(x, z), x > -2.4 && x < 3.8 && z > -3 && z < -.2 ? 2.9 : 0);
-// After the opening the camera turns round the firefighter.
+// In play the camera turns round the firefighter.
 export const FIRE_POSE = Object.freeze({ position: [1.3, 2.9, 8.6], target: [.3, 1.4, 2.1], orbitGround: fireGround, lookUpLimit: 55 });
-export const FIRE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [6.9, 7.2, -6.8], angle: -.25, distance: 6.6, height: .4 }, // ding, ding, ding
-    { t: 1, look: [6.9, 4.4, -6.4], angle: -.18, distance: 6.2, height: .6 },
-    { t: 2.3, look: [6.6, 1.7, -5.9], angle: -.12, distance: 6.2, height: .9 }, // down the pole
-    { t: 3.6, look: [4.2, 1.6, -4.6], angle: .35, distance: 7, height: 1.2 }, // into the truck
-    { t: 5.8, look: [-.2, 1.5, -1.2], angle: .3, distance: 7.6, height: 1.5 },
-    { t: 7.2, look: [-1.1, 1.3, 2.1], angle: .5, distance: 6.2, height: 1 }, // the fire
-    { t: 8.8, look: [-1.3, 1.3, 2.1], angle: .2, distance: 6, height: 1 },
-    { t: 9.9, look: [.8, 1.9, .6], angle: .1, distance: 7.6, height: 1.2 },
-    { t: 11.1, look: [-2.5, 4.4, -4.3], angle: .3, distance: 5.6, height: .3 }, // the cat
-    { t: 12.3, look: [-.6, 2.7, -1.1], angle: .28, distance: 6.6, height: .9 }, // down together
-    { t: 13, look: [1.2, 1.6, 1.7], angle: .2, distance: 6, height: .9 },
-  ],
-});
 export const HOSE = Object.freeze({ smoulder: [.1, 2.6], spray: [.8, 4.1], rainbow: [2.3, 5], end: 5.8 });
 export const HOSE_CINEMATIC = Object.freeze({ duration: 6, fromPose: true, absolute: true,
   keys: [{ t: 1, look: [-1.2, 1.4, 2.2], angle: .35, distance: 6.6, height: 1.2 }, { t: 4.2, look: [-1.4, 1.5, 2.1], angle: .05, distance: 6.6, height: 1.1 }] });
@@ -65,8 +51,8 @@ export const HOSE_CINEMATIC = Object.freeze({ duration: 6, fromPose: true, absol
 const lerp = (a, b, k) => a + (b - a) * k;
 const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
-export function createFirefighterScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'firefighter'), ...FIRE_POSE, renderScene: scene, intro: FIRE_INTRO });
+export function createFirefighterScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'firefighter'), ...FIRE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xffd2a0, fog: [34, 95], fogColor: 0xffe6c8, hemisphere: [0xffeedd, 0x9a9078, 2.1], sun: { color: 0xffdca8, intensity: 2.3, position: [-7, 9, 9] } });
   const sky = addSky(THREE, scene, { top: 0x3f9ae8, mid: 0xa8dcf8, horizon: 0xffe2bc, sun: { direction: [-.75, .28, -.6], color: 0xffeab0, size: 5 } });
@@ -103,8 +89,7 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
     truck.ladder.pitch = lerp(a.pitch, b.pitch, k) + rise * Math.sin(Math.PI * k);
   };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(),
-    onSettle() { resetTravel(hero.travel); hero.object.position.y = 0; for (const one of crowd) resetTravel(one.travel); rest = reducedMotion() ? 1 : 0; } });
+  const clock = createFilmClock({ settle: S.settle, onSettle() { resetTravel(hero.travel); hero.object.position.y = 0; for (const one of crowd) resetTravel(one.travel); rest = clock.playing ? 0 : 1; } });
   const hose = createActionClock(HOSE.end, { onEnd() { jet.flow = 0; flames.level = 0; rainbow.level = 0; hero.travel.hose = 0; hero.travel.weight = 0; } });
   const story = createStoryTap({ plan: HOSE_CINEMATIC, ready: () => clock.settled && !hose.active && !hero.busy, playing: () => hose.active,
     start() { hose.start(); sound('hello'); }, react() { if (!hose.active) hero.onTap(); else sound('hello'); } });
@@ -155,22 +140,22 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
     if (t < S.run[0]) { // upstairs, then down the pole
       const reach = smooth(span(t, S.grab)), slide = smooth(span(t, S.slide));
       hy = lerp(TOWN.tower.floor, 0, slide); hz = lerp(pz - .95, pz - .3, reach) + .3 * smooth(span(t, [S.slide[1] - .2, S.run[0]])); want = 0;
-      T.walk = hold(t, [S.grab[0], S.grab[1] - .2], .2); T.slide = smooth(span(t, [S.grab[1] - .25, S.slide[0] + .1])) * (1 - smooth(span(t, [S.slide[1] - .15, S.slide[1] + .15])));
-    } else if (t < S.board[0]) { [hx, hz, want] = along(L.run, smooth(span(t, S.run))); T.walk = 1; }
+      T.walk = hold(t, [S.grab[0], S.grab[1] - .2], .2); T.slide = smooth(span(t, [S.grab[1] - .25, S.slide[0] + .1])) * (1 - smooth(span(t, [S.slide[1] - .15, S.slide[1] + .1])));
+    } else if (t < S.board[0]) { [hx, hz, want] = along(L.run, smooth(span(t, S.run))); T.walk = hold(t, [S.run[0], S.board[0] - .2], .2); }
     else if (t < S.toSpot[0]) { // up into her seat, along for the ride, and out again
-      const inside = smooth(span(t, S.board)) * (1 - smooth(span(t, S.leave))), ride = truck.object.rotation.y;
+      const inside = smooth(span(t, S.board)) * (1 - smooth(span(t, [S.leave[0], S.toSpot[0]]))), ride = truck.object.rotation.y;
       const from = t < S.board[1] ? L.run[2] : [doorway.x, doorway.z];
       hx = lerp(from[0], seat.x, inside); hz = lerp(from[1], seat.z, inside); hy = TRUCK.seat[1] * inside + .25 * Math.sin(Math.PI * inside); T.sit = inside;
       want = inside > .1 ? ride : t < S.board[1] ? -Math.PI / 2 : 0;
     } else if (t < S.toBasket[0]) {
       const k = smooth(span(t, S.toSpot)); hx = lerp(doorway.x, L.hero.x, k); hz = lerp(doorway.z, L.hero.z, k); T.walk = hold(t, [S.toSpot[0], S.toSpot[1] - .2], .15);
       want = t < S.toSpot[1] - .25 ? Math.atan2(L.hero.x - doorway.x, L.hero.z - doorway.z) : t < S.spray[1] + .1 ? L.aim : Math.PI / 2;
-      T.hose = hold(t, [S.toSpot[1] - .2, S.spray[1]], .35);
+      T.hose = hold(t, [S.toSpot[1] - .2, S.spray[1] - .3], .3);
     } else if (t < S.back[0]) {
       const k = smooth(span(t, S.toBasket)); hx = lerp(L.hero.x, floor.x, k); hz = lerp(L.hero.z, floor.z, k); hy = floor.y * smooth(span(t, [S.toBasket[1] - .3, S.toBasket[1]]));
       T.walk = hold(t, [S.toBasket[0], S.toBasket[1] - .2], .15); want = t < S.toBasket[1] ? Math.PI / 2 : t < S.down[0] + .3 ? Math.atan2(TOWN.branch[0] - hx, TOWN.branch[2] - hz) : .1;
     } else {
-      const k = smooth(span(t, S.back)); hx = lerp(L.basket[0], L.hero.x, k); hz = lerp(L.basket[2], L.hero.z, k); hy = floor.y * (1 - smooth(span(t, [S.back[0], S.back[0] + .3])));
+      const k = smooth(span(t, S.back)); hx = lerp(floor.x, L.hero.x, k); hz = lerp(floor.z, L.hero.z, k); hy = floor.y * (1 - smooth(span(t, [S.back[0], S.back[0] + .3])));
       T.walk = hold(t, [S.back[0], S.back[1] - .2], .15); want = t < S.back[1] - .1 ? -1.2 : L.hero.yaw;
     }
     T.carry = smooth(span(t, [S.catch[0] - .5, S.catch[1]])) * (1 - smooth(span(t, [S.free[0], S.settle - .05])));
@@ -179,7 +164,7 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
     hero.object.position.x = hx; hero.object.position.z = hz; hero.object.rotation.y = heading;
 
     // Fire and water.
-    flames.level = smooth(span(t, [0, .5])) * (1 - smooth(span(t, S.out))); jet.flow = hold(t, [S.spray[0], S.spray[1] - .3], .2);
+    flames.level = smooth(span(t, [0, .05])) * (1 - smooth(span(t, S.out))); jet.flow = hold(t, [S.spray[0], S.spray[1] - .3], .2);
     if (clock.passed(S.spray[0])) sound('spray');
     if (clock.passed(S.out[0])) sound('sizzle');
     if (clock.passed(S.out[1])) { cheerAt(binX, 1.5, binZ); sound('cheer'); }
@@ -236,24 +221,27 @@ export function createFirefighterScene({ THREE, scene, audio, reducedMotion = ()
     smoke.update(step); steam.update(step); splash.update(step); sparkles.update(step);
   }
 
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, hose, story, truck, hero, driver, ...crowd, cat, dog, sky, life, ...Object.values(town), jet, flames, rainbow]) thing.reset();
     driver.travel.sit = 1; driver.object.position.y = TRUCK.driver[1] - .1; driver.update(0);
     for (const effect of [smoke, steam, splash, sparkles]) effect.clear();
     heading = puffing = steaming = lift = 0; lifting = -1; rest = 1; dogYaw = Math.atan2(binX - L.dog.x, binZ - L.dog.z); [lastX, lastZ] = L.truck[0];
     update(0);
   }
+  const film = createJobFilm({ clock, resetPose, actions: { story: story.onTap, hero: hero.onTap }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, FIRE_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
 
   const spill = () => { const [x, z] = TOWN.hydrant; curl.x = x; curl.y = .75; curl.z = z + .3; splash.emit(curl, { amount: 22, speed: 3, spread: .8, size: .08 }); };
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.firefighter, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.firefighter, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     targetOf(driver), targetOf(girl), targetOf(boy), targetOf(baker), targetOf(grandma), targetOf(cat), targetOf(dog), targetOf(truck),
     { id: 'ladder', object: truck.boom, hit: truck.ladderHit, onTap() { sound('ladder'); if (clock.settled && lifting < 0) lifting = 0; } },
     targetOf(town.bell), targetOf(town.tree), { ...targetOf(town.bin), onTap() { town.bin.onTap(); steam.emit(binX, 1.2, binZ, { size: .34 }); } },
     { ...targetOf(town.hydrant), onTap() { town.hydrant.onTap(); spill(); } },
     ...life.targets,
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
+  return { humanView: childrenView([girl, boy], L.eyes), ...done, watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

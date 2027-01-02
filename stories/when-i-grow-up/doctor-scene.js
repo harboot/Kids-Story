@@ -4,12 +4,14 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { CLINIC, clinicGround, createClinic } from './clinic.js';
+import { DOCTOR_FILM } from './doctor-watch.js';
+import { createFilmClock, createJobFilm } from './job-film.js';
 import { metadata } from './metadata.js';
 import { addSky } from './sky.js';
 import { createTeddy, createWagon, heartGeometry } from './teddy.js';
@@ -37,19 +39,6 @@ export const DOCTOR_STEPS = Object.freeze({ bell: .2, roll: [.9, 3.3], girl: [1.
 const S = DOCTOR_STEPS;
 export const doctorGround = clinicGround;
 export const DOCTOR_POSE = Object.freeze({ position: [.9, 3.2, 9], target: [.3, 1.8, 0], turnLimit: .7 });
-export const DOCTOR_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 4.9, 4.6], angle: .14, distance: 15, height: .6 }, // the hospital from outside
-    { t: 2.2, look: [-4.6, 1.2, .9], angle: .6, distance: 6.4, height: 1.1 }, // Teddy comes in at the door
-    { t: 3.2, look: [-2.2, 1.1, 1], angle: .35, distance: 6, height: 1 },
-    { t: 4.4, look: [-.8, 1.35, 1], angle: .2, distance: 5.2, height: .7 }, // hello, Teddy
-    { t: 6.5, look: [.8, 1.5, .1], angle: .05, distance: 5.8, height: .8 },
-    { t: 8.3, look: [1.1, 1.75, 0], angle: -.12, distance: 4.8, height: .4 }, // thump, thump
-    { t: 10.4, look: [1.3, 1.45, .1], angle: -.2, distance: 4.2, height: .4 }, // the star
-    { t: 12, look: [.1, 1.45, .1], angle: .05, distance: 6.6, height: .9 },
-  ],
-});
 export const CHECKUP = Object.freeze({ listen: [.2, 3.6], heart: [.8, 3.9], glad: [3.2, 4.6], end: 5.4 });
 export const CHECKUP_CINEMATIC = Object.freeze({ duration: 5.6, fromPose: true, absolute: true,
   keys: [{ t: 1.2, look: [1.1, 1.75, 0], angle: -.12, distance: 5, height: .5 }, { t: 3.9, look: [1.1, 1.7, 0], angle: .1, distance: 5, height: .6 }] });
@@ -68,8 +57,8 @@ const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) 
 /** Lub-dub: two quick swells in each beat. */
 const beat = phase => { const u = phase % 1; return Math.exp(-(((u - .12) / .07) ** 2)) + .7 * Math.exp(-(((u - .36) / .08) ** 2)); };
 
-export function createDoctorScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'doctor'), ...DOCTOR_POSE, renderScene: scene, intro: DOCTOR_INTRO });
+export function createDoctorScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'doctor'), ...DOCTOR_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xd8f0fa, fog: [34, 95], fogColor: 0xe6f4f4, hemisphere: [0xffffff, 0xb8b0a0, 2.3], sun: { color: 0xfff2d8, intensity: 1.9, position: [-5, 9, 8] } });
   const sky = addSky(THREE, scene, { top: 0x7cc4f0, horizon: 0xe4f6fc, sun: { direction: [-.8, .5, -.4], color: 0xfff2b0, size: 4 } });
@@ -87,8 +76,7 @@ export function createDoctorScene({ THREE, scene, audio, reducedMotion = () => f
   const neck = new THREE.Vector3(), drum = new THREE.Vector3(), spot = { x: 0, y: 0, z: 0 }, matrix = new THREE.Matrix4();
 
   const toBed = createPathMover([[...L.greet.slice(0, 1), 0, L.greet[1]], [-.15, 0, .3], [L.hero.x, 0, L.hero.z]]), girlWay = createPathMover([[-10.6, 0, .8], [-4, 0, .75], [L.girl.x, 0, L.girl.z]]);
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(),
-    onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); teddy.poorly = teddy.glad = 0; teddy.bandage = 1; } });
+  const clock = createFilmClock({ settle: S.settle, onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); teddy.poorly = teddy.glad = 0; teddy.bandage = 1; } });
   const checkup = createActionClock(CHECKUP.end, { onEnd() { resetTravel(hero.travel); girl.travel.cheer = boy.travel.cheer = 0; teddy.glad = 0; glow = 0; } });
   const examining = createActionClock(EXAM.end, { onEnd() { resetTravel(hero.travel); hero.gear.holding = null; hero.gear.tools.syringe.object.userData.press(0); girl.travel.cheer = boy.travel.cheer = nurse.travel.clap = 0; teddy.glad = teddy.open = teddy.kick = 0; } });
   const walkTo = createPathMover([[L.hero.x, 0, L.hero.z], [.12, 0, .2], [EXAM.stand[0], 0, EXAM.stand[1]]]);
@@ -128,7 +116,7 @@ export function createDoctorScene({ THREE, scene, audio, reducedMotion = () => f
     } else {
       const p = toBed.progress(smooth(span(t, S.carry))); [x, , z] = p.position; want = t < S.carry[1] - .4 ? p.yaw : t < S.cheer[0] ? L.listen : L.hero.yaw;
     }
-    heading = t < .05 ? -1.2 : turnToward(heading, want, step, 4.5);
+    heading = t < .05 ? -1.2 : turnToward(heading, want, step, 1.9);
     const lifted = smooth(span(t, S.lift)), placed = smooth(span(t, S.place));
     Object.assign(T, { weight: 1, x, z, yaw: heading, walk: Math.max(moving(S.come), moving(S.carry)), wave: hold(t, S.hello, .7),
       lean: Math.max(hold(t, S.lean, .7), .6 * hold(t, [S.star[0] - .4, S.star[1]], .4)), carry: smooth(span(t, [S.lift[0] - .3, S.lift[1]])) * (1 - placed),
@@ -198,16 +186,19 @@ export function createDoctorScene({ THREE, scene, audio, reducedMotion = () => f
     }
     sparkles.update(step);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, checkup, examining, story, hero, ...crowd, teddy, ambulance, sky, ...Object.values(clinic)]) thing.reset();
     sparkles.clear(); heading = -1.2; pulse = glow = 0;
     update(0);
   }
+  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(EXAM.order.map((name, i) => [name, () => { turnOf = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, DOCTOR_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.doctor, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.doctor, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[teddy, girl, boy, nurse, ambulance, ...Object.values(clinic)].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
+  return { humanView: childrenView([girl, boy], L.eyes), ...done, watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

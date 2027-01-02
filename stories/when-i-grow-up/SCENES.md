@@ -4,7 +4,7 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
 
 ## Aturan
 
-- Setiap scene: cinematic profesi dulu, lalu satu deskripsi pendek di story card tanpa navigasi, lalu bermain bebas (keputusan pengguna).
+- Setiap scene langsung bisa dimainkan, dengan satu deskripsi pendek di story card tanpa navigasi (keputusan pengguna). Cerita profesinya ada di mode Tonton; tidak ada cinematic pembuka.
 - Nada hangat dan aman: api kecil tanpa orang terjebak, suntik hanya mainan, polisi tanpa senjata.
 
 ## Kamera
@@ -24,6 +24,10 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
 
 ## Modul bersama
 
+- `<profesi>-watch.js` — film mode Tonton tiap scene ([docs/WATCH.md](../../docs/WATCH.md)): `pace`, `shots`, `cues`. Jumlah baris `narration` (`metadata.js` dan `lang/id.js`) harus sama dengan jumlah shot.
+- `job-film.js` — `pace` memetakan detik film ke detik cerita scene (`opening(t)`), jadi tempo diubah di `pace`, bukan di konstanta waktu scene.
+  `cues` memanggil kunci `actions` atau id benda yang bisa diketuk, hanya setelah cerita di `opening` selesai.
+- `createFilmClock` — tanpa film, scene langsung dalam keadaan akhir cerita. `reset()` mengulang film dan pose; `resetPose()` hanya pose.
 - `vehicles.js` — `createVehicle`: car, taxi, van, lorry, bus, police. `ambient.js` — burung, kupu-kupu, dan pembantu reaksi ketukan.
 - `sky.js` — langit gradasi, matahari, awan. `audio.js` — suara; `music.js` — musik per adegan.
 
@@ -34,13 +38,13 @@ Sepuluh profesi, satu per scene. Judul dan teks kartu ada di `metadata.js`.
 - `town.js` — jalan kota kecil saat sore: stasiun pemadam dengan menara tiang dan lonceng, pohon platan emas, toko, rumah,
   lampu, bangku. `townGround` adalah tinggi yang harus dihindari kamera.
   Rumah, pohon, dan bukit (`HOUSES`, `TOWN_TREES`, `TOWN_HILLS`) tidak boleh menyentuh jalan; tesnya memeriksa ini.
-- `street-life.js` — yang bergerak sendiri: mobil kuning dan van bunga di lajur jauh (menunggu di zebra cross sampai opening
+- `street-life.js` — yang bergerak sendiri: mobil kuning dan van bunga di lajur jauh (menunggu di zebra cross sampai cerita
   selesai), balon udara, kawanan burung, merpati, kupu-kupu, daun gugur. Mobil, van, balon, dan merpati bisa diketuk.
 - `sky.js` — tiga lapis awan (33 awan) yang bergerak dengan kecepatan berbeda, dipakai scene 1 dan 2.
 - `fire-truck.js` — truk dengan kabin terbuka, pintu, lampu putar, tangga dua bagian dan keranjang yang selalu datar
   (`aimLadder` menghitung arah tangga untuk sebuah titik).
 - `fire-effects.js` — api, asap/uap, semburan air, pelangi.
-- Kamera setelah opening berputar mengelilingi pemadam (`FIRE_POSE`).
+- Kamera saat bermain berputar mengelilingi pemadam (`FIRE_POSE`).
 - Selama api menyala, anjing menghadap tong dan menggonggong (`watchFire`, `pet.bark`).
 
 ### Scene 2: The Doctor (`doctor`)

@@ -171,7 +171,7 @@ test('Watch Stories offers exactly the completed captioned films, not the readin
     assert.equal(chapters.length, 10, id);
     assert.ok(!chapters.includes('full-story'), id);
   }
-  for (const id of ['abc-land', 'when-i-grow-up', 'robots']) assert.ok(!storyActivities.watch[id]);
+  for (const id of ['abc-land', 'robots']) assert.ok(!storyActivities.watch[id]);
 });
 
 test('Watch Stories jumps and restarts from zero, advances only through movie chapters, and stops at the last', () => {

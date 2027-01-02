@@ -4,13 +4,15 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { bridgeHeight, createSite, siteGround } from './building-site.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { DIGGER_SEAT, createCrane, createDigger, createMixer } from './machines.js';
+import { BUILDER_FILM } from './builder-watch.js';
+import { createFilmClock, createJobFilm } from './job-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { addSky } from './sky.js';
@@ -33,20 +35,6 @@ export const BUILDER_STEPS = Object.freeze({ plan: [1, 2.5], dig: [2.3, 5.2], br
 const S = BUILDER_STEPS;
 export const builderGround = siteGround;
 export const BUILDER_POSE = Object.freeze({ position: [.6, 3.7, 11.2], target: [-1, 1.5, 1.8], turnLimit: .85 });
-export const BUILDER_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1.2, -3], angle: .1, distance: 16, height: 6 }, // two villages, half a bridge
-    { t: 1.7, look: [-1.3, 1.4, 4], angle: .1, distance: 4.8, height: .7 }, // the plan
-    { t: 3.2, look: [-5.6, 1.2, -.6], angle: .2, distance: 8.6, height: 1.6 }, // digging
-    { t: 4.8, look: [-.4, .9, 0], angle: .2, distance: 9.4, height: 2 }, // brick by brick
-    { t: 6.6, look: [5, 3.4, -.8], angle: -.12, distance: 11, height: 0 }, // up it goes
-    { t: 8.3, look: [.4, 2.6, 0], angle: .15, distance: 10, height: .8 },
-    { t: 9.6, look: [0, 1.3, 0], angle: .36, distance: 7, height: 1.4 }, // click
-    { t: 11.8, look: [0, 1.7, 0], angle: .36, distance: 6.4, height: 1 }, // hello, neighbour
-    { t: 13.1, look: [-1.2, 1.5, 2], angle: .2, distance: 8, height: 1.4 },
-  ],
-});
 export const JOBS = Object.freeze({ order: Object.freeze(['gate', 'birdhouse', 'bricks']), gate: Object.freeze({ end: 6.8, carry: Object.freeze([1, 5]) }), birdhouse: Object.freeze({ end: 6.6, hits: Object.freeze([1.5, 2.3, 3.1, 3.9]), bird: Object.freeze([4.4, 5.8]) }), bricks: Object.freeze({ end: 6.4, down: Object.freeze([.9, 2.2]), up: Object.freeze([2.6, 5]) }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const JOB_CINEMATICS = Object.freeze({
@@ -59,8 +47,8 @@ const HAMMER = Object.freeze({ yaw: -.83, aim: Object.freeze([-.26, .03, -1.26, 
 const lerp = (a, b, k) => a + (b - a) * k;
 const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
-export function createBuilderScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'builder'), ...BUILDER_POSE, renderScene: scene, intro: BUILDER_INTRO });
+export function createBuilderScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'builder'), ...BUILDER_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true }), { mesh, box, round, matte } = kit;
   setupSceneLighting(THREE, scene, { sky: 0xc4e8f8, fog: [38, 100], fogColor: 0xe0f2f4, hemisphere: [0xffffff, 0xa8a088, 2.2], sun: { color: 0xfff2d4, intensity: 2.3, position: [6, 11, 9] } });
   const sky = addSky(THREE, scene, { top: 0x3a92e4, mid: 0x98d4f6, horizon: 0xf0f4e8, sun: { direction: [.55, .5, -.7], color: 0xfff4c0, size: 4 } });
@@ -90,7 +78,7 @@ export function createBuilderScene({ THREE, scene, audio, reducedMotion = () => 
   }
   const MIDDLE = Object.freeze({ x: 1.3, y: .1, z: 1.35 }), GATE = Object.freeze({ x: 0, y: 2.7, z: 1.3 }), IDLE = Object.freeze([4, 5, -1]), settleHook = (from, k) => { crane.aim(...from.map((v, i) => lerp(v, IDLE[i], k))); };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); driver.travel.sit = 1; } });
+  const clock = createFilmClock({ settle: S.settle, onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); driver.travel.sit = 1; } });
   const job = createActionClock(Math.max(...JOBS.order.map(key => JOBS[key].end)), { onEnd: endJob });
   const joining = createJoinIn([girl, boy, baker, grandma]);
   const ready = () => clock.settled && !job.active && !hero.busy;
@@ -167,16 +155,19 @@ export function createBuilderScene({ THREE, scene, audio, reducedMotion = () => 
     }
     for (const thing of [site, digger, mixer, crane, hero, ...crowd, sky, sparkles]) thing.update(step);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, job, site, digger, mixer, crane, hero, ...crowd, sky]) thing.reset();
     driver.travel.sit = 1; driver.object.position.y = -.24; hero.aim = [-1.35, 0, -.25, 0]; sparkles.clear(); next = 0; now = 'gate'; onBridge = false; heading = 1.86; time = 0; showParts(1); bird.visible = false; joining.reset();
     update(0);
   }
+  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(JOBS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, BUILDER_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.builder, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.builder, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, driver, baker, grandma, crane, digger, mixer, ...site.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
+  return { humanView: childrenView([girl, boy], L.eyes), ...done, watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

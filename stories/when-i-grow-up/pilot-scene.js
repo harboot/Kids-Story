@@ -3,13 +3,15 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { HEAVEN, HEAVEN_SPOTS, createHeaven } from './above-clouds.js';
 import { createAirport } from './airport.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
+import { PILOT_FILM } from './pilot-watch.js';
+import { createFilmClock, createJobFilm } from './job-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { PLANE, createPlane, planeGround } from './plane.js';
@@ -34,19 +36,6 @@ const S = PILOT_STEPS;
 export const CLIMB = 34;
 export const pilotGround = planeGround;
 export const PILOT_POSE = Object.freeze({ position: [5.2, 4.2, 8.6], target: [.1, 1.8, 0], orbitGround: planeGround, lookUpLimit: 50 });
-export const PILOT_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 2.6, -4], angle: .35, distance: 15, height: 4 }, // the airport at sunrise
-    { t: 1.7, look: [2, 1.2, 1.4], angle: .5, distance: 6.4, height: .9 }, // the wheel is fine
-    { t: 3.4, look: [1.8, 1.4, 1.2], angle: .6, distance: 6.2, height: 1 },
-    { t: 5, look: [1, 1.9, 0], angle: .85, distance: 5.6, height: 1 }, // headset, buttons
-    { t: 7, look: [1.2, 1.7, -.4], angle: .75, distance: 9, height: 1.2 }, // roll!
-    { t: 9, look: [.4, 1.7, 0], angle: .45, distance: 9.6, height: .6 }, // up, up, up
-    { t: 11.2, look: [.1, 1.8, 0], angle: .3, distance: 10, height: 1.4 }, // through the clouds
-    { t: 12.8, look: [.1, 1.8, 0], angle: .5, distance: 10, height: 2.2 },
-  ],
-});
 export const FLIGHTS = Object.freeze({ order: Object.freeze(['turn', 'rings', 'heart']), turn: Object.freeze({ end: 7.4 }), rings: Object.freeze({ end: 7, first: 1.5, apart: 1.1 }), heart: Object.freeze({ end: 7.2, draw: Object.freeze([1.2, 4]), show: Object.freeze([1.2, 6]) }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
 export const FLIGHT_CINEMATICS = Object.freeze({
@@ -58,8 +47,8 @@ export const FLIGHT_CINEMATICS = Object.freeze({
 const lerp = (a, b, k) => a + (b - a) * k;
 const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
-export function createPilotScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'pilot'), ...PILOT_POSE, renderScene: scene, intro: PILOT_INTRO });
+export function createPilotScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'pilot'), ...PILOT_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xffd8b0, fog: [40, 100], fogColor: 0xffe0c8, hemisphere: [0xfff0e4, 0xa898a8, 2.2], sun: { color: 0xffd8a0, intensity: 2.2, position: [7, 7, 9] } });
   const sky = addSky(THREE, scene, { top: 0x4a86dc, mid: 0xf8c8b0, horizon: 0xffd89a, sun: { direction: [-.55, .16, -.8], color: 0xfff0b8, size: 7 } });
@@ -78,7 +67,7 @@ export function createPilotScene({ THREE, scene, audio, reducedMotion = () => fa
   const [heartX, heartY, heartZ] = HEAVEN_SPOTS.heart, facing = Math.atan2(-heartX, -heartZ);
   const heartPoint = u => { const a = u * Math.PI * 2, x = 16 * Math.sin(a) ** 3, y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); return [heartX + Math.cos(facing) * x * .26, heartY + y * .26, heartZ - Math.sin(facing) * x * .26]; };
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of crowd) resetTravel(one.travel); } });
+  const clock = createFilmClock({ settle: S.settle, onSettle() { for (const one of crowd) resetTravel(one.travel); } });
   const flight = createActionClock(Math.max(...FLIGHTS.order.map(key => FLIGHTS[key].end)), { onEnd: endFlight });
   const ready = () => clock.settled && !flight.active && !hero.busy;
   let next = 0, now = 'turn', heading = 0, time = 0, amount = 0;
@@ -160,17 +149,20 @@ export function createPilotScene({ THREE, scene, audio, reducedMotion = () => fa
     for (const thing of [plane, airport, heaven, hero, ...crowd, sky, sparkles]) thing.update(step);
   }
   let calm = 0;
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, flight, plane, airport, heaven, hero, ...crowd, sky]) thing.reset();
     for (const one of friends) one.object.position.y = .1;
     hero.aim = [-.9, 0, -.5, 0]; sparkles.clear(); next = 0; now = 'turn'; heading = time = calm = amount = 0; joining.reset();
     update(0);
   }
+  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(FLIGHTS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, PILOT_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.pilot, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.pilot, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, marshaller, ...friends, plane.propeller, ...heaven.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
+  return { humanView: childrenView([girl, boy], L.eyes), ...done, watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
