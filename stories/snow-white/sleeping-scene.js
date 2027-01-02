@@ -61,7 +61,7 @@ export function createSleepingScene({THREE,scene,audio,reducedMotion=()=>false})
     heartBlend+=Math.max(-dt*1.4,Math.min(dt*1.4,heart-heartBlend));
     bowBlend+=Math.max(-dt*1.4,Math.min(dt*1.4,bow-bowBlend));
     Object.assign(hero.travel,{weight:1,x:HOME.x,z:HOME.z,yaw:HOME.yaw,sleep:1});
-    hero.update(dt);hero.object.rotation.z=Math.PI/2;hero.object.position.y=REST.deck+.59;
+    hero.update(dt);hero.object.rotation.z=Math.PI/2;hero.object.position.y=REST.deck+.62;
     heroShadow.mesh.position.set(.13,.844,.065);
     Object.assign(prince.travel,{weight:1,x:p.position[0],z:p.position[2],yaw:heading,walk,heart:heartBlend,bow:bowBlend,wave:0,dance:0});
     prince.update(dt);const g=clearingGround(prince.object.position.x,prince.object.position.z);prince.object.position.y+=g;

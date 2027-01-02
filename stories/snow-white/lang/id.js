@@ -5,15 +5,19 @@ export default {
   scenes: {
     'royal-garden': {
       title: 'Putri di Kerajaan',
-      text: 'Putri Salju tinggal di istana yang indah dan menyukai taman kerajaan. Setiap pagi ia menyapa burung-burung dan kelinci yang senang bertemu sahabat baik mereka.',
+      text: 'Dahulu kala, seorang putri baik hati bernama Putri Salju tinggal di istana di atas bukit. Setiap pagi ia berjalan di taman kerajaan dan menyapa burung serta kelinci. Namun dari balkon yang tinggi, Sang Ratu memperhatikannya.',
       narration: [
-        "Putri Salju tinggal di istana di atas bukit.",
-        "Setiap pagi ia menyusuri jalan kesukaannya di taman.",
-        "“Selamat pagi, Burung Biru!”",
-        "Burung emas pun mengepakkan sayap untuk menyapa.",
-        "“Apa kabar, Kelinci Kecil?”",
-        "Hop, hop! Kelinci cokelat juga ingin disapa.",
-        "Senangnya mereka bertemu sahabat yang baik hati!",
+        "Dahulu kala, seorang putri tinggal di istana di atas bukit.",
+        "Rambutnya hitam seperti malam, bibirnya merah seperti mawar.",
+        "Semua orang memanggilnya Putri Salju.",
+        "Setiap pagi ia berjalan-jalan di taman kerajaan.",
+        "“Selamat pagi!” sapanya kepada semua orang.",
+        "Seekor burung biru kecil terbang dan hinggap di tangannya.",
+        "Burung itu menyanyikan lagu termerdunya, khusus untuk sang putri.",
+        "Hop, hop! Dua ekor kelinci pun datang menemuinya.",
+        "Ia berlutut untuk menyapa sahabat-sahabat kecilnya.",
+        "Lalu ia berputar riang di antara kelopak bunga yang berjatuhan.",
+        "Namun dari balkon yang tinggi, Sang Ratu memperhatikannya.",
       ],
     },
     'magic-mirror': {

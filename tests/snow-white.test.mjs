@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/snow-white/index.js';
-import {GARDEN_POSE,GARDEN_CINEMATIC,gardenGround} from '../stories/snow-white/royal-garden-scene.js';
+import {GARDEN_POSE,GARDEN_WONDERS,GARDEN_CLOSE_UPS,gardenGround} from '../stories/snow-white/royal-garden-scene.js';
 import {MIRROR_POSE,MIRROR_REPLAY,mirrorGround} from '../stories/snow-white/magic-mirror-scene.js';
 import {FOREST_POSE,FOREST_REPLAY,forestGround} from '../stories/snow-white/huntsman-scene.js';
 import {COTTAGE_POSE,COTTAGE_REPLAY,cottageGround} from '../stories/snow-white/cottage-scene.js';
@@ -21,16 +21,19 @@ checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
 checkColorMerge(story,'magic-mirror');
 checkColorMerge(story,'seven-dwarfs');
-checkCameraClearance(story.id,[{name:'garden greeting',plan:GARDEN_CINEMATIC,ground:gardenGround,pose:GARDEN_POSE,reach:40},{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18},{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
+checkCameraClearance(story.id,[...Object.entries({...GARDEN_WONDERS,...GARDEN_CLOSE_UPS}).map(([name,plan])=>({name:`garden ${name}`,plan,ground:gardenGround,pose:GARDEN_POSE,reach:40})),{name:'mirror replay',plan:MIRROR_REPLAY,ground:mirrorGround,pose:MIRROR_POSE,reach:12},{name:'forest guidance',plan:FOREST_REPLAY,ground:forestGround,pose:FOREST_POSE,reach:16},{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18},{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
 test('the princess waits for Play, water flows, replay settles',()=>{
-  const {scene,loader}=buildScene(story.load().sceneFactories,0);
+  const {scene,loader}=buildScene(story.load().sceneFactories,0),find=name=>scene.scene.getObjectByName(name);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
   const frame=seconds=>{for(let i=0;i<seconds*60;i++)scene.update(1/60);};
   const matrix=new THREE.Matrix4(),later=new THREE.Matrix4();
   for(let repeat=0;repeat<2;repeat++){
     scene.reset();assert.equal(hero.position.z,0);drops.getMatrixAt(0,matrix);frame(6);assert.ok(Math.abs(hero.position.z)<.1);drops.getMatrixAt(0,later);assert.notDeepEqual(matrix.elements,later.elements);
     frame(7);assert.ok(Math.abs(hero.position.z)<.1);
-    const target=scene.tapTargets.find(t=>t.id==='snow-white');assert.ok(target.cinematic());target.onTap({});frame(6);assert.equal(target.cinematic(),null);target.onTap({});frame(3);assert.ok(target.cinematic());
+const target=scene.tapTargets.find(t=>t.id==='snow-white'),hand=hero.getObjectByName('rightWrist'),bird=find('blue-songbird').getObjectByName('Songbird flight'),where=node=>node.getWorldPosition(new THREE.Vector3());
+    assert.equal(target.cinematic(),GARDEN_WONDERS.bird);target.onTap({});frame(4.5);assert.ok(where(bird).distanceTo(where(hand))<.35,'the bluebird sits on her hand');
+    assert.equal(target.cinematic(),null);frame(5);assert.ok(where(bird).distanceTo(where(hand))>1,'and flies home');
+    assert.equal(target.cinematic(),GARDEN_WONDERS.twirl);target.onTap({});frame(2);assert.ok(find('Falling rose petals'));frame(6);assert.ok(target.cinematic());
   }
   const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
   assert.ok(budget.meshes<=700,JSON.stringify(budget));assert.ok(budget.triangles<=500000,JSON.stringify(budget));assert.ok(place.ground>=8000,JSON.stringify(place));assert.ok(place.around>=10000,JSON.stringify(place));
