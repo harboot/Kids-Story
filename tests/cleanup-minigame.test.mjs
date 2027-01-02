@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from '../vendor/three.module.min.js';
-import { createCleanupGame, EACH, GOAL, KINDS, kindOf, ROUND_SECONDS, SIZES, TOYS } from '../minigames/cleanup/game.js';
+import { createCleanupGame, EACH, KINDS, kindOf, ROUND_SECONDS, SIZES, STARS, TOYS } from '../minigames/cleanup/game.js';
 import { boxX, demoAt, DROP, FILMS, isTall, poses } from '../minigames/cleanup/films.js';
 import { buildCleanupScene } from '../minigames/cleanup/scene.js';
 import { SIGN_TOP } from '../minigames/cleanup/room.js';
@@ -12,6 +12,7 @@ import { scoreNotes, scoreSeconds } from '../core/score.js';
 import en from '../core/lang/en.js';
 import id from '../core/lang/id.js';
 
+const GOAL = STARS[0];
 const SCREENS = { landscape: 844 / 390, desktop: 16 / 9, tablet: 4 / 3, upright: 3 / 4, portrait: 390 / 844 };
 const world = buildCleanupScene(THREE), camera = new THREE.PerspectiveCamera(FOV, 1, .5, 420), box = new THREE.Box3();
 const seeded = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647, all = Array.from({ length: TOYS }, (_, i) => i);
@@ -32,7 +33,7 @@ test('the right box keeps a toy; the wrong box and the floor send it back to its
   assert.deepEqual(KINDS.map((_, kind) => all.filter(toy => kindOf(toy) === kind).length), [8, 8, 8, 8]);
 });
 
-test('a round lasts 30 seconds whatever happens; 12 toys win, 11 do not, and a toy in the hand does not count', () => {
+test('a round lasts its full time whatever happens; the toys for one star win, one less does not, and a toy in the hand does not count', () => {
   for (const [count, state] of [[0, 'lost'], [GOAL - 1, 'lost'], [GOAL, 'won'], [TOYS, 'won']]) {
     const game = newGame(count + 1); game.start();
     for (const toy of all.slice(0, count)) { game.take(toy); game.drop(kindOf(toy)); }
@@ -144,7 +145,6 @@ test('a film is skipped only by its button; words, page and sounds fit together'
   for (const source of [page, html]) for (const [, key] of source.matchAll(/["']((?:cleanup|minigame|sound|picker|display)\.[\w.]+)["']/g)) assert.ok(en[key] && id[key], key);
   for (const film of Object.values(FILMS)) { for (const [, key] of film.captions) assert.ok(en[key] && id[key], key); for (const [, cue] of film.cues) assert.ok(SOUNDS[cue], cue); }
   for (const name of ['take', 'wrong', 'back']) assert.ok(SOUNDS[name]);
-  assert.ok(html.includes(`aria-valuemax="${GOAL}"`) && html.includes(`id="timer">${ROUND_SECONDS}<`) && en['cleanup.instructions'].includes(GOAL) && id['cleanup.instructions'].includes(GOAL));
   let ended = null; const cinema = createCinema(camera, { films: FILMS, poses, onEnd: kind => { ended = kind; } }); cinema.frame(.46, 'wide'); cinema.play('intro'); for (let t = 0; t < 12 && !ended; t += .05) cinema.update(.05);
   const end = camera.position.clone(); applyPose(camera, poses(.46).play); assert.ok(ended === 'intro' && end.distanceTo(camera.position) < 1e-6);
 });

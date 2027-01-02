@@ -4,15 +4,16 @@ import { createRenderLoop } from '../../core/render-loop.js';
 import { configureStoryRenderer, nativeAntialias } from '../../core/render-profile.js';
 import { createGameAudio } from '../shared/audio.js';
 import { applyPose, createCinema, FOV } from '../shared/cinema.js';
+import { createStars } from '../shared/stars.js';
 import { DROP, FILMS, handAt, isTall, poses } from './films.js';
-import { createCleanupGame, GOAL, ROUND_SECONDS } from './game.js';
+import { createCleanupGame, ROUND_SECONDS, STARS } from './game.js';
 import { buildCleanupScene } from './scene.js';
 import { SCALE, SOUNDS, TIDY_MARCH } from './sounds.js';
 
 initLanguage(); translatePage(document);
 document.title = t('cleanup.title') + ' | HARBOOT';
 const $ = id => document.getElementById(id);
-const canvas = $('picture'), game = $('game'), cover = $('cover'), start = $('start'), fill = $('fill'), gauge = $('gauge'), tally = $('tally'), timer = $('timer'), sound = $('sound');
+const canvas = $('picture'), game = $('game'), cover = $('cover'), start = $('start'), timer = $('timer'), sound = $('sound');
 const audio = createGameAudio({ sounds: SOUNDS, tune: TIDY_MARCH, onChange: updateSound });
 let failed = false;
 function updateSound() {
@@ -32,9 +33,10 @@ try {
   const world = buildCleanupScene(THREE);
   const camera = new THREE.PerspectiveCamera(FOV, 1, .5, 420), hand = $('hand'), caption = $('watch-caption'), skip = $('skip'), calm = matchMedia('(prefers-reduced-motion: reduce)');
   let streak = 0, ending = null, learned = false;
+  const stars = createStars({ name: 'cleanup', goals: STARS, onStar() { audio.play('sparkle'); world.event('cheer'); } });
   const state = createCleanupGame({ on(name, detail) {
     world.event(name, detail);
-    if (name === 'store') { audio.play('store' + (streak++ % SCALE.length + 1)); if (detail.saved === GOAL) { audio.play('sparkle'); world.event('cheer'); } } else audio.play(name);
+    audio.play(name === 'store' ? 'store' + (streak++ % SCALE.length + 1) : name);
     if (name === 'wrong') streak = 0;
   } });
   const cinema = createCinema(camera, { films: FILMS, poses, calm: () => calm.matches,
@@ -81,8 +83,7 @@ try {
     hand.style.setProperty('--press', pose.press.toFixed(3));
   }
   function syncHud() {
-    const words = state.saved >= GOAL ? state.saved + ' ⭐' : state.saved + '/' + GOAL;
-    if (tally.textContent !== words) { tally.textContent = words; fill.style.width = Math.min(1, state.saved / GOAL) * 100 + '%'; gauge.setAttribute('aria-valuenow', Math.min(GOAL, state.saved)); }
+    stars.show(state.saved);
     const left = String(Math.ceil(ROUND_SECONDS - state.time));
     if (timer.textContent !== left) { timer.textContent = left; game.dataset.hurry = String(state.state === 'playing' && left <= 5); }
   }
@@ -94,9 +95,7 @@ try {
   function film(kind) { audio.duck(kind !== 'back'); ending = null; game.dataset.phase = kind; cover.hidden = true; skip.hidden = kind === 'back'; cinema.play(kind); }
   function begin() { state.start(); world.reset(state); streak = 0; ending = null; game.dataset.phase = 'play'; audio.duck(false); syncHud(); }
   function showResult() {
-    const won = state.state === 'won';
-    cover.hidden = false; $('how').hidden = false; $('medal').textContent = won ? '⭐ ⭐ ⭐' : '🐶 🧸';
-    $('heading').textContent = t(won ? 'cleanup.won' : 'cleanup.lost'); $('message').textContent = t(won ? 'cleanup.all' : 'cleanup.some', { count: state.saved, goal: GOAL });
+    cover.hidden = false; $('how').hidden = false; stars.result(state.saved);
     $('action').textContent = t('minigame.replay'); $('start-icon').src = '../../assets/icons/navigation/replay.webp';
     start.disabled = false; start.focus({ preventScroll: true });
   }

@@ -1,8 +1,8 @@
 // Rules of Traffic Helper, without renderer or DOM. Time advances only through step() and coast().
 // Cars drive on the left, as in Indonesia, and only straight on. Lane 0 drives north (away from the
 // viewer), 1 west, 2 south, 3 east; lanes 0 and 2 share one green light, 1 and 3 the other.
-export const ROUND_SECONDS = 30;
-export const WIN_CARS = 12;     // this many cars across within the round win it (user, 2027-01-02)
+export const ROUND_SECONDS = 40;
+export const STARS = Object.freeze([12, 20, 24]); // cars across for one, two and three stars
 export const ROAD = 1.7;        // half the width of a road
 export const LANE = .85;        // middle of a lane, from the middle of the road
 export const STOP = 3.45;       // where a waiting car's nose stands, from the middle of the crossing
@@ -11,8 +11,8 @@ export const FAR = 30;          // where cars come from and go to
 export const CAR_WIDTH = 1.05;
 export const KINDS = Object.freeze(['mini', 'sedan', 'van', 'pickup', 'bus']);
 export const LENGTHS = Object.freeze({ mini: 1.9, sedan: 2.3, van: 2.4, pickup: 2.4, bus: 3.1 });
-export const MAX_CARS = 20;
-const SPEED = 6.5, PUSH = 7, BRAKE = 12, GAP = .5, YELLOW = .6, LAST_CAR = 24.5, HONK = 3.4;
+export const MAX_CARS = 26;
+const SPEED = 6.5, PUSH = 7, BRAKE = 12, GAP = .5, YELLOW = .6, LAST_CAR = 34.5, HONK = 3.4;
 
 /** Forward and left of a lane, as [x, z]. */
 export const HEADING = Object.freeze([[0, -1], [-1, 0], [0, 1], [1, 0]]);
@@ -25,14 +25,15 @@ const mixed = (items, random) => {
   for (let i = list.length - 1; i > 0; i--) { const j = Math.min(i, Math.floor(random() * (i + 1))); [list[i], list[j]] = [list[j], list[i]]; }
   return list;
 };
-/** 18 to 20 cars, closer and closer together; every four cars come from all four sides. */
+/** 26 cars, far apart at first and closer and closer together. Every five cars come from all four sides,
+    the fifth from the road that starts red: without a tap fewer than STARS[0] cars cross. */
 export function trafficPlan(random = Math.random) {
-  const count = 18 + Math.min(2, Math.floor(random() * 3)), ids = mixed(Array.from({ length: MAX_CARS }, (_, i) => i), random), plan = [];
+  const count = MAX_CARS, ids = mixed(Array.from({ length: MAX_CARS }, (_, i) => i), random), plan = [];
   let lanes = [];
   for (let i = 0; i < count; i++) {
-    if (!lanes.length) lanes = mixed([0, 1, 2, 3], random);
+    if (!lanes.length) lanes = mixed([0, 1, 2, 3, random() < .5 ? 0 : 2], random);
     const u = i / (count - 1);
-    plan.push({ at: LAST_CAR * (1.35 * u - .35 * u * u), lane: lanes.pop(), id: ids[i] });
+    plan.push({ at: LAST_CAR * (1.5 * u - .5 * u * u), lane: lanes.pop(), id: ids[i] });
   }
   plan[0].s = -14; // the first car is already close
   return plan;
@@ -110,7 +111,7 @@ export function createTrafficGame(random = Math.random, { plan: fixed = null, gr
     if (state !== 'playing' || !Number.isFinite(delta) || delta <= 0) return;
     slices(Math.min(delta, ROUND_SECONDS - time), d => {
       time += d; move(d);
-      if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = passed >= WIN_CARS ? 'won' : 'lost'; }
+      if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = passed >= STARS[0] ? 'won' : 'lost'; }
       return state === 'playing';
     });
   }

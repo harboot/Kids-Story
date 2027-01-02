@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from '../vendor/three.module.min.js';
-import { createFaucetGame, GOAL, ROUND_SECONDS } from '../minigames/faucet/game.js';
+import { createFaucetGame, ROUND_SECONDS, STARS } from '../minigames/faucet/game.js';
 import { buildFaucetScene } from '../minigames/faucet/scene.js';
 import { GROUND, WALL } from '../minigames/faucet/room.js';
 import { applyPose, createCinema as createPlayer, FOV } from '../minigames/shared/cinema.js';
@@ -161,10 +161,10 @@ test('a round always lasts until its time is up, and the faucets turned off deci
     assert.equal(game.time, ROUND_SECONDS);
     return { game, spilled };
   };
-  const idle = play(0), short = play(GOAL - 1), enough = play(GOAL), quick = play(Infinity);
+  const idle = play(0), short = play(STARS[0] - 1), enough = play(STARS[0]), quick = play(Infinity);
   assert.ok(idle.spilled && idle.game.water === 1 && !quick.spilled);
   assert.deepEqual([idle, short, enough, quick].map(r => r.game.state), ['lost', 'lost', 'won', 'won']);
-  assert.ok(quick.game.stopped >= GOAL + 3, 'the goal leaves room for slower hands');
+  assert.ok(quick.game.stopped >= STARS[2] + 3, 'three stars leave room for slower hands');
   quick.game.reset(); assert.equal(quick.game.state, 'ready'); assert.equal(quick.game.stopped, 0);
 });
 

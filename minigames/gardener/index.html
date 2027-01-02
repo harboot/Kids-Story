@@ -20,7 +20,7 @@
     <header class="hud-top">
       <div class="readouts">
         <div class="readout"><span aria-hidden="true">⏱</span><b id="timer">40</b></div>
-        <div id="goal" class="readout" role="img"><span aria-hidden="true">🌻</span><b id="score">0/10</b></div>
+        <div id="goal" class="readout" role="img"><span aria-hidden="true">🌻</span><span id="stars" aria-hidden="true"></span><b id="tally">0/8</b></div>
       </div>
       <div class="hud-actions">
         <a id="home" class="hud-button" href="../../" aria-label="Back to the homepage" title="Back to the homepage" data-i18n-label="picker.home"><img class="story-control-icon" src="../../assets/icons/navigation/home.webp" alt="" width="28" height="28"></a>
@@ -39,7 +39,7 @@
       <section class="card">
         <div id="medal" aria-hidden="true">🌻</div>
         <h2 id="heading" data-i18n="gardener.title">Little Gardener</h2>
-        <p id="message" data-i18n="gardener.instructions">Water the thirsty flowers so they bloom again!</p>
+        <p id="message">Water the thirsty flowers so they bloom again! 8 flowers earn your first star.</p>
         <button id="start" class="startup-enter" type="button" disabled><img id="start-icon" src="../../assets/icons/navigation/play.webp" alt="" width="32" height="32"><span id="action" data-i18n="minigame.play">Play</span></button>
         <button id="how" type="button" hidden><img class="story-control-icon" src="../../assets/icons/actions/how-to-play.webp" alt="" width="28" height="28"><span data-i18n="minigame.how">How to play</span></button>
       </section>

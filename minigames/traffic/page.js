@@ -3,7 +3,8 @@ import { initLanguage, translatePage, t } from '../../core/i18n.js';
 import { createRenderLoop } from '../../core/render-loop.js';
 import { configureStoryRenderer, nativeAntialias } from '../../core/render-profile.js';
 import { applyPose, createCinema, FOV } from '../shared/cinema.js';
-import { carPlace, createTrafficGame, ROUND_SECONDS, WIN_CARS } from './game.js';
+import { createStars } from '../shared/stars.js';
+import { carPlace, createTrafficGame, ROUND_SECONDS, STARS } from './game.js';
 import { buildTrafficScene } from './scene.js';
 import { createTrafficAudio } from './audio.js';
 import { DEMO, DEMO_PLAN, FILMS, handAt, poses } from './cinema.js';
@@ -11,7 +12,7 @@ import { DEMO, DEMO_PLAN, FILMS, handAt, poses } from './cinema.js';
 initLanguage(); translatePage(document);
 document.title = t('traffic.title') + ' | HARBOOT';
 const $ = id => document.getElementById(id);
-const canvas = $('picture'), root = $('game'), cover = $('cover'), start = $('start'), timer = $('timer'), fill = $('fill'), gauge = $('gauge'), sound = $('sound');
+const canvas = $('picture'), root = $('game'), cover = $('cover'), start = $('start'), timer = $('timer'), sound = $('sound');
 const game = createTrafficGame(), demo = createTrafficGame(Math.random, { plan: DEMO_PLAN });
 const audio = createTrafficAudio({ onChange: updateSound });
 let broken = false;
@@ -47,6 +48,7 @@ try {
       if (kind === 'intro') begin();
       else if (kind !== 'back') { ending = { kind, time: cinema.time }; showResult(); }
     } });
+  const stars = createStars({ name: 'traffic', goals: STARS, onStar() { audio.play('goal'); effect('sparkle'); } });
   const buttons = lights.map((light, lane) => {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'target'; el.disabled = true;
     // A tap while the crossing empties changes nothing, but the light still answers.
@@ -88,14 +90,9 @@ try {
     if (count.textContent !== label) { count.textContent = label; count.hidden = !label; }
   }
   function syncHud() {
-    const seconds = String(Math.ceil(ROUND_SECONDS - game.time)), passed = String(game.passed), playing = game.state === 'playing';
+    const seconds = String(Math.ceil(ROUND_SECONDS - game.time)), playing = game.state === 'playing';
     if (timer.textContent !== seconds) timer.textContent = seconds;
-    if (gauge.getAttribute('aria-valuenow') !== passed) {
-      fill.style.width = Math.min(100, game.passed / WIN_CARS * 100) + '%'; gauge.setAttribute('aria-valuenow', passed);
-      $('passed').textContent = passed + '/' + WIN_CARS;
-      const goal = String(game.passed >= WIN_CARS);
-      if (root.dataset.goal !== goal) { root.dataset.goal = goal; if (goal === 'true' && playing) { audio.play('goal'); effect('sparkle'); } }
-    }
+    stars.show(game.passed);
     buttons.forEach((button, lane) => {
       const color = game.light(lane);
       if (button.disabled === playing) button.disabled = !playing;
@@ -112,11 +109,8 @@ try {
   // The game is over: its cars drive on in the closing film, and after a win nobody has to wait.
   function result() { syncHud(); helper = game.state === 'won'; film(game.state); }
   function showResult() {
-    const won = game.state === 'won';
     cover.hidden = false; cover.dataset.result = game.state; $('how').hidden = false;
-    $('medal').textContent = won ? '⭐ ⭐ ⭐' : '🚗 🚕 🚙';
-    $('heading').textContent = t(won ? 'traffic.won' : 'traffic.lost');
-    $('message').textContent = won ? t('traffic.helped', { count: game.passed }) : t('traffic.more', { count: game.passed, goal: WIN_CARS });
+    stars.result(game.passed);
     $('action').textContent = t('minigame.replay'); $('start-icon').src = '../../assets/icons/navigation/replay.webp';
     start.disabled = false; start.focus({ preventScroll: true }); audio.quiet();
   }

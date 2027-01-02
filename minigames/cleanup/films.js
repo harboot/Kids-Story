@@ -28,7 +28,7 @@ export const FILMS = Object.freeze({
   intro: {
     length: 9.4,
     camera: [[0, 'wide'], [.6, 'wide'], [2.6, 'play']],
-    captions: [[.2, 'cleanup.intro.mess'], [2.6, 'cleanup.intro.drag'], [IN, 'cleanup.intro.in'], [7, 'cleanup.intro.goal']],
+    captions: [[.2, 'cleanup.intro.mess'], [2.6, 'cleanup.intro.drag'], [IN, 'cleanup.intro.in'], [7, 'minigame.collect']],
     cues: [[.5, 'bark'], [GRAB, 'take'], [IN - .05, 'store1'], [OUT[0], 'hop']],
   },
   won: {

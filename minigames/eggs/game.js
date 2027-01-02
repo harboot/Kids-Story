@@ -1,7 +1,11 @@
 // Deterministic, renderer-independent rules. Time advances only while playing.
 // An egg's `q` is its way down: 0 leaves the hen, 1 is the basket's rim, LAND is the grass.
-// A round always lasts until the clock runs out; GOAL eggs in the basket by then is a win.
-export const ROUND_SECONDS = 40, GOAL = 12, HENS = 4, WARN = .9;
+// A round always lasts until the clock runs out, and the eggs in the basket by then earn the stars.
+export const ROUND_SECONDS = 40, HENS = 4, WARN = .9;
+/** Eggs for one, two and three stars. */
+export const STARS = Object.freeze([10, 16, 22]);
+/** The most eggs in the air at once. */
+export const FALLING = 3;
 export const LAND = 1.1, GRACE = 1.045; // just below the rim still counts as caught
 /** Sideways distances in the scene's units: between hens, the basket's catch and its furthest place. */
 export const SPACING = 2.5, REACH = 1.2, EDGE = 4.7;
@@ -10,8 +14,8 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (
 
 /** on(event, { hen, x, caught, broken }): 'warn', 'lay', 'catch' and 'break'. */
 export function createEggGame({ random = Math.random, on = () => {} } = {}) {
-  let state = 'ready', basket = 0, goal = 0, caught = 0, broken = 0, laid = 0, time = 0, wait = 0, laying = null, order = [], last = -1, eggs = [];
-  function reset() { state = 'ready'; basket = goal = caught = broken = laid = time = 0; wait = .5; laying = null; order = []; last = -1; eggs = []; }
+  let state = 'ready', basket = 0, goal = 0, caught = 0, broken = 0, time = 0, wait = 0, laying = null, order = [], last = -1, eggs = [];
+  function reset() { state = 'ready'; basket = goal = caught = broken = time = 0; wait = .5; laying = null; order = []; last = -1; eggs = []; }
   function start() { reset(); state = 'playing'; }
   // Every hen has her turn before one lays again, and never the same hen twice in a row.
   function turn() {
@@ -22,10 +26,11 @@ export function createEggGame({ random = Math.random, on = () => {} } = {}) {
     }
     return last = order.shift();
   }
-  const pace = () => Math.min(1, laid / 14);
-  const fall = () => mix(2.3, 1.5, pace());
-  // At most two eggs in the air, and none that could not land before the clock runs out.
-  const room = () => eggs.length < 2 && time + WARN + fall() * LAND + .1 < ROUND_SECONDS;
+  // The first ten seconds are calm, then it speeds up; the last ten are the fastest.
+  const pace = () => clamp((time - 8) / 22, 0, 1);
+  const fall = () => mix(2.4, 1.5, pace()), warn = () => mix(WARN, .6, pace());
+  // None that could not land before the clock runs out.
+  const room = () => eggs.length < FALLING && time + warn() + fall() * LAND + .1 < ROUND_SECONDS;
   function slice(d) {
     time += d;
     basket += clamp((goal - basket) * (1 - Math.exp(-22 * d)), -30 * d, 30 * d);
@@ -42,16 +47,16 @@ export function createEggGame({ random = Math.random, on = () => {} } = {}) {
     if (laying) {
       laying.left -= d;
       if (laying.left <= 0) {
-        const { hen } = laying; laying = null; laid++;
+        const { hen } = laying; laying = null;
         eggs.push({ hen, x: henX(hen), q: 0, seconds: fall() });
-        wait = mix(1.7, .55, pace());
+        wait = mix(1.5, .4, pace());
         on('lay', { hen, x: henX(hen), caught, broken });
       }
     } else if ((wait -= d) <= 0 && room()) {
-      laying = { hen: turn(), left: WARN };
+      laying = { hen: turn(), left: warn() };
       on('warn', { hen: laying.hen, x: henX(laying.hen), caught, broken });
     }
-    if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = caught >= GOAL ? 'won' : 'lost'; }
+    if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = caught >= STARS[0] ? 'won' : 'lost'; }
   }
   function step(delta) {
     if (state !== 'playing' || !Number.isFinite(delta) || delta <= 0) return;

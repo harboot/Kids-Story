@@ -12,13 +12,30 @@ card, subtitles and logo (user, 2027-01-02: same size, color and style as the re
 every game adds, the game's own `game.css` the rest. The game is kept offline with the app (user, 2027-01-02): the service worker answers `minigames/<name>/` with its `index.html`.
 
 `minigames/shared/` is what every game is built on; do not copy it or import from another game's folder:
-`game.css` (readouts, card, Skip, hand), `cinema.js` (plays films given as data: `films` and `poses`), `audio.js`
+`game.css` (readouts, card, Skip, hand), `stars.js` (the three stars and the result), `cinema.js` (plays films given as data: `films` and `poses`), `audio.js`
 (`createGameAudio`: app's mute and volume, limiter, tune, optional echo and own loops), `synth.js` (sounds made by
 code) and `maker.js` (modelling helpers). Words that every game uses are `minigame.*` in `core/lang/`. Only the Skip
 button skips a film, in every game.
 
-Every game is played until the time is up; only then a win requirement decides the result
-(user, 2027-01-02: for example at least 12 cars). Nothing ends a round early. Show the requirement in the readouts and the card.
+## Time, stars and difficulty (user, 2027-01-02; players are 4 to 7 years old)
+
+- Every game is played until the time is up; nothing ends a round early. What was counted by then earns 1 to 3 stars, which
+  replace winning and losing. No level picker. The state `won` means at least one star and plays the happy film; without a star
+  (`lost`) a kind film plays.
+- 1 star suits a 4-year-old, 3 stars are a real challenge for a 7-year-old. Each game has its own numbers: `STARS` and
+  `ROUND_SECONDS` in its `game.js`. `tests/stars-minigame.test.mjs` plays rounds with simulated children; run it after a change.
+  The children there are estimates, so a real child's result wins over the test.
+- A round begins calm (the first 10 s teach) and is hardest in the last 10 s.
+- `shared/stars.js` is the only star display: `show(count)` fills the three stars beside the count, `result(count)` fills the
+  card. It reads the words `<game>.instructions`, `.counted` and `.result`.
+
+| Game | Time | 1, 2, 3 stars | What gets harder |
+| --- | --- | --- | --- |
+| Stop the Splash! | 40 s | 8, 13, 17 faucets | one faucet, then two, then three at once |
+| Catch the Eggs | 40 s | 10, 16, 22 eggs | eggs come sooner and fall faster |
+| Little Gardener | 40 s | 8, 14, 19 flowers | more flowers wilt at once, and sooner |
+| Traffic Helper | 40 s | 12, 20, 24 of 26 cars | cars come closer and closer together |
+| Clean Up Time | 60 s | 10, 17, 24 of 32 toys | two kinds lie on top; below all four are mixed and hidden |
 
 User approval 2027-01-02: test Stop the Splash! on its own route, `/minigames/faucet/`
 (now also linked from the homepage). Its page module is a bundle entry. The page uses the
@@ -28,9 +45,8 @@ No change to story gameplay, Watch narration or CORE audio mixing.
 The first game uses four tap targets and a single hollow sink. Each activated
 faucet requires three taps, with water intake proportional to its current stage.
 Only an entirely closed set drains the sink. The first two ten-second stages
-have a single active faucet; the final ten seconds allow two. Do not immediately
-reopen a stopped faucet. Every round lasts the full
-30 seconds; turning off `GOAL` faucets (10, chosen by Claude, the user may change it) wins. A full sink spills over
+have a single active faucet, the third allows two and the last three (`pace`). Do not immediately
+reopen a stopped faucet. A full sink spills over
 while play goes on and never ends the game. Hidden tabs pause;
 start again resets the full game. Use generous target hit areas over the colored
 handles and preserve fixed camera framing for both device orientations.
@@ -67,7 +83,7 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 ## Catch the Eggs (`minigames/eggs/`; user, 2027-01-02)
 
 - Asked for: four hens lay in turns; slide the basket to catch the eggs before they fall. Chosen by Claude, the user may
-  change it: 40 seconds, 12 eggs to win; the hens speed up (numbers in `game.js`). A hen sits down and
+  change it: the hens speed up (numbers in `game.js`). A hen sits down and
   clucks before she lays. The last egg always lands before the clock runs out.
 - The basket goes under the finger wherever it touches; a mouse moves it without pressing, the arrow keys too.
 - The henhouse stands higher on upright screens (`perchHeight`, `setHeight`) for a longer fall. An egg's way down is
@@ -78,10 +94,8 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 ## Little Gardener (user, 2027-01-02)
 
 - User: nine flowers in 3 × 3 wilt at random; tap a flower to water it until it blooms again.
-- Chosen by Claude, the user may change them (all in `gardener/game.js`): 40 seconds; 2 taps for a flower that just
+- Chosen by Claude, the user may change them (all in `gardener/game.js`): 2 taps for a flower that just
   wilted, 3 later; a withered flower can always be revived.
-- A round always runs until the time is up, and only a goal decides if it is won (user, 2027-01-02, for every game):
-  10 flowers in bloom again (`GOAL`; a tap every 1.5 s is enough). Nothing ends a round early; the count goes on past the goal.
 - One number per flower, its droop, drives everything (`flowers.js`): stem, petals (a morph target), colors and face.
   The drops above it are the taps it needs.
 - The bunny stands beside the bed on wide screens and behind it on upright ones (`bunnySpot`), so call `place(aspect)`
@@ -92,8 +106,8 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 ## Traffic Helper (`minigames/traffic/`; user, 2027-01-02)
 
 - Asked for: a crossing of four roads seen from above at all times, colored cars, lights, trees and buildings; a tap on
-  a light changes which road is green; 30 seconds, 18 to 20 cars, closer and closer together; at least 12 cars across
-  win (`WIN_CARS`; the number is also in the words, a test compares them).
+  a light changes which road is green; 18 to 20 cars in 30 seconds, closer and closer together. Now 26 in 40 seconds, the same
+  crowd; the road that starts red gets more of them, so a round without a tap earns no star.
 - Chosen by Claude, the user may change it: opposite sides share a green light, any light changes it, cars drive on the
   left (Indonesia) and only straight on. Two changes cannot overlap: old road yellow, then all red until `inCrossing()` is
   false, then green. So cars can never touch; `tests/traffic-minigame.test.mjs` plays many rounds to check it. Turning cars would need new rules.
@@ -107,7 +121,7 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 
 - User: 32 toys of four kinds (cars, blocks, cuddly toys, balls) lie in heaps in a child's room; drag each to the box with its
   picture. The wrong box sends a toy back to its place; never highlight the right box. A covered toy shows once the toys on it
-  are gone. 30 seconds, played to the end; at least 12 toys win.
+  are gone.
 - Chosen by Claude, the user may change it: the puppy and both endings, eight heaps of four in a new random order every game,
   and letting go beside the boxes also sends the toy back.
 - A toy's number is its kind and model (`game.js`); only its place is random. Taking a toy away lets those above it sink.

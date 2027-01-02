@@ -26,7 +26,7 @@ export const FILMS = Object.freeze({
   intro: {
     length: 11.8,
     camera: [[0, 'wide'], [.6, 'wide'], [3.2, 'close'], [8, 'close'], [10.4, 'play']],
-    captions: [[.2, 'gardener.intro.bloom'], [2.5, 'gardener.intro.wilt'], [4.4, 'gardener.intro.tap'], [7, 'gardener.intro.again'], [9.2, 'gardener.intro.keep']],
+    captions: [[.2, 'gardener.intro.bloom'], [2.5, 'gardener.intro.wilt'], [4.4, 'gardener.intro.tap'], [7, 'gardener.intro.again'], [9.2, 'minigame.collect']],
     cues: [[2.5, 'thirsty'], [TAPS[0], 'pour1'], [TAPS[1], 'pour2'], [TAPS[2], 'bloom']],
   },
   won: {

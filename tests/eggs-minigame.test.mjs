@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from '../vendor/three.module.min.js';
-import { createEggGame, EDGE, GOAL, HENS, henX, LAND, REACH, ROUND_SECONDS, SPACING } from '../minigames/eggs/game.js';
+import { createEggGame, EDGE, HENS, henX, LAND, REACH, ROUND_SECONDS, SPACING, STARS } from '../minigames/eggs/game.js';
 import { CATCH, DEMO, demoAt, FILMS, GIFT, handAt, perchHeight, poses } from '../minigames/eggs/cinema.js';
 import { buildEggScene, RIM } from '../minigames/eggs/scene.js';
 import { FARM_DAY, SCALE, SOUNDS } from '../minigames/eggs/sounds.js';
@@ -11,6 +11,7 @@ import { scoreNotes, scoreSeconds } from '../core/score.js';
 import en from '../core/lang/en.js';
 import id from '../core/lang/id.js';
 
+const GOAL = STARS[0];
 const SCREENS = { landscape: 844 / 390, desktop: 16 / 9, tablet: 3 / 4, portrait: 390 / 844 };
 const world = buildEggScene(THREE), camera = new THREE.PerspectiveCamera(FOV, 1, .5, 420), box = new THREE.Box3();
 const look = (aspect, name) => { world.setHeight(perchHeight(aspect)); camera.aspect = aspect; camera.updateProjectionMatrix(); applyPose(camera, poses(aspect)[name]); world.scene.updateMatrixWorld(true); };
@@ -40,7 +41,7 @@ test('following the eggs wins, a slow finger wins too, and a basket that stands 
   for (const seed of [1, 7, 42, 99]) {
     const quick = playGame(seed, game => { const egg = lowest(game); if (egg) game.move(egg.x); });
     assert.deepEqual([quick.game.state, quick.game.broken], ['won', 0]);
-    assert.ok(quick.game.caught >= GOAL + 4, `only ${quick.game.caught} eggs fall in a round`);
+    assert.ok(quick.game.caught >= STARS[2] + 2, `only ${quick.game.caught} eggs fall in a round`);
     // A small child: sees an egg .5 s late and moves at 7 units a second.
     let at = 0;
     const slow = playGame(seed, game => { const egg = lowest(game); if (egg && egg.q * egg.seconds > .5) at += Math.max(-7 / 60, Math.min(7 / 60, egg.x - at)); game.move(at); });
@@ -197,7 +198,6 @@ test('a film is skipped only by its button, and the page uses the shared parts',
   for (const [, name] of page.matchAll(/\$\('([\w-]+)'\)/g)) assert.ok(html.includes(`id="${name}"`), name);
   for (const source of [page, html]) for (const [, key] of source.matchAll(/["']((?:eggs|minigame|sound|picker|display)\.[\w.]+)["']/g)) assert.ok(en[key] && id[key], key);
   for (const film of Object.values(FILMS)) for (const [, key] of film.captions) assert.ok(en[key] && id[key], key);
-  assert.ok(html.includes(`aria-valuemax="${GOAL}"`) && html.includes(`id="timer">${ROUND_SECONDS}<`) && en['eggs.instructions'].includes(GOAL) && id['eggs.instructions'].includes(GOAL));
 });
 
 test('every sound is clean and every cue has one; the tune stays in range', () => {
