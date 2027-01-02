@@ -9,7 +9,7 @@ checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'bea
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
-checkFilms(story,{'the-broken-spell':{ground:finaleGround,hero:'Beast'},'the-last-petal':{ground:forestGround,hero:'Belle'},'the-royal-dance':{ground:roomGround,hero:'Beast'},'a-day-together':{ground:forestGround,hero:'Beast'},'a-growing-friendship':{ground:roomGround,hero:'Beast'},'the-enchanted-castle':{ground:roomGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:gardenGround,hero:'Beast'},'lost-in-the-forest':{ground:trailGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
+checkFilms(story,{'the-broken-spell':{ground:finaleGround,hero:'Beast'},'the-last-petal':{ground:forestGround,hero:'Belle'},'the-royal-dance':{ground:roomGround,hero:'Beast'},'a-day-together':{ground:forestGround,hero:'Beast'},'a-growing-friendship':{ground:roomGround,hero:'Beast'},'the-enchanted-castle':{ground:palaceGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:gardenGround,hero:'Beast'},'lost-in-the-forest':{ground:trailGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
 /** Plays a scene's film to the end; `inspect(second, find, scene)` runs on every whole second. */
 function playFilm(index,inspect){
   const {scene,loader}=buildScene(story.load().sceneFactories,index),find=name=>scene.scene.getObjectByName(name);
@@ -136,32 +136,35 @@ test('A tap on the Beast: he gives Belle a rose',()=>{
 
 checkColorMerge(story,'the-enchanted-castle');
 import {roomGround} from '../stories/beauty-and-the-beast/room.js';
-checkCameraClearance(story.id,[{name:'Gallery',plan:COURT_REPLAY,pose:COURT_POSE,ground:roomGround,reach:15}]);
-test('Belle watches the skiff rise and the mechanical flower unfold',()=>watchScene(4,(t,find)=>{
-  const ship=find('Cloud skiff'),petal=find('Brass petal 8');
-  if(t===0)assert.ok(ship.position.y<1.4&&petal.rotation.x<.3);
-  if(t===27)assert.ok(ship.position.y>2.4&&find('Belle').position.x<-1);
-  assert.ok(!find('Belle’s book')&&find('Gallery balcony and furnishings'));
-  assert.ok(find('Gallery chandelier').position.y>7);
-  if(t===44){
-    const belle=find('Belle');
-    assert.ok(Math.sin(belle.rotation.y)>.96&&belle.position.x>-1.8);
-  }
-  if(t===56){
-    assert.ok(petal.rotation.x>1.3&&find('Belle').position.x>1);
-    const flower=find('Brass garden');
-    flower.updateMatrixWorld(true);
-    const center=flower.getWorldPosition(new THREE.Vector3());
-    for(let i=0;i<10;i++){
-      const hinge=find('Brass petal '+i);
-      const base=hinge.getWorldPosition(new THREE.Vector3());
-      const tip=hinge.localToWorld(new THREE.Vector3(0,.84,0));
-      const radial=base.sub(center).setY(0).normalize();
-      const direction=tip.sub(center).setY(0);
-      assert.ok(direction.length()>.79&&direction.normalize().dot(radial)>.98,'petal '+i);
+import {palaceGround} from '../stories/beauty-and-the-beast/palace.js';
+import {HALL_POSE,HALL_REPLAY,HALL_FILM,HALL_LAYOUT} from '../stories/beauty-and-the-beast/enchanted-scene.js';
+checkCameraClearance(story.id,[{name:'Great hall',plan:HALL_REPLAY,pose:HALL_POSE,ground:palaceGround,reach:15}]);
+test('Candles, teapot, ship and brass flower greet Belle, then the shy Beast comes to tea',()=>{
+  const F=HALL_FILM,L=HALL_LAYOUT;
+  playFilm(4,(t,find)=>{
+    const belle=find('Belle'),beast=find('Beast'),ship=find('Cloud ship'),petal=find('Brass petal 8');
+    if(t===0)assert.ok(ship.position.y<1.7&&petal.rotation.x<.2&&flat(belle,{position:L.belle})<.02&&flat(beast,{position:L.beast})<.02);
+    if(t>0&&t<F.watcher)assert.ok(!beast.visible,'nobody is seen yet at '+t);
+    if(t===F.tea+4)assert.ok(find('Poured tea').visible&&find('Teapot').rotation.z>.5);
+    if(t===F.thanks)assert.ok(!find('Poured tea').visible);
+    if(t===F.ship+4)assert.ok(ship.position.y>2.6);
+    if(t===F.flower+6){
+      const flower=find('Brass blossom');flower.updateWorldMatrix(true,true);
+      const center=flower.getWorldPosition(new THREE.Vector3());
+      for(let i=0;i<10;i++){
+        const hinge=find('Brass petal '+i),base=hinge.getWorldPosition(new THREE.Vector3()),tip=hinge.localToWorld(new THREE.Vector3(0,.8,0));
+        assert.ok(tip.sub(center).setY(0).normalize().dot(base.sub(center).setY(0).normalize())>.98,'petal '+i);
+      }
+      assert.ok(petal.rotation.x>.7);
     }
-  }
-}));
+    if(t===F.shy+5)assert.ok(beast.visible&&flat(belle,beast)<2);
+  });
+});
+test('A tap on the Beast sends the ship round the hall, and it lands again',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,4),ship=scene.scene.getObjectByName('Cloud ship'),run=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
+  scene.tapTargets.find(t=>t.id==='beast').onTap({});run(4);assert.ok(ship.position.y>2.5);run(5);assert.ok(ship.position.y<1.7);
+  const stats=measureScene(scene.scene);assert.ok(stats.meshes<=700&&stats.triangles<=500000,JSON.stringify(stats));loader.unload();
+});
 
 checkColorMerge(story,'a-growing-friendship');
 test('The globe turns, the island atlas opens and Belle reads',()=>watchScene(5,(t,find)=>{
