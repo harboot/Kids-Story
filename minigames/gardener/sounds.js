@@ -39,8 +39,6 @@ export const SOUNDS = Object.freeze({
     bubbles(out, { count: 620, low: 600, high: 2600, level: .2, seed: 89, when: r => .03 + .85 * r, spread: .95 });
     return finish(out, .36);
   },
-  // Two flowers have withered: one more and the game is over.
-  warning() { const out = stereo(.9); for (const [pitch, at] of [[77, 0], [72, .16], [77, .32], [72, .48]]) note(out, 'marimba', pitch, at + .005, .2, { seconds: .1 }); return finish(out, .34); },
   cheer() {
     const out = stereo(3.2);
     [65, 69, 72, 77, 81, 84].forEach((pitch, i) => note(out, 'marimba', pitch, .005 + i * .09, .15 + i * .012, { pan: -.4 + i * .16 }));
