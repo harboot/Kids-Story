@@ -17,15 +17,19 @@ export const scenes=Object.freeze([Object.freeze({
   ],
 }),Object.freeze({id:'lost-in-the-forest',
   "title": "Lost in the Forest",
-  "text": "At dusk, Belle’s father lost his way among the pines. He followed a trail of fireflies until he saw warm lights in a tall, mysterious castle.",
+  "text": "On his way home, Belle’s father lost his way in the dark pine forest. A trail of fireflies led him to a great castle with warm lights in its windows. The doors opened all by themselves.",
   "narration": [
-    "Belle’s father walked on as daylight faded.",
-    "At a fork, two arrows pointed different ways.",
-    "He tried the trail on the right.",
-    "“That same crooked sign! I’m lost!”",
-    "Tiny golden lights danced between the trees.",
-    "Beyond the fireflies stood a castle with silver towers.",
-    "“Hello! May I rest here tonight?”"
+    "On his way home, Father walked through the forest as night began to fall.",
+    "The path split in two. Which way was home?",
+    "“This way… I think,” said Father.",
+    "But soon he was back at the very same sign!",
+    "“Oh dear. I am lost.”",
+    "“Hoo, hoo!” called a friendly owl.",
+    "Then a tiny light danced in the dark. And another! And another!",
+    "Father followed the fireflies, deeper into the forest.",
+    "There stood a great castle, with a light in every window.",
+    "“Hello? Is anybody home?”",
+    "Slowly, the heavy doors opened… all by themselves."
   ]
 }),Object.freeze({id:'the-forbidden-rose',
   "title": "The Forbidden Rose",

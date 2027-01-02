@@ -18,6 +18,13 @@ export const SOUNDS=Object.freeze({
   paper:[noise(82,74,.3,.014,0,.16,.08),noise(78,86,.3,.012,.2,.16,.08)],
   dream:bell([79,83,86,91],.016,{step:.16,duration:.7}),
   hug:bell([60,64,67,72],.018,{step:.2,duration:.8}),
+  owl:bell([55,52,52],.024,{step:.34,duration:.34}),
+  wind:[noise(52,62,2.2,.02,0,.8,.5)],
+  steps:[noise(60,54,.12,.018,0,.6,.03),noise(58,52,.12,.016,.42,.6,.03)],
+  glimmer:bell([88,91,95,93],.013,{step:.13,duration:.5}),
+  sigh:bell([67,64,60],.016,{step:.24,duration:.6}),
+  door:[noise(44,50,1.5,.026,0,.5,.3),...bell([48,55],.014,{step:.5,duration:.9})],
+  hooves:[noise(56,50,.1,.02,0,.5,.02),noise(56,50,.1,.018,.18,.5,.02)],
   market:bell([69,72,76],.018,{step:.16,duration:.4}),
 });
 export const createStorySound=audio=>createCueSound(audio,SOUNDS);

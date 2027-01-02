@@ -18,15 +18,19 @@ export default {
     ],
   },'lost-in-the-forest':{
   "title": "Tersesat di Hutan",
-  "text": "Saat senja, ayah Belle tersesat di antara pohon pinus. Ia mengikuti kunang-kunang hingga melihat cahaya hangat dari sebuah kastil tinggi yang misterius.",
+  "text": "Dalam perjalanan pulang, ayah Belle tersesat di hutan pinus yang gelap. Kunang-kunang menuntunnya ke sebuah kastil besar dengan jendela bercahaya hangat. Pintunya terbuka dengan sendirinya.",
   "narration": [
-    "Ayah Belle terus berjalan saat hari mulai gelap.",
-    "Di persimpangan, dua panah menunjuk ke arah berbeda.",
-    "Ia mencoba jalan di sebelah kanan.",
-    "“Papan itu lagi! Aku tersesat!”",
-    "Cahaya kecil keemasan menari di antara pepohonan.",
-    "Di balik kunang-kunang tampak kastil bermenara perak.",
-    "“Permisi! Bolehkah aku bermalam di sini?”"
+    "Dalam perjalanan pulang, Ayah melewati hutan saat hari mulai gelap.",
+    "Jalannya bercabang dua. Mana jalan pulang?",
+    "“Lewat sini… sepertinya,” kata Ayah.",
+    "Tak lama, ia kembali ke papan yang sama!",
+    "“Aduh. Aku tersesat.”",
+    "“Huu, huu!” sapa seekor burung hantu yang ramah.",
+    "Lalu cahaya kecil menari dalam gelap. Satu lagi! Dan satu lagi!",
+    "Ayah mengikuti kunang-kunang, makin jauh ke dalam hutan.",
+    "Di sana berdiri kastil besar dengan cahaya di setiap jendela.",
+    "“Halo? Apakah ada orang?”",
+    "Perlahan, pintu yang berat terbuka… dengan sendirinya."
   ]
   },'the-forbidden-rose':{
   "title": "Mawar Terlarang",
