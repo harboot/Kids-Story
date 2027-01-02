@@ -1,7 +1,6 @@
 import { FAREWELL_LEAP } from '../stories/danau-toba/lake-transformation.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { HOME_FILM_MAP } from '../stories/danau-toba/home-watch.js';
 import { LUNCH_FILM_MAP } from '../stories/danau-toba/lunch-watch.js';
 import { NIBBLE_FILM_MAP } from '../stories/danau-toba/nibble-watch.js';
 import { BROKEN_PROMISE_FILM_MAP } from '../stories/danau-toba/broken-promise-watch.js';
@@ -22,7 +21,7 @@ import { CATCH_REPLAY, FISHING_FILM, FISHING_POSE, fishingGround } from '../stor
 import { NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
 import { WARNING_POSE, WARNING_STEPS, POINT_CINEMATIC, warningGround } from '../stories/danau-toba/warning-scene.js';
 import { FLOOD_POSE, FLOOD_STEPS, FLOOD_TIMELINE, LOOK_BACK, floodGround } from '../stories/danau-toba/flood-scene.js';
-import { CHASE_REPLAY, HOME_POSE, HOME_STEPS, homeGround } from '../stories/danau-toba/home-scene.js';
+import { CHASE_REPLAY, HOME_FILM, HOME_POSE, homeGround } from '../stories/danau-toba/home-scene.js';
 import { FISH_LEAPS, ISLAND_POSE, ISLAND_STEPS, islandGround } from '../stories/danau-toba/island-scene.js';
 import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo, PORTRAIT_SCALE, visibleSize } from './helpers/story-checks.mjs';
 
@@ -514,55 +513,24 @@ test('the story has ten scenes and a reading page, in order', () => {
   assert.deepEqual(story.scenes.map(entry => entry.id), story.load().sceneFactories.map(entry => entry.id));
 });
 
-test('Scene 3: little Samosir runs to Ibu, grows into a boy who chases the hen, and the camera circles him', () => {
+test('Scene 3: little Samosir toddles to Ibu, grows up, chases the hen, and eats', () => {
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('home'), { playCue(cue) { cues.push(cue); return true; } });
-  let now = 0, playing = null;
-  const clock = { t: 0 };
-  // Story time while the film plays, scene time for the taps after it.
-  const to = time => { if (playing) watchTo(scene, clock, HOME_FILM_MAP, time), now = time; else while (now < time - 1e-6) { scene.update(1 / 60); now += 1 / 60; } };
-  assert.equal(at('home'), 2);
-  scene.watch.start();
-  scene.update(1 / 60);
-  playing = true;
-  const named = name => scene.scene.getObjectByName(name);
-  const child = named('Samosir'), hen = named('Yard hen'), start = child.position.clone();
-  assert.equal(named('Bamboo cradle'), undefined);
-  assert.ok(child.visible && child.scale.x < .7, 'the scene starts with little Samosir');
-  to(1.2);
-  assert.ok(child.position.distanceTo(start) > .8, 'already running');
-  assert.ok(cues.includes(SOUNDS.giggle));
-  to(HOME_STEPS.cuddle[0] + .5);
-  assert.ok(child.position.distanceTo(named('The woman from the golden fish').position) < 1, 'in his mother’s arms');
-  let nearest = Infinity;
-  while (now < HOME_STEPS.chase[1]) { to(now + .1); nearest = Math.min(nearest, child.position.distanceTo(hen.position)); }
-  assert.ok(nearest > .5, `the hen keeps ahead (${nearest.toFixed(2)})`);
-  to(HOME_STEPS.settle);
-  playing = false;
+  const named = name => scene.scene.getObjectByName(name), F = HOME_FILM;
+  const run = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  const child = named('Samosir'), hen = named('Yard hen'), ibu = named('The woman from the golden fish');
+  const to = playFilm(scene);
+  to(2); assert.ok(child.scale.x < .7, 'the film starts with little Samosir');
+  to(F.hug + 2); assert.ok(child.position.distanceTo(ibu.position) < .8, 'in his mother’s arms');
+  to(F.chase); let nearest = Infinity;
+  for (let t = F.chase + .1; t < F.buffalo; t += .1) { to(t); nearest = Math.min(nearest, child.position.distanceTo(hen.position)); }
+  assert.ok(nearest > .6 && child.scale.x === 1, `the hen keeps ahead (${nearest.toFixed(2)})`);
+  to(F.munch + 1); assert.ok(named('Samosir’s banana').visible); assert.ok(cues.includes(SOUNDS.bite));
   scene.reset();
-  assert.equal(child.scale.x, 1);
-  const orbit = createSceneOrbit(HOME_POSE), reach = [];
-  for (let i = 0; i < 24; i++) {
-    const { position, target } = orbit.pose();
-    assert.ok(Math.hypot(target[0] - child.position.x, target[2] - child.position.z) < .01, 'the camera circles Samosir');
-    reach.push(Math.hypot(position[0] - target[0], position[2] - target[2]));
-    orbit.nudge(Math.PI / 12);
-  }
-  assert.ok(Math.max(...reach) - Math.min(...reach) < .01, 'a full, even circle');
-  assert.ok(cues.includes(SOUNDS.bite), 'always hungry');
-  const rest = child.position.clone(), henRest = hen.position.clone();
-  const target = scene.tapTargets.find(entry => entry.id === 'home-hen');
-  assert.equal(target.cinematic(), CHASE_REPLAY);
-  target.onTap();
-  to(now + 2);
-  assert.ok(child.position.distanceTo(rest) > .5 && hen.position.distanceTo(henRest) > .5);
-  to(now + 3.5);
-  assert.ok(child.position.distanceTo(rest) < .001 && hen.position.distanceTo(henRest) < .001);
-  assert.equal(target.cinematic(), null);
-  scene.reset();
-  scene.watch.start();
-  scene.update(1 / 60);
-  assert.ok(child.position.distanceTo(start) < .01 && child.scale.x < .7);
+  const rest = child.position.clone(), henRest = hen.position.clone(), boy = scene.tapTargets.find(entry => entry.id === 'samosir');
+  assert.equal(boy.cinematic(), CHASE_REPLAY);
+  boy.onTap(); run(4); assert.ok(child.position.distanceTo(rest) > .5 && hen.position.distanceTo(henRest) > .5);
+  run(6); assert.ok(child.position.distanceTo(rest) < .01 && hen.position.distanceTo(henRest) < .01);
   loader.unload();
 });
 

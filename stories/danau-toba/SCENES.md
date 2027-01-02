@@ -11,7 +11,7 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 ## Kamera
 
 - Titik tetap dan putar di tempat (`rotateInPlace`): scene 4, 5, 6, 7, 10.
-- Orbit biasa: scene 1 dan 2; scene 3 mengitari Samosir di tempat bermainnya (`PLAY`, `orbitGround`); scene 8 dan 9 dengan keyframe ringan.
+- Orbit biasa: scene 1 sampai 3; scene 8 dan 9 dengan keyframe ringan.
 
 ## Tokoh
 
@@ -40,7 +40,8 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ### Scene 3: A Happy Home (`home`)
 
-- `home-yard.js` dan `buffalo.js`; bukit tertinggi di kanan belakang adalah bukit yang nanti didaki.
+- Halaman yang sama dengan scene 2 (`HOME_PLACE`), gubuknya sudah menjadi Ruma Bolon. `farmyard.js`: ayam dan anaknya, pohon kamboja, pisang; `buffalo.js`.
+- Samosir kecil adalah tokoh yang sama dengan skala `TODDLER`. Kejar-kejaran memakai `LOOP`; ayam selalu `LEAD` di depan.
 
 ### Scene 4: A Lunch for Father (`lunch`)
 
