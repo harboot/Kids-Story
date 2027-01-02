@@ -14,7 +14,7 @@ function walk(path) {
 }
 
 // Pages of their own that the app does not download: they load from the network when they are opened (user, 2027-01-01).
-const PAGE_ROOTS = ['music'];
+const PAGE_ROOTS = ['music', 'minigames'];
 
 /** Files of those pages, as `runtimeAssets`. */
 export const pageAssets = (base = root) => runtimeAssets(base, PAGE_ROOTS);
@@ -251,8 +251,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   // Optional narration has its own explicit-download cache and is never a release asset.
   if (/\\/narration\\/.*\\.mp3$/.test(new URL(request.url).pathname)) return;
-  // The music page and its songs are not part of the app's download: the network answers.
-  if (/\\/music(\\/|$)/.test(new URL(request.url).pathname)) return;
+  // Standalone music and mini-game pages are not part of the app download.
+  if (/\\/(?:music|minigames)(\\/|$)/.test(new URL(request.url).pathname)) return;
   // The status page and its figures always come from the network and are not kept offline.
   if (/\\/status\\.(html|json)$/.test(new URL(request.url).pathname)) return;
   event.respondWith((async () => {
