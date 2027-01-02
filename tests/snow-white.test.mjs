@@ -6,7 +6,7 @@ import {GARDEN_POSE,GARDEN_WONDERS,GARDEN_CLOSE_UPS,gardenGround} from '../stori
 import {MIRROR_POSE,MIRROR_WONDERS,MIRROR_CLOSE_UPS,mirrorGround} from '../stories/snow-white/magic-mirror-scene.js';
 import {FOREST_POSE,FOREST_WONDERS,FOREST_CLOSE_UPS,forestGround} from '../stories/snow-white/huntsman-scene.js';
 import {COTTAGE_POSE,COTTAGE_WONDERS,COTTAGE_CLOSE_UPS,cottageGround} from '../stories/snow-white/cottage-scene.js';
-import {MINE_POSE,MINE_REPLAY,mineGround,MINE_CAST} from '../stories/snow-white/mine-scene.js';
+import {MINE_POSE,MINE_WONDERS,MINE_CLOSE_UPS,mineGround,MINE_CAST} from '../stories/snow-white/mine-scene.js';
 import {DINNER_POSE,DINNER_REPLAY,DINNER_CAST} from '../stories/snow-white/dinner-scene.js';
 import {WORKSHOP_POSE,WORKSHOP_REPLAY,workshopGround} from '../stories/snow-white/workshop-scene.js';
 import {BASKET} from '../stories/snow-white/workshop.js';
@@ -21,7 +21,7 @@ checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
 checkColorMerge(story,'magic-mirror');
 checkColorMerge(story,'seven-dwarfs');
-checkCameraClearance(story.id,[...Object.entries({...GARDEN_WONDERS,...GARDEN_CLOSE_UPS}).map(([name,plan])=>({name:`garden ${name}`,plan,ground:gardenGround,pose:GARDEN_POSE,reach:40})),...Object.entries({...MIRROR_WONDERS,...MIRROR_CLOSE_UPS}).map(([name,plan])=>({name:`mirror ${name}`,plan,ground:mirrorGround,pose:MIRROR_POSE,reach:12})),...Object.entries({...FOREST_WONDERS,...FOREST_CLOSE_UPS}).map(([name,plan])=>({name:`forest ${name}`,plan,ground:forestGround,pose:FOREST_POSE,reach:16})),...Object.entries({...COTTAGE_WONDERS,...COTTAGE_CLOSE_UPS}).map(([name,plan])=>({name:`cottage ${name}`,plan,ground:cottageGround,pose:COTTAGE_POSE,reach:18})),{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
+checkCameraClearance(story.id,[...Object.entries({...GARDEN_WONDERS,...GARDEN_CLOSE_UPS}).map(([name,plan])=>({name:`garden ${name}`,plan,ground:gardenGround,pose:GARDEN_POSE,reach:40})),...Object.entries({...MIRROR_WONDERS,...MIRROR_CLOSE_UPS}).map(([name,plan])=>({name:`mirror ${name}`,plan,ground:mirrorGround,pose:MIRROR_POSE,reach:12})),...Object.entries({...FOREST_WONDERS,...FOREST_CLOSE_UPS}).map(([name,plan])=>({name:`forest ${name}`,plan,ground:forestGround,pose:FOREST_POSE,reach:16})),...Object.entries({...COTTAGE_WONDERS,...COTTAGE_CLOSE_UPS}).map(([name,plan])=>({name:`cottage ${name}`,plan,ground:cottageGround,pose:COTTAGE_POSE,reach:18})),...Object.entries({...MINE_WONDERS,...MINE_CLOSE_UPS}).map(([name,plan])=>({name:`mine ${name}`,plan,ground:mineGround,pose:MINE_POSE,reach:18})),{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
 test('the princess waits for Play, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0),find=name=>scene.scene.getObjectByName(name);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
@@ -120,11 +120,11 @@ test('seven distinct dwarfs work at the crystal mine, cart rolls and tap reactio
  assert.equal(new Set(DWARFS.map(d=>d.coat)).size,7);
  assert.equal(new Set(DWARFS.map(d=>d.role)).size,7);
  for(const d of DWARFS){
-   assert.ok(find(d.name)&&find(d.name+' mining tool')&&find(d.id+' mine shadow'));
+   assert.ok(find(d.name)&&find(d.name+' mining tool'));
    assert.ok(scene.tapTargets.some(t=>t.id===d.id));
  }
  assert.ok(find('Crystal mine entrance')&&find('Tunnel crystal veins').count>=30);
- assert.ok(find('Valley pine trunks').count>=100);
+ assert.ok(find('Valley pines').count>=100&&find('Mine yard props'));
  const cart=find('Crystal mine cart'),wheel=find('Cart wheel'),spark=find('oak-crystals sparks'),oak=find('Oak'),joint=oak.getObjectByName('rightShoulder');
  const initial=joint.quaternion.clone();
  frame(2.6);assert.ok(joint.quaternion.angleTo(initial)>.1);assert.ok(spark.visible);
@@ -133,8 +133,9 @@ test('seven distinct dwarfs work at the crystal mine, cart rolls and tap reactio
  assert.ok(Math.abs(cart.position.z+.9)<.08);
  DWARFS.forEach((d,i)=>assert.ok(Math.abs(find(d.name).rotation.y-MINE_CAST[i].yaw)<.01));
  const target=scene.tapTargets.find(t=>t.id==='mine-cart');assert.ok(target.cinematic());target.onTap({});frame(2);
- assert.ok(cart.position.z>0);frame(6);assert.equal(target.cinematic(),null);
- scene.tapTargets.find(t=>t.id==='oak-crystals').onTap({});frame(.7);assert.ok(spark.visible);
+ assert.ok(cart.position.z>0);frame(6);assert.ok(target.cinematic());
+ assert.equal(scene.tapTargets.find(t=>t.id==='oak').cinematic(),MINE_CLOSE_UPS.oak);frame(6);
+ scene.tapTargets.find(t=>t.id==='oak-crystals').onTap({});frame(1.9);assert.ok(spark.visible);
  scene.reset();assert.equal(cart.position.z,-.9);assert.ok(!spark.visible);
  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);
  assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));

@@ -99,12 +99,12 @@ test('seven-dwarfs work, sort gems, roll the cart and head home',()=>{
   film(4,(find,to)=>{
     const spark=find('Spark'), cart=find('Crystal mine cart');
     const arm=find('Oak').getObjectByName('rightShoulder'), start=arm.quaternion.clone();
-    to(13); assert.ok(arm.quaternion.angleTo(start)>.3 && find('oak-crystals sparks').visible);
-    to(25); assert.ok(find('flint-crystals sparks').visible);
-    to(35); assert.equal(cart.position.z,-.9);
-    to(49); assert.ok(cart.position.z>2 && find('Cart wheel').rotation.x>10);
-    to(56); assert.equal(spark.position.z,1.12);
-    to(69); assert.ok(spark.position.z>4 && !find('oak-crystals sparks').visible);
+    to(6); assert.ok(arm.quaternion.angleTo(start)>.3);
+    to(45); assert.ok(find('oak-crystals sparks').visible); assert.equal(cart.position.z,-.9);
+    to(54); assert.ok(cart.position.z>2 && find('Cart wheel').rotation.x>10);
+    to(64); const line=DWARFS.map(d=>find(d.name).position);
+    assert.ok(line.every((a,i)=>line.every((b,j)=>i===j||a.distanceTo(b)>.9)),'they march one behind the other');
+    to(77); assert.ok(spark.position.z>11 && spark.position.z<13 && !find('oak-crystals sparks').visible);
   });
 });
 

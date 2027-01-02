@@ -1,6 +1,8 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, distanceToPath, hash2 } from '../../core/terrain.js';
 import { createDome } from '../../core/outside.js';
+import { createPainter } from '../../core/painter.js';
+import { scatter, treeGeometry } from '../../core/greenery.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
 
@@ -35,14 +37,15 @@ export function createMineValley(THREE,scene,kit){
     dummy.position.set(x,y,z);dummy.scale.set(sx,sy,sz);dummy.rotation.set(rx,ry,rz);dummy.updateMatrix();
     g.items.push({matrix:dummy.matrix.clone(),t});
   }
-  const cone=new THREE.ConeGeometry(1,1,8),trunk=new THREE.CylinderGeometry(.65,1,1,7),crystal=crystalGeometry(THREE);
-  for(let i=0;i<140;i++){
+  const cone=new THREE.ConeGeometry(1,1,8),crystal=crystalGeometry(THREE);
+  const pines=[];
+  for(let i=0;i<190;i++){
     const a=i*2.39996,r=14+(i*13%47),x=Math.sin(a)*r,z=Math.cos(a)*r;
     if(distanceToPath(MINE_PATH,x,z)<2.5||Math.abs(x)<9&&z<-9&&z>-22)continue;
-    const h=4.6+(i%6)*.70,y=mineGround(x,z);
-    put('Valley pine trunks',trunk,0x8c6b4d,x,y+h*.26,z,.19,h*.52,.19);
-    for(let j=0;j<3;j++)put('Valley pine branches',cone,[0x587d61,0x6b916c,0x769b70][(i+j)%3],x,y+h*(.44+j*.22),z,h*(.28-.045*j),h*.42,h*(.28-.045*j),0,i*.5,0);
+    const h=5.2+(i%6)*.75;pines.push([x,mineGround(x,z)-.05,z,h*.95,h,h*.95,i*.5,[0xffffff,0xe6efd6,0xd3e2cf][i%3]]);
   }
+  scatter(THREE,root,treeGeometry(THREE,'pine',{greens:[0x3f6a4a,0x568259,0x74a067]}),'Valley pines',pines,{painted:true});
+  mineYard(THREE,root,kit);
   // Distant rocky mountains with pale ridge caps instead of a flat backing image.
   for(let i=0;i<25;i++){
     const a=i*TAU/25,r=65+i%3*7,h=12+i%6*2.6,x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -92,6 +95,22 @@ export function createMineValley(THREE,scene,kit){
     for(let j=0;j<5;j++)put('Surface ore crystals',crystal,CRYSTALS[(i+j)%5],x+.22*Math.sin(j*2.4),.47,z+.22*Math.cos(j*2.4),.15+.025*j,.38+.05*j,.15+.025*j,.18,j*.7,.12);}
   for(const [name,{geo,items}] of groups){const inst=new THREE.InstancedMesh(geo,matte(0xffffff),items.length);inst.name=name;items.forEach(({matrix,t},i)=>{inst.setMatrixAt(i,matrix);inst.setColorAt(i,color.set(t));});root.add(inst);}
   return root;
+}
+
+/** The yard: barrels, crates of crystals, a winch over a well, a signboard, lantern posts, flowers. One painted mesh. */
+function mineYard(THREE,root,kit){
+  const paint=createPainter(THREE),block=new THREE.BoxGeometry(1,1,1),rod=new THREE.CylinderGeometry(.5,.5,1,10),barrel=new THREE.LatheGeometry([[0,0],[.3,0],[.37,.25],[.39,.45],[.37,.65],[.3,.9],[0,.9]].map(p=>new THREE.Vector2(...p)),14),gem=crystalGeometry(THREE),ball=new THREE.IcosahedronGeometry(1,0),wood=[0x9a7450,0x8a6646,0xab845c];
+  for(const [x,z,s] of [[6.1,-5.2,1],[6.9,-4.6,1.05],[6.55,-5.7,.9],[-8.6,3.9,1],[-8.9,2.9,.95]]){paint.add(barrel,wood[Math.round(x*3)&1],{at:[x,0,z],scale:[s,s,s]});for(const y of [.2,.68])paint.add(rod,0x5d6669,{at:[x,y*s,z],scale:[.77*s,.05,.77*s]});}
+  for(const [x,z,turn,n] of [[7.9,-2.2,.3,0],[8.1,-.9,-.2,2],[-8.3,-3.4,.5,1],[7.6,4.6,.8,3],[-7.9,6.1,-.4,4]]){
+    for(const q of [-1,1]){for(const y of [.14,.36,.58]){paint.add(block,wood[(n+y*10)%3|0],{at:[x+q*.42*Math.sin(turn),y,z+q*.42*Math.cos(turn)],turn:[0,turn,0],scale:[1.1,.18,.07]});paint.add(block,wood[(n+1)%3],{at:[x+q*.53*Math.cos(turn),y,z-q*.53*Math.sin(turn)],turn:[0,turn,0],scale:[.07,.18,.86]});}}
+    for(let i=0;i<9;i++)paint.add(gem,CRYSTALS[(i+n)%5],{at:[x+.33*Math.sin(i*2.4)*(i%3)/2,.35,z+.28*Math.cos(i*2.4)*(i%3)/2],turn:[.3*Math.sin(i),i,.3*Math.cos(i)],scale:[.13,.42+.06*(i%4),.13]});
+  }
+  // A winch with a bucket, and the mine's signboard: a pickaxe and a crystal.
+  for(const q of [-1,1])paint.add(block,wood[1],{at:[-9.4+q*.8,1,-.6],scale:[.16,2,.16]});paint.add(rod,wood[2],{at:[-9.4,1.9,-.6],turn:[0,0,Math.PI/2],scale:[.2,1.9,.2]});paint.add(rod,0xd9c393,{at:[-9.4,1.4,-.6],scale:[.04,1,.04]});paint.add(rod,wood[0],{at:[-9.4,.75,-.6],scale:[.5,.45,.5]});for(let i=0;i<12;i++)paint.add(ball,[0xa5a69a,0x8d9b94][i%2],{at:[-9.4+.95*Math.sin(i*TAU/12),.2,-.6+.95*Math.cos(i*TAU/12)],turn:[i,i,0],scale:[.28,.24,.28]});
+  for(const q of [-1,1])paint.add(block,wood[1],{at:[4.9+q*.7,1.1,-9.4],scale:[.14,2.2,.14]});paint.add(block,wood[2],{at:[4.9,1.75,-9.32],scale:[1.8,.85,.1]});paint.add(rod,0x6f5136,{at:[4.65,1.72,-9.24],turn:[0,0,-.6],scale:[.07,.62,.05]});paint.add(block,0x8b989b,{at:[4.85,1.98,-9.23],turn:[0,0,-.6],scale:[.5,.09,.06]});paint.add(gem,0x8ad4dc,{at:[5.35,1.48,-9.26],scale:[.13,.5,.05]});
+  // Mountain flowers in drifts between the stones.
+  for(let i=0;i<110;i++){const a=i*2.39996,r=7.6+(i*7%30)*.16,x=Math.cos(a)*r,z=Math.sin(a)*r;if(distanceToPath(MINE_PATH,x,z)<1.9||Math.abs(x)<5.5&&z<-6)continue;const h=.24+.1*hash2(x,z),c=[0xf3c9dc,0xf7e7a8,0xb9b6ea,0xf3f0e6][i%4];paint.add(rod,0x6f9a52,{at:[x,h/2,z],scale:[.02,h,.02]});for(let j=0;j<4;j++)paint.add(ball,c,{at:[x+.05*Math.cos(j*TAU/4),h,z+.05*Math.sin(j*TAU/4)],scale:[.045,.022,.045]});paint.add(ball,0xe9b94e,{at:[x,h+.018,z],scale:[.026,.02,.026]});}
+  return paint.mesh('Mine yard props',root,{flatShading:true});
 }
 
 export function createOreStation(THREE,scene,kit,{id,x,z,color=0x8ad4dc,yaw=0,sound}){
