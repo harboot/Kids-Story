@@ -79,7 +79,9 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 
 - User: nine flowers in 3 × 3 wilt at random; tap a flower to water it until it blooms again.
 - Chosen by Claude, the user may change them (all in `gardener/game.js`): 40 seconds; 2 taps for a flower that just
-  wilted, 3 later; three withered flowers at the same time lose, but a withered flower can always be revived.
+  wilted, 3 later; a withered flower can always be revived.
+- A round always runs until the time is up, and only a goal decides if it is won (user, 2027-01-02, for every game):
+  10 flowers in bloom again (`GOAL`; a tap every 1.5 s is enough). Nothing ends a round early; the count goes on past the goal.
 - One number per flower, its droop, drives everything (`flowers.js`): stem, petals (a morph target), colors and face.
   The drops above it are the taps it needs.
 - The bunny stands beside the bed on wide screens and behind it on upright ones (`bunnySpot`), so call `place(aspect)`
