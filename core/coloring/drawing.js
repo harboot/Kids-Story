@@ -70,7 +70,7 @@ export function readFigure(THREE, figure, content) {
   }
   // Parts drawn as one smooth shape: no lines between their own pieces (scales, locks).
   const smooth = new Set((content.smooth ?? []).map(id => parts.indexOf(id) + 1));
-  return { meshes, pieces, box, smooth };
+  return { meshes, pieces, box, smooth, soften: content.soften ?? 0 };
 }
 
 /** The front view: maps (x, y) of the figure to page pixels, y down. */
@@ -116,6 +116,7 @@ export function drawPage(figure, height = PAGE_HEIGHT, unit) {
   for (let i = 0; i < size; i++) if (piece[i] !== EMPTY) { const p = figure.pieces[piece[i]].part; part[i] = p === FEATURE ? FEATURE : p + 1; }
   const screen = width > height ? height / TALL_SCREEN : width / SCREEN; // page pixels to a CSS pixel
   settleDetails(figure, { width, part, piece, depth, light, tint }, screen);
+  if (figure.soften) softenBorders({ width, height, part, piece, depth, light }, Math.round(figure.soften * screen));
   const draw = unit => drawArt({ width, height, scale: view.scale, part, piece, depth, light, tint, smooth: figure.smooth }, unit);
   return { ...view, part, draw, art: unit === null ? null : draw(unit ?? width / SCREEN) };
 }
@@ -171,6 +172,37 @@ function settleDetails(figure, { width, part, piece, depth, light, tint }, scree
   for (const [id, gone] of moved) for (const [target, count] of gone) {
     if (count === seen.get(id)) figure.pieces[id].part = target === FEATURE ? FEATURE : target - 1;
   }
+}
+
+/**
+ * Round shapes that run into each other meet in a saw-toothed border. An adapter that asks with
+ * `soften` (CSS px) gets each border pixel given to the part most of its surroundings belong to,
+ * so the line is calm. The background and the features are left as they are. Only for adapters
+ * whose parts are all `smooth`.
+ */
+function softenBorders({ width, height, part, piece, depth, light }, reach) {
+  const from = part.slice(), pieces = piece.slice(), depths = depth.slice(), lights = light.slice(), counts = new Int32Array(256), found = new Int32Array(256);
+  const plain = p => p && p !== FEATURE;
+  for (let y = reach; y < height - reach; y++) for (let x = reach; x < width - reach; x++) {
+    const at = y * width + x, own = from[at];
+    if (!plain(own)) continue;
+    const far = reach * width;
+    if ([at - reach, at + reach, at - far, at + far, at - far - reach, at - far + reach, at + far - reach, at + far + reach].every(to => from[to] === own)) continue;
+    counts.fill(0);
+    let best = own;
+    for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+      const to = at + dy * width + dx, p = from[to];
+      if (!plain(p)) continue;
+      if (!counts[p]++ || p !== own) found[p] = to;
+      if (counts[p] > counts[best]) best = p;
+    }
+    if (best === own) continue;
+    const to = found[best];
+    part[at] = best; piece[at] = pieces[to]; depth[at] = depths[to]; light[at] = lights[to];
+  }
+  // One piece to a part from here on. Where every triangle is a piece of its own, the thin-strip
+  // rule of the lines (absorbSlivers) would otherwise smear one part's border into the next.
+  for (let i = 0; i < part.length; i++) if (plain(part[i])) piece[i] = -1 - part[i];
 }
 
 /**
