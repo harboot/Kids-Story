@@ -1,14 +1,14 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
-import { landHeight, WATER } from './highlands.js';
+import { landHeight as riverY, WATER } from './highlands.js';
 
 // The small neighbours of the river. Each one is a tap target with a little scene of its own:
 // butterflies over their flowers, a crab that juggles, a kingfisher that dives, a frog that hops.
 const clamp01 = v => Math.max(0, Math.min(1, v));
 
 export function createButterflyFlowers({ THREE, scene, kit, sound }, x, z) {
-  const { mesh, round, facet, box, matte } = kit, flowers = addGroup(THREE, scene, 'Butterfly flowers', x, landHeight(x, z), z), flutter = createActionClock(2.4);
+  const { mesh, round, facet, box, matte } = kit, flowers = addGroup(THREE, scene, 'Butterfly flowers', x, riverY(x, z), z), flutter = createActionClock(2.4);
   const greens = [0x58894e, 0x6c9b55].map(matte), petals = [0xf6d163, 0xe78a9c, 0xb49be0, 0xfff3d6].map(matte), pollen = matte(0xd9843b);
   for (let i = 0; i < 9; i++) {
     const r = .12 + .46 * Math.sqrt(i / 9), fx = Math.cos(i * 2.4) * r, fz = Math.sin(i * 2.4) * r * .8, h = .34 + i % 3 * .12;
@@ -35,7 +35,7 @@ export function createButterflyFlowers({ THREE, scene, kit, sound }, x, z) {
 }
 
 export function createCrab({ THREE, scene, kit, sound }, x, z, yaw = 0, size = 1.7) {
-  const { mesh, round, box, facet, matte } = kit, crab = addGroup(THREE, scene, 'Pebble-juggling crab', x, landHeight(x, z), z, yaw), juggle = createActionClock(2.3); crab.scale.setScalar(size);
+  const { mesh, round, box, facet, matte } = kit, crab = addGroup(THREE, scene, 'Pebble-juggling crab', x, riverY(x, z), z, yaw), juggle = createActionClock(2.3); crab.scale.setScalar(size);
   const shell = matte(0xd4603f), pale = matte(0xf0a06a), dark = matte(0x3a2c28), white = matte(0xfff6e4);
   mesh(round, shell, 0, .13, 0, .2, .105, .14, crab); mesh(round, pale, 0, .1, .05, .16, .07, .1, crab);
   for (const s of [-1, 1]) {
@@ -56,7 +56,7 @@ export function createCrab({ THREE, scene, kit, sound }, x, z, yaw = 0, size = 1
 }
 
 export function createKingfisher({ THREE, scene, kit, sound }, x, z, yaw = -1.1, size = 1.75) {
-  const { mesh, round, facet, box, matte } = kit, ground = landHeight(x, z), perch = addGroup(THREE, scene, 'Kingfisher branch', x, ground, z), dive = createActionClock(3.2), bark = matte(0x7f5a40);
+  const { mesh, round, facet, box, matte } = kit, ground = riverY(x, z), perch = addGroup(THREE, scene, 'Kingfisher branch', x, ground, z), dive = createActionClock(3.2), bark = matte(0x7f5a40);
   mesh(new THREE.CylinderGeometry(.06, .1, 1.5, 7), bark, .1, .68, 0, 1, 1, 1, perch).rotation.z = .16; mesh(new THREE.CylinderGeometry(.035, .055, .95, 6), matte(0x946c4c), -.33, 1.3, 0, 1, 1, 1, perch).rotation.z = 1.35; for (const [a, b] of [[-.62, 1.28], [.02, 1.45]]) mesh(facet, matte(0x7ea857), a, b + .06, .05, .14, .04, .08, perch);
   const home = [-.42, 1.4, 0], bird = addGroup(THREE, perch, 'Kingfisher', ...home, yaw); bird.scale.setScalar(size);
   const blue = matte(0x1f86b4), light = matte(0x58bcd4), orange = matte(0xf08a3c), white = matte(0xfff4e0), dark = matte(0x2b2a33);
@@ -78,7 +78,7 @@ export function createKingfisher({ THREE, scene, kit, sound }, x, z, yaw = -1.1,
 
 /** A frog on its stone; a hop goes to the lily leaf and back. */
 export function createFrog({ THREE, scene, kit, sound }, [x, z], [lx, lz], size = 1.5) {
-  const { mesh, round, matte } = kit, y = landHeight(x, z), place = addGroup(THREE, scene, 'Frog’s river stone', x, y, z), hop = createActionClock(3.9);
+  const { mesh, round, matte } = kit, y = riverY(x, z), place = addGroup(THREE, scene, 'Frog’s river stone', x, y, z), hop = createActionClock(3.9);
   mesh(new THREE.IcosahedronGeometry(1, 0), matte(0x8d928a), 0, .02, 0, .42, .17, .34, place); mesh(new THREE.IcosahedronGeometry(1, 0), matte(0x7b9a5c), -.1, .1, -.05, .25, .1, .2, place);
   const yaw = Math.atan2(lx - x, lz - z), frog = addGroup(THREE, scene, 'Frog', x, y + .17, z, yaw), body = addGroup(THREE, frog, 'Frog body'), green = matte(0x6fb04a), pale = matte(0xe6ecae), dark = matte(0x22312c); frog.scale.setScalar(size);
   mesh(round, green, 0, .1, 0, .13, .095, .16, body).rotation.x = -.3; mesh(round, pale, 0, .085, .06, .1, .075, .1, body); mesh(round, green, 0, .15, .1, .115, .07, .09, body); mesh(round, dark, 0, .137, .184, .07, .007, .012, body);

@@ -10,8 +10,8 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ## Kamera
 
-- Titik tetap dan putar di tempat (`rotateInPlace`): scene 2, 4, 5, 6, 7, 10.
-- Orbit biasa: scene 1; scene 3 mengitari Samosir di tempat bermainnya (`PLAY`, `orbitGround`); scene 8 dan 9 dengan keyframe ringan.
+- Titik tetap dan putar di tempat (`rotateInPlace`): scene 4, 5, 6, 7, 10.
+- Orbit biasa: scene 1 dan 2; scene 3 mengitari Samosir di tempat bermainnya (`PLAY`, `orbitGround`); scene 8 dan 9 dengan keyframe ringan.
 
 ## Tokoh
 
@@ -20,8 +20,9 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ## Modul bersama
 
-- `highlands.js`: seluruh lembah sebagai satu tanah bercat (sungai, bukit, pegunungan), air, kabut dan tanaman, menurut `MOODS`. `landHeight`, `riverGround` (untuk kamera), `bankX` (tepi sungai).
+- `highlands.js`: seluruh lembah sebagai satu tanah bercat (sungai, bukit, pegunungan), air, kabut dan tanaman, menurut `MOODS`. `placeAt([x, z], datar)` memilih tempat scene di lembah yang sama; semua angkanya memakai koordinat scene (`height`, `wet` untuk kamera, `bankX`).
 - `flora.js`: aren, bambu, pisang, buluh, pakis. `riverside.js`: kupu-kupu, kepiting, raja udang, katak.
+- `homestead.js`: gubuk, Ruma Bolon, pagar, jagung dan singkong, kunang-kunang, lampu minyak. `props.js`: keranjang ikan dan tempayan.
 - `createFishActor` di `golden-fish.js`: ikan emas dengan model AR.
 - `dragonfly.js`: scene 5 dan 6. Halaman desa scene 4 dipakai lagi di scene 7.
 
@@ -34,7 +35,8 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ### Scene 2: The Promise (`promise`)
 
-- `hut.js`.
+- `HOME_PLACE` adalah halaman rumah untuk scene 2. Tokoh ketukan utama adalah Ibu: ia kembali menjadi ikan dan berenang mengitari kepala Toba.
+- Skala Ibu dan ikan dihitung tiap frame dari waktu film (`CHANGE`, `RISE`).
 
 ### Scene 3: A Happy Home (`home`)
 

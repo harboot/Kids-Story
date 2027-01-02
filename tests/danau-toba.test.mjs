@@ -1,7 +1,6 @@
 import { FAREWELL_LEAP } from '../stories/danau-toba/lake-transformation.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PROMISE_FILM_MAP } from '../stories/danau-toba/promise-watch.js';
 import { HOME_FILM_MAP } from '../stories/danau-toba/home-watch.js';
 import { LUNCH_FILM_MAP } from '../stories/danau-toba/lunch-watch.js';
 import { NIBBLE_FILM_MAP } from '../stories/danau-toba/nibble-watch.js';
@@ -11,7 +10,7 @@ import { FLOOD_FILM_MAP } from '../stories/danau-toba/flood-watch.js';
 import { LAKE_FILM_MAP } from '../stories/danau-toba/lake-watch.js';
 import { ISLAND_FILM_MAP } from '../stories/danau-toba/island-watch.js';
 import story from '../stories/danau-toba/index.js';
-import { PROMISE_POSE, PROMISE_STEPS, CHANGE_REPLAY, promiseGround } from '../stories/danau-toba/promise-scene.js';
+import { CHANGE_REPLAY, PROMISE_FILM, PROMISE_POSE, promiseGround } from '../stories/danau-toba/promise-scene.js';
 import { createSceneOrbit } from '../core/scene-orbit.js';
 import { ISLAND_VIEW, LAKE_POSE, LAKE_STEPS, lakeGround } from '../stories/danau-toba/lake-scene.js';
 import { lakeLevel } from '../stories/danau-toba/lake-weather.js';
@@ -39,6 +38,12 @@ const film = (scene, map) => {
   const clock = { t: 0 };
   let story = 0;
   return seconds => watchTo(scene, clock, map, story = Math.min(map.at(-1)[1], story + seconds));
+};
+// For the scenes built by core/story-stage.js: plays the film up to a second of its own.
+const playFilm = scene => {
+  scene.watch.start(); scene.update(1 / 60);
+  let now = 0;
+  return time => { for (; now < time; now += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
 };
 const at = id => story.load().sceneFactories.findIndex(entry => entry.id === id);
 
@@ -355,50 +360,26 @@ test('Scene 1: alone at a misty river, Toba casts, and lands the golden fish in 
   loader.unload();
 });
 
-test('Scene 2: at dusk by Toba’s hut the fish rises from the jar, becomes a woman, and they promise', () => {
+test('Scene 2: at sunset by Toba’s hut the fish rises from the jar, becomes a woman, and they promise', () => {
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('promise'), { playCue(cue) { cues.push(cue); return true; } });
+  const named = name => scene.scene.getObjectByName(name), F = PROMISE_FILM;
   const run = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  assert.equal(at('promise'), 1);
-  assert.ok(scene.scene.getObjectByName('Toba’s hut'));
-  assert.equal(scene.scene.getObjectByName('Ruma Bolon'), undefined);
-  assert.equal(scene.scene.getObjectByName('Lower river surface'), undefined, 'no river at the hut');
-  assert.ok(PROMISE_STEPS.change[1] - PROMISE_STEPS.change[0] >= 2, 'the change is not rushed');
-  assert.ok(PROMISE_STEPS.promise[1] - PROMISE_STEPS.promise[0] >= 2.5, 'the promise is held');
-  const fish = scene.scene.getObjectByName('Golden fish');
-  const woman = scene.scene.getObjectByName('The woman from the golden fish');
-  const toba = scene.scene.getObjectByName('Toba');
-  const jar = scene.tapTargets.find(target => target.id === 'fish-jar');
-  // Toba first walks home carrying the fish; it is in his basket.
-  const advance = film(scene, PROMISE_FILM_MAP);
-  assert.equal(fish.visible, false);
-  assert.equal(woman.visible, false);
-  advance(3.6);
-  assert.equal(fish.visible, true, 'the fish is tipped into the jar');
-  assert.ok(cues.includes(SOUNDS.splash));
-  advance(3.6);
-  assert.equal(woman.visible, true);
-  assert.ok(cues.includes(SOUNDS.magic));
-  advance(4.6);
-  assert.equal(fish.visible, false);
-  assert.equal(woman.scale.x, 1);
-  assert.ok(cues.includes(SOUNDS.promise));
-  // They face each other for the promise, turned a little toward the camera.
+  const fish = named('Golden fish'), woman = named('The woman from the golden fish'), toba = named('Toba');
+  assert.ok(named('Toba’s hut')); assert.equal(named('Ruma Bolon'), undefined);
+  const to = playFilm(scene);
+  to(3); assert.ok(fish.visible && fish.position.distanceTo(toba.position) < 1.6, 'she rides home in his basket'); assert.equal(woman.visible, false);
+  to(F.night + 1); assert.equal(fish.visible, false, 'in the jar'); assert.ok(cues.includes(SOUNDS.splash));
+  to(F.rise + 4); assert.ok(fish.visible && fish.position.y > 1.2, 'up into the air');
+  to(F.thanks + 1); assert.ok(woman.visible && woman.scale.x === 1 && !fish.visible);
+  to(F.promise + 2); assert.ok(cues.includes(SOUNDS.promise));
   const toward = Math.atan2(woman.position.x - toba.position.x, woman.position.z - toba.position.z);
-  assert.ok(Math.abs(toba.rotation.y - toward) < .7);
+  assert.ok(Math.abs(toba.rotation.y - toward) < .7, 'they face each other');
   scene.reset();
-  assert.equal(jar.cinematic(), CHANGE_REPLAY);
-  jar.onTap();
-  run(.5);
-  assert.equal(fish.visible, true);
-  assert.equal(woman.visible, false);
-  run(CHANGE_REPLAY.duration);
-  assert.equal(woman.visible, true);
-  assert.equal(jar.cinematic(), null);
-  scene.reset();
-  film(scene, PROMISE_FILM_MAP);
-  assert.equal(woman.visible, false);
-  assert.equal(fish.visible, false);
+  const her = scene.tapTargets.find(target => target.id === 'woman');
+  assert.equal(her.cinematic(), CHANGE_REPLAY);
+  her.onTap(); run(4); assert.ok(fish.visible && woman.scale.x < .1, 'her secret, once more');
+  run(CHANGE_REPLAY.duration); assert.ok(!fish.visible && woman.scale.x === 1);
   loader.unload();
 });
 

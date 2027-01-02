@@ -5,6 +5,7 @@ import { wonderPlan } from '../../core/story-stage.js';
 import { stage } from './cast.js';
 import { createFishActor } from './golden-fish.js';
 import { bankX, createHighlands, riverGround, WATER } from './highlands.js';
+import { createFishBasket } from './props.js';
 import { createButterflyFlowers, createCrab, createFrog, createKingfisher } from './riverside.js';
 
 // Scene 1, "The Golden Fish": Toba lives alone. One misty morning he walks to the river with his
@@ -48,11 +49,7 @@ function createTackle({ THREE, scene, kit, sound, actors: { toba }, sparkle }) {
   const { mesh, round, matte } = kit, V = () => new THREE.Vector3();
   const float = addGroup(THREE, scene, 'Fishing float', FX, WATER, FZ), red = matte(0xe0483c), cream = matte(0xfff0cc);
   mesh(round, red, 0, .14, 0, .12, .1, .12, float); mesh(round, cream, 0, .06, 0, .128, .085, .128, float); mesh(new THREE.CylinderGeometry(.014, .014, .2, 5), matte(0x5a4230), 0, .27, 0, 1, 1, 1, float);
-  const basket = addGroup(THREE, scene, 'Toba’s fish basket', BX, 0, BZ), straw = [0xd0a262, 0xb07f46, 0xe0bb7c];
-  mesh(new THREE.CylinderGeometry(.43, .33, .4, 16, 1, true), new THREE.MeshLambertMaterial({ color: straw[0], side: THREE.DoubleSide, flatShading: true }), 0, .21, 0, 1, 1, 1, basket); mesh(new THREE.CylinderGeometry(.33, .33, .03, 16), matte(straw[1]), 0, .02, 0, 1, 1, 1, basket); mesh(new THREE.CylinderGeometry(.385, .385, .02, 16), matte(0x6fb6bc), 0, .24, 0, 1, 1, 1, basket);
-  for (let i = 0; i < 4; i++) mesh(new THREE.TorusGeometry(.345 + i * .028, .022, 5, 18), matte(straw[i % 2 ? 1 : 2]), 0, .06 + i * .115, 0, 1, 1, 1, basket).rotation.x = Math.PI / 2;
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rib = mesh(kit.box, matte(straw[1]), Math.sin(a) * .385, .21, Math.cos(a) * .385, .03, .4, .016, basket); rib.rotation.set(.25, a, 0, 'YXZ'); }
-  for (const s of [-1, 1]) mesh(new THREE.TorusGeometry(.1, .018, 5, 10, Math.PI), matte(straw[1]), s * .43, .4, 0, 1, 1, 1, basket).rotation.y = Math.PI / 2;
+  const basket = createFishBasket({ THREE, scene, kit }, BX, BZ);
   const rod = addGroup(THREE, scene, 'Bamboo fishing rod'), N = 6, LONG = 2.5, tones = [0xcdb26c, 0xb89a55].map(matte);
   const sections = Array.from({ length: N }, (_, i) => { const r = .032 - i * .0042, shaft = mesh(new THREE.CylinderGeometry(r - .004, r, 1, 7), tones[i % 2], 0, 0, 0, 1, 1, 1, rod); shaft.name = 'Bamboo rod section'; return shaft; });
   const points = new Float32Array(12 * 3), lineShape = new THREE.BufferGeometry(); lineShape.setAttribute('position', new THREE.BufferAttribute(points, 3).setUsage(THREE.DynamicDrawUsage));

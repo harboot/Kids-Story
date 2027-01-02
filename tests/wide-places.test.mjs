@@ -18,7 +18,7 @@ const OLD = Object.freeze({
   'aladdin': 'jewel-garden hello-genie',
   'malin-kundang': 'work rantau',
   'prambanan': 'garden proposal condition summon builders worry false-dawn flee statue today',
-  'danau-toba': 'promise home lunch nibble broken-promise warning flood lake island',
+  'danau-toba': 'home lunch nibble broken-promise warning flood lake island',
   'abc-land': 'space forest farm snow planet candy pirate bakery',
   'dinosaur-world': 'triceratops stegosaurus velociraptor ankylosaurus parasaurolophus dilophosaurus brachiosaurus spinosaurus tyrannosaurus argentinosaurus',
   'monkey-king': 'stone cave temple palace heaven mountain freed west trickster scrolls',

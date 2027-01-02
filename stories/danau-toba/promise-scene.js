@@ -1,245 +1,94 @@
-import { createPromiseFilm, promiseStoryAt } from './promise-watch.js';
-import { addGroup } from '../../core/geometry.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
-import { createSceneKit } from '../../core/scene-kit.js';
-import { createStoryScene, createHitBox, toTapTarget } from '../../core/story-scene.js';
-import { createPathMover } from '../../core/path-mover.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
-import { createWalkCycle } from '../../core/story-travel.js';
-import { createStorySound } from './audio.js';
-import { MUSIC } from './music.js';
-import { createValleyCharacter } from './characters.js';
-import { createGoldenFish } from './golden-fish.js';
-import { createHutYard, hutGround, JAR, LAMP } from './hut.js';
-import { metadata } from './metadata.js';
+import { addStars } from '../../core/sky-dome.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { hold, smooth, span } from '../../core/story-timeline.js';
+import { wonderPlan } from '../../core/story-stage.js';
+import { stage } from './cast.js';
+import { createFishActor } from './golden-fish.js';
+import { createHighlands, placeAt } from './highlands.js';
+import { createCrops, createFence, createFireflies, createHut, createOilLamp, nearHouse } from './homestead.js';
+import { createFishBasket, createJar } from './props.js';
 
-// Scene 2: at dusk Toba comes home from the field with the fish in his basket and tips
-// it into the clay jar, kneeling behind the jar so his face shows. The fish glows,
-// rises, and turns into a woman while he stands back amazed, already turned to her.
-// They look at each other, then raise their hands in a promise.
-export const PROMISE_STEPS = Object.freeze({
-  arrive: [0, 2.3], pour: [2.4, 3.4], peek: [3.4, 4.6], rise: [4.6, 6.2], change: [6.0, 8.0], look: [8.0, 8.7], promise: [8.7, 11.3], settle: 11.8,
-});
-const S = PROMISE_STEPS;
-export const PROMISE_LAYOUT = Object.freeze({
-  toba: { from: [-3.2, 0, -2.2], kneel: [-.35, 0, -1.15], stand: [-.8, 0, -1.0], peek: .49, yaw: 1.0 },
-  woman: { x: .8, z: -.35, yaw: -1.1 },
-});
-const L = PROMISE_LAYOUT;
-const arrive = createPathMover([L.toba.from, [-1.7, 0, -1.75], L.toba.kneel]);
-export const PROMISE_POSE = {
-  position: [0, 1.6, 3.6],
-  target: [0, 1.05, -.6],
-  framing: { verticalFov: 55, maxDistanceScale: 1 },
-  rotateInPlace: true,
-  lookUpLimit: 60,
-};
-// Shots: the hut and the lamp at dusk as Toba walks in; over the jar onto his face as he
-// tips the fish in and watches it glow; both of them as the fish rises and changes; a
-// two-shot as they look at each other; closer for the promise.
-// The jar's story tap replays the glow, the rise and the change.
-const REPLAY_FROM = 4.2;
-export const CHANGE_REPLAY = Object.freeze({
-  duration: S.settle - REPLAY_FROM, fromPose: true, absolute: true,
-  keys: [
-    { t: .6, look: [-.1, .8, -.7], angle: .05, distance: 2.7, height: .5 },
-    { t: 2.2, look: [.15, 1.05, -.55], angle: -.15, distance: 3.6, height: .45 },
-    { t: 4.2, look: [.05, 1.15, -.6], angle: -.1, distance: 3.0, height: .4 },
-    { t: 6.0, look: [0, 1.2, -.62], angle: -.05, distance: 2.7, height: .35 },
+// Scene 2, "The Promise": at sunset Toba brings the fish home to his hut and gives it his biggest
+// jar. It rises out of the water and becomes a woman, and under the first stars they make a promise.
+// A tap on her: she shows her secret once more, a golden fish that swims round Toba's head.
+export const HOME_PLACE = Object.freeze([-16, 5]);
+const place = placeAt(HOME_PLACE, 11), HUT = Object.freeze({ x: 0, z: -4.9 }), JAR = Object.freeze({ x: 0, z: -.45 }), LAMP = Object.freeze([2.15, -1.9]);
+export const PROMISE_LAYOUT = Object.freeze({ toba: Object.freeze({ x: -.66, z: .45, yaw: 1.05 }), woman: Object.freeze({ x: .66, z: .45, yaw: -1.05 }) });
+const L = PROMISE_LAYOUT, clamp01 = v => Math.max(0, Math.min(1, v));
+export const promiseGround = (x, z) => (nearHouse(HUT, x, z, 2.4, 2.6) ? 3.9 : Math.hypot(x - LAMP[0], z - LAMP[1]) < .5 ? 2 : place.wet(x, z));
+export const PROMISE_POSE = Object.freeze({ position: [1.5, 2.45, 5.9], target: [0, 1.1, .1] });
+/** The film's chapters, in seconds. */
+export const PROMISE_FILM = Object.freeze({ home: 0, jar: 7, night: 14, glow: 21, rise: 28, change: 35, thanks: 42, stars: 49, ask: 56, promise: 63, dance: 70, end: 77 });
+const F = PROMISE_FILM, POUR = [F.jar + 2.6, F.jar + 3.6], RISE = [F.rise + .6, F.rise + 6], CHANGE = [F.change + .5, F.change + 2.6], W = { away: [1, 1.9], swim: [1.5, 6.1], back: [5.8, 6.9], end: 8.6 };
+export const CHANGE_REPLAY = wonderPlan(W.end, { t: 1.4, look: [.1, 1.3, .4], angle: .1, distance: 4.3, height: .8 }, { t: 4, look: [-.2, 1.55, .4], angle: -.12, distance: 4.3, height: .7 }, { t: 7, look: [.1, 1.3, .4], angle: .08, distance: 4, height: .6 });
+// Where the fish swims in the wonder: once round Toba's head and back to where she stood.
+const ring = u => { const a = Math.PI / 2 - u * Math.PI * 4, r = .62; return [L.toba.x + Math.sin(a) * r, 1.95 + .12 * Math.sin(u * 9), L.toba.z + Math.cos(a) * r]; };
+
+const FILM = {
+  end: F.end, captions: [F.home, F.jar, F.night, F.glow, F.rise, F.change, F.thanks, F.stars, F.ask, F.promise, F.dance],
+  shots: [
+    [F.home, [-2.3, 1.15, -.3], .35, 6, 1.3], [F.jar, [-.05, .95, -.8], .25, 3.3, 1.1], [F.night, [-.5, 1.1, -.1], .45, 4.3, .8], [F.glow, [-.25, 1.1, -.9], .1, 4, .8], [F.rise, [0, 1.35, -.1], -.25, 4.8, .5], [F.change, [.15, 1.15, .1], -.2, 4.8, .7],
+    [F.thanks, [.25, 1.35, .45], -.55, 3.6, .5], [F.stars, [0, 1.15, .5], 0, 4.8, .5], [F.ask, [.1, 1.35, .45], -.4, 3.3, .45], [F.promise, [.05, 1.35, .45], .4, 3.1, .45], [F.dance, [0, 1.7, -.8], .12, 6.6, .9],
   ],
-});
-export const promiseGround = hutGround;
+  marks: {
+    toba: [{ at: 0, x: -6.4, z: 1.5, yaw: 1.7 }, { at: .1, to: 7.4, x: -1.15, z: .1, yaw: 1.2, via: [[-4, .9]] }, { at: F.jar, x: -.05, z: -1.25, yaw: 0 }, { at: F.night, x: -1, z: .1, yaw: 1.35 }, { at: F.night + 4.3, to: F.glow + .4, x: -1.2, z: -2.1, yaw: 2.9 },
+      { at: F.glow, x: -1.05, z: -2, yaw: 2.9 }, { at: F.glow + 3.2, yaw: .45 }, { at: F.rise, x: -1.1, z: -.1, yaw: .95 }, { at: F.thanks, x: -.7, z: .45, yaw: 1.1 }, { at: F.stars, x: -.72, z: .75, yaw: .45 }, { at: F.ask, ...L.toba, yaw: 1.2 }, { at: F.dance, x: -.48, z: -.0, yaw: .25 }],
+    woman: [{ at: 0, ...L.woman }, { at: F.change, x: .8, z: .35, yaw: -.5 }, { at: F.change + 4.2, yaw: -1.1 }, { at: F.thanks, ...L.woman, yaw: -1 }, { at: F.stars, x: .72, z: .75, yaw: -.45 }, { at: F.ask, ...L.woman, yaw: -1.15 }, { at: F.dance, x: .48, z: 0, yaw: -.25 }],
+  },
+  poses: {
+    toba: { kneel: [[F.jar - 2, F.jar + 4.7, .8]], carry: [[F.jar - 2, POUR[1], .7, .8]], joy: [[F.jar, F.glow], [F.thanks, F.end + 1]], lean: [[F.jar + 3.8, F.jar + 6, .8, .5]], wave: [[F.night + .8, F.night + 3.4, .8]], talk: [[F.night + .8, F.night + 3.2, .5], [F.stars + 3.4, F.stars + 6.4, .5], [F.promise + .8, F.promise + 3.4, .5]],
+      wow: [[F.glow + 3.4, F.thanks + 1, .5]], fear: [[F.rise + .5, F.rise + 2.6, .8, .5]], gaze: [[F.rise + 2, F.change + .6, 1, .55]], nod: [[F.thanks + 3.4, F.thanks + 5.6, .7], [F.promise + 3.4, F.promise + 5.6, .7]], sit: [[F.stars - 2, F.ask, .7]], point: [[F.stars + 3, F.stars + 5.6, .8, .9]], look: [[F.ask, F.promise, .8, .25]], heart: [[F.promise + .4, F.dance, .8]] },
+    woman: { reach: [[F.change + 2, F.change + 4, .8, .4]], curtsy: [[F.change + 4.6, F.change + 6.4, .8, .8]], talk: [[F.thanks + .5, F.thanks + 5, .5], [F.stars + .6, F.stars + 3, .5], [F.ask + .6, F.ask + 6, .5]], offer: [[F.thanks + 2.6, F.thanks + 5.4, .8, .6]], kneel: [[F.stars - 2, F.ask, .7]], gaze: [[F.stars + 3.4, F.stars + 6, .9, .6]], heart: [[F.ask + .8, F.ask + 3.4, .8], [F.promise + 2.2, F.dance, .8]], shake: [[F.ask + 3.8, F.ask + 6, .7, .6]], joy: [[F.change, F.ask], [F.promise, F.end + 1]] },
+  },
+  hidden: { woman: [[0, CHANGE[0]]] },
+  cues: [[1.5, 'songbirds'], [F.jar + 1, 'paddle'], [POUR[1], 'splash'], [F.night + 1, 'greet'], [F.glow + .6, 'magic'], [RISE[0], 'splash'], [RISE[0] + 1.4, 'lotus'], [CHANGE[0], 'magic'], [F.stars + 1, 'lullaby'], [F.ask + 1, 'greet'], [F.promise + .8, 'promise'], [F.dance + 1, 'flutter'],
+    ...[0, .5, 1, 1.6].map(d => [CHANGE[0] + d, ({ sparkle }) => sparkle(.8, .5 + d * .7, .35, { amount: 14, spread: .6, tint: 0xffd873 })]), [F.promise + 1.4, ({ sparkle }) => sparkle(0, 1.5, .6, { amount: 12, spread: .7, tint: 0xffe6a6 })]],
+};
 
-function createFireflies(THREE, scene, kit, sound) {
-  const { mesh, round } = kit;
-  const swarm = addGroup(THREE, scene, 'Fireflies', -2.4, .9, 1.6);
-  const light = new THREE.MeshBasicMaterial({ color: 0xfff08a });
-  const flies = Array.from({ length: 12 }, (_, i) => {
-    const fly = mesh(round, light, 0, 0, 0, .045, .045, .045, swarm);
-    fly.name = 'Firefly';
-    fly.userData.phase = i * 1.9;
-    return fly;
-  });
-  const action = createActionClock(2.4);
-  let time = 0;
-  return {
-    id: 'fireflies', object: swarm, hit: createHitBox(THREE, swarm, { radius: 1, y: 0 }),
-    onTap() { action.start(); sound('flutter'); },
-    update(dt) {
-      time += dt;
-      const t = action.update(dt), lift = t < 0 ? 0 : Math.sin(Math.PI * t / 2.4);
-      flies.forEach((fly, i) => {
-        const a = fly.userData.phase + time * (.5 + i % 3 * .12);
-        const radius = .55 + .25 * Math.sin(a * .7) + .6 * lift;
-        fly.position.set(Math.cos(a) * radius, .25 * Math.sin(a * 1.3) + 1.1 * lift * (i % 4) / 3, Math.sin(a) * radius * .8);
-        fly.scale.setScalar(.7 + .3 * Math.sin(time * 3 + i));
-      });
-    },
-    reset() { action.reset(); time = 0; this.update(0); },
-  };
-}
-
-export function createPromiseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'promise'), ...PROMISE_POSE, renderScene: scene });
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const { mesh, facet, matte } = kit;
-  const sound = createStorySound(audio);
-  const yard = createHutYard(THREE, scene, kit);
-  const toba = createValleyCharacter(THREE, scene, kit, { id: 'toba', x: L.toba.from[0], z: L.toba.from[2], yaw: arrive.progress(0).yaw, animateFace: true });
-  const woman = createValleyCharacter(THREE, scene, kit, { id: 'woman', x: L.woman.x, z: L.woman.z, yaw: L.woman.yaw, animateFace: true });
-  const fish = createGoldenFish(THREE, scene, kit);
-  fish.scale.setScalar(.7);
-  // Toba's fish basket from Scene 1, carried home and set down by the jar.
-  const basket = addGroup(THREE, scene, 'Toba’s fish basket');
-  const weave = matte(0xb58a52);
-  mesh(new THREE.CylinderGeometry(.3, .22, .28, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0xb58a52, side: THREE.DoubleSide }), 0, .14, 0, 1, 1, 1, basket);
-  mesh(new THREE.CylinderGeometry(.22, .22, .03, 10), weave, 0, .015, 0, 1, 1, 1, basket);
-  const basketRest = new THREE.Vector3(L.toba.kneel[0] - .45, 0, L.toba.kneel[2] + .3), hands = new THREE.Vector3();
-  const jarPoint = new THREE.Vector3(JAR.x, JAR.water + .08, JAR.z);
-  const gait = createWalkCycle({ rate: 7.5 });
-  const fireflies = createFireflies(THREE, scene, kit, sound);
-  const gold = matte(0xffbd45), pale = matte(0xffedab);
-  const sparks = Array.from({ length: 14 }, (_, i) => {
-    const glint = mesh(facet, i % 2 ? gold : pale, 0, 0, 0, .06, .06, .06);
-    glint.name = 'Magic glint';
-    return glint;
-  });
-  const ripple = mesh(new THREE.TorusGeometry(1, .02, 5, 20), matte(0xa9d8c6), JAR.x, JAR.water + .02, JAR.z, .1, .1, .1);
-  ripple.name = 'Jar ripple';
-  ripple.rotation.x = Math.PI / 2;
-  const waterColor = new THREE.Color(0x4f8f97), glowColor = new THREE.Color(0xffd36b);
-
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
-  const retell = createActionClock(CHANGE_REPLAY.duration);
-  const swirl = createActionClock(2), greet = createActionClock(2.2), reply = createActionClock(2.2), flicker = createActionClock(2);
-  const storyTap = createStoryTap({
-    plan: CHANGE_REPLAY,
-    ready: () => clock.settled && !retell.active,
-    playing: () => retell.active,
-    start() { swirl.reset(); retell.start(); },
-    react() { if (clock.settled && !retell.active) { swirl.start(); sound('splash'); } },
-  });
-  let idle = 0, spin = 0;
-
-  // The story, played by the film (promise-watch.js); at rest it is already over.
-  let filmAt = 0, storyAt = 0, was = 0;
-
-  function update(dt) {
-    was = storyAt;
-    if (film.playing) storyAt = promiseStoryAt(filmAt);
-    idle += dt;
-    fireflies.update(dt);
-    const openingTime = film.playing ? storyAt : clock.update(dt), replayTime = retell.update(dt);
-    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
-    const replaying = clock.settled && retell.active && replayTime >= 0;
-    const playing = !clock.settled || replaying;
-    const time = !clock.settled ? openingTime : replaying ? replayTime + REPLAY_FROM : S.settle;
-    if (!reducedMotion() && playing) {
-      for (const [step, cue] of [[S.pour[0] + .9, 'splash'], [S.rise[0], 'magic'], [S.change[0], 'magic'], [S.promise[0], 'promise']]) {
-        if (passed(step) || retell.passed(step - REPLAY_FROM)) sound(cue);
-      }
-    }
-    // Toba walks in carrying the basket, kneels behind the jar and tips the fish in.
-    const posed = t => {
-      const step = arrive.progress(smooth(span(t, S.arrive)));
-      const back = smooth(span(t, [S.rise[0] + .3, S.rise[0] + 1.1]));
+export function createPromiseScene(tools) {
+  return stage(tools, {
+    id: 'promise', hero: 'woman', pose: PROMISE_POSE, ground: promiseGround, homes: L, view: { lookUpLimit: 60 }, profile: 'daylight',
+    lighting: { sky: 0xf2b48c, fog: [22, 92], fogColor: 0xe3a594, hemisphere: [0xffdcbc, 0x7a6f86, 1.75], sun: { color: 0xffc08a, intensity: 2, position: [-8, 9, 6] } },
+    shadow: { center: [0, -.8], half: 8 },
+    build(ctx) {
+      const { THREE, scene, actors } = ctx, yard = (x, z) => Math.hypot(x, (z + .9) * 1.15) < 3.1 + .25 * Math.sin(x * 2 + z) || (x < -2 && Math.abs(z - .55 - .11 * (-2 - x)) < .55 && x > -16);
+      const corn = [], cassava = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { corn.push([4.6 + c * .85, -3.4 + r * 1.05, 1.7 + .25 * Math.sin(r * 3 + c)]); cassava.push([-4.6 - c * .9, -3.6 - r * 1.05, 1.5 + .25 * Math.cos(r * 2 + c)]); }
+      const field = (x, z) => (x > 4 && x < 10.3 && z > -4 && z < .5) || (x < -4 && x > -10.7 && z < -3 && z > -7.4), clear = (x, z) => field(x, z) || nearHouse(HUT, x, z, 2.3, 3.2) || (Math.hypot(x - 1, z - 5) < 3.2 && Math.hypot(x, z) > 2), paint = (x, z, h) => (field(x, z) ? (h > .5 ? 0x8f6b47 : 0xa17a52) : null);
+      const land = createHighlands(THREE, scene, { mood: 'dusk', place, path: yard, paint, clear, plants: { banana: [[3.4, -5.6, 3], [4.2, -6.4, 3.4], [-3.3, -6.2, 2.8]], bamboo: [[-6.4, -9.6, 6.2], [7.2, -8.4, 5.8]], palm: [[-8.8, 2.8, 6.8], [9.4, 3.4, 6.4], [2.4, -9.8, 7.2]] }, near: [[-3.2, -10.6, 6], [11.5, -3.6, 5.4], [-11.6, -2, 5.8]] });
+      createHut(THREE, scene, { ...HUT, y: 0 }); createCrops(THREE, scene, { corn, cassava }, place.height); createFence(THREE, scene, [[3.9, .9], [10.4, .9], [10.4, -4.3]], place.height); createFence(THREE, scene, [[-3.8, -2.7], [-10.8, -2.7], [-10.8, -7.6]], place.height);
+      const stars = addStars(THREE, scene), jar = createJar(ctx, JAR.x, JAR.z, 1.05), basket = createFishBasket(ctx, -1.5, -.9), fish = createFishActor(THREE, scene, { size: 1.15 }), lamp = createOilLamp(ctx, ...LAMP), flies = createFireflies(ctx, -2.7, 1.5, { y: 1.1 });
+      const halo = ctx.kit.mesh(new THREE.SphereGeometry(1, 16, 10), new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0, depthWrite: false }), JAR.x, jar.level + .1, JAR.z, .5, .35, .5); halo.name = 'Golden light';
+      const calm = new THREE.Color(0x5fa6ac), gold = new THREE.Color(0xffdc70), hand = new THREE.Vector3(); let stir = -1;
+      const swim = (x, y, z, yaw, size, time, turn = 0) => { fish.object.visible = size > .02; fish.object.position.set(x, y, z); fish.object.rotation.set(0, yaw, turn); fish.object.scale.setScalar(Math.max(.01, size * 1.15)); fish.pose(time, { flap: .5, curl: .2 * Math.sin(time * 2) }); };
       return {
-        x: step.position[0] + (L.toba.stand[0] - L.toba.kneel[0]) * back, z: step.position[2] + (L.toba.stand[2] - L.toba.kneel[2]) * back,
-        yaw: t < S.arrive[1] - .4 ? step.yaw + (L.toba.peek - step.yaw) * smooth(span(t, [S.arrive[1] - 1, S.arrive[1] - .4])) : L.toba.peek + (L.toba.yaw - L.toba.peek) * smooth(span(t, [S.rise[0] + .2, S.rise[0] + 1.1])),
-        crouch: .5 * smooth(span(t, [S.arrive[1] - .3, S.pour[0] + .3])) * (1 - back),
-        carry: .85 * (1 - smooth(span(t, [S.pour[1] - .2, S.pour[1] + .3]))),
-        surprise: hold(t, [S.rise[0] + .2, S.change[1]], .5) + .3 * hold(t, S.peek, .4),
-        promise: hold(t, S.promise, .7),
+        targets: [{ id: 'fish-jar', object: jar.object, hit: createHitBox(THREE, jar.object, { radius: .5, y: .5 }), onTap() { stir = 0; ctx.sound('splash'); } }, lamp.target, flies.target],
+        update(dt, { t, w, time }) {
+          land.update(dt); lamp.update(dt); if (stir >= 0 && (stir += dt) > 2.4) stir = -1;
+          let light = stir >= 0 ? Math.sin(Math.PI * clamp01(stir / 2.4)) : 0, size = 1; fish.object.visible = false; basket.position.set(-1.5, 0, -.9); basket.rotation.set(0, 0, 0); stars.material.opacity = .55; flies.up = 0;
+          if (t >= 0) {
+            stars.material.opacity = .1 + .85 * smooth(span(t, [F.change, F.stars + 3])); flies.up = hold(t, [F.dance + .6, F.end + 1], 2);
+            if (t < F.jar) { scene.updateMatrixWorld(true); actors.toba.leftHand.getWorldPosition(hand); basket.position.set(hand.x, Math.max(0, hand.y - .42), hand.z); swim(hand.x, basket.position.y + .34, hand.z, actors.toba.object.rotation.y - 1.4, .9, time, .15); }
+            else if (t < F.night) { // both hands tip the basket over the rim, then set it down
+              const tip = hold(t, [POUR[0] - .5, POUR[1]], .5), down = smooth(span(t, [POUR[1] + .2, POUR[1] + 1.2])), bx = -.05, by = 1.02 + .12 * tip, bz = -1.02, u = clamp01(span(t, POUR));
+              basket.position.set(bx + (-1.05 - bx) * down, by * (1 - down) + .5 * Math.sin(Math.PI * down) * .4, bz + .05 * down); basket.rotation.x = .75 * tip;
+              if (u < 1) swim(bx * (1 - u), by + .34 + (jar.level - .1 - by - .34) * u * u + .5 * u * (1 - u), bz + (JAR.z - bz) * u, -Math.PI / 2, .9, time, .2 - 1.1 * u);
+            }
+            light = Math.max(hold(t, [F.glow + .5, RISE[1] - 2], 1.2), 0); size = clamp01(.02 + .98 * smooth(span(t, CHANGE)));
+            if (t >= RISE[0] && t < CHANGE[0] + 1.2) { // up out of the jar in a wide spiral, to the place where she will stand
+              const u = smooth(span(t, RISE)), a = u * Math.PI * 2.5, r = .55 * Math.sin(Math.PI * u); swim(.8 * u + Math.sin(a) * r, jar.level - .2 + 1.05 * u + .05 * Math.sin(time * 2), JAR.z + (.35 - JAR.z) * u + Math.cos(a) * r, a - .4, 1 - smooth(span(t, [CHANGE[0], CHANGE[0] + 1.2])), time, .5 * (1 - u));
+            }
+          } else if (w >= 0) {
+            size = 1 - smooth(span(w, W.away)) + smooth(span(w, W.back)); const out = smooth(span(w, [1.5, 2.3])) * (1 - smooth(span(w, [5.3, 6.1]))), u = clamp01(span(w, W.swim)), [rx, ry, rz] = ring(u), here = smooth(span(w, [1.1, 1.8])) * (1 - smooth(span(w, [6, 6.7])));
+            if (here > 0) swim(L.woman.x + (rx - L.woman.x) * out, 1.15 + (ry - 1.15) * out, L.woman.z + (rz - L.woman.z) * out, Math.PI / 2 - u * Math.PI * 4 + Math.PI, here, time);
+          }
+          actors.woman.object.scale.setScalar(Math.max(.02, size)); jar.water.material.color.copy(calm).lerp(gold, light); halo.material.opacity = .42 * light * (.85 + .15 * Math.sin(time * 4)); halo.visible = light > .01; halo.scale.set(.5 + .15 * light, .3 + .45 * light, .5 + .15 * light); flies.update(dt);
+        },
+        reset() { stir = -1; land.reset(); lamp.reset(); flies.reset(); actors.woman.object.scale.setScalar(1); },
       };
-    };
-    const now = posed(time);
-    if (replaying && replayTime < .8) {
-      const rest = posed(S.settle), w = smooth(replayTime / .8);
-      for (const key of Object.keys(now)) now[key] = rest[key] + (now[key] - rest[key]) * w;
-    }
-    toba.object.position.set(now.x, 0, now.z);
-    toba.object.rotation.y = now.yaw;
-    const walking = hold(time, [S.arrive[0], S.arrive[1] - .3], .3) * (clock.settled ? 0 : 1);
-    toba.pose(idle, { dt, walk: walking, stride: gait.update(dt, walking), crouch: now.crouch, carry: now.carry,
-      surprise: .7 * now.surprise, promise: now.promise, wave: pulse(greet.update(dt), 2.2),
-      expression: time >= S.change[1] - .5 ? 'smile' : time >= S.rise[0] ? 'surprised' : undefined });
-    const bow = hold(time, S.look, .35);
-    woman.pose(idle, { dt, promise: now.promise, pack: .3 * bow, wave: pulse(reply.update(dt), 2.2), expression: 'smile' });
-
-    // The basket rides in his hands, tips over the jar, and is set down beside it.
-    toba.object.updateMatrixWorld(true);
-    toba.object.localToWorld(hands.set(0, .78 - .3 * now.crouch, .35));
-    const setDown = smooth(span(time, [S.pour[1], S.pour[1] + .5]));
-    basket.position.copy(hands).lerp(basketRest, clock.settled && !replaying ? 1 : setDown);
-    basket.rotation.set(1.1 * hold(time, S.pour, .3) * (1 - setDown), toba.object.rotation.y, 0);
-
-    // The fish drops from the basket into the jar, glows, rises in an arc to the woman's
-    // spot, and fades as she appears.
-    const drop = smooth(span(time, [S.pour[0] + .3, S.pour[1] - .1]));
-    const rise = smooth(span(time, S.rise));
-    const change = smooth(span(time, S.change));
-    fish.visible = time >= S.pour[0] + .3 && time < S.change[0] + .7;
-    const jarTop = [JAR.x, JAR.water + .08, JAR.z], spot = [L.woman.x, 1.1, L.woman.z];
-    if (time < S.pour[1]) {
-      fish.position.copy(hands).lerp(jarPoint, drop);
-      fish.position.y += .35 * Math.sin(Math.PI * drop);
-    } else {
-      fish.position.set(jarTop[0] + (spot[0] - jarTop[0]) * rise, jarTop[1] + (spot[1] - jarTop[1]) * rise + .7 * Math.sin(Math.PI * rise) + .03 * Math.sin(idle * 3), jarTop[2] + (spot[2] - jarTop[2]) * rise);
-    }
-    spin += dt * (.8 + 1.4 * rise);
-    fish.rotation.set(0, spin, .25 * Math.sin(idle * 2.4));
-    fish.scale.setScalar(.7 * (1 - .8 * smooth(span(time, [S.change[0], S.change[0] + .7]))));
-    woman.object.visible = time >= S.change[0] + .3;
-    woman.object.scale.setScalar(woman.object.visible ? .45 + .55 * change : 1);
-    const glowing = time >= S.pour[1] - .1 && time < S.rise[1] ? .5 + .5 * Math.sin(idle * 2.6) : 0;
-    yard.water.material.color.copy(waterColor).lerp(glowColor, .6 * glowing * (1 - rise) + .5 * Math.max(0, Math.sin(Math.PI * Math.max(0, swirl.t) / 2)));
-    sparks.forEach((glint, i) => {
-      const step = Math.max(0, Math.min(1, span(time - i * .03, [S.change[0] - .2, S.change[1] + .3])));
-      glint.visible = playing && step > 0 && step < 1;
-      const angle = i * 2.4 + step * 5, radius = .2 + Math.sin(step * Math.PI) * .6;
-      glint.position.set(L.woman.x + Math.cos(angle) * radius, .3 + (i % 7) * .22 + step * .5, L.woman.z + Math.sin(angle) * radius);
-      glint.scale.setScalar(.09 * Math.sin(step * Math.PI));
-    });
-
-    const splash = swirl.t;
-    const phase = splash >= 0 && splash < 1.3 ? splash / 1.3 : 0;
-    ripple.visible = phase > 0;
-    ripple.scale.setScalar(.06 + .17 * phase);
-    const flick = flicker.t < 0 ? 0 : Math.sin(Math.PI * flicker.t / 2);
-    swirl.update(dt);
-    flicker.update(dt);
-    yard.flame.scale.set(.07 * (1 + .6 * flick), .16 * (1 + .12 * Math.sin(idle * 9) + .9 * flick), .07 * (1 + .6 * flick));
-    yard.glow.scale.setScalar(.38 * (1 + .08 * Math.sin(idle * 5) + .7 * flick));
-  }
-
-  function rewind() {
-    filmAt = storyAt = was = 0;
-    idle = 0;
-    spin = 0;
-    fireflies.reset();
-    for (const action of [clock, retell, swirl, greet, reply, flicker, gait, storyTap]) action.reset();
-    toba.resetFace();
-    woman.resetFace();
-  }
-  const film = createPromiseFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
-  function reset() {
-    film.reset();
-    rewind();
-    clock.update(S.settle);
-    update(0);
-  }
-  reset();
-  mergeRigidParts(THREE, scene);
-  return Object.assign(template.complete({
-    tapTargets: [
-      { id: 'fish-jar', object: yard.jar, hit: createHitBox(THREE, yard.jar, { radius: .55, y: .4 }), ...storyTap },
-      { id: 'oil-lamp', object: yard.lamp, hit: createHitBox(THREE, yard.lamp, { radius: .45, y: LAMP.height }), onTap() { flicker.start(); sound('magic'); } },
-      fireflies,
-      { ...toba, onTap() { if (!greet.active) greet.start(); sound('greet'); } },
-      { ...woman, onTap() { if (!reply.active) reply.start(); sound('greet'); } },
-    ].map(toTapTarget),
-    music: MUSIC.promise, update, reset,
-  }), { watch: film });
+    },
+    film: FILM,
+    wonder: { end: W.end, plan: CHANGE_REPLAY, poses: { woman: { dance: [[0, 1.6, .5]], joy: [[0, W.end]], curtsy: [[6.9, 8, .6, .8]] }, toba: { wow: [[1.2, 6]], gaze: [[1.8, 5.6, .7, .5]], clap: [[6.9, 8, .5]] } },
+      cues: [[.3, 'greet'], [1, 'magic'], [6, 'magic'], ...[1.1, 1.6, 6, 6.5].map(at => [at, ({ sparkle }) => sparkle(.66, 1, .45, { amount: 13, spread: .6, tint: 0xffd873 })])] },
+    closeUps: { toba: [[-.66, 1.3, .45], .3, 3.3, .5], 'fish-jar': [[0, .75, -.45], .1, 2.4, 1.3], 'oil-lamp': [[2.15, 1.5, -1.9], .1, 2.9, .5], fireflies: [[-2.7, 1.3, 1.5], .2, 3.2, .6, { stay: 2.9 }] },
+  });
 }
-
-const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;

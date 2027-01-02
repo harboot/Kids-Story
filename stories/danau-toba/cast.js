@@ -91,7 +91,7 @@ export const LOOKS = Object.freeze({
       return { update({ time, walk, phase }) { cloths.update(time, walk, phase); tails.rotation.z = .08 * Math.sin(time * 1.7) + .12 * walk * Math.sin(phase); } };
     } }),
   // Ibu: a cream kebaya edged in gold, a long wrapped skirt, and a gold fish comb in her hair.
-  woman: Object.freeze({ id: 'woman', name: 'The woman from the golden fish', height: 1.76, headSize: 1.2, skin: '#c98f66', lie: .2, body: { shoulderWidth: .37 },
+  woman: Object.freeze({ id: 'woman', name: 'The woman from the golden fish', height: 1.72, headSize: 1.22, skin: '#c98f66', lie: .2, body: { shoulderWidth: .37 },
     hair: { style: 'bun', color: '#2c2124' }, face: { preset: 'oval', eyeColor: '#4a3326', noseShape: 'button', noseSize: .8, eyebrowShape: 'arched', mouthWidth: .8, eyeSize: 1.18 },
     clothing: plain('#f6e2b6', '#8e2f35'), channels: CHANNELS, pose, reactions: Object.freeze([['wave', 'greet'], ['curtsy', 'greet']]),
     dress(tools) {
