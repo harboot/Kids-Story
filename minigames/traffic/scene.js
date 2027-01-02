@@ -44,7 +44,7 @@ export function buildTrafficScene(THREE) {
   });
   mergeColoredParts(THREE, town);
 
-  // The big arrow on the road of the tapped light: this is where the cars go now.
+  // The arrow identifies the requested road: yellow while waiting, green when clear.
   const arrow = new THREE.Group(); arrow.name = 'Arrow'; scene.add(arrow);
   const pointer = grow => new THREE.ShapeGeometry(new THREE.Shape([[-.3, -1.7], [.3, -1.7], [.3, .35], [.72, .35], [0, 1.6], [-.72, .35], [-.3, .35]].map(([x, y]) => new THREE.Vector2(x + Math.sign(x) * grow, y + Math.sign(y - .3) * grow)))).rotateX(-Math.PI / 2).rotateY(Math.PI);
   const white = new THREE.MeshBasicMaterial({ color: 0xfffdf2 });
@@ -104,13 +104,12 @@ export function buildTrafficScene(THREE) {
       const color = game.light(light.lane);
       if (color !== light.color) {
         if (light.color) light.pop = 1;
-        light.color = color; light.blink = 0;
+        light.color = color;
       }
-      // The tapped light answers at once: it blinks green until the crossing is empty.
-      light.blink += dt;
-      const ready = color === 'ready', on = ready ? 'green' : color, burns = !ready || light.blink % .32 < .19;
-      light.lamps.forEach((lamp, i) => { lamp.material = (ORDER[i] === on && burns ? lit : dark)[ORDER[i]]; });
-      light.ring.material = glow[on]; light.ring.visible = burns; light.ring.position.y = .78 - ORDER.indexOf(on) * .78; light.line.material = burns ? lit[on] : white;
+      // A requested lane is visibly yellow until its cars really have permission to go.
+      const on = color === 'ready' ? 'yellow' : color;
+      light.lamps.forEach((lamp, i) => { lamp.material = (ORDER[i] === on ? lit : dark)[ORDER[i]]; });
+      light.ring.material = glow[on]; light.ring.visible = true; light.ring.position.y = .78 - ORDER.indexOf(on) * .78; light.line.material = lit[on];
       light.pop = Math.max(0, light.pop - dt * 2.4);
       // The light of the car that waits longest grows a little, again and again: tap me.
       const asks = game.calling?.lane === light.lane ? 1 : 0;
@@ -122,6 +121,7 @@ export function buildTrafficScene(THREE) {
     if (target !== aimed) { aimed = target; shown = 0; }
     shown += dt; arrow.visible = target !== null;
     if (arrow.visible) {
+      arrow.children[1].material = game.light(target) === 'green' ? lit.green : lit.yellow;
       const slide = .22 * Math.sin(shown * 5), { x, z, yaw } = carPlace({ lane: target, s: slide });
       arrow.position.set(x, 0, z); arrow.rotation.y = yaw; arrow.scale.setScalar(.4 + .6 * ease(span(shown, 0, .22)) + .12 * Math.sin(Math.PI * span(shown, .1, .45)));
     }

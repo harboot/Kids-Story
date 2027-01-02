@@ -59,9 +59,26 @@ test('the tapped light answers at once and turns green when the crossing is empt
   const game = createTrafficGame(seeded(5), { green: 0, plan: [{ at: 0, lane: 0, id: 0, s: -5 }] });
   game.start(); game.step(.02); assert.ok(!game.tap(0), 'a green light stays green'); assert.ok(game.tap(1));
   assert.deepEqual([0, 1, 2, 3].map(game.light), ['yellow', 'ready', 'red', 'red']); assert.equal(game.target, 1);
+  world.reset(); world.update(game, .02);
+  const colorHex = mesh => mesh.material.color.getHex();
+  const amber = 0xffc021, green = 0x2fd35f;
+  assert.equal(colorHex(world.lights[1].lamps[1]), amber, 'requested lane shows yellow, not green');
+  assert.equal(colorHex(world.arrow.children[1]), amber, 'arrow also waits in yellow');
   assert.ok(!game.tap(1)); assert.ok(game.tap(3), 'the child may still change their mind');
-  while (game.changing) { assert.equal(game.light(3), 'ready'); assert.ok(!game.cars[0].passed || !game.inCrossing()); game.step(1 / 60); }
+  while (game.changing) {
+    world.update(game, 1 / 60);
+    assert.equal(game.light(3), 'ready');
+    assert.equal(colorHex(world.lights[3].lamps[1]), amber);
+    assert.notEqual(colorHex(world.lights[3].lamps[2]), green);
+    assert.equal(colorHex(world.lights[3].line), amber);
+    assert.equal(colorHex(world.arrow.children[1]), amber);
+    assert.ok(!game.cars[0].passed || !game.inCrossing());
+    game.step(1 / 60);
+  }
   assert.ok(game.cars[0].passed); assert.deepEqual([0, 1, 2, 3].map(game.light), ['red', 'red', 'red', 'green']);
+  world.update(game, 1 / 60);
+  assert.equal(colorHex(world.lights[3].lamps[2]), green);
+  assert.equal(colorHex(world.arrow.children[1]), green);
 });
 
 test('every light starts red, and only the car that waits longest calls', () => {

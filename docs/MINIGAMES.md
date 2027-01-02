@@ -108,10 +108,10 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 - Asked for: a crossing of four roads seen from above at all times, colored cars, lights, trees and buildings; a tap on
   a light changes which road is green; 18 to 20 cars in 30 seconds, closer and closer together. Now 26 in 40 seconds.
 - **The light you tap is the one that goes** (user, 2027-01-02: toggling two roads at once was confusing). One side is green,
-  the three others red; tapping the green light changes nothing. The tapped light blinks at once (`ready`) and a big arrow
-  shows on its road (`target`). Only the car that waits longest (`calling`) honks and carries the sign; its light grows.
+  the three others red; tapping the green light changes nothing. The tapped light and its arrow turn yellow while waiting (`ready`); both only turn
+  green when its lane can go (`target`; user, 2027-01-02). Only the car that waits longest (`calling`) honks and carries the sign; its light grows.
 - Every light is red at the start, so the first tap shows what a tap does and a round without one earns no star.
-- Cars drive on the left (Indonesia) and only straight on. After a tap: old side yellow, then all red until `inCrossing()` is
+- Cars drive on the left (Indonesia) and only straight on. After a tap: old side yellow, then red; the requested side stays yellow until `inCrossing()` is
   false, then green; a tap in between may still choose another side. So cars can never touch; `tests/traffic-minigame.test.mjs` plays many rounds to check it. Turning cars would need new rules.
 - The rules also drive the films: the opening is a small game of its own (`DEMO_PLAN`), and in the endings `coast()` lets the
   lights take turns until every road is empty.
