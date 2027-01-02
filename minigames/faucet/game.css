@@ -12,7 +12,7 @@
 #game :is(button, a):focus-visible { outline: 3px solid #ffd76a; outline-offset: 3px; }
 
 /* Readouts: the look of a story's scene number (#scene-position). */
-.hud-top { gap: 10px; }
+.hud-top { z-index: 7; gap: 10px; } /* Home and sound stay within reach above the card. */
 .readouts { display: flex; flex: 1 1 auto; gap: 8px; min-width: 0; max-width: 380px; }
 .readout { display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 7px 12px; border-radius: 24px; background: var(--surface);
   color: var(--ink); font-weight: 700; font-size: 18px; box-shadow: 0 3px 12px #06263d55; }
