@@ -717,3 +717,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   #story[data-watch-series] #watch-caption { bottom: calc(112px + env(safe-area-inset-bottom)); }
   #story[data-watch-series] #watch-narration-notice { bottom: calc(200px + env(safe-area-inset-bottom)); }
 }
+
+/* Full-story playback keeps the screen cinematic. Only the controls disappear:
+   the scene, its captions and cached narration continue at their own clock. */
+#watch-series-controls, #watch-series-back { transition: opacity .18s ease, visibility .18s; }
+#story[data-watch-series-controls-hidden] :is(#watch-series-controls, #watch-series-back) {
+  opacity: 0; visibility: hidden; pointer-events: none;
+}
+#story[data-watch-series] :is(#watch-caption, #watch-narration-notice) { transition: bottom .18s ease; }
+#story[data-watch-series-controls-hidden] #watch-caption { bottom: calc(12px + env(safe-area-inset-bottom)); }
+#story[data-watch-series-controls-hidden] #watch-narration-notice { bottom: calc(100px + env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) {
+  #watch-series-controls, #watch-series-back, #story[data-watch-series] :is(#watch-caption, #watch-narration-notice) { transition: none; }
+}
