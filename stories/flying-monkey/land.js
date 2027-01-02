@@ -143,3 +143,36 @@ export function createFruitPile(THREE, scene, { id = 'mangoes', x, y = 0, z, siz
   painted(THREE, heap, 'Fruit', (p, ball) => { for (const [fx, fy, fz, c] of [[-.24, .2, .1, 0xf6b93c], [.24, .2, .12, 0xee8f2e], [0, .2, -.24, 0xf4a934], [.02, .48, 0, 0xffc94a]]) { p.add(ball, (px, py) => (py > .5 ? 0xf0673c : c), { at: [fx, fy, fz], turn: [0, fx * 4, .3], scale: [.2, .24, .18] }); p.add(ball, 0x5f9440, { at: [fx + .05, fy + .25, fz], turn: [0, fx * 9, .4], scale: [.1, .02, .05] }); } });
   return createThing(THREE, { id, name: 'Mangoes', object, radius: .68, y: .3, cue: 'fruit', sound, move: (w, t) => { heap.position.y = .26 * w * Math.sin(t * 6) ** 2; heap.rotation.y = .3 * w * Math.sin(t * 3); } });
 }
+
+/** Far mountains with snow on top, at [x, z, radius, height]. */
+export function addPeaks(THREE, scene, peaks, { rock = 0x7f93ae, shade = 0x6a7f9c, snow = 0xffffff, base = -3 } = {}) {
+  const cone = new THREE.ConeGeometry(1, 1, 7, 4);
+  return painted(THREE, scene, 'Far scenery peaks', p => peaks.forEach(([x, z, r, h], i) => p.add(cone, (px, py) => (py > .24 ? snow : (i + Math.round(py * 4)) % 2 ? rock : shade), { at: [x, base + h / 2, z], turn: [0, i * 1.1, 0], scale: [r, h, r] })));
+}
+/** A stone to stand on: flat on top at `top`. */
+export function addLedge(THREE, scene, { x, z, r = 1, top = 1, name = 'Ledge', color = [0x9a958a, 0xb4ae9f, 0x7fae58] }) {
+  const block = new THREE.CylinderGeometry(.82, 1.08, 1, 9, 3);
+  return painted(THREE, scene, name, (p, ball) => { p.add(block, (px, py) => (py > .4 ? color[2] : hash2(Math.round(px * 4), Math.round(py * 6)) > .5 ? color[0] : color[1]), { at: [x, top / 2 - .1, z], turn: [0, x, 0], scale: [r, top + .2, r] }); for (let i = 0; i < 5; i++) { const a = i * 1.3 + x; p.add(ball, color[i % 2], { at: [x + Math.cos(a) * r * 1.05, .14, z + Math.sin(a) * r * 1.05], turn: [a, a, 0], scale: [.34, .26, .3] }); } });
+}
+/** Leaves (or petals) lying in a heap, that puff up when something lands in it (`burst`). */
+export function createLeafPile(THREE, scene, { id = 'thing-leaves', x, z, r = 1.1, colors = [0xe08a32, 0xf0b040, 0xc8602c, 0x9ab048], sound }) {
+  const object = addGroup(THREE, scene, 'Leaf pile', x, 0, z), heap = addGroup(THREE, object, 'Leaf heap');
+  painted(THREE, heap, 'Fallen leaves', (p, ball) => { p.add(ball, 0xb8742c, { at: [0, .08, 0], scale: [r * .9, .3, r * .9] }); for (let i = 0; i < 120; i++) { const k = Math.sqrt((i + .5) / 120), a = i * 2.39996; p.add(ball, colors[i % colors.length], { at: [Math.cos(a) * k * r, .42 * (1 - k * k) + .03, Math.sin(a) * k * r], turn: [hash2(i, 1) - .5, a, hash2(i, 2) - .5], scale: [.19, .025, .11] }); } });
+  const thing = createThing(THREE, { id, name: 'Leaf pile', object, radius: r, y: .2, cue: 'leaves', sound, move: (w, t) => { heap.scale.set(1 + .08 * w, 1 + .5 * w * Math.sin(t * 7) ** 2, 1 + .08 * w); } });
+  return thing;
+}
+/** Lights that drift over the meadow at night. */
+export function createFireflies(THREE, scene, { count = 46, spread = 12, color = 0xfff2a0, size = .05 }) {
+  const mesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color, fog: false }), count), matrix = new THREE.Matrix4();
+  mesh.name = 'Fireflies'; mesh.frustumCulled = false; scene.add(mesh);
+  let time = 0;
+  const place = () => { for (let i = 0; i < count; i++) { const a = i * 2.39996, r = 2 + spread * Math.sqrt(i / count), k = size * (.55 + .45 * Math.sin(time * 1.7 + i * 2.1)); matrix.makeScale(k, k, k).setPosition(Math.cos(a) * r + .6 * Math.sin(time * .5 + i), .8 + 1.6 * hash2(i, 5) + .3 * Math.sin(time * .8 + i * 3), Math.sin(a) * r + .6 * Math.cos(time * .4 + i)); mesh.setMatrixAt(i, matrix); } mesh.instanceMatrix.needsUpdate = true; };
+  place();
+  return { update(dt) { time += dt; place(); }, reset() { time = 0; place(); } };
+}
+/** A frog that hops on its spot and sings when tapped. */
+export function createFrog(THREE, scene, { id = 'thing-frog', x, y = 0, z, yaw = 0, size = 1, sound }) {
+  const object = addGroup(THREE, scene, 'Frog', x, y, z, yaw), body = addGroup(THREE, object, 'Frog body'); object.scale.setScalar(size);
+  painted(THREE, body, 'Frog skin', (p, ball) => { const g = 0x6cc04e, l = 0xe4f4b8; p.add(ball, (px, py, pz) => (py < -.1 && pz > 0 ? l : g), { at: [0, .24, 0], turn: [-.3, 0, 0], scale: [.27, .2, .31] }); for (const s of [-1, 1]) { p.add(ball, g, { at: [s * .14, .43, .17], scale: [.085, .09, .08] }); p.add(ball, 0xffffff, { at: [s * .14, .45, .225], scale: [.055, .06, .04] }); p.add(ball, 0x1a2214, { at: [s * .14, .45, .255], scale: [.03, .037, .02] }); p.add(ball, g, { at: [s * .27, .13, -.1], turn: [0, s * .5, 0], scale: [.1, .12, .2] }); p.add(ball, 0x58a83e, { at: [s * .2, .04, .22], scale: [.085, .035, .11] }); p.add(ball, 0x58a83e, { at: [s * .33, .03, .04], scale: [.08, .03, .13] }); } });
+  return createThing(THREE, { id, name: 'Frog', object, radius: .55, y: .3, cue: 'frog', sound, move: (w, t) => { body.position.y = .45 * w * Math.sin(t * 5) ** 2; body.scale.y = 1 + .05 * Math.sin(t * 2.2) * (1 - w); } });
+}

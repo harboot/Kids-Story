@@ -15,8 +15,8 @@ import { metadata } from './metadata.js';
  * story tap. `build({ THREE, scene, kit, sound, sparkles })` makes the set and returns
  *   { cast: [figures], props: [things with update/reset and, when tappable, onTap],
  *     film: { parts: [[figure, part]], cues: [[second, sound or function]], act?(t) },
- *     tap: { parts, cues, act? }, idle?(dt), reset? }
- * `cast[0]` is the hero. A part comes from director.js.
+ *     tap: { parts, cues, act? }, idle?(dt, acting), reset? }
+ * `cast[0]` is the hero; `reset` runs before the figures go home, so it may put back their `base`. A part comes from director.js.
  */
 export function createStage({ THREE, scene, audio }, { id, pose, light, shadow, shots, captions, duration = 70, plan, end, build }) {
   const meta = metadata.scenes.find(entry => entry.id === id), template = createStoryScene({ ...meta, ...pose, renderScene: scene });
@@ -27,7 +27,7 @@ export function createStage({ THREE, scene, audio }, { id, pose, light, shadow, 
   let now = 0, passed = () => false;
   const cue = ([at, what], test) => { if (test(at)) { if (typeof what === 'string') sound(what); else what(); } };
   const perform = ({ parts, cues = [], act }, t, test) => { for (const [, part] of parts) part.play(t); for (const entry of cues) cue(entry, test); act?.(t, test); };
-  const restAll = () => { action.reset(); storyTap.reset(); for (const thing of things) thing.reset?.(); sparkles.clear(); putBack(); };
+  const restAll = () => { putBack(); action.reset(); storyTap.reset(); for (const thing of things) thing.reset?.(); sparkles.clear(); };
   const film = createFilm({ duration, shots, captionTimes: captions ?? shots.map(shot => shot.at), drift: .14, start: restAll, reset: restAll, act(t, test) { now = t; passed = test; } });
   const storyTap = createStoryTap({ plan, ready: () => !film.playing && !action.active && !hero.busy, playing: () => action.active, start: () => action.start(), react: hit => hero.onTap(hit) });
   function update(dt) {

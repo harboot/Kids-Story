@@ -23,7 +23,15 @@
 
 ## Scene
 ### Scene 1: The Little Climber (`tree-play`)
+- Film scene 2 dan seterusnya ada di file scene-nya sendiri (SHOTS dan `film`), tidak di file `-watch.js`.
 - tree-play-watch.js: `climbPart` dipakai story tap; film punya jalur sendiri dengan dahan yang sama.
 
+### Scene 2: A Dream of Flying (`big-bird`)
+- Di belakang EDGE tanah turun 7 unit ke hutan dan laut; burung besar lebih besar dari Miko (dikecualikan di tes skala).
+### Scene 3: The Fairy’s Gift (`fairy-gift`)
+- Miko tidur terus; peri yang bergerak. Setelah story tap sayapnya tetap ada sampai reset (`hero.base`).
+### Scene 4: The First Flight (`first-flight`)
+- Dahan puncak ada di TOP; `GRIP`, jalur terbang dan shot memakai ketinggian itu.
+
 ## Belum dikerjakan
-- Scene 2 sampai 10, Complete Story dan AR.
+- Scene 5 sampai 10, Complete Story dan AR.

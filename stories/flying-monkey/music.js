@@ -1,10 +1,32 @@
-import { CHORDS, bass, ripple, twinkle, shaker } from '../../core/band.js';
-import { lead, play, theme } from '../../core/score-parts.js';
+import { CHORDS, bass, bass3, blocks, drum, oomPah3, pad, plucks, ripple, shaker, strum, twinkle, wind } from '../../core/band.js';
+import { lead, play, second, theme } from '../../core/score-parts.js';
 
-const { C, Am, F, G, Dm } = CHORDS;
-const grove = theme(4, [C, Am, F, G, C, Dm, G, C],
-  '72:1.5 76:.5 74 79 | 81 76 72:2 | 77 74:.5 72:.5 69 72 | 74:2 79:2 | 76 79 84:1.5 81:.5 | 77 74 69:2 | 74:.5 76:.5 79 71:2 | 72:3 -');
-export const MUSIC = Object.freeze({ 'tree-play': Object.freeze({ beat: .48, beatsPerBar: 4, room: .14, sections: [
-  play(grove, lead('marimba', .55), ripple('harp', .22), bass(.32), twinkle(.1)),
-  play(grove, lead('flute', .43), ripple('guitar', .22), bass(.32), shaker(.09)),
-] }) });
+// One score for each scene, all from Miko's little tune (72 76 74 79): playful on the marimba at home,
+// wide for the flights, in three for the fairy, and slow and low when he is sad.
+const { C, Am, F, G, Dm, Em } = CHORDS;
+const home = theme(4, [C, Am, F, G, C, Dm, G, C], '72:1.5 76:.5 74 79 | 81 76 72:2 | 77 74:.5 72:.5 69 72 | 74:2 79:2 | 76 79 84:1.5 81:.5 | 77 74 69:2 | 74:.5 76:.5 79 71:2 | 72:3 -');
+const games = theme(4, [F, C, G, Am, F, C, G, C], '77:.5 79:.5 81 77 72 | 76:1.5 79:.5 76:2 | 74 79 83:1.5 79:.5 | 81:3 - | 84 81 77:2 | 79 76 72:2 | 74:.5 76:.5 77 74 71 | 72:3 -');
+const wish = theme(4, [C, G, Am, Em, F, C, Dm, G], '72:2 79:2 | 83:1.5 81:.5 79:2 | 84:3 83 | 79:4 | 81:2 77:2 | 79:1.5 76:.5 72:2 | 74 77 81:2 | 79:3 -');
+const wide = theme(4, [C, F, G, C, Am, F, G, C], '79:3 76 | 81:2 84:2 | 83:3 79 | 76:3 - | 84:2 88:2 | 86 84 81:2 | 79 83 86:2 | 84:3 -');
+const dream = theme(3, [C, Am, F, G, C, Em, F, G], '76:2 79 | 84:3 | 81:2 77 | 79:3 | 76 79 84 | 83:2 79 | 81 77 74 | 74:3');
+const stars = theme(3, [F, G, Em, Am, Dm, G, C, C], '84 81 77 | 83 79 74 | 79:2 83 | 84:3 | 77 81 86 | 83:2 79 | 84:3 | 72:2 -');
+const score = (beat, beatsPerBar, room, ...sections) => Object.freeze({ beat, beatsPerBar, room, sections });
+
+export const MUSIC = Object.freeze({
+  'tree-play': score(.48, 4, .14,
+    play(home, lead('marimba', .55), ripple('harp', .22), bass(.32), twinkle(.1)),
+    play(games, lead('flute', .43), strum(.2), bass(.34), shaker(.09), blocks(.1)),
+    play(home, lead('marimba', .5), second('clarinet', .22), ripple('guitar', .22), bass(.32), shaker(.08))),
+  'big-bird': score(.5, 4, .2,
+    play(wish, lead('flute', .46), pad(.16), ripple('harp', .24), bass(.3), wind(.22)),
+    play(wide, lead('horn', .4), pad(.2), ripple('harp', .24), bass(.34), twinkle(.08)),
+    play(games, lead('marimba', .5), plucks(.3), bass(.32), shaker(.08))),
+  'fairy-gift': score(.56, 3, .3,
+    play(dream, lead('glockenspiel', .34), pad(.14), oomPah3('harp', .22), bass3(.26)),
+    play(stars, lead('flute', .4), second('choir', .16), oomPah3('harp', .24), bass3(.28)),
+    play(dream, lead('oboe', .36), pad(.16), oomPah3('harp', .22), bass3(.28))),
+  'first-flight': score(.44, 4, .18,
+    play(home, lead('clarinet', .42), plucks(.3), bass(.32), shaker(.08)),
+    play(wide, lead('horn', .42), second('strings', .24), ripple('harp', .28), bass(.38), drum(.18)),
+    play(wide, lead('flute', .46), pad(.2), strum(.22), bass(.36), drum(.18), twinkle(.1))),
+});
