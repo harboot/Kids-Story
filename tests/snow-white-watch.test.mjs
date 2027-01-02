@@ -8,8 +8,7 @@ import { buildScene } from './helpers/story-checks.mjs';
 
 checkFilms(story, {
   'royal-garden': { ground:gardenGround },
-  // The Queen stays at her mirror. Follow the crown as she recoils.
-  'magic-mirror': { ground:mirrorGround, hero:'Emerald crown', travel:.1 },
+  'magic-mirror': { ground:mirrorGround, hero:'The Queen' },
 }, { hero:'Snow White', characters:['Snow White','The Queen'] });
 
 function film(index, check) {
@@ -42,13 +41,15 @@ test('the princess walks past the staff, the bluebird lands on her hand and the 
   scene.update(1/60); assert.equal(scene.scene.getObjectByName('Queen on the balcony').visible,false); loader.unload();
 });
 
-test('the oracle gives way to the princess before the Queen turns away',()=>{
+test('the oracle gives way to the princess before the Queen turns away and paces',()=>{
   film(1,(find,to)=>{
-    const vision=find('Snow White mirror vision'), queen=find('The Queen');
-    to(24); assert.ok(find('Mirror oracle').visible && !vision.visible);
-    to(44); assert.ok(vision.visible && !find('Mirror oracle').visible);
-    to(51); assert.ok(queen.rotation.y < 1.6 && vision.visible);
-    to(64); assert.ok(queen.rotation.y < 1.3 && !vision.visible);
+    const vision=find('Snow White mirror vision'), oracle=find('Mirror oracle'), queen=find('The Queen');
+    to(7); assert.ok(!oracle.visible && queen.position.z < -.8);
+    to(25); assert.ok(oracle.visible && !vision.visible);
+    to(47); assert.ok(vision.visible && !oracle.visible);
+    to(61); assert.ok(queen.rotation.y < .6 && !vision.visible);
+    to(66.3); assert.ok(queen.position.x > .9);
+    to(74); assert.ok(queen.position.x < -1 && queen.getObjectByName('leftShoulder').rotation.x < -1);
   });
 });
 

@@ -61,9 +61,9 @@ export function createRabbit(THREE, scene, kit, { id, x, z, yaw = 0, color = 0xd
  * A songbird on a little stone birdbath. A tap makes it flutter up and sing. `visit` (0..1) takes
  * it to `spot` (a world place, for example her hand), where it sits facing `facing`.
  */
-export function createSongbird(THREE, scene, kit, { id, x, z, yaw = .2, color = 0x598faf, bath = true, sound = () => {} }) {
-  const { mesh, round, matte } = kit, object = addGroup(THREE, scene, id, x, 0, z, yaw), HOME = bath ? .98 : .45, bird = addGroup(THREE, object, 'Songbird flight', 0, HOME, bath ? .3 : 0);
-  const plume = matte(color), dark = matte(tint(THREE, color, .74)), pale = matte(tint(THREE, color, 1.3)), cream = matte(0xfae3bc), blush = matte(0xe9a06c), beak = matte(0xe5a445), black = matte(0x26272f), stone = matte(0xd6d0bd), shade = matte(0xbcb5a0);
+export function createSongbird(THREE, scene, kit, { id, x, z, yaw = .2, color = 0x598faf, belly = 0xfae3bc, throat = 0xe9a06c, bath = true, home = .45, size = 1.25, call = 'bird', sound = () => {} }) {
+  const { mesh, round, matte } = kit, object = addGroup(THREE, scene, id, x, 0, z, yaw), HOME = bath ? .98 : home, bird = addGroup(THREE, object, 'Songbird flight', 0, HOME, bath ? .3 : 0);
+  const plume = matte(color), dark = matte(tint(THREE, color, .74)), pale = matte(tint(THREE, color, 1.3)), cream = matte(belly), blush = matte(throat), beak = matte(0xe5a445), black = matte(0x26272f), stone = matte(0xd6d0bd), shade = matte(0xbcb5a0);
   if (bath) {
     const profile = points => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 18);
     mesh(profile([[.34, 0], [.34, .07], [.25, .12], [.13, .2], [.1, .5], [.14, .68], [.2, .74]]), stone, 0, 0, 0, 1, 1, 1, object);
@@ -78,12 +78,12 @@ export function createSongbird(THREE, scene, kit, { id, x, z, yaw = .2, color = 
   for (const s of [-1, 1]) { mesh(round, black, s * .1, .035, .078, .022, .025, .018, head); mesh(round, matte(0xffffff), s * .106, .044, .092, .007, .008, .006, head); mesh(round, beak, s * .05, -.165, .05, .03, .02, .06, body); mesh(round, beak, s * .05, -.13, .03, .012, .04, .012, body); }
   const tail = addGroup(THREE, body, 'Songbird tail', 0, .01, -.2); for (const [s, l] of [[-1, .2], [1, .2], [0, .25]]) mesh(round, s ? dark : plume, s * .045, 0, -l * .8, .045, .018, l, tail).rotation.y = -s * .18;
   const wings = [-1, 1].map(s => { const wing = addGroup(THREE, body, 'Bird wing', s * .125, .05, 0); mesh(round, plume, s * .12, 0, -.02, .17, .035, .12, wing); for (let i = 0; i < 4; i++) mesh(round, i % 2 ? pale : dark, s * (.16 + .05 * i), -.008, -.07 - .05 * (3 - i), .13 - .012 * i, .016, .06, wing).rotation.y = s * (.5 - .12 * i); return wing; });
-  bird.scale.setScalar(1.25);
+  bird.scale.setScalar(size);
   const hit = createHitBox(THREE, object, { radius: .72, y: 1 }), from = new THREE.Vector3(0, HOME, bath ? .3 : 0), to = new THREE.Vector3();
   let time = z * 2, reaction = 3, glad = 0, beat = 0, fly = 0, last = 0;
   const songbird = {
     id, object, hit, visit: 0, spot: new THREE.Vector3(x, 1, z), facing: 0,
-    onTap() { reaction = 0; sound('bird'); },
+    onTap() { reaction = 0; sound(call); },
     update(dt) {
       const step = dt > 0 ? dt : 0; time += step; reaction += step;
       glad = toward(glad, hold(reaction, [0, 1.9], .6), 2 * step);
@@ -101,6 +101,14 @@ export function createSongbird(THREE, scene, kit, { id, x, z, yaw = .2, color = 
   };
   songbird.update(0);
   return songbird;
+}
+
+/** The Queen's raven on its brass stand: a tap makes it spread its wings and caw. */
+export function createRaven(THREE, scene, kit, { id = 'raven', x, z, yaw = 0, sound = () => {} }) {
+  const raven = createSongbird(THREE, scene, kit, { id, x, z, yaw, color: 0x3c3a52, belly: 0x4a4864, throat: 0x54527a, bath: false, home: 1.28, size: 1.5, call: 'raven', sound }), { mesh, round, matte } = kit, brass = matte(0xd0a050);
+  mesh(new THREE.LatheGeometry([[.3, 0], [.3, .05], [.12, .12], [.04, .2], [.035, .7], [.06, .74], [.035, .78], [.03, 1.24]].map(([r, y]) => new THREE.Vector2(r, y)), 14), brass, 0, 0, 0, 1, 1, 1, raven.object);
+  mesh(new THREE.CylinderGeometry(.03, .03, .7, 8).rotateZ(Math.PI / 2), brass, 0, 1.25, 0, 1, 1, 1, raven.object); for (const s of [-1, 1]) mesh(round, brass, s * .36, 1.25, 0, .05, .05, .05, raven.object);
+  return raven;
 }
 
 /** Butterflies over the flowers: two instanced wings each, always on their way. `spots` are [x, y, z]. */
