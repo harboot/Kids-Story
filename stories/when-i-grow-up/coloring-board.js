@@ -1,6 +1,6 @@
 // Scene 9's coloring page (user, 2026-12-27: idea A): the bird, the butterfly and the fish of
-// the teacher's blackboard, drawn without the board (user, 2026-12-29). In Play they float in
-// the classroom of scene 9 in the child's colors, fly round and come back; a tap on one sends
+// the teacher's blackboard, drawn without the board (user, 2026-12-29). In Play they are back on
+// it (user, 2027-01-02) in the classroom of scene 9 in the child's colors, fly round and come back; a tap on one sends
 // that one flying.
 import { pickStageTap } from '../../core/coloring/stage-taps.js';
 import { addGroup } from '../../core/geometry.js';
@@ -28,6 +28,22 @@ export function partOf(name, _color, mesh) {
   if (part === null) return null; // the eyes and wing spots keep their own colors
   if (COLORING_PARTS.includes(part)) return part;
   throw new RangeError(`Unknown blackboard coloring mesh: ${name}`);
+}
+
+/** The wooden board on its legs behind the creatures: seen in Play only, never painted. */
+function buildStand(THREE, parent) {
+  const stand = addGroup(THREE, parent, 'Coloring blackboard'), { mesh, box, matte } = createSceneKit(THREE, stand, { flatShading: true });
+  const piece = (color, x, y, z, a, b, c) => mesh(box, matte(color), x, y, z, a, b, c);
+  const wood = 0xc8935a;
+  piece(0x2f5a4c, 0, 2.62, -.05, 2.2, 3.9, .06); // the slate
+  for (const s of [-1, 1]) {
+    piece(wood, 0, 2.62 + s * 2.03, 0, 2.5, .17, .16);
+    piece(wood, s * 1.17, 2.62, 0, .16, 4, .16);
+    piece(wood, s * 1.17, .35, -.05, .13, .7, .12);
+    piece(wood, s * 1.17, .06, 0, .2, .12, .8);
+  }
+  piece(wood, 0, .56, .14, 2.3, .09, .24); // the chalk tray
+  [[-.7, 0xf6f8f4], [-.3, 0xffd23a], [.1, 0xff8ab8], [.5, 0x8ac8f8]].forEach(([x, color]) => piece(color, x, .65, .18, .24, .085, .08));
 }
 
 /** The three creatures, one above the other, flat and facing +z. */
@@ -92,6 +108,7 @@ export function createBoardColoring({ THREE, reducedMotion = () => false }) {
   const object = new THREE.Group(), figure = addGroup(THREE, object, 'Coloring board figure');
   object.name = 'Coloring Board';
   const { creatures, birdWings, butterflyWings, tail } = buildBoard(THREE, figure);
+  buildStand(THREE, object); // outside the figure, so the drawing is without it
   const homes = Object.fromEntries(CREATURES.map(key => [key, creatures[key].position.clone()]));
   const hits = Object.fromEntries(CREATURES.map(key => [key, createHitBox(THREE, creatures[key], { radius: .6, name: `${key} coloring hit area` })]));
 
@@ -142,7 +159,7 @@ export function createBoardColoring({ THREE, reducedMotion = () => false }) {
   return {
     object, figure, parts: COLORING_PARTS, partOf,
     page: { height: 1536 },
-    /** The classroom of scene 9, its blackboard taken down. */
+    /** The classroom of scene 9, with this board in place of its own. */
     stage(scene) {
       const place = addGroup(THREE, scene, 'Coloring classroom'), set = createSceneKit(THREE, place, { flatShading: true });
       setupSceneLighting(THREE, scene, { sky: 0xd8f0fa, fog: [36, 98], fogColor: 0xe6f4f2, hemisphere: [0xffffff, 0xb8ac98, 2.2], sun: { color: 0xfff2d4, intensity: 2, position: [-5, 9, 9] } });
