@@ -34,7 +34,7 @@ button skips a film, in every game.
 | Stop the Splash! | 40 s | 8, 13, 17 faucets | one faucet, then two, then three at once |
 | Catch the Eggs | 40 s | 10, 16, 22 eggs | eggs come sooner and fall faster |
 | Little Gardener | 40 s | 8, 14, 19 flowers | more flowers wilt at once, and sooner |
-| Traffic Helper | 40 s | 12, 20, 24 of 26 cars | cars come closer and closer together |
+| Traffic Helper | 40 s | 10, 17, 23 of 26 cars | cars come closer together, first one and later three in a row from a side |
 | Clean Up Time | 60 s | 10, 17, 24 of 32 toys | two kinds lie on top; below all four are mixed and hidden |
 
 User approval 2027-01-02: test Stop the Splash! on its own route, `/minigames/faucet/`
@@ -106,11 +106,13 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 ## Traffic Helper (`minigames/traffic/`; user, 2027-01-02)
 
 - Asked for: a crossing of four roads seen from above at all times, colored cars, lights, trees and buildings; a tap on
-  a light changes which road is green; 18 to 20 cars in 30 seconds, closer and closer together. Now 26 in 40 seconds, the same
-  crowd; the road that starts red gets more of them, so a round without a tap earns no star.
-- Chosen by Claude, the user may change it: opposite sides share a green light, any light changes it, cars drive on the
-  left (Indonesia) and only straight on. Two changes cannot overlap: old road yellow, then all red until `inCrossing()` is
-  false, then green. So cars can never touch; `tests/traffic-minigame.test.mjs` plays many rounds to check it. Turning cars would need new rules.
+  a light changes which road is green; 18 to 20 cars in 30 seconds, closer and closer together. Now 26 in 40 seconds.
+- **The light you tap is the one that goes** (user, 2027-01-02: toggling two roads at once was confusing). One side is green,
+  the three others red; tapping the green light changes nothing. The tapped light blinks at once (`ready`) and a big arrow
+  shows on its road (`target`). Only the car that waits longest (`calling`) honks and carries the sign; its light grows.
+- Every light is red at the start, so the first tap shows what a tap does and a round without one earns no star.
+- Cars drive on the left (Indonesia) and only straight on. After a tap: old side yellow, then all red until `inCrossing()` is
+  false, then green; a tap in between may still choose another side. So cars can never touch; `tests/traffic-minigame.test.mjs` plays many rounds to check it. Turning cars would need new rules.
 - The rules also drive the films: the opening is a small game of its own (`DEMO_PLAN`), and in the endings `coast()` lets the
   lights take turns until every road is empty.
 - All four lights face the viewer, and the stop line shines in the color of its light. Keep near-side houses low and

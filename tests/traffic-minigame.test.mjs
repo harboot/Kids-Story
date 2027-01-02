@@ -15,9 +15,9 @@ const SCREENS = { landscape: 844 / 390, desktop: 16 / 9, tablet: 3 / 4, portrait
 const seeded = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const players = {
   idle: () => {},
-  careful: game => { if (game.green !== null && game.waitingOn(1 - game.green) > game.waitingOn(game.green) + 1) game.tap(1 - game.green); },
-  everyFive: (game, memory) => { if (game.time > memory.next) { memory.next += 5; game.tap(2); } },
-  hasty: game => { game.tap(0); },
+  careful: game => { if (game.calling && !game.changing && !(game.green !== null && game.busy(game.green))) game.tap(game.calling.lane); },
+  inTurn: (game, memory) => { if (game.time > memory.next) { memory.next += 2.5; memory.lane = ((memory.lane ?? 0) + 1) % 4; game.tap(memory.lane); } },
+  hasty: (game, memory) => { memory.lane = ((memory.lane ?? 0) + 1) % 4; game.tap(memory.lane); },
 };
 const crash = cars => {
   const boxes = cars.filter(car => !car.gone).map(car => { const { x, z } = carPlace(car), along = car.lane % 2 === 0; return [x, z, (along ? CAR_WIDTH : car.length) / 2, (along ? car.length : CAR_WIDTH) / 2]; });
@@ -35,7 +35,7 @@ test('26 cars come closer and closer together, from every side', () => {
     const plan = trafficPlan(seeded(seed * 991)), gaps = plan.slice(1).map((car, i) => car.at - plan[i].at);
     assert.ok(plan.length === MAX_CARS && new Set(plan.map(car => car.id)).size === plan.length);
     assert.ok(gaps.every((gap, i) => gap > .5 && (!i || gap < gaps[i - 1] + 1e-9)) && plan.at(-1).at < ROUND_SECONDS - 5);
-    assert.deepEqual([...new Set(plan.slice(0, 5).map(car => car.lane))].sort(), [0, 1, 2, 3]);
+    assert.deepEqual([...new Set(plan.slice(0, 4).map(car => car.lane))].sort(), [0, 1, 2, 3]);
   }
 });
 
@@ -43,29 +43,42 @@ test('cars never touch, whatever is tapped, and a round always lasts the full ti
   for (const player of Object.keys(players)) for (let seed = 1; seed <= 25; seed++) {
     const game = round(player, seed * 77, g => {
       assert.ok(!crash(g.cars), `${player} ${seed}: a crash at ${g.time}`);
-      assert.ok([0, 1].filter(axis => g.light(axis) !== 'red').length <= 1, 'one road at a time');
+      assert.ok([0, 1, 2, 3].filter(lane => ['green', 'yellow'].includes(g.light(lane))).length <= 1, 'one side at a time');
     });
     assert.equal(game.time, ROUND_SECONDS);
     assert.equal(game.state, game.passed >= STARS[0] ? 'won' : 'lost');
-    assert.equal(game.state, player === 'idle' ? 'lost' : 'won', `${player} ${seed}: ${game.passed} cars`);
+    if (player === 'idle') assert.equal(game.passed, 0); else if (player !== 'hasty') assert.equal(game.state, 'won', `${player} ${seed}: ${game.passed} cars`);
     // In the closing film everybody gets home, still without a crash, and the score stays.
     const { passed } = game;
-    for (let t = 0; t < 25; t += .05) { game.coast(.05); assert.ok(!crash(game.cars)); }
+    for (let t = 0; t < 45; t += .05) { game.coast(.05); assert.ok(!crash(game.cars)); }
     assert.ok(game.cars.every(car => car.passed)); assert.equal(game.passed, passed);
   }
 });
 
-test('the other road turns green only when the crossing is empty', () => {
+test('the tapped light answers at once and turns green when the crossing is empty', () => {
   const game = createTrafficGame(seeded(5), { green: 0, plan: [{ at: 0, lane: 0, id: 0, s: -5 }] });
-  game.start(); game.step(.02); assert.ok(game.tap(1)); assert.ok(!game.tap(0), 'one change at a time');
-  assert.equal(game.light(0), 'yellow'); assert.equal(game.light(1), 'red');
-  while (game.changing) { assert.equal(game.light(1), 'red'); game.step(1 / 60); }
-  assert.ok(game.cars[0].passed); assert.deepEqual([0, 1, 2, 3].map(game.light), ['red', 'green', 'red', 'green']);
+  game.start(); game.step(.02); assert.ok(!game.tap(0), 'a green light stays green'); assert.ok(game.tap(1));
+  assert.deepEqual([0, 1, 2, 3].map(game.light), ['yellow', 'ready', 'red', 'red']); assert.equal(game.target, 1);
+  assert.ok(!game.tap(1)); assert.ok(game.tap(3), 'the child may still change their mind');
+  while (game.changing) { assert.equal(game.light(3), 'ready'); assert.ok(!game.cars[0].passed || !game.inCrossing()); game.step(1 / 60); }
+  assert.ok(game.cars[0].passed); assert.deepEqual([0, 1, 2, 3].map(game.light), ['red', 'red', 'red', 'green']);
+});
+
+test('every light starts red, and only the car that waits longest calls', () => {
+  const game = createTrafficGame(seeded(5), { plan: [{ at: 0, lane: 2, id: 0, s: -8 }, { at: 1, lane: 1, id: 1, s: -8 }] }), honks = [];
+  game.start(); assert.deepEqual([0, 1, 2, 3].map(game.light), Array(4).fill('red')); assert.equal(game.target, null);
+  for (let t = 0; t < 6; t += .05) { game.step(.05); honks.push(...game.take().filter(event => event.type === 'honk').map(event => event.car.lane)); }
+  assert.equal(game.calling.lane, 2); assert.ok(honks.length && honks.every(lane => lane === 2));
+  world.reset(); world.update(game, .5); world.update(game, .5);
+  assert.ok(world.call.visible && !world.arrow.visible && Math.abs(world.call.position.x - carPlace(game.calling).x) < .01);
+  game.tap(2); world.update(game, .1); assert.ok(world.arrow.visible); game.step(.1);
+  assert.equal(game.light(2), 'green', 'an empty crossing turns green at once'); assert.equal(game.calling.lane, 1);
 });
 
 const world = buildTrafficScene(THREE), camera = new THREE.PerspectiveCamera(FOV, 1, .5, 260);
 const look = (aspect, name) => { camera.aspect = aspect; camera.updateProjectionMatrix(); applyPose(camera, poses(aspect)[name]); };
-const ray = at => { const r = new THREE.Raycaster(camera.position, at.clone().sub(camera.position).normalize()); return r.intersectObjects(world.scene.children, true).find(hit => hit.object.visible && !hit.object.isInstancedMesh && !hit.object.material.transparent); };
+const seen = node => !node || node.visible && seen(node.parent);
+const ray = at => { const r = new THREE.Raycaster(camera.position, at.clone().sub(camera.position).normalize()); return r.intersectObjects(world.scene.children, true).find(hit => seen(hit.object) && !hit.object.isInstancedMesh && !hit.object.material.transparent); };
 
 test('on every screen the lights are in view and apart, and nothing hides the lanes', () => {
   world.reset(); world.update(createTrafficGame(), .02); world.scene.updateMatrixWorld(true);
@@ -95,13 +108,13 @@ test('the scene stays light enough for a phone', () => {
 });
 
 test('the opening: a tap on the light, the crossing empties, then the waiting car goes', () => {
-  const demo = createTrafficGame(Math.random, { plan: DEMO_PLAN });
+  const demo = createTrafficGame(Math.random, { plan: DEMO_PLAN, green: 3 });
   let time = 0, green = 0;
   const until = end => { for (; time < end - 1e-9; time += .05) { demo.coast(.05, false); if (!green && demo.light(DEMO) === 'green') green = time; } };
   until(TAP);
   assert.equal(demo.waitingOn(0), 2); assert.ok(demo.inCrossing() || demo.cars.some(car => car.lane === 3 && !car.passed));
   assert.ok(handAt(TAP).visible && handAt(TAP).press === 1 && handAt(TAP).count === 1);
-  demo.change(); assert.ok(demo.inCrossing(), 'a car is still on the crossing'); until(FILMS.intro.length);
+  demo.change(DEMO); assert.ok(demo.inCrossing(), 'a car is still on the crossing'); until(FILMS.intro.length);
   assert.ok(green > TAP + .9 && green < TAP + 2.2, `green at ${green}`);
   assert.ok(demo.cars.filter(car => car.lane === 0).every(car => car.passed));
   for (const [screen, aspect] of Object.entries(SCREENS)) {

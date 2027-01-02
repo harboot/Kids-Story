@@ -19,7 +19,7 @@ export const FILMS = Object.freeze({
     length: 10.4,
     camera: [[0, 'wide'], [.4, 'wide'], [2.7, 'close'], [7, 'close'], [9.7, 'play']],
     captions: [[.2, 'traffic.intro.help'], [2.6, 'traffic.intro.tap'], [5, 'traffic.intro.wait'], [7.6, 'minigame.collect']],
-    cues: [[3.3, 'honk'], [TAP, 'switch']],
+    cues: [[TAP, 'switch']],
   },
   won: {
     length: 6.2,
@@ -38,7 +38,7 @@ export const FILMS = Object.freeze({
 
 /** The cars of the opening: one waits at the red light while another is still on the crossing at the tap. */
 export const DEMO_PLAN = Object.freeze([
-  { at: 0, lane: 1, id: 7, s: -11 }, { at: 0, lane: 0, id: 5, s: -18 },
+  { at: 0, lane: 3, id: 7, s: -11 }, { at: 0, lane: 0, id: 5, s: -18 },
   { at: TAP - 4.1, lane: 3, id: 4, s: -30 }, { at: 1.4, lane: 0, id: 2, s: -24 }, { at: 5, lane: 1, id: 8, s: -28 },
 ]);
 /** The pointing hand: how far it is pressed down (0 to 1) and how many taps are counted. */

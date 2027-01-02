@@ -13,7 +13,7 @@ initLanguage(); translatePage(document);
 document.title = t('traffic.title') + ' | HARBOOT';
 const $ = id => document.getElementById(id);
 const canvas = $('picture'), root = $('game'), cover = $('cover'), start = $('start'), timer = $('timer'), sound = $('sound');
-const game = createTrafficGame(), demo = createTrafficGame(Math.random, { plan: DEMO_PLAN });
+const game = createTrafficGame(), demo = createTrafficGame(Math.random, { plan: DEMO_PLAN, green: 3 });
 const audio = createTrafficAudio({ onChange: updateSound });
 let broken = false;
 function updateSound() {
@@ -39,7 +39,7 @@ try {
     onCaption(key) { caption.hidden = !key; if (key) caption.textContent = t(key); },
     onCue(name) {
       if (name === 'helper') helper = true;
-      else if (name === 'switch') demo.change(); // its events make the sounds
+      else if (name === 'switch') demo.change(DEMO); // its events make the sounds
       else if (name === 'honk') { const car = show.cars.find(c => !c.gone && c.v < .5 && c.honked > 1); if (car) honk(car); }
       else { audio.play(name); effect(name); }
     },
@@ -51,8 +51,8 @@ try {
   const stars = createStars({ name: 'traffic', goals: STARS, onStar() { audio.play('goal'); effect('sparkle'); } });
   const buttons = lights.map((light, lane) => {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'target'; el.disabled = true;
-    // A tap while the crossing empties changes nothing, but the light still answers.
-    el.addEventListener('click', () => { if (!game.tap(lane) && game.state === 'playing') { light.pop = 1; audio.play('switch'); } react(game); syncHud(); });
+    // The light that already goes stays as it is; it only shows that it felt the tap.
+    el.addEventListener('click', () => { if (!game.tap(lane) && game.state === 'playing') light.pop = 1; react(game); syncHud(); });
     $('targets').append(el); return el;
   });
   function honk(car) { car.honked = 0; audio.horn(car); effect('honk', carPlace(car)); }
