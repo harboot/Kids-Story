@@ -5,14 +5,17 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createFaucetGame } from '../minigames/faucet/game.js';
 import { buildFaucetScene } from '../minigames/faucet/scene.js';
 import { GROUND, WALL } from '../minigames/faucet/room.js';
-import { applyPose, createCinema, demoAt, DEMO, FILMS, FOV, handAt, poses, TAPS } from '../minigames/faucet/cinema.js';
-import { BATH_TIME, renderRoom, SOUNDS, SOUND_RATE } from '../minigames/faucet/sounds.js';
+import { applyPose, createCinema as createPlayer, FOV } from '../minigames/shared/cinema.js';
+import { demoAt, DEMO, FILMS, handAt, poses, TAPS } from '../minigames/faucet/cinema.js';
+import { SOUND_RATE } from '../minigames/shared/synth.js';
+import { BATH_TIME, renderRoom, SOUNDS } from '../minigames/faucet/sounds.js';
 import { createFaucetAudio, waterMix } from '../minigames/faucet/audio.js';
 import { scoreNotes, scoreSeconds } from '../core/score.js';
 import en from '../core/lang/en.js';
 import id from '../core/lang/id.js';
 
 const SCREENS = { landscape: 844 / 390, desktop: 16 / 9, tablet: 3 / 4, portrait: 390 / 844 };
+const createCinema = (camera, more) => createPlayer(camera, { films: FILMS, poses, ...more });
 const world = buildFaucetScene(THREE);
 const camera = new THREE.PerspectiveCamera(FOV, 1, .5, 220);
 const look = (aspect, name) => { camera.aspect = aspect; camera.updateProjectionMatrix(); applyPose(camera, poses(aspect)[name]); };
@@ -103,7 +106,7 @@ test('a film is skipped only by its button at the bottom left', () => {
   const ends = [], cinema = createCinema(camera, { onEnd: k => ends.push(k) });
   for (const kind of ['intro', 'won', 'lost']) { cinema.play(kind); cinema.update(.1); cinema.skip(); assert.equal(cinema.kind, null); }
   assert.deepEqual(ends, ['intro', 'won', 'lost']);
-  const page = readFileSync(new URL('../minigames/faucet/page.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../minigames/faucet/game.css', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../minigames/faucet/page.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../minigames/shared/game.css', import.meta.url), 'utf8');
   assert.equal(page.match(/cinema\.skip\(/g).length, 1);
   assert.doesNotMatch(css.match(/#skip \{[^}]*\}/)[0], /[ {;]inset:|width: 100%/, 'the button does not cover the picture');
 });
