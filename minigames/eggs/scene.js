@@ -6,7 +6,7 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { createMaker } from '../shared/maker.js';
 import { clamp, ease, span } from '../shared/cinema.js';
 import { GIFT, HATCH } from './cinema.js';
-import { CHANCES, GOAL, HENS, henX, LAND, WARN } from './game.js';
+import { HENS, henX, LAND, WARN } from './game.js';
 import { buildFarm, buildHenhouse, createChick, createHen } from './farm.js';
 
 export const RIM = 1.1; // the height where the basket catches
@@ -56,8 +56,8 @@ export function buildEggScene(THREE) {
   const falling = Array.from({ length: 2 }, () => ({ egg: egg('Egg', scene, 0), shade: shadow('Egg shadow') }));
   const heap = HEAP.map((spot, i) => { const m = egg('Basket egg', basket, i % HENS); m.scale.setScalar(.82); m.position.set(spot.x, spot.y, spot.z); m.rotation.z = -spot.lean; return m; });
   const gift = egg('New egg', scene, 1);
-  // Broken eggs: a white, a yolk and two pieces of shell on the grass.
-  const splats = Array.from({ length: CHANCES }, () => {
+  // Broken eggs, the last three: a white, a yolk and two pieces of shell on the grass.
+  const splats = Array.from({ length: 3 }, () => {
     const g = new THREE.Group(); g.name = 'Broken egg'; scene.add(g);
     for (const [x, z, r] of [[0, 0, .5], [.4, .12, .28], [-.38, .16, .3], [.1, -.2, .34]]) ball(r, .05, r * .72, x, .04, z, 0xffffff, g);
     ball(.23, .15, .21, .02, .1, .04, 0xffb92e, g);
@@ -100,13 +100,14 @@ export function buildEggScene(THREE) {
     });
   }
   // Poses of the two endings, from the time of the film alone (and where the basket was).
-  function hatch(t, from) {
+  function hatch(t, from, caught) {
+    const top = Math.min(HEAP.length, caught) - 1;
     basket.position.x = mix(from, 0, ease(span(t, .2, 1.4)));
     const shake = span(t, 1.3, 1.8) * (1 - span(t, 3.5, 4));
     heap.forEach((m, i) => { m.rotation.z = -HEAP[i].lean + .1 * shake * Math.sin(t * 13 + i * 2); });
     chicks.forEach((chick, i) => {
-      const k = span(t, HATCH[i], HATCH[i] + .85), egg = HEAP[GOAL - 1 - i], [x, z] = SPOTS[i];
-      chick.visible = t >= HATCH[i]; heap[GOAL - 1 - i].visible = !chick.visible; if (!chick.visible) return;
+      const k = span(t, HATCH[i], HATCH[i] + .85), egg = HEAP[top - i], [x, z] = SPOTS[i];
+      chick.visible = t >= HATCH[i]; heap[top - i].visible = !chick.visible; if (!chick.visible) return;
       const hop = k < 1 ? 0 : .3 * Math.abs(Math.sin((t - HATCH[i] - .85) * 4.2)) * (1 - span(t, 5.4, 6.3));
       chick.position.set(mix(egg.x, x, k), mix(egg.y, .05, k * k) + 1.5 * 4 * k * (1 - k) + hop, mix(egg.z, z, k));
       chick.rotation.set(0, mix(0, -x * .12, k) + .25 * Math.sin(t * 2 + i) * (k < 1 ? 0 : 1), 0); chick.scale.setScalar(mix(.7, 1.15, k));
@@ -138,14 +139,14 @@ export function buildEggScene(THREE) {
       egg.material = shells[fall.hen]; egg.position.set(fall.x, y, PLAY_Z); egg.rotation.z = .14 * Math.sin(fall.q * 9); egg.scale.setScalar(mix(.75, 1, clamp(fall.q / .12)));
       shade.position.set(fall.x, .1, PLAY_Z); shade.scale.setScalar(mix(.2, .5, near));
     });
-    if (film?.kind === 'won') hatch(film.time, view.basket); else if (film?.kind === 'lost') comfort(film.time, view.basket);
+    if (film?.kind === 'won') hatch(film.time, view.basket, view.caught); else if (film?.kind === 'lost') comfort(film.time, view.basket);
     basketShade.position.x = basket.position.x; splash.update(dt); sparkles.update(dt);
   }
   /** What the game or a film leaves behind at one moment. */
   function event(name, { hen = 1, x = 0 } = {}) {
     if (name === 'lay') actors[hen].flap = 1;
     if (name === 'catch') { bounce = 1; sparkles.emit({ x, y: RIM + .35, z: .3 }, { amount: 10, sphere: 1.7, size: .13, life: .8, tint: 0xffd34d }); }
-    if (name === 'break') { const g = splats[broken++ % CHANCES]; g.position.set(x, .06, PLAY_Z + .25 * (broken % CHANCES)); g.visible = true; splash.emit({ x, y: .15, z: PLAY_Z }, { amount: 14, speed: 2.4, spread: .9, size: .07 }); }
+    if (name === 'break') { const g = splats[broken++ % splats.length]; g.position.set(x, .06, PLAY_Z + .25 * (broken % splats.length)); g.visible = true; splash.emit({ x, y: .15, z: PLAY_Z }, { amount: 14, speed: 2.4, spread: .9, size: .07 }); }
     if (name === 'cheer') for (const at of [-2.6, 0, 2.6]) sparkles.emit({ x: at, y: 3, z: .5 }, { amount: 12, sphere: 2.2, size: .17, life: 1.3, tint: 0xffd34d });
     if (name === 'hatch') splash.emit({ x: 0, y: RIM + .5, z: .2 }, { amount: 5, speed: 2.2, spread: .7, size: .07 });
     if (name === 'sparkle') sparkles.emit(gift.visible ? { x: gift.position.x, y: .6, z: 2.3 } : { x: 0, y: 2.2, z: 1 }, { amount: 18, sphere: 2.1, size: .15, life: 1.1, tint: 0xffd34d });
