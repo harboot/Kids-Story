@@ -36,9 +36,23 @@ const bounce = locks => (time, lively, swing) => { for (const { lock, side } of 
 
 export const sleeves = (top, bottom, shoe) => ({ top: { style: 'long_sleeve_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: shoe } });
 
+/**
+ * Cinderella's clean face: no freckles, soot or raised cheek spots (on a phone they read as
+ * pimples and moles), and one small rosy mouth in place of the core's pale one.
+ */
+function cleanFace(tools, head) {
+  const { kit, joint } = tools, rose = kit.matte(0xcc6a66);
+  makeUp(tools, head, { blush: null });
+  for (const part of joint('head').children) {
+    if (part.name === 'mouth' || part.name === 'mouth corner') part.material = rose;
+    // The little pale bead under the mouth reads as a spot too.
+    else if (part.isMesh && Math.abs(part.position.x) < 1e-6 && part.position.y < part.parent.getObjectByName('mouth').position.y - .005) part.visible = false;
+  }
+}
+
 export const LOOKS = Object.freeze({
   cinderella: { name: 'Cinderella', height: 2.12, skin: '#efc3a0', hair: { style: 'side_parted', color: '#7a4526' }, broom: true,
-    face: { eyeColor: '#4f7a3a' }, clothing: sleeves('#fbf0dc', '#d8c4a4', '#8a5a34'),
+    face: { eyeColor: '#4f7a3a', noseSize: .72, mouthWidth: .78 }, clothing: sleeves('#fbf0dc', '#d8c4a4', '#8a5a34'),
     reactions: ['wave', 'curtsy'], sounds: ['hello', 'curtsy'],
     dress(tools) {
       const { THREE, kit, joint, k, head: s } = tools, { mesh, box, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), { on, part } = tailor(tools);
@@ -63,8 +77,8 @@ export const LOOKS = Object.freeze({
       on('chest', [top.ring(.03, .036), top.ring(.056, .036)], 0xb9822a, { from: .48, to: TAU - .48, folds: 15, amp: .035, segments: 45, taper: false });
       const [, knotY, knotZ] = top.spot(.085, 0, .03); mesh(round, matte(mustard), 0, knotY, knotZ, .034 * k, .03 * k, .026 * k, chest);
       for (const side of [-1, 1]) { mesh(round, matte(mustard), side * .06 * k, knotY + .05 * k, knotZ - .012 * k, .062 * k, .032 * k, .02 * k, chest).rotation.z = side * .7; mesh(round, matte(0xd09a30), side * .028 * k, knotY - .06 * k, knotZ, .022 * k, .06 * k, .012 * k, chest).rotation.z = side * .25; }
-      // Freckles, a smudge of soot, loose strands, and a long plait over her left shoulder.
-      makeUp(tools, head, { freckles: 0xc98a68, lips: 0xd0705e }); for (const [dx, dy, r] of [[-.068, -.05, .012], [-.08, -.042, .008]]) mesh(round, matte(0xa88a78), dx * s, dy * s, .083 * s, r * s, r * .7 * s, .006 * s, head).rotation.y = -.7;
+      // A clean face, loose strands, and a long plait over her left shoulder.
+      cleanFace(tools, head);
       const hair = matte(0x7a4526), light = matte(0x91562f);
       for (const side of [-1, 1]) { strand(tools, head, [[side * .03, .118, .088], [side * .088, .09, .088], [side * .122, .03, .052], [side * .119, -.05, .046]].map(p => p.map(n => n * s)), .013 * s, side < 0 ? light : hair); strand(tools, head, [[side * .01, .145, .06], [side * .08, .125, .07], [side * .126, .07, .02], [side * .09, .0, -.085]].map(p => p.map(n => n * s)), .018 * s, side < 0 ? hair : light); }
       mesh(round, hair, 0, .0, -.088 * s, .07 * s, .062 * s, .045 * s, head); // gathered at the nape
@@ -79,7 +93,7 @@ export const LOOKS = Object.freeze({
     } },
   // Cinderella in her ball gown, silver with gold, with glass slippers and her hair up.
   ball: { name: 'Cinderella at the ball', height: 2.12, skin: '#efc3a0', hair: { style: 'bun', color: '#7a4526' },
-    face: { eyeColor: '#4f7a3a' }, clothing: sleeves('#f6f2ea', '#e8e4ec', '#d8f0fa'),
+    face: { eyeColor: '#4f7a3a', noseSize: .72, mouthWidth: .78 }, clothing: sleeves('#f6f2ea', '#e8e4ec', '#d8f0fa'),
     reactions: ['curtsy', 'wave'], sounds: ['curtsy', 'hello'],
     dress(tools) {
       const { THREE, kit, joint, k, head: s } = tools, { mesh, round, matte } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), gold = lambert(THREE, 0xf6cc58, { emissive: 0x4a3204 }), white = matte(0xfcfaff), shine = lambert(THREE, 0xffffff, { emissive: 0xb0a878 }), hair = matte(0x7a4526), light = matte(0x91562f), { on, part } = tailor(tools);
@@ -105,7 +119,7 @@ export const LOOKS = Object.freeze({
       for (const side of [-1, 1]) strand(tools, head, [[side * .03, .118, .088], [side * .088, .09, .088], [side * .122, .03, .052], [side * .121, -.07, .05]].map(p => p.map(n => n * s)), .013 * s, side < 0 ? light : hair);
       for (let i = 0; i < 7; i++) { const a = (i - 3) * .3; mesh(new THREE.OctahedronGeometry(.02 * s, 0), i === 3 ? shine : gold, Math.sin(a) * .114 * s, (.13 + .012 * (3 - Math.abs(i - 3))) * s, (Math.cos(a) * .1 - .006) * s, .8, 1.3 + .3 * (3 - Math.abs(i - 3)), .6, head); }
       for (const side of [-1, 1]) { mesh(round, gold, side * .121 * s, -.045 * s, .012 * s, .007 * s, .007 * s, .007 * s, head); mesh(round, shine, side * .122 * s, -.068 * s, .012 * s, .012 * s, .02 * s, .012 * s, head); }
-      makeUp(tools, head, { freckles: 0xc98a68, lips: 0xd0705e });
+      cleanFace(tools, head);
       const locks = ringlets(tools, hair, { rows: 4, out: .116 }), curl = bounce(locks);
       return { ...worn, update(time, lively, swing) { curl(time, lively, swing); sash.rotation.x = .04 * Math.sin(time * 1.2) + .16 * lively; sash.rotation.z = .04 * Math.sin(time * 1.5) + .08 * lively * Math.sin(swing * .5); } };
     } },
