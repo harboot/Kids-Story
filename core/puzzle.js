@@ -14,6 +14,9 @@ const DRAG_DEPTH = .6;
 export const PUZZLE_TIMES = Object.freeze({ fade: .45, returning: .3, celebrate: 1.8, replay: 4.4, hide: .3, jump: .75 });
 /** Held this near the left or right edge (share of the width), an item makes the camera turn along. */
 const EDGE = .14;
+// A small background overlap under the opaque tray rim absorbs CSS layout and
+// drawing-buffer rounding at fractional/adaptive device pixel ratios.
+const BOX_BLEED = 2;
 
 const shown = node => [node.material].flat().some(material => material && material.visible !== false);
 
@@ -137,7 +140,9 @@ function createBox(THREE) {
       camera.aspect = rect.width / rect.height; camera.updateProjectionMatrix();
       try {
         renderer.setViewport(rect.left, y, rect.width, rect.height);
-        renderer.setScissor(rect.left, y, rect.width, rect.height);
+        // The viewport stays exact (the object and drag center do not move).
+        // The background clear extends under the opaque CSS rim to hide seams.
+        renderer.setScissor(rect.left - BOX_BLEED, y - BOX_BLEED, rect.width + 2 * BOX_BLEED, rect.height + 2 * BOX_BLEED);
         renderer.setScissorTest(true);
         renderer.render(scene, camera);
       } finally {
@@ -174,7 +179,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
   const corner = element('div', { position: 'absolute', left: 'calc(16px + env(safe-area-inset-left))', bottom: 'calc(16px + env(safe-area-inset-bottom))',
     display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none' });
   const tray = element('button', { width: 'clamp(150px,40vmin,230px)', height: 'clamp(150px,40vmin,230px)', boxSizing: 'border-box', padding: '0', background: 'transparent',
-    border: '9px solid white', borderRadius: '28px', boxShadow: '0 6px 22px #06284a66', touchAction: 'none', pointerEvents: 'auto', cursor: 'grab' }, t('puzzle.drag'));
+    border: '11px solid white', borderRadius: '26px', boxShadow: '0 6px 22px #06284a66', touchAction: 'none', pointerEvents: 'auto', cursor: 'grab' }, t('puzzle.drag'));
   const progress = element('div', { position: 'relative', zIndex: '1', marginBottom: '-14px', background: 'white', color: '#1d3557', borderRadius: '18px', padding: '4px 16px', font: 'bold 20px sans-serif', boxShadow: '0 3px 10px #06284a44' });
   const back = element('button', { position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', left: 'calc(12px + env(safe-area-inset-left))', width: '56px', height: '56px',
     padding: '14px', borderRadius: '50%', color: '#1d3557', background: 'white', border: '0', boxShadow: '0 3px 10px #06284a44' }, t('puzzle.back'));
