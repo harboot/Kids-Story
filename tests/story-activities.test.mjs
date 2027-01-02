@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { stories } from '../story.js';
 import { storyActivities, storyCounts } from '../stories/activities.js';
+import { miniGames } from '../minigames/catalog.js';
+import en from '../core/lang/en.js';
+import id from '../core/lang/id.js';
 import { createStoryGallery } from '../core/story-picker.js';
 
 test('the AR, coloring and puzzle lists name exactly the stories that offer them, at the first scene that does', async () => {
@@ -57,13 +60,32 @@ test('a short list shows only its stories and skips categories without any', () 
   assert.equal(label.dataset.category, 'all');
 });
 
+test('the Mini Games list shows the games, also after a story category was chosen', () => {
+  const make = () => ({ children: [], dataset: {}, listeners: {}, append(...nodes) { this.children.push(...nodes); }, replaceChildren(...nodes) { this.children = nodes; },
+    setAttribute() {}, addEventListener(type, run) { this.listeners[type] = run; } });
+  const list = Object.assign(make(), { ownerDocument: { createElement: make } }), next = make(), chosen = [];
+  let purpose = 'read';
+  const gallery = createStoryGallery({ list, previous: make(), next, label: make(), stories, games: miniGames, current: () => null, select: id => chosen.push(id), purpose: () => purpose });
+  next.listeners.click();
+  purpose = 'games';
+  gallery.render();
+  assert.deepEqual(list.children.map(card => card.dataset.story), Object.keys(miniGames));
+  list.children[0].listeners.click();
+  assert.deepEqual(chosen, ['faucet']);
+  for (const [game, { title, titles, thumbnail, page }] of Object.entries(miniGames)) {
+    assert.deepEqual([title, titles.id], [en[`${game}.title`], id[`${game}.title`]]);
+    for (const file of [thumbnail, page + 'index.html']) assert.ok(existsSync(new URL('../' + file, import.meta.url)), file);
+  }
+  const shell = readFileSync(new URL('../core/story-shell.js', import.meta.url), 'utf8');
+  assert.match(shell, /if \(purpose === 'games'\) \{ location\.assign\(new URL\(games\[id\]\.page, location\.href\)\); return; \}/);
+});
+
 test('the homepage has its ways in, stories first and largest, and Choose Story the way back', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const home = html.slice(html.indexOf('id="startup-update"'), html.indexOf('<main'));
-  assert.deepEqual([...home.matchAll(/data-start="(\w+)"/g)].map(match => match[1]), ['read', 'puzzle', 'ar', 'coloring']);
+  assert.deepEqual([...home.matchAll(/data-start="(\w+)"/g)].map(match => match[1]), ['read', 'puzzle', 'ar', 'coloring', 'games']);
   assert.match(html.slice(html.indexOf('<dialog id="story-picker"'), html.indexOf('</dialog>')), /id="go-home"/);
   assert.equal([...home.matchAll(/class="startup-art(?: [^"]*)?"/g)].length, 5, 'every card has its picture');
-  assert.match(home, /<a class="startup-enter" href="\.\/minigames\/faucet\/" data-page="minigames" hidden>/);
   assert.match(home, /id="language"[\s\S]*id="fullscreen"/);
   assert.doesNotMatch(html.slice(html.indexOf('<dialog id="story-picker"')), /id="(language|fullscreen)"/);
   assert.match(home, /data-i18n="home.arUnsupported" hidden/);

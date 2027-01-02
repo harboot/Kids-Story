@@ -36,7 +36,7 @@ const KEY_TURN = Math.PI / 8;
  * one story, one scene at a time, with finger-drag rotation and tap reactions.
  * Works in landscape and portrait.
  */
-export async function createStoryShell({ root, loadThree, stories, preloader, activities = {}, counts = {}, start = 'read', onHome = null }) {
+export async function createStoryShell({ root, loadThree, stories, preloader, activities = {}, counts = {}, games = {}, start = 'read', onHome = null }) {
   const $ = selector => root.querySelector(selector);
   initLanguage();
   const canvas = $('#view'), fadeLayer = $('#scene-fade'), notice = $('#notice');
@@ -824,7 +824,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   }
 
   function warmGallery(preferred = null) {
-    if (!preloader || !picker.open || document.hidden || root.dataset.state === 'loading') { preloader?.pause(); return; }
+    if (!preloader || !picker.open || purpose === 'games' || document.hidden || root.dataset.state === 'loading') { preloader?.pause(); return; }
     const visible = visibleStoryIds(pickerList);
     preloader.warm([preferred, storyId === null ? recentStory(stories) : null, ...visible].filter(id => id && id !== storyId));
   }
@@ -890,6 +890,8 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   /** A card opens its story; on the activity lists also what the reader came for. */
   async function choose(id) {
     if (activityEntry) return;
+    // A mini game is a page of its own (minigames/catalog.js).
+    if (purpose === 'games') { location.assign(new URL(games[id].page, location.href)); return; }
     audio.unlock();
     const scene = activities[purpose]?.[id], wanted = purpose;
     const entry = scene && wanted !== 'read' ? { mode: wanted, launching: false } : null;
@@ -908,7 +910,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   }
   const gallery = createStoryGallery({
     list: pickerList, previous: $('#category-prev'), next: $('#category-next'), label: $('#story-category'),
-    stories, current: () => storyId, select: choose, purpose: () => purpose, offers: () => (activities[purpose] ? Object.keys(activities[purpose]) : null),
+    stories, games, current: () => storyId, select: choose, purpose: () => purpose, offers: () => (activities[purpose] ? Object.keys(activities[purpose]) : null),
     // On the activity lists a card with more than one says how many.
     note: id => {
       const count = counts[purpose]?.[id];
@@ -933,7 +935,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   function openPicker() {
     if (ar.busy || picker.open) return;
     stopWatching(true); // never leave a film half played behind the list
-    pickerTitle.dataset.i18n = { ar: 'home.ar', coloring: 'home.coloring', puzzle: 'home.puzzle' }[purpose] ?? 'picker.title';
+    pickerTitle.dataset.i18n = { ar: 'home.ar', coloring: 'home.coloring', puzzle: 'home.puzzle', games: 'home.minigames' }[purpose] ?? 'picker.title';
     pickerTitle.textContent = t(pickerTitle.dataset.i18n);
     picker.dataset.purpose = purpose;
     const focus = gallery.render();
@@ -991,7 +993,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   chooseButton.addEventListener('click', openPicker);
   homeButton.hidden = !onHome;
   homeButton.addEventListener('click', () => { picker.close(); onHome(); });
-  /** Back from the homepage, for `next`: 'read', 'ar', 'coloring' or 'puzzle'. */
+  /** Back from the homepage, for `next`: 'read', 'ar', 'coloring', 'puzzle' or 'games'. */
   function enter(next) { purpose = next; openPicker(); }
 
   // The book button hides or shows the story text; the card keeps its buttons.

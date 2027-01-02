@@ -2,6 +2,7 @@ import { checkARSupport } from './core/ar/ar-engine.js';
 import { createStoryShell } from './core/story-shell.js';
 import { storyMetadata } from './stories/catalog.js';
 import { storyActivities, storyCounts } from './stories/activities.js';
+import { miniGames } from './minigames/catalog.js';
 import { storyTitles } from './stories/titles.js';
 import { registerServiceWorker } from './core/pwa.js';
 import { canWarmModules, createStoryPreloader, recentStory } from './core/story-preloader.js';
@@ -188,7 +189,7 @@ export const stories = {
 for (const [id, story] of Object.entries(stories)) story.titles = storyTitles[id];
 
 export function startStory(root, preloader, options) {
-  return createStoryShell({ root, loadThree: preloader?.loadThree ?? loadThree, stories, preloader, activities: storyActivities, counts: storyCounts, ...options });
+  return createStoryShell({ root, loadThree: preloader?.loadThree ?? loadThree, stories, preloader, activities: storyActivities, counts: storyCounts, games: miniGames, ...options });
 }
 
 const root = globalThis.document?.querySelector('#story');
@@ -222,14 +223,11 @@ async function openStory() {
   warmWelcome();
   document.addEventListener('visibilitychange', warmWelcome);
   navigator.serviceWorker?.addEventListener('controllerchange', warmWelcome);
-  /** Resolves to what the reader chooses on the homepage: 'read', 'ar', 'coloring' or 'puzzle'. */
+  /** Resolves to what the reader chooses on the homepage: 'read', 'ar', 'coloring', 'puzzle' or 'games'. */
   function chooseStart() {
     const buttons = [...screen?.querySelectorAll('[data-start]') ?? []];
     if (!buttons.length) return Promise.resolve('read');
     for (const button of buttons) button.hidden = false;
-    // Mini games are pages of their own, kept offline with the app.
-    const games = screen.querySelector('[data-page="minigames"]');
-    if (games) games.hidden = false;
     // A device without AR learns it here, not after a story has loaded.
     const arCard = buttons.find(button => button.dataset.start === 'ar');
     checkARSupport().then(supported => {

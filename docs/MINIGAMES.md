@@ -1,7 +1,8 @@
 # Mini Games
 
-The homepage card Mini Games opens the game directly (user, 2027-01-02: the menu was asked for; with a second
-game it should open a list). The page links the app's `style.css` and uses its classes and ids for buttons, story
+The homepage card Mini Games opens a list in the Choose Story dialog (user, 2027-01-02: never a game directly); a card
+opens the game's page. Add a game to `minigames/catalog.js` and its page module to the entries of `scripts/bundle-site.mjs`.
+The page links the app's `style.css` and uses its classes and ids for buttons, story
 card, subtitles and logo (user, 2027-01-02: same size, color and style as the rest); `game.css` holds only what
 the app does not have. The game is kept offline with the app (user, 2027-01-02): the service worker answers `minigames/<name>/` with its `index.html`.
 
