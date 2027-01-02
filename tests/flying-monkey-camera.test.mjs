@@ -5,6 +5,9 @@ import { FLIGHT_CINEMATIC, FLIGHT_POSE, valleyGround } from '../stories/flying-m
 import { lakeGround, PROUD_CINEMATIC, PROUD_POSE } from '../stories/flying-monkey/showing-off-scene.js';
 import { peakGround, SHRINK_CINEMATIC, SHRINK_POSE } from '../stories/flying-monkey/shrinking-scene.js';
 import { MOUTH_CINEMATIC, MOUTH_POSE, orchardGround } from '../stories/flying-monkey/strange-mouth-scene.js';
+import { pondGround, REGRET_CINEMATIC, REGRET_POSE } from '../stories/flying-monkey/reflection-scene.js';
+import { CHANCE_CINEMATIC, CHANCE_POSE, ringGround } from '../stories/flying-monkey/second-chance-scene.js';
+import { PARTY_POSE } from '../stories/flying-monkey/being-me-scene.js';
 import { checkCameraClearance } from './helpers/story-checks.mjs';
 checkCameraClearance('flying-monkey', [
   { name: 'climb', plan: CLIMB_CINEMATIC, ground: treePlayGround, reach: 23, pose: TREE_PLAY_POSE },
@@ -14,4 +17,7 @@ checkCameraClearance('flying-monkey', [
   { name: 'proud', plan: PROUD_CINEMATIC, ground: lakeGround, reach: 23, pose: PROUD_POSE },
   { name: 'shrink', plan: SHRINK_CINEMATIC, ground: peakGround, reach: 23, pose: SHRINK_POSE },
   { name: 'mouth', plan: MOUTH_CINEMATIC, ground: orchardGround, reach: 23, pose: MOUTH_POSE },
+  { name: 'regret', plan: REGRET_CINEMATIC, ground: pondGround, reach: 23, pose: REGRET_POSE },
+  { name: 'chance', plan: CHANCE_CINEMATIC, ground: ringGround, reach: 23, pose: CHANCE_POSE },
+  { name: 'party', plan: CLIMB_CINEMATIC, ground: treePlayGround, reach: 23, pose: PARTY_POSE },
 ]);

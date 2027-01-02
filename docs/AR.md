@@ -73,3 +73,5 @@ user can test on a real phone: never claim that a model was validated there.
   lands again, no Moon (2026-12-26). Closing page only.
 - From Egg to Butterfly: the big caterpillar on a bamboo arch; rainbow bands, a blossom hat,
   creeping and rolling. Two shadows, one under the arch and one that follows her.
+- The Little Monkey Who Wanted to Fly: Miko alone; wings grow, he floats a small round above his
+  shadow, lands and loses the wings again (2027-01-02, Claude's choice).

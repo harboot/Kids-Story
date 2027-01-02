@@ -75,3 +75,19 @@ test('strange-mouth: the mango falls, he eats with his mouth, and a beak grows',
   35: at => { const mouth = at('Miko').getObjectByName('Nose').localToWorld(at('Miko').position.clone().set(0, -.15, .6)); assert.ok(mouth.distanceTo(at('The mango').position) < .5, `mouth on the mango ${mouth.toArray().map(n => n.toFixed(2))} ${at('The mango').position.toArray().map(n => n.toFixed(2))}`); assert.equal(shown(at('Miko').getObjectByName('Beak')), 0); },
   65: at => assert.ok(shown(at('Miko').getObjectByName('Beak')) > .95),
 }));
+
+test('reflection: an upside-down Miko in the water does what he does', () => film('reflection', {
+  12: at => { const real = at('Miko').getObjectByName('Beak').getWorldPosition(at('Miko').position.clone()), image = at('Reflection').getObjectByName('Beak').getWorldPosition(real.clone()); assert.ok(Math.abs(real.y + image.y + .2) < .02 && Math.abs(real.x - image.x) < .02, `${real.y} ${image.y}`); assert.ok(image.y < -.4); },
+  45: at => assert.ok(at('Miko').getObjectByName('Tear').visible),
+}));
+
+test('second-chance: the wings go, and his arms, legs and mouth come back', () => film('second-chance', {
+  38: at => { assert.ok(shown(at('Miko').getObjectByName('Beak')) > .95); assert.ok(shown(at('Miko').getObjectByName('Shoulder 1')) < .5); },
+  59: at => { assert.equal(shown(at('Miko').getObjectByName('Beak')), 0); assert.ok(shown(at('Miko').getObjectByName('Shoulder 1')) > .97); },
+}));
+
+test('being-me: he climbs and leaps again, without wings', () => film('being-me', {
+  29: at => assert.ok(at('Miko').position.y > 2.5),
+  36: at => assert.ok(at('Miko').position.x > 1.4 && at('Miko').position.y > 2.5),
+  66: at => assert.ok(at('Miko').position.y < .6),
+}));
