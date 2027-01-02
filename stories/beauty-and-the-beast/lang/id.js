@@ -130,15 +130,19 @@ export default {
   ]
   },'the-last-petal':{
   "title": "Kelopak Terakhir",
-  "text": "Setelah menjenguk Ayah, Belle bergegas kembali. Ia menemukan si Buruk Rupa yang semakin lemah di dekat mawar. Saat kelopak terakhir jatuh, Belle mengungkapkan cintanya.",
+  "text": "Belle menepati janjinya dan bergegas kembali. Si Buruk Rupa lemah di samping mawar, dan kelopak terakhir jatuh. “Aku menyayangimu!” seru Belle, lalu cahaya-cahaya emas mulai bersinar.",
   "narration": [
-    "Ayah baik-baik saja. Belle bergegas kembali menemui sahabatnya.",
-    "Taman begitu sunyi. “Kau di mana?”",
-    "Belle menemukan si Buruk Rupa di dekat mawar. Ia tampak linglung.",
-    "“Aku di sini,” bisiknya. Tinggal satu kelopak.",
-    "Belle berlari mendekat. “Aku sudah kembali!”",
-    "Kelopak merah terakhir pun jatuh.",
-    "“Aku mencintaimu,” kata Belle. Cahaya keemasan muncul."
+    "Ayah sudah sehat! Kini Belle bergegas kembali ke kastil.",
+    "Ia sudah berjanji: sebelum kelopak terakhir jatuh.",
+    "“Kamu di mana?” panggil Belle. Taman itu sunyi sekali.",
+    "Di sanalah ia, di samping mawar, lemah dan lelah.",
+    "“Kau kembali,” bisik si Buruk Rupa.",
+    "“Tentu saja aku kembali. Kau sahabatku yang tersayang.”",
+    "Tetapi kemudian… kelopak yang terakhir pun jatuh.",
+    "“Jangan pergi!” seru Belle. “Aku menyayangimu!”",
+    "Sesaat, semuanya hening.",
+    "Lalu sebuah cahaya emas kecil mulai bersinar…",
+    "…lalu satu lagi, dan satu lagi, sampai seluruh taman bercahaya!"
   ]
   },'the-broken-spell':{
   "title": "Kutukan Terpatahkan",

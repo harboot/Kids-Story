@@ -43,7 +43,8 @@
 - `waltz()` menempatkan keduanya pada satu sudut bersama dengan jarak `HOLD`, pose `lead` dan `follow`. Ubah jarak hanya lewat `HOLD` agar tangan tetap bertemu.
 - `ballroom.js` juga dipakai halaman mewarnai Beast. Bintang turun dengan `come` 0 sampai 1 mengelilingi `at`.
 ### Scene 9: The Last Petal (`the-last-petal`)
-- Taman mawar dan gapura dipakai ulang. Beast tersembunyi sampai ditemukan; bintang kecil mengorbit di atas tanduk. Kelopak terpisah dari tangkai. Saat reset, kembalikan kelopak dan sembunyikan cahaya sihir.
+- Film 79 detik, 11 baris, belum direkam. Belle menepati janji; Beast lemah tetapi tidak terluka. Jangan tambahkan darah atau kematian.
+- Taman scene 3 pada musim `evening` dengan satu kelopak (`petals: 1`). `rose.fall` menjatuhkan kelopak, lalu cahaya emas (`fireflies.js`, nama `Golden glimmer`) menyala satu per satu lewat `shown`.
 ### Scene 10: The Broken Spell (`the-broken-spell`)
 - `spell.js` menyelaraskan dua rig di bawah selubung cahaya. Kembalikan visibilitas saat reset. Aktor Beast tetap mengendalikan posisi dan bayangan. Sesudah undangan, pagar luar terbuka ke kebun yang lebih luas dan para tamu masuk. Saat Play, wujud awal pangeran dan tap menampilkan Beast sementara.
 ## Penutup dan AR
