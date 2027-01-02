@@ -72,10 +72,10 @@
 - Satu apel nyata: `pose.out`, `given`, `down` (0..1) membawanya dari keranjang ke tangan nenek, ke tangan Putri Salju, lalu ke rumput. Jangan membuat apel kedua.
 - Berbaring: `kneel` dulu, lalu `rotation.z` perlahan dengan kanal `sleep`; adegan mengatur tinggi objek setelah `update`. Oak hanya tampil di film.
 ### Scene 9: The Sleeping Princess (`sleeping-princess`)
-- `sleeping-clearing.js`: taman hutan melingkar, petak bunga, batu jalan, kupu-kupu dan tempat tidur kaca transparan dengan bantalan serta bingkai kayu/kuningan. Pane kaca bukan target pick; klik bingkai untuk mengulang kedatangan pangeran, klik Putri Salju untuk efek sihir.
-- Tujuh kurcaci asli menggunakan opsi `watching:true` untuk gestur khawatir lalu penuh harapan. Putri Salju tetap tertidur tanpa interaksi membangunkan; pemulihan sihir di Scene 10.
-- `prince.js`: model pangeran asli berjubah biru kehijauan, sabuk, selempang dan hiasan emas; rig berjalan, membungkuk, gestur tangan dan tarian siap dipakai kembali di Scene 10.
-- Pusat kamera di tempat tidur kaca, orbit 360 derajat. Pangeran dan Putri Salju sama-sama fokus cerita; pengecualian ukuran tokoh terbesar.
+- `sleeping-clearing.js`: taman hutan melingkar dan tempat tidur kaca. Pane kaca bukan target pick (`pickObject: rest.frame`), jadi ketukan menembus kaca ke Putri Salju.
+- `rest.update(dt, glow, night)`: `night` 1 menyalakan lentera dan kunang-kunang; adegan mengatur lampu matahari dan hemisphere. Malam hanya di satu shot film, kamera melihat ke bawah karena langit tidak berubah.
+- `prince.js`: pangeran asli di atas `figure.js`, selempang merah anggur senada gaun Putri Salju; juga dipakai di scene 10.
+- Kurcaci memakai opsi `watching: true` (kanal `watch`, `hope`). Oak berdiri di kiri depan supaya dapat berjalan memutari kaki tempat tidur ke pangeran. Putri Salju tidak pernah bangun di sini. Pengecualian ukuran tokoh terbesar.
 ### Scene 10: Happily Ever After (`happily-ever-after`)
 - `celebration-garden.js` menggunakan istana, parterre dan air mancur Scene 1; dekorasi perayaan di belakang orbit, alas istirahat rendah, drum dan kelopak instanced.
 - Putri Salju bangun dari sihir di atas bantalan, bergerak ke pusat taman dan menari bersama pangeran serta tujuh kurcaci. Dua tokoh utama seukuran (pengecualian skala). Kanal `dance` untuk Snow White dan opsi `celebrating:true` untuk kurcaci tanpa perlengkapan makan/tambang.

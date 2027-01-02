@@ -166,17 +166,18 @@ checkFilms(story, {
   'happily-ever-after': { ground:gardenGround },
 }, { hero:'Snow White', characters:['Snow White','The Prince',...DWARFS.map(d=>d.name)] });
 
-test('sleeping-princess stays asleep as the canopy appears and the prince bows',()=>{
+test('sleeping-princess: the glass appears, a night of watching, the prince comes and Oak tells him',()=>{
   film(8,(find,to)=>{
-    const prince=find('The Prince'), glass=find('Glass canopy panes'), hero=find('Snow White');
-    to(5); assert.ok(!prince.visible && !glass.visible);
-    to(15); assert.ok(glass.visible && find('Glass resting place glints').visible);
-    to(31); assert.ok(prince.visible && prince.position.z>5.4);
-    to(36); assert.ok(prince.position.z<5 && prince.position.z>2.22);
-    const arm=find('Oak').getObjectByName('rightShoulder'), q=arm.quaternion.clone();
-    to(54); assert.ok(Math.abs(prince.position.z-2.22)<.04);
-    assert.ok(prince.getObjectByName('chest').rotation.x>.1);
-    to(66); assert.ok(arm.quaternion.angleTo(q)>.07 && Math.abs(hero.rotation.z-Math.PI/2)<.01);
+    const prince=find('The Prince'), glass=find('Glass canopy panes'), hero=find('Snow White'), oak=find('Oak'), flies=find('Vigil fireflies');
+    to(.1); const far=Math.hypot(oak.position.x,oak.position.z);
+    to(5); assert.ok(!prince.visible && !glass.visible && Math.hypot(oak.position.x,oak.position.z)<far-.5);
+    to(10); assert.ok(glass.visible && !flies.visible && find('Glass resting place glints').visible);
+    to(16); assert.ok(flies.visible); to(25); assert.ok(!flies.visible && find('vigil-rabbit').position.z<1.7);
+    to(28); assert.ok(prince.visible && prince.position.z>5);
+    to(41); assert.ok(Math.abs(prince.position.z-2.22)<.04 && oak.position.distanceTo(prince.position)<1.8);
+    const before=prince.getObjectByName('chest').rotation.x; to(48); assert.ok(prince.getObjectByName('chest').rotation.x>before+.15);
+    const arm=find('Pip').getObjectByName('rightShoulder'), q=arm.quaternion.clone();
+    to(63); assert.ok(arm.quaternion.angleTo(q)>.3 && Math.abs(hero.rotation.z-Math.PI/2)<.01);
   });
 });
 

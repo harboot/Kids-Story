@@ -1,95 +1,96 @@
-import { createSleepingPrincessFilm } from './sleeping-princess-watch.js';
+import { createPart, playCues, withCloseUps } from '../../core/blocking.js';
+import { closeUpPlan, createCloseUps } from '../../core/close-ups.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
-import { createStoryScene,toTapTarget } from '../../core/story-scene.js';
-import { createActionClock,createStoryTap,hold,smooth,span } from '../../core/story-timeline.js';
-import { createPathMover } from '../../core/path-mover.js';
-import { mergeColoredParts } from '../../core/merge-parts.js';
-import { createSoftShadow } from '../../core/ar/ar-shadow.js';
-import { createSnowWhite } from './characters.js';
-import { DWARFS,createDwarf } from './dwarfs.js';
-import { createPrince } from './prince.js';
-import { createSleepingClearing,createGlassRest,clearingGround,REST } from './sleeping-clearing.js';
+import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
+import { hold, smooth, span } from '../../core/story-timeline.js';
+import { between } from '../../core/story-watch.js';
+import { createSunShadows } from '../../core/sun-shadows.js';
+import { createFawn, createRabbit } from './animals.js';
 import { createStorySound } from './audio.js';
-import { GARDEN_MUSIC } from './music.js';
+import { createSnowWhite } from './characters.js';
+import { createDwarf, DWARFS } from './dwarfs.js';
 import { metadata } from './metadata.js';
+import { GARDEN_MUSIC } from './music.js';
+import { createPrince } from './prince.js';
+import { clearingGround, createGlassRest, createSleepingClearing, REST } from './sleeping-clearing.js';
+import { createSleepingPrincessFilm, SLEEPING_FILM as F, SLEEPING_STEPS as S } from './sleeping-princess-watch.js';
+import { createWonders } from './wonders.js';
 
-export {clearingGround};
-export const SLEEPING_POSE={position:[.18,3.94,7.25],target:[0,1.26,0]};
-export const SLEEPING_REPLAY={duration:9.5,absolute:true,fromPose:true,keys:[
-  {t:1.5,look:[3.30,1.22,4.1],angle:.18,distance:4.8,height:1.45},
-  {t:4.0,look:[2.25,1.25,2.6],angle:.27,distance:4.35,height:1.30},
-  {t:6.3,look:[.85,1.28,.55],angle:.30,distance:4.25,height:1.55},
-  {t:8.0,look:[0,1.32,0],angle:.1,distance:5.65,height:2.0},
-]};
-const HOME={x:1.20,z:0,yaw:.05};
-const PRINCE_START={x:4.35,z:5.6},PRINCE_END={x:1.59,z:2.22};
-const path=createPathMover([[PRINCE_START.x,0,PRINCE_START.z],[3.05,0,3.75],[PRINCE_END.x,0,PRINCE_END.z]]);
-const angle=(a,b,u)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u;
-export const VIGIL_CAST=Object.freeze([
-  [-2.60,-.62],[-1.90,-1.94],[-.68,-2.28],[.67,-2.28],[1.98,-1.80],[2.74,-.56],[-2.66,1.00],
-].map(([x,z])=>Object.freeze({x,z,yaw:Math.atan2(-x,-z)})));
+// Scene 9, "The Sleeping Princess". The child finds the prince at the glass bed among the seven
+// dwarfs. A tap on him: he offers his help. A tap on her: light plays over the glass and her
+// friends promise to stay. She never wakes here: that belongs to scene 10.
+export { clearingGround };
+export const SLEEPING_POSE = { position: [.18, 3.94, 7.25], target: [0, 1.26, 0] };
+const HOME = Object.freeze({ x: 1.2, z: 0, yaw: .05 }), PRINCE = Object.freeze({ x: 1.59, z: 2.22, yaw: -2.52 }), ASK = Object.freeze({ x: .25, z: 2.45, yaw: 1.5 });
+export const VIGIL_CAST = Object.freeze([[-2.66, 1], [-1.9, -1.94], [-.68, -2.28], [.67, -2.28], [1.98, -1.8], [2.74, -.56], [-2.6, -.62]].map(([x, z]) => Object.freeze({ x, z, yaw: Math.atan2(-x, -z) })));
+const RABBIT = Object.freeze({ x: -3.15, z: 2.75, yaw: 2.2 }), FAWN = Object.freeze({ x: 3.35, z: 1.15, yaw: -1.9 });
+const view = (duration, ...keys) => Object.freeze({ duration, absolute: true, fromPose: true, keys });
+export const SLEEPING_WONDERS = Object.freeze({
+  help: view(8, { t: 1.4, look: [1.2, 1.35, 1.8], angle: -.55, distance: 4.4, height: .8 }, { t: 6.3, look: [1.1, 1.3, 1.7], angle: -.3, distance: 4.7, height: 1 }),
+  friends: view(7.8, { t: 1.4, look: [-.5, 1.25, 0], angle: .15, distance: 4.3, height: 1.6 }, { t: 3.8, look: [-.4, 1.25, 0], angle: -.05, distance: 4.3, height: 1.6 }, { t: 6.1, look: [0, 1.1, 0], angle: -.15, distance: 6.2, height: 2.4 }),
+});
+const near = (look, angle, distance, height) => closeUpPlan({ look, angle, distance, height, from: SLEEPING_POSE });
+export const SLEEPING_CLOSE_UPS = Object.freeze({ 'clearing-butterflies': near([-4.05, 1, 1.8], .2, 3.6, .9), 'vigil-rabbit': near([RABBIT.x, .55, RABBIT.z], .2, 3.4, .9), fawn: near([FAWN.x, .95, FAWN.z], .1, 3.8, .9) });
 
-export function createSleepingScene({THREE,scene,audio,reducedMotion=()=>false}){
-  const kit=createSceneKit(THREE,scene,{flatShading:true});
-  setupSceneLighting(THREE,scene,{sky:0xc3d9dc,fog:[26,95],fogColor:0xd0dfd2,hemisphere:[0xffe9ce,0x829a91,1.80],sun:{color:0xffe2bb,intensity:1.80,position:[-6,10,7]}});
-  const sound=createStorySound(audio),clearing=createSleepingClearing(THREE,scene,kit,sound),rest=createGlassRest(THREE,scene,kit,sound);
-  const hero=createSnowWhite(THREE,scene,kit,{...HOME,sound});
-  const dwarfs=DWARFS.map((spec,i)=>createDwarf(THREE,scene,kit,spec,{...VIGIL_CAST[i],watching:true,sound}));
-  const prince=createPrince(THREE,scene,kit,{...PRINCE_START,yaw:path.progress(0).yaw,sound});
-  const heroShadow=createSoftShadow(THREE,scene,{radius:[1.27,.42],opacity:.32,y:.85,name:'Sleeping princess cushion shadow',x:0,z:.06});
-  const princeShadow=createSoftShadow(THREE,scene,{radius:[.53,.41],opacity:.48,y:.010,name:'Prince clearing shadow'});
-  const shadows=dwarfs.map(d=>createSoftShadow(THREE,scene,{radius:[.39,.32],opacity:.46,y:.010,name:d.id+' vigil shadow'}));
-  const replay=createActionClock(SLEEPING_REPLAY.duration);
-  const tap=createStoryTap({plan:SLEEPING_REPLAY,ready:()=>!film.playing&&!replay.active&&!reducedMotion(),playing:()=>replay.active,start(){replay.start();sound('relief');},react:()=>rest.onTap()});
-  const template=createStoryScene({...metadata.scenes.find(s=>s.id==='sleeping-princess'),renderScene:scene,...SLEEPING_POSE,lookUpLimit:55,orbitGround:clearingGround});
-  mergeColoredParts(THREE,scene);
-  let hopeBlend=0,heartBlend=0,bowBlend=0;
-  function update(dt){
-    const u=replay.update(dt),watching=film.playing,rewinding=u>=0&&u<1.8;
-    const story=u>=1.8?5.2+(13-5.2)*(u-1.8)/(SLEEPING_REPLAY.duration-1.8):13;
-    const back=rewinding?smooth(u/1.8):0;
-    const travel=watching?pose.progress:rewinding?1-back:smooth(span(story,[5.2,9.0]));
-    const p=path.progress(travel),walk=watching?pose.walk:rewinding?.45*Math.sin(Math.PI*back):hold(story,[5.2,8.28],.72);
-    let heading=angle(p.yaw,Math.atan2(-PRINCE_END.x,-PRINCE_END.z),smooth((story-8.25)/.75));
-    if(watching)heading=angle(p.yaw,-1.72,pose.turn);
-    if(rewinding)heading=angle(Math.atan2(-PRINCE_END.x,-PRINCE_END.z),p.yaw,back);
-    const hope=watching?pose.hope:rewinding?.65*(1-back):smooth((story-8.75)/1.3)*.65;
-    const heart=watching?pose.heart:rewinding?.25*(1-back):Math.max(.25*smooth((story-9.4)/1.0),hold(story,[9.0,11.45],.8)*.80);
-    const bow=watching?pose.bow:rewinding?0:hold(story,[9.18,10.72],.78)*.76;
-    hopeBlend+=Math.max(-dt*1.3,Math.min(dt*1.3,hope-hopeBlend));
-    heartBlend+=Math.max(-dt*1.4,Math.min(dt*1.4,heart-heartBlend));
-    bowBlend+=Math.max(-dt*1.4,Math.min(dt*1.4,bow-bowBlend));
-    Object.assign(hero.travel,{weight:1,x:HOME.x,z:HOME.z,yaw:HOME.yaw,sleep:1});
-    hero.update(dt);hero.object.rotation.z=Math.PI/2;hero.object.position.y=REST.deck+.62;
-    heroShadow.mesh.position.set(.13,.844,.065);
-    Object.assign(prince.travel,{weight:1,x:p.position[0],z:p.position[2],yaw:heading,walk,heart:heartBlend,bow:bowBlend,wave:0,dance:0});
-    prince.update(dt);const g=clearingGround(prince.object.position.x,prince.object.position.z);prince.object.position.y+=g;
-    princeShadow.mesh.position.set(prince.object.position.x,g+.012,prince.object.position.z);princeShadow.mesh.rotation.y=heading;princeShadow.setHeight(Math.max(0,prince.object.position.y-g)/.3);
-    dwarfs.forEach((d,i)=>{
-      const h=VIGIL_CAST[i],toward=Math.atan2(PRINCE_END.x-h.x,PRINCE_END.z-h.z),turn=hopeBlend*(i===5||i===6?.40:.16);
-      Object.assign(d.travel,{weight:1,x:h.x,z:h.z,yaw:angle(h.yaw,toward,turn),walk:0,watch:watching?pose.watch:.74,hope:hopeBlend*(.76+i%3*.12),wave:0});
-      d.update(dt);d.object.position.y+=clearingGround(h.x,h.z);
-      shadows[i].mesh.position.set(h.x,.012,h.z);shadows[i].mesh.rotation.y=d.object.rotation.y;
+export function createSleepingScene({ THREE, scene, audio, reducedMotion = () => false }) {
+  const kit = createSceneKit(THREE, scene, { flatShading: true }), cast = createSceneKit(THREE, scene);
+  const lights = setupSceneLighting(THREE, scene, { sky: 0xc3d9dc, fog: [26, 95], fogColor: 0xd0dfd2, hemisphere: [0xfff0da, 0x7d9486, 1.85], sun: { color: 0xffe2bb, intensity: 1.95, position: [-6, 11, 7] } }), { sun, hemisphere } = lights;
+  const sound = createStorySound(audio), clearing = createSleepingClearing(THREE, scene, kit, sound), rest = createGlassRest(THREE, scene, kit, sound);
+  const hero = createSnowWhite(THREE, scene, cast, { ...HOME, sound }), dwarfs = DWARFS.map((spec, i) => createDwarf(THREE, scene, cast, spec, { ...VIGIL_CAST[i], watching: true, sound })), prince = createPrince(THREE, scene, cast, { ...PRINCE, sound });
+  const rabbit = createRabbit(THREE, scene, cast, { id: 'vigil-rabbit', ...RABBIT, sound }), fawn = createFawn(THREE, scene, cast, { ...FAWN, sound }), things = [hero, prince, ...dwarfs, rabbit, fawn, clearing.butterflies];
+  const template = createStoryScene({ ...metadata.scenes.find(one => one.id === 'sleeping-princess'), renderScene: scene, ...SLEEPING_POSE, lookUpLimit: 55, orbitGround: clearingGround });
+  mergeColoredParts(THREE, scene);
+  const shadows = createSunShadows({ THREE, scene }, sun, { center: [0, .4], half: 8, height: .05, intensity: .5, keep: node => !/grass|stems|leaves|petals|centers|Clouds|hills|butterfly|Sunbeam|glints|fireflies|halo|Vigil flower/i.test(`${node.name} ${node.parent?.name}`) });
+  const closeUps = createCloseUps(), tint = { day: new THREE.Color(0xfff0da), night: new THREE.Color(0x8ea6dc), sun: new THREE.Color(0xffe2bb), moon: new THREE.Color(0xa9bcf0) }, pose = {}; let clock = 0;
+  const calm = () => {
+    Object.assign(pose, { glow: 0, night: 0, glass: true, prince: true }); for (const one of [prince, ...dwarfs]) for (const key of Object.keys(one.travel)) one.travel[key] = 0;
+    Object.assign(prince.travel, { weight: 1, ...PRINCE, heart: .25, joy: .6 }); dwarfs.forEach((one, i) => Object.assign(one.travel, { weight: 1, ...VIGIL_CAST[i], watch: .72, hope: .5 + .08 * (i % 3) })); fawn.nuzzle = 0;
+  };
+  const turnTo = (i, x, z) => Math.atan2(x - VIGIL_CAST[i].x, z - VIGIL_CAST[i].z), toward = (a, b, u) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * u;
+
+  const ready = () => !film.playing && !closeUps.active && !reducedMotion();
+  const help = createWonders([{ duration: 7.8, plan: SLEEPING_WONDERS.help, start() { sound('guide'); }, end: calm, act(t, passed) {
+    Object.assign(prince.travel, { weight: 1, ...PRINCE, yaw: toward(PRINCE.yaw, -1.5, hold(t, [3.2, 7], .9)), bow: hold(t, [.5, 2.3], .7), heart: .25 + .75 * hold(t, [2.3, 4.1], .8), offer: hold(t, [4, 6.4], .8), talk: between(t, 2.6, 5.6, .3), joy: .6 });
+    dwarfs.forEach((one, i) => Object.assign(one.travel, { weight: 1, ...VIGIL_CAST[i], yaw: toward(VIGIL_CAST[i].yaw, turnTo(i, PRINCE.x, PRINCE.z), (i % 2 ? .35 : .55) * hold(t, [1 + i * .12, 7], .9)), watch: .72, hope: .5 + .08 * (i % 3) + .3 * hold(t, [3, 7.2], 1), nod: hold(t, [4.6 + i * .1, 6.4], .6) }));
+    if (passed(2.6)) sound('guide'); if (passed(4.8)) sound('relief');
+  } }], { ready: () => ready() && !friends.active, react: () => prince.onTap(), block: closeUps.block });
+  const friends = createWonders([{ duration: 7.6, plan: SLEEPING_WONDERS.friends, start() { sound('gem'); }, end: calm, act(t, passed) {
+    pose.glow = hold(t, [.3, 6], 1); dwarfs.forEach((one, i) => { const heart = hold(t, [2.6 + i * .15, 6.8], .9); Object.assign(one.travel, { weight: 1, ...VIGIL_CAST[i], watch: .72, hope: (.5 + .08 * (i % 3)) * (1 - heart), heart }); });
+    fawn.nuzzle = hold(t, [1, 6], 1); if (passed(3)) sound('relief'); if (passed(5)) rabbit.onTap();
+  } }], { ready: () => ready() && !help.active, react: () => rest.onTap(), block: closeUps.block });
+
+  // They come in from the edge of the clearing. Oak later walks round the foot of the bed to the prince.
+  const parts = VIGIL_CAST.map(({ x, z, yaw }, i) => createPart([{ at: 0, x: x * 1.3, z: z * 1.3, yaw }, { at: S.gather[0] + i * .12, to: S.gather[1] - .8 + i * .12, x, z, yaw }, { at: F.glass, x, z, yaw },
+    ...(i ? [{ at: F.ask + i * .1, yaw: toward(yaw, turnTo(i, PRINCE.x, PRINCE.z), .55) }] : [{ at: S.oak[0], to: S.oak[1], x: ASK.x, z: ASK.z, yaw: ASK.yaw, via: [[-1.5, 2.1]] }, { at: F.garden + 5, yaw: 1 }])]));
+  const comes = createPart([{ at: 0, x: 4.5, z: 6.2, yaw: -2.6 }, { at: S.come[0], to: S.come[1], x: 2.95, z: 3.9, yaw: -2.4, via: [[3.7, 5]] }, { at: S.stop[0], to: S.stop[1], x: PRINCE.x, z: PRINCE.z, yaw: PRINCE.yaw }, { at: F.answer - .1, yaw: -1.45 }, { at: S.face, yaw: -2.2 }, { at: F.garden - .2, yaw: -1.2 }, { at: F.hope, yaw: PRINCE.yaw }]);
+  const CUES = [[.3, () => sound('steps')], [S.call[0], () => sound('miner-call')], [S.call[0] + 1.6, () => sound('miner-call')], [S.shine[0], () => sound('gem')], [S.shine[0] + 2.6, () => sound('reveal')], [S.doze[0], () => sound('bed')], [S.hop + .4, () => sound('rabbit')], [S.nuzzle[0] + .4, () => sound('fawn')], [F.visit + 4.6, () => sound('bird')], [S.come[0] + .2, () => sound('steps')], [S.come[0] + 2.6, () => sound('steps')], [F.arrive + 3, () => clearing.butterflies.onTap()], [S.wonder[0], () => sound('guide')], [S.tell[0], () => sound('miner-call')], [S.tell[0] + 2.4, () => sound('miner-call')], [S.bow[0], () => sound('hello')], [S.offer[0], () => sound('guide')], [S.talk[0], () => sound('guide')], [S.talk[0] + 2.2, () => sound('guide')], [S.cheer[0], () => sound('hello')], [S.promise[0], () => sound('relief')]];
+  function act(t, passed) {
+    const dt = Math.max(0, t - clock); clock = t; const during = (a, b, edge = .8) => between(t, a, b, edge), on = (step, edge = .8) => hold(t, step, edge), hope = smooth(span(t, S.hope));
+    Object.assign(pose, { glass: t >= F.glass, prince: t >= F.arrive, night: t >= F.night && t < F.visit ? 1 : 0, glow: Math.max(on(S.shine, 1.3), .7 * during(S.promise[0], F.end + 1, 1.4)) });
+    Object.assign(prince.travel, { weight: 1, ...comes.move(t, dt), look: .45 * during(F.arrive + .8, F.arrive + 3.4, .9), wow: on([F.ask + 1, F.ask + 2.8], .6), sad: during(...S.moved, .9), talk: Math.max(during(...S.wonder, .3), during(...S.offer, .3), during(...S.talk, .3)), heart: Math.max(on(S.moved, .9), on(S.promise, 1)), bow: on(S.bow, .8), offer: on([S.offer[0], S.offer[1]], .8), point: on(S.point, .9), joy: during(F.bow, F.end + 1) });
+    dwarfs.forEach((one, i) => {
+      const wait = i * .18, oak = i === 0, doze = (i === 1 || i === 3 || i === 6) ? on(S.doze, 1.2) : 0, heart = Math.max(on([S.hearts[0] + wait, S.hearts[1]], .9), .9 * on([S.promise[0] + wait, S.promise[1]], .9));
+      Object.assign(one.travel, { weight: 1, ...parts[i].move(t, dt), watch: .72 * during(S.gather[1] - .4, F.end + 1, 1) * (1 - doze) * (oak ? 1 - during(S.oak[0], F.hope + .6, .8) : 1), hope: .7 * hope * (1 - heart) * (oak ? during(F.hope, F.end + 1, 1) : 1), heart, sad: during(...S.sad, 1), wow: 0,
+        talk: Math.max((i % 3 ? 0 : 1) * during(S.call[0] + wait, S.call[1], .3), oak ? during(...S.tell, .3) : 0), reach: 0, rest: .6 * doze, point: 0, offer: oak ? .7 * on([S.tell[0], S.tell[0] + 3], .9) : 0, nod: on([S.nod[0] + wait, S.nod[1]], .6), cheer: (i % 3 === 1 ? .8 : 0) * on([S.cheer[0] + wait, S.cheer[1]], .9), clap: (i % 3 === 2 ? 1 : 0) * on([S.cheer[0] + wait, S.cheer[1]], .9), joy: during(F.hope, F.end + 1) });
     });
-    const glow=watching?pose.glow:rewinding?0:Math.max(.40*hold(story,[.65,3.2],.75),.65*hold(story,[9.7,11.65],.85));
-    rest.update(dt,glow);clearing.butterflies.update(dt);
-    if(u>=0&&replay.passed(6.2))sound('hello');
+    if (passed(S.hop)) { rabbit.place({ x: -3.9, z: 3.5, yaw: 2.2 }); rabbit.go({ x: -1.45, z: 1.5, yaw: 2.9 }); fawn.place({ x: 4.3, z: 2.6, yaw: -2.2 }); fawn.go(FAWN); } if (passed(F.arrive)) rabbit.place(RABBIT);
+    rabbit.up = during(F.visit + 2.6, F.arrive - .2, .9); fawn.nuzzle = on(S.nuzzle, 1); playCues(CUES, passed);
   }
-  const pose={};
-  const film=createSleepingPrincessFilm({pose,prince,shadow:princeShadow,rest,butterflies:clearing.butterflies,sound,reset:restore});
-  function reset(){film.reset();}
-  function restore(){
-    Object.assign(pose,{progress:0,walk:0,turn:0,hope:0,heart:0,bow:0,glow:0,watch:.68});
-    prince.object.visible=princeShadow.mesh.visible=rest.panes.visible=rest.rails.visible=true;
-    hopeBlend=film.playing?0:.65;
-    heartBlend=film.playing?0:.25;
-    bowBlend=0;
-    replay.reset();tap.reset();hero.reset();prince.reset();dwarfs.forEach(d=>d.reset());rest.reset();clearing.butterflies.reset();update(0);
+  function update(dt) {
+    closeUps.update(dt); help.update(dt); friends.update(dt);
+    const { night } = pose; hemisphere.intensity = 1.85 - 1.05 * night; hemisphere.color.lerpColors(tint.day, tint.night, night); sun.intensity = 1.95 - 1.25 * night; sun.color.lerpColors(tint.sun, tint.moon, night);
+    rest.panes.visible = rest.rails.visible = pose.glass; prince.object.visible = pose.prince;
+    Object.assign(hero.travel, { weight: 1, ...HOME, sleep: 1 }); things.forEach(one => one.update(dt)); hero.object.rotation.z = Math.PI / 2; hero.object.position.y = REST.deck + .62;
+    for (const one of [prince, ...dwarfs]) one.object.position.y += clearingGround(one.object.position.x, one.object.position.z);
+    rest.update(dt, pose.glow, night); shadows.update(dt);
   }
+  function restore() { closeUps.reset(); help.reset(); friends.reset(); clock = 0; comes.reset(); parts.forEach(one => one.reset()); things.forEach(one => one.reset()); rest.reset(); calm(); shadows.reset(); update(0); }
+  const film = createSleepingPrincessFilm({ act, reset: restore, start() { restore(); act(0, () => false); update(0); } });
+  const reset = () => film.reset();
   reset();
-  // The clear panes are intentionally excluded from the pick root. A tap on
-  // the princess reaches her, while the metal frame/wood base replays arrival.
-  const bedTarget={...toTapTarget({...rest,onTap:tap.onTap,cinematic:tap.cinematic}),pickObject:rest.frame};
-  return Object.assign(template.complete({music:GARDEN_MUSIC,update,reset,tapTargets:[toTapTarget({...hero,onTap(){rest.onTap();}}),...dwarfs.map(toTapTarget),toTapTarget(prince),bedTarget,toTapTarget(clearing.butterflies)]}),{watch:film});
+  // The clear panes stay out of the pick root, so a tap through the glass reaches the princess.
+  const bed = { ...toTapTarget(rest), pickObject: rest.frame }, closer = withCloseUps(closeUps, SLEEPING_CLOSE_UPS, () => film.playing || help.active || friends.active);
+  return Object.assign(template.complete({ music: GARDEN_MUSIC, update, reset, tapTargets: [toTapTarget({ ...hero, ...friends.target }), ...dwarfs.map(toTapTarget), toTapTarget({ ...prince, ...help.target }), bed, ...[clearing.butterflies, rabbit, fawn].map(closer).map(toTapTarget)] }), { watch: film });
 }
