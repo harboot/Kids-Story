@@ -4,7 +4,7 @@ import { hold } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 
 // The little cat from the tree and the fire station's spotted dog. Same skeleton (body,
-// head, four legs, a tail in links), each its own shape. +Z is forward.
+// head, four legs, a tail in links), each its own shape. +Z is forward; the paws stand on y = 0.
 const PETS = Object.freeze({
   cat: { name: 'Cat', coat: 0xf0a04a, light: 0xfff0dc, mark: 0xd07a2a, legs: .26, body: [.2, .19, .36], tailLinks: 6, link: .19, tailUp: .75, sounds: ['meow', 'purr'] },
   dog: { name: 'Station dog', coat: 0xf8f6f0, light: 0xffffff, mark: 0x33323a, legs: .46, body: [.24, .25, .46], tailLinks: 4, link: .17, tailUp: .5, sounds: ['bark', 'bark'] },
@@ -71,7 +71,7 @@ export function createPet(THREE, scene, kit, kind, { x = 0, z = 0, yaw = 0, soun
       amount += Math.max(-dt * 2.2, Math.min(dt * 2.2, wanted - amount));
       const glad = Math.max(amount, pet.happy);
       wag += dt * (cat ? 1.8 + 2 * glad : 4 + 5 * glad); hop += dt * 6 * amount;
-      body.position.y = P.legs * (1 - .6 * pet.cuddle) + .1 * amount * Math.sin(hop) ** 2 + .008 * Math.sin(time * 2.4);
+      body.position.y = P.legs * (1 - .6 * pet.cuddle) - .03 + .1 * amount * Math.sin(hop) ** 2 + .008 * Math.sin(time * 2.4);
       // Woof, woof: the jaw opens, the chest lifts and the front legs give a little hop.
       const before = barking; barking = pet.bark > .3 ? barking + dt : 0;
       if (barking > 0 && Math.floor(barking / BARK) > Math.floor(before / BARK) || (barking > 0 && before === 0)) sound('bark');

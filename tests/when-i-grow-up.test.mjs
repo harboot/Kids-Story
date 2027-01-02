@@ -96,6 +96,27 @@ test('firefighter: she slides down, rides the truck, puts out the fire and bring
   loader.unload();
 });
 
+test('firefighter: the cat stands on its branch, and the fire is out for good before she goes up to it', () => {
+  const { loader, scene } = buildScene(FACTORIES, 0), cat = scene.tapTargets.find(target => target.id === 'cat').object;
+  tell(scene, 1); scene.scene.updateMatrixWorld(true);
+  const legs = [], solid = [];
+  cat.traverse(node => { if (node.name === 'Cat leg') legs.push(new THREE.Box3().setFromObject(node)); });
+  scene.scene.traverse(node => { if (node.isMesh && !node.isInstancedMesh && node.material.visible !== false) solid.push(node); });
+  const others = solid.filter(node => { for (let n = node; n; n = n.parent) if (n === cat) return false; return true; });
+  assert.equal(legs.length, 4);
+  for (const { min, max } of legs) {
+    const hit = new THREE.Raycaster(new THREE.Vector3((min.x + max.x) / 2, min.y + .3, (min.z + max.z) / 2), new THREE.Vector3(0, -1, 0)).intersectObjects(others, false)[0];
+    assert.ok(hit && Math.abs(min.y - hit.point.y) < .04, `a paw at ${min.y.toFixed(2)} stands on ${hit?.point.y.toFixed(2)}`);
+  }
+  tell(scene, FIRE_STEPS.toBasket[0]);
+  tell(scene, FIRE_STEPS.down[0] + .5); scene.scene.updateMatrixWorld(true);
+  const body = new THREE.Box3().setFromObject(named(scene, 'Cat body')), hero = scene.tapTargets.find(target => target.id === 'firefighter').object;
+  hero.traverse(node => { if (/^(left|right)Hand$/.test(node.name)) assert.ok(body.distanceToPoint(node.getWorldPosition(new THREE.Vector3())) < .1, `the cat lies on her ${node.name}`); });
+  scene.reset(); tell(scene, FIRE_STEPS.toBasket[0]);
+  for (let i = 0; i < 60 * 32; i++) { frame(scene); assert.ok(!named(scene, 'Flames').visible, 'no fire after the rescue begins'); }
+  loader.unload();
+});
+
 test('firefighter: the street is clear of houses, trees and hills all the way, and traffic keeps off the fire truck', () => {
   const [far, near] = TOWN.road, clear = (z, r, what) => assert.ok(z + r < far || z - r > near, `${what} at z ${z} stands in the street`);
   for (const [x, z, yaw, w, d] of HOUSES) clear(z, (Math.abs(Math.sin(yaw)) * (w + .5) + Math.abs(Math.cos(yaw)) * (d + 1.8)) / 2, `the house at x ${x}`);
