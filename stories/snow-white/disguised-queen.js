@@ -1,68 +1,54 @@
 import { addGroup } from '../../core/geometry.js';
-import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
-import { createRigRotator } from '../../core/humanoid/idle-variations.js';
-import { createNpcFace } from '../../core/humanoid/animation-face.js';
-import { createHitBox } from '../../core/story-scene.js';
-import { createTravel,createTravelMover,resetTravel,createWalkCycle,walkPose,wavePose } from '../../core/story-travel.js';
-import { hold } from '../../core/story-timeline.js';
+import { cleanFace, headdress, skirt, strand, tailor } from '../../core/wardrobe.js';
+import { plain } from './characters.js';
+import { createFigure } from './figure.js';
 
-// Original kindly-looking woodland traveller disguise, not a film witch.
-// Reuse the same rig and costume when she reaches the cottage in Scene 8.
-export function createDisguisedQueen(THREE,scene,kit,{x=0,z=0,yaw=0,sound=()=>{},basket=false,basketApple=true}={}){
-  const object=addGroup(THREE,scene,'Disguised Queen',x,0,z,yaw);
-  const rig=createHumanoidCharacter({version:1,id:'disguised-queen',body:{height:2.05,preset:'female',headSize:1.18,legLength:.92},
-    skin:{color:'#d7b69c'},face:{preset:'oval',expression:'smile',eyeColor:'#557c70',noseShape:'button',eyeSize:1.04},
-    hair:{style:'bun',color:'#b9b4a6'},clothing:{top:{style:'long_sleeve_shirt',color:'#5b756f'},bottom:{style:'trousers',color:'#665b4c'},footwear:{style:'boots',color:'#59493d'}}});
-  object.add(rig.root);
-  const {mesh,matte,round,box}=kit,hips=rig.joints.get('hips'),head=rig.joints.get('head'),chest=rig.joints.get('chest');
-  const cloak=matte(0x526d68),dark=matte(0x455953),linen=matte(0xc4b59b),bronze=matte(0xb99b63),hair=matte(0xbab4a7);
-  const skirt=addGroup(THREE,hips,'Travelling dress',0,.054,0);
-  mesh(new THREE.CylinderGeometry(.23,.52,.93,28,2,true),new THREE.MeshLambertMaterial({color:0x746552,side:THREE.DoubleSide,flatShading:true}),0,-.46,0,1,1,.85,skirt);
-  mesh(new THREE.CylinderGeometry(.25,.46,.88,20,1,true,-.52,1.04),linen,0,-.43,0,1,1,.89,skirt);
-  mesh(new THREE.CylinderGeometry(.49,.52,.075,28,1,true),dark,0,-.90,0,1,1,.86,skirt);
-  mesh(new THREE.CylinderGeometry(.25,.25,.065,16),dark,0,.024,0,1,1,.86,skirt);
-  // Open bonnet and layered shawl, with the original face visible.
-  const hood=addGroup(THREE,head,'Traveller bonnet',0,.09,-.055);
-  mesh(round,cloak,0,.065,-.022,.245,.245,.20,hood);
-  mesh(round,dark,0,-.055,-.048,.23,.20,.18,hood);
-  for(const s of [-1,1]){
-    mesh(round,cloak,s*.185,-.07,.04,.064,.17,.15,hood);
-    mesh(round,hair,s*.102,.045,.16,.06,.10,.04,head);
-    mesh(round,linen,s*.112,.10,.13,.16,.065,.035,chest).rotation.z=s*.55;
-    mesh(round,cloak,s*.15,.032,-.045,.16,.14,.14,rig.joints.get(s===1?'leftShoulder':'rightShoulder'));
-  }
-  mesh(round,bronze,0,.045,.17,.047,.047,.027,chest);
-  // A folded cloak hangs behind her, above the hem so the legs can move.
-  mesh(new THREE.CylinderGeometry(.26,.47,.86,20,2,true,Math.PI*.6,Math.PI*.8),
-    new THREE.MeshLambertMaterial({color:0x425b56,side:THREE.DoubleSide,flatShading:true}),0,-.35,-.035,1,1,.76,skirt);
-  const carry=basket?createAppleBasket(THREE,kit,rig.sockets.get('leftHand'),{x:0,y:-.18,z:.06,apple:basketApple,scale:.77}):null;
-  const hit=createHitBox(THREE,object,{radius:.80,y:1.06});
-  const travel=createTravel({x,z,yaw},['walk','wave','offer']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle({rate:6.4});
-  const turn=createRigRotator(rig),face=createNpcFace(rig,{initialPhase:1.8});
-  let time=0,tap=4,gesture=0;
-  return{id:'disguised-queen',object,rig,hit,travel,basket:carry,rightHand:rig.sockets.get('rightHand'),
-    onTap(){tap=0;sound('hello');},
-    update(dt,{show=0}={}){
-      time+=dt;tap+=dt;const want=hold(tap,[0,1.65],.72);gesture+=Math.max(-dt*1.7,Math.min(dt*1.7,want-gesture));
-      const w=mover.update(travel),walk=w*travel.walk,wave=Math.max(w*travel.wave,gesture,show),offer=w*travel.offer;
-      rig.reset();object.position.y=walkPose(turn,stride.update(dt,walk),walk,{armFree:(1-wave)*.5});
-      turn('chest',.08);turn('head',.05+.05*Math.sin(time*1.35),.10*Math.sin(time*.82));
-      if(basket){turn('leftShoulder',-.48,0,.32);turn('leftElbow',-.85);}
-      if(offer>0){turn('rightShoulder',-1.1*offer,0,-.18*offer);turn('rightElbow',-.60*offer);}
-      wavePose(turn,wave*(1-offer),time*4.7,{side:'right',shoulder:-1.82});
-      if(carry)carry.rotation.x=-.20;
-      face.update(dt,{expression:'smile',talking:wave>.25});
-    },
-    reset(){time=gesture=0;tap=4;resetTravel(travel);mover.reset();stride.reset();rig.reset();face.reset();object.position.y=0;}
-  };
+// The Queen in disguise (scenes 7 and 8): an original, kindly-looking old traveller in a patched
+// moss cloak with a flowered shawl, an apron and silver hair. Not a film witch, nothing scary.
+const TAU = Math.PI * 2, MOSS = 0x587262, DEEP = 0x41574d, LINEN = 0xe9dcc0, BROWN = 0x8a6f58, BERRY = 0xa9566a, SILVER = 0xd6d2c8;
+const LOOK = Object.freeze({
+  id: 'disguised-queen', name: 'Disguised Queen', height: 2, headSize: 1.2, skin: '#e0bfa5',
+  hair: { style: 'bun', color: '#cfcabf' }, face: { preset: 'round', expression: 'smile', eyeColor: '#557c70', eyeSize: 1.08, noseShape: 'button', noseSize: 1.1, eyebrowColor: '#b9b4a8' },
+  clothing: plain('#8a6f58', '#665b4c', '#59493d', 'boots'), reactions: Object.freeze([['wave', 'hello'], ['offer', 'hello']]),
+  dress(tools) {
+    const { THREE, kit, joint, k, head: s, options, rig } = tools, { mesh, round, matte, box } = kit, chest = joint('chest'), head = headdress(THREE, joint, s), { on, part } = tailor(tools), bronze = matte(0xc79f58), top = part('chest', 'top'), waist = part('spine', 'waist');
+    // A homespun dress, a linen apron with a pocket, and patches: she looks poor, but tidy.
+    const worn = skirt(tools, { color: BROWN, hem: DEEP, top: .17, wide: .41, length: .78, pleats: 11, curve: .75 }); top.fit(BROWN, { grow: .012, high: .17 }); waist.fit(BROWN, { grow: .012 });
+    const apron = (low, high, half) => { const points = [], index = [], n = 9, rows = 5; for (let j = 0; j <= rows; j++) for (let i = 0; i <= n; i++) points.push(...worn.spot(low + (high - low) * j / rows, -half + 2 * half * i / n, .03)); for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; index.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } const sheet = new THREE.BufferGeometry(); sheet.setAttribute('position', new THREE.Float32BufferAttribute(points, 3)); sheet.setIndex(index); sheet.computeVertexNormals(); return sheet; };
+    const cloth = color => new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }); mesh(apron(.01, .66, .62), cloth(LINEN), 0, 0, 0, 1, 1, 1, worn.skirt); mesh(apron(.6, .625, .62).translate(0, 0, .004 * k), cloth(BERRY), 0, 0, 0, 1, 1, 1, worn.skirt);
+    for (const [down, a, color] of [[.56, 1.15, 0xb7924f], [.48, -1.3, 0x6d8a8a]]) { const [x, y, z] = worn.spot(down, a, .02); mesh(box, matte(color), x, y, z, .11 * k, .11 * k, .012 * k, worn.skirt).rotation.y = a; } on('hips', [[.06, .2, .172], [.115, .195, .168]], DEEP, { taper: false });
+    for (const side of ['left', 'right']) { part(`${side}Elbow`, 'fore sleeve').fit(BROWN, { grow: .012 }); on(`${side}Elbow`, [[-.21, .066, .07], [-.16, .062, .064]], LINEN, { taper: false }); }
+    // The cloak, and a berry-red shawl crossed on her chest with little flowers.
+    const cloak = addGroup(THREE, chest, 'Traveller cloak', 0, .18 * k, -.03 * k), open = { from: 1.2, to: TAU - 1.2, folds: 12, amp: .05, segments: 48 }; on(cloak, [[-.95, .43, .41, -.05], [-.6, .36, .33, -.045], [-.25, .28, .23, -.03], [-.03, .2, .15, -.01]], MOSS, open); on(cloak, [[-.965, .435, .415, -.05], [-.91, .425, .405, -.049]], DEEP, { ...open, off: .005 });
+    on('chest', [[-.06, .262, .215, -.005], [.06, .235, .18, -.005], [.16, .165, .135, 0], [.215, .105, .105, .008]], BERRY, { folds: 11, amp: .05, segments: 44 }); on('chest', [[-.075, .268, .22, -.005], [-.045, .262, .214, -.005]], LINEN, { folds: 11, amp: .05, segments: 44, taper: false });
+    for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + .2, y = .0 + .06 * (i % 2), r = .262 - .1 * (y + .06); mesh(round, matte(i % 2 ? 0xf0cf80 : 0xf3e4d6), Math.sin(a) * r * k, y * k, Math.cos(a) * r * .82 * k, .016 * k, .016 * k, .01 * k, chest); } mesh(round, bronze, 0, .1 * k, .178 * k, .034 * k, .04 * k, .016 * k, chest);
+    // Silver hair in soft waves under a hood, and round spectacles low on her nose.
+    const silver = matte(SILVER), pale = matte(0xe9e6de); for (const q of [-1, 1]) for (const [lift, tone] of [[0, silver], [.016, pale]]) strand(tools, head, [[q * .006, .128 - lift, .078 + lift * .6], [q * .07, .104 - lift, .088], [q * .112, .03, .05 + lift], [q * .11, -.05, .03 + lift]].map(p => p.map(n => n * s)), .02 * s, tone);
+    on(head, [[-.15, .15, .1, -.045], [-.06, .158, .135, -.03], [.06, .16, .145, -.022], [.15, .115, .11, -.02], [.195, .02, .03, -.03]].map(([y, x, z, d]) => [y * s / k, x * s / k, z * s / k, d * s / k]), MOSS, { from: .72, to: TAU - .72, folds: 9, amp: .03, segments: 40 });
+    for (const q of [-1, 1]) mesh(new THREE.TorusGeometry(.03 * s, .004 * s, 5, 16), bronze, q * .047 * s, -.006 * s, .116 * s, 1, 1, 1, head); mesh(box, bronze, 0, -.002 * s, .12 * s, .034 * s, .005 * s, .005 * s, head);
+    cleanFace(tools, head, { lips: 0xb9665f, lash: 0x6a5a52, eye: 1 });
+    const basket = options.basket ? createAppleBasket(THREE, kit, rig.sockets.get('leftHand'), { x: 0, y: -.18, z: .06, apple: options.basketApple !== false, scale: .77 }) : null;
+    return Object.assign(worn, { basket, cloak, update({ time, walk, phase }) {
+      cloak.rotation.x = .04 + .016 * Math.sin(time * 1.2) + .1 * walk; cloak.rotation.z = .03 * walk * Math.sin(phase); if (basket) basket.rotation.x = -.2;
+    } });
+  },
+});
+
+/** `basket` puts the woven basket on her left arm, `basketApple: false` leaves the red apple out. Hide `basket` and the arm hangs free. */
+export function createDisguisedQueen(THREE, scene, kit, options = {}) {
+  let figure = null;
+  const look = { ...LOOK, pose(turn, P) { // a little bent, looking up kindly
+    turn('spine', .06); turn('chest', .09); turn('head', -.1);
+    if (figure ? figure.gear.basket?.visible : options.basket) { const other = 1 - Math.max(P.carry, P.clap); turn('leftShoulder', -.48 * other, 0, .22 * other); turn('leftElbow', -.75 * other); }
+  } };
+  figure = createFigure(THREE, scene, kit, look, options);
+  return Object.assign(figure, { basket: figure.gear.basket });
 }
 
 export function createMagicApple(THREE,kit,parent,{x=0,y=0,z=0,scale=1,color=0xb94743,name='Enchanted red apple'}={}){
   const {mesh,matte,round}=kit,apple=addGroup(THREE,parent,name,x,y,z);apple.scale.setScalar(scale);
-  const red=matte(color);
-  mesh(round,red,-.055,0,0,.17,.19,.18,apple);
-  mesh(round,red,.055,0,0,.17,.19,.18,apple);
-  mesh(round,red,0,-.07,0,.17,.13,.16,apple);
+  mesh(new THREE.LatheGeometry([[0,-.15],[.06,-.172],[.13,-.14],[.178,-.04],[.18,.06],[.14,.145],[.07,.168],[.02,.145],[0,.12]].map(p=>new THREE.Vector2(...p)),18),matte(color),0,0,0,1,1,1,apple);
+  mesh(round,matte(0xf2b79a),.105,.07,.105,.035,.05,.03,apple).rotation.set(0,.8,-.2);
   const stem=mesh(new THREE.CylinderGeometry(.017,.024,.12,8),matte(0x74543d),0,.205,0,1,1,1,apple);stem.rotation.z=-.21;
   mesh(round,matte(0x81a46c),.07,.228,.004,.095,.028,.043,apple).rotation.z=.28;
   return apple;
