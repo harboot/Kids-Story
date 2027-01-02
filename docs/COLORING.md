@@ -47,6 +47,8 @@ A child colors on a phone, so a drawing is simple even where the model is not:
   `partOf` returns null for them.
 - A part made of many small pieces (scales, locks) is listed in the adapter's `smooth`, so that
   no lines are drawn inside it (Little Mermaid's tail and top).
+- Round shapes that run into each other give saw-toothed or striped lines. An adapter whose parts
+  are all `smooth` can set `soften` (CSS px) to calm them (Miko, `stories/flying-monkey`).
 - A subject that is still too intricate (the Snow White castle) is not drawn whole: the page
   shows a few large parts of it and Play shows the whole thing. Its adapter adds
   `colored(colors)`, called on entering Play with each part's main color (null where bare), and
