@@ -127,17 +127,18 @@ import { cottageGardenGround } from '../stories/snow-white/apple-scene.js';
 import { POT, BASKET } from '../stories/snow-white/workshop.js';
 
 checkFilms(story, {
-  'secret-workshop': { ground:workshopGround, hero:'Magic apple stage' },
+  'secret-workshop': { ground:workshopGround, hero:'Queen magic' },
   'enchanted-apple': { ground:cottageGardenGround, hero:'Disguised Queen' },
 }, { characters:['The Queen','Disguised Queen','Snow White'] });
 
-test('secret-workshop lifts the apple, covers the disguise and lands it in the basket',()=>{
+test('secret-workshop: the mirror tells, the apple rises, she changes and leaves with the basket',()=>{
   film(6,(find,to)=>{
     const queen=find('The Queen'), traveller=find('Disguised Queen'), fruit=find('Magic apple stage');
-    to(4); assert.ok(queen.visible && !traveller.visible && fruit.position.x===POT.x);
-    to(27); assert.ok(fruit.position.y>1.8 && find('Apple magic halo').visible);
-    to(36); assert.ok(!queen.visible && traveller.visible && find('Disguise magical swirl').visible);
-    to(58); assert.ok(Math.abs(fruit.position.x-BASKET.x-.06)<.01 && !find('Disguise magical swirl').visible);
+    to(10); assert.ok(queen.visible && !traveller.visible && find('Snow White in the hand mirror').visible && fruit.position.x===POT.x && fruit.position.y<1);
+    to(32); assert.ok(fruit.position.y>1.8 && find('Apple magic halo').visible);
+    to(42.8); assert.ok(!queen.visible && traveller.visible && find('Disguise magical swirl').visible);
+    to(57.5); assert.ok(Math.abs(fruit.position.x-BASKET.x-.06)<.01 && !find('Disguise magical swirl').visible);
+    to(66); assert.ok(!fruit.visible && traveller.getObjectByName('Woven apple basket').visible && traveller.position.z>4);
   });
 });
 

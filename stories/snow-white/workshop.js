@@ -2,6 +2,7 @@ import { addGroup } from '../../core/geometry.js';
 import { wallWithHoles } from '../../core/outside.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
+import { createPainter } from '../../core/painter.js';
 import { createAppleBasket,createMagicApple } from './disguised-queen.js';
 
 const TAU=Math.PI*2;
@@ -87,7 +88,35 @@ export function createWorkshopRoom(THREE,scene,kit,sound){
   b(wood,0,.88,0,1.26,.18,1.28,stand);for(const s of [-1,1])for(const t of [-1,1])b(wood,s*.49,.43,t*.50,.15,.86,.15,stand);
   b(edge,0,.42,0,1.10,.11,.16,stand);
   const basket=createAppleBasket(THREE,kit,stand,{y:1.0});
+  // A round rug with a star, a chart of the night sky, herbs on a rail, crystals: one painted mesh.
+  const paint=createPainter(THREE),disc=new THREE.CylinderGeometry(1,1,1,40),gem=new THREE.OctahedronGeometry(1,0),rod=new THREE.CylinderGeometry(.5,.5,1,7),spike=new THREE.ConeGeometry(1,1,7);
+  for(const [r,c,y] of [[1.62,0x4a3560,.03],[1.52,0xc9a25a,.034],[1.44,0x6a4a80,.038],[.95,0xc9a25a,.042],[.9,0x59406e,.046]])paint.add(disc,c,{at:[-.86,y,-.1],scale:[r,.012,r]});
+  for(let i=0;i<16;i++){const a=i*TAU/16;paint.add(gem,i%2?0xe5c47a:0xb58fce,{at:[-.86+1.2*Math.sin(a),.05,-.1+1.2*Math.cos(a)],turn:[0,a,0],scale:[.05,.008,i%2?.13:.08]});}
+  paint.add(disc,0xc9a25a,{at:[-X+.19,3.3,.4],turn:[0,0,Math.PI/2],scale:[.86,.05,.86]});paint.add(disc,0x2c3660,{at:[-X+.22,3.3,.4],turn:[0,0,Math.PI/2],scale:[.79,.05,.79]});
+  for(let i=0;i<22;i++){const a=i*2.4,r=.13*Math.sqrt(i)*1.15;paint.add(gem,i%4?0xf4e6b4:0x9cc7e8,{at:[-X+.26,3.3+r*Math.cos(a),.4+r*Math.sin(a)],scale:[.02,.03+.02*(i%3),.03+.02*(i%3)]});}
+  paint.add(rod,0x5d4a3c,{at:[X-.5,3.75,1.1],turn:[Math.PI/2,0,0],scale:[.06,2.6,.06]});
+  for(let i=0;i<8;i++){const z=.0+i*.31;paint.add(rod,0xc7ad7b,{at:[X-.5,3.62,z],scale:[.02,.24,.02]});for(let j=0;j<7;j++)paint.add(spike,[0x7f9a5d,0xa590c4,0xb8864f][i%3],{at:[X-.5+.06*Math.cos(j),3.36,z+.06*Math.sin(j)],turn:[.25*Math.sin(j),0,.25*Math.cos(j)],scale:[.04,.36,.04]});}
+  for(let i=0;i<9;i++){const a=i*2.4;paint.add(gem,[0x8fc8d4,0xb58fd6,0xe0b4c8][i%3],{at:[3.9+.3*Math.sin(a)*(i%3)/2,.2+.05*(i%4),-2.6+.3*Math.cos(a)*(i%3)/2],turn:[.3*Math.sin(a),a,.3*Math.cos(a)],scale:[.1,.3+.07*(i%4),.1]});}
+  paint.mesh('Workshop treasures',root,{flatShading:true});
   return {root,book:bookTarget,basket};
+}
+
+/** A little talking hand mirror on a stand; while it speaks (`show` 0..1) a small painted Snow White appears in the glass. */
+export const MIRROR_SPOT={x:-2.75,z:.95};
+export function createHandMirror(THREE,scene,kit,sound){
+  const {mesh,matte,round}=kit,object=addGroup(THREE,scene,'Talking hand mirror',MIRROR_SPOT.x,0,MIRROR_SPOT.z,.75),brass=matte(0xd3a552);
+  mesh(new THREE.LatheGeometry([[.34,0],[.34,.06],[.14,.14],[.06,.3],[.1,.55],[.05,.8],[.07,1.02],[.2,1.1],[.2,1.15],[0,1.15]].map(p=>new THREE.Vector2(...p)),18),matte(0x6a4a5c),0,0,0,1,1,1,object);
+  const glass=addGroup(THREE,object,'Hand mirror glass',0,1.66,0);glass.rotation.x=-.08;
+  mesh(new THREE.CylinderGeometry(.035,.05,.34,10),brass,0,-.42,0,1,1,1,glass);mesh(new THREE.TorusGeometry(.33,.05,8,30),brass,0,0,0,.85,1,1,glass);for(let i=0;i<7;i++){const a=(i-3)*.42;mesh(round,matte(i%2?0x3f9a88:0xd3a552),Math.sin(a)*.33,Math.cos(a)*.38,0,.04,.05,.035,glass);}
+  const light=new THREE.MeshBasicMaterial({color:0x9fb9cc}),face=mesh(new THREE.CircleGeometry(.31,28),light,0,0,.012,.85,1,1,glass);face.name='Hand mirror light';
+  const paint=createPainter(THREE),ball=new THREE.IcosahedronGeometry(1,2),dot=(c,x,y,z,sx,sy=sx)=>paint.add(ball,c,{at:[x,y,z],scale:[sx,sy,.008]});
+  dot(0x2b2329,0,.01,0,.15,.17);for(const s of [-1,1])dot(0x2b2329,s*.1,-.09,0,.06,.13);dot(0x982f4e,0,-.22,.002,.16,.08);dot(0xf8e2d0,0,-.01,.006,.105,.125);dot(0x2b2329,0,.1,.01,.1,.045);for(const s of [-1,1]){dot(0x4a342c,s*.042,.0,.014,.014,.02);}dot(0xc23644,0,-.065,.014,.03,.011);for(let i=0;i<5;i++)dot(0xe9b94e,(i-2)*.045,.15-.008*(i-2)**2,.014,.014,.026);
+  const portrait=paint.mesh('Snow White in the hand mirror',glass);portrait.position.z=.02;
+  const hit=createHitBox(THREE,object,{radius:.6,y:1.5}),cold=new THREE.Color(0x9fb9cc),warm=new THREE.Color(0xfff0c4);let time=0,tap=4,blend=0;
+  return{id:'hand-mirror',object,hit,onTap(){tap=0;sound('oracle');},reset(){time=blend=0;tap=4;portrait.visible=false;},update(dt,show=0){
+    time+=dt;tap+=dt;const want=Math.max(show,hold(tap,[0,2],.6));blend+=Math.max(-dt*1.6,Math.min(dt*1.6,want-blend));
+    light.color.copy(cold).lerp(warm,blend*(.85+.15*Math.sin(time*5)));portrait.visible=blend>.12;portrait.scale.setScalar(Math.max(.01,blend));glass.rotation.z=.05*blend*Math.sin(time*3);
+  }};
 }
 
 export function createWorkshopCauldron(THREE,scene,kit,sound){
@@ -100,6 +129,7 @@ export function createWorkshopCauldron(THREE,scene,kit,sound){
   mesh(new THREE.TorusGeometry(.53,.067,8,28),metal,0,1.04,0,1,1,1,object).rotation.x=Math.PI/2;
   for(const s of [-1,1])mesh(new THREE.TorusGeometry(.18,.043,7,18),copper,s*.64,.83,0,1,1,1,object).rotation.y=Math.PI/2;
   const liquidMat=new THREE.MeshBasicMaterial({color:0x82cbb6}),liquid=mesh(new THREE.CylinderGeometry(.485,.485,.026,28),liquidMat,0,.998,0,1,1,1,object);liquid.name='Cauldron magic surface';
+  const ladle=addGroup(THREE,object,'Cauldron ladle',0,1,0),pole=addGroup(THREE,ladle,'Ladle pole',.2,0,0);pole.rotation.z=-.42;mesh(new THREE.CylinderGeometry(.024,.03,1.05,8),matte(0x9a744e),0,.5,0,1,1,1,pole);mesh(round,matte(0xb28a60),0,1.03,0,.045,.045,.045,pole);
   const fire=addGroup(THREE,object,'Cauldron flames',0,.12,0),flames=[];
   for(let i=0;i<6;i++){const a=i*TAU/6;const f=mesh(new THREE.ConeGeometry(.13,.26,6),new THREE.MeshBasicMaterial({color:i%2?0xffcd79:0xd99166}),.31*Math.sin(a),.15,.31*Math.cos(a),1,1,1,fire);f.name='Cauldron flame '+i;flames.push(f);}
   const light=new THREE.PointLight(0x8edbc4,1.65,5);light.position.set(0,1.28,0);object.add(light);
@@ -107,8 +137,8 @@ export function createWorkshopCauldron(THREE,scene,kit,sound){
   bubbles.name='Cauldron rising bubbles';bubbles.frustumCulled=false;object.add(bubbles);
   const sparks=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.052,0),new THREE.MeshBasicMaterial({color:0xe1c3ff}),22);sparks.name='Cauldron magic sparks';sparks.frustumCulled=false;object.add(sparks);
   const dummy=new THREE.Object3D(),hit=createHitBox(THREE,object,{radius:.80,y:.73});let time=0,tap=4,blend=0;
-  return{id:'magic-cauldron',object,hit,onTap(){tap=0;sound('mirror');},reset(){time=blend=0;tap=4;},update(dt,magic=0){
-    time+=dt;tap+=dt;const want=Math.max(magic,hold(tap,[0,1.5],.7));blend+=Math.max(-dt*1.9,Math.min(dt*1.9,want-blend));
+  return{id:'magic-cauldron',object,hit,onTap(){tap=0;sound('mirror');},reset(){time=blend=0;tap=4;ladle.rotation.y=2.4;},update(dt,magic=0,stir=0){
+    time+=dt;tap+=dt;ladle.rotation.y-=dt*2.2*Math.max(stir,.6*blend);const want=Math.max(magic,hold(tap,[0,1.5],.7));blend+=Math.max(-dt*1.9,Math.min(dt*1.9,want-blend));
     liquidMat.color.setRGB(.28+.31*blend,.60+.15*blend,.49+.35*blend);
     light.intensity=1.3+2.4*blend;
     flames.forEach((m,i)=>{m.scale.y=.85+.18*Math.sin(time*5+i)+.15*blend;m.rotation.z=.07*Math.sin(time*3+i);});

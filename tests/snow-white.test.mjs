@@ -8,20 +8,20 @@ import {FOREST_POSE,FOREST_WONDERS,FOREST_CLOSE_UPS,forestGround} from '../stori
 import {COTTAGE_POSE,COTTAGE_WONDERS,COTTAGE_CLOSE_UPS,cottageGround} from '../stories/snow-white/cottage-scene.js';
 import {MINE_POSE,MINE_WONDERS,MINE_CLOSE_UPS,mineGround,MINE_CAST} from '../stories/snow-white/mine-scene.js';
 import {DINNER_POSE,DINNER_WONDERS,DINNER_CLOSE_UPS,DINNER_CAST} from '../stories/snow-white/dinner-scene.js';
-import {WORKSHOP_POSE,WORKSHOP_REPLAY,workshopGround} from '../stories/snow-white/workshop-scene.js';
-import {BASKET} from '../stories/snow-white/workshop.js';
+import {WORKSHOP_POSE,WORKSHOP_WONDERS,WORKSHOP_CLOSE_UPS,workshopGround} from '../stories/snow-white/workshop-scene.js';
+import {BASKET,POT} from '../stories/snow-white/workshop.js';
 import {APPLE_POSE,APPLE_REPLAY,cottageGardenGround} from '../stories/snow-white/apple-scene.js';
 import {SLEEPING_POSE,SLEEPING_REPLAY,clearingGround,VIGIL_CAST} from '../stories/snow-white/sleeping-scene.js';
 import {CELEBRATION_POSE,CELEBRATION_REPLAY,CELEBRATION_CAST} from '../stories/snow-white/celebration-scene.js';
 import {DWARFS} from '../stories/snow-white/dwarfs.js';
 import {buildScene,checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,measureScene,measurePlace} from './helpers/story-checks.mjs';
 
-checkScaleAndTempo(story,{main:{'royal-garden':'snow-white','magic-mirror':'queen','huntsman':'snow-white','little-cottage':'snow-white','cottage-dinner':'snow-white','secret-workshop':'queen','enchanted-apple':'snow-white'},scenery:/^(fountain|magic-mirror|fireplace|forest-log|cottage-door|bed-\d+|dining-table|cottage-hearth|broom|oak-crystals|flint-crystals|moss-crystals|sorting-bench|mine-cart|dinner-feast|cottage-instruments|magic-cauldron|enchanted-apple|workshop-book|garden-watering-can|enchanted-apple|glass-rest|celebration-drum)$/,retap:true});
+checkScaleAndTempo(story,{main:{'royal-garden':'snow-white','magic-mirror':'queen','huntsman':'snow-white','little-cottage':'snow-white','cottage-dinner':'snow-white','secret-workshop':'queen','enchanted-apple':'snow-white'},scenery:/^(fountain|magic-mirror|fireplace|forest-log|cottage-door|bed-\d+|dining-table|cottage-hearth|broom|oak-crystals|flint-crystals|moss-crystals|sorting-bench|mine-cart|dinner-feast|cottage-instruments|magic-cauldron|enchanted-apple|workshop-book|hand-mirror|raven|garden-watering-can|enchanted-apple|glass-rest|celebration-drum)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
 checkColorMerge(story,'magic-mirror');
 checkColorMerge(story,'seven-dwarfs');
-checkCameraClearance(story.id,[...Object.entries({...GARDEN_WONDERS,...GARDEN_CLOSE_UPS}).map(([name,plan])=>({name:`garden ${name}`,plan,ground:gardenGround,pose:GARDEN_POSE,reach:40})),...Object.entries({...MIRROR_WONDERS,...MIRROR_CLOSE_UPS}).map(([name,plan])=>({name:`mirror ${name}`,plan,ground:mirrorGround,pose:MIRROR_POSE,reach:12})),...Object.entries({...FOREST_WONDERS,...FOREST_CLOSE_UPS}).map(([name,plan])=>({name:`forest ${name}`,plan,ground:forestGround,pose:FOREST_POSE,reach:16})),...Object.entries({...COTTAGE_WONDERS,...COTTAGE_CLOSE_UPS}).map(([name,plan])=>({name:`cottage ${name}`,plan,ground:cottageGround,pose:COTTAGE_POSE,reach:18})),...Object.entries({...MINE_WONDERS,...MINE_CLOSE_UPS}).map(([name,plan])=>({name:`mine ${name}`,plan,ground:mineGround,pose:MINE_POSE,reach:18})),...Object.entries({...DINNER_WONDERS,...DINNER_CLOSE_UPS}).map(([name,plan])=>({name:`dinner ${name}`,plan,ground:cottageGround,pose:DINNER_POSE,reach:18})),{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
+checkCameraClearance(story.id,[...Object.entries({...GARDEN_WONDERS,...GARDEN_CLOSE_UPS}).map(([name,plan])=>({name:`garden ${name}`,plan,ground:gardenGround,pose:GARDEN_POSE,reach:40})),...Object.entries({...MIRROR_WONDERS,...MIRROR_CLOSE_UPS}).map(([name,plan])=>({name:`mirror ${name}`,plan,ground:mirrorGround,pose:MIRROR_POSE,reach:12})),...Object.entries({...FOREST_WONDERS,...FOREST_CLOSE_UPS}).map(([name,plan])=>({name:`forest ${name}`,plan,ground:forestGround,pose:FOREST_POSE,reach:16})),...Object.entries({...COTTAGE_WONDERS,...COTTAGE_CLOSE_UPS}).map(([name,plan])=>({name:`cottage ${name}`,plan,ground:cottageGround,pose:COTTAGE_POSE,reach:18})),...Object.entries({...MINE_WONDERS,...MINE_CLOSE_UPS}).map(([name,plan])=>({name:`mine ${name}`,plan,ground:mineGround,pose:MINE_POSE,reach:18})),...Object.entries({...DINNER_WONDERS,...DINNER_CLOSE_UPS}).map(([name,plan])=>({name:`dinner ${name}`,plan,ground:cottageGround,pose:DINNER_POSE,reach:18})),...Object.entries({...WORKSHOP_WONDERS,...WORKSHOP_CLOSE_UPS}).map(([name,plan])=>({name:`workshop ${name}`,plan,ground:workshopGround,pose:WORKSHOP_POSE,reach:16})),{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
 test('the princess waits for Play, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0),find=name=>scene.scene.getObjectByName(name);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
@@ -171,7 +171,7 @@ test('the Queen enchants an apple, changes costume through magical particles and
  const queen=find('The Queen'),traveller=find('Disguised Queen'),apple=find('Magic apple stage'),swirl=find('Disguise magical swirl'),bubbles=find('Cauldron rising bubbles'),halo=find('Apple magic halo');
  const frame=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
  assert.ok(find('Workshop front wall wireframe')&&find('Queen secret workshop')&&find('Woven apple basket'));
- assert.equal(scene.tapTargets.map(t=>t.id).join(','),'queen,magic-cauldron,enchanted-apple,workshop-book');
+ assert.equal(scene.tapTargets.map(t=>t.id).join(','),'queen,magic-cauldron,enchanted-apple,workshop-book,hand-mirror,raven');
  const matrix=new THREE.Matrix4(),later=new THREE.Matrix4();
  for(let repeat=0;repeat<2;repeat++){
    scene.reset();assert.ok(!queen.visible&&traveller.visible&&!swirl.visible);
@@ -179,11 +179,14 @@ test('the Queen enchants an apple, changes costume through magical particles and
    assert.notDeepEqual(matrix.elements,later.elements);
    frame(5.8);assert.ok(!swirl.visible&&traveller.visible);assert.ok(Math.abs(apple.position.x-(BASKET.x+.06))<.02);
  }
- const target=scene.tapTargets.find(t=>t.id==='magic-cauldron');assert.ok(target.cinematic());target.onTap({});
- frame(1.55);assert.ok(queen.visible&&!traveller.visible);frame(4.1);assert.ok(traveller.visible&&!queen.visible&&swirl.visible);
- frame(4.2);assert.equal(target.cinematic(),null);assert.ok(traveller.visible&&!swirl.visible);assert.ok(Math.abs(apple.position.x-(BASKET.x+.06))<.02);
- scene.tapTargets.find(t=>t.id==='enchanted-apple').onTap({});frame(.8);assert.ok(halo.visible);
- const book=find('Magic storybook');scene.tapTargets.find(t=>t.id==='workshop-book').onTap({});frame(1.1);assert.ok(Math.abs(book.rotation.y)>.01);
+ const tap=id=>scene.tapTargets.find(t=>t.id===id),target=tap('magic-cauldron'),her=tap('queen');
+ assert.equal(target.cinematic(),WORKSHOP_WONDERS.apple);target.onTap({});
+ frame(2);assert.ok(Math.abs(apple.position.x-POT.x)<.02);assert.equal(her.cinematic(),null);frame(7);assert.ok(Math.abs(apple.position.x-(BASKET.x+.06))<.02);
+ assert.equal(her.cinematic(),WORKSHOP_WONDERS.disguise);her.onTap({});frame(3);assert.ok(queen.visible&&!traveller.visible);frame(5);assert.ok(traveller.visible&&!queen.visible&&!swirl.visible);
+ assert.ok(!traveller.getObjectByName('Woven apple basket').visible,'the basket stands on the table');
+ tap('enchanted-apple').onTap({});frame(1.9);assert.ok(halo.visible);frame(4);
+ tap('hand-mirror').onTap({});frame(1);assert.ok(find('Snow White in the hand mirror').visible);
+ const book=find('Magic storybook');tap('workshop-book').onTap({});frame(1.1);assert.ok(Math.abs(book.rotation.y)>.01);
  const budget=measureScene(scene.scene);assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));loader.unload();
 });
 
