@@ -227,6 +227,9 @@ async function openStory() {
     const buttons = [...screen?.querySelectorAll('[data-start]') ?? []];
     if (!buttons.length) return Promise.resolve('read');
     for (const button of buttons) button.hidden = false;
+    // Mini games are pages of their own and are not kept offline.
+    const games = screen.querySelector('[data-page="minigames"]');
+    if (games) games.hidden = false;
     // A device without AR learns it here, not after a story has loaded.
     const arCard = buttons.find(button => button.dataset.start === 'ar');
     checkARSupport().then(supported => {
@@ -243,6 +246,11 @@ async function openStory() {
         chosen.abort();
         languageMenu?.close();
         resolve(button.dataset.start);
+      }, { signal: chosen.signal });
+      games?.addEventListener('click', event => {
+        const offlineNow = navigator.onLine === false;
+        games.querySelector('.startup-note').hidden = !offlineNow;
+        if (offlineNow) event.preventDefault();
       }, { signal: chosen.signal });
     });
   }

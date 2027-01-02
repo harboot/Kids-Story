@@ -10,7 +10,8 @@ objects to see them react. The one exception is the puzzle on a closing page ([d
 - Landscape and portrait are both supported. UI words come from `core/i18n.js` (`core/lang/en.js` and `id.js`, same keys): never write UI text in code or only in `index.html`. Story text is English in `metadata.js` and `reading.js`; every story has every language (a test checks it): a translation is `stories/<id>/lang/<code>.js`, listed as `translations` in the story's `index.js`, with its gallery title in `stories/titles.js` (`core/story-text.js`). Change a translation with its English text. English is the first language of every reader (user, 2026-12-24). Readers change it with the language button on the homepage (saved on the device); `?lang=id` opens a link in Indonesian.
   Optional recorded narration is explicitly downloaded per language; device speech is not used for Watch.
 - The app opens with an intentional branded welcome screen: a returning reader can tap Start Reading immediately while update checks/downloads run in the background; a first installation waits for the verified cache (or offers online reading after failure). There is no automatic dismissal. A deep link still opens the requested story after Start Reading.
-- The welcome screen is also the homepage (user, 2026-12-27): Start Reading, Puzzle, AR and Coloring. The last three open
+- The welcome screen is also the homepage (user, 2026-12-27): Start Reading (the main menu, always the largest card; user, 2027-01-02), Puzzle, AR, Coloring and Mini Games
+  (opens the game's page, [docs/MINIGAMES.md](docs/MINIGAMES.md)). Puzzle, AR and Coloring open
   Choose Story with only the stories in `stories/activities.js` (a card opens the puzzle, AR or drawing at once; closing
   it returns to the list). A story that gains Puzzle, AR or Coloring is added there (a test checks it). The house on Choose
   Story goes back to the homepage.

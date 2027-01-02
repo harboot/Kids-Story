@@ -11,13 +11,13 @@ document.title=t('faucet.title')+' | HARBOOT';
 const $=id=>document.getElementById(id);
 const canvas=$('picture'), game=$('game'), cover=$('cover'), start=$('start'), timer=$('timer'), fill=$('fill'), gauge=$('gauge');
 const state=createFaucetGame();
-const sound=$('sound'), soundImage=sound.querySelector('img');
+const sound=$('sound');
 let muted=false, audio=null, noiseGain=null, masterGain=null, lost=false;
 let masterVolume=.96;
 try { muted=localStorage.getItem('kids-story-muted')==='1';const v=localStorage.getItem('kids-story-volume');if(v!==null&&Number.isFinite(Number(v))) masterVolume=Math.max(0,Math.min(1,Number(v)/100)); } catch {}
 function updateSound(){
-  soundImage.src=muted?'../../assets/icons/story/sound-muted.webp':'../../assets/icons/story/sound-on.webp';
-  sound.setAttribute('aria-label',t(muted?'sound.unmute':'sound.mute'));
+  const words=t(muted?'sound.unmute':'sound.mute');
+  sound.setAttribute('aria-pressed',String(muted));sound.setAttribute('aria-label',words);sound.title=words;
   if(masterGain)masterGain.gain.setTargetAtTime(muted?0:masterVolume,audio.currentTime,.04);
 }
 function enableAudio(){
@@ -64,7 +64,7 @@ sound.addEventListener('click',()=>{muted=!muted;if(!muted)enableAudio();updateS
 function fail(){
   lost=true;cover.hidden=false;$('how').hidden=true;$('skip').hidden=true;$('hand').hidden=true;$('medal').textContent='💧';
   $('heading').textContent=t('faucet.title');$('message').textContent=t('display.failed');
-  $('steps').hidden=true;start.disabled=true;waterSound(0);
+  start.disabled=true;waterSound(0);
 }
 try {
   const renderer=new THREE.WebGLRenderer({canvas,antialias:nativeAntialias({touch:matchMedia('(pointer:coarse)').matches,nativeRatio:devicePixelRatio,width:canvas.clientWidth,height:canvas.clientHeight,memory:navigator.deviceMemory,cores:navigator.hardwareConcurrency}),powerPreference:'high-performance'});
@@ -73,7 +73,7 @@ try {
   // refresh; water effects never cast shadows.
   const {scene,faucets,reset,update,effect}=buildFaucetScene(THREE);
   renderer.shadowMap.needsUpdate=true;
-  const camera=new THREE.PerspectiveCamera(FOV,1,.5,220),hand=$('hand'),count=$('count'),caption=$('caption'),skip=$('skip');
+  const camera=new THREE.PerspectiveCamera(FOV,1,.5,220),hand=$('hand'),count=$('count'),caption=$('watch-caption'),skip=$('skip');
   const calm=matchMedia('(prefers-reduced-motion:reduce)');
   // What the scene draws: the game itself, or the water and faucets of a film.
   const show={water:.08,levels:[0,0,0,0]};
@@ -144,7 +144,7 @@ try {
     state.start();reset();ending=null;game.dataset.phase='play';syncHud();
   }
   function showResult(){
-    cover.hidden=false;cover.dataset.result=state.state;$('steps').hidden=true;$('how').hidden=false;
+    cover.hidden=false;cover.dataset.result=state.state;$('how').hidden=false;
     $('medal').textContent=state.state==='won'?'⭐ ⭐ ⭐':'💦';
     $('heading').textContent=t(state.state==='won'?'faucet.won':'faucet.lost');
     $('message').textContent=t(state.state==='won'?'faucet.stopped':'faucet.again',{count:state.stopped});
