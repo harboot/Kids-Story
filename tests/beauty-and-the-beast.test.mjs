@@ -5,11 +5,11 @@ import story from '../stories/beauty-and-the-beast/index.js';
 import {VILLAGE_POSE,VILLAGE_REPLAY,villageGround,VILLAGE_LAYOUT,VILLAGE_FILM} from '../stories/beauty-and-the-beast/village-scene.js';
 import {checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,buildScene,measureScene,measurePlace} from './helpers/story-checks.mjs';
 import {checkFilms} from './helpers/watch-checks.mjs';
-checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|luminous-flowers|rose|hay-cart|cat|owl|windmill|skiff|brass-bloom|estate-gate|road-lantern|swallows|morning-birds|morning-dew|cricket|squirrel|globe|atlas|ladder|seeds|robins|wheel|stars)$/,retap:true});
+checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|luminous-flowers|rose|hay-cart|cat|owl|windmill|skiff|brass-bloom|estate-gate|road-lantern|swallows|morning-birds|morning-dew|cricket|squirrel|globe|atlas|ladder|snowman|seeds|robins|wheel|stars)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
-checkFilms(story,{'the-broken-spell':{ground:finaleGround,hero:'Beast'},'the-last-petal':{ground:forestGround,hero:'Belle'},'the-royal-dance':{ground:roomGround,hero:'Beast'},'a-day-together':{ground:forestGround,hero:'Beast'},'a-growing-friendship':{ground:palaceGround,hero:'Beast'},'the-enchanted-castle':{ground:palaceGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:gardenGround,hero:'Beast'},'lost-in-the-forest':{ground:trailGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
+checkFilms(story,{'the-broken-spell':{ground:finaleGround,hero:'Beast'},'the-last-petal':{ground:forestGround,hero:'Belle'},'the-royal-dance':{ground:roomGround,hero:'Beast'},'a-day-together':{ground:winterGround,hero:'Beast'},'a-growing-friendship':{ground:palaceGround,hero:'Beast'},'the-enchanted-castle':{ground:palaceGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:gardenGround,hero:'Beast'},'lost-in-the-forest':{ground:trailGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
 /** Plays a scene's film to the end; `inspect(second, find, scene)` runs on every whole second. */
 function playFilm(index,inspect){
   const {scene,loader}=buildScene(story.load().sceneFactories,index),find=name=>scene.scene.getObjectByName(name);
@@ -190,13 +190,27 @@ test('A tap on the Beast: the whale leaves the atlas, swims round and goes home'
 });
 
 checkColorMerge(story,'a-day-together');
-test('Robins land, greet Beast and return to the rowan',()=>watchScene(6,(t,find)=>{
-  const flock=find('Winter robins');
-  assert.equal(find('Rowan berry cluster').parent.name,'Berry branch -1');
-  if(t===15||t===69)assert.ok(flock.position.x<-3);
-  if(t===0||t===37)assert.ok(flock.position.y<1.6);
-  if(t===44)assert.ok(find('Robin 1').position.y>.6);
-}));
+import {WINTER_POSE,WINTER_REPLAY,WINTER_FILM,WINTER_LAYOUT,winterGround} from '../stories/beauty-and-the-beast/winter-scene.js';
+checkCameraClearance(story.id,[{name:'Winter garden',plan:WINTER_REPLAY,pose:WINTER_POSE,ground:winterGround,reach:15}]);
+test('Robins land, one sits on the Beast’s paw, then comes the snowman and a snowball on his own head',()=>{
+  const F=WINTER_FILM,L=WINTER_LAYOUT,far=(a,b)=>a.position.distanceTo(b.position);
+  playFilm(6,(t,find)=>{
+    const robin=find('Robin 1'),second=find('Robin 2'),beast=find('Beast'),man=find('Horned snowman'),ball=find('Rolling snowball'),hat=find('Snow on his head');
+    if(t===F.seeds)assert.ok(robin.position.x<-2&&!man.visible);
+    if(t===F.birds+5)assert.ok(second.position.y<1.5&&Math.abs(second.position.x)<1.2);
+    if(t===F.paw+4)assert.ok(flat(robin,beast)<1.3&&robin.position.y>1,'on his paw');
+    if(t===F.roll+6)assert.ok(ball.visible&&ball.scale.x>.6);
+    if(t===F.man+6)assert.ok(man.visible&&find('Snowman horns').visible&&!ball.visible);
+    if(t===F.oops+2)assert.ok(ball.position.y>2.9&&!hat.visible);
+    if(t===F.happy)assert.ok(!ball.visible&&hat.visible&&hat.position.y>2);
+    if(t===0)assert.ok(man.visible&&!hat.visible&&flat(beast,{position:L.beast})<.02);
+  });
+});
+test('A tap on the Beast: a robin visits his paw and flies back to the tray',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,6),find=name=>scene.scene.getObjectByName(name),run=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
+  scene.tapTargets.find(t=>t.id==='beast').onTap({});run(4);assert.ok(flat(find('Robin 1'),find('Beast'))<1.3);run(6);assert.ok(find('Robin 1').position.z<-1.5);
+  const stats=measureScene(scene.scene);assert.ok(stats.meshes<=700&&stats.triangles<=500000,JSON.stringify(stats));loader.unload();
+});
 
 checkColorMerge(story,'the-royal-dance');
 test('Dance partners circle twice, separate and wave goodbye',()=>watchScene(7,(t,find)=>{

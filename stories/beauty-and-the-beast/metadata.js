@@ -97,15 +97,19 @@ export const scenes=Object.freeze([Object.freeze({
   ]
 }),Object.freeze({id:'a-day-together',
   "title": "A Day Together",
-  "text": "Snow covered the castle garden. Belle and the Beast watched little birds swoop down to a feeder, then danced in the falling snow.",
+  "text": "Snow! Belle and the Beast fed the robins, built a snowman with horns, and threw snowballs until the biggest one fell on the Beast’s own head.",
   "narration": [
-    "By morning, snow had covered every path.",
-    "Belle spotted a little red breast in the branches.",
-    "“Let’s give them room,” she whispered.",
-    "The birds swooped down for seeds.",
-    "One fluttered so close that the Beast bowed to it.",
-    "Belle spun around, and the Beast copied her.",
-    "They waved as the flock flew home."
+    "One morning, the whole garden was white with snow.",
+    "“Come out and play!” called Belle.",
+    "“Shh… look! A little robin in the tree.”",
+    "They put out some seeds, and waited very quietly.",
+    "Down came the robins: one, two, three, four, five!",
+    "And one of them landed right on the Beast’s paw!",
+    "Next they rolled a big, round snowball.",
+    "It became a snowman… with horns, just like the Beast!",
+    "Belle threw a tiny snowball. Puff!",
+    "The Beast lifted a huge one… and it fell on his own head!",
+    "They laughed all day long. Winter had never been so warm."
   ]
 }),Object.freeze({id:'the-royal-dance',
   "title": "The Royal Dance",
