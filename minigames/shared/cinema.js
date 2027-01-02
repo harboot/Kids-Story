@@ -67,3 +67,34 @@ export function createCinema(camera, { films: FILMS, poses, onCue = () => {}, on
     get kind() { return kind; }, get time() { return time; },
   };
 }
+
+/**
+ * A tap moves the camera closer to what was tapped, by `amount` of the way (0.2 is 20%), holds, and eases
+ * back. The camera does not turn, so the tapped thing stays under the finger. Taps in a row
+ * keep it close instead of shaking it. Add `offset` to the camera's own position every frame.
+ */
+export function createPush({ amount = .2, hold = .45, near = 14, back = 4.5, calm = () => false } = {}) {
+  const offset = { x: 0, y: 0, z: 0 }, goal = { x: 0, y: 0, z: 0 };
+  let left = 0;
+  return {
+    offset,
+    /** `point` is what was tapped, `from` the camera's own position without the push. */
+    to(point, from) {
+      if (calm()) return;
+      for (const axis of ['x', 'y', 'z']) goal[axis] = (point[axis] - from[axis]) * amount;
+      left = hold;
+    },
+    /** True while the camera is away from its own position, and once more when it is back. */
+    update(dt) {
+      const away = offset.x || offset.y || offset.z;
+      if (!away && left <= 0) return false;
+      left -= dt;
+      const k = 1 - Math.exp(-dt * (left > 0 ? near : back));
+      for (const axis of ['x', 'y', 'z']) offset[axis] += ((left > 0 ? goal[axis] : 0) - offset[axis]) * k;
+      if (left <= 0 && Math.hypot(offset.x, offset.y, offset.z) < .004) offset.x = offset.y = offset.z = 0;
+      return true;
+    },
+    release() { left = 0; },
+    reset() { left = offset.x = offset.y = offset.z = 0; },
+  };
+}

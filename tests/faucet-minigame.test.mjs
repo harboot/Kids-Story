@@ -5,8 +5,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createFaucetGame, ROUND_SECONDS, STARS } from '../minigames/faucet/game.js';
 import { buildFaucetScene } from '../minigames/faucet/scene.js';
 import { GROUND, WALL } from '../minigames/faucet/room.js';
-import { applyPose, createCinema as createPlayer, FOV } from '../minigames/shared/cinema.js';
-import { demoAt, DEMO, FILMS, handAt, poses, TAPS } from '../minigames/faucet/cinema.js';
+import { applyPose, createCinema as createPlayer, createPush, FOV } from '../minigames/shared/cinema.js';
+import { demoAt, DEMO, FILMS, handAt, poses, TAP_PUSH, TAPS } from '../minigames/faucet/cinema.js';
 import { SOUND_RATE } from '../minigames/shared/synth.js';
 import { BATH_TIME, renderRoom, SOUNDS } from '../minigames/faucet/sounds.js';
 import { createFaucetAudio, waterMix } from '../minigames/faucet/audio.js';
@@ -175,6 +175,32 @@ test('a full sink spills over during play, and the floor dries once the faucets 
   run([0, 0, 0, 0], .8, 2); assert.ok(!sheet.visible && puddle.visible);
   run([0, 0, 0, 0], .1, 9); assert.ok(!puddle.visible);
   world.reset();
+});
+
+test('a tap brings the camera closer, with every faucet still in reach, and lets go again', () => {
+  for (const [screen, aspect] of Object.entries(SCREENS)) for (const { anchor } of world.faucets) {
+    const push = createPush({ amount: TAP_PUSH });
+    look(aspect, 'play');
+    const home = camera.position.clone(), before = anchor.clone().project(camera), far = home.distanceTo(anchor);
+    assert.equal(push.update(.016), false);
+    // Three taps in a row: it settles close, without going back in between.
+    let last = 0;
+    for (let i = 0; i < 60; i++) {
+      if (i % 20 === 0) push.to(anchor, home);
+      push.update(1 / 60);
+      const gone = Math.hypot(push.offset.x, push.offset.y, push.offset.z);
+      assert.ok(gone >= last - 1e-9); last = gone;
+    }
+    camera.position.copy(home).add(push.offset); camera.updateMatrixWorld();
+    assert.ok(Math.abs(camera.position.distanceTo(anchor) / far - (1 - TAP_PUSH)) < .01);
+    const at = anchor.clone().project(camera);
+    assert.ok(Math.hypot(at.x - before.x, at.y - before.y) < .01, `${screen}: the tapped faucet stays under the finger`);
+    for (const other of world.faucets) { const p = other.anchor.clone().project(camera); assert.ok(Math.abs(p.x) < .95 && Math.abs(p.y) < .95, `${screen}: ${p.x}, ${p.y}`); }
+    let frames = 0; while (push.update(1 / 60)) frames++;
+    assert.ok(frames < 150 && push.offset.x === 0 && push.offset.z === 0);
+  }
+  const still = createPush({ calm: () => true });
+  still.to(world.faucets[0].anchor, camera.position); assert.equal(still.update(.1), false);
 });
 
 test('every caption has words in both languages', () => {
