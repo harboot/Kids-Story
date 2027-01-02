@@ -4,12 +4,14 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { LAB, codeSpot, createLab, labGround } from './lab.js';
+import { IT_FILM } from './it-watch.js';
+import { createFilmClock, createJobFilm } from './job-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { createPet } from './pets.js';
@@ -34,19 +36,6 @@ export const IT_STEPS = Object.freeze({ oh: [1.7, 2.7], type: [2.9, 5.2], code: 
 const S = IT_STEPS;
 export const itGround = labGround;
 export const IT_POSE = Object.freeze({ position: [.9, 3.3, 9.6], target: [.3, 2, 0], turnLimit: .7 });
-export const IT_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 5.2, 4.6], angle: .12, distance: 16, height: .6 }, // the lab from outside
-    { t: 2, look: [1.7, 1.1, 1.7], angle: .12, distance: 6.2, height: 1.2 }, // round and round
-    { t: 3.3, look: [.8, 1.7, -.3], angle: -.1, distance: 5.6, height: .8 }, // she types
-    { t: 5.2, look: [2.3, 2.7, -1], angle: -.05, distance: 6.2, height: .4 }, // the code
-    { t: 6.8, look: [.6, 2, 0], angle: .12, distance: 4.8, height: .4 }, // a bug!
-    { t: 8.3, look: [1.5, 2.4, -.8], angle: .05, distance: 6.6, height: .7 }, // it fits
-    { t: 10, look: [2.6, 1.2, 1], angle: .05, distance: 6, height: 1 }, // green light
-    { t: 12, look: [1.3, 1.5, .6], angle: .1, distance: 6.6, height: 1.1 },
-  ],
-});
 export const IDEAS = Object.freeze({ order: Object.freeze(['dance', 'rocket', 'print']), type: Object.freeze([.3, 1.3]),
   dance: Object.freeze({ end: 6.6, swap: [1.1, 2.3], play: [2.2, 5.2] }), rocket: Object.freeze({ end: 8, fly: [1.9, 7] }), print: Object.freeze({ end: 7, clear: [.2, .9], print: [1.3, 4], hop: [4.3, 5.8] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
@@ -58,8 +47,8 @@ export const IDEA_CINEMATICS = Object.freeze({
 const HAND = Object.freeze([-1.7, -.1, -.4, 0]); // the hand she holds out to the bug
 const lerp = (a, b, k) => a + (b - a) * k, lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
-export function createItScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'it-engineer'), ...IT_POSE, renderScene: scene, intro: IT_INTRO });
+export function createItScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'it-engineer'), ...IT_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x3a4a8c, fog: [26, 90], fogColor: 0x4a4a8a, hemisphere: [0xf4f4ff, 0x9a90c0, 2.1], sun: { color: 0xffeed8, intensity: 1.5, position: [-4, 9, 9] } });
   const sky = addSky(THREE, scene, { top: 0x101c4c, mid: 0x2c3c80, horizon: 0x7a64a8, sun: { direction: [-.45, .62, -.6], color: 0xfff6d8, size: 5 }, clouds: { color: 0x7a80b8, emissive: 0x2a3060 } });
@@ -71,7 +60,7 @@ export function createItScene({ THREE, scene, audio, reducedMotion = () => false
   const [sx, sy] = LAB.screen, round = createPathMover([[sx, sy, LAB.back + .4], [-4, 4, -2.4], [-4.1, 3.7, .6], [-2.2, 3.5, 2.4], [1, 3.5, 2.7], [3.6, 3.8, 1.4], [4.2, 4.1, -.8], [2.6, 4.4, -2.8], [0, 4.2, -3.6], [sx, sy, LAB.back + .4]], { smoothing: 1 });
 
   const sitDown = () => { coder.travel.sit = 1; coder.travel.weight = 1; };
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); sitDown(); settled(); } });
+  const clock = createFilmClock({ settle: S.settle, onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); sitDown(); settled(); } });
   const idea = createActionClock(Math.max(...IDEAS.order.map(key => IDEAS[key].end)), { onEnd: endIdea }), joining = createJoinIn(crowd);
   const ready = () => clock.settled && !idea.active && !hero.busy;
   let next = 0, now = 'dance', dances = 0, heading = L.hero.yaw, angle = 0, time = 0, flying = 0, printed = 0;
@@ -146,17 +135,20 @@ export function createItScene({ THREE, scene, audio, reducedMotion = () => false
     if (!clock.settled) opening(t, step); else { const n = idea.update(step); joining.update(step); if (idea.active) work(n); }
     for (const thing of [hero, ...crowd, lab, robot, bug, cat, sky, sparkles]) thing.update(step);
   }
-  function reset() {
+  function resetPose() {
     printed = 0; for (const thing of [clock, idea, hero, ...crowd, lab, robot, bug, cat, sky, joining]) thing.reset();
     sparkles.clear(); coder.object.position.y = SEAT; sitDown(); rocket.show(0, 0); hero.aim = [...HAND]; next = dances = angle = time = flying = 0; now = 'dance'; heading = L.type;
     update(0);
   }
+  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(IDEAS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, IT_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.itEngineer, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.itEngineer, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, coder, robot, bug, cat, ...lab.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
+  return { humanView: childrenView([girl, boy], L.eyes), ...done, watch: film };
 }
 const SEAT = -.42; // the coder sinks into the beanbag
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

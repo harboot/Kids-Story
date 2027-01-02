@@ -4,11 +4,13 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { TOY_HATS, childrenView, createChild, createWorker } from './cast.js';
+import { ASTRONAUT_FILM } from './astronaut-watch.js';
+import { createFilmClock, createJobFilm } from './job-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { STATION, createStation, stationGround } from './space-station.js';
@@ -33,19 +35,6 @@ export const astronautGround = stationGround;
 // The camera turns freely every way, over the top too, round the middle of the station. The
 // station is wide, so the path is wider sideways (`freeOrbit`): always near, never inside.
 export const ASTRONAUT_POSE = Object.freeze({ position: [.9, 3.9, 9.8], target: [0, 2, -2.4], freeOrbit: Object.freeze([17, 12, 12]) });
-export const ASTRONAUT_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1.2, -4], angle: 1, distance: 17, height: -.6 }, // the station above the Earth, the sun far behind it
-    { t: 1.8, look: [.2, 1.9, -3.2], angle: -.2, distance: 7.4, height: .7 }, // the hatch opens
-    { t: 3.7, look: [.8, 1.9, .5], angle: -.3, distance: 6.4, height: .8 },
-    { t: 5.2, look: [1.2, 1.9, 1], angle: .05, distance: 5.4, height: .5 }, // mending
-    { t: 7, look: [2.4, 1.3, .4], angle: .15, distance: 9, height: 1.6 }, // the wing unfolds, lights on
-    { t: 9, look: [-4.3, 1.75, -4.4], angle: .16, distance: 5.6, height: .5 }, // a roof at home
-    { t: 11.7, look: [-4.35, 1.75, -4.4], angle: .1, distance: 5.2, height: .4 },
-    { t: 13.2, look: [.1, 1.8, -.5], angle: .1, distance: 10.6, height: 1.6 },
-  ],
-});
 export const WALKS = Object.freeze({ order: Object.freeze(['flip', 'mend', 'call']),
   flip: Object.freeze({ end: 7.2, away: [.2, 1.6], turn: [1.2, 5], home: [5, 6.7] }), mend: Object.freeze({ end: 7.8, fold: [.2, 1.7], mend: [1.9, 3.7], unfold: [4, 5.8] }), call: Object.freeze({ end: 7.6, hats: [1.8, 5.4] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
@@ -58,8 +47,8 @@ export const WALK_CINEMATICS = Object.freeze({
 export const EARTH_CINEMATIC = view(6.4, { t: 1.7, look: [3, -4, -9], angle: -.22, distance: 19, height: 13 }, { t: 4.6, look: [3, -4, -9], angle: -.1, distance: 19, height: 13 });
 const lerp = (a, b, k) => a + (b - a) * k, mix = (a, b, k) => a.map((n, i) => lerp(n, b[i], k)), MEND_YAW = Math.PI / 2, REST_YAW = .1;
 
-export function createAstronautScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'astronaut'), ...ASTRONAUT_POSE, framing: { far: SKY.view }, renderScene: scene, intro: ASTRONAUT_INTRO });
+export function createAstronautScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'astronaut'), ...ASTRONAUT_POSE, framing: { far: SKY.view }, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0x0e1644, hemisphere: [0xe8f0ff, 0x5a78b8, 1.9], sun: { color: 0xfff4dc, intensity: 2.3, position: [-9, 8, 8] } });
   const sound = createStorySound(audio), space = createSpace(THREE, scene, kit, { sound }), station = createStation(THREE, scene, kit, { sound });
@@ -68,7 +57,7 @@ export function createAstronautScene({ THREE, scene, audio, reducedMotion = () =
   const sparkles = createSparkles(THREE, scene, { count: 44, fog: false }), spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, spread = 1) => { Object.assign(spot, { x, y, z }); sparkles.emit(spot, { amount: 12, spread, tint }); }, back = new THREE.Vector3();
   const [bx, by, bz] = STATION.box, W = STATION.wing;
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); settled(); } });
+  const clock = createFilmClock({ settle: S.settle, onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); settled(); } });
   const walk = createActionClock(Math.max(...WALKS.order.map(key => WALKS[key].end)), { onEnd() { resetTravel(hero.travel); joining.rest(); settled(); } }), joining = createJoinIn(crowd);
   const ready = () => clock.settled && !walk.active && !hero.busy;
   let next = 0, now = 'flip', heading = 0, time = 0, where = [...L.hero], pitch = 0, hat = LAST;
@@ -124,17 +113,20 @@ export function createAstronautScene({ THREE, scene, audio, reducedMotion = () =
     for (const thing of [hero, ...crowd, space, station, sparkles]) thing.update(step);
     hero.object.position.y = -L.waist; float.updateMatrix(); back.set(0, .1, -.42).applyMatrix4(float.matrix); station.tie(back.x, back.y, back.z);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, walk, hero, ...crowd, space, station, joining]) thing.reset();
     girl.object.position.y = boy.object.position.y = STATION.roof; crew.object.position.y = STATION.deck; sparkles.clear(); settled(); next = time = 0; now = 'flip'; heading = 0;
     update(0);
   }
+  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(WALKS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, ASTRONAUT_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
   const [earth, ...things] = space.targets;
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.astronaut, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.astronaut, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, crew, ...things, ...station.targets].map(targetOf), { ...targetOf(earth), cinematic: () => EARTH_CINEMATIC },
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
+  return { humanView: childrenView([girl, boy], L.eyes), ...done, watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

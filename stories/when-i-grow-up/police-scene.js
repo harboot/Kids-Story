@@ -4,12 +4,14 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, createStoryTap, hold, smooth, span } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { CROSSROADS, createCrossroads, createDucks, createTraffic, crossGround } from './crossroads.js';
+import { POLICE_FILM } from './police-watch.js';
+import { createFilmClock, createJobFilm } from './job-film.js';
 import { metadata } from './metadata.js';
 import { addSky } from './sky.js';
 import { createVehicle } from './vehicles.js';
@@ -30,24 +32,12 @@ export const POLICE_STEPS = Object.freeze({ whistle: [1.6, 2.7], stop: [2.6, 9.6
 const S = POLICE_STEPS;
 export const policeGround = crossGround;
 export const POLICE_POSE = Object.freeze({ position: [1.1, 3.4, 8.6], target: [-.3, 1.35, .6], orbitGround: crossGround, lookUpLimit: 55 });
-export const POLICE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, .8, 0], angle: .75, distance: 11, height: 7.6 }, // the busy crossroads
-    { t: 2.1, look: [0, 1.8, 0], angle: .35, distance: 5, height: .7 }, // the whistle
-    { t: 4, look: [0, 1.6, .2], angle: .1, distance: 7.4, height: 1.5 }, // everybody stops
-    { t: 6, look: [-3, 1.1, .8], angle: .3, distance: 7.2, height: 1.5 }, // the children
-    { t: 8, look: [3.2, .9, 1.6], angle: -.15, distance: 6.4, height: 1.5 }, // the ducks
-    { t: 10.2, look: [-5.8, 1.15, 3.9], angle: .35, distance: 5, height: .9 }, // found!
-    { t: 12, look: [-1.6, 1.4, 1.4], angle: .2, distance: 7, height: 1.5 },
-  ],
-});
 export const CROSSING = Object.freeze({ whistle: [.1, 1.1], stop: [.9, 7.6], ducks: [2.6, 7.4], wave: [7.6, 8.5], end: 9.2 });
 export const CROSSING_CINEMATIC = Object.freeze({ duration: 9.2, fromPose: true, absolute: true,
   keys: [{ t: 1.2, look: [0, 1.7, .1], angle: .2, distance: 6.4, height: 1 }, { t: 4.6, look: [2.4, 1.1, .8], angle: -.05, distance: 7.4, height: 1.8 }, { t: 7.4, look: [1.6, 1.2, .4], angle: 0, distance: 7.6, height: 1.8 }] });
 
-export function createPoliceScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'police'), ...POLICE_POSE, renderScene: scene, intro: POLICE_INTRO });
+export function createPoliceScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'police'), ...POLICE_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xbfe6fa, fog: [36, 98], fogColor: 0xdcf0f6, hemisphere: [0xffffff, 0x9aa890, 2.2], sun: { color: 0xfff6e0, intensity: 2.3, position: [5, 11, 8] } });
   const sky = addSky(THREE, scene, { top: 0x2f8ae6, mid: 0x86ccf6, horizon: 0xe2f5fb, sun: { direction: [.6, .75, -.6], color: 0xfff6c0, size: 4 } });
@@ -69,8 +59,7 @@ export function createPoliceScene({ THREE, scene, audio, reducedMotion = () => f
   ];
   hero.object.position.y = CROSSROADS.stand;
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(),
-    onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); lost.expression = 'smile'; ducks.lead = ducks.south; ducks.walking = 0; traffic.hold = false; } });
+  const clock = createFilmClock({ settle: S.settle, onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); lost.expression = 'smile'; ducks.lead = ducks.south; ducks.walking = 0; traffic.hold = false; } });
   const crossing = createActionClock(CROSSING.end, { onEnd() { resetTravel(hero.travel); ducks.walking = 0; ducks.lead = from + half; traffic.hold = false; } });
   const story = createStoryTap({ plan: CROSSING_CINEMATIC, ready: () => clock.settled && !crossing.active && !hero.busy, playing: () => crossing.active,
     start() { from = ducks.lead; crossing.start(); }, react() { if (crossing.active) sound('hello'); else hero.onTap(); } });
@@ -120,17 +109,20 @@ export function createPoliceScene({ THREE, scene, audio, reducedMotion = () => f
     town.stop = traffic.hold ? 1 : 0;
     for (const thing of [hero, ...crowd, ducks, traffic, ...parked, town, sky, sparkles]) thing.update(step);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, crossing, story, hero, ...crowd, ducks, traffic, ...parked, town, sky]) thing.reset();
     hero.object.position.y = CROSSROADS.stand; sparkles.clear(); from = ducks.south;
     update(0);
   }
+  const film = createJobFilm({ clock, resetPose, actions: { story: story.onTap, hero: hero.onTap }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, POLICE_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.police, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.police, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, mum, lost, taxi, lorry, van, car, ...parked, ...town.targets].map(targetOf),
     { ...targetOf(ducks), onTap() { ducks.onTap(); } },
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
+  return { humanView: childrenView([girl, boy], L.eyes), ...done, watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

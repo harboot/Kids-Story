@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -12,6 +12,8 @@ import { childrenView, createChild, createWorker } from './cast.js';
 import { createCrops, createSpray } from './crops.js';
 import { FARM, createFarm, crowing, farmGround } from './farm.js';
 import { TRACTOR_SEAT, createCow, createHens, createTractor } from './farm-life.js';
+import { FARMER_FILM } from './farmer-watch.js';
+import { createFilmClock, createJobFilm } from './job-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { createPet } from './pets.js';
@@ -33,19 +35,6 @@ export const FARMER_STEPS = Object.freeze({ crow: .3, sow: [1.7, 4.8], seeds: [1
 const S = FARMER_STEPS;
 export const farmerGround = farmGround;
 export const FARMER_POSE = Object.freeze({ position: [.9, 3.7, 10.2], target: [.2, 1.5, 0], turnLimit: .85 });
-export const FARMER_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-2.1, 1.7, -2.4], angle: .25, distance: 6, height: .5 }, // cock-a-doodle-doo
-    { t: 1.5, look: [-1, 2.2, -2], angle: .1, distance: 13, height: 3 }, // the whole farm
-    { t: 3, look: [2.8, 1.2, 1.8], angle: .1, distance: 6.4, height: 1.2 }, // sowing
-    { t: 5, look: [.2, 1.5, .1], angle: 0, distance: 6, height: .8 }, // watering
-    { t: 6.8, look: [3, .5, .6], angle: .1, distance: 5.4, height: .9 }, // down with the seedlings
-    { t: 9.6, look: [3, 1.5, -1], angle: -.1, distance: 7.6, height: .9 }, // up with the maize
-    { t: 11.4, look: [-1.8, 1.4, -2], angle: .1, distance: 9.4, height: 1.8 }, // the harvest comes home
-    { t: 13, look: [-.5, 1.6, -.2], angle: .1, distance: 6.4, height: 1 },
-  ],
-});
 export const CHORES = Object.freeze({ order: Object.freeze(['water', 'harvest', 'feed']),
   water: Object.freeze({ end: 8.2, clear: [.2, 1], pour: [1, 3], rain: [1.4, 3.6], grow: [3, 6.4] }), harvest: Object.freeze({ end: 8.4, pick: [1, 4.2], clear: [4.5, 5.1], grow: [5, 7.6] }), feed: Object.freeze({ end: 7.4, throw: [.5, 3], run: [.8, 5] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
@@ -57,8 +46,8 @@ export const CHORE_CINEMATICS = Object.freeze({
 const CAN = Object.freeze([-1.05, -.1, -.45, .3]), clamp = v => Math.max(0, Math.min(1, v)); // the arm that holds the can (see `reach` in people.js)
 const lerp = (a, b, k) => a + (b - a) * k, lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
-export function createFarmerScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farmer'), ...FARMER_POSE, renderScene: scene, intro: FARMER_INTRO });
+export function createFarmerScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farmer'), ...FARMER_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xd4ecf4, fog: [40, 100], fogColor: 0xf0eed8, hemisphere: [0xffffff, 0xa8a07c, 2.1], sun: { color: 0xffecc0, intensity: 2.3, position: [-6, 10, 9] } });
   const sky = addSky(THREE, scene, { top: 0x3f9ae8, mid: 0xa4d8f4, horizon: 0xffe4b4, sun: { direction: [-.42, .3, -.8], color: 0xfff0a0, size: 6 } });
@@ -71,7 +60,7 @@ export function createFarmerScene({ THREE, scene, audio, reducedMotion = () => f
   const walk = createPathMover(L.sow);
 
   const sitDown = () => { hand.travel.sit = 1; };
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); settled(); } });
+  const clock = createFilmClock({ settle: S.settle, onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); settled(); } });
   const chore = createActionClock(Math.max(...CHORES.order.map(key => CHORES[key].end)), { onEnd() { resetTravel(hero.travel); joining.rest(); settled(); } }), joining = createJoinIn(crowd);
   const ready = () => clock.settled && !chore.active && !hero.busy;
   let next = 0, now = 'water', heading = 0, pouring = 0, sowing = 0;
@@ -130,16 +119,19 @@ export function createFarmerScene({ THREE, scene, audio, reducedMotion = () => f
     const yaw = hero.object.rotation.y, ahead = [Math.sin(yaw), Math.cos(yaw)]; hero.gear.tip.getWorldPosition(tip); water.update(step, pouring, tip, [ahead[0] * .9, ahead[1] * .9], .5, .12);
     hero.joint('rightWrist').getWorldPosition(tip); const throwing = clock.settled ? ahead : [-.4, -1]; seeds.update(step, sowing, tip, throwing.map(v => v * 1.3), .6, .35);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, chore, hero, ...crowd, farm, crops, tractor, dog, cow, hens, sky, joining, water, seeds]) thing.reset();
     sparkles.clear(); hand.object.position.y = .28; settled(); next = 0; now = 'water'; heading = -Math.PI / 2; hero.aim = [...CAN];
     update(0);
   }
+  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(CHORES.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, FARMER_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.farmer, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.farmer, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, hand, tractor, dog, cow, hens, ...farm.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
+  return { humanView: childrenView([girl, boy], L.eyes), ...done, watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

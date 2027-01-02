@@ -10,7 +10,7 @@ export const storyActivities = Object.freeze({
     'aladdin', 'cinderella', 'beauty-and-the-beast', 'snow-white', 'flying-monkey',
     'malin-kundang', 'danau-toba', 'prambanan', 'monkey-king', 'nezha', 'thor',
     'dinosaur-world', 'seed-to-rice', 'egg-to-butterfly', 'water-drop', 'apple-journey', 'bees-and-honey',
-    'good-habits', 'nusantara', 'electricity', 'newton', 'columbus', 'leonardo', 'wright-brothers', 'edison', 'armstrong',
+    'when-i-grow-up', 'good-habits', 'nusantara', 'electricity', 'newton', 'columbus', 'leonardo', 'wright-brothers', 'edison', 'armstrong',
   ].map(id => [id, true]))),
   ar: Object.freeze({
     'beauty-and-the-beast': last,

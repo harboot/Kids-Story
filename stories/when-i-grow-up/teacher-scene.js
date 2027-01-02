@@ -4,7 +4,7 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
@@ -12,6 +12,8 @@ import { childrenView, createChild, createWorker } from './cast.js';
 import { createChalk } from './chalk.js';
 import { CLASSROOM, classroomGround, createClassroom } from './classroom.js';
 import { createSpray } from './crops.js';
+import { TEACHER_FILM } from './teacher-watch.js';
+import { createFilmClock, createJobFilm } from './job-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { addSky } from './sky.js';
@@ -33,19 +35,6 @@ export const TEACHER_STEPS = Object.freeze({ bell: [.3, 1.6], enter: [1.2, 3.6],
 const S = TEACHER_STEPS;
 export const teacherGround = classroomGround;
 export const TEACHER_POSE = Object.freeze({ position: [.6, 3.4, 9.6], target: [.2, 1.95, 0], turnLimit: .7 });
-export const TEACHER_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 6.6, 4.6], angle: .1, distance: 17, height: .2 }, // the school and its bell
-    { t: 2, look: [-1.8, 1.7, .6], angle: .15, distance: 8, height: 1.2 }, // good morning
-    { t: 3.8, look: [-.4, 2.2, -2], angle: .12, distance: 6.2, height: .6 }, // chalk on the board
-    { t: 5.7, look: [-.8, 2.4, -2.2], angle: 0, distance: 6, height: .5 },
-    { t: 7.6, look: [0, 2.7, .2], angle: .1, distance: 9.4, height: .6 }, // round the room it flies
-    { t: 9.4, look: [3.2, 1.3, .6], angle: -.12, distance: 5.4, height: .9 }, // the volcano
-    { t: 11, look: [3, 1.4, .5], angle: -.05, distance: 5.4, height: .9 },
-    { t: 12.6, look: [-1.2, 1.6, -.3], angle: .1, distance: 9, height: 1.2 }, // a question
-  ],
-});
 export const LESSONS = Object.freeze({ order: Object.freeze(['draw', 'volcano', 'read']), pictures: Object.freeze(['butterfly', 'fish', 'bird']),
   draw: Object.freeze({ end: 9.2, go: [.2, 1], draw: [1.2, 2.8], back: [3.2, 4.1], fly: [3, 7.8] }), volcano: Object.freeze({ end: 7.2, pour: [.8, 1.9], foam: [1.7, 2.9], fade: [5, 6.7] }), read: Object.freeze({ end: 7, book: [.2, 5.4], open: [.9, 5] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
@@ -57,8 +46,8 @@ export const LESSON_CINEMATICS = Object.freeze({
 const CHALK = Object.freeze([-2.05, .1, -.25, 0]); // the arm that draws (see `reach` in people.js)
 const lerp = (a, b, k) => a + (b - a) * k, lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
-export function createTeacherScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'teacher'), ...TEACHER_POSE, renderScene: scene, intro: TEACHER_INTRO });
+export function createTeacherScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'teacher'), ...TEACHER_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xd8f0fa, fog: [36, 98], fogColor: 0xe6f4f2, hemisphere: [0xffffff, 0xb8ac98, 2.2], sun: { color: 0xfff2d4, intensity: 2, position: [-5, 9, 9] } });
   const sky = addSky(THREE, scene, { top: 0x429ae8, mid: 0xa2d8f6, horizon: 0xf2f6e4, sun: { direction: [-.6, .5, -.6], color: 0xfff4c0, size: 4 } });
@@ -70,7 +59,7 @@ export function createTeacherScene({ THREE, scene, audio, reducedMotion = () => 
   const D = L.drawing, round = createPathMover([[D.x, D.y, D.z + .1], [D.x - .3, D.y + .1, -1.5], [-3.4, 3.2, .1], [-3.2, 3.2, 2.2], [-.6, 3, 3.1], [2.6, 3.1, 2.4], [4.2, 3.4, .2], [3, 3.6, -1.5], [.8, 3.4, -1.3], [D.x + .2, D.y + .1, -1.7], [D.x, D.y, D.z + .1]], { smoothing: 1 });
   const ways = [[girl, L.girl, createPathMover([[-9.6, 0, 2.1], [-5.6, 0, 2.1], [L.girl.x, 0, L.girl.z]])], [boy, L.boy, createPathMover([[-11, 0, 2.1], [-6, 0, 2.1], [L.boy.x, 0, L.boy.z]])]];
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); settled(); } });
+  const clock = createFilmClock({ settle: S.settle, onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); settled(); } });
   const lesson = createActionClock(Math.max(...LESSONS.order.map(key => LESSONS[key].end)), { onEnd() { resetTravel(hero.travel); joining.rest(); settled(); } }), joining = createJoinIn(crowd);
   const ready = () => clock.settled && !lesson.active && !hero.busy;
   let next = 0, now = 'draw', pictures = 0, heading = 0, flying = 0, pouring = 0, stepNow = 0;
@@ -133,16 +122,19 @@ export function createTeacherScene({ THREE, scene, audio, reducedMotion = () => 
     for (const thing of [hero, ...crowd, room, chalk, sky, sparkles]) thing.update(step);
     pupil.joint('rightWrist').getWorldPosition(hand); const [vx, vz] = CLASSROOM.volcano; hand.y -= 1.2; drops.update(step, pouring, hand, [vx - hand.x, vz - hand.z], .06, .25); drops.object.position.y = 1.2;
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, lesson, hero, ...crowd, room, chalk, sky, joining, drops]) thing.reset();
     sparkles.clear(); settled(); next = pictures = flying = 0; now = 'draw'; heading = -.7; hero.aim = [...CHALK];
     update(0);
   }
+  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(LESSONS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, TEACHER_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.teacher, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.teacher, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, pupil, shy, ...room.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
+  return { humanView: childrenView([girl, boy], L.eyes), ...done, watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });

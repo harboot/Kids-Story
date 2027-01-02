@@ -4,12 +4,14 @@ import { createPathMover } from '../../core/path-mover.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { resetTravel } from '../../core/story-travel.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { KITCHEN, createKitchen, kitchenGround } from './kitchen.js';
+import { CHEF_FILM } from './chef-watch.js';
+import { createFilmClock, createJobFilm } from './job-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { createDough, createJuggle, createPizza } from './pizza.js';
@@ -32,19 +34,6 @@ export const CHEF_STEPS = Object.freeze({ bell: [1.3, 2], raise: [1.9, 2.6], tos
 const S = CHEF_STEPS;
 export const chefGround = kitchenGround;
 export const CHEF_POSE = Object.freeze({ position: [.7, 3.4, 9.4], target: [.3, 1.9, 0], turnLimit: .7 });
-export const CHEF_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 5.2, 4.6], angle: -.12, distance: 16, height: .6 }, // the pizzeria from outside
-    { t: 1.9, look: [.3, 1.8, -.2], angle: .05, distance: 6.4, height: .9 },
-    { t: 3.3, look: [.3, 3, -.3], angle: .12, distance: 6.6, height: -.9 }, // up it flies
-    { t: 4.8, look: [.3, 1.6, .1], angle: 0, distance: 5, height: 1.7 },
-    { t: 6.6, look: [.3, 1.5, .2], angle: -.12, distance: 4.6, height: 1.7 }, // toppings
-    { t: 8.9, look: [2.9, 1.6, -1.6], angle: -.2, distance: 6, height: 1 }, // into the oven
-    { t: 10.6, look: [3.1, 1.5, -1.8], angle: -.25, distance: 5.4, height: .9 },
-    { t: 12.5, look: [.3, 1.6, .1], angle: 0, distance: 5.8, height: 1.2 }, // dinner is ready
-  ],
-});
 export const TRICKS = Object.freeze({ order: Object.freeze(['toss', 'picture', 'juggle']), pictures: Object.freeze(['smile', 'heart', 'classic']),
   toss: Object.freeze({ end: 6.4, raise: [.2, 1], first: [1, 2.4], second: [2.7, 4.5], lower: [4.6, 5.4] }), picture: Object.freeze({ end: 6.8, clear: [.4, 1], base: [1.1, 1.7], spread: [1.6, 2.5], fall: [2, 4.4], bake: [4.4, 5.1] }), juggle: Object.freeze({ end: 6.6, air: [.7, 5] }) });
 const view = (duration, ...keys) => Object.freeze({ duration, fromPose: true, absolute: true, keys });
@@ -56,8 +45,8 @@ export const TRICK_CINEMATICS = Object.freeze({
 const UP = 2.17, OUT = .42, lerp = (a, b, k) => a + (b - a) * k; // where his raised hands hold the dough: height, and how far in front of him
 const arc = (t, window, high) => { const u = Math.max(0, Math.min(1, span(t, window))); return high * 4 * u * (1 - u); };
 
-export function createChefScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'chef'), ...CHEF_POSE, renderScene: scene, intro: CHEF_INTRO });
+export function createChefScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'chef'), ...CHEF_POSE, renderScene: scene });
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   setupSceneLighting(THREE, scene, { sky: 0xf4e4cc, fog: [36, 98], fogColor: 0xf6e8d0, hemisphere: [0xfffaf0, 0xc0a488, 2.2], sun: { color: 0xffe6b8, intensity: 2, position: [-5, 9, 9] } });
   const sky = addSky(THREE, scene, { top: 0x4a9ee8, mid: 0xa8d8f4, horizon: 0xffe6c0, sun: { direction: [-.6, .4, -.7], color: 0xfff0b0, size: 5 } });
@@ -69,7 +58,7 @@ export function createChefScene({ THREE, scene, audio, reducedMotion = () => fal
   const toOven = createPathMover([[L.hero.x, 0, L.hero.z], [2.1, 0, -.85], [L.oven[0], 0, L.oven[1]]]);
 
   const sitDown = () => { mum.travel.sit = grandma.travel.sit = 1; };
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !hero.busy || reducedMotion(), onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); settled(); } });
+  const clock = createFilmClock({ settle: S.settle, onSettle() { for (const one of [hero, ...crowd]) resetTravel(one.travel); settled(); } });
   const trick = createActionClock(Math.max(...TRICKS.order.map(key => TRICKS[key].end)), { onEnd() { resetTravel(hero.travel); joining.rest(); settled(); } }), joining = createJoinIn(crowd);
   const ready = () => clock.settled && !trick.active && !hero.busy;
   let next = 0, now = 'toss', drawn = 0, heading = 0, time = 0, spin = 0, stirring = 1;
@@ -136,16 +125,19 @@ export function createChefScene({ THREE, scene, audio, reducedMotion = () => fal
     const calm = helper.busy && (helper.pose('clap') > .02 || helper.pose('wave') > .02 || helper.pose('cheer') > .02) ? 0 : 1; stirring += Math.max(-1.2 * step, Math.min(1.2 * step, calm - stirring)); helper.travel.reach = .9 * smooth(stirring); helper.aim = [-2.03 + .05 * Math.sin(time * 3), .54 + .09 * Math.cos(time * 3), -.22, .77];
     for (const thing of [hero, ...crowd, kitchen, pizza, sky, sparkles]) thing.update(step);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, trick, hero, ...crowd, kitchen, pizza, sky, joining]) thing.reset();
     sparkles.clear(); mum.object.position.y = -.4; grandma.object.scale.setScalar(1.04); grandma.object.position.y = -.36; settled(); next = drawn = heading = time = spin = 0; stirring = 1; now = 'toss';
     update(0);
   }
+  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(TRICKS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, CHEF_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);
-  return { humanView: childrenView([girl, boy], L.eyes), ...template.complete({ update, reset, music: MUSIC.chef, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.chef, tapTargets: [
     { ...targetOf(hero), cinematic: story.cinematic, onTap: story.onTap },
     ...[girl, boy, helper, mum, grandma, ...kitchen.targets].map(targetOf),
-  ].map(toTapTarget) }) };
+  ].map(toTapTarget) });
+  return { humanView: childrenView([girl, boy], L.eyes), ...done, watch: film };
 }
 const targetOf = ({ id, object, hit, onTap }) => ({ id, object, hit, onTap });
