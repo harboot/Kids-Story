@@ -104,7 +104,7 @@ export function cleanFace(tools, head, { lips = 0xcc6a66, ...make } = {}) {
   for (const part of joint('head').children) {
     if (part.name === 'mouth' || part.name === 'mouth corner') part.material = rose;
     // The little pale bead under the mouth reads as a spot too.
-    else if (part.isMesh && Math.abs(part.position.x) < 1e-6 && part.position.y < part.parent.getObjectByName('mouth').position.y - .005) part.visible = false;
+    else if (part.name === 'warm') part.visible = false; // by name: the face, hair and beard also sit in the middle, below the mouth
   }
 }
 
