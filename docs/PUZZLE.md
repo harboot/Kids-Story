@@ -25,6 +25,12 @@ Add it to another story only when asked. Do not copy the screen into a story.
 - **Looking around:** the camera stands still and turns its head left and right (user, 2027-01-01); it never circles
   round a point or slides. A drag on the free part of the screen turns it, the place following the finger. The turn is
   modest: just enough to see the whole place (`spread`), at most `yawLimit`.
+- **All round** (user, 2027-01-02; The Rapunzel puzzle first, the others only when asked): `camera.eye` (with `pitch`)
+  instead of `direction`, `target`, `fit`: the camera stands there and turns a full 360 degrees without a stop. The places
+  lie in a ring round it, each on its own bearing (silhouettes never one above another, hidden or jumped out), and near,
+  so they are big (tall thing farther, small thing closer). The floor is flat, the scenery complete on every side, with
+  nothing tall behind the ring near a place. A held item turns to face the front wherever it is carried.
+  Check with `checkRound` instead of `checkSpread` (`tests/helpers/puzzle-checks.mjs`).
 - An item held near the left or right edge turns the view along. While its place is outside the view a small
   pulsing arrow shows the way; nothing ever points at a place that is in view.
 - No score, timer, other hints or music. Tap sounds play (the shell keeps them on while the puzzle is open).

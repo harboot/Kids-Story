@@ -61,24 +61,35 @@ export function placePiece(THREE, scene, { id, model, position, rotation = [0, 0
  * `fog` ([near, far]) counts from the target. On a wide screen the picture moves right, clear of the box.
  * Returns the distance to the target, `limit`: how far it may turn so that `spread` (half the
  * width of the whole place) comes into view, at most `yawLimit`, and `across`: the angle of the screen's width.
+ * With `eye` ([x, y, z]) the place lies all round (user, 2027-01-02): the camera stands there, looks `pitch`
+ * down or up and turns all the way round, `yaw` 0 looking to -z. `fog` then counts from the camera.
  */
-export function framePuzzle(THREE, camera, { direction, target, fit, fov = [38, 56], spread = fit[0] * 1.5, yawLimit = 0 }, { width, height, yaw = 0 }) {
+export function framePuzzle(THREE, camera, { direction, target, fit, fov = [38, 56], spread, yawLimit = 0, eye, pitch = 0 }, { width, height, yaw = 0 }) {
   const aspect = width / Math.max(height, 1), wide = aspect >= 1;
   camera.fov = wide ? fov[0] : fov[1];
   camera.aspect = aspect;
   const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const shift = wide ? Math.min(80, width * .1) : 0;
+  const view = () => {
+    if (shift) camera.setViewOffset(width, height, -shift, 0, width, height);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+  };
+  if (eye) {
+    camera.position.fromArray(eye);
+    camera.rotation.set(pitch, -yaw, 0, 'YXZ');
+    view();
+    return { distance: 0, limit: Infinity, across: 2 * Math.atan(half * aspect) };
+  }
   const side = half * (aspect - 2 * shift / height); // half the width in sight, beside the box, per unit of distance
   const distance = Math.max(fit[1] / half, fit[0] / side);
   const aim = new THREE.Vector3(...target);
   camera.position.set(...direction).normalize().multiplyScalar(distance).add(aim);
   camera.lookAt(aim);
   if (yaw) camera.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -yaw);
-  if (shift) camera.setViewOffset(width, height, -shift, 0, width, height);
-  else camera.clearViewOffset();
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld(true);
-  const limit = Math.min(yawLimit, Math.max(.1, Math.atan(spread / distance) - Math.atan(side)));
+  view();
+  const limit = Math.min(yawLimit, Math.max(.1, Math.atan((spread ?? fit[0] * 1.5) / distance) - Math.atan(side)));
   return { distance, limit, across: 2 * Math.atan(half * aspect) };
 }
 
@@ -281,7 +292,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
         item.placedAt = item.returning = -1;
         item.out = 0; item.piece.moved?.(0, 0);
         item.carrier.visible = false;
-        item.carrier.position.set(0, 0, 0); item.carrier.scale.setScalar(1);
+        item.carrier.position.set(0, 0, 0); item.carrier.scale.setScalar(1); item.carrier.rotation.y = 0;
         setCovers(item, false);
       }
       next();
@@ -293,12 +304,22 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
     // Where the carrier goes so the item shows at (x, y) on the screen, held near the camera.
     function carryTo(item, x, y, scale, target) {
       aim(x, y);
+      if (config.camera.eye) { // all round: its place may be behind the camera, and it turns to face the front
+        const turn = headingTo(target.subVectors(middle(item, point), camera.position)) - headingTo(ray.ray.direction);
+        item.carrier.rotation.y = Math.atan2(Math.sin(turn), Math.cos(turn));
+        target.copy(ray.ray.direction).multiplyScalar(camera.position.distanceTo(point) * DRAG_DEPTH).add(camera.position);
+        return item.holder.worldToLocal(target).sub(point.copy(item.center).multiplyScalar(scale).applyAxisAngle(UP, item.carrier.rotation.y));
+      }
       camera.getWorldDirection(normal);
       plane.setFromNormalAndCoplanarPoint(normal, middle(item, point));
       if (!ray.ray.intersectPlane(plane, target)) return target.set(0, 0, 0);
       target.sub(camera.position).multiplyScalar(DRAG_DEPTH).add(camera.position);
       return item.holder.worldToLocal(target).sub(point.copy(item.center).multiplyScalar(scale));
     }
+    const headingTo = direction => Math.atan2(direction.x, -direction.z);
+    const UP = new THREE.Vector3(0, 1, 0);
+    // In front of the camera, and where on the screen (-1 to 1 across).
+    const inView = item => { middle(item, point); if (point.applyMatrix4(camera.matrixWorldInverse).z >= 0) return { front: false, side: point.x }; point.applyMatrix4(camera.projectionMatrix); return { front: true, side: point.x }; };
     const screenOf = event => { const r = canvas.getBoundingClientRect(); return [event.clientX - r.left, event.clientY - r.top]; };
     function dragTo(event) {
       if (!drag || drag.id !== event.pointerId) return;
@@ -324,7 +345,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       if (accept && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) dragTo(event);
       const item = items[index];
       let placed = false;
-      if (accept) {
+      if (accept && inView(item).front) {
         middle(item, point).project(camera);
         placed = Math.hypot(drag.x - (point.x + 1) * width / 2, drag.y - (1 - point.y) * height / 2) < (config.snapPixels ?? 90);
       }
@@ -403,6 +424,7 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
           item.piece.moved?.(item.out, up);
         }
         carrier.position.lerp(goal, k);
+        carrier.rotation.y *= 1 - k; // it turns home the short way
       }
       // The silhouette melts away behind its item, which now covers what is behind it.
       const fade = item.placedAt < 0 ? 1 : 1 - clamp((time - item.placedAt) / PUZZLE_TIMES.fade);
@@ -419,9 +441,9 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       if (item && limit > 0) {
         const overBox = drag.x < trayRect.left + trayRect.width && drag.y > trayRect.top, zone = width * EDGE;
         const push = overBox ? 0 : clamp(1 - (width - drag.x) / zone) - clamp(1 - drag.x / zone);
-        aimYaw = clamp(aimYaw + push * limit * 1.1 * dt, -limit, limit);
-        middle(item, point).project(camera);
-        way = point.x < -.94 ? -1 : point.x > .94 ? 1 : 0;
+        aimYaw = clamp(aimYaw + push * (Number.isFinite(limit) ? limit * 1.1 : 1.3) * dt, -limit, limit);
+        const { front, side } = inView(item);
+        way = !front ? (side < 0 ? -1 : 1) : side < -.94 ? -1 : side > .94 ? 1 : 0;
       }
       arrows.forEach((arrow, i) => { arrow.style.opacity = way === i * 2 - 1 ? String(calm() ? .9 : .65 + .3 * Math.sin(time * 4)) : '0'; });
     }
