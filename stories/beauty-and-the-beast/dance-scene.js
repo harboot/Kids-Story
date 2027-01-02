@@ -3,6 +3,7 @@ import { ballroom } from './ballroom.js';
 import { HOLD } from './characters.js';
 import { keepRoom, palaceGround } from './palace.js';
 import { stage, wonderPlan } from './stage.js';
+import { waltz } from './waltz.js';
 
 // Scene 8, "The Royal Dance": the Beast asks Belle to dance, the stars come down from the ceiling to
 // dance with them, and at the window she says that she misses her father. He lets her go. A tap on the
@@ -13,8 +14,6 @@ export const DANCE_FILM = Object.freeze({ coat: 0, gown: 7, ask: 14, yes: 21, ro
 const F = DANCE_FILM, L = DANCE_LAYOUT, TAU = Math.PI * 2;
 export const DANCE_REPLAY = wonderPlan(11, { t: 1.8, look: [0, 1.7, 0], angle: -.12, distance: 5.4, height: .8 }, { t: 5.4, look: [0, 2, 0], angle: .18, distance: 6.3, height: .9 }, { t: 9.4, look: [0, 1.7, .1], angle: 0, distance: 5.5, height: .8 });
 
-/** Puts the pair in each other's arms round [x, z]; `a` is where he stands seen from the middle. */
-function waltz({ belle, beast }, x, z, a) { const r = HOLD / 2, c = Math.cos(a) * r, s = Math.sin(a) * r; Object.assign(beast.travel, { x: x + c, z: z + s, yaw: Math.atan2(-c, -s) }); Object.assign(belle.travel, { x: x - c, z: z - s, yaw: Math.atan2(c, s) }); }
 const turnTo = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;
 
 const FILM = {
