@@ -103,6 +103,40 @@ export function createSongbird(THREE, scene, kit, { id, x, z, yaw = .2, color = 
   return songbird;
 }
 
+/**
+ * A spotted fawn on thin legs. A tap makes it skip. `go({ x, z, yaw })` and `place()` as the
+ * rabbit's; `graze` (0..1) lowers its head, `nuzzle` stretches it out to someone.
+ */
+export function createFawn(THREE, scene, kit, { id = 'fawn', x, z, yaw = 0, color = 0xc08a58, sound = () => {} }) {
+  const { mesh, round, matte } = kit, object = addGroup(THREE, scene, id, x, 0, z, yaw), body = addGroup(THREE, object, 'Fawn body', 0, .74, 0), coat = matte(color), dark = matte(tint(THREE, color, .78)), cream = matte(0xfbeeda), hoof = matte(0x4a3830), black = matte(0x2a2024), pink = matte(0xe0a49c), white = matte(0xffffff);
+  mesh(round, coat, 0, .02, -.14, .19, .21, .27, body); mesh(round, coat, 0, .03, .16, .175, .2, .22, body); mesh(round, dark, 0, .11, -.02, .13, .13, .34, body); mesh(round, cream, 0, -.07, .02, .14, .13, .28, body);
+  for (let i = 0; i < 14; i++) { const q = i % 2 ? 1 : -1, u = Math.floor(i / 2); mesh(round, cream, q * (.145 + .012 * (u % 2)), .12 - .05 * (u % 3), -.28 + u * .075, .014, .02, .02, body); }
+  const tail = addGroup(THREE, body, 'Fawn tail', 0, .1, -.38); mesh(round, coat, 0, .01, -.02, .05, .07, .06, tail); mesh(round, cream, 0, -.02, -.035, .04, .06, .04, tail);
+  const neck = addGroup(THREE, body, 'Fawn neck', 0, .1, .3), head = addGroup(THREE, neck, 'Fawn head', 0, .36, .12);
+  mesh(new THREE.CylinderGeometry(.085, .125, .42, 12), coat, 0, .16, .05, 1, 1, 1, neck).rotation.x = .32; mesh(round, cream, 0, .12, .12, .075, .15, .05, neck).rotation.x = .3;
+  mesh(round, coat, 0, .04, .02, .125, .125, .135, head); mesh(round, coat, 0, .0, .13, .08, .075, .12, head); mesh(round, cream, 0, -.03, .16, .06, .045, .09, head); mesh(round, black, 0, .03, .245, .035, .026, .022, head);
+  const ears = [-1, 1].map(q => { const ear = addGroup(THREE, head, 'Fawn ear', q * .1, .11, -.02); mesh(round, coat, q * .09, .05, 0, .11, .055, .035, ear).rotation.z = q * .5; mesh(round, pink, q * .09, .05, .022, .08, .034, .02, ear).rotation.z = q * .5; mesh(round, black, q * .098, .05, .085, .032, .04, .03, head); mesh(round, white, q * .108, .068, .108, .01, .012, .009, head); return ear; });
+  const legs = [[.09, .2, 0], [-.09, .2, Math.PI], [.1, -.24, Math.PI], [-.1, -.24, 0]].map(([lx, lz, lag]) => { const hip = addGroup(THREE, body, 'Fawn leg', lx, -.1, lz), knee = addGroup(THREE, hip, 'Fawn knee', 0, -.3, 0); mesh(new THREE.CylinderGeometry(.06, .032, .32, 9), coat, 0, -.14, 0, 1, 1, 1, hip); mesh(round, coat, 0, -.3, 0, .036, .04, .036, hip); mesh(new THREE.CylinderGeometry(.03, .024, .28, 8), dark, 0, -.15, 0, 1, 1, 1, knee); mesh(new THREE.CylinderGeometry(.03, .042, .065, 9), hoof, 0, -.305, .008, 1, 1, 1, knee); return { hip, knee, lag }; });
+  object.scale.setScalar(1.12); const hit = createHitBox(THREE, object, { radius: .78, y: .8 }), goal = { x, z, yaw };
+  let time = z, reaction = 3, glad = 0, run = 0, phase = 0, low = 0, reach = 0;
+  const fawn = { id, object, hit, graze: 0, nuzzle: 0, speed: 1.3,
+    onTap() { reaction = 0; sound('fawn'); }, go(spot) { Object.assign(goal, spot); },
+    place(spot) { Object.assign(goal, spot); object.position.set(goal.x, 0, goal.z); object.rotation.y = goal.yaw; run = 0; },
+    update(dt) {
+      const step = dt > 0 ? dt : 0, at = object.position, dx = goal.x - at.x, dz = goal.z - at.z, far = Math.hypot(dx, dz), { sin, max } = Math; time += step; reaction += step;
+      glad = toward(glad, hold(reaction, [0, 1.8], .5), 2.2 * step); const running = far > .04; run = toward(run, running ? Math.min(1, .3 + far) : 0, 2.4 * step);
+      if (running) { const move = Math.min(far, fawn.speed * run * step); at.x += dx / far * move; at.z += dz / far * move; }
+      object.rotation.y = turnToward(object.rotation.y, running && far > .25 ? Math.atan2(dx, dz) : goal.yaw, step, 2.6); phase += step * (6.5 * max(run, glad)); low = toward(low, fawn.graze * (1 - run), 1.1 * step); reach = toward(reach, fawn.nuzzle, 1.1 * step);
+      const go = max(run, .7 * glad); body.position.y = .74 + .03 * go * Math.abs(sin(phase)) + .16 * glad * sin(phase) ** 2; body.rotation.x = .05 * go * sin(phase * 2) + .1 * low;
+      for (const { hip, knee, lag } of legs) { const swing = sin(phase + lag); hip.rotation.x = -.42 * go * swing - .1 * low; knee.rotation.x = .5 * go * max(0, swing) * (hip.position.z > 0 ? 1 : .8); }
+      neck.rotation.x = 1.35 * low + .5 * reach + .05 * sin(time * 1.1) - .06 * go; neck.rotation.y = .3 * sin(time * .55) * (1 - low) * (1 - reach); head.rotation.x = -.25 * low - .3 * reach + .05 * sin(time * 5) * low; head.rotation.z = .07 * sin(time * .8);
+      ears.forEach((ear, i) => { const q = i ? 1 : -1; ear.rotation.z = q * (.1 + .12 * sin(time * 1.4 + i * 2)); ear.rotation.y = q * .2 * sin(time * .9 + i); }); tail.rotation.x = .3 * sin(time * 6) * (.3 + .7 * glad) - .3 * go;
+    },
+    reset() { time = z; reaction = 3; glad = run = phase = low = reach = 0; fawn.graze = fawn.nuzzle = 0; fawn.speed = 1.3; fawn.place({ x, z, yaw }); fawn.update(0); } };
+  fawn.update(0);
+  return fawn;
+}
+
 /** The Queen's raven on its brass stand: a tap makes it spread its wings and caw. */
 export function createRaven(THREE, scene, kit, { id = 'raven', x, z, yaw = 0, sound = () => {} }) {
   const raven = createSongbird(THREE, scene, kit, { id, x, z, yaw, color: 0x3c3a52, belly: 0x4a4864, throat: 0x54527a, bath: false, home: 1.28, size: 1.5, call: 'raven', sound }), { mesh, round, matte } = kit, brass = matte(0xd0a050);

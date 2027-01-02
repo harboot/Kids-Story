@@ -1,6 +1,7 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPatternGround, distanceToPath, hash2 } from '../../core/terrain.js';
 import { createDome } from '../../core/outside.js';
+import { addSunbeams } from '../../core/sky-dome.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
 
@@ -9,7 +10,7 @@ export const FOREST_PATH=[[-8,-80],[-4,-35],[-2,-16],[-.8,-7],[0,0],[1.8,6],[5,1
 export const forestGround=(x,z)=>Math.hypot(x,z)<13?0:Math.max(0,.32*Math.sin(x*.13)*Math.cos(z*.12));
 // A forest ring well outside the free camera orbit, with low plants and rocks near the path.
 // Batched per geometry: individual colors and scales, only a handful of draw calls.
-export function createSnowForest(THREE,scene,kit,{dense=false,dusk=false,clear=()=>false}={}){
+export function createSnowForest(THREE,scene,kit,{dense=false,dusk=false,clear=()=>false,beams=false}={}){
   const {round,facet,matte,mesh}=kit,root=addGroup(THREE,scene,'Snow White woodland');
   createDome(THREE,scene,dusk?{above:0x647da8,horizon:0xefb894,below:0x9b9eac}:{above:0x82b5ca,horizon:0xd8e5c9,below:0x9bb9a0});
   const greens=[0x76965a,0x719155,0x829d5e,0x8ca76c],earth=[0xc5a27b,0xc7aa80,0xb99a75,0xd0b68c];
@@ -23,7 +24,10 @@ export function createSnowForest(THREE,scene,kit,{dense=false,dusk=false,clear=(
     dummy.position.set(x,y,z);dummy.scale.set(sx,sy,sz);dummy.rotation.set(rx,ry,rz);dummy.updateMatrix();
     group.items.push({matrix:dummy.matrix.clone(),color});
   }
-  const trunk=new THREE.CylinderGeometry(.55,1,1,8),cone=new THREE.ConeGeometry(1,1,9),branch=new THREE.CylinderGeometry(.58,1,1,6),grass=new THREE.ConeGeometry(1,1,3);
+  // Leaves are darker underneath and lighter in the sun: a shade painted into the shared shapes.
+  const shaded = (geometry, low, high, rough = 0) => { const g = geometry.index ? geometry.toNonIndexed() : geometry, at = g.attributes.position, list = []; for (let i = 0; i < at.count; i++) { const x = at.getX(i), y = at.getY(i), z = at.getZ(i), n = 1 + rough * Math.sin(x * 9 + z * 7) * Math.cos(y * 8); at.setXYZ(i, x * n, y * n, z * n); const v = low + (1.12 - low) * Math.max(0, Math.min(1, (y - high) + .5)); list.push(v, v * (.97 + .03 * v), v * .96); } g.setAttribute('color', new THREE.Float32BufferAttribute(list, 3)); g.computeVertexNormals(); return g; };
+  const crown = shaded(new THREE.IcosahedronGeometry(1, 1), .58, .12, .07), painted = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), leafy = new Set(['Broadleaf crowns', 'Pine canopy', 'Woodland shrubs', 'Forest grass', 'Fern fronds']);
+  const trunk=new THREE.CylinderGeometry(.55,1,1,8),cone=shaded(new THREE.ConeGeometry(1,1,10,2),.55,0,.05),branch=new THREE.CylinderGeometry(.58,1,1,6),grass=shaded(new THREE.ConeGeometry(1,1,3),.6,0),frond=shaded(new THREE.IcosahedronGeometry(1,0),.8,0);
   function limb(x,y,z,dx,dy,dz,r,color){
     let g=parts.get('Tree branches');if(!g){g={geometry:branch,items:[]};parts.set('Tree branches',g);}
     dummy.position.set(x+dx/2,y+dy/2,z+dz/2);vec.set(dx,dy,dz);const length=vec.length();dummy.quaternion.setFromUnitVectors(axis,vec.normalize());dummy.scale.set(r,length,r);dummy.updateMatrix();
@@ -38,8 +42,8 @@ export function createSnowForest(THREE,scene,kit,{dense=false,dusk=false,clear=(
       for(let k=0;k<4;k++){const size=h*(.30-.039*k);put('Pine canopy',cone,leaf[(i+k)%leaf.length],x,y+h*(.43+k*.175),z,size,h*.43,size,0,k*.28,0);}
     }else{
       for(let j=0;j<4;j++){const a=j*2.4+i,dx=Math.sin(a)*h*.23,dz=Math.cos(a)*h*.23;limb(x,y+h*.50,z,dx,h*.28,dz,r*.62,br);
-        put('Broadleaf crowns',round,leaf[(i+j)%leaf.length],x+dx,y+h*(.79+j*.045),z+dz,h*.27,h*.24,h*.25,0,a,0);}
-      put('Broadleaf crowns',round,leaf[(i+2)%leaf.length],x,y+h*.99,z,h*.30,h*.26,h*.28);
+        put('Broadleaf crowns',crown,leaf[(i+j)%leaf.length],x+dx,y+h*(.79+j*.045),z+dz,h*.27,h*.24,h*.25,0,a,0);}
+      put('Broadleaf crowns',crown,leaf[(i+2)%leaf.length],x,y+h*.99,z,h*.30,h*.26,h*.28);
     }
   }
   for(let i=0;i<126;i++){
@@ -51,12 +55,12 @@ export function createSnowForest(THREE,scene,kit,{dense=false,dusk=false,clear=(
   for(let i=0;i<9;i++){const a=i*TAU/9;for(let j=0;j<4;j++)put('Clouds',round,dusk?0xd8b8b1:0xf3efe0,Math.cos(a)*53+(j-1.5)*2.0,20+i%3*3+Math.sin(j)*.6,Math.sin(a)*53,2.8,1.1,1.65);}
   // Ferns, grass, wildflowers and mushrooms cluster in the foreground but leave the trail clear.
   const blossom=[0xf3d477,0xe8b0c6,0xf4eee0,0x95acd9];
-  for(let i=0;i<280;i++){
-    const a=i*2.399963,r=2.4+(i*7%100)*.13,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  for(let i=0;i<430;i++){
+    const a=i*2.399963,r=2.4+(i*7%100)*.155,x=Math.cos(a)*r,z=Math.sin(a)*r;
     if(clear(x,z)||distanceToPath(FOREST_PATH,x,z)<1.75||Math.hypot(x+1.3,z+.65)<1.5||Math.hypot(x-1.25,z-1.6)<1.35)continue;
     const y=forestGround(x,z),k=.65+hash2(x,z)*.55;
     for(let j=0;j<3;j++){const b=j*2.4+i;put('Forest grass',grass,leaf[(i+j)%leaf.length],x+.18*Math.cos(b),y+.18*k,z+.18*Math.sin(b),.055*k,.38*k,.065*k,.18*Math.sin(b),b,.23*Math.cos(b));}
-    if(i%3===0)for(let j=0;j<5;j++){const b=j*TAU/5+i;put('Fern fronds',round,leaf[(j+2)%leaf.length],x+.25*k*Math.sin(b),y+.17*k,z+.25*k*Math.cos(b),.09*k,.055*k,.37*k,.25,b,0);}
+    if(i%3===0)for(let j=0;j<5;j++){const b=j*TAU/5+i;put('Fern fronds',frond,leaf[(j+2)%leaf.length],x+.25*k*Math.sin(b),y+.17*k,z+.25*k*Math.cos(b),.09*k,.055*k,.37*k,.25,b,0);}
     if(i%5===0){const c=blossom[i%4];put('Wildflower stems',branch,0x58844b,x,y+.18,z,.025,.36,.025);for(let j=0;j<5;j++){const b=j*TAU/5;put('Woodland petals',round,c,x+.065*Math.cos(b),y+.36,z+.065*Math.sin(b),.052,.033,.052);}put('Flower centers',facet,0xe8b44f,x,y+.39,z,.042,.035,.042);}
     if(i%12===0&&r>4){put('Mushroom stems',branch,0xe8d5b5,x,y+.12,z,.075,.24,.075);put('Mushroom caps',round,i%24?0xc36e50:0xe4c38b,x,y+.26,z,.18,.095,.18);}
   }
@@ -65,12 +69,14 @@ export function createSnowForest(THREE,scene,kit,{dense=false,dusk=false,clear=(
   }
   for(const [x,z,s] of [[-4.4,-3.4,1],[4.5,-3.0,1.1],[-5.7,4.0,.85],[5.8,5,.95]]){
     if(clear(x,z))continue;
-    for(let i=0;i<5;i++)put('Woodland shrubs',round,leaf[i%5],x+Math.cos(i*2.4)*.5*s,.43*s,z+Math.sin(i*2.4)*.5*s,.59*s,.49*s,.60*s);
+    for(let i=0;i<5;i++)put('Woodland shrubs',crown,leaf[i%5],x+Math.cos(i*2.4)*.5*s,.43*s,z+Math.sin(i*2.4)*.5*s,.59*s,.49*s,.60*s);
   }
   if(dense)for(let i=0;i<16;i++){const a=i*TAU/16;const x=Math.cos(a)*13.6,z=Math.sin(a)*13.6;if(!clear(x,z))tree(x,z,7.2+i%4,i);}
   for(const [name,{geometry,items}] of parts){
-    const inst=new THREE.InstancedMesh(geometry,matte(0xffffff),items.length);inst.name=name;items.forEach(({matrix,color},i)=>{inst.setMatrixAt(i,matrix);inst.setColorAt(i,paint.set(color));});root.add(inst);
+    const inst=new THREE.InstancedMesh(geometry,leafy.has(name)?painted:matte(0xffffff),items.length);inst.name=name;items.forEach(({matrix,color},i)=>{inst.setMatrixAt(i,matrix);inst.setColorAt(i,paint.set(color));});root.add(inst);
   }
+  // Sunlight falls between the trees.
+  if (beams) addSunbeams(THREE, scene, [[-5.2, -5.5, .5, 1.5], [-8.5, -1.5, 1.1, 1.9], [3.6, -8.5, .1, 1.7], [7.8, -4, -.9, 1.5], [6.8, 6.5, -2.2, 1.6]], { color: 0xfff0c0, opacity: .1, lean: -.34, tall: 15, y: 6 });
   return root;
 }
 

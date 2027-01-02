@@ -1,55 +1,34 @@
 import { addGroup } from '../../core/geometry.js';
-import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
-import { createRigRotator } from '../../core/humanoid/idle-variations.js';
-import { createNpcFace } from '../../core/humanoid/animation-face.js';
-import { createHitBox } from '../../core/story-scene.js';
-import { createTravel, createTravelMover, resetTravel, createWalkCycle, walkPose } from '../../core/story-travel.js';
-import { hold } from '../../core/story-timeline.js';
+import { cleanFace, headdress, strand, tailor } from '../../core/wardrobe.js';
+import { plain } from './characters.js';
+import { createFigure } from './figure.js';
 
-// An original woodland guide, not a film character. Leather jerkin, green cloak,
-// feathered cap, boots and a small satchel. No violence or weapon animation.
-export function createHuntsman(THREE,scene,kit,{x=0,z=0,yaw=0,sound=()=>{}}={}){
-  const object=addGroup(THREE,scene,'The Huntsman',x,0,z,yaw);
-  const rig=createHumanoidCharacter({version:1,id:'huntsman',body:{height:1.98,headSize:1.12},
-    skin:{color:'#c48e65'},face:{preset:'oval',expression:'neutral',eyeColor:'#665039',eyeSize:1.07},
-    hair:{style:'short',color:'#573c32'},clothing:{top:{style:'long_sleeve_shirt',color:'#768463'},bottom:{style:'trousers',color:'#665445'},footwear:{style:'boots',color:'#554034'}}});
-  object.add(rig.root);
-  const {mesh,matte,box,round}=kit,head=rig.joints.get('head'),chest=rig.joints.get('chest'),hips=rig.joints.get('hips');
-  const hide=matte(0x8b5b3b),green=matte(0x566d48),stitch=matte(0xd0aa71),brass=matte(0xbda164);
-  // Fitted leather vest, laced collar and belt buckle.
-  mesh(round,hide,0,-.045,.105,.195,.235,.085,chest);
-  for(const s of [-1,1]){mesh(box,green,s*.116,.06,.175,.085,.23,.035,chest).rotation.z=s*.12;mesh(box,stitch,s*.095,.04,.202,.021,.24,.018,chest);}
-  for(let i=0;i<4;i++)for(const s of [-1,1])mesh(box,stitch,s*.027,.081-i*.049,.209,.08,.013,.018,chest).rotation.z=s*.62;
-  mesh(new THREE.CylinderGeometry(.172,.18,.075,14),hide,0,.02,0,1,1,.83,hips);mesh(box,brass,0,.02,.166,.085,.065,.035,hips);
-  const satchel=addGroup(THREE,hips,'Leather shoulder satchel',-.19,-.10,-.055);
-  mesh(box,hide,0,0,0,.20,.25,.15,satchel);mesh(box,stitch,0,.095,.08,.215,.065,.04,satchel);mesh(box,brass,0,.035,.09,.035,.045,.018,satchel);
-  mesh(box,hide,-.025,-.025,.215,.045,.50,.023,chest).rotation.z=-.55;
-  // Short cape attached to the chest, not the legs; it moves gently while walking.
-  const cape=addGroup(THREE,chest,'Huntsman cloak',0,.13,-.10);
-  const panel=new THREE.BufferGeometry();panel.setAttribute('position',new THREE.Float32BufferAttribute([-.19,0,0,.19,0,0,-.32,-.52,-.09,.32,-.52,-.09,0,-.56,-.16],3));panel.setIndex([0,2,4,0,4,1,1,4,3]);panel.computeVertexNormals();
-  mesh(panel,new THREE.MeshLambertMaterial({color:0x405c49,side:THREE.DoubleSide,flatShading:true}),0,0,0,1,1,1,cape);
-  const cap=addGroup(THREE,head,'Forest feather cap',0,.15,-.015);
-  mesh(round,green,0,.015,0,.228,.122,.215,cap);
-  mesh(new THREE.CylinderGeometry(.242,.246,.035,16),hide,0,-.047,0,1,1,.94,cap);
-  mesh(new THREE.CylinderGeometry(.235,.235,.033,16),stitch,0,-.015,0,1,1,.93,cap);
-  mesh(round,matte(0xe4c57a),.16,.12,-.03,.038,.19,.055,cap).rotation.z=-.52;
-  mesh(box,matte(0x9b8056),.17,.06,-.03,.014,.25,.016,cap).rotation.z=-.52;
-  const hit=createHitBox(THREE,object,{radius:.77,y:1.06});
-  const travel=createTravel({x,z,yaw},['walk','guide','bow']),mover=createTravelMover(object,{x,z,yaw}),stride=createWalkCycle();
-  const turn=createRigRotator(rig),face=createNpcFace(rig,{initialPhase:2.1});
-  let time=0,reaction=4,amount=0;
-  return{id:'huntsman',object,hit,travel,
-    onTap(){reaction=0;sound('guide');},
-    update(dt){
-      time+=dt;reaction+=dt;const want=hold(reaction,[0,1.65],.7);amount+=Math.max(-dt*2,Math.min(dt*2,want-amount));
-      const w=mover.update(travel),guide=Math.max(amount,w*travel.guide),bow=w*travel.bow,walk=w*travel.walk;
-      rig.reset();object.position.y=walkPose(turn,stride.update(dt,walk),walk,{armFree:1-guide});
-      turn('chest',.13*bow,0,.04*guide);turn('head',.12*bow-.09*guide,.08*Math.sin(time*.85),.05*guide);
-      turn('leftShoulder',-1.35*guide,0,.33*guide);turn('leftElbow',-.54*guide);
-      turn('rightShoulder',-.22*bow);turn('rightElbow',-.66*bow);
-      cape.rotation.x=.055*Math.sin(time*3)*(walk+.18);
-      face.update(dt,{expression:guide>.1?'smile':'neutral',talking:guide>.25});
-    },
-    reset(){time=amount=0;reaction=4;resetTravel(travel);mover.reset();stride.reset();rig.reset();face.reset();cape.rotation.x=0;object.position.y=0;},
-  };
-}
+// The huntsman: an original woodland guide with a brown beard, a leather jerkin, a moss cloak, a
+// feathered hat and a satchel. He carries no weapon and nothing violent is ever shown.
+const TAU = Math.PI * 2;
+const LOOK = Object.freeze({
+  id: 'huntsman', name: 'The Huntsman', height: 1.88, headSize: 1.16, preset: 'muscular', skin: '#cf9a72', expression: 'neutral',
+  hair: { style: 'short', color: '#573c32' }, face: { preset: 'oval', expression: 'neutral', eyeColor: '#665039', eyeSize: 1.1, noseShape: 'straight', noseSize: 1, facialHair: 'beard', facialHairColor: '#5f4236' },
+  clothing: plain('#8a9a70', '#665445', '#5a4334', 'boots'), reactions: Object.freeze([['point', 'guide'], ['bow', 'guide']]),
+  dress(tools) {
+    const { THREE, kit, joint, k, head: s } = tools, { mesh, matte, box, round } = kit, chest = joint('chest'), hips = joint('hips'), head = headdress(THREE, joint, s), { on, part } = tailor(tools), hide = 0x8b5b3b, seam = matte(0xe0bd84), brass = matte(0xd0a850), top = part('chest', 'top'), waist = part('spine', 'waist');
+    // A laced leather jerkin with a skirt in four flaps, a belt with a buckle and a horn for calling.
+    top.fit(hide, { grow: .016, high: .17 }); waist.fit(hide, { grow: .016 }); top.fit(0x6f4a30, { grow: .022, high: .17, from: -.16, to: .16, segments: 4 });
+    for (const a of [0, 1.57, 3.14, 4.71]) on('hips', [[-.25, .245, .21], [-.08, .222, .187], [.13, .198, .166]], hide, { from: a + .04, to: a + 1.53, segments: 10 }); on('hips', [[.05, .214, .182], [.115, .207, .177]], 0x4e3426, { taper: false }); mesh(box, brass, 0, .082 * k, .184 * k, .075 * k, .062 * k, .02 * k, hips); mesh(box, matte(0x4e3426), 0, .082 * k, .192 * k, .04 * k, .03 * k, .014 * k, hips);
+    for (let i = 0; i < 5; i++) { const [, y, z] = top.spot(-.08 + i * .05, 0, .03); for (const q of [-1, 1]) mesh(box, seam, 0, y, z, .07 * k, .009 * k, .008 * k, chest).rotation.z = q * .55; }
+    for (const side of ['left', 'right']) { on(`${side}Shoulder`, [[-.06, .094, .094], [.0, .1, .096], [.055, .062, .062]], hide, { taper: false }); on(`${side}Elbow`, [[-.22, .068, .07], [-.08, .066, .068]], 0x6f4a30, { taper: false }); for (const y of [-.11, -.19]) on(`${side}Elbow`, [[y - .008, .071, .073], [y + .008, .071, .073]], 0xe0bd84, { taper: false }); }
+    const satchel = addGroup(THREE, hips, 'Leather shoulder satchel', -.25 * k, -.06 * k, .02 * k, -1.3); mesh(box, matte(0x9a6a44), 0, 0, 0, .24 * k, .2 * k, .09 * k, satchel); mesh(box, matte(0x7a4f34), 0, .045 * k, .012 * k, .25 * k, .12 * k, .085 * k, satchel); mesh(round, brass, 0, -.02 * k, .06 * k, .018 * k, .018 * k, .01 * k, satchel);
+    strand(tools, chest, [[.1, .2, .02], [.06, .1, .172], [-.08, -.06, .19], [-.19, -.2, .12]].map(p => p.map(n => n * k)), .02 * k, matte(0x6f4a30), { flat: 1.3 });
+    // A cloak with a hood, closed by a brass leaf.
+    const cape = addGroup(THREE, chest, 'Huntsman cloak', 0, .19 * k, -.04 * k), open = { from: 1.3, to: TAU - 1.3, folds: 11, amp: .05, segments: 44 }; on(cape, [[-.86, .37, .34, -.08], [-.5, .31, .26, -.06], [-.18, .26, .2, -.035], [.0, .17, .13, 0]], 0x4f6a4a, open); on(cape, [[-.875, .374, .344, -.08], [-.83, .366, .334, -.078]], 0x8a9a5c, { ...open, off: .005 }); on(cape, [[-.15, .19, .11, -.15], [-.05, .2, .13, -.12], [.05, .17, .11, -.08], [.08, .12, .08, -.05]], 0x5f7d56, { folds: 7, amp: .05, taper: false });
+    mesh(new THREE.OctahedronGeometry(.034 * k, 0), brass, .05 * k, -.03 * k, .15 * k, 1, 1.5, .5, cape);
+    // His hat with a turned-up brim and a long feather; a full beard under it.
+    const hat = addGroup(THREE, head, 'Forest feather cap', 0, .1 * s, -.01 * s); hat.rotation.set(-.08, 0, -.06); const brim = new THREE.CylinderGeometry(.215 * s, .135 * s, .014 * s, 26, 1), at = brim.attributes.position; for (let i = 0; i < at.count; i++) { const x = at.getX(i) / s, z = at.getZ(i) / s; at.setY(i, at.getY(i) + (1.3 * Math.max(0, -z) ** 2 * 1.2 - .25 * Math.max(0, z) ** 2 + .9 * x * x) * s); } brim.computeVertexNormals();
+    mesh(brim, matte(0x5f7a4c), 0, 0, 0, 1, 1, 1, hat); mesh(new THREE.CylinderGeometry(.085 * s, .134 * s, .13 * s, 18), matte(0x5f7a4c), 0, .07 * s, 0, 1, 1, 1, hat); mesh(round, matte(0x5f7a4c), 0, .135 * s, 0, .085 * s, .03 * s, .085 * s, hat); mesh(new THREE.CylinderGeometry(.13 * s, .138 * s, .03 * s, 18), matte(0x7a4f34), 0, .02 * s, 0, 1, 1, 1, hat);
+    const feather = addGroup(THREE, hat, 'Hat feather', -.12 * s, .02 * s, -.01 * s); for (let i = 0; i < 6; i++) mesh(round, matte(i % 2 ? 0xf2dca0 : 0xd88a4a), (-.025 - .028 * i) * s, (.05 + .042 * i) * s, -.022 * i * s, (.03 - .002 * i) * s, .042 * s, .009 * s, feather).rotation.z = .55; strand(tools, feather, [[0, 0, 0], [-.07, .12, -.04], [-.18, .28, -.12]].map(p => p.map(n => n * s)), .006 * s, matte(0x8a5a34));
+    const beard = matte(0x5f4236); for (let i = 0; i < 9; i++) { const a = (i - 4) * .34; mesh(round, beard, Math.sin(a) * .088 * s, (-.082 - .022 * Math.cos(a)) * s, (Math.cos(a) * .075 + .004) * s, .032 * s, (.036 + .014 * Math.cos(a)) * s, .026 * s, head); }
+    cleanFace(tools, head, { lips: 0xb0685a, eye: 1.05 });
+    return { update({ time, walk, phase }) { cape.rotation.x = .05 + .02 * Math.sin(time * 1.3) + .13 * walk; cape.rotation.z = .035 * walk * Math.sin(phase); feather.rotation.z = .06 * Math.sin(time * 2.1); } };
+  },
+});
+export function createHuntsman(THREE, scene, kit, options = {}) { return createFigure(THREE, scene, kit, LOOK, options); }

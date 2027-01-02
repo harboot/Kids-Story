@@ -59,18 +59,17 @@ import { cottageGround } from '../stories/snow-white/cottage-scene.js';
 checkFilms(story, {
   huntsman: { ground:forestGround },
   'little-cottage': { ground:cottageGround },
-}, { hero:'Snow White', characters:['Snow White','The Huntsman'] });
+}, { hero:'Snow White', characters:['Snow White','The Huntsman','fawn'] });
 
-test('huntsman leads, points to safety, and watches Snow White leave',()=>{
+test('huntsman stops, kneels, points to safety, and the fawn walks on beside Snow White',()=>{
   film(2,(find,to)=>{
-    const hero=find('Snow White'), guide=find('The Huntsman');
-    const arm=guide.getObjectByName('leftShoulder');
-    to(1); assert.ok(hero.position.z < -7 && guide.position.z < -6);
-    to(20); assert.ok(hero.position.z > -.4 && guide.position.z > -.8);
+    const hero=find('Snow White'), guide=find('The Huntsman'), arm=guide.getObjectByName('leftShoulder');
+    to(1); assert.ok(hero.position.z < -8 && guide.position.z < -7);
+    to(20); assert.ok(hero.position.z > -.2 && guide.position.z > -.2);
+    to(46); assert.ok(guide.getObjectByName('leftKnee').rotation.x > 1);
     const idle=arm.quaternion.clone();
-    to(43); assert.ok(arm.quaternion.angleTo(idle)>.4);
-    to(54); assert.ok(hero.rotation.y < -.8);
-    to(69); assert.ok(hero.position.z > 5 && guide.position.z < 0);
+    to(51); assert.ok(arm.quaternion.angleTo(idle)>.4);
+    to(76); assert.ok(hero.position.z > 9 && guide.position.z < 1 && find('fawn').position.distanceTo(hero.position)<2);
   });
 });
 
