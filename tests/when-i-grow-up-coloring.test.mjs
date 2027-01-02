@@ -344,7 +344,8 @@ test('the rocket: every part can be painted, and in Play it blasts up and comes 
 
 test('the teacher drawing: every part can be painted, and in Play the creatures fly round and back', () => {
   const { content, scene, run } = check(createBoardColoring, BOARD_PARTS, { id: 'bird', set: 'Coloring classroom', smallest: 1500, sides: [-.6, 0, .6], heights: [1, 2, 2.9], hit: 'bird coloring hit area' });
-  assert.equal(scene.getObjectByName('Blackboard'), undefined, 'no board behind them');
+  assert.equal(scene.getObjectByName('Blackboard'), undefined, 'the room keeps only this board');
+  assert.ok(scene.getObjectByName('Coloring blackboard'), 'Play has the board behind them');
   const [bird, butterfly, fish] = ['Coloring bird', 'Coloring butterfly', 'Coloring fish'].map(name => scene.getObjectByName(name));
   const home = [bird, butterfly, fish].map(one => one.position.clone());
   const away = (one, i) => one.position.distanceTo(home[i]);
