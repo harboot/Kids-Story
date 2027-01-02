@@ -65,15 +65,19 @@ export const scenes=Object.freeze([Object.freeze({
   ]
 }),Object.freeze({id:'the-enchanted-castle',
   "title": "The Enchanted Castle",
-  "text": "Belle explored a hall where a tiny ship sailed through the air and a brass flower opened to greet her. The castle was full of surprises.",
+  "text": "The castle was full of magic! Candles lit themselves, a teapot poured the tea, and a little ship sailed through the air. The shy Beast watched Belle, and she asked him to tea.",
   "narration": [
-    "Belle followed a striped carpet into a high hall.",
-    "A little ship rocked gently on a stand.",
-    "Up it sailed, high above the floor!",
-    "Belle waved. The ship dipped its bow.",
-    "Across the hall a brass bud began to stir.",
-    "It unfolded, petal by petal. Belle laughed.",
-    "“There’s more to see,” the Beast said with a bow."
+    "Belle stepped into a great hall, and the candles lit up one by one.",
+    "“Hello? Is anybody here?”",
+    "Up floated a teapot, and poured her a cup of tea, all by itself!",
+    "“Oh, thank you!” laughed Belle. “What a magical castle!”",
+    "Then a little ship sailed off its stand, right through the air.",
+    "The ship bowed to Belle, and Belle bowed back.",
+    "A brass flower opened its petals, one by one.",
+    "But who was that, peeking from behind a column?",
+    "“Do you… like it here?” asked the Beast shyly.",
+    "“It is wonderful! Would you like some tea with me?”",
+    "And for the first time in many years, the Beast smiled."
   ]
 }),Object.freeze({id:'a-growing-friendship',
   "title": "A Growing Friendship",

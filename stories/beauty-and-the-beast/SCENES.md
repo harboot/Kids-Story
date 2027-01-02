@@ -29,7 +29,9 @@
 - Film 79 detik, 11 baris, belum direkam. Belle tidak takut dan memilih sendiri untuk tinggal; si Buruk Rupa bertanya apakah ia sungguh mau. Jangan dibuat seperti hukuman atau penculikan.
 - `estate-gate.js`: jalan berbatu, cemara, dinding beriwi, gerbang (`GATE_Z`) dan kastil jauh di belakang (`CASTLE_Z`). Jaga koridor jalan agar kastil terlihat. `swallows.js` kawanan walet satu draw call.
 ### Scene 5: The Enchanted Castle (`the-enchanted-castle`)
-- `room.js` membangun interior terbuka dari depan. Aula memakai plafon 10,4 unit, balkon belakang, dan dekorasi di sisi jalur. Pisahkan rotasi radial dan engsel kelopak. Pisahkan poros kelopak dan kapal dari alas statis agar tidak menyatu saat merge.
+- Film 78 detik, 11 baris, belum direkam. Sihir kastil ramah: lilin, teko, kapal, bunga. Ini rekaan sendiri, jangan dibuat perabot bermuka seperti di film. Beast baru terlihat saat mengintip dari balik tiang (`F.watcher`).
+- `palace.js`: ruangan untuk scene 5, 6 dan 8 (`createRoom`), lilin, tempat lilin dan lampu gantung. Dinding hanya menerima bayangan (`keepRoom`). Jaga kamera di dalam x ±7,4 dan di depan z -5,5.
+- `wonders.js`: kapal, bunga dan meja teh. Pisahkan azimut kelopak dari engselnya, dan benda yang bergerak dari alasnya.
 ### Scene 6: A Growing Friendship (`a-growing-friendship`)
 - Buku di tangan Belle memakai engsel asli. Atlas dan globe memiliki poros sendiri. Rak tinggi di tiga dinding dan tangga rel tetap di tepi jalur berjalan.
 ### Scene 7: A Day Together (`a-day-together`)

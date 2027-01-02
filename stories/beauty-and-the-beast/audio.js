@@ -30,6 +30,7 @@ export const SOUNDS=Object.freeze({
   roar:[noise(40,34,.9,.04,0,.5,.1),...bell([38,41],.022,{step:.24,duration:.6})],
   pick:bell([83,88],.017,{step:.1,duration:.3}),
   swirl:[noise(70,84,1.3,.014,0,.5,.3),...bell([76,80,83,88],.013,{step:.17,duration:.5})],
+  cups:bell([88,93,91,96],.014,{step:.11,duration:.22}),
   market:bell([69,72,76],.018,{step:.16,duration:.4}),
 });
 export const createStorySound=audio=>createCueSound(audio,SOUNDS);

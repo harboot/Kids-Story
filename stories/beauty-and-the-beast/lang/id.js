@@ -66,15 +66,19 @@ export default {
   ]
   },'the-enchanted-castle':{
   "title": "Kastil Ajaib",
-  "text": "Belle menjelajahi aula tempat sebuah kapal kecil berlayar di udara dan bunga kuningan mekar menyambutnya. Kastil itu penuh kejutan.",
+  "text": "Kastil itu penuh keajaiban! Lilin menyala sendiri, teko menuangkan teh, dan kapal kecil berlayar di udara. Si Buruk Rupa yang pemalu memperhatikan Belle, lalu Belle mengajaknya minum teh.",
   "narration": [
-    "Belle menyusuri karpet bergaris menuju aula yang tinggi.",
-    "Kapal kecil bergoyang pelan di atas dudukannya.",
-    "Kapal itu berlayar tinggi di udara!",
-    "Belle melambai. Haluan kapal pun menunduk.",
-    "Di seberang aula, kuncup kuningan mulai bergerak.",
-    "Kelopak bunga itu terbuka satu per satu. Belle tertawa.",
-    "“Masih ada lagi,” kata si Buruk Rupa sambil membungkuk."
+    "Belle masuk ke aula yang besar, dan lilin-lilin menyala satu per satu.",
+    "“Halo? Ada orang di sini?”",
+    "Sebuah teko melayang, lalu menuangkan teh untuknya, sendirian!",
+    "“Oh, terima kasih!” Belle tertawa. “Kastil ini ajaib sekali!”",
+    "Lalu kapal kecil berlayar dari dudukannya, melintas di udara.",
+    "Kapal itu membungkuk kepada Belle, dan Belle balas membungkuk.",
+    "Bunga kuningan membuka kelopaknya, satu per satu.",
+    "Tetapi, siapa yang mengintip dari balik tiang itu?",
+    "“Apa kau… suka di sini?” tanya si Buruk Rupa malu-malu.",
+    "“Indah sekali! Maukah kau minum teh bersamaku?”",
+    "Dan untuk pertama kalinya setelah bertahun-tahun, si Buruk Rupa tersenyum."
   ]
   },'a-growing-friendship':{
   "title": "Persahabatan yang Tumbuh",
