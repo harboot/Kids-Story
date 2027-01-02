@@ -112,7 +112,7 @@ export const LOOKS = Object.freeze({
       return { ...worn, update({ time, walk, phase }) { cloths.update(time, walk, phase); } };
     } }),
   // Samosir: a round-faced boy with tousled hair, a green vest and a cloth belt.
-  samosir: Object.freeze({ id: 'samosir', name: 'Samosir', height: 1.46, headSize: 1.44, preset: 'child', skin: '#b87c55',
+  samosir: Object.freeze({ id: 'samosir', name: 'Samosir', height: 1.46, headSize: 1.44, preset: 'slim', body: { shoulderWidth: .31, legLength: .95 }, skin: '#b87c55',
     hair: { style: 'short', color: '#2e2322' }, face: { preset: 'round', cheekShape: 'full', noseShape: 'button', noseSize: .85, eyeSize: 1.28, eyeColor: '#4a3326' },
     clothing: plain('#f2dfb4', '#7a4636', 't_shirt'), channels: CHANNELS, pose, reactions: Object.freeze([['wave', 'giggle'], ['cheer', 'giggle']]),
     dress(tools) {
