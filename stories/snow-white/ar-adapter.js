@@ -22,7 +22,7 @@ export const AR_SPOTS = Object.freeze([
 export function createSnowWhiteAR({ THREE, reducedMotion = () => false, audio }) {
   const object = new THREE.Group();
   object.name = 'AR Seven Dwarfs';
-  const kit = createSceneKit(THREE, object, { flatShading: true });
+  const kit = createSceneKit(THREE, object);
   const sound = createStorySound(audio);
   const cast = DWARFS.map((spec, i) => createDwarf(THREE, object, kit, spec, { ...AR_SPOTS[i], celebrating: true, sound }));
   // Keep individual invisible hit spheres so taps reach the nearest character.
