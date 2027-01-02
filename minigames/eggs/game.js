@@ -1,6 +1,7 @@
 // Deterministic, renderer-independent rules. Time advances only while playing.
 // An egg's `q` is its way down: 0 leaves the hen, 1 is the basket's rim, LAND is the grass.
-export const GOAL = 15, CHANCES = 3, HENS = 4, WARN = .9;
+// A round always lasts until the clock runs out; GOAL eggs in the basket by then is a win.
+export const ROUND_SECONDS = 40, GOAL = 12, HENS = 4, WARN = .9;
 export const LAND = 1.1, GRACE = 1.045; // just below the rim still counts as caught
 /** Sideways distances in the scene's units: between hens, the basket's catch and its furthest place. */
 export const SPACING = 2.5, REACH = 1.2, EDGE = 4.7;
@@ -9,8 +10,8 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (
 
 /** on(event, { hen, x, caught, broken }): 'warn', 'lay', 'catch' and 'break'. */
 export function createEggGame({ random = Math.random, on = () => {} } = {}) {
-  let state = 'ready', basket = 0, goal = 0, caught = 0, broken = 0, laid = 0, wait = 0, laying = null, order = [], last = -1, eggs = [];
-  function reset() { state = 'ready'; basket = goal = caught = broken = laid = 0; wait = .5; laying = null; order = []; last = -1; eggs = []; }
+  let state = 'ready', basket = 0, goal = 0, caught = 0, broken = 0, laid = 0, time = 0, wait = 0, laying = null, order = [], last = -1, eggs = [];
+  function reset() { state = 'ready'; basket = goal = caught = broken = laid = time = 0; wait = .5; laying = null; order = []; last = -1; eggs = []; }
   function start() { reset(); state = 'playing'; }
   // Every hen has her turn before one lays again, and never the same hen twice in a row.
   function turn() {
@@ -22,27 +23,27 @@ export function createEggGame({ random = Math.random, on = () => {} } = {}) {
     return last = order.shift();
   }
   const pace = () => Math.min(1, laid / 14);
-  // Never more eggs in the air than the basket still needs or the child can still lose.
-  const room = () => eggs.length < Math.min(2, GOAL - caught, CHANCES - broken);
+  const fall = () => mix(2.3, 1.5, pace());
+  // At most two eggs in the air, and none that could not land before the clock runs out.
+  const room = () => eggs.length < 2 && time + WARN + fall() * LAND + .1 < ROUND_SECONDS;
   function slice(d) {
+    time += d;
     basket += clamp((goal - basket) * (1 - Math.exp(-22 * d)), -30 * d, 30 * d);
     for (const egg of [...eggs]) {
       egg.q += d / egg.seconds;
       if (egg.q >= 1 && egg.q < GRACE && Math.abs(egg.x - basket) <= REACH) {
         eggs = eggs.filter(e => e !== egg); caught++;
         on('catch', { hen: egg.hen, x: egg.x, caught, broken });
-        if (caught >= GOAL) { state = 'won'; return; }
       } else if (egg.q >= LAND) {
         eggs = eggs.filter(e => e !== egg); broken++;
         on('break', { hen: egg.hen, x: egg.x, caught, broken });
-        if (broken >= CHANCES) { state = 'lost'; return; }
       }
     }
     if (laying) {
       laying.left -= d;
       if (laying.left <= 0) {
         const { hen } = laying; laying = null; laid++;
-        eggs.push({ hen, x: henX(hen), q: 0, seconds: mix(2.3, 1.5, pace()) });
+        eggs.push({ hen, x: henX(hen), q: 0, seconds: fall() });
         wait = mix(1.7, .55, pace());
         on('lay', { hen, x: henX(hen), caught, broken });
       }
@@ -50,6 +51,7 @@ export function createEggGame({ random = Math.random, on = () => {} } = {}) {
       laying = { hen: turn(), left: WARN };
       on('warn', { hen: laying.hen, x: henX(laying.hen), caught, broken });
     }
+    if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = caught >= GOAL ? 'won' : 'lost'; }
   }
   function step(delta) {
     if (state !== 'playing' || !Number.isFinite(delta) || delta <= 0) return;
@@ -60,6 +62,6 @@ export function createEggGame({ random = Math.random, on = () => {} } = {}) {
   return { start, reset, step,
     /** Where the basket should go. */
     move(x) { if (state === 'playing' && Number.isFinite(x)) goal = clamp(x, -EDGE, EDGE); },
-    get state() { return state; }, get basket() { return basket; }, get goal() { return goal; }, get caught() { return caught; },
+    get state() { return state; }, get time() { return time; }, get basket() { return basket; }, get goal() { return goal; }, get caught() { return caught; },
     get broken() { return broken; }, get laying() { return laying; }, get eggs() { return eggs; } };
 }

@@ -17,6 +17,9 @@ every game adds, the game's own `game.css` the rest. The game is kept offline wi
 code) and `maker.js` (modelling helpers). Words that every game uses are `minigame.*` in `core/lang/`. Only the Skip
 button skips a film, in every game.
 
+Every game is played until the time is up; only then a win requirement decides the result
+(user, 2027-01-02: for example at least 12 cars). Nothing ends a round early.
+
 User approval 2027-01-02: test Stop the Splash! on its own route, `/minigames/faucet/`
 (now also linked from the homepage). Its page module is a bundle entry. The page uses the
 existing language selection (or `?lang=id`), renderer defaults, lighting and render loop.
@@ -62,8 +65,8 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 ## Catch the Eggs (`minigames/eggs/`; user, 2027-01-02)
 
 - Asked for: four hens lay in turns; slide the basket to catch the eggs before they fall. Chosen by Claude, the user may
-  change it: 15 eggs win, 3 broken eggs lose, no clock; the hens speed up (numbers in `game.js`). A hen sits down and
-  clucks before she lays. Never more eggs in the air than can still be caught or lost, so none hangs when a game ends.
+  change it: 40 seconds, 12 eggs to win; the hens speed up (numbers in `game.js`). A hen sits down and
+  clucks before she lays. The last egg always lands before the clock runs out.
 - The basket goes under the finger wherever it touches; a mouse moves it without pressing, the arrow keys too.
 - The henhouse stands higher on upright screens (`perchHeight`, `setHeight`) for a longer fall. An egg's way down is
   `q` in the rules (1 = basket rim), never a height. Draw the still shadows again after `setHeight`; what moves has a soft disc instead.
