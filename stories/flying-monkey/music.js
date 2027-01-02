@@ -12,6 +12,7 @@ const dream = theme(3, [C, Am, F, G, C, Em, F, G], '76:2 79 | 84:3 | 81:2 77 | 7
 const stars = theme(3, [F, G, Em, Am, Dm, G, C, C], '84 81 77 | 83 79 74 | 79:2 83 | 84:3 | 77 81 86 | 83:2 79 | 84:3 | 72:2 -');
 const proud = theme(4, [G, D, Em, C, G, D, C, G], '79:1.5 78:.5 79 83 | 81:2 78:2 | 79:1.5 76:.5 71:2 | 72 76 79:2 | 83:1.5 84:.5 83 79 | 81 78 74:2 | 76 74 72 74 | 79:3 -');
 const odd = theme(4, [Am, Em, F, Em, Am, Dm, Em, Am], '69 72 76:1.5 75:.5 | 76:2 71:2 | 69 72 77:2 | 76:3 - | 76 72 69:2 | 74 77 74:2 | 71 74 76:1.5 74:.5 | 69:3 -');
+const lonely = theme(4, [Am, F, C, Em, Dm, Am, Em, Am], '76:3 74 | 72:2 69:2 | 72:3 74 | 71:4 | 74:2 77:2 | 76:3 72 | 71:2 74:2 | 69:4');
 const score = (beat, beatsPerBar, room, ...sections) => Object.freeze({ beat, beatsPerBar, room, sections });
 
 export const MUSIC = Object.freeze({
@@ -43,4 +44,17 @@ export const MUSIC = Object.freeze({
     play(odd, lead('bassoon', .44), plucks(.32), bass(.32), blocks(.14)),
     play(home, lead('oboe', .36), ripple('harp', .24), bass(.32), shaker(.07)),
     play(odd, lead('clarinet', .4), second('strings', .2), plucks(.3), bass(.34), twinkle(.08))),
+  reflection: score(.62, 4, .32,
+    play(lonely, lead('oboe', .4), pad(.18), ripple('harp', .2), bass(.28)),
+    play(lonely, lead('cello', .44), second('choir', .14), pad(.14), bass(.28)),
+    play(lonely, lead('flute', .38), ripple('harp', .22), pad(.16), bass(.28), twinkle(.06))),
+  'second-chance': score(.54, 3, .3,
+    play(dream, lead('oboe', .38), pad(.18), oomPah3('harp', .22), bass3(.28)),
+    play(stars, lead('glockenspiel', .32), second('strings', .24), oomPah3('harp', .24), bass3(.3)),
+    play(stars, lead('violin', .36), second('choir', .18), oomPah3('harp', .26), bass3(.32))),
+  'being-me': score(.44, 4, .16,
+    play(home, lead('marimba', .55), strum(.22), bass(.36), shaker(.1), blocks(.1)),
+    play(games, lead('flute', .44), second('marimba', .26), strum(.2), bass(.36), shaker(.1), drum(.16)),
+    play(wide, lead('violin', .36), second('horn', .22), ripple('harp', .26), bass(.38), drum(.2), twinkle(.1)),
+    play(home, lead('clarinet', .42), second('marimba', .28), strum(.22), bass(.36), shaker(.1), snare(.1))),
 });

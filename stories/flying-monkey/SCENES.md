@@ -38,6 +38,13 @@
 - Puncak gunung di atas lautan awan. Besar tangan dan kaki diatur lewat `hero.base`; story tap tidak mengembalikannya, reset yang melakukannya.
 ### Scene 7: A Strange Change (`strange-mouth`)
 - Mangga punya jalur sendiri (`place`): tergantung, jatuh ke batu, terlepas, dimakan; sesudah story tap tumbuh lagi di dahan. Paruh tetap sampai reset.
+### Scene 8: In the Pond (`reflection`)
+- Bayangan di air adalah Miko kedua di dalam grup `Mirror world` (skala y -1) yang meniru `state` Miko, digeser FORWARD ke depan supaya berada di dalam kolam. Tanah kasar turun di bawah kolam; tepi halusnya adalah `Pond bank`. Jangan taruh teratai di tengah.
+### Scene 9: A Second Chance (`second-chance`)
+- Urutan berubah: sayap, lalu tangan dan kaki, terakhir paruh (`become`). Story tap berikutnya mengubahnya dulu menjadi burung lagi.
+### Scene 10: Happy to Be Me (`being-me`)
+- Memakai grove.js dan `climbPart` dari scene 1. Burung besar lebih besar dari Miko (dikecualikan di tes skala).
 
-## Belum dikerjakan
-- Scene 8 sampai 10, Complete Story dan AR.
+## Cerita Lengkap dan AR
+- Cerita Lengkap hanya berisi pesan moral dan fakta monyet asli, bukan ringkasan cerita (user, 2027-01-02). Tiap fakta harus ada di sumber di reading.js.
+- AR (ar-adapter.js): Miko sendirian; melambai, sayap tumbuh, terbang berputar, mendarat, sayap hilang, melompat senang.

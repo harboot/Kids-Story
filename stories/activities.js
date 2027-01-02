@@ -9,7 +9,7 @@ export const storyActivities = Object.freeze({
     'ugly-duckling': last, aladdin: last, cinderella: last, 'beauty-and-the-beast': last, 'snow-white': last,
     'malin-kundang': last, 'danau-toba': last, prambanan: last, 'monkey-king': last, nezha: last, thor: last,
     'dinosaur-world': 'triceratops', 'when-i-grow-up': 'firefighter', robots: 'home', nusantara: 'west-java', electricity: 'hydropower', // a model per scene
-    'abc-land': last, 'seed-to-rice': last, 'egg-to-butterfly': last, 'water-drop': last, 'apple-journey': last, 'bees-and-honey': last, 'good-habits': last,
+    'abc-land': last, 'seed-to-rice': last, 'egg-to-butterfly': last, 'water-drop': last, 'apple-journey': last, 'bees-and-honey': last, 'good-habits': last, 'flying-monkey': last,
     newton: last, columbus: last, leonardo: last, 'wright-brothers': last, edison: last, armstrong: last,
   }),
   puzzle: Object.freeze({

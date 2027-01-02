@@ -1,3 +1,5 @@
+import { completeStoryMetadata } from '../../core/story-reading.js';
+
 const scene = (id, title, text, ...narration) => Object.freeze({ id, title, text, narration: Object.freeze(narration) });
 
 export const metadata = Object.freeze({
@@ -61,5 +63,30 @@ export const metadata = Object.freeze({
       'He ate his berries like that, too. Peck, peck, peck!',
       'Then his mouth began to change…',
       '“Tweet?” Oh dear! Miko had a beak!'),
+    scene('reflection', 'In the Pond', 'Miko saw himself in the pond and got a fright. That night he cried. He wanted to be a monkey again.',
+      'In the evening, Miko flew to the pond for a drink.',
+      'He looked into the water, and he got a big fright!',
+      'Tiny hands, tiny feet, and a beak! “Is that really me?”',
+      '“Help!” he called. But only “Tweet, tweet!” came out.',
+      'That night, Miko sat alone and cried.',
+      'He missed climbing. He missed hugging his friends.',
+      '“I do not want wings,” he thought. “I want to be a monkey again!”'),
+    scene('second-chance', 'A Second Chance', 'The fairy came back. Miko gladly gave up his wings, and she turned him back into a little monkey.',
+      'Just before sunrise, the fairy came back.',
+      '“Tweet, tweet!” begged Miko. She understood every word.',
+      '“If I help you, your wings will go away,” she said.',
+      'Miko nodded and nodded. He only wanted to be himself!',
+      'Swish! Stars danced all around him.',
+      'The wings were gone. His arms and legs grew long again!',
+      '“Thank you, kind fairy!” said Miko. “I am me again!”'),
+    scene('being-me', 'Happy to Be Me', 'Miko climbed and leaped again, and he shared sweet mangoes with his friends. “I love being me!” he said.',
+      'Miko ran all the way home to his friends.',
+      '“I am sorry,” he said. And they gave him a big hug.',
+      'Then up, up, up he climbed, with his own strong arms.',
+      'Wheee! He leaped from tree to tree once more.',
+      'The big bird flew by, and Miko waved to her.',
+      'They all sat down and shared sweet, juicy mangoes.',
+      '“I cannot fly,” said Miko, “but I love being me!”'),
+    Object.freeze({ ...completeStoryMetadata, text: 'Read what Miko learned, and discover fun facts about monkeys.' }),
   ]),
 });
