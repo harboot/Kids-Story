@@ -1,5 +1,7 @@
 // Deterministic, renderer-independent rules. Time advances only while playing.
 export const ROUND_SECONDS = 30;
+/** Faucets to turn off in a round to win. A round always lasts until its time is up. */
+export const GOAL = 10;
 export const RATES = Object.freeze([0, .28, .60, 1]);
 export function createFaucetGame(random = Math.random) {
   const levels = [0, 0, 0, 0], closedAt = [-Infinity, -Infinity, -Infinity, -Infinity];
@@ -44,10 +46,14 @@ export function createFaucetGame(random = Math.random) {
       }
       const flow = totalFlow();
       water = Math.max(.015, Math.min(1, water + (flow ? .085 * flow : -.12) * d));
-      if (water >= 1) state = 'lost';
-      else if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = 'won'; levels.fill(0); }
+      // A full sink spills over, but the game goes on until the time is up.
+      if (time >= ROUND_SECONDS - 1e-7) {
+        time = ROUND_SECONDS; state = stopped >= GOAL ? 'won' : 'lost';
+        if (state === 'won') levels.fill(0);
+      }
     }
   }
   return { levels, start, reset, tap, step, totalFlow, get time() { return time; }, get water() { return water; },
-    get state() { return state; }, get stopped() { return stopped; } };
+    get state() { return state; }, get stopped() { return stopped; },
+    get spilling() { return water >= 1 && totalFlow() > 0; } };
 }

@@ -17,6 +17,9 @@ every game adds, the game's own `game.css` the rest. The game is kept offline wi
 code) and `maker.js` (modelling helpers). Words that every game uses are `minigame.*` in `core/lang/`. Only the Skip
 button skips a film, in every game.
 
+Every game is played until its time is up; a win requirement alone decides the result (user, 2027-01-02, for example
+at least 12 cars in Traffic Helper). Nothing ends a round early. Show the requirement in the readouts and the card.
+
 User approval 2027-01-02: test Stop the Splash! on its own route, `/minigames/faucet/`
 (now also linked from the homepage). Its page module is a bundle entry. The page uses the
 existing language selection (or `?lang=id`), renderer defaults, lighting and render loop.
@@ -26,7 +29,9 @@ The first game uses four tap targets and a single hollow sink. Each activated
 faucet requires three taps, with water intake proportional to its current stage.
 Only an entirely closed set drains the sink. The first two ten-second stages
 have a single active faucet; the final ten seconds allow two. Do not immediately
-reopen a stopped faucet. Win at 30 seconds without overflow. Hidden tabs pause;
+reopen a stopped faucet. Every round lasts the full
+30 seconds; turning off `GOAL` faucets (10, chosen by Claude, the user may change it) wins. A full sink spills over
+while play goes on and never ends the game. Hidden tabs pause;
 start again resets the full game. Use generous target hit areas over the colored
 handles and preserve fixed camera framing for both device orientations.
 

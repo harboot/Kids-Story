@@ -14,7 +14,8 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = k => k * 
 const span = (t, a, b) => clamp((t - a) / (b - a));
 const PALETTE = [0xf27776, 0xf2be52, 0x63bca1, 0x619de0];
 // The overflow: a sheet that runs over the front rim and down to the floor, and the
-// puddle it makes. `set(t)` shapes both from the time since the sink was full.
+// puddle it makes. `set(t)` shapes both from the time since the sink was full; the water
+// stops running over at `stop`, and `pool` (0 to 1) is the size of the puddle.
 function createSpill(THREE, scene, sheetMaterial, puddleMaterial) {
   const COLS = 36, ROWS = 14, WIDTH = 4.35;
   // Over the rim, then straight down in front of the cabinet and its knobs.
@@ -31,16 +32,16 @@ function createSpill(THREE, scene, sheetMaterial, puddleMaterial) {
   }
   const puddle = new THREE.Mesh(new THREE.ShapeGeometry(outline), puddleMaterial);
   puddle.name = 'Puddle'; puddle.rotation.x = -Math.PI / 2; puddle.position.set(0, GROUND + .16, 4.5); puddle.renderOrder = 3; scene.add(puddle);
-  function set(t) {
-    sheet.visible = t > 0 && t < 6.2; puddle.visible = t > .9;
-    if (puddle.visible) { const k = .12 + .88 * ease(span(t, .9, 5)); puddle.scale.set(6.6 * k, 3.1 * k, 1); }
+  function set(t, stop = 4.5, pool = ease(span(t, .9, 5))) {
+    sheet.visible = t > 0 && t < stop + 1.7; puddle.visible = pool > 0;
+    if (puddle.visible) { const k = .12 + .88 * pool; puddle.scale.set(6.6 * k, 3.1 * k, 1); }
     if (!sheet.visible) return;
     for (let c = 0; c <= COLS; c++) {
       const u = c / COLS, across = (u - .5) * 2;
       const late = .16 + .14 * Math.sin(u * 17) + .1 * Math.sin(u * 41 + 1) + .2 * across * across;
       // The front falls faster and faster; the tail follows once the taps are shut.
       const fall = at => { const s = Math.max(0, t - at - late); return Math.min(total, 1.1 * s + 4.2 * s * s); };
-      const front = fall(0), tail = Math.min(front, fall(4.5));
+      const front = fall(0), tail = Math.min(front, fall(stop));
       for (let r = 0; r <= ROWS; r++) {
         const s = tail + (front - tail) * r / ROWS;
         let i = 1; while (i < path.length - 1 && s > marks[i]) i++;
@@ -120,6 +121,8 @@ export function buildFaucetScene(THREE) {
   const surface=shape(surfaceGeo,waterMat,0,FLOOR+.025,.40,scene,false);surface.renderOrder=2;
   const spill=createSpill(THREE,scene,jetMat,waterMat);
   const friends=createFriends(THREE,make,scene,{chrome}),{duck}=friends;
+  // The spill while the game is on: since when, until when, and how big its puddle is.
+  const live={t:0,stop:0,pool:0};
   let bob=0,duckSpot={x:0,y:0,z:0};
   const splash=createSplash(THREE,scene,{count:72,gravity:8,color:0xd6f8ff});
   const bubbles=createBubbles(THREE,scene,{count:40,opacity:.5,ceiling:9}),sparkles=createSparkles(THREE,scene,{count:60,fog:false});
@@ -158,9 +161,24 @@ export function buildFaucetScene(THREE) {
       g.rotation.y=(i?.1:-.1)+k*(i?-.9:.8);g.rotation.z=.07*k*Math.sin(t*1.9+i);
     });
   }
+  function spillOver(running,dt){
+    if(running){
+      if(live.stop!==Infinity){live.t=0;live.stop=Infinity;}
+      live.t+=dt;if(live.t>.9)live.pool=Math.min(.7,live.pool+.16*dt);
+    }else{
+      if(live.stop===Infinity)live.stop=live.t;
+      live.t+=dt;live.pool=Math.max(0,live.pool-.09*dt);
+    }
+    spill.set(live.t,live.stop,live.pool);
+  }
+  // The closing film goes on from a spill that is already running.
+  function flood(t){
+    const before=live.stop===Infinity?Math.min(2,live.t):0;
+    spill.set(t+before,4.5+before,Math.max(live.pool,ease(span(t,.9,5))));
+  }
   function reset(){
     for(const f of faucets){f.flow=0;f.phase=0;f.angle=0;f.knob.rotation.y=0;f.stream.visible=false;f.highlight.visible=false;f.rings.forEach(r=>r.visible=false);}
-    splash.clear();bubbles.clear();sparkles.clear();spill.set(0);bob=0;
+    splash.clear();bubbles.clear();sparkles.clear();spill.set(0);Object.assign(live,{t:0,stop:-9,pool:0});bob=0;
     for(const g of friends.all){const h=g.userData.home;g.position.set(h.x,h.y,h.z);g.rotation.set(0,0,0);}
     friends.slippers.forEach((g,i)=>{g.rotation.y=i?.1:-.1;});
     swim(FLOOR,0,0);
@@ -192,8 +210,9 @@ export function buildFaucetScene(THREE) {
       } else f.rings.forEach(r=>r.visible=false);
     }
     if(film?.kind==='won')cheer(film.time);
-    else if(film?.kind==='lost'){overflow(film.time);spill.set(film.time);}
+    else if(film?.kind==='lost'){overflow(film.time);flood(film.time);}
     else swim(y,dt,view.levels.reduce((sum,l)=>sum+RATES[l],0));
+    if(film?.kind!=='lost')spillOver(level>=1&&view.levels.some(Boolean),dt);
     splash.update(dt);bubbles.update(dt);sparkles.update(dt);
   }
   // Moments of the films that leave particles behind.

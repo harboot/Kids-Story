@@ -2,16 +2,17 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { initLanguage, translatePage, t } from '../../core/i18n.js';
 import { createRenderLoop } from '../../core/render-loop.js';
 import { configureStoryRenderer, nativeAntialias } from '../../core/render-profile.js';
-import { createFaucetGame, ROUND_SECONDS } from './game.js';
+import { createFaucetGame, GOAL, ROUND_SECONDS } from './game.js';
 import { buildFaucetScene } from './scene.js';
 import { createFaucetAudio } from './audio.js';
 import { applyPose, createCinema, FOV } from '../shared/cinema.js';
 import { DEMO, demoAt, FILMS, handAt, poses, TAPS } from './cinema.js';
 
 initLanguage();translatePage(document);
+document.getElementById('message').textContent=t('faucet.instructions',{goal:GOAL});
 document.title=t('faucet.title')+' | HARBOOT';
 const $=id=>document.getElementById(id);
-const canvas=$('picture'), game=$('game'), cover=$('cover'), start=$('start'), timer=$('timer'), fill=$('fill'), gauge=$('gauge');
+const canvas=$('picture'), game=$('game'), cover=$('cover'), start=$('start'), timer=$('timer'), fill=$('fill'), gauge=$('gauge'), tally=$('tally');
 const state=createFaucetGame();
 const sound=$('sound');
 const audio=createFaucetAudio({onChange:updateSound});
@@ -39,7 +40,7 @@ try {
   const show={water:.08,levels:[0,0,0,0]};
   let ending=null;
   const cinema=createCinema(camera,{films:FILMS,poses,calm:()=>calm.matches,
-    onCaption(key){caption.hidden=!key;if(key)caption.textContent=t(key);},
+    onCaption(key){caption.hidden=!key;if(key)caption.textContent=t(key,{goal:GOAL});},
     onCue(name){
       if(name==='shut')show.levels.fill(0);
       audio.play(name);effect(name);
@@ -64,7 +65,7 @@ try {
   function gameSound(){
     state.levels.forEach((level,i)=>{if(level&&!heard[i])audio.play('open');heard[i]=level;});
     if(state.water>=.78&&!warned){warned=true;audio.play('warning');}else if(state.water<.6)warned=false;
-    audio.water(state.levels,state.water);
+    audio.water(state.levels,state.water,state.spilling?1:0);
   }
   const p=new THREE.Vector3();
   function resize(){
@@ -96,6 +97,8 @@ try {
     const secs=Math.ceil(ROUND_SECONDS-state.time),percent=Math.round(state.water*100);
     if(timer.textContent!==String(secs))timer.textContent=String(secs);
     if(gauge.getAttribute('aria-valuenow')!==String(percent)){fill.style.width=percent+'%';gauge.setAttribute('aria-valuenow',percent);}
+    const done=state.stopped+'/'+GOAL;
+    if(tally.textContent!==done){tally.textContent=done;$('tally-icon').textContent=state.stopped>=GOAL?'⭐':'🚰';}
     if(game.dataset.danger!==String(percent>=78))game.dataset.danger=String(percent>=78);
     for(let i=0;i<4;i++){
       const disabled=state.state!=='playing'||state.levels[i]===0;
@@ -105,7 +108,10 @@ try {
   }
   // The game is over: its last water and faucets play on in the closing film.
   function result(){
-    syncHud();show.water=state.water;show.levels=[...state.levels];film(state.state);
+    syncHud();show.water=state.water;show.levels=[...state.levels];
+    // The film of a lost game needs running water, also when the last faucet was just shut.
+    if(state.state==='lost'&&!show.levels.some(Boolean))show.levels=[0,3,3,0];
+    film(state.state);
   }
   function film(kind){
     audio.duck(kind!=='back');
@@ -118,7 +124,7 @@ try {
     cover.hidden=false;cover.dataset.result=state.state;$('how').hidden=false;
     $('medal').textContent=state.state==='won'?'⭐ ⭐ ⭐':'💦';
     $('heading').textContent=t(state.state==='won'?'faucet.won':'faucet.lost');
-    $('message').textContent=t(state.state==='won'?'faucet.stopped':'minigame.again',{count:state.stopped});
+    $('message').textContent=t(state.state==='won'?'faucet.stopped':'faucet.short',{count:state.stopped,goal:GOAL});
     $('action').textContent=t('minigame.replay');$('start-icon').src='../../assets/icons/navigation/replay.webp';
     start.disabled=false;start.focus({preventScroll:true});audio.quiet();
   }
@@ -132,6 +138,7 @@ try {
         if(kind==='intro'&&cinema.kind){const demo=demoAt(cinema.time);show.water=demo.water;show.levels[DEMO]=demo.level;audio.water(show.levels,show.water);placeHand();}
         // After a win the last water runs away, but the duck keeps a little.
         if(kind==='won'){show.levels.fill(0);show.water=Math.max(Math.min(show.water,.2),show.water-.16*dt);audio.quiet();}
+        if(kind==='lost')show.water=Math.min(1,show.water+3*dt);
         if(kind==='lost')audio.water(cinema.kind?show.levels:[0,0,0,0],1,cinema.kind?Math.min(1,cinema.time/1.2)*(cinema.time>4.4?Math.max(0,(6-cinema.time)/1.6):1):0);
       }else if(state.state==='playing'){
         state.step(dt);syncHud();gameSound();
