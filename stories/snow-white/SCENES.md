@@ -43,9 +43,12 @@
 - `forest.js` adalah hutan bersama (scene 3, 4, 6, 8, 9): `dusk`, `clear(x, z)` untuk tempat kosong, `beams` untuk berkas cahaya. Daun lebih gelap di bawah
   (warna verteks). Jaga batang pohon di luar orbit kamera; tanah datar di area cerita.
 ### Scene 4: The Little Cottage (`little-cottage`)
-- `cottage.js` adalah pondok bersama untuk scene makan dan kebun selanjutnya: tujuh tempat tidur, tujuh kursi, perapian, pintu nyata dan outline dinding depan. Atap dan langit-langit selalu ada. Orbit terbatas ke sisi cutaway agar ruangan tampak.
-- `forest.js` menerima `dusk` dan `clear` untuk membangun hutan senja tanpa tumbuhan/ batu di dalam pondok. Scene meliputi pendekatan luar, sehingga tetap memakai peta luas.
-- Sapu mengikuti socket tangan Snow White; dasar sapu tetap di atas lantai. Kanal `sweep` dan `rest` di rig hanya mengubah scene yang menggunakannya.
+- Film baru (12 kalimat); tidur di tempat tidur ketujuh seperti dongeng Grimm. Ketukan Putri Salju bergantian: menyapu sambil berputar, mengagumi meja. Ketukan sapu selalu menyapu.
+- `cottage.js` adalah pondok bersama (scene 4, 6, 8): `dinner` (meja lebih lebar), `exterior` (dinding depan untuk kebun), `facade` (dinding depan sebagai grup `front`,
+  hanya terlihat saat kamera film di luar), `lit` (jendela menyala). `smoke.update(dt)` untuk asap cerobong. Tanpa `facade`, bagian depan hanya garis.
+- `cottage-details.js`: sirap, batu, mawar, rempah, topi dan `carvedBed`. Tempat tidur ketujuh (`LONG_BED`) sengaja panjang agar Putri Salju muat.
+- Bangunan tidak melempar bayangan (`keep`), supaya ruangan tidak gelap. Pintu membuka ke luar sampai sisi kanan: jangan taruh benda di sana.
+- Sapu mengikuti socket tangan Putri Salju; dasarnya tetap di atas lantai.
 ### Scene 5: The Seven Dwarfs (`seven-dwarfs`)
 - `dwarfs.js`: tujuh desain asli (Oak, Pip, Flint, Moss, Berry, Pebble, Spark), proporsi dan kostum berbeda, rig humanoid bersama. Gunakan kembali karakter yang sama tanpa `mining` di pondok/perayaan/AR; kanal travel bisa berjalan, melambai, bekerja atau menari.
 - `crystal-mine.js`: lembah pegunungan, portal tambang tiga dimensi, kristal instanced, rel dan gerobak bergerak. Bukaan tambang di belakang orbit, area kerja rendah dan tersusun mengelilingi pusat kamera. Tujuh kurcaci sama-sama tokoh utama (pengecualian aturan ukuran karakter utama).

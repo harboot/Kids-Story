@@ -2,16 +2,20 @@ import { addGroup } from '../../core/geometry.js';
 import { wallWithHoles,sideFrame } from '../../core/outside.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
+import { carvedBed,DWARF_COLORS,hanging,hatPegs,roses,shingles,stones } from './cottage-details.js';
 
 export const COTTAGE={halfWidth:5.55,back:-4.6,front:3.45,wallHeight:4.85,floor:.16};
 const TAU=Math.PI*2;
+/** The seventh bed is the long one: just right for Snow White. `deck` is the top of its quilt. */
+export const LONG_BED=Object.freeze({x:-2.08,z:-.40,width:1.16,length:2.92,deck:.16+.63});
 export const cottageClear=(x,z)=>Math.abs(x)<6.6&&z>-5.6&&z<4.45;
 export function cottageGround(x,z){return cottageClear(x,z)?COTTAGE.floor:0;}
 
-// The seven dwarfs' shared cottage. A fixed cutaway across the front, real
-// walls/windows, ceiling and roof. Future dinner and garden scenes reuse this layout.
+// The seven dwarfs' shared cottage (scenes 4, 6 and 8): an open front, real walls and windows, a
+// ceiling and a roof. `exterior` closes the front for the garden; `facade` adds the front as a group
+// of its own (`front`), which a film shows while the camera is outside; `lit` lights its windows.
 export const DINNER_TABLE={x:2.52,z:.19,settings:[[-1.02,-1.14,0],[0,-1.14,0],[1.02,-1.14,0],[-1.02,1.14,Math.PI],[0,1.14,Math.PI],[1.02,1.14,Math.PI],[1.96,0,-Math.PI/2]]};
-export function createCottage(THREE,scene,kit,sound,{dinner=false,exterior=false,x=0,z=0}={}){
+export function createCottage(THREE,scene,kit,sound,{dinner=false,exterior=false,facade=false,lit=false,x=0,z=0}={}){
   const {mesh,matte,box,round,facet}=kit,{halfWidth:X,back:B,front:F,wallHeight:H,floor:Y}=COTTAGE;
   const root=addGroup(THREE,scene,'Seven Dwarfs cottage',x,0,z),room=addGroup(THREE,root,'Cottage interior',0,Y,0);
   const b=(t,x,y,z,sx,sy,sz,parent=room)=>mesh(box,matte(t),x,y,z,sx,sy,sz,parent);
@@ -48,35 +52,44 @@ export function createCottage(THREE,scene,kit,sound,{dinner=false,exterior=false
   const ridge=2.05,half=X+.28,angle=Math.atan2(ridge,half);
   for(const s of [-1,1]){
     const slab=b(roof,s*half/2,H+ridge/2+.10,Z,Math.hypot(half,ridge),.22,D+.62);slab.rotation.z=-s*angle;
-    for(let i=0;i<8;i++){const x=s*half*(i+.5)/8,y=H+ridge*(1-Math.abs(x)/half)+.23;b(i%2?0x98635b:0x754c46,x,y,Z,.095,.06,D+.58).rotation.z=-s*angle;}
   }
+  shingles(THREE,room,{half,ridge,low:H+.1,depth:D+.62,z:Z});
   for(const side of [B-.08,F+.08]){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-X,H,side,X,H,side,0,H+ridge,side],3));g.computeVertexNormals();
     mesh(g,new THREE.MeshLambertMaterial({color:0xc59b78,side:THREE.DoubleSide,flatShading:true}),0,0,0,1,1,1,room);
   }
   b(stone,4.08,H+1.0,B+1.1,.76,2.45,.76);b(0x867568,4.08,H+2.26,B+1.1,.98,.19,.98);
-  if(exterior){
-    // Same roof, walls and door as the interior scene, but a solid finished
-    // facade for the outdoor garden. The window panes are recessed in the wall.
-    wallWithHoles(own,wall,'x',{at:F,from:-X,to:X,height:H,holes:[{c:-.05,y:1.32,w:1.40,h:2.64},{c:-3.55,y:2.40,w:1.65,h:1.5},{c:3.50,y:2.40,w:1.65,h:1.5}]});
+  // The finished front: windows with boxes of flowers, timber, roses round the door, a lantern.
+  const front=exterior||facade?addGroup(THREE,room,'Cottage facade'):null,puffs=[];
+  if(front){
+    const f=(t,x,y,z,sx,sy,sz)=>b(t,x,y,z,sx,sy,sz,front);
+    wallWithHoles({box:f},wall,'x',{at:F,from:-X,to:X,height:H,holes:[{c:-.05,y:1.32,w:1.40,h:2.64},{c:-3.55,y:2.40,w:1.65,h:1.5},{c:3.50,y:2.40,w:1.65,h:1.5}]});
     for(const xx of [-3.55,3.50]){
-      b(0x83aab8,xx,2.40,F+.02,1.63,1.48,.055);
-      for(const dx of [-.84,0,.84])b(beam,xx+dx,2.4,F+.23,.10,1.62,.13);
-      for(const dy of [-.78,0,.78])b(beam,xx,2.4+dy,F+.23,1.76,.10,.13);
-      b(oak,xx,1.57,F+.36,1.95,.14,.42);
-      for(const side of [-1,1])b(0xa96557,xx+side*1.06,2.40,F+.24,.44,1.52,.13);
-      b(wood,xx,1.48,F+.48,1.38,.24,.36);
+      if(lit)mesh(box,new THREE.MeshBasicMaterial({color:0xffd488}),xx,2.40,F+.02,1.63,1.48,.055,front);else f(0x83aab8,xx,2.40,F+.02,1.63,1.48,.055);
+      for(const dx of [-.84,0,.84])f(beam,xx+dx,2.4,F+.23,.10,1.62,.13);
+      for(const dy of [-.78,0,.78])f(beam,xx,2.4+dy,F+.23,1.76,.10,.13);
+      f(oak,xx,1.57,F+.36,1.95,.14,.42);
+      for(const side of [-1,1])f(0xa96557,xx+side*1.06,2.40,F+.24,.44,1.52,.13);
+      f(wood,xx,1.48,F+.48,1.38,.24,.36);
       for(let j=0;j<7;j++){
         const xx2=xx-.54+j*.18;
-        mesh(round,matte(0x71964f),xx2,1.65,F+.52,.11,.13,.11,room);
-        mesh(round,matte([0xe4a8af,0xf0cc7b,0xf5e5c4][j%3]),xx2,1.78,F+.53,.10,.075,.09,room);
+        mesh(round,matte(0x71964f),xx2,1.65,F+.52,.11,.13,.11,front);
+        mesh(round,matte([0xe4a8af,0xf0cc7b,0xf5e5c4][j%3]),xx2,1.78,F+.53,.10,.075,.09,front);
       }
     }
-    for(const xx of [-5.30,-1.18,1.18,5.30])b(beam,xx,H/2,F+.19,.20,H,.15);
-    for(const y of [.18,4.55])b(beam,0,y,F+.20,X*2,.17,.15);
-    for(const xx of [-.82,.72])b(beam,xx,1.35,F+.21,.15,2.73,.15);
-    b(beam,-.05,2.68,F+.22,1.78,.17,.16);
-  }else{
+    for(const xx of [-5.30,-1.18,1.18,5.30])f(beam,xx,H/2,F+.19,.20,H,.15);
+    for(const y of [.18,4.55])f(beam,0,y,F+.20,X*2,.17,.15);
+    for(const xx of [-.82,.72])f(beam,xx,1.35,F+.21,.15,2.73,.15);
+    f(beam,-.05,2.68,F+.22,1.78,.17,.16);
+    for(const xx of [-3.55,3.5])for(const q of [-1,1])f(beam,xx+q*1.72,.75,F+.19,.12,1.45,.1);
+    stones(THREE,front,'Cottage footing stones',Array.from({length:34},(_,i)=>{const row=i%2,xx=-5.5+(i+.3)*11/34;return [xx,.06+.17*row,F+.27,.42,.24,.26];}).filter(([xx])=>Math.abs(xx+.05)>1));
+    roses(THREE,front,'Climbing roses',[[[-1.35,0,F+.34],[-1.3,1.2,F+.3],[-1.2,2.3,F+.3],[-.7,3,F+.3],[0,3.15,F+.3],[.75,2.95,F+.3]],[[2.1,0,F+.34],[2.1,1.5,F+.3],[1.8,2.75,F+.3],[.75,2.98,F+.3]],[[-5.3,0,F+.34],[-5.25,1.6,F+.34],[-5.1,3.2,F+.3],[-4.5,3.9,F+.3]]]);
+    const lamp=addGroup(THREE,front,'Door lantern',-1.78,2.1,F+.55);f(dark,-1.78,2.42,F+.42,.06,.06,.4);b(dark,0,.2,0,.24,.05,.24,lamp);b(dark,0,-.18,0,.22,.05,.22,lamp);mesh(box,new THREE.MeshBasicMaterial({color:0xffd27e}),0,0,0,.16,.32,.16,lamp);
+    for(let i=0;i<5;i++){const m=mesh(round,new THREE.MeshBasicMaterial({color:0xf2ece2,transparent:true,opacity:.5,depthWrite:false}),4.08,H+2.5,B+1.1,.2,.2,.2,front);m.name='Chimney smoke '+i;puffs.push(m);}
+  }
+  let smokeTime=0;
+  const smoke={update(dt){smokeTime+=dt;puffs.forEach((m,i)=>{const u=(smokeTime*.16+i/5)%1;m.position.set(4.08+.5*u+.16*Math.sin(smokeTime*.7+i),H+2.45+2.6*u,B+1.1);m.scale.setScalar(.16+.42*u);m.material.opacity=.5*Math.sin(Math.PI*Math.min(1,u*1.05));});}};
+  if(!exterior){
   // The missing front is drawn as lines, not a half-finished wall.
   const lines=[];const line=(a,c)=>lines.push(...a,...c);
   for(const [x,y,w,h] of [[0,H/2,X*2,H],[-.05,1.32,1.40,2.64],[-3.55,2.40,1.65,1.5],[3.50,2.40,1.65,1.50]]){
@@ -93,20 +106,13 @@ export function createCottage(THREE,scene,kit,sound,{dinner=false,exterior=false
   let doorTime=4,open=0;
   const entrance={id:'cottage-door',object:doorRoot,hit:doorHit,onTap(){doorTime=0;sound('door');},reset(){doorTime=4;open=0;door.rotation.y=0;},update(dt,{storyOpen=0}={}){doorTime+=dt;const want=Math.max(storyOpen,hold(doorTime,[0,1.6],.6));open+=Math.max(-dt*2.1,Math.min(dt*2.1,want-open));door.rotation.y=2.65*open;}};
   b(stone,-.05,-.038,F+.40,1.75,.14,.80);
-  if(exterior)return {root,entrance};
+  if(exterior)return {root,entrance,front,smoke};
   // Seven distinct beds; each blanket and pillow lifts gently when touched.
-  const colors=[0x8b9f82,0xc59b73,0xc18e93,0x83a7b3,0x9b91b7,0xd0b771,0x7e9d9a];
+  const colors=DWARF_COLORS;
   const beds=[];
   for(let i=0;i<7;i++){
-    const x=-4.72+(i<4?i:i-4)*1.32,z=i<4?-3.35:-.95,g=addGroup(THREE,room,'Dwarf bed '+(i+1),x,0,z);
-    for(const sx of [-1,1])for(const sz of [-1,1])b(dark,sx*.44,.20,sz*.76,.10,.40,.10,g);
-    b(wood,0,.30,0,1.04,.19,1.70,g);b(0xf0e1c5,0,.46,0,.95,.19,1.59,g);
-    b(wood,0,.64,-.79,1.09,.83,.12,g);b(oak,0,1.04,-.79,1.16,.10,.16,g);
-    b(wood,0,.38,.79,1.08,.36,.12,g);
-    const quilt=addGroup(THREE,g,'Bed quilt '+(i+1),0,.56,.17);
-    b(colors[i],0,0,0,.99,.115,1.20,quilt);
-    for(let j=0;j<3;j++)b(0xe4d3b1,0,.062,-.40+j*.39,.94,.012,.035,quilt);
-    const pillow=b(0xfff2d6,0,.61,-.52,.72,.13,.37,g);pillow.name='Bed pillow '+(i+1);
+    const spot=i===6?LONG_BED:{x:-4.72+(i<4?i:i-4)*1.32,z:i<4?-3.35:-.95};
+    const {object:g,quilt,pillow}=carvedBed(THREE,kit,room,i,spot);
     const hit=createHitBox(THREE,g,{radius:.65,y:.55});let age=4,amount=0;
     beds.push({id:'bed-'+(i+1),object:g,hit,onTap(){age=0;sound('bed');},reset(){age=4;amount=0;quilt.position.y=.56;pillow.position.y=.61;},
       update(dt){age+=dt;const want=hold(age,[0,1.4],.55);amount+=Math.max(-dt*2,Math.min(dt*2,want-amount));quilt.position.y=.56+.13*amount;pillow.position.y=.61+.09*amount;}});
@@ -145,6 +151,7 @@ export function createCottage(THREE,scene,kit,sound,{dinner=false,exterior=false
   b(stone,0,2.04,.17,2.26,.28,.60,fire);b(stone,0,.11,.50,2.22,.21,1.02,fire);
   for(let i=0;i<4;i++)b(wood,-.4+i*.25,.26,.51,.22,.15,.45,fire).rotation.z=(i%2?.1:-.1);
   const flames=Array.from({length:5},(_,i)=>{const m=mesh(new THREE.ConeGeometry(.22,.63,7),new THREE.MeshBasicMaterial({color:i%2?0xffcd69:0xf68d42}),-.45+i*.22,.59,.49,.9,1,.8,fire);m.name='Cottage flame '+i;return m;});
+  stones(THREE,fire,'Hearth stones',Array.from({length:22},(_,i)=>i<14?[(i%2?1:-1)*(.96+.05*Math.sin(i*3)),.2+Math.floor(i/2)*.28,.33,.42,.32,.34]:[-.98+(i-14)*.28,2.02+.03*(i%2),.42,.34,.3,.34]));
   const light=new THREE.PointLight(0xffb66d,3.4,7);light.position.set(0,1.15,.85);fire.add(light);
   mesh(new THREE.CylinderGeometry(.39,.30,.41,16),matte(0x4a4849),0,.89,.64,1,1,1,fire);
   mesh(new THREE.TorusGeometry(.40,.036,6,18,Math.PI),matte(0x514a43),0,1.09,.64,1,1,1,fire);
@@ -159,13 +166,17 @@ export function createCottage(THREE,scene,kit,sound,{dinner=false,exterior=false
   }
   b(oak,2.05,2.80,B+.38,1.1,.11,.55);
   for(let j=0;j<4;j++)mesh(round,matte([0xe2b679,0xc9a47a][j%2]),1.64+j*.25,2.94,B+.36,.12,.08,.13,room);
+  hanging(THREE,kit,room,[.3,2.1],3.95,B+.75);hatPegs(THREE,room,-X+.24,2.05,1.9,.2);
+  if(!dinner){b(0xe9dcc0,0,.882,0,2.24,.012,.5,table);for(const s of [-1,1])b(0xb0575c,0,.89,s*.19,2.24,.008,.04,table);mesh(round,matte(0xc98a4e),0,.99,0,.3,.12,.17,table);for(const q of [-1,0,1])b(0xe8c088,q*.13,1.09,0,.03,.03,.2,table);}
+  // Curtains gathered at the back windows.
+  for(const x of [-3.3,2.75])for(const s of [-1,1])for(let j=0;j<4;j++)mesh(new THREE.CylinderGeometry(.075,.11,1.7,7),matte(j%2?0xb85d5f:0xcf7a72),x+s*(.5+j*.11),2.62,B+.44,1,1,.7,room);
   // Warm lamp hung above the dining area.
   const lamp=addGroup(THREE,room,'Cottage lantern',2.5,3.80,.15);
   b(dark,0,.45,0,.065,.90,.065,lamp);b(dark,0,-.34,0,.36,.065,.36,lamp);b(dark,0,.03,0,.41,.07,.41,lamp);
   mesh(box,new THREE.MeshBasicMaterial({color:0xffcf86}),0,-.15,0,.27,.32,.27,lamp);
   for(const s of [-1,1])for(const t of [-1,1])b(dark,s*.16,-.16,t*.16,.034,.36,.034,lamp);
   const glow=new THREE.PointLight(0xffd79e,3.1,9);glow.position.set(0,-.12,0);lamp.add(glow);
-  return {root,entrance,beds,dining,hearth,table,chairs};
+  return {root,entrance,beds,dining,hearth,table,chairs,front,smoke};
 }
 
 // Broom handle tracks the actual hand socket. Its brush remains just above the floor.

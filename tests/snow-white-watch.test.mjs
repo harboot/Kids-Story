@@ -73,15 +73,17 @@ test('huntsman stops, kneels, points to safety, and the fawn walks on beside Sno
   });
 });
 
-test('little-cottage door opens before entry, followed by chairs, beds, sweep and rest',()=>{
+test('little-cottage: she knocks, the door opens, she sweeps and sleeps in the seventh bed',()=>{
   film(3,(find,to)=>{
-    const hero=find('Snow White'), door=find('Cottage door hinge'), dust=find('Swept dust motes');
-    to(9); assert.ok(hero.position.z > 5 && door.rotation.y===0);
-    to(16); assert.ok(door.rotation.y>1.5 && hero.position.z>4);
-    to(34); assert.ok(hero.position.z<0 && hero.rotation.y>1);
-    to(44); assert.ok(hero.rotation.y < -1 && find('Bed quilt 7').position.y>.61);
-    to(54); assert.ok(dust.visible && find('Cottage broom').position.distanceTo(hero.position)<2);
-    to(65); assert.ok(!dust.visible && hero.position.y>=.15);
+    const hero=find('Snow White'), door=find('Cottage door hinge'), dust=find('Swept dust motes'), front=find('Cottage facade');
+    to(9); assert.ok(hero.position.z > 5 && door.rotation.y===0 && front.visible);
+    to(22); assert.ok(door.rotation.y>1.5 && hero.position.z>4);
+    to(31); assert.ok(!front.visible && hero.position.z<2 && hero.rotation.y>1);
+    to(45); assert.ok(hero.rotation.y < -1);
+    to(57); assert.ok(dust.visible && find('Cottage broom').position.distanceTo(hero.position)<2);
+    to(80); assert.ok(!dust.visible && hero.position.y>1.3 && Math.abs(hero.rotation.z-Math.PI/2)<.01);
+    const head=hero.getObjectByName('head').getWorldPosition(hero.position.clone()), bed=find('Bed pillow 7').getWorldPosition(hero.position.clone());
+    assert.ok(head.distanceTo(bed)<.75,`head on the pillow ${head.distanceTo(bed)}`);
   });
 });
 
