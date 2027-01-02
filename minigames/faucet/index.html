@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./game.css">
 </head>
 <body>
-  <main id="game">
+  <main id="game" data-phase="ready">
     <canvas id="picture" aria-hidden="true"></canvas>
     <header class="hud">
       <div class="brand"><span class="drop">💧</span><div><small>MINI GAME</small><h1 data-i18n="faucet.title">Stop the Splash!</h1></div></div>
@@ -21,6 +21,9 @@
       </div>
     </header>
     <div id="targets" aria-label="Faucets"></div>
+    <button id="skip" type="button" hidden><span data-i18n="faucet.skip">Tap to skip</span></button>
+    <div id="hand" aria-hidden="true" hidden><b id="count" hidden></b><i></i><span>👆</span></div>
+    <div id="caption" role="status" hidden></div>
     <div class="tip" id="tip"><span aria-hidden="true">👆</span> <span data-i18n="faucet.tip">Tap each running faucet 3 times!</span></div>
     <div id="cover" class="cover">
       <section class="card">
@@ -29,6 +32,7 @@
         <p id="message" data-i18n="faucet.instructions">Turn the faucets off before the sink overflows!</p>
         <div id="steps" class="steps" aria-hidden="true"><span>💧💧💧</span><b>→</b><span>💧💧</span><b>→</b><span>💧</span><b>→</b><span>✓</span></div>
         <button id="start" type="button" disabled><img id="start-icon" src="../../assets/icons/navigation/play.webp" alt=""><span id="action" data-i18n="faucet.play">Play</span></button>
+        <button id="how" type="button" hidden data-i18n="faucet.how">How to play</button>
       </section>
     </div>
     <img class="logo" src="../../assets/harboot-story-logo.webp" alt="HARBOOT" draggable="false">

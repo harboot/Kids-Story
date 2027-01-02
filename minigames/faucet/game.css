@@ -38,8 +38,21 @@ button:focus-visible{outline:3px solid #ffc24e;outline-offset:4px}
 #start:active{transform:translateY(3px);box-shadow:0 2px 0 #15675f}
 #start img{width:32px;height:32px;object-fit:contain}
 #start:disabled{opacity:.55}
+/* Films: only the picture, a caption, the pointing hand and the skip label. */
+[hidden]{display:none!important}
+#game:not([data-phase=play]) :is(.stat,.tip){visibility:hidden}
+#skip{position:absolute;inset:0;z-index:1;width:100%;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#skip:focus-visible{outline-offset:-5px}
+#skip span{background:#ffffffc9;color:var(--ink);border-radius:16px;padding:8px 14px;font-size:13px;font-weight:750}
+#caption{position:absolute;z-index:2;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 50px);transform:translateX(-50%);width:max-content;max-width:min(88vw,620px);padding:10px 20px;background:#fffdf7f2;border-radius:22px;box-shadow:0 4px 0 #224a4b20;font-weight:850;font-size:clamp(17px,2.7vw,25px);line-height:1.25;text-align:center;pointer-events:none}
+#hand{--press:0;position:absolute;z-index:1;width:0;height:0;pointer-events:none}
+#hand span{position:absolute;left:0;top:0;font-size:clamp(58px,11vmin,92px);line-height:1;transform-origin:50% 0;transform:translate(-50%,calc(26px*(1 - var(--press)) - 4px)) scale(calc(1 - .1*var(--press)));filter:drop-shadow(0 6px 4px #16474655)}
+#hand i{position:absolute;left:-38px;top:-38px;width:76px;height:76px;border-radius:50%;border:6px solid #fff;opacity:var(--press);transform:scale(calc(.55 + .6*var(--press)))}
+#count{position:absolute;left:38px;top:-84px;min-width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#ffc24e;color:var(--ink);font-size:36px;font-weight:900;box-shadow:0 4px 0 #224a4b30;animation:pop .28s ease-out}
+@keyframes pop{0%{transform:scale(.3)}65%{transform:scale(1.2)}100%{transform:scale(1)}}
+#how{display:block;margin:14px auto 0;border:0;background:transparent;color:var(--accent);font-weight:850;font-size:16px;padding:10px 16px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:620px) and (orientation:portrait){.hud{flex-direction:column;align-items:flex-start;gap:12px}.readouts{width:100%}.stat.water{flex:1}.water #gauge{width:100%}.logo{bottom:57px}.tip{font-size:13px}.drop{font-size:26px}.stat{min-height:42px}}
-@media(max-height:430px) and (orientation:landscape){.hud{top:6px}.brand small{display:none}.card{padding:12px 20px;border-radius:22px}#medal{font-size:35px}.card h2{font-size:24px;margin:4px}.card p{font-size:13px;margin-bottom:6px}.steps{padding:7px;margin:7px 0}#start{font-size:17px;padding:6px 24px}.tip{bottom:5px}}
+@media(max-height:430px) and (orientation:landscape){.hud{top:6px}.brand small{display:none}.card{padding:12px 20px;border-radius:22px}#medal{font-size:35px}.card h2{font-size:24px;margin:4px}.card p{font-size:13px;margin-bottom:6px}.steps{padding:7px;margin:7px 0}#start{font-size:17px;padding:6px 24px}#how{margin-top:4px;padding:6px 14px}#caption{bottom:10px;max-width:60vw}.tip{bottom:5px}}
 @keyframes celebrate{0%{transform:scale(.3) rotate(-9deg);opacity:0}55%{transform:scale(1.23) rotate(4deg);opacity:1}85%{transform:scale(.94)}100%{transform:scale(1)}}
 .cover[data-result=won] #medal{animation:celebrate .65s ease-out both}
-@media(prefers-reduced-motion:reduce){.cover[data-result=won] #medal{animation:none}}
+@media(prefers-reduced-motion:reduce){.cover[data-result=won] #medal,#count{animation:none}}

@@ -1,74 +1,74 @@
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createSplash } from '../../core/effects/splash.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
+import { mergeColoredParts } from '../../core/merge-parts.js';
+import { createBubbles } from '../../core/effects/bubbles.js';
+import { createSparkles } from '../../core/effects/sparkles.js';
 import { RATES } from './game.js';
+import { DEMO } from './cinema.js';
+import { buildRoom, createFriends, createMaker, shell, GROUND } from './room.js';
 
-// Rounded rectangle loops, identical point counts at every height. The basin
-// is an actual hollow ceramic shell, not intersecting boxes or a transparent lid.
-function perimeter(w, d, r, z = 0) {
-  const points = [], segments = 8;
-  for (let corner = 0; corner < 4; corner++) {
-    const cx = (corner === 0 || corner === 3 ? 1 : -1) * (w - r);
-    const cz = (corner < 2 ? 1 : -1) * (d - r) + z;
-    for (let j = 0; j <= segments; j++) {
-      const a = (corner + j / segments) * Math.PI / 2;
-      points.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]);
-    }
-  }
-  return points;
-}
-function shell(THREE, profile, cap = true) {
-  const positions = [], indices = [], n = perimeter(1, 1, .2).length;
-  for (const [y, w, d, r, z = 0] of profile)
-    for (const [x, pz] of perimeter(w, d, r, z)) positions.push(x, y, pz);
-  if (cap) {
-    const center = positions.length / 3;
-    positions.push(0, profile[0][0], profile[0][4] ?? 0);
-    for (let j = 0; j < n; j++) indices.push(center, (j + 1) % n, j);
-  }
-  for (let i = 0; i < profile.length - 1; i++) for (let j = 0; j < n; j++) {
-    const a = i*n+j, b = (i+1)*n+j, c = (i+1)*n+(j+1)%n, d = i*n+(j+1)%n;
-    indices.push(a,c,b,a,d,c);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); geo.setIndex(indices);
-  geo.computeVertexNormals(); return geo;
-}
 const FLOOR = .45, LIP = 1.85, INLET = 3.08, OUTLET_Z = -.38;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = k => k * k * (3 - 2 * k);
+const span = (t, a, b) => clamp((t - a) / (b - a));
 const PALETTE = [0xf27776, 0xf2be52, 0x63bca1, 0x619de0];
+// The overflow: a sheet that runs over the front rim and down to the floor, and the
+// puddle it makes. `set(t)` shapes both from the time since the sink was full.
+function createSpill(THREE, scene, sheetMaterial, puddleMaterial) {
+  const COLS = 36, ROWS = 14, WIDTH = 4.35;
+  // Over the rim, then straight down in front of the cabinet and its knobs.
+  const path = [[1.84, 2.0], [1.95, 2.28], [1.97, 2.56], [1.82, 2.78], [1.5, 2.86], [GROUND + .06, 2.9]], marks = [0];
+  for (let i = 1; i < path.length; i++) marks.push(marks[i-1] + Math.hypot(path[i][0]-path[i-1][0], path[i][1]-path[i-1][1]));
+  const total = marks.at(-1);
+  const geo = new THREE.PlaneGeometry(1, 1, COLS, ROWS), pos = geo.attributes.position;
+  const material = sheetMaterial.clone(); material.side = THREE.DoubleSide;
+  const sheet = new THREE.Mesh(geo, material); sheet.name = 'Overflow'; sheet.frustumCulled = false; sheet.renderOrder = 4; scene.add(sheet);
+  const outline = new THREE.Shape();
+  for (let i = 0; i <= 64; i++) {
+    const a = i / 64 * Math.PI * 2, r = 1 + .07 * Math.sin(a * 3 + .6) + .05 * Math.sin(a * 5) + .03 * Math.sin(a * 8 + 1);
+    outline[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
+  }
+  const puddle = new THREE.Mesh(new THREE.ShapeGeometry(outline), puddleMaterial);
+  puddle.name = 'Puddle'; puddle.rotation.x = -Math.PI / 2; puddle.position.set(0, GROUND + .16, 4.5); puddle.renderOrder = 3; scene.add(puddle);
+  function set(t) {
+    sheet.visible = t > 0 && t < 6.2; puddle.visible = t > .9;
+    if (puddle.visible) { const k = .12 + .88 * ease(span(t, .9, 5)); puddle.scale.set(6.6 * k, 3.1 * k, 1); }
+    if (!sheet.visible) return;
+    for (let c = 0; c <= COLS; c++) {
+      const u = c / COLS, across = (u - .5) * 2;
+      const late = .16 + .14 * Math.sin(u * 17) + .1 * Math.sin(u * 41 + 1) + .2 * across * across;
+      // The front falls faster and faster; the tail follows once the taps are shut.
+      const fall = at => { const s = Math.max(0, t - at - late); return Math.min(total, 1.1 * s + 4.2 * s * s); };
+      const front = fall(0), tail = Math.min(front, fall(4.5));
+      for (let r = 0; r <= ROWS; r++) {
+        const s = tail + (front - tail) * r / ROWS;
+        let i = 1; while (i < path.length - 1 && s > marks[i]) i++;
+        const k = clamp((s - marks[i-1]) / (marks[i] - marks[i-1])), a = path[i-1], b = path[i];
+        pos.setXYZ(r * (COLS + 1) + c, across * WIDTH * (1 - .03 * s / total), a[0] + (b[0]-a[0]) * k,
+          a[1] + (b[1]-a[1]) * k + .05 * Math.sin(u * 46 + s * 2 - t * 7) * clamp(s));
+      }
+    }
+    pos.needsUpdate = true; geo.computeVertexNormals();
+  }
+  set(0);
+  return { set, sheet, puddle };
+}
 export function buildFaucetScene(THREE) {
   const scene = new THREE.Scene(), kit = createSceneKit(THREE, scene);
   const {sun} = setupSceneLighting(THREE, scene, { sky: 0xe0f3ed,
-    hemisphere: [0xfff8ed, 0x8bb4b7, 2.15], sun: {color:0xfff4df, intensity:2.5, position:[-4,9,7]} });
-  sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
-  Object.assign(sun.shadow.camera,{left:-7,right:7,top:6,bottom:-6,near:.1,far:24});
+    hemisphere: [0xfff8ed, 0x8bb4b7, 2.15], sun: {color:0xfff4df, intensity:2.5, position:[-9,20,16]} });
+  sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-11,near:.1,far:60});
   sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;sun.shadow.radius=1.5;
   const staticModel=new THREE.Group(); scene.add(staticModel);
   const ceramic = new THREE.MeshStandardMaterial({color:0xfffcf0,roughness:.36,metalness:0});
   const chrome = new THREE.MeshStandardMaterial({color:0xb9d5d9,roughness:.28,metalness:.30});
   const metalDark=kit.matte(0x6a9b9f);
   const mat = color => kit.matte(color);
-  function shape(geo, material, x=0,y=0,z=0, parent=staticModel, shadow=true) {
-    const m=new THREE.Mesh(geo, material);m.position.set(x,y,z);
-    m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m;
-  }
-  function box(w,h,d,x,y,z,color,parent=staticModel){
-    const m=shape(kit.box,mat(color),x,y,z,parent);m.scale.set(w,h,d);return m;
-  }
-  const cylinder=new THREE.CylinderGeometry(1,1,1,20);
-  const sphere=new THREE.SphereGeometry(1,16,10);
-  function tube(r,h,x,y,z,material,parent=staticModel){
-    const m=shape(cylinder,material,x,y,z,parent);m.scale.set(r,h,r);return m;
-  }
-  // Toy-like cabinet and thick, softly rounded ceramic rim.
-  const floor=box(200,.08,200,0,-.88,0,0xc7e7dc);floor.castShadow=false;
-  box(9.9,.82,4.30,0,-.10,.02,0x78b9b4);
-  box(9.2,.12,4,0,-.57,.03,0x428f8a);
-  for(const x of [-3.3,0,3.3]){
-    box(2.97,.55,.10,x,-.12,2.19,0x9dd3c7);
-    tube(.09,.49,x,-.11,2.29,chrome).rotation.z=Math.PI/2;
-  }
+  const make=createMaker(THREE,kit),{cylinder,sphere}=make;
+  const shape=(geo,material,x=0,y=0,z=0,parent=staticModel,shadow=true)=>make.add(geo,material,x,y,z,parent,shadow);
+  const tube=(r,h,x,y,z,material,parent=staticModel)=>make.tube(r,h,x,y,z,material,parent);
+  buildRoom(THREE,make,staticModel,{ceramic,chrome});
   // Continuous inner slope, broad rim/deck behind the basin, rounded exterior.
   shape(shell(THREE,[
     [FLOOR,4.02,1.12,.52,.48],[.55,4.15,1.26,.56,.46],[1.05,4.40,1.58,.60,.42],
@@ -80,10 +80,6 @@ export function buildFaucetScene(THREE) {
   tube(.40,.035,0,FLOOR+.032,1.02,chrome);
   tube(.29,.040,0,FLOOR+.05,1.02,metalDark);
   for(let i=0;i<7;i++){const a=i*2*Math.PI/7;tube(.043,.018,.18*Math.cos(a),FLOOR+.077,1.02+.18*Math.sin(a),mat(0x41696e));}
-  // Simple soap tray and mint-colored backsplash detail; kept outside the play area.
-  box(10.2,.82,.15,0,2.26,-2.58,0xc5dedb);
-  box(10.2,.12,.24,0,2.72,-2.58,0x93c7bf);
-  for(let i=0;i<8;i++)box(.024,.75,.025,-4.45+i*1.27,2.26,-2.49,0xf3fcfa);
   const faucets=[], waterMat=new THREE.MeshStandardMaterial({color:0x56cfe8,roughness:.17,metalness:.03,transparent:true,opacity:.72,depthWrite:false});
   const jetMat=new THREE.MeshStandardMaterial({color:0x9bedff,roughness:.2,emissive:0x18434b,transparent:true,opacity:.79,depthWrite:false});
   const lineMat=new THREE.MeshBasicMaterial({color:0xf1fbff,transparent:true,opacity:.8,depthWrite:false});
@@ -121,27 +117,60 @@ export function buildFaucetScene(THREE) {
   // inside the ceramic wall. No coplanar surfaces or overlaid solid planes.
   const surfaceGeo=shell(THREE,[[0,1,1,.14,0]]);
   const surface=shape(surfaceGeo,waterMat,0,FLOOR+.025,.40,scene,false);surface.renderOrder=2;
-  const spill=new THREE.Group();scene.add(spill);
-  shape(new THREE.BoxGeometry(4.8,.06,.20),jetMat,0,1.87,2.59,spill,false).renderOrder=4;
-  for(let i=0;i<7;i++){
-    const m=shape(cylinder,jetMat,-2.2+i*.73,.95,2.72,spill,false);
-    m.scale.set(.20,1.85,.085);m.renderOrder=4;
-  }
-  const puddle=shape(sphere,waterMat,0,-.81,2.84,spill,false);puddle.scale.set(2.8,.035,1.15);spill.visible=false;
+  const spill=createSpill(THREE,scene,jetMat,waterMat);
+  const friends=createFriends(THREE,make,scene,{chrome}),{duck}=friends;
+  let bob=0,duckSpot={x:0,y:0,z:0};
   const splash=createSplash(THREE,scene,{count:72,gravity:8,color:0xd6f8ff});
-  // Rigid cabinet/pipe details share materials; independently animated
-  // knobs and water stay outside the static merge.
-  mergeRigidParts(THREE, staticModel);
+  const bubbles=createBubbles(THREE,scene,{count:40,opacity:.5,ceiling:9}),sparkles=createSparkles(THREE,scene,{count:60,fog:false});
+  // Rigid room/pipe details share draw calls; knobs, friends and water stay
+  // outside the static merge (friends merge within their own group).
+  mergeColoredParts(THREE,staticModel);
+  for(const g of friends.all)mergeColoredParts(THREE,g);
+  const floatY=y=>Math.max(FLOOR+.05,y-.13);
+  // The duck swims on the water, in front of the jets: its height shows the level.
+  function swim(y,dt,flow){
+    bob+=dt*(.9+.5*flow);
+    duckSpot.x=1.5*Math.sin(bob*.23);duckSpot.y=floatY(y)+.035*Math.sin(bob*2.1);duckSpot.z=.78;
+    duck.position.set(duckSpot.x,duckSpot.y,duckSpot.z);
+    duck.rotation.set(0,-.95+.35*Math.sin(bob*.4),.06*Math.sin(bob*1.7));
+  }
+  const between=(a,b,k)=>a+(b-a)*k;
+  // Poses of the two endings, from the time of the film alone.
+  function cheer(t){
+    const k=span(t,.45,1.35),hop=t>1.35&&t<4.6?Math.abs(Math.sin((t-1.35)*Math.PI/.65))*.42*(1-span(t,3.6,4.6)):0;
+    duck.position.set(between(duckSpot.x,0,ease(k)),between(duckSpot.y,1.9,k)+1.15*4*k*(1-k)+hop,between(duckSpot.z,2.38,ease(k)));
+    duck.rotation.set(0,-.95+Math.PI*2*ease(span(t,2,3.3)),.1*Math.sin(t*5)*(1-span(t,3.9,4.9)));
+    [friends.mug,friends.pump,friends.soap,friends.bigMug].forEach((g,i)=>{
+      const w=ease(span(t,.9+i*.12,1.5))*(1-ease(span(t,4.2,5.2)));
+      g.position.y=g.userData.home.y+w*.28*Math.abs(Math.sin(t*4.4+i*.9));g.rotation.z=w*.13*Math.sin(t*4.4+i*.9);
+    });
+  }
+  function overflow(t){
+    // Carried to the rim, over it with the wave, then afloat on the bathroom floor.
+    const ride=ease(span(t,.2,1.1)),drop=span(t,1.1,1.95),sail=ease(span(t,1.95,4.8)),wave=t>1.95?Math.sin((t-1.95)*2.4):0;
+    duck.position.set(between(duckSpot.x,.5,ride)-2.3*sail,
+      between(between(duckSpot.y,1.98,ride),GROUND+.02,drop*drop)+(t>1.95?.07*wave:0),between(between(duckSpot.z,2.5,ride),4.5,drop)+.5*sail);
+    duck.rotation.set(drop<1?1.1*Math.sin(drop*Math.PI):0,-.95+.5*Math.sin(t*.9)*sail,.1*wave);
+    friends.slippers.forEach((g,i)=>{
+      const k=ease(span(t,2.5+i*.25,4.6)),h=g.userData.home;
+      g.position.set(h.x+k*(1+i*.9),h.y+k*.1+.04*k*Math.sin(t*2.2+i),h.z+k*(i?-.5:.9));
+      g.rotation.y=(i?.1:-.1)+k*(i?-.9:.8);g.rotation.z=.07*k*Math.sin(t*1.9+i);
+    });
+  }
   function reset(){
     for(const f of faucets){f.flow=0;f.phase=0;f.angle=0;f.knob.rotation.y=0;f.stream.visible=false;f.highlight.visible=false;f.rings.forEach(r=>r.visible=false);}
-    splash.clear();spill.visible=false;
+    splash.clear();bubbles.clear();sparkles.clear();spill.set(0);bob=0;
+    for(const g of friends.all){const h=g.userData.home;g.position.set(h.x,h.y,h.z);g.rotation.set(0,0,0);}
+    friends.slippers.forEach((g,i)=>{g.rotation.y=i?.1:-.1;});
+    swim(FLOOR,0,0);
   }
-  function update(game,dt,stamp) {
-    const level=game.water, y=FLOOR+.025+(LIP-FLOOR-.045)*level;
+  /** view: { water, levels }. film: null while playing, else { kind, time } of an ending. */
+  function update(view,dt,stamp,film=null) {
+    const level=view.water, y=FLOOR+.025+(LIP-FLOOR-.045)*level;
     surface.position.set(0,y,.47-.13*level);
     surface.scale.set(4.02+.73*level,1,1.12+.76*level);
     for(let i=0;i<4;i++){
-      const f=faucets[i],stage=game.levels[i],target=RATES[stage];
+      const f=faucets[i],stage=view.levels[i],target=RATES[stage];
       f.flow+=(target-f.flow)*Math.min(1,dt*14);
       f.angle+=((3-stage)*Math.PI*.53-f.angle)*Math.min(1,dt*14);
       f.knob.rotation.y=f.angle;
@@ -161,7 +190,19 @@ export function buildFaucetScene(THREE) {
           splash.emit({x:f.x,y:y+.02,z:OUTLET_Z},{amount:Math.ceil(2+5*f.flow),speed:.65+f.flow*.8,spread:.16+.26*f.flow,size:.028+f.flow*.018});
       } else f.rings.forEach(r=>r.visible=false);
     }
-    spill.visible=game.state==='lost';splash.update(dt);
+    if(film?.kind==='won')cheer(film.time);
+    else if(film?.kind==='lost'){overflow(film.time);spill.set(film.time);}
+    else swim(y,dt,view.levels.reduce((sum,l)=>sum+RATES[l],0));
+    splash.update(dt);bubbles.update(dt);sparkles.update(dt);
   }
-  return {scene,faucets,reset,update};
+  // Moments of the films that leave particles behind.
+  function effect(name){
+    const p=duck.position;
+    if(name==='cheer')for(const x of [-3.6,-1.2,1.2,3.6])bubbles.emit({x,y:1.8,z:.6},{amount:8,speed:1.5,spread:1.5,size:.17});
+    if(name==='sparkle')sparkles.emit({x:p.x,y:p.y+.8,z:p.z},{amount:18,sphere:2.1,size:.17,life:1.1,tint:0xffd34d});
+    if(name==='plop')splash.emit({x:p.x,y:GROUND+.1,z:p.z},{amount:30,speed:3,spread:1,size:.1});
+    if(name==='closed')sparkles.emit({x:faucets[DEMO].x,y:2.9,z:-1},{amount:12,sphere:1.5,size:.12,life:.9,tint:0xffd34d});
+  }
+  reset();
+  return {scene,faucets,friends,spill,reset,update,effect};
 }

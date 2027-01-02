@@ -9,6 +9,7 @@ export function createFaucetGame(random = Math.random) {
     levels.fill(0); closedAt.fill(-Infinity);
     time = 0; water = .05; next = .6; state = 'playing'; last = -1; stopped = 0; pairShown = false;
   }
+  function reset() { start(); state = 'ready'; }
   function tap(index) {
     if (state !== 'playing' || !Number.isInteger(index) || !levels[index]) return false;
     if (--levels[index] === 0) { closedAt[index] = time; stopped++; }
@@ -47,6 +48,6 @@ export function createFaucetGame(random = Math.random) {
       else if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = 'won'; levels.fill(0); }
     }
   }
-  return { levels, start, tap, step, totalFlow, get time() { return time; }, get water() { return water; },
+  return { levels, start, reset, tap, step, totalFlow, get time() { return time; }, get water() { return water; },
     get state() { return state; }, get stopped() { return stopped; } };
 }
