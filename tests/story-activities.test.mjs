@@ -87,6 +87,15 @@ test('the homepage has its ways in, stories first and largest, and Choose Story 
   assert.deepEqual([...home.matchAll(/data-start="(\w+)"/g)].map(match => match[1]), ['read', 'watch', 'puzzle', 'ar', 'coloring', 'games']);
   assert.match(html.slice(html.indexOf('<dialog id="story-picker"'), html.indexOf('</dialog>')), /id="go-home"/);
   assert.equal([...home.matchAll(/class="startup-art(?: [^"]*)?"/g)].length, 6, 'every card has its picture');
+  const art = [...home.matchAll(/class="startup-art" src="\.\/([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(art).size, 6, 'each homepage activity has its own artwork');
+  for (const file of art) assert.ok(existsSync(new URL('../' + file, import.meta.url)), file);
+  assert.ok(art.includes('assets/homepage/watch.webp'));
+  assert.equal([...home.matchAll(/class="startup-label"/g)].length, 6);
+  assert.doesNotMatch(home, /startup-label-icon|startup-watch-art/);
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.startup-label\s*\{[^}]*position:\s*absolute/);
+
   assert.match(home, /id="language"[\s\S]*id="fullscreen"/);
   assert.doesNotMatch(html.slice(html.indexOf('<dialog id="story-picker"')), /id="(language|fullscreen)"/);
   assert.match(home, /data-i18n="home.arUnsupported" hidden/);
