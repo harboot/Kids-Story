@@ -376,13 +376,13 @@ test('static cache lookups are exact and deep links still open the cached app', 
   assert.equal(h.downloaded.length, 2, 'deep link needs no network');
 });
 
-test('the music page is not downloaded with the app and is left to the network', async () => {
-  assert.ok(!runtimeAssets().some(path => path.startsWith('./music/')));
+test('standalone music and mini-game pages are not downloaded with the app and are left to the network', async () => {
+  assert.ok(!runtimeAssets().some(path => ['./music/', './minigames/'].some(prefix => path.startsWith(prefix))));
   const h = workerHarness(['./index.html']);
   await h.install();
   const go = (path, mode = 'navigate') => ({ path, mode, url: 'https://example.test/' + path, method: 'GET' });
-  for (const path of ['music', 'music/', 'music/?a=1']) assert.equal(h.request(go(path)), undefined, path);
-  for (const path of ['music/page.js', 'music/songs/kimci-ceria.mp3']) assert.equal(h.request(go(path, 'cors')), undefined, path);
+  for (const path of ['music', 'music/', 'music/?a=1', 'minigames/faucet/', 'minigames/faucet/?lang=id']) assert.equal(h.request(go(path)), undefined, path);
+  for (const path of ['music/page.js', 'music/songs/kimci-ceria.mp3', 'minigames/faucet/page.js', 'minigames/faucet/game.css']) assert.equal(h.request(go(path, 'cors')), undefined, path);
   assert.ok(await h.request(go('musical')), 'only that page');
 });
 

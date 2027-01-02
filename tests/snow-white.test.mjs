@@ -5,7 +5,7 @@ import story from '../stories/snow-white/index.js';
 import {GARDEN_POSE,GARDEN_WONDERS,GARDEN_CLOSE_UPS,gardenGround} from '../stories/snow-white/royal-garden-scene.js';
 import {MIRROR_POSE,MIRROR_WONDERS,MIRROR_CLOSE_UPS,mirrorGround} from '../stories/snow-white/magic-mirror-scene.js';
 import {FOREST_POSE,FOREST_WONDERS,FOREST_CLOSE_UPS,forestGround} from '../stories/snow-white/huntsman-scene.js';
-import {COTTAGE_POSE,COTTAGE_REPLAY,cottageGround} from '../stories/snow-white/cottage-scene.js';
+import {COTTAGE_POSE,COTTAGE_WONDERS,COTTAGE_CLOSE_UPS,cottageGround} from '../stories/snow-white/cottage-scene.js';
 import {MINE_POSE,MINE_REPLAY,mineGround,MINE_CAST} from '../stories/snow-white/mine-scene.js';
 import {DINNER_POSE,DINNER_REPLAY,DINNER_CAST} from '../stories/snow-white/dinner-scene.js';
 import {WORKSHOP_POSE,WORKSHOP_REPLAY,workshopGround} from '../stories/snow-white/workshop-scene.js';
@@ -21,7 +21,7 @@ checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
 checkColorMerge(story,'magic-mirror');
 checkColorMerge(story,'seven-dwarfs');
-checkCameraClearance(story.id,[...Object.entries({...GARDEN_WONDERS,...GARDEN_CLOSE_UPS}).map(([name,plan])=>({name:`garden ${name}`,plan,ground:gardenGround,pose:GARDEN_POSE,reach:40})),...Object.entries({...MIRROR_WONDERS,...MIRROR_CLOSE_UPS}).map(([name,plan])=>({name:`mirror ${name}`,plan,ground:mirrorGround,pose:MIRROR_POSE,reach:12})),...Object.entries({...FOREST_WONDERS,...FOREST_CLOSE_UPS}).map(([name,plan])=>({name:`forest ${name}`,plan,ground:forestGround,pose:FOREST_POSE,reach:16})),{name:'cottage sweeping',plan:COTTAGE_REPLAY,ground:cottageGround,pose:COTTAGE_POSE,reach:18},{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
+checkCameraClearance(story.id,[...Object.entries({...GARDEN_WONDERS,...GARDEN_CLOSE_UPS}).map(([name,plan])=>({name:`garden ${name}`,plan,ground:gardenGround,pose:GARDEN_POSE,reach:40})),...Object.entries({...MIRROR_WONDERS,...MIRROR_CLOSE_UPS}).map(([name,plan])=>({name:`mirror ${name}`,plan,ground:mirrorGround,pose:MIRROR_POSE,reach:12})),...Object.entries({...FOREST_WONDERS,...FOREST_CLOSE_UPS}).map(([name,plan])=>({name:`forest ${name}`,plan,ground:forestGround,pose:FOREST_POSE,reach:16})),...Object.entries({...COTTAGE_WONDERS,...COTTAGE_CLOSE_UPS}).map(([name,plan])=>({name:`cottage ${name}`,plan,ground:cottageGround,pose:COTTAGE_POSE,reach:18})),{name:"mine loading",plan:MINE_REPLAY,ground:mineGround,pose:MINE_POSE,reach:18},{name:"dinner dancing",plan:DINNER_REPLAY,ground:cottageGround,pose:DINNER_POSE,reach:18},{name:'workshop spell',plan:WORKSHOP_REPLAY,ground:workshopGround,pose:WORKSHOP_POSE,reach:16},{name:"apple replay",plan:APPLE_REPLAY,ground:cottageGardenGround,pose:APPLE_POSE,reach:20},{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
 test('the princess waits for Play, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0),find=name=>scene.scene.getObjectByName(name);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
@@ -108,9 +108,9 @@ test('Snow White waits in the cottage and sweeps on tap; seven beds and seven ch
  for(let i=1;i<=7;i++){assert.ok(find('Dwarf bed '+i));assert.ok(find('Dwarf chair '+i));assert.ok(scene.tapTargets.some(t=>t.id==='bed-'+i));}
  scene.reset();assert.ok(door.rotation.y>1.5);frame(2);
  assert.ok(!dust.visible);assert.ok(Math.abs(hero.position.z+.65)<.01);assert.ok(hero.position.y>=.15);
- const bed=scene.tapTargets.find(t=>t.id==='bed-7'),quilt=find('Bed quilt 7'),q=quilt.position.y;bed.onTap({});frame(1);assert.ok(quilt.position.y>q+.08);
- const table=scene.tapTargets.find(t=>t.id==='dining-table');table.onTap({});frame(.85);assert.ok(Array.from({length:7},(_,i)=>find('Dwarf mug '+(i+1))).some(cup=>cup.position.y>1.03));
- const target=scene.tapTargets.find(t=>t.id==='snow-white');assert.ok(target.cinematic());target.onTap({});frame(2);assert.ok(dust.visible);assert.ok(broom.position.distanceTo(hero.position)<2);frame(4);assert.ok(!dust.visible);
+ assert.equal(find('Cottage facade').visible,false);const bed=scene.tapTargets.find(t=>t.id==='bed-7'),quilt=find('Bed quilt 7'),q=quilt.position.y;assert.equal(bed.cinematic(),COTTAGE_CLOSE_UPS['bed-7']);bed.onTap({});frame(1.9);assert.ok(quilt.position.y>q+.08);
+ const table=scene.tapTargets.find(t=>t.id==='dining-table');frame(4);table.onTap({});frame(.85);assert.ok(Array.from({length:7},(_,i)=>find('Dwarf mug '+(i+1))).some(cup=>cup.position.y>1.03));
+ frame(5);const target=scene.tapTargets.find(t=>t.id==='snow-white');assert.equal(target.cinematic(),COTTAGE_WONDERS.sweep);target.onTap({});frame(2);assert.ok(dust.visible);assert.ok(broom.position.distanceTo(hero.position)<2);frame(6);assert.ok(!dust.visible);assert.equal(target.cinematic(),COTTAGE_WONDERS.table);
  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));loader.unload();
 });
 

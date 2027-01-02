@@ -11,7 +11,7 @@ import { stories as sourceStories } from '../story.js';
 import { collectStatus } from '../scripts/build-status.mjs';
 import { createSceneLoader, disposeObjectTree } from '../core/scene-loader.js';
 
-const sourceRoots = ['index.html', 'style.css', 'story.js', 'manifest.webmanifest', 'package.json', 'status.html', 'racing-duck.html', 'assets', 'core', 'models', 'music', 'stories', 'vendor'];
+const sourceRoots = ['index.html', 'style.css', 'story.js', 'manifest.webmanifest', 'package.json', 'status.html', 'racing-duck.html', 'assets', 'core', 'models', 'music', 'minigames', 'stories', 'vendor'];
 const bytes = (site, assets) => assets.reduce((sum, path) => sum + statSync(join(site, path)).size, 0);
 const load = (site, path) => import(pathToFileURL(join(site, path)));
 
@@ -27,9 +27,9 @@ test('production bundles keep every lazy story entry, assets, Worker and offline
   assert.equal(result.after, after.length);
   assert.ok(!existsSync(join(site, 'stories/dinosaur-world/triceratops-scene.js')));
   assert.ok(existsSync(join(root, 'stories/dinosaur-world/triceratops-scene.js')), 'source remains in repository');
-  for (const entry of bundleEntries) assert.equal(after.includes('./' + entry), !entry.startsWith('music/'), entry);
-  // The music page is bundled too, but is no part of the app's download.
-  assert.deepEqual(pageAssets(site), ['./music/index.html', './music/music.css', './music/page.js']);
+  for (const entry of bundleEntries) assert.equal(after.includes('./' + entry), !['music/', 'minigames/'].some(prefix => entry.startsWith(prefix)), entry);
+  // Standalone pages are bundled too, but are not part of the app download.
+  assert.deepEqual(pageAssets(site), ['./minigames/faucet/game.css', './minigames/faucet/index.html', './minigames/faucet/page.js', './music/index.html', './music/music.css', './music/page.js']);
   // Every literal relative JS import in the output resolves inside the offline manifest.
   const assets = new Set(after);
   for (const path of [...after, ...pageAssets(site)].filter(path => path.endsWith('.js') && !path.startsWith('./vendor/'))) {
