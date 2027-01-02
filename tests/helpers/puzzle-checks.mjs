@@ -48,6 +48,48 @@ export function checkSpread(config, ids) {
   }
 }
 
+/**
+ * The places lie all round the camera (`camera.eye`): each has its own bearing, so none ever stands
+ * above another, each is big on the screen, and a turn brings each into view.
+ */
+export function checkRound(config, ids) {
+  assert.deepEqual(config.pieces.map(piece => piece.id), ids);
+  const placed = config.pieces.map(piece => ({ id: piece.id, piece, ...placePiece(THREE, config.scene, piece) }));
+  const [ex, , ez] = config.camera.eye, camera = new THREE.PerspectiveCamera(), v = new THREE.Vector3();
+  // The bearings a silhouette covers, seen from the camera, hidden or jumped out.
+  const span = ({ piece, silhouette }, out) => {
+    const shift = out ? new THREE.Vector3(...piece.out).sub(v.fromArray(piece.position)) : new THREE.Vector3();
+    const middle = new THREE.Box3().setFromObject(silhouette, true).getCenter(new THREE.Vector3()).add(shift);
+    const centre = Math.atan2(middle.x - ex, ez - middle.z);
+    let low = 0, high = 0;
+    corners(silhouette, point => { point.add(shift); const a = Math.atan2(point.x - ex, ez - point.z) - centre, turn = Math.atan2(Math.sin(a), Math.cos(a)); low = Math.min(low, turn); high = Math.max(high, turn); });
+    return { centre, low: centre + low, high: centre + high };
+  };
+  const apart = (a, b) => { const d = Math.atan2(Math.sin(a.centre - b.centre), Math.cos(a.centre - b.centre)); return d > 0 ? (a.low - a.centre) + d - (b.high - b.centre) : (b.low - b.centre) - d - (a.high - a.centre); };
+  const spans = placed.map(item => [span(item, false), ...(item.piece.out ? [span(item, true)] : [])]);
+  for (const [i, a] of spans.entries()) for (const [j, b] of spans.entries()) if (i < j) for (const x of a) for (const y of b)
+    assert.ok(apart(x, y) > .02, `${ids[i]} and ${ids[j]} never stand one above the other (${apart(x, y)})`);
+  for (const [width, height] of SCREENS) {
+    const box = boxOf([width, height]);
+    for (const [i, item] of placed.entries()) {
+      // Turn toward it; if the box is in its way, a little further, so that it stands to the right.
+      const at = turn => {
+        framePuzzle(THREE, camera, config.camera, { width, height, yaw: spans[i][0].centre - turn });
+        const r = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+        corners(item.silhouette, point => { point.project(camera); const x = (point.x + 1) * width / 2, y = (1 - point.y) * height / 2;
+          r.left = Math.min(r.left, x); r.right = Math.max(r.right, x); r.top = Math.min(r.top, y); r.bottom = Math.max(r.bottom, y); });
+        return r;
+      };
+      const clear = r => r.left > box.right || r.bottom < box.top;
+      const rect = [0, .1, .2].map(at).find(clear) ?? at(0);
+      if (process.env.SHOW) console.log(item.id, width, height, [rect.left, rect.right, rect.top, rect.bottom].map(Math.round).join(), 'tall', ((rect.bottom - rect.top) / height).toFixed(2));
+      assert.ok(rect.left > 4 && rect.right < width - 4 && rect.top > 4 && rect.bottom < height - 4, `${item.id} in sight at ${width}x${height} (${[rect.left, rect.right, rect.top, rect.bottom].map(Math.round)})`);
+      assert.ok(clear(rect), `${item.id} clear of the box at ${width}x${height}`);
+      assert.ok((rect.bottom - rect.top) / height > (height > width ? .08 : .17), `${item.id} is big at ${width}x${height}`);
+    }
+  }
+}
+
 /** Nothing but a hiding place (`covers`) stands before a silhouette, about half stays in sight, and who jumps out then stands in the open. */
 export function checkHiding(config) {
   const camera = new THREE.PerspectiveCamera(), ray = new THREE.Raycaster();
@@ -56,6 +98,7 @@ export function checkHiding(config) {
   for (const { carrier } of placed) carrier.visible = false;
   config.scene.updateMatrixWorld(true);
   framePuzzle(THREE, camera, config.camera, { width: 1180, height: 820 });
+  config.scene.updateMatrixWorld(true);
   const inSight = node => { for (let n = node; n; n = n.parent) if (!n.visible) return false; return true; };
   const scenery = [], covers = new Set(config.covers), within = (node, set) => { for (let n = node; n; n = n.parent) if (set.has(n)) return true; return false; };
   config.scene.traverse(node => { if (node.isMesh && inSight(node) && !/sky|ground|grass/i.test(node.name) && ![node.material].flat().some(m => m.transparent || !m.visible)) scenery.push(node); });
@@ -75,14 +118,16 @@ export function checkHiding(config) {
     }
     return { free: free / all, strange: strange / all };
   };
+  const wrong = [];
   for (const item of placed) {
     const { piece } = item, { free, strange } = look(item);
-    if (process.env.SHOW) console.log(piece.id, free, strange);
-    assert.ok(strange < .05, `nothing but a hiding place stands before ${piece.id} (${strange})`);
-    assert.ok(free >= .45, `${piece.id} can be recognized (${free})`);
+    const out = piece.out && look(item, new THREE.Vector3(...piece.out).sub(new THREE.Vector3(...piece.position))).free;
+    if (process.env.SHOW) console.log(piece.id, free.toFixed(2), strange.toFixed(2), out?.toFixed(2));
+    if (!(strange < .05)) wrong.push(`something else than a hiding place stands before ${piece.id} (${strange})`);
+    if (!(free >= .45)) wrong.push(`${piece.id} cannot be recognized (${free})`);
     if (!piece.out) continue;
-    assert.ok(free < .9, `${piece.id} hides (${free})`);
-    const out = look(item, new THREE.Vector3(...piece.out).sub(new THREE.Vector3(...piece.position)));
-    assert.ok(out.free > .9, `${piece.id} stands in the open afterwards (${out.free})`);
+    if (!(free < .9)) wrong.push(`${piece.id} does not hide (${free})`);
+    if (!(out > .9)) wrong.push(`${piece.id} stays covered after jumping out (${out})`);
   }
+  assert.deepEqual(wrong, []);
 }

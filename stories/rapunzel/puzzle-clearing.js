@@ -13,22 +13,23 @@ import { addSongNotes } from './song-notes.js';
 import { createTowerClearing } from './tower.js';
 import { addLeafyTree } from './valley-land.js';
 
-// What the items hide behind, things of the forest and the valley: [x, z], the turn and the size.
+/** [x, z] at `bearing` degrees (0 ahead, to the right) and `distance` from the camera. */
+export const ring = (bearing, distance) => [distance * Math.sin(bearing * Math.PI / 180), -distance * Math.cos(bearing * Math.PI / 180)];
+
+// What the items hide behind, things of the forest and the valley: the spot, the turn and the size.
 export const HIDEOUTS = Object.freeze({
-  tree: { at: [-5.8, 1.2], size: .95 }, // Dame Gothel
-  bush: { at: [-1.9, 1.1], size: 1 }, // Rapunzel
-  cottageBush: { at: [-2.5, -2.3], size: 1 }, // the cottage
-  rock: { at: [1.2, .95], yaw: .3, size: 1.1 }, // the prince
-  horseBush: { at: [4.8, -2.9], size: 1 }, // the horse
-  berryBush: { at: [3.7, .95], size: 1.15 }, // the sheep
+  tree: { at: ring(44.5, 5.6), size: .9 }, // Dame Gothel
+  horseBush: { at: ring(108, 6.6), size: 1.22 }, // the horse
+  bush: { at: ring(148.5, 5.3), size: 1 }, // Rapunzel
+  cottageBush: { at: ring(199, 7.2), size: 1.2 }, // the cottage
+  rock: { at: ring(252, 5.5), yaw: 1.4, size: 1 }, // the prince
+  berryBush: { at: ring(303, 4.6), size: .9 }, // the sheep
 });
 
 // The place of the puzzle: the forest clearing of scene 2 on a clear morning, without its
-// tower, which the child puts back. The grass rises in one gentle slope, so the tower, the
-// cottage and the horse stand higher than the people in front, level under each place.
-const TOP = 1.5;
-const slope = (x, z) => clearingHeight(x, z) + TOP * smooth((1.1 - z) / 3.4);
-export const createPuzzleGround = places => levelPlaces(slope, places);
+// tower, which the child puts back. The camera stands in the middle and the places lie
+// round it, so the floor is flat, level under each place.
+export const createPuzzleGround = places => levelPlaces(clearingHeight, places);
 
 export function createPuzzleClearing({ THREE, scene, sound, reducedMotion }, { height, places }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
@@ -46,38 +47,13 @@ export function createPuzzleClearing({ THREE, scene, sound, reducedMotion }, { h
   scene.add(wood);
   const set = createTowerClearing(THREE, wood, kit, { empty: {
     height, low: (x, z) => near(x, z, .5),
-    tall: (x, z) => (Math.abs(x) < 5.5 && z > -11) || (Math.abs(x) < 17 && z > 2), // behind the places, and toward the camera
+    tall: (x, z) => Math.hypot(x, z) < 13, // nothing tall round the places
   } });
-  set.ring.position.set(-6.3, 0, -1.2);
-  set.nestTree.position.set(-7.4, 0, -4.4);
-  set.stump.position.set(5.4, 0, 1);
-
-  // The scenery stands on the story's own floor: lift it onto this one.
-  const matrix = new THREE.Matrix4(), rise = (x, z) => height(x, z) - clearingHeight(x, z);
-  const lift = node => {
-    if (node.name === 'Clearing ground') return;
-    if (node.isInstancedMesh) {
-      for (let i = 0; i < node.count; i++) {
-        node.getMatrixAt(i, matrix);
-        matrix.elements[13] += rise(matrix.elements[12], matrix.elements[14]);
-        node.setMatrixAt(i, matrix);
-      }
-      node.instanceMatrix.needsUpdate = true;
-      node.computeBoundingSphere();
-      return;
-    }
-    const { x, z } = node.position;
-    if (x || z) { node.position.y += rise(x, z); return; }
-    if (node.isMesh) { // many still things merged into one
-      const at = node.geometry.attributes.position;
-      for (let i = 0; i < at.count; i++) at.setY(i, at.getY(i) + rise(at.getX(i), at.getZ(i)));
-      at.needsUpdate = true;
-      node.geometry.computeBoundingSphere();
-      return;
-    }
-    for (const child of node.children) lift(child);
-  };
-  lift(wood);
+  // Behind the places, between two of them.
+  for (const [thing, bearing] of [[set.ring, 26], [set.stump, 128], [set.nestTree, 232]]) {
+    const [x, z] = ring(bearing, 12.5);
+    thing.position.set(x, 0, z);
+  }
   const shadows = Object.fromEntries(places.filter(place => place.id).map(({ id, x, z, r }) => [id, createSoftShadow(THREE, scene, { radius: r * 1.3, opacity: .34, x, y: height(x, z) + .03, z, name: 'Puzzle shadow' })]));
 
   const covers = createHideouts(THREE, scene, { table: HIDEOUTS, height, make: {
@@ -109,12 +85,13 @@ export function createPuzzleClearing({ THREE, scene, sound, reducedMotion }, { h
       notes.forEach((note, i) => {
         const k = (time * .4 + i / notes.length) % 1;
         note.visible = joy > .02;
-        note.position.set(-3.4 + i * 1.36 + .25 * Math.sin(k * 7 + i), 2.2 + 3.2 * k, .2);
+        const [x, z] = ring(i / notes.length * 360 + 30, 8);
+        note.position.set(x + .25 * Math.sin(k * 7 + i), 1.6 + 2.6 * k, z);
         note.scale.setScalar(.9 * joy * Math.sin(Math.PI * k) + .01);
       });
       if (party > 0 && (wait -= dt) <= 0) {
         wait = .16;
-        const x = (Math.random() * 2 - 1) * 4, z = Math.random() * 4.5 - 2.5;
+        const [x, z] = ring(Math.random() * 360, 4 + Math.random() * 3);
         sparkles.emit(point.set(x, height(x, z) + 1.3, z), { amount: reducedMotion() ? 1 : 4, spread: 1, size: .11, speed: .9, tint: 0xfff0a8 });
       }
       sparkles.update(dt);

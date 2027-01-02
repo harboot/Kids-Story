@@ -7,7 +7,7 @@ import { addLongBraid, createPerson } from './characters.js';
 import { addRapunzelCottage } from './cottage.js';
 import { createSheep } from './critters.js';
 import { createHorse } from './horse.js';
-import { createPuzzleClearing, createPuzzleGround } from './puzzle-clearing.js';
+import { createPuzzleClearing, createPuzzleGround, ring } from './puzzle-clearing.js';
 import { createBraid } from './tower-braid.js';
 import { addTower } from './tower-build.js';
 import { TOWER } from './tower.js';
@@ -16,19 +16,24 @@ import { TOWER } from './tower.js';
 // the prince's horse, Rapunzel's little cottage and a sheep go to their places in the
 // forest clearing (puzzle-clearing.js). They are the scenes' own live models.
 
-/** In the order of the box: [x, z], the longest side and the turn. The people at one scale.
- * Hide and seek (user, 2027-01-01): the places are spread over the whole width, near and far; who hides
- * behind something (HIDEOUTS) jumps to `out` once placed. */
-export const PUZZLE_PLACES = Object.freeze({
-  tower: { at: [.9, -5.2], size: 4.5, yaw: 0 },
-  gothel: { at: [-5.9, .5], out: [-4.5, 1.6], size: 1.95, yaw: .3 },
-  rapunzel: { at: [-1.9, .2], out: [-.8, 1.5], size: 1.74, yaw: .3 },
-  prince: { at: [1.2, .2], out: [2.3, 1.5], size: 2, yaw: -.1 },
-  horse: { at: [4.9, -4], out: [3.6, -2.3], size: 2.5, yaw: -.75 },
-  cottage: { at: [-3.4, -4.2], size: 2.9, yaw: .3 },
-  sheep: { at: [3.7, .3], out: [4.4, 1.7], size: 1.35, yaw: -.7 },
-});
-const LEVEL = levelSpots(PUZZLE_PLACES, ({ at }) => (at[1] < -2 ? 1.05 : .5));
+/**
+ * In the order of the box: the bearing in degrees (0 ahead, to the right), how far from the camera,
+ * the longest side; who hides behind something (HIDEOUTS) jumps to `out` ([bearing, distance]) once placed.
+ * All round the camera (user, 2027-01-02): each has its own bearing, so none stands above another,
+ * and they are near, so they look big. The people at one scale.
+ */
+const ROUND = {
+  tower: { spot: [0, 11], size: 4.5 },
+  gothel: { spot: [51, 6.5], out: [59, 5.6], size: 1.95 },
+  horse: { spot: [103, 7.8], out: [94, 7], size: 2.5, turn: -1.1 },
+  rapunzel: { spot: [154, 6.2], out: [163, 5.4], size: 1.74 },
+  cottage: { spot: [206, 8.6], size: 2.9 },
+  prince: { spot: [257, 6.5], out: [266, 5.6], size: 2 },
+  sheep: { spot: [309, 5.4], out: [318, 4.8], size: 1.35, turn: -1 },
+};
+export const PUZZLE_PLACES = Object.freeze(Object.fromEntries(Object.entries(ROUND).map(([id, { spot, out, size, turn = 0 }]) =>
+  [id, { at: ring(...spot), ...(out && { out: ring(...out) }), size, yaw: turn - spot[0] * Math.PI / 180 }])));
+const LEVEL = levelSpots(PUZZLE_PLACES, (place, id) => (id === 'tower' ? 1.9 : place.size > 2.4 ? 1.05 : .5));
 export const puzzleGround = createPuzzleGround(LEVEL);
 
 export function createRapunzelPuzzle({ THREE, audio, reducedMotion = () => false }) {
@@ -114,7 +119,7 @@ export function createRapunzelPuzzle({ THREE, audio, reducedMotion = () => false
     });
     return {
       scene, pieces, covers: clearing.covers, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 2.38, -.6], fit: [4.15, 3.85], yawLimit: .4, spread: 8, fog: [24, 95] },
+      camera: { eye: [0, 2.3, 0], pitch: -.09, fov: [40, 58], fog: [30, 95] },
       update(dt) { clearing.update(dt); for (const item of Object.values(items)) item.update(dt); },
       celebrate() { clearing.celebrate(); play('joy'); },
       reset() { clearing.reset(); },
