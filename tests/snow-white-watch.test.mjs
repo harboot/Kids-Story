@@ -92,7 +92,7 @@ import { DWARFS } from '../stories/snow-white/dwarfs.js';
 
 checkFilms(story, {
   'seven-dwarfs': { ground:mineGround, hero:'Spark' },
-  'cottage-dinner': { ground:cottageGround, travel:1 },
+  'cottage-dinner': { ground:cottageGround, hero:'Spark' },
 }, { hero:'Snow White', characters:['Snow White', ...DWARFS.map(d=>d.name)] });
 
 test('seven-dwarfs work, sort gems, roll the cart and head home',()=>{
@@ -108,14 +108,17 @@ test('seven-dwarfs work, sort gems, roll the cart and head home',()=>{
   });
 });
 
-test('cottage-dinner starts standing, serves soup and brings Snow White into the dance',()=>{
+test('cottage-dinner: the dwarfs come in, find her asleep, share supper and dance',()=>{
   film(5,(find,to)=>{
-    const hero=find('Snow White'), spoon=find('Oak spoon'), arm=find('Moss').getObjectByName('rightShoulder');
-    to(2); assert.ok(!spoon.visible && !find('Cottage entrance').visible);
-    to(22); assert.ok(spoon.visible && !find('Moss spoon').visible);
-    const idle=arm.quaternion.clone();
-    to(54); assert.ok(arm.quaternion.angleTo(idle)>.35 && hero.position.z>1.7);
-    assert.equal(find('Dinner Snow White shadow').position.x,hero.position.x);
+    const hero=find('Snow White'), spoon=find('Oak spoon'), front=find('Cottage facade');
+    to(.5); assert.ok(front.visible && find('Oak').position.z>4 && Math.abs(hero.rotation.z-Math.PI/2)<.01);
+    to(10); assert.ok(!front.visible && !spoon.visible && !find('Cottage entrance').visible);
+    to(24); assert.equal(hero.rotation.z,0);
+    to(45); assert.ok(spoon.visible && !find('Moss spoon').visible);
+    const hip=find('Moss').getObjectByName('leftHip'); let least=9,most=-9;
+    for(let s=56;s<60;s+=.1){to(s);least=Math.min(least,hip.rotation.x);most=Math.max(most,hip.rotation.x);}
+    assert.ok(most-least>.25 && hero.position.z>1.7);
+    to(75); assert.ok(find('Spark').position.x-find('Oak').position.x>5);
   });
 });
 
