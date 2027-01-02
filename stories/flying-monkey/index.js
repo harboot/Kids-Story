@@ -13,6 +13,7 @@ import { createBeingMeScene } from './being-me-scene.js';
 import { createReadingScene } from '../../core/story-reading.js';
 import { reading } from './reading.js';
 import { createMikoAR } from './ar-adapter.js';
+import { createMikoColoring } from './coloring.js';
 import { createMonkeyPuzzle } from './puzzle.js';
 
 const builders = { 'tree-play': createTreePlayScene, 'big-bird': createBigBirdScene, 'fairy-gift': createFairyGiftScene, 'first-flight': createFirstFlightScene,
@@ -23,6 +24,7 @@ export default {
   ...metadata,
   translations: { id },
   arModels: { 'full-story': createMikoAR },
+  coloring: { 'full-story': createMikoColoring },
   puzzle: { 'full-story': createMonkeyPuzzle },
   arText: { character: 'Miko', place: 'Place Miko' },
   load() { return { sceneFactories: metadata.scenes.map(({ id, kind }) => (kind === 'reading' ? createReadingScene(reading, metadata.scenes.at(-1)) : { id, build: builders[id] })) }; },
