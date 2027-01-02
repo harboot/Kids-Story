@@ -102,3 +102,15 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 - All four lights face the viewer, and the stop line shines in the color of its light. Keep near-side houses low and
   nothing in front of the lanes or lights. The town's shadows are drawn once; cars and the puppy have soft plates instead.
 - `thumbnail.webp` is the game's own scene, rendered offline.
+
+## Clean Up Time (`minigames/cleanup/`; user, 2027-01-02)
+
+- User: 32 toys of four kinds (cars, blocks, cuddly toys, balls) lie in heaps in a child's room; drag each to the box with its
+  picture. The wrong box sends a toy back to its place; never highlight the right box. A covered toy shows once the toys on it
+  are gone. 30 seconds, played to the end; at least 12 toys win.
+- Chosen by Claude, the user may change it: the puppy and both endings, eight heaps of four in a new random order every game,
+  and letting go beside the boxes also sends the toy back.
+- A toy's number is its kind and model (`game.js`); only its place is random. Taking a toy away lets those above it sink.
+- The heaps lie four by two on wide screens and two by four on upright ones (`heapAt`), so `place()` must follow every change
+  between them. Keep the back row clear of the boxes: a toy let go over a box's column counts (`boxUnder`).
+- Toys move, so shadows are live (`core/shadow-clock.js`). `thumbnail.webp` is the game's own scene, rendered offline.
