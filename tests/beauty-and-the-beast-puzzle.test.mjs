@@ -68,11 +68,11 @@ test('the whole place with every item in it stays within the phone budget', () =
 // A page just real enough to play the puzzle without a browser.
 function fakePage(width, height) {
   const frames = [], node = tag => ({
-    tag, style: {}, children: [], listeners: {}, hidden: false, inert: false, clientLeft: 9, clientTop: 9, clientWidth: tag === 'button' ? 130 : width, clientHeight: tag === 'button' ? 130 : height,
+    tag, style: {}, children: [], listeners: {}, hidden: false, inert: false, clientLeft: 11, clientTop: 11, clientWidth: tag === 'button' ? 130 : width, clientHeight: tag === 'button' ? 130 : height,
     append(...list) { for (const child of list) { child.remove?.(); child.parentNode = this; this.children.push(child); } },
     insertBefore(child) { this.append(child); }, remove() { const list = this.parentNode?.children; if (list) list.splice(list.indexOf(this), 1); this.parentNode = null; },
     setAttribute(key, value) { this[key] = value; }, getAttribute(key) { return this[key] ?? null; }, removeAttribute(key) { delete this[key]; }, setPointerCapture() {},
-    getBoundingClientRect() { return tag === 'button' ? { left: 16, top: height - 164 } : { left: 0, top: 0 }; },
+    getBoundingClientRect() { return tag === 'button' ? { left: 16.35, top: height - 164.65 } : { left: 0, top: 0 }; },
     addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }, fire(type, event = {}) { for (const fn of this.listeners[type] ?? []) fn({ preventDefault() {}, pointerId: 1, ...event }); },
   });
   Object.assign(globalThis, { document: { createElement: node }, window: { addEventListener() {}, removeEventListener() {} },
@@ -80,7 +80,7 @@ function fakePage(width, height) {
   const root = node('main'), canvas = node('canvas'), log = { renders: 0 };
   root.append(canvas);
   const renderer = { domElement: canvas, autoClear: true, setSize() {}, getDrawingBufferSize: v => v.set(width * 2, height * 2), getRenderTarget: () => null, setRenderTarget() {}, getClearAlpha: () => 1,
-    getClearColor: c => c, setClearColor() {}, clear() {}, setViewport() {}, setScissor() {}, setScissorTest() {}, render() { log.renders++; } };
+    getClearColor: c => c, setClearColor() {}, clear() {}, setViewport(...rect) { if (rect[2] === 130) log.boxViewport = rect; }, setScissor(...rect) { log.boxScissor = rect; }, setScissorTest() {}, render() { log.renders++; } };
   const view = { renderer, resize() {}, sceneChanged() {}, render(scene) { scene.updateMatrixWorld(); return true; } };
   let now = 1000;
   return { root, canvas, view, log, run(seconds) { for (let t = 0; t < seconds; t += .04) frames.splice(0).forEach(fn => fn(now += 40)); } };
@@ -112,6 +112,9 @@ test('items go home one by one, come alive at once, can be tapped again and can 
   };
   page.run(.2);
   assert.equal(progress.textContent, '0 / 7');
+  const [x, y, w, h] = page.log.boxViewport;
+  assert.deepEqual(page.log.boxScissor, [x - 2, y - 2, w + 4, h + 4], 'box background overlaps the opaque rim on all four sides without moving the model viewport');
+  assert.equal(tray.style.border, '11px solid white');
   assert.match(logo.src, /harboot-story-logo\.webp$/);
   assert.ok(replay['aria-label'] && !replay.textContent, 'play again is an icon');
   // Let go in the wrong place: it glides back into the box.
