@@ -59,6 +59,17 @@ Mute and volume are
 the app's own saved settings. The tune (`BATH_TIME`) is rendered by `core/score.js`, below the water and the taps.
 A film cue plays the sound of the same name. Claude cannot hear it: levels are balanced by numbers only.
 
+## Catch the Eggs (`minigames/eggs/`; user, 2027-01-02)
+
+- Asked for: four hens lay in turns; slide the basket to catch the eggs before they fall. Chosen by Claude, the user may
+  change it: 15 eggs win, 3 broken eggs lose, no clock; the hens speed up (numbers in `game.js`). A hen sits down and
+  clucks before she lays. Never more eggs in the air than can still be caught or lost, so none hangs when a game ends.
+- The basket goes under the finger wherever it touches; a mouse moves it without pressing, the arrow keys too.
+- The henhouse stands higher on upright screens (`perchHeight`, `setHeight`) for a longer fall. An egg's way down is
+  `q` in the rules (1 = basket rim), never a height. Draw the still shadows again after `setHeight`; what moves has a soft disc instead.
+- Keep the eggs' way and the basket's path free: the front of the meadow has only grass and flowers.
+- `thumbnail.webp` is the game's own scene, rendered offline.
+
 ## Little Gardener (user, 2027-01-02)
 
 - User: nine flowers in 3 × 3 wilt at random; tap a flower to water it until it blooms again.
@@ -69,3 +80,4 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 - The bunny stands beside the bed on wide screens and behind it on upright ones (`bunnySpot`), so call `place(aspect)`
   on a resize. Keep the space in front of the bed free of trees: the upright camera stands far back.
 - Flowers move, so shadows are live (`core/shadow-clock.js`); the page refreshes them when the scene asks.
+- `thumbnail.webp` is the game's own scene, rendered offline.

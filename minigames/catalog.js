@@ -7,6 +7,11 @@ export const miniGames = Object.freeze({
     thumbnail: './minigames/faucet/thumbnail.webp',
     page: './minigames/faucet/',
   }),
+  eggs: Object.freeze({
+    title: 'Catch the Eggs!', titles: Object.freeze({ id: 'Tangkap Telurnya!' }),
+    thumbnail: './minigames/eggs/thumbnail.webp',
+    page: './minigames/eggs/',
+  }),
   gardener: Object.freeze({
     title: 'Little Gardener', titles: Object.freeze({ id: 'Tukang Kebun Cilik' }),
     thumbnail: './minigames/gardener/thumbnail.webp',
