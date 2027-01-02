@@ -18,8 +18,8 @@ export const reading = {
       'The traveller visited the cottage garden and offered Snow White the apple. After one bite, the princess became very sleepy and gently lay down. The woodland animals stayed nearby.',
     ] },
     { heading: 'A friend in need', paragraphs: [
-      'The seven dwarfs found Snow White under the sleeping spell. They made a beautiful glass resting place and watched over their dear friend. A prince came through the forest and offered to help.',
-      'With the dwarfs beside him, the prince helped bring Snow White back to the royal garden. The magic finally faded, and she opened her eyes.',
+      'The seven dwarfs found Snow White under the sleeping spell. They made a beautiful glass resting place and watched over their dear friend. One day, a prince came through the forest and offered to help.',
+      'With the dwarfs beside him, the prince helped bring Snow White back to the royal garden. Each friend laid a flower beside her. The magic finally faded, and she opened her eyes.',
     ] },
     { heading: 'Happily ever after', paragraphs: [
       'Snow White thanked the prince and all seven dwarfs. Flowers filled the royal garden, and her friends danced together beneath the colourful garlands.',

@@ -77,9 +77,10 @@
 - `prince.js`: pangeran asli di atas `figure.js`, selempang merah anggur senada gaun Putri Salju; juga dipakai di scene 10.
 - Kurcaci memakai opsi `watching: true` (kanal `watch`, `hope`). Oak berdiri di kiri depan supaya dapat berjalan memutari kaki tempat tidur ke pangeran. Putri Salju tidak pernah bangun di sini. Pengecualian ukuran tokoh terbesar.
 ### Scene 10: Happily Ever After (`happily-ever-after`)
-- `celebration-garden.js` menggunakan istana, parterre dan air mancur Scene 1; dekorasi perayaan di belakang orbit, alas istirahat rendah, drum dan kelopak instanced.
-- Putri Salju bangun dari sihir di atas bantalan, bergerak ke pusat taman dan menari bersama pangeran serta tujuh kurcaci. Dua tokoh utama seukuran (pengecualian skala). Kanal `dance` untuk Snow White dan opsi `celebrating:true` untuk kurcaci tanpa perlengkapan makan/tambang.
-- Kamera dekat pada kebangkitan, kemudian membuka untuk seluruh pemeran. Drum mengulang tarian tanpa membawa Putri Salju kembali tidur; tombol Tonton memutar seluruh adegan.
+- `celebration-garden.js` memakai istana, parterre dan air mancur scene 1, ditambah alas istirahat, gapura, drum, kue, tujuh bunga sahabat dan kembang api (`firework()`). `update(dt, joy, magic, flowers)`; `flowers` 0..7 menaruh bunga satu per satu.
+- Play dimulai saat semua sudah bangun dan berpesta; ketukan tidak pernah menidurkan Putri Salju lagi. Drum: tarian. Putri Salju: terima kasih dan kembang api.
+- `spin(sudut)` memutar pasangan mengelilingi tengah; kurcaci menari di lingkaran jari-jari 2,45 (drum dan kue berada tepat di luarnya). Alas disembunyikan di film setelah `ask` supaya lingkaran bebas.
+- Dua tokoh utama seukuran (pengecualian skala). Istana digabung sendiri (`castle.removeFromParent()` sebelum merge).
 ## Penutup dan AR
 - `reading.js` dan `lang/id.js` memuat cerita lengkap dan fakta tentang sumber Grimm, dengan 6 bagian yang sesuai dengan 10 scene.
 - `coloring.js`: halaman mewarnai dari penutup (user, 2026-12-28): halaman hanya menggambar bagian depan istana, maks. 10 bagian

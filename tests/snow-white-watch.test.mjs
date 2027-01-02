@@ -181,25 +181,20 @@ test('sleeping-princess: the glass appears, a night of watching, the prince come
   });
 });
 
-test('happily-ever-after lifts the spell before the princess walks and the dwarfs dance',()=>{
+test('happily-ever-after: a flower from every friend, the spell fades, she wakes and all dance',()=>{
   film(9,(find,to)=>{
-    const hero=find('Snow White'), petals=find('Celebration falling petals'), magic=find('Fading enchantment stars');
-    to(5); assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01 && !petals.visible);
+    const hero=find('Snow White'), prince=find('The Prince'), petals=find('Celebration falling petals'), magic=find('Fading enchantment stars'), last=find('Friend flower 6');
+    to(5); assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01 && !petals.visible && !last.visible);
     hero.updateWorldMatrix(true,true);
     const bounds=new THREE.Box3();
-    hero.traverse(n=>{
-      if(n.isMesh && n.material.visible!==false){
-        n.geometry.computeBoundingBox();
-        bounds.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));
-      }
-    });
-    assert.ok(bounds.min.y>=.18 && bounds.min.y<.36,'princess rests above cushion');
-    to(15); assert.ok(magic.visible);
-    to(27); assert.ok(hero.rotation.z<.01 && !magic.visible && hero.position.z<-2);
-    to(46); assert.ok(hero.position.z>-.1 && find('The Prince').position.z>-.1 && petals.visible);
-    const leg=find('Oak').getObjectByName('leftHip'), q=leg.quaternion.clone();
-    let motion=0;
-    for(let i=1;i<=30;i++){to(46+i/15);motion=Math.max(motion,leg.quaternion.angleTo(q));}
-    assert.ok(motion>.12);
+    hero.traverse(n=>{ if(n.isMesh && n.material.visible!==false){ n.geometry.computeBoundingBox(); bounds.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld)); } });
+    assert.ok(bounds.min.y>=.18 && bounds.min.y<.36,'princess rests above the cushion');
+    to(14); assert.ok(last.visible); to(23); assert.ok(magic.visible && Math.abs(hero.rotation.z-Math.PI/2)<.01);
+    to(33.5); assert.ok(hero.rotation.z<.01 && !magic.visible);
+    to(38); assert.ok(hero.position.distanceTo(find('Oak').position)<1.3);
+    to(50); assert.ok(Math.abs(prince.position.x-.77)<.03);
+    const q=find('Oak').getObjectByName('leftHip').quaternion, was=q.clone(), start=hero.position.clone(); let motion=0, way=0;
+    for(let i=1;i<=30;i++){to(57+i/15);motion=Math.max(motion,q.angleTo(was));way=Math.max(way,hero.position.distanceTo(start));}
+    assert.ok(motion>.12 && way>.5 && petals.visible && hero.position.distanceTo(prince.position)>1.2);
   });
 });
