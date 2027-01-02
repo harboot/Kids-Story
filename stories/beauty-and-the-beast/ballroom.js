@@ -1,0 +1,43 @@
+import { addGroup } from '../../core/geometry.js';
+import { createPainter } from '../../core/painter.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { hold, smooth } from '../../core/story-timeline.js';
+import { hash2 } from '../../core/terrain.js';
+import { createCandelabra, createChandelier, createFlames, createRoom } from './palace.js';
+
+// The ballroom of scene 8 and of the coloring page: a night blue hall with a star in the floor, three
+// chandeliers, a harp and a cello that play by themselves, and stars that come down to dance.
+const TAU = Math.PI * 2, GOLD = 0xe3b55e, WOOD = 0x8a4a34;
+
+/** The little lights under the ceiling. `come` 0..1 brings them down to circle round `at` [x, z]. */
+function createStars(THREE, parent, count = 110) {
+  const stars = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), count), dummy = new THREE.Object3D(), tone = new THREE.Color(); stars.name = 'Wishing stars'; stars.frustumCulled = false; parent.add(stars);
+  const home = Array.from({ length: count }, (_, i) => [(hash2(i, 1) - .5) * 14, 8.3 + 1.5 * hash2(i, 2), -5 + 12 * hash2(i, 3), hash2(i, 4)]); for (let i = 0; i < count; i++) stars.setColorAt(i, tone.set([0xfff0b8, 0xffe08a, 0xdfeaff][i % 3]));
+  return { object: stars, show(time, come, [cx, cz]) {
+    for (let i = 0; i < count; i++) { const [x, y, z, h] = home[i], k = smooth(come * 1.6 - .6 * h), a = i * 2.4 + time * (.35 + .2 * h), r = 1.7 + 1.7 * hash2(i, 5), tall = .4 + 3.7 * hash2(i, 6) + .2 * Math.sin(time + i), size = (.035 + .03 * h) * (1 + .7 * k) * (.65 + .35 * Math.sin(time * 2.4 + i * 1.7)); dummy.position.set(x + (cx + Math.sin(a) * r - x) * k, y + (tall - y) * k, z + (cz + Math.cos(a) * r - z) * k); dummy.rotation.y = time + i; dummy.scale.set(size, size * 1.6, size); dummy.updateMatrix(); stars.setMatrixAt(i, dummy.matrix); } stars.instanceMatrix.needsUpdate = true;
+  } };
+}
+
+/** A harp and a cello on a low stage; `play` 0..1 moves the bow and lets the strings tremble. */
+function createMusicians(THREE, scene, [x, z], sound) {
+  const object = addGroup(THREE, scene, 'Magic musicians', x, 0, z, .55), paint = createPainter(THREE), ball = new THREE.SphereGeometry(1, 12, 8), pipe = new THREE.CylinderGeometry(1, 1, 1, 8), cube = new THREE.BoxGeometry(1, 1, 1);
+  paint.add(new THREE.CylinderGeometry(1.5, 1.6, .18, 28), 0xf3e6d2, { at: [0, .09, 0] }); paint.add(new THREE.TorusGeometry(1.52, .05, 6, 36), GOLD, { at: [0, .18, 0], turn: [Math.PI / 2, 0, 0] });
+  const neck = new THREE.CatmullRomCurve3([[-.55, 2.5, 0], [-.35, 2.72, 0], [-.05, 2.45, 0], [.3, 2.35, 0], [.5, 2.1, 0]].map(p => new THREE.Vector3(...p).add(new THREE.Vector3(-.55, 0, -.2)))); paint.add(new THREE.TubeGeometry(neck, 20, .075, 8), GOLD); paint.add(pipe, GOLD, { at: [-1.1, 1.4, -.2], scale: [.075, 2.3, .075] }); for (const y of [.4, 2.45]) paint.add(ball, GOLD, { at: [-1.1, y, -.2], scale: [.13, .1, .13] }); paint.add(pipe, 0xcf9440, { at: [-.5, 1.2, -.2], turn: [0, 0, -.5], scale: [.13, 2.1, .16] }); paint.add(cube, GOLD, { at: [-.95, .28, -.2], scale: [.7, .2, .42] });
+  paint.add(ball, WOOD, { at: [.65, .75, .15], turn: [-.15, 0, 0], scale: [.36, .4, .15] }); paint.add(ball, WOOD, { at: [.65, 1.22, .08], turn: [-.15, 0, 0], scale: [.28, .31, .14] }); paint.add(ball, 0xb06a44, { at: [.65, .78, .23], turn: [-.15, 0, 0], scale: [.3, .34, .09] }); paint.add(cube, 0x352630, { at: [.65, 1.55, .12], turn: [-.15, 0, 0], scale: [.07, 1.15, .05] }); paint.add(ball, WOOD, { at: [.65, 2.2, -.02], scale: [.07, .1, .1] }); paint.add(pipe, 0x6a6a74, { at: [.65, .28, .2], scale: [.02, .3, .02] }); paint.add(pipe, WOOD, { at: [.65, .5, -.25], turn: [.5, 0, 0], scale: [.03, .7, .03] }); paint.mesh('Harp and cello', object, { flatShading: true });
+  const strings = addGroup(THREE, object, 'Harp strings', -.55, 0, -.2), wire = createPainter(THREE); for (let i = 0; i < 9; i++) { const u = i / 8, px = -.42 + u * .72, low = .42 + 1.5 * u * .92, high = 2.58 - .42 * u; wire.add(pipe, i % 3 ? 0xfff6dc : 0xd9707e, { at: [px, (low + high) / 2, 0], scale: [.008, Math.max(.1, high - low), .008] }); } wire.mesh('Nine strings', strings);
+  const bow = addGroup(THREE, object, 'Cello bow', .65, .98, .36), stick = createPainter(THREE); stick.add(pipe, 0x5a3328, { at: [0, .02, 0], turn: [0, 0, Math.PI / 2], scale: [.014, 1, .014] }); stick.add(pipe, 0xf6eedc, { at: [0, -.02, 0], turn: [0, 0, Math.PI / 2], scale: [.008, .94, .008] }); stick.mesh('Bow hair', bow);
+  let time = 0, age = 9; return { object, play: 0, target: { id: 'musicians', object, hit: createHitBox(THREE, object, { radius: 1.3, y: 1.4 }), onTap() { if (age > 4) age = 0; sound('dream'); } }, update(dt) { time += dt; age += dt; const k = Math.max(this.play, hold(age, [0, 3], .8)); bow.position.x = .65 + .3 * k * Math.sin(time * 1.9); bow.rotation.z = .1 + .08 * k * Math.sin(time * .95); strings.scale.z = 1 + 2 * k * Math.sin(time * 9) ** 2; strings.position.x = -.55 + .008 * k * Math.sin(time * 14); }, reset() { time = 0; age = 9; this.play = 0; } };
+}
+
+export function ballroom(THREE, scene, kit, sound) {
+  const hall = createRoom({ THREE, scene }, { night: true, wall: [0x5a6ba0, 0x4a5a8e], wood: 0x3c4674, gold: GOLD, floor: [0xf6e9d6, 0xd9cbd6, 0x8c86b0], drapes: 0xb0486a, rug: null }), things = addGroup(THREE, scene, 'Ballroom things'), paint = createPainter(THREE), ball = new THREE.IcosahedronGeometry(1, 0), disk = new THREE.CylinderGeometry(1, 1, .012, 44);
+  // An eight-pointed star in the floor, garlands of roses round the columns, vases by the windows.
+  for (const [r, y, tone] of [[3.3, .006, 0x6c6aa6], [3.12, .01, 0xf6e9d6], [3, .014, 0x7f7db8]]) paint.add(disk, tone, { at: [0, y, -.2], scale: [r, 1, r] }); const ray = new THREE.Shape(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, r = i % 2 ? 1.05 : i % 4 ? 2.1 : 2.85; ray[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } const star = new THREE.ShapeGeometry(ray).rotateX(-Math.PI / 2); paint.add(star, 0xf3cf7c, { at: [0, .024, -.2] }); paint.add(star, 0xfff3d8, { at: [0, .027, -.2], scale: [.62, 1, .62] });
+  for (const s of [-1, 1]) for (const z of [-4.4, -.6, 3.4, 7.4]) for (let i = 0; i < 34; i++) { const u = i / 33, a = u * TAU * 2.5, x = s * 6.5 + Math.sin(a) * .31, y = .8 + 6 * u, pz = z + Math.cos(a) * .31; paint.add(ball, i % 3 ? [0x5f9a68, 0x4c8658][i % 2] : [0xf3b6bd, 0xfff0e4, 0xe07a8c][(i % 9) / 3], { at: [x, y, pz], turn: [i, a, 0], scale: i % 3 ? [.1, .06, .1] : [.12, .1, .12] }); }
+  for (const x of [-2.5, 2.5]) { paint.add(new THREE.CylinderGeometry(.26, .16, .9, 12), 0xf3e6d2, { at: [x, .45, -5.2] }); paint.add(disk, GOLD, { at: [x, .9, -5.2], scale: [.3, 6, .3] }); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = .08 + .016 * i; paint.add(ball, i % 2 ? 0x5f9a68 : [0xf3b6bd, 0xfff0e4, 0xe07a8c][i % 3], { at: [x + Math.sin(a) * r, 1.35 - .012 * i + .12 * hash2(i, 1), -5.2 + Math.cos(a) * r * .8], scale: i % 2 ? [.13, .08, .13] : [.13, .12, .13] }); } }
+  paint.mesh('Star floor and roses', things, { flatShading: true });
+  const lamps = createFlames(THREE, things, createCandelabra(THREE, things, [[-5.5, -2.5], [5.5, -2.5], [-5.5, 1.5], [5.5, 1.5]])), crown = createChandelier(THREE, scene, [0, 6.7, -.6], { rings: [[2, 0, 16], [1.25, .6, 10]], drop: 3.6, name: 'Starlight wheel' }), side = [-4.2, 4.2].map(x => createChandelier(THREE, scene, [x, 7.9, 1.8], { rings: [[1, 0, 8]], drop: 2.3, name: 'Side chandelier' })), stars = createStars(THREE, scene), music = createMusicians(THREE, scene, [-4.3, -3.4], sound), starry = createHitBox(THREE, things, { radius: 1.1, y: 1 }); starry.position.set(3.6, 3.6, -2.6); let time = 0, wheel = 9, shower = 9;
+  return { music, come: 0, at: [0, 0], targets: [{ id: 'wheel', object: crown.object, hit: createHitBox(THREE, crown.object, { radius: 1.7, y: 0 }), onTap() { if (wheel > 4) wheel = 0; sound('glimmer'); } }, { id: 'stars', object: stars.object, hit: starry, onTap() { if (shower > 7) shower = 0; sound('dream'); } }, music.target],
+    update(dt) { time += dt; wheel += dt; shower += dt; hall.update(dt); music.update(dt); lamps.show(time); for (const lamp of [crown, ...side]) lamp.show(time); for (const lamp of side) lamp.object.rotation.y = .05 * time; crown.object.rotation.y = .07 * time + .5 * hold(wheel, [0, 2], 1.5); crown.object.position.y = 6.7 - .7 * hold(wheel, [0, 2], 1.4); stars.show(time, Math.max(this.come, hold(shower, [0, 4], 1.8)), this.at); },
+    reset() { time = 0; wheel = shower = 9; this.come = 0; this.at = [0, 0]; hall.reset(); music.reset(); } };
+}

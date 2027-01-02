@@ -114,15 +114,19 @@ export default {
   ]
   },'the-royal-dance':{
   "title": "Tarian Kerajaan",
-  "text": "Belle dan si Buruk Rupa menari di bawah langit-langit penuh bintang. Saat Belle bercerita bahwa ia rindu Ayah, si Buruk Rupa mempersilakannya pulang menjenguk Ayah.",
+  "text": "Belle dan si Buruk Rupa berdansa di bawah seribu cahaya, dan bintang-bintang ikut menari. Tetapi Belle rindu ayahnya, maka si Buruk Rupa membiarkannya pulang menjenguk.",
   "narration": [
-    "Seribu cahaya berkilau di ruang dansa.",
-    "Si Buruk Rupa membungkuk. “Maukah kau berdansa?”",
-    "Belle tersenyum dan melangkah maju.",
-    "Mereka berputar mengikuti cahaya bintang.",
-    "Ketika tarian berakhir, Belle terdiam.",
-    "“Aku rindu Ayah. Bagaimana kabarnya, ya?”",
-    "“Pulanglah untuk menjenguknya,” kata si Buruk Rupa. “Aku akan menunggu.”"
+    "Malam itu, si Buruk Rupa memakai mantelnya yang paling bagus.",
+    "Lalu datanglah Belle, dengan gaun secerah matahari pagi.",
+    "“Maukah kau berdansa denganku?” tanya si Buruk Rupa.",
+    "“Tentu, aku mau,” Belle tersenyum.",
+    "Mereka berdansa berputar-putar, di bawah seribu cahaya.",
+    "Si Buruk Rupa sangat hati-hati agar tidak menginjak kaki Belle!",
+    "Bintang-bintang pun turun untuk ikut berdansa.",
+    "Lalu musik melembut, dan Belle memandang bulan.",
+    "“Aku rindu ayahku,” bisiknya.",
+    "“Pergilah menemuinya,” kata si Buruk Rupa. “Tetapi kembalilah sebelum kelopak terakhir jatuh.”",
+    "Hatinya sedih. Tetapi ia membiarkan Belle pergi, karena ia menyayanginya."
   ]
   },'the-last-petal':{
   "title": "Kelopak Terakhir",
