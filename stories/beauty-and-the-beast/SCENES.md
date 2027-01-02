@@ -26,7 +26,8 @@
 - `garden.js` taman bersama untuk scene 3, 9 dan 10: hamparan mawar, pagar batu, lengkungan, gerbang dan kastil. `roses.js`: semak mawar instanced, mawar hadiah, dan mawar ajaib di bawah kaca (`glow`, `fall`, `wilt`). Mawar yang dipetik Ayah tumbuh di semaknya sendiri, bukan mawar ajaib.
 - `morning-wildlife.js` menyimpan burung, embun, jangkrik dan tupai beserta sasaran ketuknya.
 ### Scene 4: Belle Meets the Beast (`belle-meets-the-beast`)
-- `estate-gate.js` menempatkan gerbang luar dan kastil pada dua titik terpisah. Pertahankan koridor jalan agar sisi kastil terlihat dari gerbang. Ornamen dan daun pintu berasal dari `swallow-gate.js`. Wedge batu dan inlay dipisahkan agar tidak tumpang tindih pada bidang yang sama. Belle meninggalkan bukunya untuk adegan ini. Posisi tokoh tetap selama dialog.
+- Film 79 detik, 11 baris, belum direkam. Belle tidak takut dan memilih sendiri untuk tinggal; si Buruk Rupa bertanya apakah ia sungguh mau. Jangan dibuat seperti hukuman atau penculikan.
+- `estate-gate.js`: jalan berbatu, cemara, dinding beriwi, gerbang (`GATE_Z`) dan kastil jauh di belakang (`CASTLE_Z`). Jaga koridor jalan agar kastil terlihat. `swallows.js` kawanan walet satu draw call.
 ### Scene 5: The Enchanted Castle (`the-enchanted-castle`)
 - `room.js` membangun interior terbuka dari depan. Aula memakai plafon 10,4 unit, balkon belakang, dan dekorasi di sisi jalur. Pisahkan rotasi radial dan engsel kelopak. Pisahkan poros kelopak dan kapal dari alas statis agar tidak menyatu saat merge.
 ### Scene 6: A Growing Friendship (`a-growing-friendship`)
