@@ -13,7 +13,7 @@ export const PALETTES = Object.freeze({
   koko: { fur: 0xcf9548, dark: 0xa4702f, light: 0xe0ac62, face: 0xffe0b4, inner: 0xf0b086, eyes: 0x64421e },
 });
 /** What the whole body does; the strongest ones share the body between them. */
-const BODY = ['walk', 'climb', 'leap', 'fly', 'hover', 'sit', 'hang', 'flap', 'slip'];
+const BODY = ['walk', 'climb', 'leap', 'fly', 'hover', 'sit', 'hang', 'flap', 'slip', 'peck'];
 /** What is laid on top: head, arms and face. */
 const MOOD = ['look', 'down', 'gaze', 'reach', 'wave', 'hold', 'joy', 'sad', 'talk', 'sleep', 'hug', 'spread', 'cry'];
 /** The fairy's magic and what grows out of it, each 0 (a monkey) to 1: wings, short arms, short legs, a beak. */
@@ -36,6 +36,8 @@ const POSES = {
   sit: () => ({ sx: -.72, sz: .1, el: -.45, hx: -1.95, hz: .26, kn: 1.72, ft: .2, chest: .08, head: -.05, sink: .39 }),
   hang: (side, w, slow) => ({ sx: -2.98, sz: .1, el: -.1, hx: -.25 + .16 * slow, hz: .08, kn: .6 - .12 * slow, ft: .2, chest: -.05, head: -.12, sink: 0 }),
   flap: (side, w, slow, quick) => ({ sx: -.15, sz: 1.42 + .55 * quick, el: -.12, hx: -.1, hz: .1, kn: .22, ft: -.1, chest: -.04, head: -.22, sink: .03 }),
+  // Bent right over, mouth to the food, with the legs still upright.
+  peck: (side, w, slow, quick) => ({ sx: .55, sz: .5, el: -.5, hx: -1.12, hz: .08, kn: .1, ft: -.05, chest: .1 + .07 * quick, head: -.42 + .17 * quick, sink: 0 }),
   slip: (side, w, slow, quick) => ({ sx: -2.5 + .25 * quick * side, sz: .3, el: -.35, hx: -.8, hz: .5, kn: 1.1, ft: -.3, chest: -.06, head: -.3, sink: .05 }),
 };
 const REST = { sx: -.1, sz: .17, el: -.3, hx: 0, hz: .03, kn: .05, ft: -.05, chest: .02, head: 0, sink: 0 };
@@ -228,7 +230,7 @@ export function createMonkey(THREE, scene, kit, { id, name, x = 0, y = 0, z = 0,
       turn(leg.hip, pose.hx, 0, side * pose.hz); turn(leg.knee, pose.kn); turn(leg.foot, pose.ft);
       arm.shoulder.scale.setScalar(reach); leg.hip.scale.setScalar(stride);
     }
-    const hop = joy * still * .15 * Math.sin(age * 4.4) ** 2, pitch = state.pitch + 1.12 * m.fly * share;
+    const hop = joy * still * .15 * Math.sin(age * 4.4) ** 2, pitch = state.pitch + (1.12 * m.fly + 1.08 * m.peck) * share;
     object.position.set(state.x, state.y + hop * size, state.z); object.rotation.y = heading;
     turn(tilt, pitch, 0, state.roll);
     tilt.position.y = .04 + (PELVIS - .04) * stride;

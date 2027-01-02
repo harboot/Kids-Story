@@ -11,7 +11,7 @@
 
 ## Tokoh
 - characters.js `createMonkey`: satu rig untuk Miko, Lulu (pita), Koko. Bentuk halus (tidak faceted) seperti di thumbnail; tiap sendi satu mesh berwarna. Semua gerak lewat `state` (CHANNELS); monyet sendiri yang menghaluskan perubahan, scene boleh memberi 0 atau 1.
-- MAGIC: `wings`, `shrink` (lengan dan kaki tinggal SHRUNK), `beak`. Keadaan awal scene diberikan lewat `base`.
+- MAGIC: `wings`, `shortArms`, `shortLegs` (lengan dan kaki tinggal SHRUNK), `beak`. Keadaan awal scene diberikan lewat `base`.
 - Kontak: kaki di y = tinggi dahan; saat `hang`, tangan di y + GRIP. Tangan kanan di -X.
 - Loncatan posisi lebih dari .6 dianggap pindah tempat (cut): pose langsung ikut, jangan dipakai dalam Play.
 - birds.js: `createBird` (jenis `great` = rangkong besar di scene 2), `createFlock` (latar yang bisa diklik). fairy.js: peri bunga malam; `show` 0 menyembunyikannya.
@@ -32,6 +32,12 @@
 - Miko tidur terus; peri yang bergerak. Setelah story tap sayapnya tetap ada sampai reset (`hero.base`).
 ### Scene 4: The First Flight (`first-flight`)
 - Dahan puncak ada di TOP; `GRIP`, jalur terbang dan shot memakai ketinggian itu.
+### Scene 5: Proud Miko (`showing-off`)
+- Lulu berayun di sulur: `ride` menghitung posisinya dari sudut ayun, jadi ia tidak memakai `part` saat berayun.
+### Scene 6: Smaller and Smaller (`shrinking`)
+- Puncak gunung di atas lautan awan. Besar tangan dan kaki diatur lewat `hero.base`; story tap tidak mengembalikannya, reset yang melakukannya.
+### Scene 7: A Strange Change (`strange-mouth`)
+- Mangga punya jalur sendiri (`place`): tergantung, jatuh ke batu, terlepas, dimakan; sesudah story tap tumbuh lagi di dahan. Paruh tetap sampai reset.
 
 ## Belum dikerjakan
-- Scene 5 sampai 10, Complete Story dan AR.
+- Scene 8 sampai 10, Complete Story dan AR.

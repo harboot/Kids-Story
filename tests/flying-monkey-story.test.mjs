@@ -56,3 +56,22 @@ test('first-flight: up the tallest tree, and into the air', () => film('first-fl
   35: at => assert.ok(at('Miko').position.y > 5),
   55: at => { const { x, y } = at('Miko').position; assert.ok(y > 3 && x > -3.5); },
 }));
+
+test('showing-off: he never touches the ground, and Lulu swings on the vine', () => film('showing-off', {
+  5: at => assert.ok(at('Miko').position.y > .4),
+  35: at => { assert.ok(at('Miko').position.y > .8 && at('Lulu').position.y > .2); },
+  65: at => assert.ok(at('Miko').position.y > 2),
+}));
+
+test('shrinking: first his arms grow short, then his legs', () => film('shrinking', {
+  25: at => assert.ok(shown(at('Miko').getObjectByName('Shoulder 1')) > .97),
+  39: at => { assert.ok(shown(at('Miko').getObjectByName('Shoulder 1')) < .5); assert.ok(shown(at('Miko').getObjectByName('Hip 1')) > .97); },
+  49: at => assert.ok(shown(at('Miko').getObjectByName('Hip 1')) < .5),
+}));
+
+test('strange-mouth: the mango falls, he eats with his mouth, and a beak grows', () => film('strange-mouth', {
+  18: at => assert.ok(at('The mango').position.y > 2.3),
+  30: at => assert.ok(at('The mango').position.y < 1),
+  35: at => { const mouth = at('Miko').getObjectByName('Nose').localToWorld(at('Miko').position.clone().set(0, -.15, .6)); assert.ok(mouth.distanceTo(at('The mango').position) < .5, `mouth on the mango ${mouth.toArray().map(n => n.toFixed(2))} ${at('The mango').position.toArray().map(n => n.toFixed(2))}`); assert.equal(shown(at('Miko').getObjectByName('Beak')), 0); },
+  65: at => assert.ok(shown(at('Miko').getObjectByName('Beak')) > .95),
+}));
