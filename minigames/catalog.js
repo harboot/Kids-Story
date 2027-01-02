@@ -27,4 +27,9 @@ export const miniGames = Object.freeze({
     thumbnail: './minigames/cleanup/thumbnail.webp',
     page: './minigames/cleanup/',
   }),
+  animals: Object.freeze({
+    title: 'Feed the Animals!', titles: Object.freeze({ id: 'Beri Makan Hewan!' }),
+    thumbnail: './minigames/animals/thumbnail.webp',
+    page: './minigames/animals/',
+  }),
 });
