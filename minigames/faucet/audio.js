@@ -44,9 +44,19 @@ export function createFaucetAudio({ onChange = () => {} } = {}) {
     }
     return buffers.get(name);
   }
-  function toBuffer(channels, rate) {
-    const result = context.createBuffer(2, channels[0].length, rate);
-    channels.forEach((channel, i) => result.getChannelData(i).set(channel));
+  function toBuffer(channels, rate, outputRate = rate) {
+    const length = Math.max(1, Math.round(channels[0].length * outputRate / rate));
+    const result = context.createBuffer(2, length, outputRate);
+    channels.forEach((channel, i) => {
+      const out = result.getChannelData(i);
+      if (outputRate === rate) { out.set(channel); return; }
+      // Preserve the impulse's duration and reflection timings at the device rate.
+      for (let frame = 0; frame < length; frame++) {
+        const at = Math.min(channel.length - 1, frame * rate / outputRate);
+        const lower = Math.floor(at), upper = Math.min(channel.length - 1, lower + 1);
+        out[frame] = channel[lower] + (channel[upper] - channel[lower]) * (at - lower);
+      }
+    });
     return result;
   }
   const gain = value => { const node = context.createGain(); node.gain.value = value; return node; };
@@ -61,9 +71,16 @@ export function createFaucetAudio({ onChange = () => {} } = {}) {
     Object.entries({ threshold: -8, knee: 6, ratio: 12, attack: .003, release: .2 }).forEach(([key, value]) => { limiter[key].value = value; });
     limiter.connect(master).connect(context.destination);
     effects = gain(1); effects.connect(limiter);
-    const room = context.createConvolver(), echo = gain(.22);
-    room.buffer = toBuffer(renderRoom(), SOUND_RATE);
-    effects.connect(room).connect(echo).connect(limiter);
+    // Unlike BufferSource, ConvolverNode requires an impulse at the context's
+    // actual sample rate (often 44.1 or 48 kHz, not our 32 kHz source).
+    // The dry mix stays connected even if a device cannot provide reverb.
+    try {
+      const room = context.createConvolver(), echo = gain(.22);
+      room.buffer = toBuffer(renderRoom(), SOUND_RATE, context.sampleRate);
+      effects.connect(room).connect(echo).connect(limiter);
+    } catch (error) {
+      console.warn('Faucet room reverb unavailable; using dry audio.', error);
+    }
     const tone = context.createBiquadFilter(), pan = context.createStereoPanner?.() ?? gain(1);
     tone.type = 'lowpass'; tone.Q.value = .3; tone.connect(pan).connect(effects);
     water = { tone, pan, loops: {} };
@@ -99,7 +116,11 @@ export function createFaucetAudio({ onChange = () => {} } = {}) {
         if (!context) open();
         context.resume().catch(() => {});
         startMusic();
-      } catch { context = null; /* silent, but playable */ }
+      } catch (error) {
+        console.warn('Faucet audio could not be initialized.', error);
+        context?.close().catch(() => {});
+        context = null; // Silent, but playable. A later user tap can retry.
+      }
     },
     toggle() { setMuted(!muted); if (!muted) this.unlock(); },
     play(name) {

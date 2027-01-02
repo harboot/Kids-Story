@@ -46,6 +46,9 @@ after the prototype is tested by the user. Keep the mini-game's code isolated fr
 
 `sounds.js` makes every sound without a browser (stereo samples, rendered while the first card is open); `audio.js`
 plays them. Water is a soft rush plus many ringing bubbles, never plain noise; loops blend their end into their start.
-Three taps climb a small scale. Everything goes through one tiled-room echo and a limiter. Mute and volume are
+Three taps climb a small scale. Audio goes through a limiter and an optional tiled-room echo.
+The 32 kHz impulse response is resampled to the actual AudioContext sample rate before
+assigning ConvolverNode.buffer; an unavailable echo never disables the dry sounds.
+Mute and volume are
 the app's own saved settings. The tune (`BATH_TIME`) is rendered by `core/score.js`, below the water and the taps.
 A film cue plays the sound of the same name. Claude cannot hear it: levels are balanced by numbers only.
