@@ -1,40 +1,29 @@
-import { smooth } from '../../core/story-timeline.js';
-import { createFilm, between, timeMap } from '../../core/story-watch.js';
+// The film of scene 8 (docs/WATCH.md): Oak's warning, the kind-looking traveller, one bite, and a
+// gentle sleep on the quilt with the animals beside her. Nothing scary, nobody falls hard.
+import { createFilm } from '../../core/story-watch.js';
 
-export const APPLE_FILM = { arrival:0, offer:10, gift:20, bite:30, sleep:40, exit:50, friends:60, end:70 };
-// Keep the original path and hand sockets. Allow time to look at the fruit,
-// then let the bite, drop and descent onto the quilt happen at their own pace.
-const storyTime = timeMap([
-  [0,0],[1,.15],[10,3.7],[12,3.75],[14,4.8],[22,4.8],[23.3,5.9],
-  [31,5.9],[32.3,6.45],[33,6.7],[35,7.05],[37,7.4],[38,7.75],
-  [38.7,8.75],[42,8.75],[45,10.15],[51,10.15],[59,13],[70,13],
-]);
+/** When each line and its shot starts (seconds). */
+export const APPLE_FILM = Object.freeze({ warn: 0, play: 7, arrive: 13.5, offer: 20, doubt: 26.5, gift: 33, bite: 39.5, sleep: 46, off: 53.5, friends: 60, end: 69 });
+const F = APPLE_FILM;
+/** What happens when. */
+export const APPLE_STEPS = Object.freeze({
+  warn: [.5, 3.6], nod: [2.6, 4.2], goodbye: [3.9, 6], go: [4.6, 9.4], kneel: [F.play - .9, F.arrive - .6], stroke: [F.play + 1, F.arrive - 1.4], come: [F.arrive - .6, F.arrive + 5.4], see: [F.arrive + 1.4, F.arrive + 3.6], greet: [F.arrive + 3.4, F.offer - .3],
+  talk: [F.offer + .3, F.offer + 3.2], take: [F.offer + 1.2, F.offer + 2.7], hold: [F.offer + 1, F.gift + 3], think: [F.doubt + .4, F.doubt + 4.4], coax: [F.doubt + 3.2, F.gift - .4], receive: [F.gift + .4, F.bite + 4.6], give: [F.gift + 1.5, F.gift + 3], thanks: [F.gift + 3.4, F.bite - .6],
+  taste: [F.bite + .3, F.bite + 3.1], bite: F.bite + 2, drowsy: [F.bite + 3, F.sleep + 3], drop: [F.bite + 4.2, F.bite + 5.6], sink: [F.sleep - .2, F.sleep + 3.4], lie: [F.sleep + 1.8, F.sleep + 5.8], leave: [F.off + .2, F.off + 6], back: [F.off + 2, F.off + 4], bird: [F.friends + 1, F.friends + 3], nuzzle: [F.friends + .2, F.end + 2],
+});
 
-export function createEnchantedAppleFilm({ pose, sound, bird, rabbit, reset }) {
-  const F = APPLE_FILM;
+export function createEnchantedAppleFilm({ start, reset, act }) {
   const shots = [
-    { at:F.arrival, look:[1.37,1.07,2.35], angle:.13, distance:7.4, height:2.22 },
-    { at:F.offer, look:[-.21,1.12,.52], angle:.12, distance:4.68, height:1.14 },
-    { at:F.gift, look:[-.37,1.22,.47], angle:-.18, distance:4.08, height:.94 },
-    { at:F.bite, look:[-1.11,1.42,.36], angle:.48, distance:3.62, height:.78 },
-    { at:F.sleep, look:[-2.05,.91,.37], angle:.06, distance:4.69, height:1.82 },
-    { at:F.exit, look:[2.25,1.07,2.48], angle:.13, distance:7.1, height:2.08 },
-    { at:F.friends, look:[-.68,.72,.49], angle:-.08, distance:8.75, height:2.73 },
+    { at: F.warn, look: [.1, 1.05, -1.3], angle: .32, distance: 4.9, height: 1 },
+    { at: F.play, look: [-1.15, .8, .6], angle: .3, distance: 4.2, height: 1 },
+    { at: F.arrive, look: [.75, 1.2, 1.9], angle: -.5, distance: 6, height: 1.3 },
+    { at: F.offer, look: [.3, 1.3, .6], angle: -.42, distance: 3.9, height: .5 },
+    { at: F.doubt, look: [-1.2, 1.45, .25], angle: .5, distance: 3.4, height: .35 },
+    { at: F.gift, look: [-.35, 1.25, .5], angle: -.1, distance: 4.1, height: .7 },
+    { at: F.bite, look: [-1.15, 1.4, .3], angle: .42, distance: 3.5, height: .5 },
+    { at: F.sleep, look: [-2, .8, .3], angle: .05, distance: 4.8, height: 1.7 },
+    { at: F.off, look: [1.3, 1, -1.5], angle: -.2, distance: 5.6, height: 1.4 },
+    { at: F.friends, look: [-2.3, .65, .35], angle: .12, distance: 5, height: 1.9 },
   ];
-  return createFilm({ duration:F.end, shots, drift:.18, captionTimes:shots.map(s=>s.at),
-    start:reset, reset,
-    act(t, passed) {
-      pose.story = storyTime(t);
-      pose.sleep = smooth((t-40)/4.4);
-      pose.walk = between(t,1,10,1.5)+between(t,51,59,1.5);
-      pose.wave = between(t,6,10,1.15);
-      pose.receive = between(t,20,31.9,1.25);
-      pose.taste = between(t,30.65,35,1.25);
-      if (passed(3)||passed(16)||passed(61)||passed(66)) bird.onTap();
-      if (passed(7)) sound('hello');
-      if (passed(22.6)) sound('gem');
-      if (passed(34.5)) sound('reveal');
-      if (passed(28)||passed(46)||passed(62.5)||passed(67.5)) rabbit.onTap();
-    },
-  });
+  return createFilm({ duration: F.end, shots, drift: .18, captionTimes: Object.values(F).slice(0, -1), start, reset, act });
 }

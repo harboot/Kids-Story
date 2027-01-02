@@ -142,16 +142,19 @@ test('secret-workshop: the mirror tells, the apple rises, she changes and leaves
   });
 });
 
-test('enchanted-apple reaches the lips before the bite and the traveller leaves',()=>{
+test('enchanted-apple: Oak warns, the apple goes from hand to hand to her lips, she sinks down gently',()=>{
   film(7,(find,to)=>{
     const hero=find('Snow White'), visitor=find('Disguised Queen'), fruit=find('Enchanted apple journey');
-    const bite=find('Apple bite mark'), head=hero.getObjectByName('head');
-    to(1); assert.ok(visitor.position.z>4 && !bite.visible);
-    to(17); assert.ok(Math.abs(visitor.position.z-.84)<.01);
-    to(32.3); assert.ok(!bite.visible && fruit.position.distanceTo(head.getWorldPosition(hero.position.clone()))<.48);
-    to(36); assert.ok(bite.visible && find('Sleeping spell stars').visible);
-    to(45); assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01 && Math.abs(fruit.position.x+.72)<.01);
-    to(65); assert.ok(visitor.position.z>3.8 && !find('Sleeping spell stars').visible);
+    const bite=find('Apple bite mark'), head=hero.getObjectByName('head'), spot=hero.position.clone(), far=()=>fruit.position.distanceTo(head.getWorldPosition(spot.clone()));
+    to(3); assert.ok(find('Oak').visible && !visitor.visible && hero.rotation.z===0);
+    to(25); assert.ok(Math.abs(visitor.position.z-.84)<.01 && visitor.visible && !find('Oak').visible);
+    let near=9; for(let t=40;t<41.4;t+=.1){to(t);near=Math.min(near,far());} assert.ok(!bite.visible && near<.48,String(near));
+    to(43); assert.ok(bite.visible && find('Sleeping spell stars').visible);
+    let low=9;
+    const bounds=new THREE.Box3();
+    for(let t=46;t<53;t+=.5){to(t);hero.updateWorldMatrix(true,true);bounds.makeEmpty();hero.traverse(n=>{if(n.isMesh&&n.material.visible!==false&&!/Ankle/.test(n.parent.name)){n.geometry.computeBoundingBox();bounds.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));}});low=Math.min(low,bounds.min.y);}
+    assert.ok(low>-.05,`stays on the quilt: ${low}`); assert.ok(Math.abs(hero.rotation.z-Math.PI/2)<.01 && Math.abs(fruit.position.x+.72)<.01);
+    to(66); assert.ok(visitor.position.z<-3.8 && !find('Sleeping spell stars').visible && Math.abs(find('garden-rabbit').position.z-.12)<.1);
   });
 });
 
