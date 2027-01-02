@@ -138,10 +138,11 @@ export function createCastleColoring({ THREE, reducedMotion = () => false }) {
       dress(castleColors([]));
       const stand = (actor, home) => Object.assign(actor, { home });
       const heroine = { x: 0, z: -7, yaw: 0, dance: false };
-      people = [stand(createSnowWhite(THREE, place, set, { ...heroine }), heroine),
+      const cast = createSceneKit(THREE, place); // smooth cloth and faces, as in the scenes
+      people = [stand(createSnowWhite(THREE, place, cast, { ...heroine }), heroine),
         ...DWARFS.map((spec, i) => {
           const home = { x: (i < 4 ? i - 4 : i - 2) * 1.15, z: -7 + (i % 2) * .7, yaw: 0, dance: true };
-          return stand(createDwarf(THREE, place, set, spec, { ...home, celebrating: true }), home);
+          return stand(createDwarf(THREE, place, cast, spec, { ...home, celebrating: true }), home);
         })];
       // Each friend keeps its own joints and hit area; the still parts of the place are joined.
       mergeColoredParts(THREE, place);
