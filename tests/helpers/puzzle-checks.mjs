@@ -67,6 +67,7 @@ export function checkRound(config, ids) {
   };
   const apart = (a, b) => { const d = Math.atan2(Math.sin(a.centre - b.centre), Math.cos(a.centre - b.centre)); return d > 0 ? (a.low - a.centre) + d - (b.high - b.centre) : (b.low - b.centre) - d - (a.high - a.centre); };
   const spans = placed.map(item => [span(item, false), ...(item.piece.out ? [span(item, true)] : [])]);
+  for (const [i, [at]] of spans.entries()) assert.ok(Math.abs(at.centre) <= (config.camera.turn ?? Math.PI) + .01, `${ids[i]} is within the turn`);
   for (const [i, a] of spans.entries()) for (const [j, b] of spans.entries()) if (i < j) for (const x of a) for (const y of b)
     assert.ok(apart(x, y) > .02, `${ids[i]} and ${ids[j]} never stand one above the other (${apart(x, y)})`);
   for (const [width, height] of SCREENS) {
@@ -74,7 +75,8 @@ export function checkRound(config, ids) {
     for (const [i, item] of placed.entries()) {
       // Turn toward it; if the box is in its way, a little further, so that it stands to the right.
       const at = turn => {
-        framePuzzle(THREE, camera, config.camera, { width, height, yaw: spans[i][0].centre - turn });
+        const most = config.camera.turn ?? Infinity;
+        framePuzzle(THREE, camera, config.camera, { width, height, yaw: Math.max(-most, Math.min(most, spans[i][0].centre - turn)) });
         const r = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
         corners(item.silhouette, point => { point.project(camera); const x = (point.x + 1) * width / 2, y = (1 - point.y) * height / 2;
           r.left = Math.min(r.left, x); r.right = Math.max(r.right, x); r.top = Math.min(r.top, y); r.bottom = Math.max(r.bottom, y); });

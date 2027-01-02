@@ -18,12 +18,12 @@ export const ring = (bearing, distance) => [distance * Math.sin(bearing * Math.P
 
 // What the items hide behind, things of the forest and the valley: the spot, the turn and the size.
 export const HIDEOUTS = Object.freeze({
-  tree: { at: ring(44.5, 5.6), size: .9 }, // Dame Gothel
-  horseBush: { at: ring(108, 6.6), size: 1.22 }, // the horse
-  bush: { at: ring(148.5, 5.3), size: 1 }, // Rapunzel
-  cottageBush: { at: ring(199, 7.2), size: 1.2 }, // the cottage
-  rock: { at: ring(252, 5.5), yaw: 1.4, size: 1 }, // the prince
-  berryBush: { at: ring(303, 4.6), size: .9 }, // the sheep
+  tree: { at: ring(-126.5, 5.6), size: .9 }, // Dame Gothel
+  horseBush: { at: ring(-75, 6.6), size: 1.22 }, // the horse
+  bush: { at: ring(-45.5, 5.3), size: 1 }, // Rapunzel
+  cottageBush: { at: ring(73, 7.2), size: 1.2 }, // the cottage
+  rock: { at: ring(125, 5.5), yaw: 1.4, size: 1 }, // the prince
+  berryBush: { at: ring(34, 4.6), size: .9 }, // the sheep
 });
 
 // The place of the puzzle: the forest clearing of scene 2 on a clear morning, without its
@@ -50,7 +50,7 @@ export function createPuzzleClearing({ THREE, scene, sound, reducedMotion }, { h
     tall: (x, z) => Math.hypot(x, z) < 13, // nothing tall round the places
   } });
   // Behind the places, between two of them.
-  for (const [thing, bearing] of [[set.ring, 26], [set.stump, 128], [set.nestTree, 232]]) {
+  for (const [thing, bearing] of [[set.ring, -100], [set.stump, 20], [set.nestTree, 100]]) {
     const [x, z] = ring(bearing, 12.5);
     thing.position.set(x, 0, z);
   }
@@ -85,13 +85,13 @@ export function createPuzzleClearing({ THREE, scene, sound, reducedMotion }, { h
       notes.forEach((note, i) => {
         const k = (time * .4 + i / notes.length) % 1;
         note.visible = joy > .02;
-        const [x, z] = ring(i / notes.length * 360 + 30, 8);
+        const [x, z] = ring(i * 40 - 100, 8);
         note.position.set(x + .25 * Math.sin(k * 7 + i), 1.6 + 2.6 * k, z);
         note.scale.setScalar(.9 * joy * Math.sin(Math.PI * k) + .01);
       });
       if (party > 0 && (wait -= dt) <= 0) {
         wait = .16;
-        const [x, z] = ring(Math.random() * 360, 4 + Math.random() * 3);
+        const [x, z] = ring(Math.random() * 240 - 120, 4 + Math.random() * 3);
         sparkles.emit(point.set(x, height(x, z) + 1.3, z), { amount: reducedMotion() ? 1 : 4, spread: 1, size: .11, speed: .9, tint: 0xfff0a8 });
       }
       sparkles.update(dt);

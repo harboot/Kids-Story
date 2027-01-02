@@ -86,6 +86,7 @@ function fakePage(width, height) {
 
 test('items go home one by one, come alive at once, can be tapped again and can be played again', () => {
   const page = fakePage(844, 390), config = createRapunzelPuzzle({ THREE }), acted = [];
+  config.random = () => .999; // the box in the order of the places, for this walk-through
   let closed = 0, celebrated = 0;
   for (const piece of config.pieces) { const act = piece.act; piece.act = options => { acted.push([piece.id, options.together]); act(options); }; }
   const celebrate = config.celebrate; config.celebrate = () => { celebrated++; celebrate(); };
@@ -144,36 +145,40 @@ test('items go home one by one, come alive at once, can be tapped again and can 
   assert.deepEqual(page.root.children, [page.canvas]);
 });
 
-test('the view turns all the way round: a drag, or an item held at the edge, and an arrow shows the way', () => {
+test('the view turns 240 degrees and stops: by a drag or an item held at the edge, and an arrow shows the way', () => {
   const page = fakePage(390, 844), config = createRapunzelPuzzle({ THREE });
+  config.random = () => .999;
   openPuzzle({ THREE, root: page.root, view: page.view, config, onClose() {} });
   const [, surface, , back, corner, , left, right] = page.root.children.at(-1).children, tray = corner.children[1];
   let eye = null;
   const draw = page.view.render;
   page.view.render = (scene, a, camera, b) => { eye = camera; return draw(scene, a, camera, b); };
   const heading = () => { const d = eye.getWorldDirection(new THREE.Vector3()); return Math.atan2(d.x, -d.z); };
+  const swipe = to => { surface.fire('pointerdown', { clientX: 200, clientY: 200 }); surface.fire('pointermove', { clientX: to, clientY: 200 }); surface.fire('pointerup', {}); page.run(1); };
   page.run(.2);
-  const stood = eye.position.clone();
-  // Drag after drag goes on round, past the back of the camera and home again.
-  let total = 0, last = heading();
-  for (let i = 0; i < 14; i++) {
-    surface.fire('pointerdown', { clientX: 380, clientY: 200 }); surface.fire('pointermove', { clientX: 20, clientY: 200 }); surface.fire('pointerup', {});
-    page.run(1);
-    total += Math.atan2(Math.sin(heading() - last), Math.cos(heading() - last)); last = heading();
-  }
-  assert.ok(total > Math.PI * 2 && eye.position.equals(stood), `turned ${total}`);
-  for (let i = 0; i < 20 && Math.abs(heading()) < 2; i++) {
-    surface.fire('pointerdown', { clientX: 380, clientY: 200 }); surface.fire('pointermove', { clientX: 20, clientY: 200 }); surface.fire('pointerup', {});
-    page.run(1);
-  }
-  // The tower's place is out of sight: the arrow shows the shorter way and the edge turns there.
-  const off = Math.atan2(Math.sin(-heading()), Math.cos(-heading()));
-  assert.ok(Math.abs(off) > 1);
+  const stood = eye.position.clone(), end = 2 * Math.PI / 3;
+  for (let i = 0; i < 12; i++) swipe(20);
+  assert.ok(Math.abs(heading() - end) < .01 && eye.position.equals(stood), `stops on the right (${heading()})`);
+  for (let i = 0; i < 24; i++) swipe(380);
+  assert.ok(Math.abs(heading() + end) < .01, `stops on the left (${heading()})`);
+  // The tower's place is ahead, out of sight to the right: the arrow shows it and the edge turns there.
   tray.fire('pointerdown', { clientX: 60, clientY: 760 }); page.run(.2);
-  assert.ok(Number((off < 0 ? left : right).style.opacity) > 0 && Number((off < 0 ? right : left).style.opacity) === 0);
-  tray.fire('pointermove', { clientX: off < 0 ? 2 : 388, clientY: 400 });
-  for (let t = 0; t < 10 && Number((off < 0 ? left : right).style.opacity) > 0; t += .1) page.run(.1);
+  assert.ok(Number(right.style.opacity) > 0 && Number(left.style.opacity) === 0);
+  tray.fire('pointermove', { clientX: 388, clientY: 400 });
+  for (let t = 0; t < 10 && Number(right.style.opacity) > 0; t += .1) page.run(.1);
   assert.ok(Math.abs(heading()) < .6, `the tower's place is in view (${heading()})`);
   tray.fire('pointercancel'); page.run(.5);
   back.fire('click');
+});
+
+test('the box holds the items in a random order, new each time', () => {
+  const page = fakePage(844, 390), config = createRapunzelPuzzle({ THREE });
+  let calls = 0;
+  config.random = () => (calls++, 0);
+  openPuzzle({ THREE, root: page.root, view: page.view, config, onClose() {} });
+  assert.equal(config.shuffle, true);
+  assert.equal(calls, 6, 'shuffled when it opens');
+  page.root.children.at(-1).children[5].fire('click');
+  assert.equal(calls, 12, 'and when played again');
+  page.root.children.at(-1).children[3].fire('click');
 });

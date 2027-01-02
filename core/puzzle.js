@@ -62,9 +62,9 @@ export function placePiece(THREE, scene, { id, model, position, rotation = [0, 0
  * Returns the distance to the target, `limit`: how far it may turn so that `spread` (half the
  * width of the whole place) comes into view, at most `yawLimit`, and `across`: the angle of the screen's width.
  * With `eye` ([x, y, z]) the place lies all round (user, 2027-01-02): the camera stands there, looks `pitch`
- * down or up and turns all the way round, `yaw` 0 looking to -z. `fog` then counts from the camera.
+ * down or up and turns up to `turn` to either side (all the way round without it), `yaw` 0 looking to -z. `fog` then counts from the camera.
  */
-export function framePuzzle(THREE, camera, { direction, target, fit, fov = [38, 56], spread, yawLimit = 0, eye, pitch = 0 }, { width, height, yaw = 0 }) {
+export function framePuzzle(THREE, camera, { direction, target, fit, fov = [38, 56], spread, yawLimit = 0, eye, pitch = 0, turn = Infinity }, { width, height, yaw = 0 }) {
   const aspect = width / Math.max(height, 1), wide = aspect >= 1;
   camera.fov = wide ? fov[0] : fov[1];
   camera.aspect = aspect;
@@ -80,7 +80,7 @@ export function framePuzzle(THREE, camera, { direction, target, fit, fov = [38, 
     camera.position.fromArray(eye);
     camera.rotation.set(pitch, -yaw, 0, 'YXZ');
     view();
-    return { distance: 0, limit: Infinity, across: 2 * Math.atan(half * aspect) };
+    return { distance: 0, limit: turn, across: 2 * Math.atan(half * aspect) };
   }
   const side = half * (aspect - 2 * shift / height); // half the width in sight, beside the box, per unit of distance
   const distance = Math.max(fit[1] / half, fit[0] / side);
@@ -152,7 +152,8 @@ function createBox(THREE) {
 /**
  * config: { scene, camera (see framePuzzle, with yawLimit), snapPixels,
  *   pieces: [{ id, model, position, rotation, size, act({ together, first }), reset(), out, moved(k, height) }],
- *   covers: [Object3D], update(dt, time), celebrate(), reset(), dispose(), reducedMotion() }.
+ *   covers: [Object3D], shuffle, random(), update(dt, time), celebrate(), reset(), dispose(), reducedMotion() }.
+ * With `shuffle` the box holds the items in a new random order each time.
  * `model` is the live model: the story animates it in `update`, whether it is placed or not.
  * `covers` are the scenery that may stand in front of a silhouette: it then hides that part.
  * `out` ([x, y, z]) is where an item that hid jumps to once placed, and stays; `moved` tells
@@ -285,6 +286,10 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
       measureBox();
     }
     function reset() {
+      if (config.shuffle) { // the box must not follow the order of the places
+        const random = config.random ?? Math.random;
+        for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+      }
       index = 0; drag = null; finished = -1; celebrated = false; replay.hidden = true;
       config.reset?.();
       for (const item of items) {
@@ -443,7 +448,9 @@ export function openPuzzle({ THREE, root, view, config, onClose }) {
         const push = overBox ? 0 : clamp(1 - (width - drag.x) / zone) - clamp(1 - drag.x / zone);
         aimYaw = clamp(aimYaw + push * (Number.isFinite(limit) ? limit * 1.1 : 1.3) * dt, -limit, limit);
         const { front, side } = inView(item);
-        way = !front ? (side < 0 ? -1 : 1) : side < -.94 ? -1 : side > .94 ? 1 : 0;
+        way = front && Math.abs(side) <= .94 ? 0 : Math.sign(side) || 1;
+        // With an end to the turn, the only way there is not always the shorter one round the back.
+        if (way && config.camera.turn) way = Math.sign(headingTo(middle(item, point).sub(camera.position)) - yaw) || way;
       }
       arrows.forEach((arrow, i) => { arrow.style.opacity = way === i * 2 - 1 ? String(calm() ? .9 : .65 + .3 * Math.sin(time * 4)) : '0'; });
     }
