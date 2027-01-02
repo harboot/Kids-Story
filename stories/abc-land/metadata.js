@@ -13,6 +13,23 @@ const scenes = Object.freeze([Object.freeze({
   id: 'space',
   title: 'Letters in Space',
   text: 'A little astronaut landed on the Moon! Five letters are hiding here: A, B, C, D and E. Look all around and tap each one.',
+  // A question, time to think, then the letter (user, 2027-01-02).
+  narration: [
+    'Whoosh! A little astronaut lands on the Moon.',
+    '“Hello, Moon! Five letters are hiding here.”',
+    'Look at this house with its pointy roof. What letter is it?',
+    'It’s A!',
+    'This tall tank has two round tummies. What letter is it?',
+    'It’s B!',
+    'A thin moon curves across the sky. What letter is it?',
+    'It’s C!',
+    'There is a giant plate on the hill. Let’s look at it from the side!',
+    'It’s D!',
+    'This tower has three straight arms. What letter is it?',
+    'It’s E!',
+    'A, B, C, D, E. We found them all!',
+    'Now it’s your turn!',
+  ],
 }), Object.freeze({
   id: 'forest',
   title: 'Letters in the Magic Forest',
