@@ -45,6 +45,6 @@
 ### Scene 10: Happy to Be Me (`being-me`)
 - Memakai grove.js dan `climbPart` dari scene 1. Burung besar lebih besar dari Miko (dikecualikan di tes skala).
 
-## Cerita Lengkap dan AR
+## Penutup dan AR
 - Cerita Lengkap hanya berisi pesan moral dan fakta monyet asli, bukan ringkasan cerita (user, 2027-01-02). Tiap fakta harus ada di sumber di reading.js.
 - AR (ar-adapter.js): Miko sendirian; melambai, sayap tumbuh, terbang berputar, mendarat, sayap hilang, melompat senang.
