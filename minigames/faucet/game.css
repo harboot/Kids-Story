@@ -47,7 +47,7 @@
 .card p { margin: 0 0 16px; font-size: clamp(15px, 1.8vw, 19px); line-height: 1.4; }
 #start { flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-width: 190px; min-height: 56px; margin: 0 auto;
   padding: 8px 24px 8px 18px; font-size: 20px; }
-#how { display: block; margin: 14px auto 0; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 14px; background: #e5f1f1; color: #225c71;
+#how { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; margin: 14px auto 0; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 14px; background: #e5f1f1; color: #225c71;
   font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
 
 /* The hand of the opening; the pressing follows the film's clock (--press, 0 to 1). */

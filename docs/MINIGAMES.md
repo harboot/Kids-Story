@@ -2,6 +2,11 @@
 
 The homepage card Mini Games opens a list in the Choose Story dialog (user, 2027-01-02: never a game directly); a card
 opens the game's page. Add a game to `minigames/catalog.js` and its page module to the entries of `scripts/bundle-site.mjs`.
+The homepage artwork represents Mini Games as a whole (440 × 352 WebP); each game's
+catalog entry points to its own 480 × 270 WebP thumbnail, with no embedded title or HUD.
+Reuse established WebP navigation and sound icons. The shared how-to-play icon
+(`assets/icons/actions/how-to-play.webp`) identifies a game's tutorial without replacing its localized label.
+
 The page links the app's `style.css` and uses its classes and ids for buttons, story
 card, subtitles and logo (user, 2027-01-02: same size, color and style as the rest); `game.css` holds only what
 the app does not have. The game is kept offline with the app (user, 2027-01-02): the service worker answers `minigames/<name>/` with its `index.html`.

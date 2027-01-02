@@ -4,7 +4,7 @@
 export const miniGames = Object.freeze({
   faucet: Object.freeze({
     title: 'Stop the Splash!', titles: Object.freeze({ id: 'Jangan Sampai Meluap!' }),
-    thumbnail: './assets/homepage/minigames.webp', // for now: the user makes a thumbnail (2027-01-02)
+    thumbnail: './minigames/faucet/thumbnail.webp',
     page: './minigames/faucet/',
   }),
 });
