@@ -105,6 +105,21 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   const seriesControls = $('#watch-series-controls'), seriesToggle = $('#watch-series-toggle');
   const seriesNumbers = $('#watch-series-scenes'), seriesBack = $('#watch-series-back');
   let watching = null, series = null;
+  let seriesHideTimer = null;
+  // A single inactivity timer belongs to the complete movie, not to each film.
+  // Only user activity resets it; automatic chapter changes do not flash the UI.
+  function showSeriesControls(autoHide = Boolean(series?.playing)) {
+    clearTimeout(seriesHideTimer);
+    seriesHideTimer = null;
+    root.removeAttribute('data-watch-series-controls-hidden');
+    if (!autoHide || !series) return;
+    const run = series;
+    seriesHideTimer = setTimeout(() => {
+      seriesHideTimer = null;
+      if (series !== run || !run.playing || root.dataset.state !== 'playing' || picker.open || root.inert) return;
+      root.setAttribute('data-watch-series-controls-hidden', '');
+    }, 5000);
+  }
 
   // A whole story uses the same films and the same single-scene loader. The
   // intent to play survives a fade; the incoming film starts beneath the fade-in.
@@ -128,6 +143,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     const ids = watchSeriesScenes(stories[id]);
     if (!ids.length) return false;
     series = { ids, playing: true };
+    showSeriesControls(false);
     root.setAttribute('data-watch-series', '');
     seriesControls.hidden = seriesBack.hidden = false;
     seriesNumbers.replaceChildren(...ids.map((sceneId, index) => {
@@ -143,6 +159,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   function pauseSeries() {
     if (!series) return;
     series.playing = false;
+    showSeriesControls(false);
     fade.cancel();
     const wasWatching = Boolean(watching);
     stopWatching(true);
@@ -165,6 +182,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   function playSeries() {
     if (!series || !active?.watch) return;
     series.playing = true;
+    showSeriesControls();
     labelSeries();
     syncPlayback();
     startWatching();
@@ -176,6 +194,7 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     const index = story.scenes.findIndex(scene => scene.id === id);
     if (index < 0) return;
     series.playing = true;
+    if (!auto) showSeriesControls();
     // Stop the outgoing voice immediately. Keep its final image still during
     // the fade, rather than returning to the interactive camera for a frame.
     stopWatching(false);
@@ -196,6 +215,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
     else playSeries();
   });
   seriesBack.addEventListener('click', openPicker);
+  for (const control of [seriesControls, seriesBack]) {
+    control.addEventListener('pointerdown', () => { if (series) showSeriesControls(); });
+    control.addEventListener('focusin', () => { if (series) showSeriesControls(); });
+  }
   // Only a newly mounted Watch scene may request the short visual hint. Playback
   // resets, language changes and returning from a menu do not queue it again.
   let watchHintPending = false;
@@ -747,10 +770,15 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
       return focus.deepen(focusAmount({ ...focusSize, double: true }));
     },
   });
-  canvas.addEventListener('pointerdown', () => { if (root.dataset.state === 'playing' && !picker.open) loop.boost(); });
+  canvas.addEventListener('pointerdown', () => {
+    if (root.dataset.state !== 'playing' || picker.open) return;
+    if (series) showSeriesControls();
+    loop.boost();
+  });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, () => orbit?.release());
 
   function fail(message) {
+    if (series) { series.playing = false; showSeriesControls(false); }
     root.dataset.state = 'error';
     notice.hidden = false;
     notice.textContent = message;
@@ -1154,7 +1182,10 @@ export async function createStoryShell({ root, loadThree, stories, preloader, ac
   addEventListener('keydown', event => {
     if (puzzleOpen) return;
     if (series) {
-      if (event.key === 'Escape' && !picker.open && !root.inert) openPicker();
+      if (!picker.open && !root.inert) {
+        if (event.key === 'Escape') { event.preventDefault(); openPicker(); }
+        else showSeriesControls();
+      }
       return;
     }
     if (watching) { if (event.key === 'Escape') stopWatching(true); return; }

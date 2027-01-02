@@ -175,10 +175,12 @@ test('Watch Stories jumps and restarts from zero, advances only through movie ch
   const root = make(); root.dataset.state = 'playing';
   const steps = [], scene = id => ({ id, watch: { duration: 70, shots: [], update() {} } });
   const story = { scenes: ['a', 'b', 'c'].map(id => ({ id, narration: ['text'] })).concat({ id: 'full-story', kind: 'reading' }) };
-  let pending;
+  let pending, timer = null;
   const fade = { active: false, start(fn) { this.active = true; pending = fn; }, cancel() { this.active = false; pending = null; } };
   const context = {
-    root, stories: { demo: story }, story, active: scene('a'), fade, watchSeriesScenes, fadeBack: 0,
+    root, picker: { open: false }, setTimeout(fn, delay) { assert.equal(delay, 5000); timer = fn; return 1; },
+    clearTimeout() { timer = null; },
+    stories: { demo: story }, story, active: scene('a'), fade, watchSeriesScenes, fadeBack: 0,
     seriesToggle: make(), seriesNumbers: make(), seriesBack: make(), seriesControls: make(),
     audio: { unlock() {} }, document: { createElement: make }, t: key => key,
     watchCaption: { textContent: '' }, watchNarration: { sync() {} }, CUT: .45,
@@ -195,12 +197,23 @@ test('Watch Stories jumps and restarts from zero, advances only through movie ch
   context.events = steps;
   run("openSeries('demo'); playSeries(); updateWatch(25)");
   assert.equal(run('watching.clock'), 25);
+  assert.equal(typeof timer, 'function');
+  timer();
+  assert.ok('data-watch-series-controls-hidden' in root.attributes);
+  assert.equal(run('watching.clock'), 25, 'hiding controls never pauses the movie');
+  run('showSeriesControls()');
+  assert.ok(!('data-watch-series-controls-hidden' in root.attributes));
+  assert.equal(run('watching.clock'), 25, 'revealing controls never restarts the movie');
   context.seriesToggle.click();
+  assert.equal(timer, null, 'paused controls never auto-hide');
+  assert.ok(!('data-watch-series-controls-hidden' in root.attributes));
   assert.equal(run('watching'), null);
   assert.equal(context.seriesToggle.dataset.playing, 'false');
   context.seriesToggle.click();
   assert.equal(run('watching.clock'), 0);
+  const beforeAuto = timer;
   run('updateWatch(70)');
+  assert.equal(timer, beforeAuto, 'automatic chapters do not reveal or re-arm controls');
   assert.equal(context.active.id, 'a');
   assert.equal(fade.active, true);
   assert.equal(context.seriesToggle.disabled, true);
@@ -223,4 +236,6 @@ test('Watch Stories jumps and restarts from zero, advances only through movie ch
   run('leaveSeries()');
   assert.equal(run('series'), null);
   assert.equal(context.seriesControls.hidden, true);
+  assert.equal(timer, null);
+  assert.ok(!('data-watch-series-controls-hidden' in root.attributes));
 });

@@ -28,7 +28,9 @@ scenes have a film. The regular Complete Story reading page is excluded. Selecti
 a card plays from Scene 1 and advances through the numbered scenes with fades;
 the final scene stops without looping. A numbered button jumps directly to that
 scene and continues. One Play/Pause toggle stops and resets the active film, then
-restarts it at zero on Play. The same narration cache, captions, audio balance,
+restarts it at zero on Play. All controls, including Back, auto-hide after five seconds
+of no input during playback; tapping the canvas reveals them without changing the film.
+Controls stay visible when paused. The same narration cache, captions, audio balance,
 and once-per-app-session download reminder are used. No progress bar or extra
 scene instance. Back returns to the filtered gallery; the normal Read flow does
 not advance scenes automatically.
