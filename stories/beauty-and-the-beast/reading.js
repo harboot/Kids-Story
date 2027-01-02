@@ -3,11 +3,11 @@ export const reading={
   sections:[
     {heading:'A light in the forest',paragraphs:[
       'Every market day, Belle stopped at the bookshop on her way home. Sometimes she was so eager to tell Father what she had read that she began the story before she was through the door.',
-      'One morning Father left on a journey. By dusk he was lost in a pine forest. Twice he passed the same sign! A string of fireflies led him to a castle where the windows shone like candles. He called out, and the door swung open.',
+      'One morning Father had to go on a long journey. “What shall I bring you?” he asked. “Only a rose,” said Belle. By dusk he was lost in a pine forest. Twice he passed the same sign! A string of fireflies led him to a castle where the windows shone like candles. He called out, and the door swung open.',
     ]},
     {heading:'A rose for Belle',paragraphs:[
-      'After a restful night, Father stepped into a garden. A red rose was opening in the morning sun. “Belle would love this,” he said, and picked it. Behind him a deep voice asked, “Why take my rose without asking?”',
-      'Father turned. A great Beast with silver whiskers stood on the path. Father apologized. The Beast let him go home to say goodbye, but asked him to come back and stay at the castle.',
+      'After a restful night, Father stepped into a garden. A red rose was opening in the morning sun. “The rose for Belle!” he said, and picked it. Behind him a deep voice asked, “Why take my rose without asking?”',
+      'Father turned. A great Beast with curling horns stood on the path. Father apologized. The Beast let him go home to say goodbye, but asked him to come back and stay at the castle.',
       'When Belle heard what had happened, she came back with him. “May I stay instead?” she asked. “Only if you wish to,” said the Beast. Belle nodded and waved to Father until he was out of sight.',
     ]},
     {heading:'An island and a hat',paragraphs:[

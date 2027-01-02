@@ -2,6 +2,9 @@ import { addGroup } from '../../core/geometry.js';
 import { createPatternGround,hash2 } from '../../core/terrain.js';
 import { createHitBox } from '../../core/story-scene.js';
 import { hold } from '../../core/story-timeline.js';
+import { createGreenery } from './greenery.js';
+import { createSky } from './sky.js';
+import { createVillageLife } from './village-life.js';
 
 const TAU=Math.PI*2;
 export const BUILDINGS=Object.freeze([
@@ -78,23 +81,10 @@ export function createVillage(THREE,scene,kit,sound){
     const a=i*TAU/18,r=19+(i%3)*4.3;
     house(THREE,architecture,kit,{name:'Distant cottage '+i,x:Math.sin(a)*r,z:Math.cos(a)*r,yaw:a+Math.PI,wall:[0xd6c6a2,0xe3cbaa,0xd2d4ba][i%3],roof:[0xa86852,0x5e8182,0x8c695f][i%3]},{simple:true});
   }
-  const stone=[],stems=[],leaves=[],blossoms=[],trunks=[],crowns=[],hills=[],clouds=[];
+  const stone=[],stems=[],leaves=[],blossoms=[];
   for(let x=-15;x<=15;x++)for(let z=-15;z<=15;z++){
     const xx=(x+.5*(z%2))*.52,zz=z*.52;if(Math.hypot(xx,zz)>7.7)continue;
     const h=hash2(x,z);stone.push({p:[xx,.025,zz],s:[.47,.045,.46],r:[0,(h-.5)*.12,0],c:[0xc2b39f,0xd8c6a8,0xe2d0b3,0xcdb898][Math.floor(h*4)]});
-  }
-  for(let i=0;i<170;i++){
-    const a=i*2.39996,r=i<22?12.3+(i%4)*.6:21+(i%43)*1.19,x=Math.sin(a)*r,z=Math.cos(a)*r;
-    if(BUILDINGS.some(b=>Math.hypot(b.x-x,b.z-z)<3.7))continue;
-    const h=2.2+hash2(i,3)*2.8;
-    trunks.push({p:[x,h*.46,z],s:[.15*h,.92*h,.15*h],c:0x8b6c4c});
-    for(let j=0;j<4;j++)crowns.push({p:[x+Math.sin(j*2.4)*h*.24,h*(.86+j*.105),z+Math.cos(j*2.4)*h*.24],s:[h*.46,h*.53,h*.44],c:[0x548c5e,0x70a36a,0x85b577][(i+j)%3]});
-  }
-  for(let i=0;i<29;i++){
-    const a=i*TAU/29,r=73+i%3*7;hills.push({p:[Math.sin(a)*r,1,Math.cos(a)*r],s:[14+i%5*2,9+i%4*2,13+i%3*3],c:[0x86a99b,0x98b8a3,0x7fa79b][i%3]});
-  }
-  for(let i=0;i<10;i++)for(let j=0;j<4;j++){
-    const a=i*TAU/10;clouds.push({p:[Math.sin(a)*47+(j-1.5)*1.65,17+i%3*2+Math.sin(j)*.45,Math.cos(a)*47],s:[2.2,1,1.3],c:0xfff5e7});
   }
   for(let i=0;i<420;i++){
     const a=i*2.39996,r=8.2+(i%5)*.43,x=Math.sin(a)*r,z=Math.cos(a)*r;
@@ -105,11 +95,13 @@ export function createVillage(THREE,scene,kit,sound){
     for(let j=0;j<4;j++)blossoms.push({p:[x+.06*Math.sin(j*TAU/4),h,z+.06*Math.cos(j*TAU/4)],s:[.065,.045,.065],c:[0xe9a2aa,0xf7db8d,0xe9e0f1,0xf3f0d3][i%4]});
   }
   batch(THREE,scene,box,'Market plaza cobblestones',stone);
-  batch(THREE,scene,new THREE.CylinderGeometry(1,1,1,7),'Village tree trunks',trunks);
-  batch(THREE,scene,round,'Village broadleaf crowns',crowns);
-  batch(THREE,scene,round,'Distant hills',hills);batch(THREE,scene,round,'Village clouds',clouds);
   batch(THREE,scene,new THREE.CylinderGeometry(1,1,1,5),'Flower stems',stems);
   batch(THREE,scene,facet,'Flower leaves',leaves);batch(THREE,scene,facet,'Village flowers',blossoms);
+  const far=Array.from({length:18},(_,i)=>{const a=i*TAU/18,r=19+(i%3)*4.3;return{x:Math.sin(a)*r,z:Math.cos(a)*r};});
+  const street=(x,z)=>Math.abs(x)<2.2||Math.abs(z)<2.2,houses=(x,z,r)=>BUILDINGS.some(b=>Math.hypot(b.x-x,b.z-z)<r)||far.some(b=>Math.hypot(b.x-x,b.z-z)<r*.85);
+  createGreenery(THREE,scene,{season:'day',from:13.5,to:56,count:210,tufts:1300,reach:20,open:(x,z)=>Math.hypot(x,z)>9&&!street(x,z)&&!houses(x,z,2.9),trees:(x,z)=>!street(x,z)&&!houses(x,z,4.4)});
+  const sky=createSky(THREE,scene,{top:0x5aa9df,horizon:0xe6f3ee,sun:{direction:[-.55,.62,.5],color:0xfff6d2,glow:0xffe9a8,size:5}});
+  const life=createVillageLife(THREE,scene,kit,sound,{buildings:BUILDINGS,batch});
   // Individual stalls, with low open counters and retractable striped canopies.
   const targets=[],animations=[];
   for(const [id,name,x,z,color] of [['book-stall','Book stall',-3.65,-2.35,0x9c637f],['bread-stall','Bread stall',3.6,-2.3,0xb5784b],['flower-stall','Flower stall',-3.85,2.4,0x528c81]]){
@@ -161,7 +153,7 @@ export function createVillage(THREE,scene,kit,sound){
     const tail=mesh(facet,matte(0x6d7a86),0,-.02,-.21,.105,.03,.12,body);tail.rotation.x=-.17;
     pigeons.push({bird,body,x,z});
   }
-  let birdTime=0;
-  animations.push({update(dt){birdTime+=dt;pigeons.forEach(({bird,body,x,z},i)=>{const a=birdTime*.45+i*.9;bird.position.set(x+.18*Math.sin(a),.055,z+.12*Math.cos(a));bird.rotation.y=i*.8+.3*Math.sin(a);body.rotation.x=.20+.26*Math.sin(birdTime*3.2+i*1.5);});},reset(){birdTime=0;this.update(0);}});
-  return{architecture,targets,update(dt){animations.forEach(a=>a.update(dt));},reset(){animations.forEach(a=>a.reset());}};
+  let birdTime=0;const flock={up:0};targets.push(...life.targets);animations.push(life,sky);
+  animations.push({update(dt){birdTime+=dt;pigeons.forEach(({bird,body,x,z},i)=>{const a=birdTime*.45+i*.9;const up=flock.up*(.75+.25*Math.sin(i*2.1));bird.position.set(x+.18*Math.sin(a)+up*(.5-.35*i),.055+up*(.75+.3*i)*(1+.12*Math.sin(birdTime*9+i)),z+.12*Math.cos(a)+up*.5);bird.rotation.y=i*.8+.3*Math.sin(a);body.rotation.x=.20+.26*Math.sin(birdTime*3.2+i*1.5);});},reset(){birdTime=flock.up=0;this.update(0);}});
+  return{architecture,targets,flock,update(dt){animations.forEach(a=>a.update(dt));},reset(){animations.forEach(a=>a.reset());}};
 }

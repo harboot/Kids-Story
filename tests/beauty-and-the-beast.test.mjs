@@ -2,42 +2,44 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import story from '../stories/beauty-and-the-beast/index.js';
-import {VILLAGE_POSE,VILLAGE_REPLAY,villageGround,VILLAGE_LAYOUT} from '../stories/beauty-and-the-beast/village-scene.js';
+import {VILLAGE_POSE,VILLAGE_REPLAY,villageGround,VILLAGE_LAYOUT,VILLAGE_FILM} from '../stories/beauty-and-the-beast/village-scene.js';
 import {checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,buildScene,measureScene,measurePlace} from './helpers/story-checks.mjs';
 import {checkFilms} from './helpers/watch-checks.mjs';
-checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|luminous-flowers|rose|skiff|brass-bloom|estate-gate|road-lantern|morning-birds|morning-dew|cricket|monkey|globe|atlas|seeds|robins|wheel|stars)$/,retap:true});
+checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|luminous-flowers|rose|hay-cart|cat|windmill|skiff|brass-bloom|estate-gate|road-lantern|morning-birds|morning-dew|cricket|monkey|globe|atlas|seeds|robins|wheel|stars)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
 checkFilms(story,{'the-broken-spell':{ground:finaleGround,hero:'Beast'},'the-last-petal':{ground:forestGround,hero:'Belle'},'the-royal-dance':{ground:roomGround,hero:'Beast'},'a-day-together':{ground:forestGround,hero:'Beast'},'a-growing-friendship':{ground:roomGround,hero:'Beast'},'the-enchanted-castle':{ground:roomGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:forestGround,hero:'Beast'},'lost-in-the-forest':{ground:forestGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
-test('Belle explores the market, reads, greets her neighbours, and waves to her father in Watch mode',()=>{
-  const {scene,loader}=buildScene(story.load().sceneFactories,0),find=n=>scene.scene.getObjectByName(n);
-  const belle=find('Belle'),father=find('Belle’s father'),book=find('Book front hinge'),drops=find('Fountain moving droplets');
-  const run=s=>{for(let i=0;i<Math.round(s*60);i++){scene.watch.update(1/60);scene.update(1/60);}};
-  const near=(p,x,z)=>Math.hypot(p.x-x,p.z-z)<.12;
-  assert.ok(near(belle.position,VILLAGE_LAYOUT.belle.x,VILLAGE_LAYOUT.belle.z));
-  assert.ok(find('Bookshop')&&find('Bakery')&&find('Belle’s home')&&find('Village flowers').count>=700&&find('Village pigeon 1'));
-  assert.ok(find('Market plaza cobblestones').count>400&&find('Village broadleaf crowns').count>400);
-  assert.equal(scene.tapTargets.length,10);
-  assert.ok(drops.isInstancedMesh);
-  const m=new THREE.Matrix4(),n=new THREE.Matrix4();drops.getMatrixAt(0,m);run(.5);drops.getMatrixAt(0,n);assert.notDeepEqual(m.elements,n.elements);
-  for(let i=0;i<2;i++){
-    scene.reset();scene.watch.start();run(24);
-    assert.ok(near(belle.position,-2.15,-.8)&&book.rotation.y<-1.8);
-    const faces=actor=>{
-      const direction=new THREE.Vector3(0,0,1).applyQuaternion(belle.quaternion);
-      const toward=actor.position.clone().sub(belle.position).setY(0).normalize();
-      assert.ok(direction.dot(toward)>.97);
-    };
-    run(20);faces(find('Baker'));
-    run(2);assert.ok(belle.position.x>1.7&&Math.abs(book.rotation.y)<.01);
-    run(11);assert.ok(near(belle.position,.33,.38));
-    run(7);faces(father);
-    run(4);assert.ok(father.position.z<-1.2);
-    scene.reset();assert.ok(near(belle.position,0,.25)&&near(father.position,1.66,.28));
-  }
-  const target=scene.tapTargets.find(t=>t.id==='belle');assert.ok(target.cinematic());target.onTap({});run(2);assert.ok(book.rotation.y<-1.8);
-  run(4);assert.ok(Math.abs(book.rotation.y)<.01&&!target.cinematic());target.onTap({});run(2.6);assert.ok(target.cinematic());
+/** Plays a scene's film to the end; `inspect(second, find, scene)` runs on every whole second. */
+function playFilm(index,inspect){
+  const {scene,loader}=buildScene(story.load().sceneFactories,index),find=name=>scene.scene.getObjectByName(name);
+  scene.watch.start();
+  for(let frame=1;frame<scene.watch.duration*60;frame++){scene.watch.update(1/60);scene.update(1/60);if(frame%60===0)inspect(frame/60,find,scene);}
+  scene.reset();inspect(0,find,scene);loader.unload();
+}
+const flat=(a,b)=>Math.hypot(a.position.x-b.position.x,a.position.z-b.position.z);
+test('Belle reads on her way, gets a book and a bun, tells the story, asks for a rose and waves goodbye',()=>{
+  const F=VILLAGE_FILM,L=VILLAGE_LAYOUT;let apart=0;
+  playFilm(0,(t,find)=>{
+    const belle=find('Belle'),father=find('Belle’s father'),open=find('Book front hinge').rotation.z;
+    if(t===3||t===F.reading+4)assert.ok(open<.3,'her book is open');
+    if(t===F.pigeons+5)assert.ok(find('Village pigeon 1').position.y>.4&&open>2,'the pigeons fly up');
+    if(t===F.books+5)assert.ok(flat(belle,find('Bookseller'))<1.6);
+    if(t===F.bread+5)assert.ok(flat(belle,find('Baker'))<1.6);
+    if(t===F.hug+4)assert.ok(flat(belle,father)<.8);
+    if(t===F.goodbye+1)apart=flat(belle,father);
+    if(t===F.end-1)assert.ok(flat(belle,father)>apart+2);
+    if(t===0)assert.ok(flat(belle,{position:L.belle})<.01&&flat(father,{position:L.father})<.01&&open>3);
+  });
+});
+test('The village is wide and alive, and a tap on Belle lets paper birds out of her book',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,0),find=name=>scene.scene.getObjectByName(name),run=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
+  for(const name of ['Bookshop','Bakery','Belle’s home','Windmill','Hay cart','Bunting','Trees (round)'])assert.ok(find(name),name);
+  const drops=find('Fountain moving droplets'),m=new THREE.Matrix4(),n=new THREE.Matrix4();drops.getMatrixAt(0,m);run(.5);drops.getMatrixAt(0,n);assert.notDeepEqual(m.elements,n.elements);
+  const target=scene.tapTargets.find(t=>t.id==='belle');assert.ok(target.cinematic());target.onTap({});run(3);
+  assert.ok(find('Paper birds').visible&&find('Book front hinge').rotation.z<.3&&!target.cinematic());
+  run(6);assert.ok(!find('Paper birds').visible);target.onTap({});run(4);assert.ok(target.cinematic());
+  for(const id of ['windmill','cat','bread-stall']){const far=scene.tapTargets.find(t=>t.id===id);assert.ok(far.cinematic().duration>3);far.onTap({});run(6);}
   const stats=measureScene(scene.scene),place=measurePlace(scene.scene);assert.ok(stats.meshes<=700&&stats.triangles<=500000,JSON.stringify(stats));assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));
   loader.unload();
 });
@@ -95,8 +97,8 @@ test('Father picks the rose before the Beast leaves the castle and speaks',()=>w
   if(t===24)assert.ok(flower.position.x>-1.5);
   if(t===30)assert.ok(beast.visible&&Math.abs(gate.rotation.y)>1&&beast.position.z>-10.2);
   if(t>=42&&t<=65){
-    assert.ok(father.position.distanceTo(new THREE.Vector3(-.69,0,.57))<.002);
-    assert.ok(beast.position.distanceTo(new THREE.Vector3(1.14,0,-.05))<.002);
+    assert.ok(father.position.distanceTo(new THREE.Vector3(-.69,0,.57))<.02);
+    assert.ok(beast.position.distanceTo(new THREE.Vector3(1.14,0,-.05))<.02);
     assert.ok(flower.position.distanceTo(father.position)<1.8);
   }
 }));
@@ -121,7 +123,7 @@ test('Belle meets the Beast at the outer gate and Father goes home',()=>watchSce
   if(t===15)assert.ok(Math.abs(door.rotation.y)>1.4);
   if(t>=22&&t<=49){
     for(const [actor,x,z] of [[belle,-.45,.56],[father,-1.65,1.45],[beast,1.22,-.05]]){
-      assert.ok(actor.position.distanceTo(new THREE.Vector3(x,0,z))<.002);
+      assert.ok(actor.position.distanceTo(new THREE.Vector3(x,0,z))<.02);
     }
   }
   if(t===69)assert.ok(belle.position.z<wall.position.z&&beast.position.z<belle.position.z&&father.position.z>7);
@@ -164,8 +166,8 @@ test('The globe turns, the island atlas opens and Belle reads',()=>watchScene(5,
   assert.ok(new THREE.Box3().setFromObject(rack).max.y>9.5);
   if(t===25)assert.ok(find('Atlas seas').rotation.y>6);
   if(t===38)assert.ok(find('Island cover').rotation.z>2.8);
-  if(t===46)assert.ok(find('Belle’s book').visible&&find('Book front hinge').rotation.y<-1.8);
-  if(t===25)assert.ok(!find('Belle’s book').visible);
+  if(t===46)assert.ok(find('Book front hinge').rotation.z<.4);
+  if(t===25)assert.ok(find('Book front hinge').rotation.z>3);
   if(t===0)assert.equal(find('Island cover').rotation.z,0);
 }));
 

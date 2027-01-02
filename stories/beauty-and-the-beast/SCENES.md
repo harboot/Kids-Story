@@ -5,15 +5,19 @@
 ## Kamera
 - Plaza desa mempunyai orbit 360 derajat dengan bangunan tinggi di tepi; kamera film tetap di sisi jalur terbuka.
 ## Tokoh
-- `walking.js` menyelaraskan pose jalan, arah hadap, dan perpindahan. Belle mengeluarkan buku selama gerakan membaca di desa dan perpustakaan.
-- `characters.js` memakai Universal Humanoid untuk Belle, ayahnya, penjual buku, roti, bunga dan warga. Belle memakai rambut kuncir auburn, gaun hijau dengan blus merah muda, buku bersampul kulit, dan celemek krem; model dapat dipakai ulang tanpa meniru adaptasi film.
-- Kanal travel `walk`, `wave`, `read`, `bow`, `talk`; buku menempel ke socket tangan kiri, sampul memiliki hinge terpisah.
+- Perbaikan cerita (user, 2027-01-02): model dan tempat dulu, lalu film. Wajah harus bersih: tanpa bintik, rona pipi atau noda yang menonjol.
+- `characters.js` (Universal Humanoid) menggerakkan semua orang lewat kanal `POSES`; `looks.js` berisi tubuh, rambut dan baju; `wardrobe.js` alat menjahitnya (rok, jubah, pita, kepang). `BELLE_COSTUMES`: village, travel, castle, winter, ball, garden; hijau dan merah mudanya tetap agar Belle dikenali.
+- Buku Belle selalu terlihat: tertutup di pinggul, terbuka di antara kedua tangannya saat `read`. Engselnya `Book front hinge`, sumbu z.
+- `royal.js`: Beast memakai rig yang sama dengan moncong satu warna, surai, tanduk domba dan ekor. Jas, rompi dan medalinya sama dengan milik pangeran (`looks.js`), supaya anak mengenalinya sesudah kutukan hilang. Nama grupnya dipakai `coloring.js`.
+- `walking.js` masih dipakai film lama; film baru memakai `createPart` di `blocking.js`.
 ## Modul bersama
-- `village.js` membuat rumah timber, plaza, kios, pohon dan bunga instanced, perbukitan serta air mancur. `music.js` skor instrumental original; `audio.js` efek suara.
+- `stage.js` membangun satu scene dari data: pemeran, tempat, film (posisi, pose, bunyi, shot), keajaiban pada tap tokoh utama, dan close-up untuk benda kecil atau jauh. Scene yang belum diperbaiki masih memakai `court.js`.
+- `greenery.js` rumput, bunga, pohon dan bukit instanced; `sky.js` langit dan awan; `music.js` skor original; `audio.js` efek suara.
 ## Scene
 ### Scene 1: Belle’s Village (`belles-village`)
-- `village-watch.js` menggerakkan pose pemeran secara deterministik; reset mengembalikan semua karakter ke posisi play. Kios dengan kanopi rendah mempunyai kelompok barang yang terpisah untuk interaksi.
-- Bayangan lembut mengikuti setiap karakter, di atas permukaan paving. Jaga furnitur kios di luar jalur berjalan.
+- Film 78 detik, 11 baris, belum direkam. Permintaan setangkai mawar menjadi alasan Ayah memetiknya di Scene 3: jangan dihapus.
+- Penjual buku dan tukang roti keluar ke samping kiosnya pada potongan gelap, supaya kedua wajah terlihat kamera. Kios dengan kanopi rendah mempunyai kelompok barang yang terpisah untuk interaksi.
+- `village-life.js`: kotak bunga, bendera, lampu, gerobak jerami, kincir angin, asap dan kucing. Permukaan plaza setinggi .05 (`lift`).
 ### Scene 2: Lost in the Forest (`lost-in-the-forest`)
 - `forest.js` membuat hutan instanced dan koridor terbuka menuju `castle.js`. Jaga jalur kamera bebas dari pinus. Matahari turun dan kabut berubah warna saat film diputar. Kunang-kunang tambahan memakai instancing. Bunga di depan kastil berbagi material berpendar.
 ### Scene 3: The Forbidden Rose (`the-forbidden-rose`)
