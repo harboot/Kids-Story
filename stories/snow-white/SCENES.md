@@ -67,9 +67,10 @@
 - Satu target `queen` untuk kedua model: hit area, pusaran dan selubung berada di grup `Queen magic` yang mengikuti dia. Ruang tertutup, tanpa peta luas.
 - `createHandMirror`: cermin bicara dengan gambar Putri Salju. Sihir fiktif ramah anak, tidak ada resep racun.
 ### Scene 8: The Enchanted Apple (`enchanted-apple`)
-- `cottage-garden.js`: taman bunga, kebun sayur, pagar, jalan batu, kelinci dan burung. Pondok asli menggunakan opsi `exterior:true` dengan dinding depan lengkap; letakkan jauh di belakang orbit agar kamera bisa 360 derajat.
-- Nenek pengembara memakai model Scene 7, membawa keranjang yang sama. Satu apel mengikuti socket keranjang dan kedua tangan; efek sihir dan pose `receive`, `taste`, `sleep` dapat dipakai ulang.
-- Putri Salju berbaring perlahan pada alas piknik (tidak jatuh keras). Tetap tertidur saat kembali ke Play. Klik apel untuk mengulang adegan dan kamera tanpa teleport.
+- `cottage-garden.js`: taman bunga, kebun sayur, gapura mawar, sarang lebah, jemuran tujuh baju kecil, alas piknik. Pondok memakai `exterior: true`; panggil `cottage.smoke.update(dt)`.
+- Play dimulai saat Putri Salju sudah tidur di alas piknik; ketukan tidak pernah membangunkan dia (itu milik scene 10). Apel: sihir diperlihatkan lagi. Putri Salju: hewan menghibur dia.
+- Satu apel nyata: `pose.out`, `given`, `down` (0..1) membawanya dari keranjang ke tangan nenek, ke tangan Putri Salju, lalu ke rumput. Jangan membuat apel kedua.
+- Berbaring: `kneel` dulu, lalu `rotation.z` perlahan dengan kanal `sleep`; adegan mengatur tinggi objek setelah `update`. Oak hanya tampil di film.
 ### Scene 9: The Sleeping Princess (`sleeping-princess`)
 - `sleeping-clearing.js`: taman hutan melingkar, petak bunga, batu jalan, kupu-kupu dan tempat tidur kaca transparan dengan bantalan serta bingkai kayu/kuningan. Pane kaca bukan target pick; klik bingkai untuk mengulang kedatangan pangeran, klik Putri Salju untuk efek sihir.
 - Tujuh kurcaci asli menggunakan opsi `watching:true` untuk gestur khawatir lalu penuh harapan. Putri Salju tetap tertidur tanpa interaksi membangunkan; pemulihan sihir di Scene 10.
