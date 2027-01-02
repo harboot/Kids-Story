@@ -228,7 +228,7 @@ async function openStory() {
   warmWelcome();
   document.addEventListener('visibilitychange', warmWelcome);
   navigator.serviceWorker?.addEventListener('controllerchange', warmWelcome);
-  /** Resolves to what the reader chooses on the homepage: 'read', 'ar', 'coloring', 'puzzle' or 'games'. */
+  /** Resolves to what the reader chooses on the homepage: 'read', 'watch', 'ar', 'coloring', 'puzzle' or 'games'. */
   function chooseStart() {
     const buttons = [...screen?.querySelectorAll('[data-start]') ?? []];
     if (!buttons.length) return Promise.resolve('read');

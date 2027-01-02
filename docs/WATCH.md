@@ -17,8 +17,21 @@ a new story gets films instead of openings.
 - The characters act the scene's story, told in subtitles at the bottom. If recorded narration is downloaded for this scene and language, it plays with the film; otherwise subtitles remain.
 - The logo moves to the top left while a film plays (user, 2026-12-28), opposite the Stop
   button; it returns to the bottom right in play.
-- At the end the scene returns to play. It never moves to another scene and adds no
+- In the ordinary Read mode, at the end the scene returns to play. It never moves to another scene and adds no
   next-scene button. Story-tap cinematics in play stay as they are.
+
+## Watch Stories (homepage)
+
+The dedicated Watch Stories gallery lists only completed Watch-enabled stories
+(`stories/activities.js`: `watch`). Add new stories here when **all** their numbered
+scenes have a film. The regular Complete Story reading page is excluded. Selecting
+a card plays from Scene 1 and advances through the numbered scenes with fades;
+the final scene stops without looping. A numbered button jumps directly to that
+scene and continues. One Play/Pause toggle stops and resets the active film, then
+restarts it at zero on Play. The same narration cache, captions, audio balance,
+and once-per-app-session download reminder are used. No progress bar or extra
+scene instance. Back returns to the filtered gallery; the normal Read flow does
+not advance scenes automatically.
 
 ## Directing
 

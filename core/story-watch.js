@@ -108,3 +108,12 @@ export function timeMap(pairs) {
     return from + (to - from) * Math.max(0, Math.min(1, (t - a) / (b - a)));
   };
 }
+
+// Ordered movie chapters, excluding Complete Story (the reading/activity page).
+// The catalogue explicitly opts in completed stories; missing narration files do
+// not change availability, but every chapter needs its authored caption script.
+export function watchSeriesScenes(story) {
+  const scenes = story?.scenes?.filter(scene => scene.kind !== 'reading') ?? [];
+  return scenes.length > 1 && scenes.every(scene => scene.narration?.length)
+    ? scenes.map(scene => scene.id) : [];
+}
