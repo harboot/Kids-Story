@@ -69,6 +69,10 @@ after the prototype is tested by the user. Keep the mini-game's code isolated fr
 - The game's clock runs only after the opening. `tests/faucet-minigame.test.mjs` covers framing,
   films, the spill and the rules.
 
+- Trial in this game only (user, 2027-01-02): a tap on a running faucet brings the camera 20% closer to it (`TAP_PUSH` in
+  `cinema.js`, `createPush` in `shared/cinema.js`). The camera never turns or shakes, the tapped faucet stays under the finger, tap
+  areas follow the picture, and all four faucets stay in view on a phone. Off with reduced motion.
+
 ## Sound (user, 2027-01-02: better quality)
 
 `sounds.js` makes every sound without a browser (stereo samples, rendered while the first card is open); `audio.js`

@@ -5,9 +5,9 @@ import { configureStoryRenderer, nativeAntialias } from '../../core/render-profi
 import { createFaucetGame, ROUND_SECONDS, STARS } from './game.js';
 import { buildFaucetScene } from './scene.js';
 import { createFaucetAudio } from './audio.js';
-import { applyPose, createCinema, FOV } from '../shared/cinema.js';
+import { applyPose, createCinema, createPush, FOV } from '../shared/cinema.js';
 import { createStars } from '../shared/stars.js';
-import { DEMO, demoAt, FILMS, handAt, poses, TAPS } from './cinema.js';
+import { DEMO, demoAt, FILMS, handAt, poses, TAP_PUSH, TAPS } from './cinema.js';
 
 initLanguage();translatePage(document);
 document.title=t('faucet.title')+' | HARBOOT';
@@ -51,10 +51,11 @@ try {
       else if(kind==='won'||kind==='lost'){ending={kind,time:cinema.time};showResult();}
     }});
   const stars=createStars({name:'faucet',goals:STARS,onStar(){audio.play('sparkle');effect('sparkle');}});
+  const push=createPush({amount:TAP_PUSH,calm:()=>calm.matches}),playSpot=new THREE.Vector3();
   const buttons=faucets.map((f,i)=>{
     const el=document.createElement('button');el.type='button';el.className='target';
     el.setAttribute('aria-label',t('faucet.target',{number:i+1}));el.disabled=true;
-    el.addEventListener('click',()=>{if(state.tap(i)){tapSound(state.levels[i]);syncHud();}});
+    el.addEventListener('click',()=>{if(state.tap(i)){tapSound(state.levels[i]);push.to(f.anchor,playSpot);syncHud();}});
     $('targets').append(el);return el;
   });
   // Three taps climb a small scale; the last faucet lets the sink run empty.
@@ -71,19 +72,25 @@ try {
   const p=new THREE.Vector3();
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-    const aspect=w/h,play=poses(aspect).play;
+    const aspect=w/h;
     camera.aspect=aspect;camera.updateProjectionMatrix();
     renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio||1,1.5));
-    // Tap areas belong to the playing pose, whatever a film shows right now.
-    applyPose(camera,play);
+    placeTargets();
+    cinema.frame(aspect);placeHand();
+    if(!document.hidden&&!lost)renderer.render(scene,camera);
+  }
+  // Tap areas belong to the playing pose, whatever a film shows right now, and follow the
+  // faucets while a tap holds the camera closer. Leaves the camera there.
+  function placeTargets(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+    applyPose(camera,poses(camera.aspect).play);playSpot.copy(camera.position);
+    camera.position.add(push.offset);camera.updateMatrixWorld();
     for(let i=0;i<buttons.length;i++){
       const px=h/(2*Math.tan(FOV*Math.PI/360)*camera.position.distanceTo(faucets[i].anchor));
       p.copy(faucets[i].anchor).project(camera);
       Object.assign(buttons[i].style,{left:((p.x*.5+.5)*w)+'px',top:((.5-p.y*.5)*h)+'px',
         width:(2.20*px)+'px',height:(2.90*px)+'px'});
     }
-    cinema.frame(aspect);placeHand();
-    if(!document.hidden&&!lost)renderer.render(scene,camera);
   }
   function placeHand(){
     const state=cinema.kind==='intro'?handAt(cinema.time):null;
@@ -108,7 +115,7 @@ try {
   }
   // The game is over: its last water and faucets play on in the closing film.
   function result(){
-    syncHud();show.water=state.water;show.levels=[...state.levels];
+    push.release();syncHud();show.water=state.water;show.levels=[...state.levels];
     // The film of a lost game needs running water, also when the last faucet was just shut.
     if(state.state==='lost'&&!show.levels.some(Boolean))show.levels=[0,3,3,0];
     film(state.state);
@@ -142,6 +149,11 @@ try {
         state.step(dt);syncHud();gameSound();
         if(state.state!=='playing')result();
       }
+      if(push.update(dt)){
+        placeTargets();
+        // A film that is running keeps its own camera, with the rest of the push on top.
+        if(cinema.kind){cinema.frame(camera.aspect);camera.position.add(push.offset);camera.updateMatrixWorld();}
+      }
       const playing=state.state==='playing';
       update(playing?state:show,dt,stamp,cinema.kind==='won'||cinema.kind==='lost'?{kind:cinema.kind,time:cinema.time}:ending);
       renderer.render(scene,camera);
@@ -151,7 +163,7 @@ try {
   // The opening plays before the first game and from How to play; a replay starts at once.
   let learned=false;
   function launch(intro){
-    audio.unlock();state.reset();reset();delete cover.dataset.result;learned=true;
+    audio.unlock();state.reset();reset();push.reset();placeTargets();delete cover.dataset.result;learned=true;
     show.water=.08;show.levels=[0,0,0,0];
     if(intro){film('intro');}else{film('back');begin();}
     syncHud();loop.resetClock();loop.sync();

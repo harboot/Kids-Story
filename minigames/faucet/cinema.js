@@ -1,6 +1,8 @@
 // Camera poses and the three short films of the faucet game, as data (shared/cinema.js plays them).
 import { clamp, ease, HALF } from '../shared/cinema.js';
 
+/** How much closer a tap on a faucet brings the camera: .2 is 20% (user, 2027-01-02). */
+export const TAP_PUSH = .2;
 export const DEMO = 1; // The faucet that the opening turns off.
 const DEMO_X = (DEMO - 1.5) * 2.36;
 
