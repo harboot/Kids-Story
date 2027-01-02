@@ -1,0 +1,156 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import { createFaucetGame } from '../minigames/faucet/game.js';
+import { buildFaucetScene } from '../minigames/faucet/scene.js';
+import { GROUND, WALL } from '../minigames/faucet/room.js';
+import { applyPose, createCinema, demoAt, DEMO, FILMS, FOV, handAt, poses, TAPS } from '../minigames/faucet/cinema.js';
+import en from '../core/lang/en.js';
+import id from '../core/lang/id.js';
+
+const SCREENS = { landscape: 844 / 390, desktop: 16 / 9, tablet: 3 / 4, portrait: 390 / 844 };
+const world = buildFaucetScene(THREE);
+const camera = new THREE.PerspectiveCamera(FOV, 1, .5, 220);
+const look = (aspect, name) => { camera.aspect = aspect; camera.updateProjectionMatrix(); applyPose(camera, poses(aspect)[name]); };
+const ndc = (x, y, z) => new THREE.Vector3(x, y, z).project(camera);
+const view = { water: .5, levels: [3, 3, 3, 3] };
+
+test('the whole sink is in view and every faucet can be reached on every screen', () => {
+  world.reset(); world.update(view, .1, 0); world.scene.updateMatrixWorld(true);
+  for (const [screen, aspect] of Object.entries(SCREENS)) {
+    look(aspect, 'play');
+    for (const side of [-1, 1]) assert.ok(Math.abs(ndc(side * 5.1, 1.9, 2.5).x) < 1, `${screen}: rim`);
+    assert.ok(ndc(0, 3.84, -1.2).y < .7, `${screen}: pipes stay under the readouts ${ndc(0, 3.84, -1.2).y}`);
+    assert.ok(ndc(0, 1.9, 2.5).y > -.75, `${screen}: front rim stays above the tip`);
+    for (const { knob, x } of world.faucets) {
+      // Only its own spout may cover a knob: no friend stands in front of it.
+      let seen = 0;
+      for (let i = 0; i < 24; i++) {
+        const a = i / 24 * Math.PI * 2, at = new THREE.Vector3(x + .5 * Math.cos(a), 2.6, -1.48 + .5 * Math.sin(a));
+        const ray = new THREE.Raycaster(camera.position, at.clone().sub(camera.position).normalize());
+        const hit = ray.intersectObjects(world.scene.children, true).find(h => h.object.visible && !h.object.material.transparent);
+        if (hit.object.parent === knob) seen++;
+        else assert.ok(Math.hypot(hit.point.x - x, hit.point.z + .38) < .3 || hit.point.z < at.z - .1, `${screen}: ${hit.object.parent.name} covers the knob at ${x}`);
+      }
+      assert.ok(seen >= 7, `${screen}: knob at ${x} seen from ${seen} of 24 points`);
+    }
+  }
+});
+
+test('the room fills the picture and no camera leaves it', () => {
+  for (const [screen, aspect] of Object.entries(SCREENS)) for (const name of ['play', 'wide', 'close', 'won', 'lost']) {
+    look(aspect, name);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) {
+      const dir = new THREE.Vector3(x, y, .5).unproject(camera).sub(camera.position).normalize();
+      const wall = (WALL - camera.position.z) / dir.z, floor = dir.y < 0 ? (GROUND - camera.position.y) / dir.y : Infinity;
+      const at = camera.position.clone().addScaledVector(dir, Math.min(wall, floor));
+      assert.ok(Math.abs(at.x) < 38 && at.y < 28.7 && at.z < 32, `${screen} ${name}: the edge of the room shows at ${at.toArray().map(Math.round)}`);
+    }
+  }
+});
+
+test('faces point outward', () => {
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), v = new THREE.Vector3();
+  world.scene.traverse(mesh => {
+    if (!mesh.isMesh || mesh.isInstancedMesh || mesh.material.side === THREE.DoubleSide) return;
+    const { position, normal } = mesh.geometry.attributes, index = mesh.geometry.index;
+    let wrong = 0, total = 0;
+    for (let i = 0; i < (index?.count ?? position.count); i += 3) {
+      const [p, q, r] = [0, 1, 2].map(k => index ? index.getX(i + k) : i + k);
+      a.fromBufferAttribute(position, p); b.fromBufferAttribute(position, q); c.fromBufferAttribute(position, r);
+      n.crossVectors(b.sub(a), c.sub(a)); if (n.lengthSq() < 1e-14) continue;
+      v.fromBufferAttribute(normal, p).add(c.fromBufferAttribute(normal, q)).add(c.fromBufferAttribute(normal, r));
+      total++; if (n.dot(v) < 0) wrong++;
+    }
+    assert.ok(wrong <= total * .01, `${mesh.name || mesh.parent.name}: ${wrong} of ${total} faces are inside out`);
+  });
+});
+
+test('the scene stays light enough for a phone', () => {
+  let meshes = 0, triangles = 0;
+  world.scene.traverse(m => { if (m.isMesh && m.visible) { meshes++; triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); } });
+  assert.ok(meshes < 130, `${meshes} meshes`);
+  assert.ok(triangles < 120000, `${Math.round(triangles)} triangles`);
+});
+
+test('the opening shows three taps that turn the faucet off and then starts the game', () => {
+  const heard = [], said = [];
+  let ended = null;
+  const cinema = createCinema(camera, { onCue: c => heard.push(c), onCaption: k => said.push(k), onEnd: k => { ended = k; } });
+  cinema.frame(SCREENS.portrait, 'wide'); cinema.play('intro');
+  for (let t = 0; t < 12 && !ended; t += .05) cinema.update(.05);
+  assert.equal(ended, 'intro');
+  assert.deepEqual(heard, ['open', 'turn', 'turn', 'closed']);
+  assert.equal(said.at(-1), null);
+  assert.deepEqual([0, 2, ...TAPS].map(t => demoAt(t + .01).level), [0, 3, 2, 1, 0]);
+  assert.ok(demoAt(5.5).water > .3 && demoAt(9).water < .1);
+  for (const at of TAPS) assert.ok(handAt(at).visible && handAt(at).press === 1);
+  // The camera ends on the exact pose the game is played from, and the demo is in view.
+  const end = camera.position.clone(); look(SCREENS.portrait, 'play');
+  assert.ok(end.distanceTo(camera.position) < 1e-6);
+  for (const [screen, aspect] of Object.entries(SCREENS)) {
+    look(aspect, 'close');
+    const at = ndc(...world.faucets[DEMO].knob.position);
+    assert.ok(Math.abs(at.x) < .5 && Math.abs(at.y) < .5, `${screen}: demo faucet`);
+  }
+});
+
+test('a film can be skipped, but not by the tap that started it', () => {
+  const ends = [], cinema = createCinema(camera, { onEnd: k => ends.push(k) });
+  for (const kind of ['intro', 'won', 'lost']) {
+    cinema.play(kind); cinema.update(.3); cinema.skip(); assert.equal(cinema.kind, kind);
+    cinema.update(1.5); cinema.skip(); assert.equal(cinema.kind, null);
+  }
+  assert.deepEqual(ends, ['intro', 'won', 'lost']);
+});
+
+test('both endings keep the duck in view, and a new game puts everything back', () => {
+  const { duck } = world.friends, box = new THREE.Box3();
+  for (const kind of ['won', 'lost']) for (const [screen, aspect] of Object.entries(SCREENS)) {
+    world.reset(); world.update({ water: kind === 'won' ? .2 : 1, levels: [0, 0, 0, 0] }, .1, 0);
+    look(aspect, kind);
+    let last = duck.position.clone();
+    for (let t = 0; t <= FILMS[kind].length; t += .05) {
+      world.update(view, .05, t * 1000, { kind, time: t });
+      assert.ok(last.distanceTo(duck.position) < .75, `${kind} ${t}: the duck jumps ${last.distanceTo(duck.position)}`);
+      last = duck.position.clone();
+      if (t > 2.3) {
+        duck.updateMatrixWorld(true); box.setFromObject(duck, true);
+        const at = box.getCenter(new THREE.Vector3()).project(camera);
+        assert.ok(Math.abs(at.x) < .9 && Math.abs(at.y) < .8, `${kind} ${screen} ${t}: duck at ${at.x}, ${at.y}`);
+        assert.ok(box.min.y > GROUND - .1, 'the duck stays above the floor');
+      }
+    }
+    if (kind === 'lost') {
+      assert.ok(world.spill.puddle.visible && !world.spill.sheet.visible);
+      assert.ok(duck.position.z > 3 && duck.position.y < GROUND + .3, 'the duck floats on the floor');
+      assert.ok(Math.abs(ndc(0, GROUND, 5).y) < .9, `${screen}: the floor is in view`);
+    }
+  }
+  world.reset();
+  assert.ok(!world.spill.puddle.visible);
+  for (const g of world.friends.all.slice(1)) assert.deepEqual(g.position.toArray(), Object.values(g.userData.home));
+});
+
+test('the duck swims inside the sink at every water level', () => {
+  const { duck } = world.friends, box = new THREE.Box3();
+  for (const water of [.015, .3, .6, 1]) for (let i = 0; i < 200; i++) {
+    world.update({ water, levels: [3, 0, 0, 3] }, .1, i * 100);
+    duck.updateMatrixWorld(true); box.setFromObject(duck, true);
+    const wall = 1.6 + .6 * Math.max(0, Math.min(1, (duck.position.y - .45) / 1.4));
+    assert.ok(box.max.z < wall + .05 && box.min.z > -.1 && Math.abs(box.min.x) < 4, `water ${water}: z ${box.min.z} to ${box.max.z}`);
+    assert.ok(box.min.y > .4, `below the basin: ${box.min.y}`);
+  }
+});
+
+test('the rules are unchanged: idle hands lose, quick hands win', () => {
+  const idle = createFaucetGame(() => .5), quick = createFaucetGame(() => .5);
+  idle.start(); quick.start();
+  for (let i = 0; i < 400; i++) { idle.step(.1); quick.step(.1); quick.levels.forEach((l, j) => l && quick.tap(j)); }
+  assert.equal(idle.state, 'lost'); assert.equal(quick.state, 'won');
+  quick.reset(); assert.equal(quick.state, 'ready');
+});
+
+test('every caption has words in both languages', () => {
+  for (const film of Object.values(FILMS)) for (const [, key] of film.captions) assert.ok(en[key] && id[key], key);
+});
