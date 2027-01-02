@@ -4,7 +4,7 @@ import { createRenderLoop } from '../../core/render-loop.js';
 import { configureStoryRenderer, nativeAntialias } from '../../core/render-profile.js';
 import { createGameAudio } from '../shared/audio.js';
 import { applyPose, createCinema, FOV } from '../shared/cinema.js';
-import { createGardenGame, MAX_WITHERED, ROUND_SECONDS, tapsNeeded } from './game.js';
+import { createGardenGame, GOAL, ROUND_SECONDS, tapsNeeded } from './game.js';
 import { buildGardenScene } from './scene.js';
 import { DEMO, demoAt, FILMS, handAt, poses, TAPS } from './films.js';
 import { SOUNDS, SUNNY_GARDEN } from './sounds.js';
@@ -12,7 +12,7 @@ import { SOUNDS, SUNNY_GARDEN } from './sounds.js';
 initLanguage(); translatePage(document);
 document.title = t('gardener.title') + ' | HARBOOT';
 const $ = id => document.getElementById(id);
-const canvas = $('picture'), game = $('game'), cover = $('cover'), start = $('start'), timer = $('timer'), chances = $('chances'), sound = $('sound');
+const canvas = $('picture'), game = $('game'), cover = $('cover'), start = $('start'), timer = $('timer'), score = $('score'), sound = $('sound');
 const state = createGardenGame(), audio = createGameAudio({ sounds: SOUNDS, tune: SUNNY_GARDEN, onChange: updateSound });
 let broken = false;
 function updateSound() {
@@ -35,7 +35,7 @@ try {
   const show = Array(9).fill(0); // what a film draws
   let ending = null;
   const cinema = createCinema(camera, { films: FILMS, poses, calm: () => calm.matches,
-    onCaption(key) { caption.hidden = !key; if (key) caption.textContent = t(key); },
+    onCaption(key) { caption.hidden = !key; if (key) caption.textContent = t(key, { count: GOAL }); },
     onCue(name) { audio.play(name); world.effect(name); },
     onEnd(kind) {
       skip.hidden = true; hand.hidden = true;
@@ -56,14 +56,14 @@ try {
     });
     $('targets').append(el); return el;
   });
-  const before = Array(9).fill(0); let warned = false;
+  const before = Array(9).fill(0); let reached = false;
   function gameSound() {
     state.dry.forEach((dry, i) => {
       if (dry && !before[i]) audio.play('thirsty');
-      if (dry >= 1 && before[i] < 1 && state.state === 'playing') audio.play(state.withered === MAX_WITHERED - 1 && !warned ? 'warning' : 'wither');
+      if (dry >= 1 && before[i] < 1 && state.state === 'playing') audio.play('wither');
       before[i] = dry;
     });
-    warned = state.withered >= MAX_WITHERED - 1;
+    if (!reached && state.revived >= GOAL) { reached = true; audio.play('sparkle'); world.effect('sparkle'); }
   }
   const p = new THREE.Vector3();
   function resize() {
@@ -94,12 +94,11 @@ try {
     if (count.textContent !== label) { count.textContent = label; count.hidden = !label; count.style.animation = 'none'; void count.offsetWidth; count.style.animation = ''; }
   }
   function syncHud() {
-    const secs = String(Math.ceil(ROUND_SECONDS - state.time)), gone = state.withered;
+    const secs = String(Math.ceil(ROUND_SECONDS - state.time)), done = `${state.revived}/${GOAL}`;
     if (timer.textContent !== secs) timer.textContent = secs;
-    if (chances.dataset.gone !== String(gone)) {
-      chances.dataset.gone = gone; chances.setAttribute('aria-label', t('gardener.chances', { count: gone }));
-      [...chances.children].forEach((el, i) => { const lost = i >= MAX_WITHERED - gone; el.textContent = lost ? '🥀' : '🌻'; el.dataset.lost = lost; });
-      game.dataset.danger = String(gone >= MAX_WITHERED - 1);
+    if (score.textContent !== done) {
+      score.textContent = done; $('goal').setAttribute('aria-label', t('gardener.goal', { count: state.revived, goal: GOAL }));
+      game.dataset.reached = String(state.revived >= GOAL);
     }
     buttons.forEach((button, i) => {
       const needs = tapsNeeded(state.dry[i]), disabled = state.state !== 'playing';
@@ -111,13 +110,13 @@ try {
     audio.duck(kind !== 'back'); ending = null; game.dataset.phase = kind; cover.hidden = true; skip.hidden = kind === 'back'; cinema.play(kind);
   }
   function begin() {
-    state.start(); world.reset(); show.fill(0); before.fill(0); warned = false; ending = null; game.dataset.phase = 'play'; audio.duck(false); syncHud();
+    state.start(); world.reset(); show.fill(0); before.fill(0); reached = false; ending = null; game.dataset.phase = 'play'; audio.duck(false); syncHud();
   }
   function showResult() {
     const won = state.state === 'won';
     cover.hidden = false; $('how').hidden = false;
     $('medal').textContent = won ? '⭐ ⭐ ⭐' : '🥀'; $('heading').textContent = t(won ? 'gardener.won' : 'gardener.lost');
-    $('message').textContent = won ? t('gardener.revived', { count: state.revived }) : t('minigame.again');
+    $('message').textContent = t(won ? 'gardener.revived' : 'gardener.almost', { count: state.revived, goal: GOAL });
     $('action').textContent = t('minigame.replay'); $('start-icon').src = '../../assets/icons/navigation/replay.webp';
     start.disabled = false; start.focus({ preventScroll: true });
   }
@@ -132,7 +131,11 @@ try {
         // The short glide back to the playing pose gives no time away.
         if (!cinema.kind) state.step(dt);
         syncHud(); gameSound();
-        if (state.state !== 'playing') { state.dry.forEach((dry, i) => { show[i] = dry; }); film(state.state); }
+        if (state.state !== 'playing') {
+          // The film of a round that missed its goal always has a few thirsty flowers for the rain.
+          state.dry.forEach((dry, i) => { show[i] = state.state === 'lost' && i % 3 === 1 ? Math.max(dry, .7) : dry; });
+          film(state.state);
+        }
       }
       const closing = cinema.kind === 'won' || cinema.kind === 'lost' ? { kind: cinema.kind, time: cinema.time } : ending;
       world.update(state.state === 'playing' ? state.dry : show, dt, closing);

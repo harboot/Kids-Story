@@ -1,6 +1,7 @@
 // Deterministic, renderer-independent rules. `dry` runs from 0 (in bloom) to 1 (withered);
-// a flower needs one tap for every third it has dried. Time advances only while playing.
-export const ROUND_SECONDS = 40, FLOWERS = 9, MAX_WITHERED = 3, STEPS = 3;
+// a flower needs one tap for every third it has dried. A round always lasts until the time is up;
+// it is won when GOAL flowers bloomed again. Time advances only while playing.
+export const ROUND_SECONDS = 40, FLOWERS = 9, GOAL = 10, STEPS = 3;
 const FIRST_DRY = .4;  // a flower that starts to wilt needs two taps, later three
 /** How many taps bring a flower back into bloom. */
 export const tapsNeeded = dry => Math.max(0, Math.ceil(dry * STEPS - 1e-6));
@@ -11,13 +12,12 @@ export function createGardenGame(random = Math.random) {
   const dry = Array(FLOWERS).fill(0), rest = Array(FLOWERS).fill(0);
   let time = 0, next = 1, state = 'ready', last = -1, revived = 0;
   function reset() { dry.fill(0); rest.fill(0); time = 0; next = 1; state = 'ready'; last = -1; revived = 0; }
-  const withered = () => dry.filter(v => v >= 1).length;
   /** 'water' (needs more), 'bloom' (revived), 'happy' (it was in bloom) or false. */
   function tap(index) {
     if (state !== 'playing' || !Number.isInteger(index) || !(index in dry)) return false;
     if (!dry[index]) return 'happy';
     dry[index] = (tapsNeeded(dry[index]) - 1) / STEPS;
-    rest[index] = dry[index] ? .7 : 4; // the water sinks in first; a revived flower is left in peace
+    rest[index] = dry[index] ? 3 : 4; // no drying while the water sinks in, so slow taps count too; a revived flower is left in peace
     if (dry[index]) return 'water';
     revived++;
     return 'bloom';
@@ -41,10 +41,9 @@ export function createGardenGame(random = Math.random) {
         else if (dry[i]) dry[i] = Math.min(1, dry[i] + d * (1 - FIRST_DRY) / fade);
       }
       if (time >= next) next = time + (wilt() ? every * (.85 + .3 * random()) : .4);
-      if (withered() >= MAX_WITHERED) state = 'lost';
-      else if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = 'won'; }
+      if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = revived >= GOAL ? 'won' : 'lost'; }
     }
   }
   return { dry, reset, tap, step, start() { reset(); state = 'playing'; },
-    get time() { return time; }, get state() { return state; }, get revived() { return revived; }, get withered() { return withered(); } };
+    get time() { return time; }, get state() { return state; }, get revived() { return revived; } };
 }

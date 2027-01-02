@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
-import { createGardenGame, FLOWERS, ROUND_SECONDS, tapsNeeded } from '../minigames/gardener/game.js';
+import { createGardenGame, FLOWERS, GOAL, ROUND_SECONDS, tapsNeeded } from '../minigames/gardener/game.js';
 import { buildGardenScene } from '../minigames/gardener/scene.js';
 import { DEMO, demoAt, FILMS, handAt, poses, TAPS } from '../minigames/gardener/films.js';
 import { SOUNDS, SUNNY_GARDEN } from '../minigames/gardener/sounds.js';
@@ -20,11 +20,11 @@ const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 /** Plays a whole round with a child who waters one flower at a time, one tap every `pause` seconds. */
 function child(pause, seed) {
   const game = createGardenGame(dice(seed)); game.start();
-  for (let t = 0, wait = 1; game.state === 'playing'; t += .05) {
+  for (let wait = 1, at = -1; game.state === 'playing';) {
     game.step(.05);
     if ((wait -= .05) > 0) continue;
-    const thirsty = Math.max(...game.dry); // the driest first
-    if (thirsty) { game.tap(game.dry.indexOf(thirsty)); wait = pause; }
+    if (!game.dry[at]) at = game.dry.findIndex(Boolean); // one flower until it blooms, then the next
+    if (at >= 0) { game.tap(at); wait = pause; }
   }
   return game;
 }
@@ -40,19 +40,23 @@ test('a flower blooms again after the taps it asks for, and nothing else counts'
   assert.equal(game.tap(first), 'happy'); assert.equal(game.tap(9), false);
   // A withered flower is never lost: three taps bring it back.
   const late = createGardenGame(dice(5)); late.start();
-  while (!late.withered) late.step(.1);
+  for (let i = 0; i < 300 && !late.dry.includes(1); i++) late.step(.1);
   const dead = late.dry.indexOf(1);
   assert.deepEqual([late.tap(dead), late.tap(dead), late.tap(dead)], ['water', 'water', 'bloom']);
 });
 
-test('idle hands lose, children win, and every flower takes its turn at random', () => {
+test('every round lasts until the time is up, and the goal decides', () => {
   const idle = createGardenGame(dice(7)); idle.start();
   for (let i = 0; i < 900; i++) idle.step(.05);
-  assert.equal(idle.state, 'lost'); assert.ok(idle.time > 10 && idle.withered === 3);
+  assert.equal(idle.state, 'lost'); assert.equal(idle.time, ROUND_SECONDS);
   const seen = new Set(), orders = new Set();
   for (let seed = 1; seed <= 20; seed++) {
-    const calm = child(.7, seed * 97);
-    assert.equal(calm.state, 'won', `one tap in .7 s, seed ${seed}`); assert.equal(calm.time, ROUND_SECONDS); assert.ok(calm.revived >= 10);
+    for (const pause of [.4, .8, 1.5, 3]) {
+      const round = child(pause, seed * 97);
+      assert.equal(round.time, ROUND_SECONDS); assert.equal(round.state, round.revived >= GOAL ? 'won' : 'lost');
+      if (pause < 2) assert.equal(round.state, 'won', `a tap every ${pause} s, seed ${seed}: ${round.revived}`);
+      if (pause > 2) assert.equal(round.state, 'lost');
+    }
     const game = createGardenGame(dice(seed * 31)); game.start(); const order = [];
     for (let i = 0; i < 800 && game.state === 'playing'; i++) { game.step(.05); game.dry.forEach((v, k) => { if (v) { order.push(k); seen.add(k); while (game.dry[k] && game.tap(k));; } }); }
     orders.add(order.join());
