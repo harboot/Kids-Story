@@ -11,7 +11,7 @@ export const TOWN = Object.freeze({
   bay: Object.freeze({ x: 3.2, width: 3.3, height: 3.45, front: -5.4, back: -11.6 }),
   tower: Object.freeze({ x: 6.9, front: -5.4, back: -8.2, width: 2.6, height: 6.4, floor: 3 }),
   pole: Object.freeze([6.9, -6.25]), bell: Object.freeze([6.9, 7.55, -6.8]),
-  tree: Object.freeze([-5.2, -6.7]), branch: Object.freeze([-3.05, 4.4, -4.9]),
+  tree: Object.freeze([-5.2, -6.7]), branch: Object.freeze([-3.05, 4.4, -4.9]), branchYaw: Math.atan2(2.15, 1.8), // the cat stands along it
   bin: Object.freeze([-3.1, 2.2]), hydrant: Object.freeze([5.4, 1.7]),
 });
 
@@ -82,12 +82,13 @@ export function createTown(THREE, scene, kit, { sound = () => {} } = {}) {
   mesh(new THREE.CylinderGeometry(.14, .46, .72, 12), matte(0xe6b84a), 0, -.42, 0, 1, 1, 1, bellGroup); mesh(new THREE.TorusGeometry(.45, .06, 5, 16).rotateX(Math.PI / 2), matte(0xc8963a), 0, -.76, 0, 1, 1, 1, bellGroup);
   mesh(round, matte(0x5a4a3a), 0, -.84, 0, .11, .11, .11, bellGroup);
 
-  // The plane tree and its golden crown; one long bare branch for the cat.
+  // The plane tree and its golden crown; one long bare branch for the cat, level and thick enough for its four paws where it stands.
   const bark = 0x8a6a4e;
   tube(bark, tree[0], 2.2, tree[1], .3, .48, 4.6, 8);
-  const limb = (a, b, r) => { const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), part = tube(bark, 0, 0, 0, r * .6, r, from.distanceTo(to), 7);
+  const limb = (a, b, r, end = r * .6, sides = 7) => { const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), part = tube(bark, 0, 0, 0, end, r, from.distanceTo(to), sides);
     part.position.copy(from).lerp(to, .5); part.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.sub(from).normalize()); };
-  limb([tree[0], 3.5, tree[1]], [branch[0] + .55, branch[1] - .12, branch[2] + .1], .19);
+  const perch = along => [branch[0] + Math.sin(TOWN.branchYaw) * along, branch[1] - .155, branch[2] + Math.cos(TOWN.branchYaw) * along];
+  limb([tree[0], 3.5, tree[1]], perch(-.5), .24, .2, 12); limb(perch(-.56), perch(.42), .205, .195, 12);
   limb([tree[0], 3.8, tree[1]], [tree[0] - 1.2, 5.6, tree[1] - .2], .2); limb([tree[0], 4, tree[1]], [tree[0] + .5, 6, tree[1] - .5], .2);
   const crown = addGroup(THREE, scene, 'Plane tree crown', tree[0], 5.9, tree[1]);
   const golds = [0xf0b040, 0xe89638, 0xf6c658];

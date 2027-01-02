@@ -36,7 +36,7 @@ export const FIRE_LAYOUT = Object.freeze({
 });
 const L = FIRE_LAYOUT;
 export const FIRE_STEPS = Object.freeze({ bell: .1, grab: [.35, .95], slide: [1, 2.2], rollOut: [1, 2.5], run: [2.3, 3.3], board: [3.3, 3.75],
-  drive: [3.9, 5.8], leave: [5.8, 6.25], toSpot: [6.2, 7.1], spray: [7.1, 9], out: [7.7, 8.9], toBasket: [9.05, 9.6], up: [9.6, 11.2],
+  drive: [3.9, 5.8], leave: [5.8, 6.25], toSpot: [6.2, 7.1], spray: [7.1, 9], out: [7.7, 8.9], rainbow: [8.6, 9.35], toBasket: [9.05, 9.6], up: [9.6, 11.2],
   catch: [10.95, 11.45], down: [11.45, 13.05], back: [13.05, 13.6], free: [13.4, 13.85], settle: 14 });
 const S = FIRE_STEPS;
 
@@ -95,14 +95,14 @@ export function createFirefighterScene({ THREE, scene, audio }) {
     start() { hose.start(); sound('hello'); }, react() { if (!hose.active) hero.onTap(); else sound('hello'); } });
   let heading = 0, lastX = 0, lastZ = 0, puffing = 0, steaming = 0, rest = 1, lift = 0, lifting = -1, dogYaw = L.dog.yaw;
 
-  /** The cat's place: on its branch, hopping into her arms, in her arms, hopping down to its spot. */
+  /** The cat's place: on its branch, hopping into her arms, in her arms (lying on both hands: `T.carry` sets how high they are), hopping down to its spot. */
   function placeCat(t) {
     const [bx, by, bz] = TOWN.branch, yaw = hero.object.rotation.y;
-    const arms = [hero.object.position.x + Math.sin(yaw) * .5, hero.object.position.y + 1.02, hero.object.position.z + Math.cos(yaw) * .5];
+    const arms = [hero.object.position.x + Math.sin(yaw) * .5, hero.object.position.y + 1.13, hero.object.position.z + Math.cos(yaw) * .5];
     const armsYaw = yaw + Math.PI / 2, inArms = smooth(span(t, S.catch)), away = smooth(span(t, S.free)), p = cat.object.position;
     if (t < S.free[0]) {
       p.set(lerp(bx, arms[0], inArms), lerp(by, arms[1], inArms) + .35 * Math.sin(Math.PI * inArms), lerp(bz, arms[2], inArms));
-      cat.object.rotation.y = lerpAngle(.55, armsYaw, inArms);
+      cat.object.rotation.y = lerpAngle(TOWN.branchYaw, armsYaw, inArms);
     } else {
       p.set(lerp(arms[0], L.cat.x, away), lerp(arms[1], 0, away) + .4 * Math.sin(Math.PI * away), lerp(arms[2], L.cat.z, away));
       cat.object.rotation.y = lerpAngle(armsYaw, L.cat.yaw, away);
@@ -158,17 +158,18 @@ export function createFirefighterScene({ THREE, scene, audio }) {
       const k = smooth(span(t, S.back)); hx = lerp(floor.x, L.hero.x, k); hz = lerp(floor.z, L.hero.z, k); hy = floor.y * (1 - smooth(span(t, [S.back[0], S.back[0] + .3])));
       T.walk = hold(t, [S.back[0], S.back[1] - .2], .15); want = t < S.back[1] - .1 ? -1.2 : L.hero.yaw;
     }
-    T.carry = smooth(span(t, [S.catch[0] - .5, S.catch[1]])) * (1 - smooth(span(t, [S.free[0], S.settle - .05])));
+    T.carry = .5 * smooth(span(t, [S.catch[0] - .5, S.catch[1]])) * (1 - smooth(span(t, [S.free[0], S.settle - .05])));
     heading = t < S.run[0] ? 0 : turnToward(heading, want, step, t > S.catch[0] && t < S.back[0] ? 2.6 : 7);
     Object.assign(T, { x: hx, z: hz, yaw: heading }); hero.object.position.y = hy;
     hero.object.position.x = hx; hero.object.position.z = hz; hero.object.rotation.y = heading;
 
     // Fire and water.
     flames.level = smooth(span(t, [0, .05])) * (1 - smooth(span(t, S.out))); jet.flow = hold(t, [S.spray[0], S.spray[1] - .3], .2);
+    rainbow.level = hold(t, S.rainbow, .3); // in the spray, until she leaves for the cat
     if (clock.passed(S.spray[0])) sound('spray');
     if (clock.passed(S.out[0])) sound('sizzle');
-    if (clock.passed(S.out[1])) { cheerAt(binX, 1.5, binZ); sound('cheer'); }
-    if (clock.passed(1.5) || clock.passed(10.4)) sound('meow');
+    if (clock.passed(S.out[1])) { cheerAt(binX, 1.5, binZ); sound('cheer'); sound('rainbow'); }
+    if (clock.passed(9.04) || clock.passed(10.4)) sound('meow');
     if (clock.passed(S.catch[1])) { cheerAt(TOWN.branch[0] + .4, 5, TOWN.branch[2] + .5, 0xff9ab8); sound('purr'); }
     if (clock.passed(S.back[0])) sound('cheer');
     placeCat(t);

@@ -12,11 +12,11 @@ export const scenes = Object.freeze([Object.freeze({
     'Quick, into the big red truck!',
     'Nee-naw, nee-naw! Everybody makes way for the fire truck.',
     'She holds the hose tight with both hands. Whoosh!',
-    'The fire is out. Well done, firefighter!',
+    'The fire is out. And look, a rainbow in the water!',
     'Meow! Who is calling up there? A little cat is stuck in the tree.',
     'The ladder takes her right up to the branch. “Come here, little one. I have got you.”',
     'Down they go, slowly and safely, and the cat is back on the ground.',
-    'One more splash for the smoky bin. Look, a rainbow!',
+    'Purr, purr! Thank you, firefighter!',
   ],
 }), Object.freeze({
   id: 'doctor',
