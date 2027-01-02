@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../stories/abc-land/index.js';
 import { around } from '../stories/abc-land/layout.js';
-import { SPACE_INTRO, SPACE_LAYOUT, SPACE_POSE, SPACE_STEPS, rocketHeight, spaceGround } from '../stories/abc-land/space-scene.js';
+import { SPACE_POSE } from '../stories/abc-land/space-scene.js';
 import { adaptStoryFraming } from '../core/story-framing.js';
 import { createSceneLoader } from '../core/scene-loader.js';
 import { createSceneBadge } from '../core/scene-badge.js';
@@ -36,13 +36,6 @@ import { assertCameraClear, buildScene, checkMergeSafety, checkScaleAndTempo } f
 
 checkScaleAndTempo(story, { main: 'kid', mainLabel: 'the kid', scenery: /^(letter-|dome-|rover|greenhouse|earth|planet|flag|antenna|crates|rocket|fireflies|mushrooms|flowers|pond|barn|windmill|cart|sunflowers|pumpkin|snowman|cabin|pine|sled|house|geyser|bulbs|saucer|moons|cake|jello|lollipops|cupcakes|boat|cloud|number-|enemy-|ally-|dolphins|gulls|chest|glass|teapot|cocoa|flour|sprinkles|oven|clock|ants)/ });
 checkMergeSafety(story);
-
-for (const aspect of [16 / 9, 9 / 16]) test(`space opening clears the deck and the base at aspect ratio ${aspect}`, () => {
-  const { distanceScale } = adaptStoryFraming({ referenceAspect: 16 / 9, minVerticalFov: 42, ...SPACE_POSE.framing }, aspect);
-  assert.equal(distanceScale, 1, 'portrait never steps the camera back from its spot');
-  assertCameraClear(SPACE_INTRO, spaceGround, 30, distanceScale, SPACE_POSE);
-  assertRocketClear();
-});
 
 test('around: 0° is straight ahead, 90° to the right, and the front faces the camera', () => {
   const ahead = around(0, 10), right = around(90, 10);
@@ -107,34 +100,6 @@ test('the letters are spread round the camera, one per view, and C hangs in the 
   const c = LETTER_LAYOUT.C, elevation = Math.atan2(c.y - 1.6, Math.hypot(c.x, c.z)) * 180 / Math.PI;
   assert.ok(elevation > 30 && elevation < 50, 'C is high enough to look up to, below the look-up limit');
   assert.ok(Math.hypot(c.x, c.y, c.z) < 100, 'C is inside the camera\'s far plane');
-});
-
-// The camera never flies into the rocket while it comes down (the rocket is a moving prop).
-function assertRocketClear() {
-  const intro = createStoryIntro(SPACE_INTRO), orbit = createSceneOrbit(SPACE_POSE), r = SPACE_LAYOUT.rocket;
-  intro.play();
-  for (let frame = 0; frame <= SPACE_INTRO.duration * 60; frame++) {
-    const t = frame / 60, [x, y, z] = intro.apply(orbit.pose()).position, base = rocketHeight(t);
-    const inside = Math.hypot(x - r.x, z - r.z) < 1.6 && y > base - 1.2 && y < base + 5;
-    assert.ok(!inside, `the camera clears the rocket at ${t.toFixed(2)} s`);
-    intro.update(1 / 60);
-  }
-}
-
-test('the opening lands the rocket, opens the hatch and brings the astronaut to its spot, and plays again after reset', () => {
-  const { loader, scene } = buildScene(story.load().sceneFactories, 0);
-  const rocket = scene.scene.getObjectByName('Landing rocket'), astronaut = scene.scene.getObjectByName('Little astronaut');
-  const home = [CAST_LAYOUT.kid.x, CAST_LAYOUT.kid.z];
-  for (const round of [0, 1]) {
-    assert.ok(rocket.position.y > 25, `round ${round}: the rocket starts high in the sky`);
-    assert.equal(astronaut.visible, false, 'the astronaut is still inside');
-    for (let i = 0; i < 60 * (SPACE_STEPS.settle + 1); i++) scene.update(1 / 60);
-    assert.equal(rocket.position.y, 0);
-    assert.equal(astronaut.visible, true);
-    assert.ok(Math.hypot(astronaut.position.x - home[0], astronaut.position.z - home[1]) < 1e-6, 'the astronaut is back on its own spot');
-    scene.reset();
-  }
-  loader.unload();
 });
 
 test('the cast keeps its body in every theme and only the costume changes', async () => {

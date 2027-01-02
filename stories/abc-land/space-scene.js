@@ -2,18 +2,18 @@ import { addGroup } from '../../core/geometry.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createStorySound } from './audio.js';
 import { MUSIC } from './music.js';
 import { EYE, around, place, LOOK_UP_LIMIT } from './layout.js';
 import { metadata } from './metadata.js';
 import { createMoonBase } from './base-buildings.js';
 import { createBaseGags } from './base-gags.js';
-import { CAST_LAYOUT, createAlien, createKid, createRobot } from './characters.js';
-import { resetTravel } from '../../core/story-travel.js';
+import { createAlien, createKid, createRobot } from './characters.js';
 import { LETTER_COLORS, createLetterObjects } from './letter-objects.js';
 import { createLetterReveal } from './letter-reveal.js';
 import { createMoonSurface, createSkyBodies, createStarDome, moonGround } from './moon-base.js';
+import { createSpaceFilm } from './space-watch.js';
 
 // Scene 1, "Letters in Space": the child stands on a landing deck on the Moon and
 // turns all the way round in place (rotateInPlace), looking for A, B, C, D and E.
@@ -32,27 +32,6 @@ export const SPACE_LAYOUT = Object.freeze({
 export const spaceGround = moonGround;
 // The sound each letter thing makes when it reacts.
 const THINGS = Object.freeze({ A: 'houseLights', B: 'tankHiss', C: 'moonTwinkle', D: 'dishBeep', E: 'panelWhirr' });
-// The opening: the astronaut's rocket comes down out of the stars onto the landing
-// pad, dust puffs up, the hatch opens, the little astronaut walks over to stand
-// beside the child and waves; the camera follows and ends on the child's eye.
-export const SPACE_STEPS = Object.freeze({
-  descent: [0, 5.6], flame: [0, 5.9], dust: [5.2, 7.4], hatch: [6, 6.8],
-  out: 6.4, walk: [6.6, 9.4], wave: [9.4, 11.2], settle: 12,
-});
-const HOP_OUT = around(-4, 6.6), CAST_HOME = CAST_LAYOUT.kid;
-export const SPACE_INTRO = Object.freeze({
-  duration: 12, absolute: true,
-  keys: [
-    { t: 0, look: [0, 27, -8], angle: .35, distance: 13, height: -3 },
-    { t: 3, look: [0, 14, -8], angle: .28, distance: 11, height: -.5 },
-    { t: 5.6, look: [0, 2.2, -8], angle: .15, distance: 8.5, height: .9 },
-    { t: 8, look: [-.6, 1.1, -5.2], angle: -.25, distance: 4.6, height: 1 },
-    { t: 10.4, look: [-1, 1.15, -3.5], angle: .05, distance: 3.1, height: .5 },
-  ],
-});
-// Where the rocket is during its landing (0 = on the pad), for the opening and its test.
-export const rocketHeight = t => 30 * (1 - smooth(span(t, SPACE_STEPS.descent)));
-
 // The astronaut's rocket: a round-bellied body tapering to a red nose, red bands, a
 // porthole, three swept fins that reach down to the ground as landing legs with pads,
 // an engine bell, and a hatch at the front that swings open.
@@ -101,10 +80,10 @@ function createRocket(THREE, kit, parent) {
   const flame = addGroup(THREE, rocket, 'Rocket flame', 0, .42, 0);
   mesh(new THREE.ConeGeometry(.42, 1.6, 10), fire, 0, -.8, 0, 1, 1, 1, flame).rotation.x = Math.PI;
   mesh(new THREE.ConeGeometry(.22, .9, 8), new THREE.MeshBasicMaterial({ color: 0xfff2a8, fog: false }), 0, -.45, 0, 1, 1, 1, flame).rotation.x = Math.PI;
-  return { rocket, body, cloud, puff, hatch, flame };
+  return { rocket, body, cloud, puff, hatch, flame, dust: 0 };
 }
 
-export function createSpaceScene({ THREE, scene, audio, badge, reducedMotion = () => false }) {
+export function createSpaceScene({ THREE, scene, audio, badge }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const sound = createStorySound(audio);
   createMoonSurface(THREE, scene, kit);
@@ -149,36 +128,10 @@ export function createSpaceScene({ THREE, scene, audio, badge, reducedMotion = (
   const rocket = createRocket(THREE, kit, scene);
   place(rocket.rocket, SPACE_LAYOUT.rocket);
   const puffing = createActionClock(2.2);
-  const S = SPACE_STEPS, home = SPACE_LAYOUT.rocket, walkFrom = HOP_OUT, walkTo = CAST_HOME;
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, ready: () => !astronaut.busy,
-    onSettle: () => { resetTravel(astronaut.travel); } });
-  let time = 0;
-
-  function opening(dt) {
-    const t = clock.update(dt);
-    const landed = clock.settled;
-    rocket.rocket.position.y = landed ? 0 : rocketHeight(t);
-    const burning = landed ? 0 : 1 - smooth(span(t, [S.flame[1] - .6, S.flame[1]]));
-    rocket.flame.visible = burning > .01;
-    rocket.flame.scale.set(burning, burning * (1 + .12 * Math.sin(time * 23)), burning);
-    rocket.hatch.rotation.y = -1.9 * (landed ? 1 : smooth(span(t, S.hatch)));
-    const dust = landed ? 0 : Math.sin(Math.PI * span(t, S.dust));
-    const travel = astronaut.travel;
-    astronaut.object.visible = landed || t >= S.out;
-    if (landed) return dust;
-    const step = smooth(span(t, S.walk));
-    Object.assign(travel, { weight: 1, x: walkFrom.x + (walkTo.x - walkFrom.x) * step, z: walkFrom.z + (walkTo.z - walkFrom.z) * step,
-      yaw: t < S.walk[1] ? Math.atan2(walkTo.x - walkFrom.x, walkTo.z - walkFrom.z) * (1 - smooth(span(t, [S.walk[1] - .8, S.walk[1] + .2]))) + walkTo.yaw * smooth(span(t, [S.walk[1] - .8, S.walk[1] + .2])) : walkTo.yaw,
-      walk: hold(t, S.walk, .45), wave: hold(t, S.wave, .7) });
-    if (clock.passed(.2)) sound('rocketDescent');
-    if (clock.passed(S.descent[1] - .1)) sound('rocketLand');
-    if (clock.passed(S.wave[0])) sound('kidHello');
-    return dust;
-  }
+  const film = createSpaceFilm(THREE, { kit, scene, astronaut, robot, alien, reveal, rocket, badge, sound });
 
   function update(dt) {
-    time += dt;
-    const dust = opening(dt);
+    const { dust } = rocket;
     reveal.update(dt);
     animateLetters();
     gags.update(dt);
@@ -189,15 +142,15 @@ export function createSpaceScene({ THREE, scene, audio, badge, reducedMotion = (
     rocket.cloud.scale.setScalar(dust > 0 ? 1 + 1.6 * dust : .6 + .8 * smooth(span(t < 0 ? 0 : t, [0, 2.2])));
     rocket.body.position.y = .05 * (t < 0 ? 0 : Math.sin(Math.PI * smooth(span(t, [0, 2.2]))));
   }
-  function reset() { time = 0; clock.reset(); puffing.reset(); reveal.reset(); gags.reset(); for (const figure of cast) figure.reset(); update(0); }
+  function reset() { film.reset(); puffing.reset(); reveal.reset(); gags.reset(); for (const figure of cast) figure.reset(); update(0); }
   reset();
   mergeRigidParts(THREE, scene);
-  return createStoryScene({ ...metadata.scenes[0], ...SPACE_POSE, renderScene: scene, intro: SPACE_INTRO }).complete({
+  return Object.assign(createStoryScene({ ...metadata.scenes[0], ...SPACE_POSE, renderScene: scene }).complete({
     update, reset, music: MUSIC.space,
     tapTargets: [
       ...reveal.targets, ...cast, ...gags.targets,
       { id: 'rocket', object: rocket.rocket, hit: createHitBox(THREE, rocket.rocket, { y: 2.2, radius: 1.6 }),
         onTap() { puffing.start(); sound('rocketPuff'); } },
     ].map(toTapTarget),
-  });
+  }), { watch: film });
 }
