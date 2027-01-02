@@ -37,9 +37,11 @@
 - `mirror-room.js`: ruangan tertutup; jendela memperlihatkan kebun dan bukit saja. Cermin: `update(dt, { magic, reveal, talk, greet })`. Gambaran Putri Salju
   di kaca adalah model aslinya yang dipipihkan (skala z kecil), bukan NPC yang dapat diketuk.
 ### Scene 3: The Huntsman (`huntsman`)
-- `forest.js` adalah hutan bersama untuk scene berikutnya: jalur berkelok, instance pohon/semak/fern/bunga, sky dome dan bukit jauh. Jaga batang pohon di luar orbit kamera; tanah datar di area cerita.
-- `huntsman.js`: kostum kulit, jubah hijau, topi berbulu dan tas; rig humanoid. Pemburu menolong Snow White, tanpa senjata atau adegan kekerasan.
-- Kanal travel `fear` dan `relief` pada Snow White dapat dipakai ulang; reset tetap ke pose normal. Jalur keluar berakhir di pusat kamera gameplay.
+- Film baru (11 kalimat). Ketukan pemburu: menunjuk jalan aman. Ketukan Putri Salju bergantian: anak rusa datang untuk dibelai, lalu reaksi biasa.
+- `huntsman.js` — `createHuntsman`: rompi kulit, jubah hijau lumut, topi berbulu, janggut. Tanpa senjata atau adegan kekerasan.
+- `createFawn` (`animals.js`): `go`, `place`, `graze`, `nuzzle`.
+- `forest.js` adalah hutan bersama (scene 3, 4, 6, 8, 9): `dusk`, `clear(x, z)` untuk tempat kosong, `beams` untuk berkas cahaya. Daun lebih gelap di bawah
+  (warna verteks). Jaga batang pohon di luar orbit kamera; tanah datar di area cerita.
 ### Scene 4: The Little Cottage (`little-cottage`)
 - `cottage.js` adalah pondok bersama untuk scene makan dan kebun selanjutnya: tujuh tempat tidur, tujuh kursi, perapian, pintu nyata dan outline dinding depan. Atap dan langit-langit selalu ada. Orbit terbatas ke sisi cutaway agar ruangan tampak.
 - `forest.js` menerima `dusk` dan `clear` untuk membangun hutan senja tanpa tumbuhan/ batu di dalam pondok. Scene meliputi pendekatan luar, sehingga tetap memakai peta luas.
