@@ -36,7 +36,7 @@ export const FILMS = Object.freeze({
   lost: {
     length: 7,
     camera: [[0, 'from'], [.3, 'from'], [2.3, 'lost']],
-    captions: [[.1, 'eggs.lost.broke'], [3.4, 'eggs.lost.gift']],
+    captions: [[.1, 'eggs.lost.short'], [3.4, 'eggs.lost.gift']],
     cues: [[.1, 'ohno'], [.9, 'flap'], [3.1, 'cluck'], [GIFT, 'lay'], [GIFT + .5, 'sparkle']],
   },
   back: { length: .9, camera: [[0, 'from'], [.9, 'play']], captions: [], cues: [] },

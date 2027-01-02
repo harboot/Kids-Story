@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from '../vendor/three.module.min.js';
-import { CHANCES, createEggGame, EDGE, GOAL, HENS, henX, LAND, REACH, SPACING } from '../minigames/eggs/game.js';
+import { createEggGame, EDGE, GOAL, HENS, henX, LAND, REACH, ROUND_SECONDS, SPACING } from '../minigames/eggs/game.js';
 import { CATCH, DEMO, demoAt, FILMS, GIFT, handAt, perchHeight, poses } from '../minigames/eggs/cinema.js';
 import { buildEggScene, RIM } from '../minigames/eggs/scene.js';
 import { FARM_DAY, SCALE, SOUNDS } from '../minigames/eggs/sounds.js';
@@ -39,15 +39,16 @@ test('four hens lay in turns, and never the same hen twice in a row', () => {
 test('following the eggs wins, a slow finger wins too, and a basket that stands still loses', () => {
   for (const seed of [1, 7, 42, 99]) {
     const quick = playGame(seed, game => { const egg = lowest(game); if (egg) game.move(egg.x); });
-    assert.deepEqual([quick.game.state, quick.game.caught, quick.game.broken], ['won', GOAL, 0]);
-    assert.ok(quick.seconds > 25 && quick.seconds < 70, `a game takes ${quick.seconds} s`);
+    assert.deepEqual([quick.game.state, quick.game.broken], ['won', 0]);
+    assert.ok(quick.game.caught >= GOAL + 4, `only ${quick.game.caught} eggs fall in a round`);
     // A small child: sees an egg .5 s late and moves at 7 units a second.
     let at = 0;
     const slow = playGame(seed, game => { const egg = lowest(game); if (egg && egg.q * egg.seconds > .5) at += Math.max(-7 / 60, Math.min(7 / 60, egg.x - at)); game.move(at); });
     assert.equal(slow.game.state, 'won', `seed ${seed}: ${slow.game.caught} caught, ${slow.game.broken} broken`);
     const idle = playGame(seed, () => {});
-    assert.deepEqual([idle.game.state, idle.game.broken, idle.game.caught], ['lost', CHANCES, 0]);
-    for (const { game } of [quick, idle]) assert.equal(game.eggs.length, 0, 'no egg hangs in the air when a game ends');
+    assert.equal(idle.game.state, 'lost'); assert.ok(idle.game.broken > 3 && idle.game.caught < GOAL);
+    for (const { seconds } of [quick, slow, idle]) assert.ok(Math.abs(seconds - ROUND_SECONDS) < .1, `a round ends at ${seconds} s, not when the time is up`);
+    for (const { game } of [quick, slow, idle]) assert.equal(game.eggs.length, 0, 'no egg hangs in the air when a game ends');
   }
 });
 
@@ -185,7 +186,7 @@ test('a loss: a hen flutters down, clear of the basket, with a new egg', () => {
 });
 
 test('the eggs in the basket lie inside it and show above its rim', () => {
-  world.reset(); world.update({ ...still, caught: GOAL }, 0); world.scene.updateMatrixWorld(true);
+  world.reset(); world.update({ ...still, caught: world.heap.length }, 0); world.scene.updateMatrixWorld(true);
   for (const egg of world.heap) { box.setFromObject(egg, true); assert.ok(Math.hypot((box.max.x + box.min.x) / 2 / 1.05, (box.max.z + box.min.z) / 2 / .84) < .8 && box.max.y > RIM && box.max.y < RIM + 1.5); }
   world.heap.forEach((egg, i) => world.heap.slice(i + 1).forEach(other => assert.ok(egg.position.distanceTo(other.position) > .3, 'two eggs are one')));
 });
@@ -196,7 +197,7 @@ test('a film is skipped only by its button, and the page uses the shared parts',
   for (const [, name] of page.matchAll(/\$\('([\w-]+)'\)/g)) assert.ok(html.includes(`id="${name}"`), name);
   for (const source of [page, html]) for (const [, key] of source.matchAll(/["']((?:eggs|minigame|sound|picker|display)\.[\w.]+)["']/g)) assert.ok(en[key] && id[key], key);
   for (const film of Object.values(FILMS)) for (const [, key] of film.captions) assert.ok(en[key] && id[key], key);
-  assert.ok(html.includes(`aria-valuemax="${GOAL}"`) && html.match(/❤️/gu).length === CHANCES);
+  assert.ok(html.includes(`aria-valuemax="${GOAL}"`) && html.includes(`id="timer">${ROUND_SECONDS}<`) && en['eggs.instructions'].includes(GOAL) && id['eggs.instructions'].includes(GOAL));
 });
 
 test('every sound is clean and every cue has one; the tune stays in range', () => {

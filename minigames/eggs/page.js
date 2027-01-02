@@ -5,14 +5,14 @@ import { configureStoryRenderer, nativeAntialias } from '../../core/render-profi
 import { createGameAudio } from '../shared/audio.js';
 import { applyPose, createCinema, FOV, HALF } from '../shared/cinema.js';
 import { demoAt, FILMS, handAt, perchHeight, poses } from './cinema.js';
-import { CHANCES, createEggGame, GOAL } from './game.js';
+import { createEggGame, GOAL, ROUND_SECONDS } from './game.js';
 import { buildEggScene } from './scene.js';
 import { FARM_DAY, SCALE, SOUNDS } from './sounds.js';
 
 initLanguage(); translatePage(document);
 document.title = t('eggs.title') + ' | HARBOOT';
 const $ = id => document.getElementById(id);
-const canvas = $('picture'), game = $('game'), cover = $('cover'), start = $('start'), fill = $('fill'), gauge = $('gauge'), tally = $('tally'), chances = $('chances'), sound = $('sound');
+const canvas = $('picture'), game = $('game'), cover = $('cover'), start = $('start'), fill = $('fill'), gauge = $('gauge'), tally = $('tally'), timer = $('timer'), sound = $('sound');
 const audio = createGameAudio({ sounds: SOUNDS, tune: FARM_DAY, onChange: updateSound });
 let failed = false;
 function updateSound() {
@@ -36,7 +36,7 @@ try {
     world.event(name, detail);
     if (name === 'warn') audio.play('cluck');
     if (name === 'lay') audio.play('lay');
-    if (name === 'catch') { audio.play('catch' + (streak % SCALE.length + 1)); streak++; }
+    if (name === 'catch') { audio.play('catch' + (streak % SCALE.length + 1)); streak++; if (detail.caught === GOAL) { audio.play('sparkle'); world.event('cheer'); } }
     if (name === 'break') { audio.play('crack'); streak = 0; }
   } });
   const cinema = createCinema(camera, { films: FILMS, poses, calm: () => calm.matches,
@@ -86,13 +86,10 @@ try {
     hand.style.setProperty('--press', pose.press.toFixed(3));
   }
   function syncHud() {
-    const words = state.caught + '/' + GOAL;
-    if (tally.textContent !== words) { tally.textContent = words; fill.style.width = state.caught / GOAL * 100 + '%'; gauge.setAttribute('aria-valuenow', state.caught); }
-    const left = CHANCES - state.broken;
-    if (chances.dataset.left !== String(left)) {
-      chances.dataset.left = String(left); chances.setAttribute('aria-label', t('eggs.chances', { count: left }));
-      [...chances.children].forEach((heart, i) => heart.classList.toggle('gone', i >= left));
-    }
+    const words = state.caught >= GOAL ? state.caught + ' ⭐' : state.caught + '/' + GOAL;
+    if (tally.textContent !== words) { tally.textContent = words; fill.style.width = Math.min(1, state.caught / GOAL) * 100 + '%'; gauge.setAttribute('aria-valuenow', Math.min(GOAL, state.caught)); }
+    const left = String(Math.ceil(ROUND_SECONDS - state.time));
+    if (timer.textContent !== left) timer.textContent = left;
   }
   function draw(dt) {
     const film = cinema.kind === 'won' || cinema.kind === 'lost' ? { kind: cinema.kind, time: cinema.time } : ending;
@@ -104,7 +101,7 @@ try {
   function showResult() {
     const won = state.state === 'won';
     cover.hidden = false; $('how').hidden = false; $('medal').textContent = won ? '⭐ ⭐ ⭐' : '🐔 🥚';
-    $('heading').textContent = t(won ? 'eggs.won' : 'eggs.lost'); $('message').textContent = t(won ? 'eggs.caught' : 'eggs.some', { count: state.caught });
+    $('heading').textContent = t(won ? 'eggs.won' : 'eggs.lost'); $('message').textContent = t(won ? 'eggs.caught' : 'eggs.some', { count: state.caught, goal: GOAL });
     $('action').textContent = t('minigame.replay'); $('start-icon').src = '../../assets/icons/navigation/replay.webp';
     start.disabled = false; start.focus({ preventScroll: true });
   }
