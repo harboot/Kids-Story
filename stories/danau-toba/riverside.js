@@ -7,8 +7,8 @@ import { landHeight as riverY, WATER } from './highlands.js';
 // butterflies over their flowers, a crab that juggles, a kingfisher that dives, a frog that hops.
 const clamp01 = v => Math.max(0, Math.min(1, v));
 
-export function createButterflyFlowers({ THREE, scene, kit, sound }, x, z) {
-  const { mesh, round, facet, box, matte } = kit, flowers = addGroup(THREE, scene, 'Butterfly flowers', x, riverY(x, z), z), flutter = createActionClock(2.4);
+export function createButterflyFlowers({ THREE, scene, kit, sound }, x, z, y = riverY(x, z)) {
+  const { mesh, round, facet, box, matte } = kit, flowers = addGroup(THREE, scene, 'Butterfly flowers', x, y, z), flutter = createActionClock(2.4);
   const greens = [0x58894e, 0x6c9b55].map(matte), petals = [0xf6d163, 0xe78a9c, 0xb49be0, 0xfff3d6].map(matte), pollen = matte(0xd9843b);
   for (let i = 0; i < 9; i++) {
     const r = .12 + .46 * Math.sqrt(i / 9), fx = Math.cos(i * 2.4) * r, fz = Math.sin(i * 2.4) * r * .8, h = .34 + i % 3 * .12;
