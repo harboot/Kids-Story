@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
@@ -11,6 +12,7 @@ import { FAR } from '../../core/outside.js';
 import { createHologram } from './hologram.js';
 import { createMarsFriends } from './mars-friends.js';
 import { DRILL_ROCK, EARTH, EARTH_TURN, createDream, createMars, turned } from './mars.js';
+import { MARS_FILM } from './mars-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createKit, lerp } from './props.js';
@@ -26,7 +28,7 @@ export const MARS_LAYOUT = Object.freeze({
   home: Object.freeze([DRILL_ROCK[0] + ROVER.drill, DRILL_ROCK[1]]), start: 7.4, yaw: -Math.PI / 2, dream: Object.freeze([3.6, -2.4]),
 });
 const L = MARS_LAYOUT;
-export const MARS_STEPS = Object.freeze({ point: [.4, 2.2], drive: [2.8, 6.4], drill: [6.6, 9], stow: [9.2, 10.4], dream: [9.6, 12.4], look: [10.4, 12.4], click: 11.4, screen: 11.8, cheer: [11.8, 13.2], settle: 13.6 });
+export const MARS_STEPS = Object.freeze({ point: [.4, 2.2], drive: [2.8, 6.4], drill: [6.6, 9], stow: [9.2, 10.4], dream: [10.6, 13], look: [12.6, 15], click: 13.6, screen: 14.2, cheer: [14.2, 15.8], settle: 16.4 });
 const S = MARS_STEPS;
 export const RAKA_VIEW = rakaView(L.raka, { pace: 1.5 });
 export const marsGround = (x, z) => (Math.hypot(x - EARTH.x, z - EARTH.z) < 2.7 ? 2.4 : 1.1);
@@ -36,21 +38,9 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['drill', 'photo', 'tr
   tracks: Object.freeze({ end: 12, out: [.4, 5.4], back: [6, 11.4] }) });
 const SHOTS = closeUps('mars', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;
-export const MARS_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-5.8, 1.4, 2.9], angle: EARTH_TURN - .3, distance: 5.4, height: 2.6 }, // the control room
-    { t: 2.2, look: [-5.8, 1.5, 2.9], angle: EARTH_TURN - .15, distance: 4.6, height: 2.6 },
-    { t: 4.4, look: [3.6, .8, 0], angle: -.3, distance: 6.3, height: 2.8 }, // into Mars
-    { t: 6.6, look: [1, .7, 0], angle: -.3, distance: 4.8, height: 2.2 }, // the drill
-    { t: 9.4, look: [1.2, .9, -.2], angle: .15, distance: 4.8, height: 2.2 },
-    { t: 11.2, look: [.4, 1.5, -1.2], angle: .55, distance: 6.3, height: 1.2 }, // the sunset
-    { t: 12.8, look: [-4.6, 1.3, 2.4], angle: EARTH_TURN - .75, distance: 7.3, height: 2.6 }, // and home to Earth
-  ],
-});
 
-export function createMarsScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mars'), ...MARS_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: marsGround, renderScene: scene, intro: MARS_INTRO });
+export function createMarsScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'mars'), ...MARS_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: marsGround, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xd98a70, hemisphere: [0xffe0c8, 0xa86848, 2.2], sun: { color: 0xffd090, intensity: 2.2, position: [-5, 6, -8] } });
   const sound = createStorySound(audio);
@@ -76,7 +66,7 @@ export function createMarsScene({ THREE, scene, audio, reducedMotion = () => fal
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 10, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: .35, tint, ...options });
   const dust = () => sparkle(DRILL_ROCK[0], .35, DRILL_ROCK[1], 0xd97f52, 5, { speed: .8, size: .12, life: .7, gravity: 2 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  const clock = createFilmClock({ settle: S.settle, onSettle: calm });
   const play = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
   let next = 0, now = PLAYS.order[0], beat = 0;
   const ready = () => clock.settled && !play.active;
@@ -110,7 +100,7 @@ export function createMarsScene({ THREE, scene, audio, reducedMotion = () => fal
     trail(Math.max(x + .9, L.home[0] + .9));
     show(t < S.screen ? 'live' : 'photo', smooth(span(t, [S.screen, S.screen + .4])));
     imagine(hold(t, S.dream, .7)); dream.arm.rotation.z = -.5 + .4 * Math.sin(t * 6);
-    raka.set({ point: hold(t, S.point, .5), cheer: joy, giggle: hold(t, [9.8, 11], .4) });
+    raka.set({ point: hold(t, S.point, .5), cheer: joy, giggle: hold(t, [10.8, 12], .4) });
     raka.mood = t > 7 && t < 9 ? 'surprised' : 'smile';
     tobo.set({ wave: hold(t, [.6, 2.4], .4), dizzy: hold(t, [7, 9], .5), cheer: joy });
     if (drilling > .9 && Math.floor(t * 8) !== beat) { beat = Math.floor(t * 8); dust(); }
@@ -163,7 +153,7 @@ export function createMarsScene({ THREE, scene, audio, reducedMotion = () => fal
     }
     for (const thing of [rover, tobo, raka, friends, sparkles, hologram]) thing.update(d);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, play, toboTap, rakaTap, rover, tobo, raka, friends, hologram]) thing.reset();
     sparkles.clear(); next = beat = 0; now = PLAYS.order[0]; live.position.x = EARTH.x + .5; calm(); update(0);
   }
@@ -175,11 +165,14 @@ export function createMarsScene({ THREE, scene, audio, reducedMotion = () => fal
   const hologram = createHologram(THREE);
   for (const who of [tobo, raka]) hologram.apply(who.object);
   for (const name of ['Hologram room', 'Screen robot', 'Screen photo', 'Earth globe', 'Control desk']) hologram.apply(scene.getObjectByName(name), .35);
+  const film = createPacedFilm({ clock, resetPose, actions: Object.fromEntries(PLAYS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])), tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, MARS_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
-  return template.complete({ update, reset, music: MUSIC.mars, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.mars, tapTargets: [
     { id: 'robot', object: rover.object, hit: rover.hit, cinematic: story.cinematic, onTap: story.onTap },
     { ...tobo, onTap: toboTap.onTap },
     { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     ...friends.targets,
   ].map(toTapTarget) });
+  return Object.assign(done, { watch: film });
 }

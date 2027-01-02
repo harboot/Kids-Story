@@ -1,4 +1,4 @@
-// The film of this scene (docs/WATCH.md, job-film.js): above the Earth, the hatch, mending, the wing unfolds, ten hats on a roof at home, a somersault.
+// The film of this scene (docs/WATCH.md, core/paced-film.js): above the Earth, the hatch, mending, the wing unfolds, ten hats on a roof at home, a somersault.
 export const ASTRONAUT_FILM = Object.freeze({
   end: 71,
   // [film seconds, seconds of the scene's ASTRONAUT_STEPS]

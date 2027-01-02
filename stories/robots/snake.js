@@ -71,16 +71,16 @@ export function createKitten(THREE, parent, kit, { name = 'Kitten' } = {}) {
   const glow = new THREE.MeshBasicMaterial({ color: 0x9fe06a }); glow.userData.recolors = true;
   for (const x of [-.07, .07]) { mesh(kit.round, glow, x, .015, .135, .038, .046, .02, head).name = `${name} eye`; h.ball(0x1d222b, x, .015, .154, .015, .036, .008); }
   const tail = group(body, `${name} tail`, 0, .24, -.32), t = shapes(tail); for (let i = 0; i < 6; i++) t.ball(i > 4 ? CREAM : FUR, 0, i * .07, -.025 * i + .006 * i * i, .055 - i * .002);
-  let time = 0, step = 0;
+  let time = 0, step = 0, swish = 0;
   return {
     object,
     /** `walk` 0..1 bobs, `joy` 0..1 lifts the head and swings the tail. */
     update(dt, { walk = 0, joy = 0 } = {}) {
-      time += dt; step += dt * 11 * walk;
+      time += dt; step += dt * 11 * walk; swish += dt * (1.6 + 2 * joy);
       body.position.y = .05 * walk * Math.abs(Math.sin(step));
       head.rotation.set(-.2 * joy, .25 * Math.sin(time * .8) * (1 - walk), .12 * joy * Math.sin(time * 3));
-      tail.rotation.z = .3 * Math.sin(time * (1.6 + 2 * joy));
+      tail.rotation.z = .3 * Math.sin(swish);
     },
-    reset() { time = step = 0; },
+    reset() { time = step = swish = 0; },
   };
 }

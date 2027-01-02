@@ -3,7 +3,8 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPathMover } from '../../core/path-mover.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
+import { createActionClock, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
@@ -11,6 +12,7 @@ import { HOME_POSE } from './camera.js';
 import { createCat } from './cat.js';
 import { SPOTS, createRoomFriends } from './friends.js';
 import { FAR } from '../../core/outside.js';
+import { HOME_FILM } from './home-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, clamp01, createKit, lerp } from './props.js';
@@ -35,19 +37,6 @@ export const homeGround = (x, z) => {
   if (Math.hypot(x - L.raka.x, z - L.raka.z) < .8 || Math.hypot(x - L.tobo.x, z - L.tobo.z) < .9) return 2.3;
   return 0;
 };
-export const HOME_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [3.4, 1.3, 1.9], angle: -.35, distance: 4.4, height: 1.8 }, // Tobo wakes up beside Raka
-    { t: 2.4, look: [3.2, 1.3, 1.9], angle: -.3, distance: 4.4, height: 1.8 },
-    { t: 3.6, look: [2.8, .9, 2.2], angle: -.15, distance: 4.2, height: 3 }, // a biscuit crumbles
-    { t: 5.4, look: [1.4, .8, 1.8], angle: -.05, distance: 4.9, height: 3 }, // the broom makes it worse
-    { t: 6.6, look: [-2, .5, -1.8], angle: .15, distance: 3.5, height: 1.9 }, // who is waking up?
-    { t: 9, look: [-.6, .4, .6], angle: -.1, distance: 4.9, height: 3.5 }, // round it goes
-    { t: 11.2, look: [-1, .4, 0], angle: .15, distance: 4.8, height: 3.2 },
-    { t: 12.9, look: [-.2, .8, -.4], angle: .03, distance: 5.7, height: 2.7 },
-  ],
-});
 // The robot's ways, on the floor as [x, 0, z]. None of them goes through anything
 // (tests/robots.test.mjs checks every frame).
 const way = points => createPathMover(points.map(([x, z]) => [x, 0, z]));
@@ -69,14 +58,14 @@ const RIDE_STEPS = Object.freeze({ fetch: [0, 2.2], on: [2.2, 3.1], round: [3.1,
 const BESIDE = [4.2, -.8];
 const FETCH = [REST_AT, [-1.2, -1], [0, -.5], [2, -.45], BESIDE];
 const FETCH_WAY = way(FETCH);
-const RIDE_WAY = way([BESIDE, [2, -.45], [0, -.4], [-1.8, .4], [-2.4, 1.9], [-.8, 2.4], [.2, 1.1], [.2, -.3], [2, -.45], BESIDE]);
+const RIDE_WAY = way([BESIDE, [2, -.45], [0, -.4], [-1.8, .4], [-2.28, 1.6], [-2.28, 1.82], [-2.1, 2], [-.8, 2.4], [.2, 1.1], [.2, -.3], [2, -.45], BESIDE]);
 const [cx, cz] = SPOTS.chair, AROUND = 2.35;
 const round = k => [cx - AROUND * Math.cos(k * Math.PI / 4), cz + AROUND * Math.sin(k * Math.PI / 4)]; // from its left, by the front
 const WAYS = Object.freeze({
   clean: way(CLEAN),
   trail: way([REST_AT, [-.8, -1], [.2, .2], [.3, 1.8], [-1.3, 2.5], [-2.8, 1.5], [-2.2, -.1], [-.8, -.4], REST_AT]),
   chair: way([REST_AT, [-1, -1.7], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(round), [-1, -1.7], REST_AT]),
-  up: way([REST_AT, [-2.8, 0], [-2.8, 3.9], [-3.6, 4.4], [-5.75, 4.3], [-5.75, 2], [-5.75, -1.6]]),
+  up: way([REST_AT, [-2.8, 0], [-2.8, 3.9], [-3.6, 4.4], [-5.45, 4.3], [-5.68, 4.2], [-5.75, 4], [-5.75, 2], [-5.75, -1.6]]),
 });
 /** The floor's height at [x, z]: flat, but for the ramp and the deck on the left. */
 export function floorAt(x, z) {
@@ -92,8 +81,8 @@ export const EDGE_STOP = Object.freeze([-5.75, -1.6]);
 
 export const RAKA_VIEW = rakaView(HOME_LAYOUT.raka);
 
-export function createHomeScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: homeGround, renderScene: scene, intro: HOME_INTRO });
+export function createHomeScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'home'), ...HOME_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: homeGround, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xffdcb0, hemisphere: [0xfff6ea, 0xb89478, 2.2], sun: { color: 0xffe6bc, intensity: 1.8, position: [-3, 8, 7] } });
   const sound = createStorySound(audio);
@@ -130,7 +119,7 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
   }
 
   // Every other tap on the robot is the next game.
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  const clock = createFilmClock({ settle: S.settle, onSettle: calm });
   const play = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
   const ready = () => clock.settled && !play.active && !ride.active;
   let next = 0, now = PLAYS.order[0], heading = 0, step = 0;
@@ -240,18 +229,21 @@ export function createHomeScene({ THREE, scene, audio, reducedMotion = () => fal
     cat.update(d, Math.max(ct, ride.active ? hold(ride.t, [.2, RIDE_STEPS.home[1]], .6) : 0));
     for (const thing of [robot, tobo, raka, friends, sparkles]) thing.update(d);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, play, ride, toboTap, rakaTap, catTap, robot, tobo, raka, cat, friends]) thing.reset();
     sparkles.clear(); next = step = 0; now = PLAYS.order[0]; calm(); update(0);
   }
   calm(); biscuit.visible = true; scatter(1, 0); robot.update(0); tobo.update(0); raka.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
+  const film = createPacedFilm({ clock, resetPose, actions: Object.fromEntries(PLAYS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])), tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, HOME_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
-  return template.complete({ update, reset, music: MUSIC.home, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.home, tapTargets: [
     { ...robot, cinematic: story.cinematic, onTap: story.onTap },
     { ...tobo, onTap: toboTap.onTap },
     { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     { ...cat, onTap: () => { catTap.onTap(); if (ready()) { heading = 0; ride.start(); } } },
     ...friends.targets,
   ].map(toTapTarget) });
+  return Object.assign(done, { watch: film });
 }

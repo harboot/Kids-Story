@@ -11,7 +11,7 @@ import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { CLINIC, clinicGround, createClinic } from './clinic.js';
 import { DOCTOR_FILM } from './doctor-watch.js';
-import { createFilmClock, createJobFilm } from './job-film.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
 import { metadata } from './metadata.js';
 import { addSky } from './sky.js';
 import { createTeddy, createWagon, heartGeometry } from './teddy.js';
@@ -191,7 +191,7 @@ export function createDoctorScene({ THREE, scene, audio }) {
     sparkles.clear(); heading = -1.2; pulse = glow = 0;
     update(0);
   }
-  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(EXAM.order.map((name, i) => [name, () => { turnOf = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, DOCTOR_FILM);
+  const film = createPacedFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(EXAM.order.map((name, i) => [name, () => { turnOf = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, DOCTOR_FILM);
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);

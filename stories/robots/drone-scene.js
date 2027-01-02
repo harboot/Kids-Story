@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { FAR } from '../../core/outside.js';
 import { createStorySound } from './audio.js';
@@ -10,6 +11,7 @@ import { closeUps } from './close-ups.js';
 import { DRONE_POSE } from './camera.js';
 import { createDoctor } from './doctor.js';
 import { DRONE, createDrone, createParcel } from './drone.js';
+import { DRONE_FILM } from './drone-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, createKit, lerp } from './props.js';
@@ -50,31 +52,11 @@ const RING = { x: -.4, z: -.4, r: 3.4, y: 4 };
 const ringAt = (a, r = RING.r, y = RING.y) => [RING.x - Math.cos(a) * r, y, RING.z + Math.sin(a) * r * .7];
 const TO_CLOUD = [HIGH, [-4.4, 5.3, -.8], [-2.6, 5.4, -1.2], [-1, 5.6, -1.6]];
 
-/** A camera key with the drone at `p` in the middle. */
-const on = (t, [x, y, z], angle = 0, distance = 5.9, rise = 1.3) => Object.freeze({ t, look: [x, y + .3, z], angle, distance, height: Math.max(rise, 2.6 - y) });
-const PARCEL_SHOT = [L.drop[0], 2.6, L.drop[1]];
 const SHOTS = closeUps('drone', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;
-export const DRONE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    on(0, HOME, .15, 5.1), // the drone waits on its pad
-    Object.freeze({ t: 1.6, look: [5, 1.3, -7.8], angle: -.25, distance: 7.2, height: 3.8 }), // the clinic waits
-    Object.freeze({ t: 2.8, look: [.8, 1.3, 3.4], angle: .1, distance: 5.1, height: 2.8 }), // Tobo tries to fly
-    Object.freeze({ t: 3.8, look: [.6, 1.1, 3.4], angle: .15, distance: 5.3, height: 2.8 }),
-    on(5.2, HIGH, .3), // the drone rises
-    on(6.7, along(OUT, .5), .05, 6.9),
-    on(8.3, OVER, -.15),
-    on(9.8, PARCEL_SHOT, -.25, 6.2, .8), // the parachute, the drone above it
-    on(10.6, PARCEL_SHOT, -.3, 6.1, .8),
-    on(11.5, along(OUT, .5), -.1, 7.2),
-    on(12.1, HIGH, .15, 7.2),
-    Object.freeze({ t: 13.2, look: [-4.4, .8, 2.5], angle: .07, distance: 9.6, height: 5.8 }), // back over the pad
-  ],
-});
 
-export function createDroneScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'drone'), ...DRONE_POSE, framing: { far: FAR }, orbitGround: droneGround, renderScene: scene, intro: DRONE_INTRO });
+export function createDroneScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'drone'), ...DRONE_POSE, framing: { far: FAR }, orbitGround: droneGround, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x9fdcff, hemisphere: [0xf4fbff, 0x8fb878, 2.3], sun: { color: 0xfff0c8, intensity: 1.9, position: [-4, 9, 6] } });
   const sound = createStorySound(audio);
@@ -102,7 +84,7 @@ export function createDroneScene({ THREE, scene, audio, reducedMotion = () => fa
   const sparkles = createSparkles(THREE, scene, { count: 100 });
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 12, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: .5, tint, ...options });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  const clock = createFilmClock({ settle: S.settle, onSettle: calm });
   const play = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
   let next = 0, now = PLAYS.order[0], spun = 0;
   const ready = () => clock.settled && !play.active;
@@ -228,19 +210,22 @@ export function createDroneScene({ THREE, scene, audio, reducedMotion = () => fa
     }
     for (const thing of [drone, tobo, raka, doctor, friends, sparkles, water]) thing.update(d);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, play, toboTap, rakaTap, doctorTap, drone, tobo, raka, doctor, friends, water]) thing.reset();
     sparkles.clear(); next = spun = 0; now = PLAYS.order[0]; calm(); update(0);
   }
   calm(); propeller.visible = true; flock(1, 0); parcel.place(L.drop[0], .03, L.drop[1], { open: 1 }); tobo.update(0); raka.update(0); doctor.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
   water = createWater(THREE, scene);
+  const film = createPacedFilm({ clock, resetPose, actions: Object.fromEntries(PLAYS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])), tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, DRONE_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
-  return template.complete({ update, reset, music: MUSIC.drone, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.drone, tapTargets: [
     { id: 'robot', object: drone.object, hit: drone.hit, cinematic: story.cinematic, onTap: story.onTap },
     { ...tobo, onTap: toboTap.onTap },
     { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     { ...doctor, onTap: doctorTap.onTap },
     ...friends.targets,
   ].map(toTapTarget) });
+  return Object.assign(done, { watch: film });
 }

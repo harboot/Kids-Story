@@ -51,23 +51,24 @@ export function createFarmRobot(THREE, parent, kit, { name = 'Farm robot', hitAr
   s.box(WOOD, bx, by - .09, bz, .66, .035, .34); for (const z of [-.17, .17]) for (const y of [-.04, .03]) s.box(y > 0 ? WOOD : 0xd9a566, bx, by + y, bz + z, .68, .045, .025);
   for (const x of [-.33, .33]) s.box(WOOD, bx + x, by - .01, bz, .025, .15, .36);
   const hit = hitArea ? createHitBox(THREE, object, { radius: 1, y: 1.1, name: `${name} hit area` }) : null;
-  let time = 0, spin = 0, turn = 0, blow = 0;
+  let time = 0, spin = 0, turn = 0, blow = 0, looking = 0, shown = 0;
   const last = { x: 0, z: 0 };
   return {
     object, hit,
     /** `h` is the hand's height, `reach` how far it is out, `grip` 0..1 closes the fingers. */
     place(x, z, { yaw = 0, h: height = .8, reach = PICKER.rest, grip = 0, fan = 0, look = 0 } = {}) {
       object.position.set(x, 0, z); object.rotation.y = yaw;
-      carriage.position.y = height - .02; slide.position.z = reach; blow = fan; head.rotation.x = .3 * look; head.rotation.y = .25 * look * Math.sin(time * 2);
+      carriage.position.y = height - .02; slide.position.z = reach; blow = fan; looking = look;
       for (const tip of fingers) tip.rotation.x = -.45 * (1 - clamp01(grip));
     },
     update(dt) {
       time += dt; const moved = Math.hypot(object.position.x - last.x, object.position.z - last.z); last.x = object.position.x; last.z = object.position.z;
+      shown += Math.max(-dt * 2.5, Math.min(dt * 2.5, looking - shown)); head.rotation.x = .3 * shown; head.rotation.y = .25 * shown * Math.sin(time * 2); // it bows calmly
       spin += Math.min(moved, .02); for (const wheel of wheels) wheel.rotation.x = spin / .17;
       turn += dt * 6 * blow; rotor.rotation.z = turn;
       glow.color.set(0x66f0ff).multiplyScalar(.85 + .15 * Math.sin(time * 3));
     },
-    reset() { time = spin = turn = blow = 0; last.x = object.position.x; last.z = object.position.z; },
+    reset() { time = spin = turn = blow = looking = shown = 0; last.x = object.position.x; last.z = object.position.z; },
   };
 }
 

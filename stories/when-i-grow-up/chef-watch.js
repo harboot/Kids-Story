@@ -1,4 +1,4 @@
-// The film of this scene (docs/WATCH.md, job-film.js): an order, the dough flies, sauce, vegetables, the oven, dinner; then higher, a smiling pizza and juggled tomatoes.
+// The film of this scene (docs/WATCH.md, core/paced-film.js): an order, the dough flies, sauce, vegetables, the oven, dinner; then higher, a smiling pizza and juggled tomatoes.
 export const CHEF_FILM = Object.freeze({
   end: 75,
   // [film seconds, seconds of the scene's CHEF_STEPS]

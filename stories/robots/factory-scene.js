@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { ARM_REST, createArm } from './arm.js';
 import { createStorySound } from './audio.js';
@@ -13,6 +14,7 @@ import { createFactoryFriends } from './factory-friends.js';
 import { BELT, createFactory } from './factory.js';
 import { createStations } from './stations.js';
 import { FAR } from '../../core/outside.js';
+import { FACTORY_FILM } from './factory-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { clamp01, createKit, lerp } from './props.js';
@@ -26,7 +28,7 @@ export const FACTORY_LAYOUT = Object.freeze({
   raka: Object.freeze({ x: 2.5, z: 2.2, yaw: -.3 }), tobo: Object.freeze({ x: 4.1, z: 2.1, yaw: -.45 }), bolt: Object.freeze([3.85, .27, 2.68]), // on the floor between Tobo's hands
 });
 const L = FACTORY_LAYOUT;
-export const FACTORY_STEPS = Object.freeze({ roll: [.3, 3.2], grab: [1.6, 3], lift: [3.2, 4.2], tip: [4.5, 5.6], up: [6.6, 7.8], door: [3.2, 9.4], weld: [9.5, 10.7], shine: [11, 13.2], cheer: [11.2, 12.8], settle: 13.9 });
+export const FACTORY_STEPS = Object.freeze({ roll: [.3, 3.2], grab: [1.6, 3], lift: [3.2, 4.2], tip: [4.5, 5.6], up: [6.4, 7.4], door: [6.2, 12.4], weld: [12.5, 13.7], shine: [14, 16.2], cheer: [14.2, 15.8], settle: 16.9 });
 const S = FACTORY_STEPS;
 export const factoryGround = (x, z) => {
   if (Math.hypot(x - L.raka.x, z - L.raka.z) < .9 || Math.hypot(x - L.tobo.x, z - L.tobo.z) < 1) return 2.3;
@@ -53,26 +55,13 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['door', 'paint', 'wav
   door: Object.freeze({ end: 13, out: [.2, 1.6], off: [1.6, 6], on: [6.5, 11.6] }),
   paint: Object.freeze({ end: 8.6, reach: [.3, 2], spray: [2, 6], back: [6, 7.8] }),
   wave: Object.freeze({ end: 7.4, dance: [.4, 6.4] }) });
-export const FACTORY_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [-3.4, 1.6, -1.6], angle: .25, distance: 5, height: 3.4 }, // a car rolls in
-    { t: 2.6, look: [-.6, 1.6, -1.4], angle: .12, distance: 5.6, height: 3.6 },
-    { t: 3.9, look: [3.4, 1.2, 2.4], angle: -.15, distance: 4.1, height: 2.5 }, // Tobo and the big bolt
-    { t: 5.6, look: [3.4, 1, 2.6], angle: -.2, distance: 4.1, height: 2.5 },
-    { t: 7.2, look: [1.2, 2.4, -1.8], angle: -.3, distance: 6.3, height: 4 }, // up and over
-    { t: 9.4, look: [.1, 1.9, -1.2], angle: .12, distance: 5.3, height: 3.4 },
-    { t: 11, look: [.3, 1.6, -1.2], angle: .3, distance: 4.9, height: 2.9 }, // ready to go
-    { t: 12.8, look: [0, 1.7, -1], angle: .08, distance: 7, height: 4.5 },
-  ],
-});
 const SHOTS = closeUps('factory', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;
 
 export const RAKA_VIEW = rakaView(FACTORY_LAYOUT.raka);
 
-export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'factory'), ...FACTORY_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: factoryGround, renderScene: scene, intro: FACTORY_INTRO });
+export function createFactoryScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'factory'), ...FACTORY_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: factoryGround, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xdbeaf4, hemisphere: [0xf4faff, 0x8a94a8, 2.2], sun: { color: 0xfff0d0, intensity: 1.7, position: [3, 9, 6] } });
   const sound = createStorySound(audio);
@@ -91,7 +80,7 @@ export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => 
   const sparkles = createSparkles(THREE, scene, { count: 120 });
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 12, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: .6, tint, ...options });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  const clock = createFilmClock({ settle: S.settle, onSettle: calm });
   const play = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
   let next = 0, now = PLAYS.order[0], paint = 0, step = 0;
   const ready = () => clock.settled && !play.active;
@@ -141,7 +130,7 @@ export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => 
     const [bx, by, bz] = L.bolt, fallen = smooth(span(t, [S.tip[0] + .1, S.tip[1] - .2]));
     bolt.position.set(lerp(bx, 3.0, fallen), by + .58 * rise * (1 - fallen), lerp(bz, 3.6, fallen));
     bolt.rotation.set(0, -.45 + .75 * fallen, .12 * hold(t, [S.lift[0] + .4, S.tip[0]], .2) * Math.sin(t * 14));
-    raka.set({ point: hold(t, [6.2, 8.4], .6), giggle: hold(t, [5, 6.2], .5), cheer: joy, wave: hold(t, [.6, 1.6], .5) });
+    raka.set({ point: hold(t, [7.2, 9.6], .6), giggle: hold(t, [5, 6.2], .5), cheer: joy, wave: hold(t, [.6, 1.6], .5) });
     raka.mood = t > S.tip[0] && t < 6.2 ? 'surprised' : 'smile';
     // The arm: the door waits on its stand until it is fetched.
     if (t < S.door[0]) { arm.rest(); putDoor(ON_RACK); } else if (t < S.weld[0]) install(span(t, S.door)); else { arm.state.open = 1; putDoor(ON_CAR); const k = smooth(span(t, S.weld)); arm.aim(...over(ON_CAR, 3.4).map((v, i) => lerp(v, REST[i], k))); arm.state.busy = t < S.weld[1] ? 1 : 0; }
@@ -153,7 +142,7 @@ export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => 
     if (clock.passed(S.door[0])) sound('servo');
     if (clock.passed(S.tip[0])) sound('uhoh');
     if (clock.passed(S.tip[1] - .2)) sound('tumble');
-    if (clock.passed(6.6)) sound('servo');
+    if (clock.passed(8.6)) sound('servo');
     if (clock.passed(S.door[1] - 1)) sound('clunk');
     if (clock.passed(S.weld[0])) sound('zap');
     if (clock.passed(S.shine[0])) { sound('honk'); sparkle(1.9, BELT.top + 1, L.car.z + .8, 0xfff6a0, 16); }
@@ -206,18 +195,21 @@ export function createFactoryScene({ THREE, scene, audio, reducedMotion = () => 
     if (beltRun > 0) { beltRun = Math.max(0, beltRun - d); beltAt += d * 1.4 * Math.min(1, beltRun); factory.run(beltAt); }
     for (const thing of [arm, stations, tobo, raka, friends, sparkles]) thing.update(d);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, play, toboTap, rakaTap, carTap, arm, stations, tobo, raka, friends]) thing.reset();
     sparkles.clear(); next = step = paint = beltAt = beltRun = 0; now = PLAYS.order[0]; factory.run(0); calm(); update(0);
   }
   calm(); arm.update(0); tobo.update(0); raka.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
+  const film = createPacedFilm({ clock, resetPose, actions: Object.fromEntries(PLAYS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])), tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, FACTORY_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
-  return template.complete({ update, reset, music: MUSIC.factory, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.factory, tapTargets: [
     { ...arm, cinematic: story.cinematic, onTap: story.onTap },
     { id: 'car', object: car.object, hit: car.hit, onTap: carTap.onTap },
     { ...tobo, onTap: toboTap.onTap },
     { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     ...friends.targets,
   ].map(toTapTarget) });
+  return Object.assign(done, { watch: film });
 }

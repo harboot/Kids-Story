@@ -1,4 +1,4 @@
-// The film of this scene (docs/WATCH.md, job-film.js): the rooster, seeds, water, day after day, tall maize, the tractor, a carrot; then the harvest and the hens.
+// The film of this scene (docs/WATCH.md, core/paced-film.js): the rooster, seeds, water, day after day, tall maize, the tractor, a carrot; then the harvest and the hens.
 export const FARMER_FILM = Object.freeze({
   end: 71,
   // [film seconds, seconds of the scene's FARMER_STEPS]

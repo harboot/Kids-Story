@@ -1,4 +1,4 @@
-// The film of this scene (docs/WATCH.md, job-film.js): Teddy rolls in, hello, up on the bed, thump, thump, the star; then his mouth and his knee.
+// The film of this scene (docs/WATCH.md, core/paced-film.js): Teddy rolls in, hello, up on the bed, thump, thump, the star; then his mouth and his knee.
 export const DOCTOR_FILM = Object.freeze({
   end: 69.5,
   // [film seconds, seconds of the scene's DOCTOR_STEPS]

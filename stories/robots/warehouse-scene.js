@@ -3,13 +3,15 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
 import { WAREHOUSE_POSE } from './camera.js';
 import { createCarrier, createGift, createPod } from './carrier.js';
 import { FAR } from '../../core/outside.js';
+import { WAREHOUSE_FILM } from './warehouse-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { TAU, clamp01, createKit, lerp } from './props.js';
@@ -27,7 +29,7 @@ export const WAREHOUSE_LAYOUT = Object.freeze({
 const L = WAREHOUSE_LAYOUT;
 /** The shelves that never move. */
 export const STORED = Object.freeze([[-4.8, -4.8], [-2.4, -4.8], [2.4, -4.8], [4.8, -4.8], [-4.8, -2.4], [4.8, -2.4]].map(Object.freeze));
-export const WAREHOUSE_STEPS = Object.freeze({ stack: [.3, 2.6], wobble: [2.6, 4], fall: [4, 5], go: [1.2, 5.2], lift: [5.2, 6], carry: [6, 9.4], down: [9.4, 10], fly: [10.2, 11.8], cheer: [11.8, 13.2], settle: 13.9 });
+export const WAREHOUSE_STEPS = Object.freeze({ stack: [.3, 2.6], wobble: [2.6, 4], fall: [4, 5], go: [4.6, 7.6], lift: [7.6, 8.4], carry: [8.4, 11.8], down: [11.8, 12.4], fly: [12.6, 14.2], cheer: [14.2, 15.6], settle: 16.3 });
 const S = WAREHOUSE_STEPS;
 export const warehouseGround = (x, z) => {
   if (z > 3.2 && x > .8 && x < 6) return 2.4;
@@ -49,8 +51,8 @@ const DANCE = [
   [[0, -2.4, 0], [1, -2.4, 0], [3, -4.8, 0], [5, -4.8, -2.4], [7, -2.4, -2.4], [9, -2.4, 0]],
   [[0, 2.4, 0], [1.6, 2.4, 0], [3.6, 2.4, -2.4], [5.6, 4.8, -2.4], [7.6, 4.8, 0], [9.6, 2.4, 0]],
 ];
-const GO = [[0, 0, 0], [S.go[0], 0, 0], [3, 0, -2.4], [S.go[1], 0, -4.8]];
-const CARRY = [[S.carry[0], 0, -4.8], [8, 0, -2.4], [S.carry[1], L.stage[0], L.stage[1]]];
+const GO = [[0, 0, 0], [S.go[0], 0, 0], [6, 0, -2.4], [S.go[1], 0, -4.8]];
+const CARRY = [[S.carry[0], 0, -4.8], [10.4, 0, -2.4], [S.carry[1], L.stage[0], L.stage[1]]];
 const [sx, sz] = L.stage;
 export const PLAYS = Object.freeze({ order: Object.freeze(['shelf', 'pass', 'star']),
   shelf: Object.freeze({ end: 7, up: [.3, 1.2], turn: [1.4, 5], down: [5.4, 6.4] }),
@@ -67,23 +69,11 @@ export const STAR = Object.freeze([
 const along = (points, [from, to], t) => at(points.map(([x, z], i) => [from + (to - from) * i / (points.length - 1), x, z]), t);
 const SHOTS = closeUps('warehouse', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;
-export const WAREHOUSE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [3.8, 1.3, 3.8], angle: -.25, distance: 4.2, height: 2.6 }, // Tobo stacks boxes
-    { t: 2.6, look: [3.9, 1.4, 3.7], angle: -.3, distance: 4.2, height: 2.7 },
-    { t: 4.6, look: [1.6, .8, 0], angle: -.1, distance: 7, height: 6.4 }, // so many robots
-    { t: 6, look: [0, 1.6, -3.6], angle: .1, distance: 5.9, height: 4.4 }, // under the shelf, and up
-    { t: 9, look: [0, 1.6, -1.6], angle: .2, distance: 5.9, height: 4.2 },
-    { t: 10.4, look: [.3, 1.8, .4], angle: .3, distance: 6.3, height: 3.6 }, // the present!
-    { t: 12.2, look: [1.6, 1.2, 3.4], angle: .1, distance: 5.6, height: 3.4 },
-  ],
-});
 
 export const RAKA_VIEW = rakaView(WAREHOUSE_LAYOUT.raka);
 
-export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warehouse'), ...WAREHOUSE_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: warehouseGround, renderScene: scene, intro: WAREHOUSE_INTRO });
+export function createWarehouseScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'warehouse'), ...WAREHOUSE_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: warehouseGround, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x33415f, hemisphere: [0xdce8ff, 0x6a7290, 2.3], sun: { color: 0xffefd0, intensity: 1.7, position: [-3, 9, 6] } });
   const sound = createStorySound(audio);
@@ -110,7 +100,7 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
   const sparkles = createSparkles(THREE, scene, { count: 120 });
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 12, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: .6, tint, ...options });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  const clock = createFilmClock({ settle: S.settle, onSettle: calm });
   const play = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
   let next = 0, now = PLAYS.order[0], step = 0;
   const ready = () => clock.settled && !play.active;
@@ -185,8 +175,8 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
   function opening(t, dt) {
     const joy = hold(t, S.cheer, .5), reach = hold(t, [S.stack[0], S.wobble[1]], .5);
     stack(1 + 3 * span(t, S.stack), hold(t, S.wobble, .5) * Math.sin(t * 7), span(t, S.fall));
-    tobo.set({ lift: reach, dizzy: hold(t, [4.4, 6], .5), cheer: joy, wave: hold(t, [8, 9.4], .5) });
-    raka.set({ giggle: hold(t, [4.4, 6.2], .5), point: hold(t, [7, 9.6], .6), cheer: joy });
+    tobo.set({ lift: reach, dizzy: hold(t, [4.4, 6], .5), cheer: joy, wave: hold(t, [10.4, 11.8], .5) });
+    raka.set({ giggle: hold(t, [4.4, 6.2], .5), point: hold(t, [9.4, 12], .6), cheer: joy });
     raka.mood = t > S.fall[0] && t < 6 ? 'surprised' : 'smile';
     // The hero: to the shelf, under it, up, and over to the middle.
     const lift = smooth(span(t, S.lift)) * (1 - smooth(span(t, S.down)));
@@ -261,15 +251,17 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
     }
     for (const thing of [hero, ...others, tobo, raka, friends, sparkles]) thing.update(d);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, play, toboTap, rakaTap, ...hops, hero, ...others, tobo, raka, friends]) thing.reset();
     sparkles.clear(); next = step = 0; peace = 0; found.fill(null); foundBox.fill(null); now = PLAYS.order[0]; headings.clear(); calm(); update(0);
   }
   calm(); stack(4, 0, 0); tobo.update(0); raka.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
   logo.paste();
+  const film = createPacedFilm({ clock, resetPose, actions: Object.fromEntries(PLAYS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])), tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, WAREHOUSE_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
-  return template.complete({ update, reset, music: MUSIC.warehouse, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.warehouse, tapTargets: [
     { id: 'robot', object: hero.object, hit: hero.hit, cinematic: story.cinematic, onTap: story.onTap },
     ...others.map((robot, i) => ({ id: `robot-${i + 1}`, object: robot.object, hit: robot.hit, onTap: hops[i].onTap })),
     { ...tobo, onTap: toboTap.onTap },
@@ -277,4 +269,5 @@ export function createWarehouseScene({ THREE, scene, audio, reducedMotion = () =
     { id: 'logo-box', object: logo.object, hit: logo.hit, onTap: burst },
     ...friends.targets,
   ].map(toTapTarget) });
+  return Object.assign(done, { watch: film });
 }

@@ -1,4 +1,4 @@
-// The film of this scene (docs/WATCH.md, job-film.js): two villages, the plan, digging, brick by brick, the crane, click, hello neighbour; then flags and a birdhouse.
+// The film of this scene (docs/WATCH.md, core/paced-film.js): two villages, the plan, digging, brick by brick, the crane, click, hello neighbour; then flags and a birdhouse.
 export const BUILDER_FILM = Object.freeze({
   end: 75,
   // [film seconds, seconds of the scene's BUILDER_STEPS]

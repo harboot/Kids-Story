@@ -12,7 +12,7 @@ import { bridgeHeight, createSite, siteGround } from './building-site.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { DIGGER_SEAT, createCrane, createDigger, createMixer } from './machines.js';
 import { BUILDER_FILM } from './builder-watch.js';
-import { createFilmClock, createJobFilm } from './job-film.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { addSky } from './sky.js';
@@ -160,7 +160,7 @@ export function createBuilderScene({ THREE, scene, audio }) {
     driver.travel.sit = 1; driver.object.position.y = -.24; hero.aim = [-1.35, 0, -.25, 0]; sparkles.clear(); next = 0; now = 'gate'; onBridge = false; heading = 1.86; time = 0; showParts(1); bird.visible = false; joining.reset();
     update(0);
   }
-  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(JOBS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, BUILDER_FILM);
+  const film = createPacedFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(JOBS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, BUILDER_FILM);
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);

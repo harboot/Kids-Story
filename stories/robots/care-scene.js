@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
@@ -10,6 +11,7 @@ import { CARE_POSE } from './camera.js';
 import { SEAT, createChild } from './child.js';
 import { createFox } from './fox.js';
 import { FAR } from '../../core/outside.js';
+import { CARE_FILM } from './care-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createKit, lerp } from './props.js';
@@ -35,21 +37,9 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['blink', 'turn', 'sle
   sleep: Object.freeze({ end: 11, hop: [.6, 1.8], asleep: [2.4, 7.4], wake: 7.6, back: [8.6, 9.8] }) });
 const SHOTS = closeUps('friend', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;
-export const CARE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 1.5, 2.5], angle: 2.6, distance: 7.3, height: 2.8 }, // the bus comes, seen from behind the stop
-    { t: 2, look: [0, 1.2, 0], angle: .15, distance: 4.6, height: 2.4 }, // a lonely child
-    { t: 4.2, look: [0, 1.1, .7], angle: .65, distance: 4.6, height: 2.2 }, // clunk
-    { t: 6.4, look: [-.4, 1.1, .5], angle: .2, distance: 5.1, height: 2.6 },
-    { t: 8.2, look: [.8, 1, .1], angle: -.2, distance: 3.6, height: 2 }, // the fox wakes
-    { t: 9.8, look: [.3, 1.2, .1], angle: 0, distance: 3.9, height: 2.2 },
-    { t: 11.6, look: [-.6, 1.2, .1], angle: .2, distance: 4.2, height: 2.4 }, // a pat for Tobo
-  ],
-});
 
-export function createCareScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'friend'), ...CARE_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: careGround, renderScene: scene, intro: CARE_INTRO });
+export function createCareScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'friend'), ...CARE_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: careGround, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x4a5670, hemisphere: [0xfff2e0, 0xa88878, 2.2], sun: { color: 0xffd9a8, intensity: 1.7, position: [-3, 8, 6] } });
   const sound = createStorySound(audio);
@@ -64,7 +54,7 @@ export function createCareScene({ THREE, scene, audio, reducedMotion = () => fal
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 10, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: .4, tint, ...options });
   const hearts = () => sparkle(L.cushion[0], 1.6, L.cushion[1] + .3, 0xff7aa0, 8, { speed: .2, size: .2, life: 1.6 });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  const clock = createFilmClock({ settle: S.settle, onSettle: calm });
   const play = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
   let next = 0, now = PLAYS.order[0];
   const ready = () => clock.settled && !play.active;
@@ -117,7 +107,7 @@ export function createCareScene({ THREE, scene, audio, reducedMotion = () => fal
     }
     tobo.set({ lift: hold(t, [2.8, 4.6], .5), dizzy: hold(t, [4.2, 5.6], .4), cheer: joy, wave: hold(t, [1.9, 2.9], .4) });
     const awake = smooth(span(t, S.wake));
-    fox.set({ open: awake, sleep: 1 - awake, turn: -.6 * hold(t, [8.6, 11], .6), joy: hold(t, [8.4, 12.6], .5) });
+    fox.set({ open: awake * (1 - hold(t, [9.3, 9.33], .06)), sleep: 1 - awake, turn: -.6 * hold(t, [8.6, 11], .6), joy: hold(t, [8.4, 12.6], .5) });
     child.set({ sad: hold(t, [0, 8.2], .8) * (t < 8.6 ? 1 : 0), stroke: hold(t, S.stroke, .8), pat: hold(t, S.pat, .8), smile: hold(t, [S.smile, S.cheer[1]], .5) });
     pat = hold(t, S.pat, .8);
     raka.set({ point: hold(t, [6.6, 8.6], .6), cheer: joy });
@@ -169,18 +159,21 @@ export function createCareScene({ THREE, scene, audio, reducedMotion = () => fal
     for (const thing of [fox, child, tobo, raka, rain, bus, friends, sparkles]) thing.update(d);
     toboHead.position.x = headHome.x + .1 * pat; // Tobo leans its head to the child's hand
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, play, toboTap, rakaTap, childTap, fox, child, tobo, raka, rain, bus, friends]) thing.reset();
     sparkles.clear(); next = pat = 0; now = PLAYS.order[0]; calm(); update(0);
   }
   calm(); fox.update(0); child.update(0); tobo.update(0); raka.update(0); rain.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
+  const film = createPacedFilm({ clock, resetPose, actions: Object.fromEntries(PLAYS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])), tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, CARE_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
-  return template.complete({ update, reset, music: MUSIC.friend, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.friend, tapTargets: [
     { id: 'robot', object: fox.object, hit: fox.hit, cinematic: story.cinematic, onTap: story.onTap },
     { ...child, onTap: childTap.onTap, cinematic: () => (ready() ? CHILD_VIEW : null) },
     { ...tobo, onTap: toboTap.onTap },
     { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     ...friends.targets,
   ].map(toTapTarget) });
+  return Object.assign(done, { watch: film });
 }

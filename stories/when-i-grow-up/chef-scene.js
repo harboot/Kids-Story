@@ -11,7 +11,7 @@ import { MUSIC } from './music.js';
 import { childrenView, createChild, createWorker } from './cast.js';
 import { KITCHEN, createKitchen, kitchenGround } from './kitchen.js';
 import { CHEF_FILM } from './chef-watch.js';
-import { createFilmClock, createJobFilm } from './job-film.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { createDough, createJuggle, createPizza } from './pizza.js';
@@ -130,7 +130,7 @@ export function createChefScene({ THREE, scene, audio }) {
     sparkles.clear(); mum.object.position.y = -.4; grandma.object.scale.setScalar(1.04); grandma.object.position.y = -.36; settled(); next = drawn = heading = time = spin = 0; stirring = 1; now = 'toss';
     update(0);
   }
-  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(TRICKS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, CHEF_FILM);
+  const film = createPacedFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(TRICKS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, CHEF_FILM);
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);

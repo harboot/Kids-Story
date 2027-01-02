@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
@@ -10,6 +11,7 @@ import { FARM_POSE } from './camera.js';
 import { createFarmFriends } from './farm-friends.js';
 import { createFarm } from './farm.js';
 import { FAR } from '../../core/outside.js';
+import { FARM_FILM } from './farm-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { PICKER, RACK, createBed, createBerry, createFarmRobot, createStalk } from './picker.js';
@@ -30,8 +32,8 @@ export const BERRIES = Object.freeze([[-3.6, 0], [-2.7, 1], [-1.8, 1], [-.9, 0],
 /** The three picked in the opening, and the one given to Raka. */
 export const PICKS = Object.freeze([2, 4, 6]);
 export const GIFT = 7;
-const PICK_TIME = 2, FIRST_PICK = 5.6;
-export const FARM_STEPS = Object.freeze({ taste: [.4, 1.6], sour: [1.7, 3.2], drive: [1.6, 3], scan: [3, 4.6], blow: [4.4, 5.6], pick: [FIRST_PICK, FIRST_PICK + PICK_TIME * 3], cheer: [11.8, 13.2], settle: 13.8 });
+const PICK_TIME = 2, FIRST_PICK = 7;
+export const FARM_STEPS = Object.freeze({ taste: [.4, 1.6], sour: [1.7, 3.2], drive: [3, 4.4], scan: [4.4, 6], blow: [5.8, 7], pick: [FIRST_PICK, FIRST_PICK + PICK_TIME * 3], cheer: [13.2, 14.6], settle: 15.2 });
 const S = FARM_STEPS;
 export const RAKA_VIEW = rakaView(L.raka);
 export const farmGround = (x, z) => (z > 1.6 && x > 1.4 && x < 5.2 ? 1.7 : z < -.6 ? 2 : .3);
@@ -40,18 +42,6 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['scan', 'blow', 'give
   give: Object.freeze({ end: 15, pick: [.3, 2.5], out: [2.7, 6], offer: [6, 6.8], hand: [6.9, 8], back: [8.8, 9.4], home: [9.6, 12.9], grow: [13.2, 14.4] }) });
 const SHOTS = closeUps('farm', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;
-export const FARM_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [4.4, 1.3, 2.4], angle: -.35, distance: 4.3, height: 3.4 }, // Tobo tastes a green one
-    { t: 2.6, look: [4.3, 1.3, 2.4], angle: -.3, distance: 4.3, height: 3.4 },
-    { t: 4, look: [-2.4, 1.4, -2.3], angle: .15, distance: 4.6, height: 1.7 }, // the robot looks, seen under the rack
-    { t: 5.8, look: [-1.8, 1.3, -2.1], angle: .35, distance: 3.5, height: 1.7 }, // the soft hand
-    { t: 8.4, look: [0, 1.4, -2.2], angle: .2, distance: 3.8, height: 1.7 },
-    { t: 10.8, look: [1.8, 1.4, -2.2], angle: -.15, distance: 4.5, height: 1.8 },
-    { t: 12.4, look: [1.6, 1.3, -1.4], angle: 0, distance: 6.7, height: 3 },
-  ],
-});
 /** Where a picked berry lies in the basket (slot 0..2), for a robot at [x, z] turned `yaw`. */
 export function basketSpot(slot, x, z, yaw, out = []) {
   const [bx, by, bz] = PICKER.basket, lx = bx + (slot - 1) * .2;
@@ -59,8 +49,8 @@ export function basketSpot(slot, x, z, yaw, out = []) {
   return out;
 }
 
-export function createFarmScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farm'), ...FARM_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: farmGround, renderScene: scene, intro: FARM_INTRO });
+export function createFarmScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'farm'), ...FARM_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: farmGround, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0xbfe4f7, hemisphere: [0xf4fbff, 0xa8c890, 2.3], sun: { color: 0xfff0c8, intensity: 1.9, position: [4, 9, 6] } });
   const sound = createStorySound(audio);
@@ -90,7 +80,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 10, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: .25, tint, ...options });
   const handSpot = new THREE.Vector3(L.raka.x + .15, 1.12, L.raka.z - .42);
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  const clock = createFilmClock({ settle: S.settle, onSettle: calm });
   const play = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
   let next = 0, now = PLAYS.order[0];
   const ready = () => clock.settled && !play.active;
@@ -154,7 +144,7 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     const joy = hold(t, S.cheer, .5);
     placeSour(t);
     tobo.set({ lift: hold(t, [S.taste[0], 2], .4), dizzy: hold(t, S.sour, .4), cheer: joy });
-    raka.set({ giggle: hold(t, [2, 3.6], .5), point: hold(t, [3.6, 5.4], .6), cheer: joy });
+    raka.set({ giggle: hold(t, [2, 3.6], .5), point: hold(t, [5, 6.8], .6), cheer: joy });
     raka.mood = t > 1.8 && t < 3.2 ? 'surprised' : 'smile';
     open(smooth(span(t, S.blow)));
     lights(i => hold(t, [S.scan[0] + i * .13, S.scan[0] + i * .13 + .6], .25));
@@ -227,17 +217,20 @@ export function createFarmScene({ THREE, scene, audio, reducedMotion = () => fal
     }
     for (const thing of [robot, tobo, raka, friends, sparkles]) thing.update(d);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, play, toboTap, rakaTap, robot, tobo, raka, friends]) thing.reset();
     sparkles.clear(); next = 0; now = PLAYS.order[0]; calm(); update(0);
   }
   calm(); lights(() => 1); sour.visible = true; tobo.update(0); raka.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
+  const film = createPacedFilm({ clock, resetPose, actions: Object.fromEntries(PLAYS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])), tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, FARM_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
-  return template.complete({ update, reset, music: MUSIC.farm, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.farm, tapTargets: [
     { id: 'robot', object: robot.object, hit: robot.hit, cinematic: story.cinematic, onTap: story.onTap },
     { ...tobo, onTap: toboTap.onTap },
     { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     ...friends.targets,
   ].map(toTapTarget) });
+  return Object.assign(done, { watch: film });
 }

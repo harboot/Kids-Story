@@ -1,4 +1,4 @@
-// The film of this scene (docs/WATCH.md, job-film.js): the school bell, good morning, a bird out of the board, the volcano, a question; then the book and a butterfly.
+// The film of this scene (docs/WATCH.md, core/paced-film.js): the school bell, good morning, a bird out of the board, the volcano, a question; then the book and a butterfly.
 export const TEACHER_FILM = Object.freeze({
   end: 72,
   // [film seconds, seconds of the scene's TEACHER_STEPS]

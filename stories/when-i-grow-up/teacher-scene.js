@@ -13,7 +13,7 @@ import { createChalk } from './chalk.js';
 import { CLASSROOM, classroomGround, createClassroom } from './classroom.js';
 import { createSpray } from './crops.js';
 import { TEACHER_FILM } from './teacher-watch.js';
-import { createFilmClock, createJobFilm } from './job-film.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
 import { metadata } from './metadata.js';
 import { createJoinIn } from './people.js';
 import { addSky } from './sky.js';
@@ -127,7 +127,7 @@ export function createTeacherScene({ THREE, scene, audio }) {
     sparkles.clear(); settled(); next = pictures = flying = 0; now = 'draw'; heading = -.7; hero.aim = [...CHALK];
     update(0);
   }
-  const film = createJobFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(LESSONS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, TEACHER_FILM);
+  const film = createPacedFilm({ clock, resetPose, actions: { hero: hero.onTap, ...Object.fromEntries(LESSONS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])) }, tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, TEACHER_FILM);
   function reset() { film.reset(); resetPose(); }
   reset();
   mergeRigidParts(THREE, scene);

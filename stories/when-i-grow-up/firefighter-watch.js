@@ -1,4 +1,4 @@
-// The film of this scene (docs/WATCH.md, job-film.js): the bin burns, the bell rings, down the pole, off in the truck, water until the fire is out and a rainbow; only then the cat in the tree (user, 2027-01-02).
+// The film of this scene (docs/WATCH.md, core/paced-film.js): the bin burns, the bell rings, down the pole, off in the truck, water until the fire is out and a rainbow; only then the cat in the tree (user, 2027-01-02).
 export const FIRE_FILM = Object.freeze({
   end: 71,
   // [film seconds, seconds of the scene's FIRE_STEPS]

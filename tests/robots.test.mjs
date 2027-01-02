@@ -10,49 +10,49 @@ import { AR_ARM_CYCLE, AR_ARM_HEIGHT, AR_ARM_STEPS, createArmAR } from '../stori
 import { FACTORY_POSE } from '../stories/robots/camera.js';
 import { CAR } from '../stories/robots/car.js';
 import { BELT, FENCE, HALL } from '../stories/robots/factory.js';
-import { FACTORY_INTRO, FACTORY_LAYOUT as F, FACTORY_STEPS as FS, PLAYS as ARM_PLAYS, PLAY_CINEMATICS as ARM_CINEMATICS, factoryGround } from '../stories/robots/factory-scene.js';
+import { FACTORY_LAYOUT as F, FACTORY_STEPS as FS, PLAYS as ARM_PLAYS, PLAY_CINEMATICS as ARM_CINEMATICS, factoryGround } from '../stories/robots/factory-scene.js';
 import { AR_CARRIER_CYCLE, createCarrierAR } from '../stories/robots/ar-carrier.js';
 import { WAREHOUSE_POSE } from '../stories/robots/camera.js';
 import { CARRIER, POD } from '../stories/robots/carrier.js';
 import { LINE, STORE } from '../stories/robots/warehouse.js';
-import { PLAYS as STORE_PLAYS, PLAY_CINEMATICS as STORE_CINEMATICS, STORED, WAREHOUSE_INTRO, WAREHOUSE_LAYOUT as W, WAREHOUSE_STEPS as WS, warehouseGround } from '../stories/robots/warehouse-scene.js';
-import { CRUMBS, EDGE_STOP, HEAP, HOME_INTRO, HOME_LAYOUT as L, HOME_STEPS as S, PLAYS, PLAY_CINEMATICS, homeGround } from '../stories/robots/home-scene.js';
+import { PLAYS as STORE_PLAYS, PLAY_CINEMATICS as STORE_CINEMATICS, STORED, WAREHOUSE_LAYOUT as W, WAREHOUSE_STEPS as WS, warehouseGround } from '../stories/robots/warehouse-scene.js';
+import { CRUMBS, EDGE_STOP, HEAP, HOME_LAYOUT as L, HOME_STEPS as S, PLAYS, PLAY_CINEMATICS, homeGround } from '../stories/robots/home-scene.js';
 import { RAKA_VIEW as HOME_RAKA } from '../stories/robots/home-scene.js';
 import { RAKA_VIEW as FACTORY_RAKA } from '../stories/robots/factory-scene.js';
 import { RAKA_VIEW as STORE_RAKA } from '../stories/robots/warehouse-scene.js';
 import { AR_FARM_CYCLE, createFarmAR } from '../stories/robots/ar-farm.js';
 import { FARM_POSE } from '../stories/robots/camera.js';
 import { GLASSHOUSE } from '../stories/robots/farm.js';
-import { BERRIES, BERRY_Z, FARM_INTRO, FARM_LAYOUT as G, FARM_STEPS as GS, GIFT, PICKS, PLAYS as FARM_PLAYS, PLAY_CINEMATICS as FARM_CINEMATICS, RAKA_VIEW as FARM_RAKA, basketSpot, farmGround } from '../stories/robots/farm-scene.js';
+import { BERRIES, BERRY_Z, FARM_LAYOUT as G, FARM_STEPS as GS, GIFT, PICKS, PLAYS as FARM_PLAYS, PLAY_CINEMATICS as FARM_CINEMATICS, RAKA_VIEW as FARM_RAKA, basketSpot, farmGround } from '../stories/robots/farm-scene.js';
 import { BED, PICKER } from '../stories/robots/picker.js';
 import { ERRANDS } from '../stories/robots/errands.js';
 import { AR_DRONE_CYCLE, createDroneAR } from '../stories/robots/ar-drone.js';
 import { DRONE_POSE } from '../stories/robots/camera.js';
-import { CLOUDS, DRONE_INTRO, DRONE_LAYOUT as D, DRONE_STEPS as DS, PLAYS as DRONE_PLAYS, PLAY_CINEMATICS as DRONE_CINEMATICS, RAKA_VIEW as DRONE_RAKA, droneGround } from '../stories/robots/drone-scene.js';
+import { CLOUDS, DRONE_LAYOUT as D, DRONE_STEPS as DS, PLAYS as DRONE_PLAYS, PLAY_CINEMATICS as DRONE_CINEMATICS, RAKA_VIEW as DRONE_RAKA, droneGround } from '../stories/robots/drone-scene.js';
 import { PAD, VALLEY, valleyHeight } from '../stories/robots/valley.js';
 import { AR_FOX_CYCLE, createFoxAR } from '../stories/robots/ar-fox.js';
 import { CARE_POSE } from '../stories/robots/camera.js';
-import { CARE_INTRO, CARE_LAYOUT as C, CARE_STEPS as CS, CHILD_VIEW, PLAYS as CARE_PLAYS, PLAY_CINEMATICS as CARE_CINEMATICS, RAKA_VIEW as CARE_RAKA, careGround } from '../stories/robots/care-scene.js';
+import { CARE_LAYOUT as C, CARE_STEPS as CS, CHILD_VIEW, PLAYS as CARE_PLAYS, PLAY_CINEMATICS as CARE_CINEMATICS, RAKA_VIEW as CARE_RAKA, careGround } from '../stories/robots/care-scene.js';
 import { STOP } from '../stories/robots/busstop.js';
 import { AR_ROV_CYCLE, createRovAR } from '../stories/robots/ar-rov.js';
 import { OCEAN_POSE } from '../stories/robots/camera.js';
-import { OCEAN_INTRO, OCEAN_LAYOUT as O, OCEAN_STEPS as OS, PLAYS as SEA_PLAYS, PLAY_CINEMATICS as SEA_CINEMATICS, RAKA_VIEW as SEA_RAKA, oceanGround } from '../stories/robots/ocean-scene.js';
+import { OCEAN_LAYOUT as O, OCEAN_STEPS as OS, PLAYS as SEA_PLAYS, PLAY_CINEMATICS as SEA_CINEMATICS, RAKA_VIEW as SEA_RAKA, oceanGround } from '../stories/robots/ocean-scene.js';
 import { ROV } from '../stories/robots/rov.js';
 import { SEA } from '../stories/robots/sea.js';
 import { FISH, JELLIES } from '../stories/robots/sea-life.js';
 import { AR_SNAKE_CYCLE, createSnakeAR } from '../stories/robots/ar-snake.js';
 import { RESCUE_POSE } from '../stories/robots/camera.js';
-import { PLAYS as YARD_PLAYS, PLAY_CINEMATICS as YARD_CINEMATICS, RAKA_VIEW as YARD_RAKA, RESCUE_INTRO, RESCUE_LAYOUT as R, RESCUE_STEPS as RS, rescueGround } from '../stories/robots/rescue-scene.js';
+import { PLAYS as YARD_PLAYS, PLAY_CINEMATICS as YARD_CINEMATICS, RAKA_VIEW as YARD_RAKA, RESCUE_LAYOUT as R, RESCUE_STEPS as RS, rescueGround } from '../stories/robots/rescue-scene.js';
 import { GAP, PIPES, POLE, YARD } from '../stories/robots/ruins.js';
 import { SNAKE } from '../stories/robots/snake.js';
 import { AR_ROVER_CYCLE, createRoverAR } from '../stories/robots/ar-rover.js';
 import { MARS_POSE } from '../stories/robots/camera.js';
-import { MARS_INTRO, MARS_LAYOUT as M, MARS_STEPS as MS, PLAYS as RED_PLAYS, PLAY_CINEMATICS as RED_CINEMATICS, RAKA_VIEW as RED_RAKA, marsGround } from '../stories/robots/mars-scene.js';
+import { MARS_LAYOUT as M, MARS_STEPS as MS, PLAYS as RED_PLAYS, PLAY_CINEMATICS as RED_CINEMATICS, RAKA_VIEW as RED_RAKA, marsGround } from '../stories/robots/mars-scene.js';
 import { EARTH, MARS, PIT, marsHeight } from '../stories/robots/mars.js';
 import { ROVER } from '../stories/robots/rover.js';
 import { AR_WALKER_CYCLE, createWalkerAR } from '../stories/robots/ar-walker.js';
 import { FESTIVAL_POSE } from '../stories/robots/camera.js';
-import { FESTIVAL_INTRO, FESTIVAL_LAYOUT as V, FESTIVAL_STEPS as VS, GUESTS, PLAYS as FUN_PLAYS, PLAY_CINEMATICS as FUN_CINEMATICS, RAKA_VIEW as FUN_RAKA, festivalGround } from '../stories/robots/festival-scene.js';
+import { FESTIVAL_LAYOUT as V, FESTIVAL_STEPS as VS, GUESTS, PLAYS as FUN_PLAYS, PLAY_CINEMATICS as FUN_CINEMATICS, RAKA_VIEW as FUN_RAKA, festivalGround } from '../stories/robots/festival-scene.js';
 import { VISITORS } from '../stories/robots/crowd.js';
 import { STAGE } from '../stories/robots/festival.js';
 import { BANK, WATER, groundHeight, riverZ } from '../stories/robots/river.js';
@@ -63,6 +63,12 @@ import { DECK, ROOM } from '../stories/robots/room.js';
 import { PORTRAIT_SCALE, assertCameraClear, buildScene, checkBandMusic, checkColorMerge, checkMergeSafety, checkScaleAndTempo, measureScene } from './helpers/story-checks.mjs';
 
 // "Meet the Robots" (stories/robots/SCENES.md).
+/** Scenes open ready to play; their story is told by the film. One frame of a scene, and of its film while that plays. */
+const frame = (scene, dt = 1 / 60) => { if (scene.watch.playing) scene.watch.update(dt); scene.update(dt); };
+/** Plays the film up to a second of the scene's own story (its `*_STEPS`). */
+const storyTo = (scene, second) => { if (!scene.watch.playing) scene.watch.start(); while (scene.watch.storyTime < second) frame(scene); };
+/** `check` runs on every frame of the whole film; then the scene is ready to play. */
+const wholeFilm = (scene, watch) => { scene.watch.start(); watch(scene.watch.duration); scene.reset(); };
 checkScaleAndTempo(story, { retap: true, scenery: /^(jar|lamp|plant|clock|chair|blocks|ball|button|toolbox|crate|beacon|gears|scanner|cart|parcels|fan|screen|can|hive|barrow|sprinkler|scarecrow|windmill|boat|sheep|flag|kite|lamp|blocks|horse|easel|ball|chest|anchor|coral|clam|turtle|tree|barrel|truck|pond|lantern|spire|crater|devil|globe|console|speaker|balloons|drum|cake|trophy)$/ });
 checkMergeSafety(story);
 checkColorMerge(story, 'home');
@@ -82,22 +88,22 @@ test('a learning story with AR in every scene', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`home: the cameras stay inside the room (scale ${scale})`, () => {
-  for (const plan of [HOME_INTRO, ...Object.values(PLAY_CINEMATICS)]) assertCameraClear(plan, homeGround, ROOM.front + 5, scale, HOME_POSE);
+  for (const plan of [...Object.values(PLAY_CINEMATICS)]) assertCameraClear(plan, homeGround, ROOM.front + 5, scale, HOME_POSE);
 });
 
 function open() {
   const { loader, scene } = buildScene(story.load().sceneFactories, 0), find = name => scene.scene.getObjectByName(name);
   const matrix = new THREE.Matrix4();
   const crumbs = () => CRUMBS.filter((_, i) => { find('Crumbs').getMatrixAt(i, matrix); return Math.abs(matrix.elements[0]) + Math.abs(matrix.elements[1]) + Math.abs(matrix.elements[2]) > .01; }).length;
-  return { loader, scene, find, crumbs, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); } };
+  return { loader, scene, find, crumbs, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) frame(scene); } };
 }
 
 test('home: Tobo wakes, the crumbs fly, the robot eats every one and docks; twice', () => {
   const b = open(), robot = b.find('Vacuum robot');
   for (let play = 0; play < 2; play++) {
-    b.run(1); assert.equal(b.crumbs(), 0);
-    b.run(S.fly[1] - 1 + .1); assert.equal(b.crumbs(), CRUMBS.length, 'all over the floor');
-    b.run(S.settle - .2 - S.fly[1] - .1); assert.equal(b.crumbs(), 0, 'all eaten');
+    storyTo(b.scene, 1); assert.equal(b.crumbs(), 0);
+    storyTo(b.scene, S.fly[1] + .1); assert.equal(b.crumbs(), CRUMBS.length, 'all over the floor');
+    storyTo(b.scene, S.settle - .2); assert.equal(b.crumbs(), 0, 'all eaten');
     assert.ok(Math.hypot(robot.position.x - L.rest.x, robot.position.z - L.rest.z) < .05, 'home again');
     b.run(.5); b.scene.reset();
   }
@@ -107,8 +113,9 @@ test('home: Tobo wakes, the crumbs fly, the robot eats every one and docks; twic
 
 test('home: trail, chair and edge take turns; the robot never leaves the deck and nothing leaps', () => {
   const b = open(), hero = b.target('robot'), robot = b.find('Vacuum robot');
-  assert.equal(hero.cinematic(), null, 'not during the opening');
-  b.run(S.settle + 1);
+  b.scene.watch.start(); b.run(1);
+  assert.equal(hero.cinematic(), null, 'not during the film');
+  b.scene.reset(); b.run(1);
   for (const name of [...PLAYS.order, PLAYS.order[0]]) {
     assert.equal(hero.cinematic(), PLAY_CINEMATICS[name]); hero.onTap({});
     let high = 0, far = 0, last = robot.position.clone(), edge = false;
@@ -127,7 +134,7 @@ test('home: trail, chair and edge take turns; the robot never leaves the deck an
 
 test('home: Miko hops on the robot for a ride and both come back', () => {
   const b = open(), cat = b.find('Miko'), robot = b.find('Vacuum robot');
-  b.run(S.settle + 1); b.target('cat').onTap({});
+  b.run(1); b.target('cat').onTap({});
   let high = 0, carried = 0, last = robot.position.clone();
   for (let i = 0; i < 11 * 60; i++) { b.scene.update(1 / 60); assert.ok(robot.position.distanceTo(last) < .2); last = robot.position.clone(); high = Math.max(high, cat.position.y); if (cat.position.y > .5 && Math.hypot(cat.position.x - last.x, cat.position.z - last.z) < .05) carried++; }
   assert.ok(high > .6 && carried > 120);
@@ -148,10 +155,10 @@ function assertClear({ x, y, z }, when) {
   if (x - BODY < DECK.right - .05 && z - BODY < DECK.ramp && z + BODY > DECK.back) assert.ok(x > -6.1 && x < -5.4, `${when}: through the deck's side at ${x.toFixed(2)}, ${z.toFixed(2)}`);
 }
 
-test('home: the robot goes through nothing, in the opening, its games and Miko\'s ride', () => {
+test('home: the robot goes through nothing, in the film, its games and Miko\'s ride', () => {
   const b = open(), robot = b.find('Vacuum robot');
-  const watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) { b.scene.update(1 / 60); assertClear(robot.position, `${when} ${(i / 60).toFixed(1)}`); } };
-  watch(S.settle + 1, 'opening');
+  const watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) { frame(b.scene); assertClear(robot.position, `${when} ${(i / 60).toFixed(1)}`); } };
+  wholeFilm(b.scene, seconds => watch(seconds, 'film'));
   for (const name of PLAYS.order) { b.target('robot').onTap({}); watch(PLAY_CINEMATICS[name].duration + 1, name); }
   b.target('cat').onTap({}); watch(13, 'ride');
   b.loader.unload();
@@ -159,7 +166,7 @@ test('home: the robot goes through nothing, in the opening, its games and Miko\'
 
 test('home: the crumbs fall in front of Tobo, where his broom is', () => {
   const b = open();
-  b.run(S.sweep[0] + .5); b.scene.scene.updateMatrixWorld(true);
+  storyTo(b.scene, S.sweep[0] + .5); b.scene.scene.updateMatrixWorld(true);
   const tip = b.find('Tobo').getObjectByName('Tobo left arm').getObjectByName('Tobo hand').localToWorld(new THREE.Vector3(0, -.24, .14));
   assert.ok(Math.hypot(tip.x - HEAP[0], tip.z - HEAP[1]) < .7, `broom at ${tip.x.toFixed(2)}, ${tip.z.toFixed(2)}`);
   assert.ok(Math.hypot(L.tobo.x - L.raka.x, L.tobo.z - L.raka.z) < 1.8, 'Tobo beside Raka');
@@ -183,7 +190,7 @@ test('home AR: a robot 35 cm across drives a round, eats the crumbs and docks', 
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`factory: the cameras stay in the hall, clear of the arm and the car (scale ${scale})`, () => {
-  for (const plan of [FACTORY_INTRO, ...Object.values(ARM_CINEMATICS)]) assertCameraClear(plan, factoryGround, HALL.front + 6, scale, FACTORY_POSE);
+  for (const plan of [...Object.values(ARM_CINEMATICS)]) assertCameraClear(plan, factoryGround, HALL.front + 6, scale, FACTORY_POSE);
 });
 
 /** Points along the arm's links, wrist and tool, and across the door, in the world. */
@@ -196,7 +203,7 @@ function armPoints(find) {
 
 function openFactory() {
   const { loader, scene } = buildScene(story.load().sceneFactories, 1), find = name => scene.scene.getObjectByName(name);
-  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); } };
+  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) frame(scene); } };
 }
 
 test('factory: nothing goes through the car, and visitors stay behind the fence', () => {
@@ -210,7 +217,7 @@ test('factory: nothing goes through the car, and visitors stay behind the fence'
     assert.ok(new THREE.Box3().setFromObject(b.find('Tobo body'), true).min.y > -.03, `${when}: Tobo in the floor`);
   };
   const watch = (seconds, name) => { for (let i = 0; i < seconds * 30; i++) { b.run(1 / 30); check(`${name} ${(i / 30).toFixed(2)}`); } };
-  watch(FS.settle + 1, 'opening');
+  wholeFilm(b.scene, seconds => watch(seconds, 'film'));
   for (const name of ARM_PLAYS.order) { assert.equal(b.target('robot').cinematic(), ARM_CINEMATICS[name]); b.target('robot').onTap({}); watch(ARM_CINEMATICS[name].duration + .5, name); }
   b.loader.unload();
 });
@@ -219,9 +226,9 @@ test('factory: the car rolls in, Tobo tips over, the arm puts the door on; twice
   const b = openFactory(), car = b.find('Car'), door = b.find('Car door'), tobo = b.find('Tobo');
   const fitted = () => Math.hypot(door.position.x - F.car.x - .1, door.position.z - F.car.z - .94) < .02;
   for (let play = 0; play < 2; play++) {
-    b.run(.2); assert.ok(car.position.x < -5 && !fitted());
-    b.run(FS.tip[1]); assert.ok(Math.abs(car.position.x) < .01 && tobo.rotation.x < -.7, 'over he goes');
-    b.run(FS.settle - FS.tip[1]); assert.ok(fitted() && Math.abs(tobo.rotation.x) < .01);
+    storyTo(b.scene, .2); assert.ok(car.position.x < -5 && !fitted());
+    storyTo(b.scene, FS.tip[1] + .2); assert.ok(Math.abs(car.position.x) < .01 && tobo.rotation.x < -.7, 'over he goes');
+    storyTo(b.scene, FS.settle); assert.ok(fitted() && Math.abs(tobo.rotation.x) < .01);
     b.scene.reset();
   }
   const { meshes, triangles } = measureScene(b.scene.scene); assert.ok(meshes < 700 && triangles < 500000, `${meshes} meshes, ${triangles} triangles`);
@@ -240,12 +247,12 @@ test('factory AR: the arm, about 60 cm tall, lifts its door and puts it back', (
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`warehouse: the cameras stay in the hall, above the shelves (scale ${scale})`, () => {
-  for (const plan of [WAREHOUSE_INTRO, ...Object.values(STORE_CINEMATICS)]) assertCameraClear(plan, warehouseGround, STORE.front + 8, scale, WAREHOUSE_POSE);
+  for (const plan of [...Object.values(STORE_CINEMATICS)]) assertCameraClear(plan, warehouseGround, STORE.front + 8, scale, WAREHOUSE_POSE);
 });
 
 function openStore() {
   const { loader, scene } = buildScene(story.load().sceneFactories, 2), find = name => scene.scene.getObjectByName(name);
-  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) scene.update(1 / 60); } };
+  return { loader, scene, find, target: id => scene.tapTargets.find(entry => entry.id === id), run(seconds) { for (let i = 0; i < Math.round(seconds * 60); i++) frame(scene); } };
 }
 /** Nothing through anything: robots with robots, shelves' legs and visitors; shelves with shelves. */
 function assertStoreClear(find, when) {
@@ -260,10 +267,10 @@ function assertStoreClear(find, when) {
   });
 }
 
-test('warehouse: no robot or shelf goes through anything, in the opening and the games', () => {
+test('warehouse: no robot or shelf goes through anything, in the film and the games', () => {
   const b = openStore();
-  const watch = (seconds, name) => { for (let i = 0; i < seconds * 60; i++) { b.scene.update(1 / 60); assertStoreClear(b.find, `${name} ${(i / 60).toFixed(2)}`); } };
-  watch(WS.settle + 1, 'opening');
+  const watch = (seconds, name) => { for (let i = 0; i < seconds * 60; i++) { frame(b.scene); assertStoreClear(b.find, `${name} ${(i / 60).toFixed(2)}`); } };
+  wholeFilm(b.scene, seconds => watch(seconds, 'film'));
   for (const name of STORE_PLAYS.order) { assert.equal(b.target('robot').cinematic(), STORE_CINEMATICS[name]); b.target('robot').onTap({}); watch(STORE_CINEMATICS[name].duration + .5, name); }
   b.loader.unload();
 });
@@ -271,8 +278,8 @@ test('warehouse: no robot or shelf goes through anything, in the opening and the
 test('warehouse: the robot fetches the shelf and the present comes to Raka; twice', () => {
   const b = openStore(), pod = b.find('Gift pod'), gift = b.find('Gift');
   for (let play = 0; play < 2; play++) {
-    b.run(1); assert.ok(Math.hypot(pod.position.x - W.shelf[0], pod.position.z - W.shelf[1]) < .01);
-    b.run(WS.settle); assert.ok(Math.hypot(pod.position.x - W.stage[0], pod.position.z - W.stage[1]) < .01 && pod.position.y < .01);
+    storyTo(b.scene, 1); assert.ok(Math.hypot(pod.position.x - W.shelf[0], pod.position.z - W.shelf[1]) < .01);
+    storyTo(b.scene, WS.settle); assert.ok(Math.hypot(pod.position.x - W.stage[0], pod.position.z - W.stage[1]) < .01 && pod.position.y < .01);
     assert.ok(Math.hypot(gift.position.x - W.gift[0], gift.position.z - W.gift[1]) < .01 && gift.position.y < .01);
     b.scene.reset();
   }
@@ -292,12 +299,12 @@ test('warehouse AR: a 40 cm shelf is carried round and set down again', () => {
   assert.ok(far > 2 && high > .1 && pod.position.distanceTo(home) < .01);
 });
 
-test('a tap on Raka brings the camera to him, once the opening is over', () => {
+test('a tap on Raka brings the camera to him, but not during the film', () => {
   for (const [index, view, ground, pose, far] of [[0, HOME_RAKA, homeGround, HOME_POSE, ROOM.front + 8], [1, FACTORY_RAKA, factoryGround, FACTORY_POSE, HALL.front + 8], [2, STORE_RAKA, warehouseGround, WAREHOUSE_POSE, STORE.front + 8], [3, FARM_RAKA, farmGround, FARM_POSE, GLASSHOUSE.front + 8], [4, DRONE_RAKA, droneGround, DRONE_POSE, VALLEY.front + 14], [5, CARE_RAKA, careGround, CARE_POSE, STOP.front + 8], [6, SEA_RAKA, oceanGround, OCEAN_POSE, SEA.front + 20], [7, YARD_RAKA, rescueGround, RESCUE_POSE, YARD.front + 13], [8, RED_RAKA, marsGround, MARS_POSE, MARS.front + 12], [9, FUN_RAKA, festivalGround, FESTIVAL_POSE, STAGE.front + 16]]) {
     for (const scale of [1, PORTRAIT_SCALE]) assertCameraClear(view, ground, far, scale, pose);
     const { loader, scene } = buildScene(story.load().sceneFactories, index), raka = scene.tapTargets.find(entry => entry.id === 'raka'), at = scene.scene.getObjectByName('Raka').position;
-    assert.equal(raka.cinematic(), null); // the opening still runs
-    for (let i = 0; i < 60 * 20; i++) scene.update(1 / 60);
+    scene.watch.start(); frame(scene); assert.equal(raka.cinematic(), null);
+    scene.reset(); for (let i = 0; i < 60; i++) frame(scene);
     assert.equal(raka.cinematic(), view);
     assert.ok(Math.hypot(view.keys[0].look[0] - at.x, view.keys[0].look[2] - at.z) < .01);
     loader.unload();
@@ -305,7 +312,7 @@ test('a tap on Raka brings the camera to him, once the opening is over', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`farm: the cameras stay in the greenhouse (scale ${scale})`, () => {
-  for (const plan of [FARM_INTRO, ...Object.values(FARM_CINEMATICS)]) assertCameraClear(plan, farmGround, GLASSHOUSE.front + 8, scale, FARM_POSE);
+  for (const plan of [...Object.values(FARM_CINEMATICS)]) assertCameraClear(plan, farmGround, GLASSHOUSE.front + 8, scale, FARM_POSE);
 });
 
 test('farm: only ripe berries are picked, the robot goes through nothing, and Raka gets one', () => {
@@ -313,7 +320,7 @@ test('farm: only ripe berries are picked, the robot goes through nothing, and Ra
   const robot = find('Farm robot'), target = id => scene.tapTargets.find(entry => entry.id === id), back = G.bed[1] - .15, end = 4.7;
   for (const i of [...PICKS, GIFT]) assert.equal(BERRIES[i][1], 1, `berry ${i} is ripe`);
   const watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) {
-    scene.update(1 / 60);
+    frame(scene);
     const { x, z } = robot.position, yaw = robot.rotation.y;
     for (const [lx, lz] of [[-PICKER.half, -PICKER.back], [PICKER.half, -PICKER.back], [-PICKER.half, PICKER.front], [PICKER.half, PICKER.front]]) {
       const px = x + lx * Math.cos(yaw) + lz * Math.sin(yaw), pz = z - lx * Math.sin(yaw) + lz * Math.cos(yaw);
@@ -322,7 +329,7 @@ test('farm: only ripe berries are picked, the robot goes through nothing, and Ra
     }
   } };
   const inBasket = () => PICKS.forEach((i, slot) => { const [bx, , bz] = basketSpot(slot, robot.position.x, robot.position.z, robot.rotation.y), at = find(`Berry ${i + 1}`).position; assert.ok(Math.hypot(at.x - bx, at.z - bz) < .01, `berry ${i + 1} in the basket`); });
-  watch(GS.settle + 1, 'opening'); inBasket();
+  wholeFilm(scene, seconds => watch(seconds, 'film')); inBasket();
   for (let round = 0; round < 2; round++) for (const name of FARM_PLAYS.order) {
     assert.equal(target('robot').cinematic(), FARM_CINEMATICS[name]); target('robot').onTap({}); watch(FARM_CINEMATICS[name].duration + .5, name); inBasket();
     BERRIES.forEach(([x], i) => { const at = find(`Berry ${i + 1}`).position; if (!PICKS.includes(i)) assert.ok(Math.hypot(at.x - x, at.z - BERRY_Z) < .01, `${name}: berry ${i + 1} on its plant`); });
@@ -339,7 +346,7 @@ test('farm AR: the robot picks three berries and they grow again', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`drone: the cameras stay above the valley (scale ${scale})`, () => {
-  for (const plan of [DRONE_INTRO, ...Object.values(DRONE_CINEMATICS)]) assertCameraClear(plan, droneGround, VALLEY.front + 14, scale, DRONE_POSE);
+  for (const plan of [...Object.values(DRONE_CINEMATICS)]) assertCameraClear(plan, droneGround, VALLEY.front + 14, scale, DRONE_POSE);
 });
 
 test('friend: the camera stays near the fox and turns all the way round under the roof', () => {
@@ -463,7 +470,7 @@ test('drone: it flies over the hills without touching anything and the box reach
   const { loader, scene } = buildScene(story.load().sceneFactories, 4), find = name => scene.scene.getObjectByName(name);
   const drone = find('Drone'), box = find('Parcel'), target = id => scene.tapTargets.find(entry => entry.id === id);
   const watch = (seconds, when) => { let last = null; for (let i = 0; i < seconds * 60; i++) {
-    scene.update(1 / 60);
+    frame(scene);
     const p = drone.position, label = `${when} ${(i / 60).toFixed(2)}: ${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}`;
     if (last) assert.ok(p.distanceTo(last) < .25, `${label} jumps`); last = p.clone();
     assert.ok(p.y >= 0 && p.y >= valleyHeight(p.x, p.z), `${label} in a hill`);
@@ -471,7 +478,7 @@ test('drone: it flies over the hills without touching anything and the box reach
   } };
   const atClinic = () => assert.ok(Math.hypot(box.position.x - D.drop[0], box.position.z - D.drop[1]) < .01 && box.position.y < .1 && box.visible);
   const atHome = () => assert.ok(Math.hypot(drone.position.x - PAD[0], drone.position.z - PAD[1]) < .01 && drone.position.y < .1);
-  watch(DS.settle + 1, 'opening'); atClinic(); atHome();
+  wholeFilm(scene, seconds => watch(seconds, 'film')); atClinic(); atHome();
   for (const name of DRONE_PLAYS.order) { assert.equal(target('robot').cinematic(), DRONE_CINEMATICS[name]); target('robot').onTap({}); watch(DRONE_CINEMATICS[name].duration + .5, name); atClinic(); atHome(); }
   loader.unload();
 });
@@ -485,22 +492,22 @@ test('drone AR: the drone alone takes off and lands', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`friend: the cameras stay at the bus stop (scale ${scale})`, () => {
-  for (const plan of [CARE_INTRO, CHILD_VIEW, ...Object.values(CARE_CINEMATICS)]) assertCameraClear(plan, careGround, STOP.front + 9, scale, CARE_POSE);
+  for (const plan of [CHILD_VIEW, ...Object.values(CARE_CINEMATICS)]) assertCameraClear(plan, careGround, STOP.front + 9, scale, CARE_POSE);
 });
 
 test('friend: Tobo goes through nothing, the fox hops into the lap and back, and a tap on the child comes close', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 5), find = name => scene.scene.getObjectByName(name);
   const tobo = find('Tobo'), fox = find('Fox'), target = id => scene.tapTargets.find(entry => entry.id === id);
   const watch = (seconds, when) => { let lap = false; for (let i = 0; i < seconds * 60; i++) {
-    scene.update(1 / 60);
+    frame(scene);
     const { x, z } = tobo.position, label = `${when} ${(i / 60).toFixed(2)}: Tobo at ${x.toFixed(2)}, ${z.toFixed(2)}`;
     assert.ok(Math.hypot(x - C.child.x, z - C.child.z) > 1.05, `${label} in the child`);
     assert.ok(Math.hypot(x - C.cushion[0], z - C.cushion[1]) > 1.1, `${label} in the cushion`);
     assert.ok(Math.hypot(x - C.raka.x, z - C.raka.z) > 1, `${label} in Raka`);
     lap ||= Math.hypot(fox.position.x - C.lap[0], fox.position.z - C.lap[2]) < .01;
   } return lap; };
-  assert.equal(target('child').cinematic(), null);
-  watch(CS.settle + 1.5, 'opening');
+  scene.watch.start(); frame(scene); assert.equal(target('child').cinematic(), null);
+  wholeFilm(scene, seconds => watch(seconds, 'film'));
   assert.equal(target('child').cinematic(), CHILD_VIEW);
   for (const name of CARE_PLAYS.order) { assert.equal(target('robot').cinematic(), CARE_CINEMATICS[name]); target('robot').onTap({}); assert.equal(watch(CARE_CINEMATICS[name].duration + .5, name), name === 'sleep'); assert.ok(Math.hypot(fox.position.x - C.cushion[0], fox.position.z - C.cushion[1]) < .01); }
   loader.unload();
@@ -515,7 +522,7 @@ test('friend AR: the fox wakes and dozes again', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`ocean: the cameras stay clear of the boat and the seabed (scale ${scale})`, () => {
-  for (const plan of [OCEAN_INTRO, ...Object.values(SEA_CINEMATICS)]) assertCameraClear(plan, oceanGround, SEA.front + 18, scale, OCEAN_POSE);
+  for (const plan of [...Object.values(SEA_CINEMATICS)]) assertCameraClear(plan, oceanGround, SEA.front + 18, scale, OCEAN_POSE);
 });
 
 test('ocean: only the robot dives, it touches nothing, and the shell goes back to its place', () => {
@@ -523,7 +530,7 @@ test('ocean: only the robot dives, it touches nothing, and the shell goes back t
   const rov = find('Diver'), shell = find('Shell'), target = id => scene.tapTargets.find(entry => entry.id === id);
   const creatures = [...JELLIES.map((_, i) => `Jellyfish ${i + 1}`), ...FISH.map((_, i) => `Fish ${i + 1}`)];
   const watch = (seconds, when) => { let last = null, lifted = 0; for (let i = 0; i < seconds * 60; i++) {
-    scene.update(1 / 60);
+    frame(scene);
     const p = rov.position, label = `${when} ${(i / 60).toFixed(2)}`;
     if (last) assert.ok(p.distanceTo(last) < .12, `${label} jumps`); last = p.clone();
     assert.ok(p.y - ROV.under > .3 && p.y + ROV.top < SEA.surface, `${label}: robot at ${p.y.toFixed(2)}`);
@@ -533,7 +540,7 @@ test('ocean: only the robot dives, it touches nothing, and the shell goes back t
     lifted = Math.max(lifted, shell.position.y);
   } return lifted; };
   const home = () => { assert.ok(Math.hypot(rov.position.x - O.home[0], rov.position.y - O.home[1], rov.position.z - O.home[2]) < .01); assert.ok(Math.hypot(shell.position.x - O.shell[0], shell.position.z - O.shell[1]) < .01 && shell.position.y < .2); };
-  watch(OS.settle + 1, 'opening'); home();
+  wholeFilm(scene, seconds => watch(seconds, 'film')); home();
   for (const name of SEA_PLAYS.order) { assert.equal(target('robot').cinematic(), SEA_CINEMATICS[name]); target('robot').onTap({}); const lifted = watch(SEA_CINEMATICS[name].duration + .5, name); if (name === 'shell') assert.ok(lifted > .5, 'the shell is lifted'); home(); }
   loader.unload();
 });
@@ -547,7 +554,7 @@ test('ocean AR: the robot picks the shell up and puts it back', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`rescue: the cameras stay above the yard (scale ${scale})`, () => {
-  for (const plan of [RESCUE_INTRO, ...Object.values(YARD_CINEMATICS)]) assertCameraClear(plan, rescueGround, YARD.front + 12, scale, RESCUE_POSE);
+  for (const plan of [...Object.values(YARD_CINEMATICS)]) assertCameraClear(plan, rescueGround, YARD.front + 12, scale, RESCUE_POSE);
 });
 
 test('rescue: the snake and the others go through nothing, and the kitten comes out', () => {
@@ -555,7 +562,7 @@ test('rescue: the snake and the others go through nothing, and the kitten comes 
   const parts = Array.from({ length: SNAKE.parts }, (_, i) => find(`Snake part ${i + 1}`)), kitten = find('Kitten'), tobo = find('Tobo'), beam = find('Gap beam');
   const target = id => scene.tapTargets.find(entry => entry.id === id), side = SNAKE.radius;
   const watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) {
-    scene.update(1 / 60);
+    frame(scene);
     const label = `${when} ${(i / 60).toFixed(2)}`;
     parts.forEach((part, k) => {
       const { x, y, z } = part.position, here = `${label}: ring ${k + 1} at ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`;
@@ -567,9 +574,9 @@ test('rescue: the snake and the others go through nothing, and the kitten comes 
     });
     const k = kitten.position;
     if (Math.abs(k.z - GAP.z) < .25) assert.ok(Math.abs(k.x) < .35 && beam.position.y > .8, `${label}: the kitten in the wall`);
-    if (when === 'opening' && Math.abs(tobo.position.x) < 1.4) assert.ok(tobo.position.z > GAP.z + .5, `${label}: Tobo in the shed`);
+    if (when === 'film' && Math.abs(tobo.position.x) < 1.4) assert.ok(tobo.position.z > GAP.z + .5, `${label}: Tobo in the shed`);
   } };
-  watch(RS.settle + 1, 'opening');
+  wholeFilm(scene, seconds => watch(seconds, 'film'));
   assert.ok(Math.hypot(kitten.position.x - R.safe[0], kitten.position.z - R.safe[1]) < .01);
   for (const name of YARD_PLAYS.order) { assert.equal(target('robot').cinematic(), YARD_CINEMATICS[name]); target('robot').onTap({}); watch(YARD_CINEMATICS[name].duration + .5, name); }
   loader.unload();
@@ -583,7 +590,7 @@ test('rescue AR: the snake slithers round its post', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`mars: the cameras stay above the sand and the control room (scale ${scale})`, () => {
-  for (const plan of [MARS_INTRO, ...Object.values(RED_CINEMATICS)]) assertCameraClear(plan, marsGround, MARS.front + 16, scale, MARS_POSE);
+  for (const plan of [...Object.values(RED_CINEMATICS)]) assertCameraClear(plan, marsGround, MARS.front + 16, scale, MARS_POSE);
 });
 
 test('mars: Raka and Tobo face the working robot, with their screen behind them', () => {
@@ -602,14 +609,14 @@ test('mars: only the robot is on Mars; Raka and Tobo stay on Earth', () => {
   const { loader, scene } = buildScene(story.load().sceneFactories, 8), find = name => scene.scene.getObjectByName(name);
   const rover = find('Rover'), drill = find('Rover drill'), target = id => scene.tapTargets.find(entry => entry.id === id);
   const watch = (seconds, when) => { let far = 0; for (let i = 0; i < seconds * 60; i++) {
-    scene.update(1 / 60);
+    frame(scene);
     const label = `${when} ${(i / 60).toFixed(2)}`;
     assert.ok(rover.position.x >= M.home[0] - .01 && rover.position.x < MARS.half - ROVER.back, `${label}: the robot at ${rover.position.x}`);
     assert.ok(drill.position.y >= ROVER.down - .001, `${label}: the drill through the rock`);
     for (const who of ['Raka', 'Tobo']) { const p = find(who).position; assert.ok(Math.abs(p.x - EARTH.x) < EARTH.halfX && Math.abs(p.z - EARTH.z) < EARTH.halfZ, `${who} stays on Earth`); }
     far = Math.max(far, rover.position.x);
   } return far; };
-  watch(MS.settle + 1, 'opening');
+  wholeFilm(scene, seconds => watch(seconds, 'film'));
   assert.ok(Math.abs(rover.position.x - M.home[0]) < .01 && find('Screen photo').visible && !find('Dream Tobo').visible);
   for (const name of RED_PLAYS.order) { assert.equal(target('robot').cinematic(), RED_CINEMATICS[name]); target('robot').onTap({}); const far = watch(RED_CINEMATICS[name].duration + .5, name); if (name === 'tracks') assert.ok(far > 6); }
   loader.unload();
@@ -624,7 +631,7 @@ test('mars AR: the robot drills, stows a tube and rolls back', () => {
 });
 
 for (const scale of [1, PORTRAIT_SCALE]) test(`humanoid: the cameras stay above the stage (scale ${scale})`, () => {
-  for (const plan of [FESTIVAL_INTRO, ...Object.values(FUN_CINEMATICS)]) assertCameraClear(plan, festivalGround, STAGE.front + 16, scale, FESTIVAL_POSE);
+  for (const plan of [...Object.values(FUN_CINEMATICS)]) assertCameraClear(plan, festivalGround, STAGE.front + 16, scale, FESTIVAL_POSE);
 });
 
 test('humanoid: nine friends arrive, feet stay on the floor, and Raka hugs Tobo', () => {
@@ -634,14 +641,14 @@ test('humanoid: nine friends arrive, feet stay on the floor, and Raka hugs Tobo'
   assert.equal(GUESTS.length, 9);
   let near = 99;
   const watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) {
-    scene.update(1 / 60);
+    frame(scene);
     scene.scene.updateMatrixWorld(true);
     const low = Math.min(...feet.map(foot => foot.getWorldPosition(at).y));
     assert.ok(low > .08 && low < .2, `${when} ${(i / 60).toFixed(2)}: lowest ankle at ${low.toFixed(2)}`);
     const gap = raka.position.distanceTo(tobo.position); near = Math.min(near, gap);
     assert.ok(gap > .8 && Math.hypot(raka.position.x - walker.position.x, raka.position.z - walker.position.z) > 1.1, `${when}: Raka too close`);
   } };
-  watch(VS.settle + 1, 'opening');
+  wholeFilm(scene, seconds => watch(seconds, 'film'));
   assert.ok(near < 1.5, 'a hug');
   for (const { id } of GUESTS) assert.ok(find(`Guest ${id}`).visible, id);
   for (const name of FUN_PLAYS.order) { assert.equal(target('robot').cinematic(), FUN_CINEMATICS[name]); target('robot').onTap({}); watch(FUN_CINEMATICS[name].duration + .5, name); }
@@ -662,7 +669,7 @@ test('humanoid: nothing goes through anything else on the stage', () => {
   const things = names.map(name => { const thing = find(name); assert.ok(thing, name); return thing; });
   const box = object => { const out = new THREE.Box3(), part = new THREE.Box3(); object.traverseVisible(node => { if (node.isMesh && !/hit area|shadow/i.test(node.name)) { node.geometry.computeBoundingBox(); out.union(part.copy(node.geometry.boundingBox).applyMatrix4(node.matrixWorld)); } }); return out; };
   const seen = new Set(), watch = (seconds, when) => { for (let i = 0; i < seconds * 60; i++) {
-    scene.update(1 / 60);
+    frame(scene);
     if (i % 6) continue;
     scene.scene.updateMatrixWorld(true);
     const boxes = things.map(thing => (thing.visible ? box(thing) : null));
@@ -674,7 +681,7 @@ test('humanoid: nothing goes through anything else on the stage', () => {
       if (Math.min(size.x, size.y, size.z) > .06) seen.add(`${names[a]} / ${names[b]} (${when} ${(i / 60).toFixed(1)}: ${size.toArray().map(v => v.toFixed(2))} ${boxes[a].min.toArray().map(v => v.toFixed(2))} ${boxes[a].max.toArray().map(v => v.toFixed(2))} ${boxes[b].min.toArray().map(v => v.toFixed(2))} ${boxes[b].max.toArray().map(v => v.toFixed(2))})`);
     }
   } };
-  watch(VS.settle + 1, 'opening');
+  wholeFilm(scene, seconds => watch(seconds, 'film'));
   const robot = scene.tapTargets.find(entry => entry.id === 'robot');
   for (const name of FUN_PLAYS.order) { robot.onTap({}); watch(FUN_CINEMATICS[name].duration + .5, name); }
   const first = new Map(); for (const line of seen) { const key = line.split(' (')[0]; if (!first.has(key)) first.set(key, line); }

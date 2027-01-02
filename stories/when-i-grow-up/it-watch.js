@@ -1,4 +1,4 @@
-// The film of this scene (docs/WATCH.md, job-film.js): the robot goes round and round, the code, the bug on her hand, click, green; a new dance and a rocket.
+// The film of this scene (docs/WATCH.md, core/paced-film.js): the robot goes round and round, the code, the bug on her hand, click, green; a new dance and a rocket.
 export const IT_FILM = Object.freeze({
   end: 70,
   // [film seconds, seconds of the scene's IT_STEPS]

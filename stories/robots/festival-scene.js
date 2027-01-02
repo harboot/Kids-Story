@@ -2,7 +2,8 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createArm } from './arm.js';
 import { createStorySound } from './audio.js';
@@ -15,6 +16,7 @@ import { SCREENS, STAGE, createFestival } from './festival.js';
 import { createFox } from './fox.js';
 import { createNeon } from './neon.js';
 import { FAR } from '../../core/outside.js';
+import { FESTIVAL_FILM } from './festival-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createFarmRobot } from './picker.js';
@@ -43,19 +45,6 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['balance', 'dance', '
   five: Object.freeze({ end: 9, go: [.4, 2.4], high: [2.6, 4.8], back: [5.6, 8] }) });
 const SHOTS = closeUps('humanoid', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;
-export const FESTIVAL_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, 2.6, -3], angle: 0, distance: 9.3, height: 2.4 }, // the lights come on
-    { t: 1.8, look: [-.6, 1.6, -2], angle: .1, distance: 6.8, height: 2 },
-    { t: 3.6, look: [-.6, 1.6, -.8], angle: .3, distance: 5.3, height: 1.4 }, // wobble
-    { t: 5, look: [.4, 1.3, .3], angle: -.15, distance: 5.6, height: 2 }, // dance with me
-    { t: 7.4, look: [0, 1.8, -1.6], angle: 0, distance: 10.5, height: 4 }, // all the robots
-    { t: 9.8, look: [0, 1.6, -1], angle: .15, distance: 9.7, height: 3.6 },
-    { t: 11.6, look: [1.9, 1.2, 1.5], angle: -.1, distance: 4.6, height: 2 }, // a hug
-    { t: 12.6, look: [1.9, 1.2, 1.5], angle: -.15, distance: 4.8, height: 2.1 },
-  ],
-});
 /** The nine friends: where each stands, how big, and when it arrives. */
 export const GUESTS = Object.freeze([
   { id: 'vacuum', x: -4, z: 1.3, scale: .62 }, { id: 'arm', x: -6, z: -3.4, scale: .42 }, { id: 'carrier', x: -4.3, z: -1.5, scale: .85 },
@@ -65,8 +54,8 @@ export const GUESTS = Object.freeze([
 const RING = .75;
 const circle = { at(s, out = [0, 0, 0]) { const a = s / RING; out[0] = Math.sin(a) * RING; out[1] = .2; out[2] = Math.cos(a) * RING; return out; } };
 
-export function createFestivalScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'humanoid'), ...FESTIVAL_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: festivalGround, renderScene: scene, intro: FESTIVAL_INTRO });
+export function createFestivalScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'humanoid'), ...FESTIVAL_POSE, framing: { far: FAR, maxDistanceScale: 1.25 }, orbitGround: festivalGround, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x141a3a, hemisphere: [0xe8e0ff, 0x6a5878, 2.2], sun: { color: 0xfff0d8, intensity: 1.8, position: [-3, 9, 7] } });
   const sound = createStorySound(audio);
@@ -107,7 +96,7 @@ export function createFestivalScene({ THREE, scene, audio, reducedMotion = () =>
   const sparkles = createSparkles(THREE, scene, { count: 140 });
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 10, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: .5, tint, ...options });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  const clock = createFilmClock({ settle: S.settle, onSettle: calm });
   const play = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
   let next = 0, now = PLAYS.order[0], time = 0, turn = 0, slither = 0;
   const ready = () => clock.settled && !play.active;
@@ -210,18 +199,21 @@ export function createFestivalScene({ THREE, scene, audio, reducedMotion = () =>
     lamps.forEach(({ m, tint }, i) => m.color.set(tint).multiplyScalar(.7 + .3 * Math.sin(time * 4 + i * 1.7)));
     for (const thing of [walker, tobo, raka, vacuum, arm, carrier, farm, drone, fox, rov, snake, rover, friends, sparkles, neon, crowd]) thing.update(d);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, play, toboTap, rakaTap, walker, tobo, raka, vacuum, farm, drone, fox, rov, snake, rover, carrier, friends, neon, crowd]) thing.reset?.();
     sparkles.clear(); next = time = turn = slither = 0; now = PLAYS.order[0]; arm.rest(); calm(); update(0);
   }
   calm(); arm.rest(); guests(1, 0); light(1); walker.update(0); tobo.update(0); raka.update(0);
   for (const thing of [vacuum, arm, fox, drone, rov, rover, farm, carrier]) thing.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
+  const film = createPacedFilm({ clock, resetPose, actions: Object.fromEntries(PLAYS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])), tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, FESTIVAL_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
-  return template.complete({ update, reset, music: MUSIC.humanoid, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.humanoid, tapTargets: [
     { id: 'robot', object: walker.object, hit: walker.hit, cinematic: story.cinematic, onTap: story.onTap },
     { ...tobo, onTap: toboTap.onTap },
     { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     ...friends.targets,
   ].map(toTapTarget) });
+  return Object.assign(done, { watch: film });
 }

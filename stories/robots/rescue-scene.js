@@ -2,13 +2,15 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, hold, smooth, span } from '../../core/story-timeline.js';
+import { createFilmClock, createPacedFilm } from '../../core/paced-film.js';
+import { createActionClock, hold, smooth, span } from '../../core/story-timeline.js';
 import { createTapReaction } from '../../core/tap-reactions.js';
 import { createStorySound } from './audio.js';
 import { closeUps } from './close-ups.js';
 import { FAR } from '../../core/outside.js';
 import { RESCUE_EYE, RESCUE_POSE } from './camera.js';
 import { createDoctor } from './doctor.js';
+import { RESCUE_FILM } from './rescue-watch.js';
 import { metadata } from './metadata.js';
 import { MUSIC } from './music.js';
 import { createKit, lerp } from './props.js';
@@ -27,7 +29,7 @@ export const RESCUE_LAYOUT = Object.freeze({
   hidden: Object.freeze([1.9, -3.2]), safe: Object.freeze([1.15, .5]), screen: Object.freeze([6, -1.4]),
 });
 const L = RESCUE_LAYOUT;
-export const RESCUE_STEPS = Object.freeze({ meow: [.4, 2.2], tobo: [1.4, 3], bonk: 3, away: [3.6, 4.8], crawl: [4.6, 7.4], found: 7.4, lift: [8.2, 9.4], out: [7.8, 10.8], walk: [10.8, 12.9], cheer: [11.6, 13], settle: 13.4 });
+export const RESCUE_STEPS = Object.freeze({ meow: [.4, 2.2], tobo: [1.4, 3], bonk: 3, away: [3.6, 4.8], crawl: [4.6, 7.4], found: 7.4, lift: [8.2, 9.4], out: [7.8, 10.8], walk: [10.8, 12.9], cheer: [12.9, 14.4], settle: 14.9 });
 const S = RESCUE_STEPS;
 export const RAKA_VIEW = rakaView(L.raka);
 // Where the person stands nothing is in the way, so the camera may be as low as their eyes.
@@ -52,22 +54,9 @@ export const PLAYS = Object.freeze({ order: Object.freeze(['pipes', 'climb', 'lo
   look: Object.freeze({ end: 8, go: [.4, 2.6], back: [5.6, 7.6] }) });
 const SHOTS = closeUps('rescue', PLAYS);
 export const PLAY_CINEMATICS = SHOTS.plans;
-export const RESCUE_INTRO = Object.freeze({
-  duration: S.settle, absolute: true,
-  keys: [
-    { t: 0, look: [0, .9, -2], angle: 0, distance: 7.3, height: 3.6 }, // the fallen house: meow!
-    { t: 1.8, look: [.4, .9, -1.4], angle: .15, distance: 5.6, height: 3 }, // Tobo tries
-    { t: 3.4, look: [0, .9, -1.2], angle: .45, distance: 4.6, height: 2.6 }, // bonk
-    { t: 5.2, look: [-.3, .5, .4], angle: .3, distance: 5.6, height: 3.6 }, // the snake
-    { t: 7.4, look: [1, .6, -2.4], angle: -.2, distance: 5.1, height: 4.2 }, // found!
-    { t: 9.2, look: [.4, .8, -1.6], angle: .1, distance: 6.3, height: 3.6 },
-    { t: 11.6, look: [1.6, .7, .2], angle: -.1, distance: 5.8, height: 3 }, // safe
-    { t: 13.3, look: [-.4, .8, -.6], angle: Math.atan2(RESCUE_EYE[0] + .4, RESCUE_EYE[2] + .6), distance: Math.hypot(RESCUE_EYE[0] + .4, RESCUE_EYE[2] + .6), height: RESCUE_EYE[1] - .8 }, // home to where we stand
-  ],
-});
 
-export function createRescueScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, framing: { far: FAR, verticalFov: 60, maxDistanceScale: 1 }, renderScene: scene, intro: RESCUE_INTRO });
+export function createRescueScene({ THREE, scene, audio }) {
+  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'rescue'), ...RESCUE_POSE, framing: { far: FAR, verticalFov: 60, maxDistanceScale: 1 }, renderScene: scene });
   const kit = createKit(THREE, scene);
   setupSceneLighting(THREE, scene, { sky: 0x8a5a7a, hemisphere: [0xffe0c8, 0x6a6a88, 2.2], sun: { color: 0xffb878, intensity: 1.9, position: [-6, 6, 5] } });
   const sound = createStorySound(audio);
@@ -87,7 +76,7 @@ export function createRescueScene({ THREE, scene, audio, reducedMotion = () => f
   const sparkles = createSparkles(THREE, scene, { count: 100 });
   const spot = { x: 0, y: 0, z: 0 }, sparkle = (x, y, z, tint, amount = 10, options = {}) => sparkles.emit(Object.assign(spot, { x, y, z }), { amount, spread: .4, tint, ...options });
 
-  const clock = createStoryClock({ settle: S.settle, reducedMotion, onSettle: calm });
+  const clock = createFilmClock({ settle: S.settle, onSettle: calm });
   const play = createActionClock(Math.max(...PLAYS.order.map(key => PLAYS[key].end)), { onEnd: calm });
   let next = 0, now = PLAYS.order[0];
   const ready = () => clock.settled && !play.active;
@@ -114,7 +103,7 @@ export function createRescueScene({ THREE, scene, audio, reducedMotion = () => f
     OUT.at(OUT.length * u, spotKitten); const ahead = OUT.at(OUT.length * Math.min(1, u + .04));
     kitten.object.position.set(spotKitten[0], 0, spotKitten[2]);
     const going = u > .96 ? toLook : u < .001 ? -.6 : Math.atan2(ahead[0] - spotKitten[0], ahead[2] - spotKitten[2]), d = Math.atan2(Math.sin(going - kitten.object.rotation.y), Math.cos(going - kitten.object.rotation.y));
-    kitten.object.rotation.y += Math.max(-.12, Math.min(.12, d));
+    kitten.object.rotation.y += Math.max(-.07, Math.min(.07, d));
   }
   const lift = k => { beam.position.y = GAP.height + 1.3 * k; rope.scale.y = 3.4 - beam.position.y - .5; };
   const toboAt = (x, z, yaw) => { tobo.object.position.set(x, 0, z); tobo.object.rotation.y = yaw; };
@@ -135,7 +124,7 @@ export function createRescueScene({ THREE, scene, audio, reducedMotion = () => f
     const u = smooth(span(t, S.crawl)) - smooth(span(t, S.out));
     snake.place(WAYS.crawl, restLength + (WAYS.crawl.length - restLength) * u, { wiggle: hold(t, [4.6, 10.4], .5), lamp: hold(t, [4.4, 9.6], .4) });
     lift(smooth(span(t, S.lift))); show(smooth(span(t, [S.found, S.found + .5])));
-    const walk = span(t, S.walk); placeKitten(smooth(walk)); walking = hold(t, S.walk, .3); joyful = hold(t, [S.found, 9], .4) + hold(t, [12.6, 13.4], .3);
+    const walk = span(t, S.walk); placeKitten(smooth(walk)); walking = hold(t, S.walk, .3); joyful = hold(t, [S.found, 9], .4) + hold(t, [12.9, 14.2], .3);
     rescuer.set({ cheer: hold(t, S.lift, .5) || joy, wave: hold(t, [.6, 2], .4) });
     raka.set({ point: hold(t, [.8, 2.8], .5) + hold(t, [7.8, 9.4], .5), cheer: joy });
     raka.mood = t < 3.6 ? 'surprised' : 'smile';
@@ -170,18 +159,21 @@ export function createRescueScene({ THREE, scene, audio, reducedMotion = () => f
     kitten.update(d, { walk: walking, joy: Math.min(1, joyful) });
     for (const thing of [snake, tobo, raka, rescuer, friends, sparkles]) thing.update(d);
   }
-  function reset() {
+  function resetPose() {
     for (const thing of [clock, play, toboTap, rakaTap, rescuerTap, snake, kitten, tobo, raka, rescuer, friends]) thing.reset();
     sparkles.clear(); next = 0; now = PLAYS.order[0]; calm(); update(0);
   }
   calm(); kitten.update(0); tobo.update(0); raka.update(0); rescuer.update(0);
   mergeColoredParts(THREE, scene); // while everything is shown
+  const film = createPacedFilm({ clock, resetPose, actions: Object.fromEntries(PLAYS.order.map((name, i) => [name, () => { next = i; story.onTap(); }])), tap: id => done.tapTargets.find(target => target.id === id).onTap({}) }, RESCUE_FILM);
+  function reset() { film.reset(); resetPose(); }
   reset();
-  return template.complete({ update, reset, music: MUSIC.rescue, tapTargets: [
+  const done = template.complete({ update, reset, music: MUSIC.rescue, tapTargets: [
     { id: 'robot', object: snake.object, hit: snake.hit, cinematic: story.cinematic, onTap: story.onTap },
     { ...tobo, onTap: toboTap.onTap },
     { ...raka, onTap: rakaTap.onTap, cinematic: () => (ready() ? RAKA_VIEW : null) },
     { ...rescuer, onTap: rescuerTap.onTap },
     ...friends.targets,
   ].map(toTapTarget) });
+  return Object.assign(done, { watch: film });
 }
