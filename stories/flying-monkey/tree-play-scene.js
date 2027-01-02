@@ -6,7 +6,8 @@ import { mergeRigidParts } from '../../core/merge-parts.js';
 import { createActionClock,createStoryTap,hold,smooth,span,turnToward } from '../../core/story-timeline.js';
 import { createMonkey,PALETTES } from './characters.js';
 import { createGrove,groveCameraGround,TREES } from './grove.js';
-import { createStorySound,MUSIC } from './audio.js';
+import { createStorySound } from './audio.js';
+import { MUSIC } from './music.js';
 import { metadata } from './metadata.js';
 import { createTreePlayFilm } from './tree-play-watch.js';
 
@@ -109,7 +110,7 @@ export function createTreePlayScene({THREE,scene,audio}){
   const tapTargets=[{...hero,cinematic:storyTap.cinematic,onTap:storyTap.onTap},...friends,...grove.trees,grove.mangoes].map(toTapTarget);
   mergeRigidParts(THREE,scene);
   const shadow=createSunShadows({THREE,scene},sun,{center:[0,0],half:9,height:2,intensity:.56});
-  return Object.assign(template.complete({tapTargets,music:MUSIC,update,reset(){
+  return Object.assign(template.complete({tapTargets,music:MUSIC['tree-play'],update,reset(){
     film.reset();heading=.12;filmTime=0;cues=()=>false;shadow.reset();
   }}),{watch:film});
 }
