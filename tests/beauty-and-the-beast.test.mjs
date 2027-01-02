@@ -5,11 +5,11 @@ import story from '../stories/beauty-and-the-beast/index.js';
 import {VILLAGE_POSE,VILLAGE_REPLAY,villageGround,VILLAGE_LAYOUT,VILLAGE_FILM} from '../stories/beauty-and-the-beast/village-scene.js';
 import {checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,buildScene,measureScene,measurePlace} from './helpers/story-checks.mjs';
 import {checkFilms} from './helpers/watch-checks.mjs';
-checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|luminous-flowers|rose|hay-cart|cat|windmill|skiff|brass-bloom|estate-gate|road-lantern|morning-birds|morning-dew|cricket|monkey|globe|atlas|seeds|robins|wheel|stars)$/,retap:true});
+checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'beast','the-royal-dance':'beast','a-day-together':'beast','a-growing-friendship':'beast','the-enchanted-castle':'beast','belle-meets-the-beast':'beast','the-forbidden-rose':'beast','belles-village':'belle','lost-in-the-forest':'father'},scenery:/^(book-stall|bread-stall|flower-stall|fountain|castle|sign|fireflies|luminous-flowers|rose|hay-cart|cat|owl|windmill|skiff|brass-bloom|estate-gate|road-lantern|morning-birds|morning-dew|cricket|monkey|globe|atlas|seeds|robins|wheel|stars)$/,retap:true});
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
-checkFilms(story,{'the-broken-spell':{ground:finaleGround,hero:'Beast'},'the-last-petal':{ground:forestGround,hero:'Belle'},'the-royal-dance':{ground:roomGround,hero:'Beast'},'a-day-together':{ground:forestGround,hero:'Beast'},'a-growing-friendship':{ground:roomGround,hero:'Beast'},'the-enchanted-castle':{ground:roomGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:forestGround,hero:'Beast'},'lost-in-the-forest':{ground:forestGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
+checkFilms(story,{'the-broken-spell':{ground:finaleGround,hero:'Beast'},'the-last-petal':{ground:forestGround,hero:'Belle'},'the-royal-dance':{ground:roomGround,hero:'Beast'},'a-day-together':{ground:forestGround,hero:'Beast'},'a-growing-friendship':{ground:roomGround,hero:'Beast'},'the-enchanted-castle':{ground:roomGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:forestGround,hero:'Beast'},'lost-in-the-forest':{ground:trailGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
 /** Plays a scene's film to the end; `inspect(second, find, scene)` runs on every whole second. */
 function playFilm(index,inspect){
   const {scene,loader}=buildScene(story.load().sceneFactories,index),find=name=>scene.scene.getObjectByName(name);
@@ -45,24 +45,28 @@ test('The village is wide and alive, and a tap on Belle lets paper birds out of 
 });
 
 import {forestGround} from '../stories/beauty-and-the-beast/forest.js';
-import {FOREST_POSE,FOREST_REPLAY} from '../stories/beauty-and-the-beast/forest-scene.js';
+import {FOREST_POSE,FOREST_REPLAY,FOREST_FILM,TRAIL,trailGround} from '../stories/beauty-and-the-beast/forest-scene.js';
 checkColorMerge(story,'lost-in-the-forest');
-checkCameraClearance(story.id,[{name:'Forest fork',plan:FOREST_REPLAY,pose:FOREST_POSE,ground:forestGround,reach:15}]);
-test('Father tries a side road, follows the lights and reaches the castle',()=>{
-  const {scene,loader}=buildScene(story.load().sceneFactories,1);
-  const find=n=>scene.scene.getObjectByName(n),father=find('Belle’s father'),bugs=find('Firefly trail');
-  assert.ok(find('Forest canopy').count>2000&&find('Moonstone castle'));
-  for(let round=0;round<2;round++){
-    scene.watch.start();
-    for(let frame=1;frame<=69*60;frame++){
-      scene.watch.update(1/60);scene.update(1/60);
-      if(frame===28*60)assert.ok(father.position.x>2);
-    }
-    assert.ok(father.position.z<-10&&bugs.position.z<-9);
-    scene.reset();assert.equal(father.position.z,0);assert.equal(bugs.position.z,-2);
-  }
-  const stats=measureScene(scene.scene);
-  assert.ok(stats.meshes<=700&&stats.triangles<=500000,JSON.stringify(stats));
+checkCameraClearance(story.id,[{name:'Father sees a rose of light',plan:FOREST_REPLAY,pose:FOREST_POSE,ground:trailGround,reach:15}]);
+test('Father comes back to the same sign, follows the fireflies and the castle doors open by themselves',()=>{
+  const F=FOREST_FILM,sign={position:{x:TRAIL.sign[0],z:TRAIL.sign[1]}};
+  playFilm(1,(t,find)=>{
+    const father=find('Belle’s father'),door=find('Castle door 1');
+    if(t===F.fork+4||t===F.again+5)assert.ok(flat(father,sign)<2);
+    if(t===F.turn+6)assert.ok(father.position.x>2);
+    if(t===F.castle+5)assert.ok(father.position.z<-15);
+    if(t===F.hello+5)assert.ok(Math.abs(door.rotation.y)<.01);
+    if(t===F.end-1)assert.ok(Math.abs(door.rotation.y)>1.5&&father.position.z<TRAIL.door);
+    if(t===0)assert.ok(Math.abs(father.position.z)<.01&&Math.abs(door.rotation.y)<.01);
+  });
+});
+test('The forest is wide, and a tap on Father lets the fireflies draw a rose above him',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,1),find=name=>scene.scene.getObjectByName(name),run=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
+  assert.ok(find('Trees (pine)').count>250&&find('Owl')&&find('Castle windows'));
+  const target=scene.tapTargets.find(t=>t.id==='father'),flies=find('Fireflies'),m=new THREE.Matrix4(),p=new THREE.Vector3();
+  const above=()=>{let n=0;for(let i=0;i<64;i++){flies.getMatrixAt(i,m);p.setFromMatrixPosition(m);if(p.y>1.7&&Math.hypot(p.x,p.z)<1)n++;}return n;};
+  assert.ok(above()<20);target.onTap({});run(5);assert.ok(above()>50,`${above()} fireflies`);
+  run(4);assert.ok(target.onTap);const stats=measureScene(scene.scene);assert.ok(stats.meshes<=700&&stats.triangles<=500000,JSON.stringify(stats));
   loader.unload();
 });
 
@@ -102,14 +106,6 @@ test('Father picks the rose before the Beast leaves the castle and speaks',()=>w
     assert.ok(flower.position.distanceTo(father.position)<1.8);
   }
 }));
-test('Forest light fades from sunset to dusk and resets',()=>watchScene(1,(t,find)=>{
-  const sun=find('Setting sun');
-  assert.ok(find('Dusk sky'));
-  assert.ok(find('Fireflies among the pines').count>=180&&find('Luminous castle flowers'));
-  if(t===0)assert.equal(sun.position.y,12);
-  if(t===69)assert.ok(sun.position.y<7);
-}));
-
 checkColorMerge(story,'belle-meets-the-beast');
 import {gateGround} from '../stories/beauty-and-the-beast/meeting-scene.js';
 checkCameraClearance(story.id,[{name:'Castle gate',plan:COURT_REPLAY,pose:COURT_POSE,ground:gateGround,reach:15}]);

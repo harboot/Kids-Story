@@ -19,7 +19,8 @@
 - Penjual buku dan tukang roti keluar ke samping kiosnya pada potongan gelap, supaya kedua wajah terlihat kamera. Kios dengan kanopi rendah mempunyai kelompok barang yang terpisah untuk interaksi.
 - `village-life.js`: kotak bunga, bendera, lampu, gerobak jerami, kincir angin, asap dan kucing. Permukaan plaza setinggi .05 (`lift`).
 ### Scene 2: Lost in the Forest (`lost-in-the-forest`)
-- `forest.js` membuat hutan instanced dan koridor terbuka menuju `castle.js`. Jaga jalur kamera bebas dari pinus. Matahari turun dan kabut berubah warna saat film diputar. Kunang-kunang tambahan memakai instancing. Bunga di depan kastil berbagi material berpendar.
+- Film 77 detik, 11 baris, belum direkam. Ayah kembali ke papan yang sama, lalu kunang-kunang menuntunnya ke kastil yang pintunya terbuka sendiri.
+- Hutan dari `woods.js` (pinus, pakis, jamur, batu, batang) per musim; kastil dari `castle.js` (`light`, `door`); `fireflies.js` menggambar mawar cahaya saat Ayah diketuk. Koridor `LANE` menuju kastil harus bebas pohon karena kamera film melewatinya.
 ### Scene 3: The Forbidden Rose (`the-forbidden-rose`)
 - `royal.js` menggunakan rig yang sama dengan tokoh desa, dengan tanduk bercabang dan surai perak. Beast paling tinggi. `court.js` mengelola pemeran dan bayangan.
 - `garden.js` memindahkan bunga dari pot ke socket tangan kiri dalam koordinat dunia. Gapura taman menggunakan `swallow-gate.js`, sama dengan gerbang depan di Scene 4. Kastil terlihat dari sudut yang berbeda dari Scene 2. Jalur dialog mempunyai posisi tetap. `morning-wildlife.js` menyimpan objek taman yang bergerak dan sasaran ketuknya.

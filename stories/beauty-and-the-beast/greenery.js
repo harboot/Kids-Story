@@ -9,8 +9,10 @@ const TAU = Math.PI * 2;
 /** Colours by the time of day: blades, leaves (multiplied with the tree's own greens), the two ridges. */
 export const SEASONS = Object.freeze({
   day: Object.freeze({ blades: [0x7ca544, 0x94b854, 0xa9c863, 0x86ae4c], leaves: [0xffffff, 0xe4edcf, 0xf7ecc8, 0xd4e4c8], ridges: [0x8fbf86, 0xa9cfc0], flowers: [0xffffff, 0xf6cf62, 0xf3a6b4, 0xc9a2e0, 0xef8a6a] }),
-  night: Object.freeze({ blades: [0x3f7a5c, 0x4a8a66, 0x58987a, 0x37705a], leaves: [0x8fb4c4, 0x7fa4bc, 0x9cc0c8, 0x86a8c8], ridges: [0x34507c, 0x46649a], flowers: [0xdfe6ff, 0xb8c4f4, 0xf0c8e4, 0xf6e6b0] }),
-  dawn: Object.freeze({ blades: [0x86a052, 0x9cb060, 0xb4bc70, 0x7a9a56], leaves: [0xffe8cc, 0xf4d8c0, 0xffdcb8, 0xe0dcc8], ridges: [0xb89ab0, 0xe0b8b4], flowers: [0xffffff, 0xffd894, 0xf8b4b4, 0xd8b0e0] }),
+  dusk: Object.freeze({ blades: [0x4c7a62, 0x5c8a68, 0x6d9870, 0x456f62], leaves: [0xc8c0d8, 0xb4b8d4, 0xe0c8cc, 0xa8b4cc], ridges: [0x6a5c86, 0x8c7098], flowers: [0xe8dcff, 0xc8b0ec, 0xf4c0c8, 0xffe0a8], ground: [0x4d7266, 0x587e6c, 0x456a63, 0x618671], road: [0xa88c7e, 0xb89a86], pine: [0x2c5660, 0x457a74, 0x6a9a84] }),
+  morning: Object.freeze({ blades: [0x7fae5a, 0x98c069, 0xb0cf7c, 0x8ab862], leaves: [0xffffff, 0xf2f4d8, 0xfff0cc, 0xdcecd2], ridges: [0x9cc4a0, 0xbcd8d0], flowers: [0xffffff, 0xffe08a, 0xf8b4c4, 0xd0b0e8], ground: [0x8fbb72, 0x9dc67e, 0x86b26c, 0xa8cf88], road: [0xd9c6a4, 0xe4d4b6], pine: [0x3f7558, 0x5b9468, 0x86b97c] }),
+  evening: Object.freeze({ blades: [0x5f8a70, 0x74997a, 0x86a886, 0x557f6c], leaves: [0xd4cce4, 0xc4c8e0, 0xe8d4d4, 0xb8c4d8], ridges: [0x77719a, 0x9a8aae], flowers: [0xf0e4ff, 0xd8c0f0, 0xf4ccd0, 0xffe6b8], ground: [0x66907a, 0x729c82, 0x5d8774, 0x7ea68a], road: [0xb5a49c, 0xc4b2a6], pine: [0x376465, 0x52867c, 0x7aa890] }),
+  snow: Object.freeze({ blades: [0xdfe9f2, 0xcfdde9, 0xf2f6fb, 0xb9c9bd], leaves: [0xffffff, 0xf0f5fc, 0xffffff, 0xe6eefa], ridges: [0xc4d4e6, 0xdbe6f2], flowers: [0xffffff, 0xd8e6f6, 0xf6dfe4, 0xfff4d8], ground: [0xf4f8fd, 0xffffff, 0xeaf1fa, 0xf8fbff], road: [0xd6e2ee, 0xdfe8f2], pine: [0x3f6f70, 0xf2f7fc, 0xffffff] }),
 });
 
 /** Many copies of one geometry; spots are [x, y, z, sx, sy, sz, turn, colour]. */
@@ -52,17 +54,17 @@ function ridge(THREE, parent, { r, height, color, seed, low = -2 }) {
  * The landscape. `open(x, z)` is true where grass may grow (near the middle), `trees(x, z)` where
  * a tree may stand (beyond `from`), `season` a key of SEASONS, `pines` the share of pines.
  */
-export function createGreenery(THREE, scene, { season = 'day', open, trees, from = 19, to = 54, count = 190, near = [], tufts = 1500, reach = 19, pines = .2, poplars = .2, hills = true, height = () => 0 }) {
-  const { blades, leaves, ridges, flowers } = SEASONS[season], land = addGroup(THREE, scene, 'Countryside'), pick = (list, v) => pickTone(list, Math.max(0, Math.min(.999, v)));
+export function createGreenery(THREE, scene, { season = 'day', open, trees, from = 19, to = 54, count = 190, near = [], tufts = 1500, reach = 19, pines = .2, poplars = .2, hills = true, tall = 1, height = () => 0 }) {
+  const { blades, leaves, ridges, flowers, pine = [0x3c6a44, 0x528256, 0x6c9c60] } = SEASONS[season], land = addGroup(THREE, scene, 'Countryside'), pick = (list, v) => pickTone(list, Math.max(0, Math.min(.999, v)));
   const kinds = { round: [], poplar: [], pine: [] };
   for (let i = 0; i < count; i++) {
     const a = i * 2.39996 + .4 * hash2(i, 4), r = from + (to - from) * Math.sqrt((i + .5) / count), x = Math.sin(a) * r, z = Math.cos(a) * r, h = hash2(i, 9);
     if (!trees(x, z)) continue;
-    const kind = h < pines ? 'pine' : h < pines + poplars ? 'poplar' : 'round', s = (kind === 'poplar' ? 6.2 : kind === 'pine' ? 5.4 : 4.6) * (.8 + .5 * hash2(i, 2));
+    const kind = h < pines ? 'pine' : h < pines + poplars ? 'poplar' : 'round', s = (kind === 'poplar' ? 6.2 : kind === 'pine' ? 5.4 : 4.6) * (.8 + .5 * hash2(i, 2)) * tall;
     kinds[kind].push([x, height(x, z) - .05, z, s, s * (.9 + .25 * hash2(i, 6)), s, h * 9, pick(leaves, hash2(i, 8))]);
   }
   for (const [x, z, s, kind = 'round'] of near) kinds[kind].push([x, height(x, z) - .05, z, s, s, s, x + z, leaves[0]]);
-  for (const kind of ['round', 'poplar', 'pine']) if (kinds[kind].length) scatter(THREE, land, treeGeometry(THREE, kind, { greens: kind === 'pine' ? [0x3c6a44, 0x528256, 0x6c9c60] : undefined }), `Trees (${kind})`, kinds[kind], { painted: true });
+  for (const kind of ['round', 'poplar', 'pine']) if (kinds[kind].length) scatter(THREE, land, treeGeometry(THREE, kind, { greens: kind === 'pine' ? pine : undefined }), `Trees (${kind})`, kinds[kind], { painted: true });
 
   const blade = createPainter(THREE), leaf = new THREE.ConeGeometry(.05, 1, 3, 1, true).translate(0, .5, 0);
   for (const [a, tilt, s] of [[0, .16, 1], [2.1, .38, .78], [4.2, .34, .86], [5.4, .55, .6]]) blade.add(leaf, (x, y) => (y < .2 ? 0xb9c89a : 0xffffff), { at: [Math.sin(a) * .05, 0, Math.cos(a) * .05], turn: [tilt, a, 0], scale: [1, s, 1] });
