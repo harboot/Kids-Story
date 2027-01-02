@@ -280,14 +280,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 /* The opening page is an intentional welcome screen, not an auto-dismissed splash. */
 #startup-update { background: radial-gradient(ellipse at 50% 32%, #257c97 0%, #12506e 46%, #092a48 100%); }
 #startup-update progress[hidden], .startup-enter[hidden] { display: none; }
-/* Stories are the main menu: the largest card, over the four activities (user, 2027-01-02); beside them on short landscape screens. */
-.startup-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; width: min(92vw, 420px); margin-top: 6px; }
+/* Reading and Watch Stories are the two main cards; the activities are secondary. */
+.startup-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; width: min(92vw, 440px); margin-top: 6px; }
 .startup-enter { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 52px; padding: 6px 6px 8px; border: 2px solid #ffe4a0; border-radius: 20px;
   background: linear-gradient(145deg, #ffedb7, #e9b95d); color: #173e55; font-family: inherit; font-size: clamp(14px, 4vw, 18px); font-weight: 800; line-height: 1.2;
   box-shadow: 0 6px 0 #81572877, 0 14px 24px #0004; cursor: pointer; touch-action: manipulation; }
 .startup-art { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 13px; }
-.startup-choices > [data-start="read"] { grid-column: 1 / -1; font-size: clamp(20px, 6vw, 26px); }
-.startup-choices > [data-start="read"] .startup-art { aspect-ratio: 2 / 1; }
+.startup-choices > :is([data-start="read"], [data-start="watch"]) {
+  grid-column: 1 / -1; font-size: clamp(19px, 5vw, 25px);
+}
+.startup-choices > :is([data-start="read"], [data-start="watch"]) .startup-art { aspect-ratio: 2.5 / 1; }
+.startup-choices > :not([data-start="read"], [data-start="watch"]) .startup-art { aspect-ratio: 2 / 1; }
 .startup-label { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; }
 .startup-label-icon { display: block; flex: 0 0 auto; }
 .startup-note { font-size: 12px; font-weight: 700; color: #7a2630; }
@@ -298,26 +301,27 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 .settings-audio-badge:not([hidden]) { position: absolute; right: 1px; top: 1px; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #f4a329; box-shadow: 0 1px 3px #173e5588; pointer-events: none; }
 /* The sparkles make room for the cards. */
 #startup-update:has(.startup-enter:not([hidden])) .startup-sparkles { display: none; }
-@media (orientation: landscape) {
-  .startup-choices { grid-template-columns: 2.2fr 1fr 1fr; width: min(94vw, 900px); gap: 12px 10px; }
-  .startup-choices > [data-start="read"] { grid-column: 1; grid-row: 1 / span 2; }
-  .startup-choices > [data-start="read"] .startup-art { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
-  .startup-choices > [data-start="read"] .startup-label { flex: none; padding: 4px 0; }
-  .startup-enter:not([data-start="read"]) { font-size: 15px; }
+/* A roomy desktop can place both main cards side by side, above four activities.
+   Phones retain a separate full-width row for each main card, even in landscape. */
+@media (orientation: landscape) and (min-width: 741px) and (pointer: fine),
+       (orientation: landscape) and (min-width: 1001px) {
+  .startup-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(94vw, 900px); }
+  .startup-choices > :is([data-start="read"], [data-start="watch"]) { grid-column: span 2; }
+  .startup-choices > :not([data-start="read"], [data-start="watch"]) { font-size: 15px; }
 }
 @media (orientation: landscape) and (max-height: 620px) {
-  .startup-choices { width: min(94vw, 760px); margin-top: 0; }
-  .startup-enter:not([data-start="read"]) { font-size: 14px; }
-  .startup-enter:not([data-start="read"]) .startup-art { aspect-ratio: 2 / 1; }
+  .startup-choices { margin-top: 0; }
+  .startup-choices > :is([data-start="read"], [data-start="watch"]) .startup-art { aspect-ratio: 3 / 1; }
+  .startup-choices > :not([data-start="read"], [data-start="watch"]) { font-size: 14px; }
   #startup-update .startup-logo { width: min(40vw, 42dvh, 260px); }
   .startup-label-icon { width: 26px; height: 26px; }
 }
-/* On a short upright screen all five cards still fit without scrolling. */
 @media (orientation: portrait) and (max-height: 860px) {
   #startup-update .startup-logo { width: min(52vw, 260px); }
-  .startup-choices { gap: 14px 12px; }
-  .startup-enter:not([data-start="read"]) .startup-art { aspect-ratio: 2 / 1; }
-  .startup-choices > [data-start="read"] .startup-art { aspect-ratio: 2.3 / 1; }
+  .startup-choices { gap: 10px 8px; }
+  .startup-choices > :is([data-start="read"], [data-start="watch"]) .startup-art { aspect-ratio: 2.8 / 1; }
+  .startup-choices > :not([data-start="read"], [data-start="watch"]) { font-size: clamp(13px, 3.6vw, 16px); }
+  .startup-choices > :not([data-start="read"], [data-start="watch"]) .startup-label-icon { width: 24px; height: 24px; }
 }
 .startup-enter:hover { filter: brightness(1.06); transform: translateY(-2px); }
 .startup-enter:active { transform: translateY(3px); box-shadow: 0 3px 0 #81572877; }
@@ -683,16 +687,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #story-picker[data-purpose="watch"] .dialog-header h2::before { content: "▶"; }
 #story-picker[data-purpose="watch"] .story-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: url(./assets/icons/navigation/play.webp) center / 22% auto no-repeat, linear-gradient(#071d3499 0 8%, transparent 8% 92%, #071d3499 92%); }
-@media (orientation: landscape) {
-  .startup-choices { grid-template-columns: 2.2fr repeat(3, minmax(0, 1fr)); }
-}
-@media (orientation: portrait) {
-  .startup-choices { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 8px; }
-  .startup-choices > .startup-enter:not([data-start="read"]) { grid-column: span 2; font-size: clamp(12px, 3.3vw, 15px); }
-  .startup-choices > :is([data-start="coloring"], [data-start="games"]) { grid-column: span 3 !important; }
-  .startup-enter:not([data-start="read"]) .startup-label { flex-wrap: wrap; gap: 3px; }
-  .startup-enter:not([data-start="read"]) .startup-label-icon { width: 24px; height: 24px; }
-}
 #watch-series-controls { position: absolute; z-index: 3; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom));
   transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 6px; border-radius: 20px; background: #06263de0;
   width: max-content; max-width: calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
