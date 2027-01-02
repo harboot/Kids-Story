@@ -32,9 +32,10 @@
 - `flower-garden.js`: parterre, jalur batu dan pot dalam batch instance. Jaga jalur dan pusat kamera bebas; staf di pinggir petak, pengawal di pintu masuk (pengguna 2026-12-27).
 - Bayangan dari satu peta (`createSunShadows`), dipanggil terakhir setelah penggabungan; pohon, rumput dan kelopak tidak melempar bayangan.
 ### Scene 2: The Magic Mirror (`magic-mirror`)
-- `queen.js`: desain asli ratu, gaun ungu, mahkota zamrud, rig dan ekspresi dapat dipakai ulang.
-- `mirror-room.js`: ruangan tertutup dengan langit-langit, jendela dan wireframe dinding depan. Kamera dekat dan orbit terbatas; tidak perlu peta luas.
-- Cermin memakai vision Snow White asli berskala kecil, bukan NPC yang dapat diketuk. Jaga layer glass/oracle/vision tetap terpisah dan mesh bintang/api bernama untuk animasi.
+- Film baru (11 kalimat). Ketukan cermin bergantian: memperlihatkan Putri Salju, atau roh cermin berbicara. Gagak (`createRaven`) dan perapian mendapat close-up.
+- `queen.js` — `createQueen`: gaun plum, mahkota zamrud, kerah tegak, jubah biru malam. `update(dt, { ask, shock, resent })` bentuk singkat; tanpa argumen kedua memakai `travel` biasa.
+- `mirror-room.js`: ruangan tertutup; jendela memperlihatkan kebun dan bukit saja. Cermin: `update(dt, { magic, reveal, talk, greet })`. Gambaran Putri Salju
+  di kaca adalah model aslinya yang dipipihkan (skala z kecil), bukan NPC yang dapat diketuk.
 ### Scene 3: The Huntsman (`huntsman`)
 - `forest.js` adalah hutan bersama untuk scene berikutnya: jalur berkelok, instance pohon/semak/fern/bunga, sky dome dan bukit jauh. Jaga batang pohon di luar orbit kamera; tanah datar di area cerita.
 - `huntsman.js`: kostum kulit, jubah hijau, topi berbulu dan tas; rig humanoid. Pemburu menolong Snow White, tanpa senjata atau adegan kekerasan.

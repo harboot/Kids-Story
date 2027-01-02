@@ -1,32 +1,30 @@
-import { between, createFilm } from '../../core/story-watch.js';
+// The film of scene 2 (docs/WATCH.md): the Queen wakes her mirror and asks her question, the
+// mirror shows Snow White, and out of envy she sends for the huntsman.
+import { createFilm } from '../../core/story-watch.js';
 
-export const MIRROR_FILM = { call:0, ask:10, oracle:20, wait:30, vision:40, shock:50, jealousy:60, end:70 };
+/** When each line and its shot starts (seconds). */
+export const MIRROR_FILM = Object.freeze({ secret: 0, call: 7.5, oracle: 14, ask: 21, proud: 28.5, but: 35.5, vision: 42, shock: 50, envy: 56.5, plan: 63, send: 70, end: 77 });
+const F = MIRROR_FILM;
+/** What happens when. */
+export const MIRROR_STEPS = Object.freeze({
+  enter: [-1, F.call - 1.2], call: [F.call + .8, F.oracle + .6], wake: [F.call + 3, F.envy + 1], face: F.oracle, ask: [F.ask + .6, F.proud - .6], proud: [F.proud + .8, F.but - .4], answer: [F.proud + 2, F.but - .6],
+  other: [F.but + 1.4, F.vision + 3.4], reveal: [F.vision + .6, F.envy + .4], greet: [F.vision + 3, F.shock - .4], shock: [F.shock + .6, F.envy - .4], envy: [F.envy + .4, F.end + 2], turnAway: F.envy + .6,
+  there: [F.plan + .1, F.plan + 2.9], back: [F.plan + 3.6, F.plan + 6.4], send: [F.send + 1, F.end - .6],
+});
 
-export function createMagicMirrorFilm({ pose, sound, reset }) {
-  const F = MIRROR_FILM;
+export function createMagicMirrorFilm({ start, reset, act }) {
   const shots = [
-    { at:F.call, look:[-.32,1.5,-1.55], angle:.24, distance:5.4, height:1 },
-    { at:F.ask, look:[-1.1,1.65,-.87], angle:1.04, distance:3.6, height:.55 },
-    { at:F.oracle, look:[.95,2,-2.75], angle:.18, distance:3.6, height:.45 },
-    { at:F.wait, look:[-.3,1.6,-1.65], angle:.1, distance:5.6, height:.82 },
-    { at:F.vision, look:[.95,1.97,-2.75], angle:.08, distance:3.5, height:.42 },
-    { at:F.shock, look:[-.26,1.56,-1.63], angle:.18, distance:5.5, height:.9 },
-    { at:F.jealousy, look:[-1.2,1.55,-.87], angle:.85, distance:3.65, height:.6 },
+    { at: F.secret, look: [-.3, 1.6, -1.6], angle: .1, distance: 6.6, height: 1.3 },
+    { at: F.call, look: [-.85, 1.75, -1.2], angle: 1.02, distance: 4.3, height: .5 },
+    { at: F.oracle, look: [.95, 2.05, -2.75], angle: .12, distance: 4, height: .35 },
+    { at: F.ask, look: [-.2, 1.8, -1.7], angle: .42, distance: 5.8, height: .55 },
+    { at: F.proud, look: [-1.15, 1.75, -.9], angle: .62, distance: 3.8, height: .45 },
+    { at: F.but, look: [.95, 2.1, -2.75], angle: -.1, distance: 3.6, height: .3 },
+    { at: F.vision, look: [.9, 1.95, -2.75], angle: .1, distance: 4, height: .4 },
+    { at: F.shock, look: [-.85, 1.85, -1], angle: 1.05, distance: 4.3, height: .45 },
+    { at: F.envy, look: [-1.1, 2, -.85], angle: .15, distance: 3.3, height: .25 },
+    { at: F.plan, look: [-.2, 1.5, -.9], angle: .05, distance: 6.4, height: 1.2 },
+    { at: F.send, look: [-1, 1.8, -.6], angle: .2, distance: 4.3, height: .35 },
   ];
-  return createFilm({ duration:F.end, shots, drift:.19, captionTimes:shots.map(s=>s.at),
-    start:reset, reset,
-    act(t, passed) {
-      const lift = (a,b) => between(t,a,b,1.6);
-      Object.assign(pose, {
-        ask:lift(2,7)+lift(10,15)+lift(15,19)+.6*lift(31,36)+lift(61,65),
-        magic:between(t,18,59,2)*(.9+.1*Math.cos(t*2)),
-        reveal:between(t,40,57,2),
-        shock:lift(49,54)+.55*lift(54,58),
-        resent:between(t,57,70,2.5)*(.88+.12*Math.cos(t*1.2)),
-      });
-      if (passed(3)||passed(11)||passed(62)) sound('queen');
-      if (passed(19)||passed(36)) sound('mirror');
-      if (passed(40.5)) sound('reveal');
-    },
-  });
+  return createFilm({ duration: F.end, shots, drift: .17, captionTimes: Object.values(F).slice(0, -1), start, reset, act });
 }
