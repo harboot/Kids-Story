@@ -22,4 +22,9 @@ export const miniGames = Object.freeze({
     thumbnail: './minigames/traffic/thumbnail.webp',
     page: './minigames/traffic/',
   }),
+  cleanup: Object.freeze({
+    title: 'Clean Up Time!', titles: Object.freeze({ id: 'Ayo Beres-Beres!' }),
+    thumbnail: './minigames/cleanup/thumbnail.webp',
+    page: './minigames/cleanup/',
+  }),
 });
