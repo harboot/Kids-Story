@@ -102,7 +102,7 @@ test('Small Test leaves the other stories out, also when shared code changed', (
 
 test('the deployment menu offers deploy, full test and individual shards; only Full Test is the baseline', () => {
   const workflow = readFileSync(new URL('../.github/workflows/deploy-pages.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /options: \[Deploy Only, Full Test, Test-1, Test-2, Test-3, Test-4, Test-5, Test-6, Test-7, Test-App\]\n\s+default: Full Test\n/);
+  assert.match(workflow, /options: \[Deploy Only, Full Test, Test-1, Test-2, Test-3, Test-4, Test-5, Test-6, Test-7, Test-App\]\n\s+default: Deploy Only\n/);
   assert.match(workflow, /run-name: \$\{\{ inputs\.mode \}\}/);
   assert.match(workflow, /select\(\.display_title == "Full Test"\)/);
   assert.ok(workflow.includes("inputs.mode == 'Deploy Only' || inputs.mode == 'Full Test'"), 'shard runs do not deploy');

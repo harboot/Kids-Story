@@ -45,6 +45,14 @@ test('a shadow may be round or oval, and keeps its shape as it shrinks', () => {
   const parent = new THREE.Group();
   const round = createSoftShadow(THREE, parent, { radius: .3 }), oval = createSoftShadow(THREE, parent, { radius: [.2, .5] });
   assert.deepEqual([round.mesh.scale.x, round.mesh.scale.z, oval.mesh.scale.x, oval.mesh.scale.z], [.3, .3, .2, .5]);
+  const compact = createSoftShadow(THREE, parent, { radius: [.2, .5], rings: 10 });
+  assert.equal(compact.mesh.geometry.index.count / 3, 800);
+  assert.equal(oval.mesh.geometry.index.count / 3, 960);
+  assert.equal(compact.mesh.material.opacity, oval.mesh.material.opacity);
+  assert.deepEqual(compact.mesh.scale.toArray(), oval.mesh.scale.toArray());
+  const alpha = compact.mesh.geometry.attributes.color;
+  assert.equal(alpha.getW(0), 1);
+  assert.ok(Math.abs(alpha.getW(alpha.count - 1)) < 1e-7, 'soft edge still fades to transparent');
   oval.setHeight(1);
   assert.ok(oval.mesh.scale.x < .15 && Math.abs(oval.mesh.scale.z / oval.mesh.scale.x - 2.5) < 1e-9);
   oval.setHeight(0);

@@ -39,7 +39,9 @@ export function createSnowWhiteAR({ THREE, reducedMotion = () => false, audio })
   });
   object.scale.setScalar(AR_SCALE);
   const shadows = cast.map((actor, i) => createSoftShadow(THREE, object, {
-    radius: [.40, .32], opacity: .55,
+    // Seven small overlapping gradients do not need twelve radial rings each.
+    // Keep the same 40-edge oval, total opacity and height response.
+    radius: [.40, .32], opacity: .55, rings: 10,
     x: AR_SPOTS[i].x, z: AR_SPOTS[i].z, y: .004 / AR_SCALE,
     name: 'AR ' + actor.id + ' shadow',
   }));
