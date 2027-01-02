@@ -11,6 +11,11 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 - Saudara dan ibu tiri sombong dan konyol, tidak kejam; di akhir cerita mereka dimaafkan.
 - Scene 3: Cinderella hanya melihat dari jendela kamarnya kereta di depan rumah yang siap berangkat; ia tidak membantu saudara tirinya
   berdandan (keputusan pengguna, 2026-12-24).
+- Scene yang sudah diperbarui (daftar di bagian Scene: "film baru") memakai detik filmnya sendiri: `*_FILM` berisi awal tiap kalimat, `*_STEPS`
+  kejadian; tidak ada `timeMap`. Belum ada rekaman narasi, jadi waktu dan teks masih boleh diubah.
+- Benda kecil atau jauh mendapat close-up saat diketuk (`*_CLOSE_UPS`, `closeUpPlan`); tidak selama film.
+- Semua scene memakai `mergeColoredParts`. Bahan yang warnanya berubah harus `userData.recolors`, bagian yang bergerak harus bernama atau
+  punya grup sendiri.
 
 ## Kamera
 
@@ -41,14 +46,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 - Saluran pose akting: `cheer`, `carry`, `scrub`, `lean`, `nod`, `talk`, `joy`, `sad`, `cross`, `wow`, dan `travel.look` (menoleh, bertanda).
   `person.broomAway` menyimpan sapu dan membebaskan tangan kanannya; ubah hanya di potongan gelap.
 - `blocking.js` — `createPart(marks)` (jalan dari titik ke titik dengan langkah yang cocok dengan kecepatannya) dan `playCues` (suara film).
-
-## Film dan interaksi
-
-- Scene yang sudah diperbarui (daftar di bagian Scene: "film baru") memakai detik filmnya sendiri: `*_FILM` berisi awal tiap kalimat, `*_STEPS`
-  kejadian; tidak ada `timeMap`. Belum ada rekaman narasi, jadi waktu dan teks masih boleh diubah.
-- Benda kecil atau jauh mendapat close-up saat diketuk (`*_CLOSE_UPS`, `closeUpPlan`); tidak selama film.
-- Semua scene memakai `mergeColoredParts`. Bahan yang warnanya berubah harus `userData.recolors`, bagian yang bergerak harus bernama atau
-  punya grup sendiri.
+- Wajah Cinderella (`cleanFace` di `cast.js`) bersih: tanpa bintik, noda jelaga, atau pipi timbul (di HP terlihat seperti jerawat dan tompel).
 
 ## Modul bersama
 

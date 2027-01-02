@@ -88,7 +88,7 @@ export function makeUp({ kit, head: s }, head, { lash = 0x3a2620, blush = 0xe89a
   for (const side of [-1, 1]) {
     mesh(round, matte(lash), side * .05 * s, .0335 * s, .1 * s, .0235 * eye * s, .0042 * s, .0085 * s, head).rotation.set(0, side * .18, side * -.06);
     mesh(round, matte(lash), side * (.05 + .023 * eye) * s, .036 * s, .092 * s, .009 * s, .0036 * s, .006 * s, head).rotation.set(0, side * .5, side * .7);
-    mesh(round, matte(blush), side * .077 * s, -.032 * s, .079 * s, .023 * s, .015 * s, .0085 * s, head).rotation.y = side * .72;
+    if (blush !== null) mesh(round, matte(blush), side * .077 * s, -.032 * s, .079 * s, .023 * s, .015 * s, .0085 * s, head).rotation.y = side * .72;
     if (freckles) for (const [x, y] of [[.056, -.014], [.07, -.018], [.063, -.026]]) mesh(round, matte(freckles), side * x * s, y * s, .094 * s, .0032 * s, .0032 * s, .003 * s, head);
   }
   if (lips) mesh(round, matte(lips), 0, -.0665 * s, .0935 * s, .015 * s, .0042 * s, .006 * s, head);

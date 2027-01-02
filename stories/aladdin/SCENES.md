@@ -7,6 +7,9 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
 - Cerita sederhana: satu kejadian per scene (keputusan pengguna, 2026-12-24). Tokoh utama hanya lima: Aladdin, ibunya, Jin Lampu,
   Putri Badra, dan Penyihir. Tanpa jin cincin, Sultan, pernikahan, tukar lampu, atau istana terbang.
 - Desain asli, bukan tampilan film Disney: tanpa rompi ungu, jin biru, monyet, harimau, burung beo, atau karpet terbang.
+- `stage.js` — pembantu film: `createWalk`, `createCuts`, `createActor`, `closeUpOf`. Film yang sudah dikerjakan ulang memakai detiknya sendiri
+  (`<SCENE>_FILM`, tanpa `timeMap`); orang hanya berpindah tempat saat potongan gelap.
+- Kamera dekat (`…_CLOSE_UPS`) untuk benda kecil atau jauh harus lolos `assertCameraClear` di tes.
 
 ## Kamera
 
@@ -26,12 +29,6 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
   (pengecualian ukuran, `scenery` di tes). Scene mengatur `grow`, `hips`, `yaw`, `size`, `spout`, `smoke`, `look` (arah mata), dan `pose`.
   Warna dan nama grupnya dipakai `coloring.js` untuk mengenali bagian; bagian baru harus memakai bahan yang sudah ada.
 - Topi Aladdin (`Stitched cap`) boleh melompat; scene yang memakainya harus mengembalikan `position.y`.
-
-## Film
-
-- `stage.js` — pembantu film: `createWalk`, `createCuts`, `createActor`, `closeUpOf`. Film yang sudah dikerjakan ulang memakai detiknya sendiri
-  (`<SCENE>_FILM`, tanpa `timeMap`); orang hanya berpindah tempat saat potongan gelap.
-- Kamera dekat (`…_CLOSE_UPS`) untuk benda kecil atau jauh harus lolos `assertCameraClear` di tes.
 
 ## Modul bersama
 
