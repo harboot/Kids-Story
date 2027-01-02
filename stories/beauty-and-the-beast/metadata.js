@@ -113,15 +113,19 @@ export const scenes=Object.freeze([Object.freeze({
   ]
 }),Object.freeze({id:'the-royal-dance',
   "title": "The Royal Dance",
-  "text": "Belle and the Beast danced under a ceiling of stars. When Belle said she missed her father, the Beast encouraged her to visit him.",
+  "text": "Belle and the Beast danced under a thousand lights, and the stars danced too. But Belle missed her father, so the Beast let her go home to see him.",
   "narration": [
-    "A thousand lights sparkled in the ballroom.",
-    "The Beast bowed. “May I have this dance?”",
-    "Belle smiled and stepped forward.",
-    "Round and round they went, following the stars.",
-    "As the dance ended, Belle grew quiet.",
-    "“I miss Father. I wonder how he is.”",
-    "“Go and see him,” said the Beast. “I’ll be here.”"
+    "That night, the Beast put on his very finest coat.",
+    "And in came Belle, in a gown like the morning sun.",
+    "“May I have this dance?” asked the Beast.",
+    "“Yes, you may,” smiled Belle.",
+    "Round and round they danced, under a thousand lights.",
+    "The Beast was very careful not to step on her toes!",
+    "Even the stars came down to dance with them.",
+    "Then the music grew soft, and Belle looked up at the moon.",
+    "“I miss my father,” she whispered.",
+    "“Then go to him,” said the Beast. “Only come back before the last petal falls.”",
+    "It made him sad. But he let her go, because he loved her."
   ]
 }),Object.freeze({id:'the-last-petal',
   "title": "The Last Petal",

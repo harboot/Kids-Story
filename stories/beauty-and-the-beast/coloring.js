@@ -10,8 +10,8 @@ import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { hold, smooth, span } from '../../core/story-timeline.js';
+import { ballroom } from './ballroom.js';
 import { createVillagePerson } from './characters.js';
-import { ballroom } from './dance-scene.js';
 import { BEAST_COLORS, createRoyal } from './royal.js';
 
 export const COLORING_PARTS = Object.freeze(['fur', 'muzzle', 'mane', 'horns', 'coat', 'lining', 'gold', 'jewel', 'trousers', 'boots']);
@@ -79,14 +79,14 @@ export function createBeastColoring({ THREE, reducedMotion = () => false }) {
       const place = addGroup(THREE, scene, 'Coloring hall'), set = createSceneKit(THREE, place, { flatShading: true });
       setupSceneLighting(THREE, scene, { sky: 0xc3dfe3, fog: [30, 110], fogColor: 0xc2d8d9, hemisphere: [0xffedd5, 0x89987d, 1.92], sun: { color: 0xffe3bd, intensity: 1.92, position: [-7, 13, 6] } });
       const hall = ballroom(THREE, place, set, () => {});
+      hall.update(0);
       const belle = createVillagePerson(THREE, place, set, 'belle', BELLE, { carryBook: false, costume: 'ball' });
       mergeColoredParts(THREE, place);
       sparkles = createSparkles(THREE, scene, { count: 60, name: 'Coloring medallion glimmer', fog: false });
       shadow = createSoftShadow(THREE, scene, { radius: [.85, .6], opacity: .55, y: .015, name: 'Coloring Beast shadow' });
       targets = [belle, ...hall.targets].map(({ id, hit, onTap }) => ({ id, hitArea: hit, onTap }));
       life = [belle, sparkles];
-      let time = 0;
-      life.push({ update(dt) { hall.update(dt, time += dt, false); } });
+      life.push({ update(dt) { hall.update(dt); } });
       animate(0);
       return { target: [0, 1.4, 0], rise: 1, fov: 42, width: 3, height: 3.5, turnLimit: .55 };
     },

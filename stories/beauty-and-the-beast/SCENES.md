@@ -39,7 +39,9 @@
 - Film 78 detik, 11 baris, belum direkam. Hari bermain salju yang lucu: burung robin di telapak Beast, manusia salju bertanduk, lalu bola salju jatuh di kepala Beast sendiri.
 - `snow-play.js`: pohon rowan dengan tempat hinggap, lima robin, manusia salju (`build` 0 sampai 1), bola salju dan salju turun. Robin mengikuti tangan Beast pada pose `offer`; jangan pindahkan Beast selama `paw` lebih dari 0.
 ### Scene 8: The Royal Dance (`the-royal-dance`)
-- Gerak tari memakai sudut bersama untuk menjaga jarak kedua tokoh. Lampu gantung berada di atas lintasan kamera.
+- Film 80 detik, 11 baris, belum direkam. Beast mengajak dengan sopan dan Belle yang memutuskan; ia melepas Belle pulang karena sayang.
+- `waltz()` menempatkan keduanya pada satu sudut bersama dengan jarak `HOLD`, pose `lead` dan `follow`. Ubah jarak hanya lewat `HOLD` agar tangan tetap bertemu.
+- `ballroom.js` juga dipakai halaman mewarnai Beast. Bintang turun dengan `come` 0 sampai 1 mengelilingi `at`.
 ### Scene 9: The Last Petal (`the-last-petal`)
 - Taman mawar dan gapura dipakai ulang. Beast tersembunyi sampai ditemukan; bintang kecil mengorbit di atas tanduk. Kelopak terpisah dari tangkai. Saat reset, kembalikan kelopak dan sembunyikan cahaya sihir.
 ### Scene 10: The Broken Spell (`the-broken-spell`)
