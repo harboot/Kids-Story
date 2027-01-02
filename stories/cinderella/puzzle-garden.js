@@ -3,7 +3,7 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { smooth } from '../../core/math.js';
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
-import { createHideouts } from '../../core/puzzle-hide.js';
+import { clearRing, createHideouts, hideAt, ring } from '../../core/puzzle-hide.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { createPatternGround, hash2, pickTone, waves } from '../../core/terrain.js';
@@ -18,11 +18,11 @@ import { addSky } from './sky.js';
 
 /** What the cast hides behind: copies of the garden's rose bushes, rose trees, gifts and pumpkins. */
 export const HIDEOUTS = Object.freeze({
-  hedge: { at: [-4.75, 1.3], yaw: .1, size: 1.1 }, // Cinderella
-  tubs: { at: [1.3, .95], yaw: 0, size: 1.15 }, // the mouse
-  gifts: { at: [3.85, 1.15], yaw: 0, size: 1.4 }, // the prince
-  roses: { at: [-4.1, -2.95], yaw: .1, size: 1 }, // the godmother
-  patch: { at: [4.2, -3.9], yaw: .2, size: 1.05 }, // the pumpkin
+  hedge: hideAt(-96.1, 5.38, .1, 1.1), // Cinderella
+  tubs: hideAt(21.9, 5.17, 0, 1.15), // the mouse
+  gifts: hideAt(96.3, 5.68, 0, 1.4), // the prince
+  roses: hideAt(-64.2, 5.43, .1, 1), // the godmother
+  patch: hideAt(60, 6.38, .2, 1.31), // the pumpkin
 });
 const ROSE = [0xf49ab4, 0xfff0ec, 0xe0607c], GREEN = [0x62a45a, 0x7cbc68, 0x98cc7c], GOLD = 0xf0c050;
 const leafy = (x, y) => GREEN[y > .3 ? 2 : y > -.35 ? 1 : 0];
@@ -59,7 +59,7 @@ const makers = THREE => {
   };
 };
 
-const TOP = 1.6, slope = (x, z) => TOP * smooth((1.3 - z) / 3.9) * (1 - smooth((Math.hypot(x, z) - 17) / 8));
+const TOP = 0, slope = (x, z) => TOP * smooth((1.3 - z) / 3.9) * (1 - smooth((Math.hypot(x, z) - 17) / 8));
 export const createPuzzleRise = places => levelPlaces(slope, places);
 
 export function createPuzzleGarden({ THREE, scene, reducedMotion = () => false }, { height, places }) {
@@ -69,11 +69,12 @@ export function createPuzzleGarden({ THREE, scene, reducedMotion = () => false }
   scene.add(createPatternGround(THREE, { size: 120, segments: 150, jitter: .28, name: 'Garden ground', height: (x, z) => height(x, z) - .01,
     tint: (x, z, h) => pickTone([0x62a04a, 0x6cab50, 0x77b558, 0x82be60], waves(x * 1.3, z * 1.3) + (h - .5) * .4) }));
   createFarPalace(THREE, scene, kit, { x: 11, z: -56, yaw: -.12 });
-  const near = [...places, ...Object.values(HIDEOUTS).map(({ at: [x, z] }) => ({ x, z, r: .9 }))], ahead = (x, z) => z > 6 && Math.abs(x) < 16; // where the camera looks from
+  const near = [...places, ...Object.values(HIDEOUTS).map(({ at: [x, z] }) => ({ x, z, r: .9 }))];
   createGreenery(THREE, scene, { season: 'day', from: 21, count: 170, tufts: 1100, reach: 20, pines: .12, poplars: .3, height,
-    open: (x, z) => near.every(p => Math.hypot(x - p.x, z - p.z) > p.r + .5) && !(Math.abs(x) < 8 && z > 1.4) && z < 9, trees: (x, z) => !ahead(x, z) && Math.abs(x - 11 - .1 * z) > 5 });
-  const deco = createRosePainter(THREE); createGardenRound(THREE, scene, deco, { height, skip: ahead }); deco.mesh('Garden flags', scene);
+    open: (x, z) => near.every(p => Math.hypot(x - p.x, z - p.z) > p.r + .5), trees: (x, z) => Math.hypot(x, z) > 15 && Math.abs(x - 11 - .1 * z) > 5 });
+  const deco = createRosePainter(THREE); createGardenRound(THREE, scene, deco, { height, skip: (x, z) => Math.hypot(x, z) < 13 }); deco.mesh('Garden flags', scene);
 
+  clearRing(THREE, scene);
   // On the slope their front edge touches the grass, and the back sinks in a little.
   const covers = createHideouts(THREE, scene, { table: HIDEOUTS, make: makers(THREE), height: (x, z) => Math.min(height(x, z), height(x, z + .4)) });
   const soft = (x, z, radius, opacity) => createSoftShadow(THREE, scene, { radius, opacity, x, y: height(x, z) + .025, z, name: 'Puzzle shadow' });
@@ -92,7 +93,7 @@ export function createPuzzleGarden({ THREE, scene, reducedMotion = () => false }
         flock.show(party ? Math.min(1, t / 1.8) : 0, Math.max(0, (t - 4) / 2), time);
         if (t < 2.6 && (wait -= dt) <= 0) {
           wait = .15;
-          const a = hash2(beat, 1) * TAU, r = 4.5 * hash2(beat, 7), x = Math.sin(a) * r, z = Math.cos(a) * r * .55 - .4;
+          const [x, z] = ring(hash2(beat, 1) * 180 - 90, 4 + 3 * hash2(beat, 7));
           sparkles.emit(point.set(x, height(x, z) + 1.6, z), { amount: reducedMotion() ? 1 : 6, spread: 1, size: .12, speed: .9, tint: TINTS[beat++ % 4] });
         }
       }

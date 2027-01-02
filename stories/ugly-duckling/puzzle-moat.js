@@ -4,6 +4,7 @@ import { addGroup } from '../../core/geometry.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
+import { clearRing, hideAt, ring } from '../../core/puzzle-hide.js';
 import { mergeRigidParts } from '../../core/merge-parts.js';
 import { smooth } from '../../core/math.js';
 import { createBird } from './birds.js';
@@ -15,20 +16,19 @@ import { addSkyDome } from './sky.js';
 // The place of the puzzle: the moat bank of scene 1 (moat.js), seen from the south as on the
 // coloring page, with the water on the left and the old farmhouse across it. The set is built
 // flat; here the meadow rises to the north, so that the far places stand higher.
-export const MOAT_AT = -2.3; // the set moves this far along x: the nest stands left of the middle
+export const MOAT_AT = -11; // the set moves this far along x: the nest stands left of the middle
 // What the characters hide behind, besides the nest and the hay cart that are always there:
 // copies of the story's plants, stones and fence. [x, z] and the turn.
 export const HIDEOUTS = Object.freeze({
-  shrub: { at: [-.35, 1.35], yaw: 0 }, // Mother Duck
-  burdock: { at: [1.7, 1.5], yaw: .6 }, // the grey duckling
-  stones: { at: [-4.45, 1.45], yaw: 0 }, // the cat
-  fence: { at: [4.35, -2.95], yaw: -.12 }, // the girl
+  shrub: hideAt(-35.5, 5.6), // Mother Duck
+  burdock: hideAt(23.6, 5.34, .6, 1), // the grey duckling
+  stones: hideAt(-95.5, 5.6), // the cat
+  fence: hideAt(48, 6.72, -.12, 1), // the girl
 });
-const CART = { x: MOAT.cart.x + MOAT_AT, z: MOAT.cart.z, r: 1.5 };
 
-const TOP = 1.5; // the height of the meadow behind
+const TOP = 0; // the height of the meadow behind
 const slope = (x, z) => TOP * smooth((-.25 - z) / 2.7) * smooth((x - MOAT_AT - moatEdge(z) - .7) / 2.4);
-export const createMoatRise = places => levelPlaces(slope, [...places, CART]);
+export const createMoatRise = places => levelPlaces(slope, places);
 
 export function createPuzzleMoat({ THREE, scene, sound = () => {}, reducedMotion = () => false }, { height, places }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
@@ -79,6 +79,14 @@ export function createPuzzleMoat({ THREE, scene, sound = () => {}, reducedMotion
     return bird;
   });
 
+  // The nest stands where the egg goes back; everything else of the bank stays out behind the places.
+  const nest = ring(-60, 6);
+  bank.nest.removeFromParent(); bank.cart.removeFromParent();
+  clearRing(THREE, scene);
+  place.add(bank.nest, bank.cart);
+  bank.nest.position.set(nest[0] - MOAT_AT, 0, nest[1]);
+  const cart = ring(99.5, 6.3); // the rooster hides behind it
+  bank.cart.position.set(cart[0] - MOAT_AT, 0, cart[1]);
   const hideout = (id, make) => {
     const { at: [x, z], yaw } = HIDEOUTS[id], cover = addGroup(THREE, scene, `Hideout ${id}`, x, height(x, z), z, yaw);
     make(cover);
@@ -113,7 +121,7 @@ export function createPuzzleMoat({ THREE, scene, sound = () => {}, reducedMotion
         party = Math.max(0, party - dt); wait -= dt;
         if (wait <= 0) {
           wait = .14;
-          const x = Math.random() * 9 - 4.5, z = Math.random() * 5 - 3;
+          const [x, z] = ring(Math.random() * 180 - 90, 4 + Math.random() * 3);
           sparkles.emit(point.set(x, height(x, z) + 1.3, z), { amount: reducedMotion() ? 1 : 5, spread: 1, size: .12, speed: .9, tint: Math.random() < .5 ? 0xfff0a8 : 0xffffff });
         }
       }

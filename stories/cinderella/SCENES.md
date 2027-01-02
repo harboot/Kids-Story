@@ -167,3 +167,4 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 - Puzzle pada penutup (`puzzle.js`, `puzzle-garden.js`) mengikuti `docs/PUZZLE.md`, susunan petak umpet, di taman istana dari scene 10 tanpa tamu
   (`createGardenRound` di `bower.js` dipakai bersama). Urutan sesuai cerita: tikus, ibu peri, labu, kereta emas, pangeran, sepatu kaca, Cinderella.
   Saat selesai, merpati membentuk hati. Tes: `tests/cinderella-puzzle.test.mjs`.
+- Puzzle keliling (user, 2027-01-02; `docs/PUZZLE.md`): kamera di tengah dan menoleh 180 derajat, benda melengkung di sekelilingnya dekat kamera, lantai datar, isi box acak. Ini menggantikan susunan puzzle lama di atas.

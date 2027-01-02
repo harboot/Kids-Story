@@ -22,18 +22,13 @@ Add it to another story only when asked. Do not copy the screen into a story.
   on the screen (user, 2027-01-01); the counter stays at 7 / 7.
 - **Play again** is an icon only, beside Back at the top left; it shows when all are placed.
 - **App logo** at the bottom right, as in the story; it takes no taps.
-- **Looking around:** the camera stands still and turns its head left and right (user, 2027-01-01); it never circles
-  round a point or slides. A drag on the free part of the screen turns it, the place following the finger. The turn is
-  modest: just enough to see the whole place (`spread`), at most `yawLimit`.
-- **All round** (user, 2027-01-02; Rapunzel first, then Three Little Pigs; the others only when asked): `camera.eye` (with `pitch`)
-  instead of `direction`, `target`, `fit`: the camera stands there and turns up to `turn` to either side (Rapunzel and Three Little
-  Pigs: 180 degrees in all, 360 and then 240 were too wide; user, 2027-01-02). The places
-  lie in an arc round it, within that turn, each on its own bearing (silhouettes never one above another, hidden or jumped out), and near,
-  so they are big (tall thing farther, small thing closer). The floor is flat, the scenery complete on every side, with
-  nothing tall behind the ring near a place. A held item turns to face the front wherever it is carried.
-  Check with `checkRound` instead of `checkSpread` (`tests/helpers/puzzle-checks.mjs`).
-- `shuffle: true` (user, 2027-01-02; Rapunzel and Three Little Pigs): the box gives the items in a new random order each game, never the
-  order of the places.
+- **Looking around** (user, 2027-01-01 and 01-02): the camera stands in the middle of the places and turns its head,
+  180 degrees in all (360 and then 240 were too wide). Use `arcCamera(fog)`, `arcPlaces` (each place a `spot`
+  and `out` as [bearing, distance]), `hideAt` for the hiding places and `clearRing` to move the story's scenery
+  out behind the places (`core/puzzle-hide.js`). Each item has its own bearing (never one above another, hidden or
+  jumped out) and stands near, so it is big. The floor is flat and the scenery complete all round. A held item turns
+  to face the front wherever it is carried. Check with `checkRound` (`tests/helpers/puzzle-checks.mjs`).
+- `shuffle: true`: the box gives the items in a new random order each game, never the order of the places.
 - An item held near the left or right edge turns the view along. While its place is outside the view a small
   pulsing arrow shows the way; nothing ever points at a place that is in view.
 - No score, timer, other hints or music. Tap sounds play (the shell keeps them on while the puzzle is open).

@@ -6,7 +6,7 @@ import { SOUNDS } from '../stories/little-mermaid/audio.js';
 import { createMermaidPuzzle, puzzleFloor, PUZZLE_PLACES } from '../stories/little-mermaid/puzzle.js';
 import { framePuzzle, openPuzzle, placePiece, PUZZLE_TIMES } from '../core/puzzle.js';
 import { createPuzzleGlow } from '../core/puzzle-glow.js';
-import { checkHiding, checkSpread, SCREENS } from './helpers/puzzle-checks.mjs';
+import { checkHiding, checkRound, SCREENS } from './helpers/puzzle-checks.mjs';
 
 test('silhouette mask uses the exact drawing buffer dimensions without a halo or reduced opacity', () => {
   const glow = createPuzzleGlow(THREE);
@@ -21,9 +21,11 @@ test('silhouette mask uses the exact drawing buffer dimensions without a halo or
   glow.dispose();
 });
 
-test('the places are spread out: some wait beside the view, and a turn of the camera brings each clear of the box', () => {
-  assert.deepEqual(Object.keys(story.puzzle), ['full-story']);
-  checkSpread(createMermaidPuzzle({ THREE }), Object.keys(PUZZLE_PLACES));
+test('the places lie round the camera within 180 degrees, none above another, and big; the box is shuffled', () => {
+  const config = createMermaidPuzzle({ THREE });
+  assert.equal(config.camera.turn, Math.PI / 2);
+  assert.equal(config.shuffle, true);
+  checkRound(config, Object.keys(PUZZLE_PLACES));
 });
 
 test('hide and seek: the items peek out from behind something, and who hid jumps into the open', () => checkHiding(createMermaidPuzzle({ THREE })));
@@ -52,7 +54,7 @@ test('every item plays a visible action of about two seconds and comes back to i
     assert.ok(new THREE.Box3().setFromObject(item.model, true).getCenter(new THREE.Vector3()).toArray().every(Number.isFinite));
   }
   // Started again halfway, the spoon still ends lying as its silhouette.
-  const spoon = config.pieces[0], rest = shape(spoon.model);
+  const spoon = config.pieces.find(piece => piece.id === 'spoon'), rest = shape(spoon.model);
   for (const pause of [.7, 1.1, 5]) { spoon.act(); for (let t = 0; t < pause; t += 1 / 30) config.update(1 / 30, t); }
   assert.ok(far(shape(spoon.model), rest) < .03);
   played.length = 0;
@@ -84,6 +86,7 @@ function fakePage(width, height) {
 
 test('items go home one by one, come alive at once, can be tapped again and can be played again', () => {
   const page = fakePage(844, 390), config = createMermaidPuzzle({ THREE }), acted = [];
+  config.random = () => .999; // the box in the order of the places, for this walk-through
   let closed = 0, celebrated = 0;
   for (const piece of config.pieces) { const act = piece.act; piece.act = options => { acted.push([piece.id, options.together]); act(options); }; }
   const celebrate = config.celebrate; config.celebrate = () => { celebrated++; celebrate(); };
@@ -92,6 +95,15 @@ test('items go home one by one, come alive at once, can be tapped again and can 
   let camera = null; // the live one: it turns when an item is held at the edge
   const draw = page.view.render;
   page.view.render = (scene, a, eye, b) => { camera = eye; return draw(scene, a, eye, b); };
+  // Turns the view by dragging, as a child does, until `id` is ahead.
+  const face = id => {
+    const holder = config.scene.getObjectByName(`Puzzle piece ${id}`), middle = new THREE.Box3().setFromObject(holder.children[1], true).getCenter(new THREE.Vector3());
+    const ahead = camera.getWorldDirection(new THREE.Vector3()), turn = Math.atan2(middle.x, -middle.z) - Math.atan2(ahead.x, -ahead.z);
+    const across = framePuzzle(THREE, new THREE.PerspectiveCamera(), config.camera, { width: 844, height: 390 }).across;
+    const dx = -Math.atan2(Math.sin(turn), Math.cos(turn)) * 844 / across;
+    surface.fire('pointerdown', { clientX: 422, clientY: 100 }); surface.fire('pointermove', { clientX: 422 + dx, clientY: 100 }); surface.fire('pointerup', { clientX: 422 + dx, clientY: 100 });
+    page.run(1.5);
+  };
   const place = (id, part = 1) => { // 1: its silhouette, 0: the item itself
     const holder = config.scene.getObjectByName(`Puzzle piece ${id}`), v = new THREE.Box3().setFromObject(holder.children[part], true).getCenter(new THREE.Vector3()).project(camera);
     return { holder, clientX: (v.x + 1) * 422, clientY: (1 - v.y) * 195 };
@@ -107,6 +119,7 @@ test('items go home one by one, come alive at once, can be tapped again and can 
   assert.equal(place('spoon').holder.children[0].visible, false);
   const ids = Object.keys(PUZZLE_PLACES);
   for (const [i, id] of ids.entries()) {
+    face(id);
     const at = place(id);
     tray.fire('pointerdown', { clientX: 60, clientY: 300 }); tray.fire('pointermove', at);
     page.run(.1);
@@ -125,13 +138,14 @@ test('items go home one by one, come alive at once, can be tapped again and can 
     page.run(.08); // the next one follows without waiting
   }
   page.run(1);
-  const carrier = place('chest').holder.children[0];
+  const carrier = config.scene.getObjectByName('Puzzle piece chest').children[0];
   assert.ok(carrier.visible && Math.abs(carrier.scale.x - 1) < .01 && carrier.position.length() < .02);
+  face('crab');
   surface.fire('pointerdown', place('crab', 0)); surface.fire('pointerup', place('crab', 0)); // where it stands now
   assert.deepEqual(acted.at(-1), ['crab', false]);
   page.run(PUZZLE_TIMES.replay);
   assert.equal(celebrated, 1);
-  assert.deepEqual(acted.slice(-7), ids.map(id => [id, true]));
+  assert.deepEqual(acted.filter(([, together]) => together).slice(-7), ids.map(id => [id, true]));
   assert.equal(replay.hidden, false);
   replay.fire('click');
   assert.equal(progress.textContent, '0 / 7');

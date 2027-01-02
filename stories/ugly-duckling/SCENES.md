@@ -123,4 +123,5 @@ Sepuluh scene dan halaman bacaan, mengikuti satu tahun: musim panas, gugur, ding
 - Puzzle: petak umpet menurut `docs/PUZZLE.md`: `puzzle.js` dan tempatnya `puzzle-moat.js`. Urutan kotak mengikuti cerita: telur besar di sarangnya, Induk Bebek, si itik, ayam jago, kucing, anak perempuan di taman, lalu angsa. Telur dan angsa tidak bersembunyi.
 - Tempatnya tepi parit scene 1 (`createMoatBank`, digeser `MOAT_AT`). Set itu datar; `raise` menaikkan padang di utara mengikuti `createMoatRise`. Segitiga tanahnya lebar (0,85), jadi baris depan tetap di tinggi 0 dan lereng baru mulai di belakangnya, supaya kaki dan bayangan tidak tenggelam.
 - `bare(x, z)` di `createMoatBank` mengosongkan rumput, bunga, dan pagar; hanya dipakai puzzle.
+- Puzzle keliling (user, 2027-01-02; `docs/PUZZLE.md`): kamera di tengah dan menoleh 180 derajat, benda melengkung di sekelilingnya dekat kamera, lantai datar, isi box acak. Ini menggantikan susunan puzzle lama di atas.
 - Gerak tiap benda ada di `ITEMS`, bukan reaksi ketuk cerita; semuanya kembali ke pose siluetnya.

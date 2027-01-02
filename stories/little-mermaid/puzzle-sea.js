@@ -1,9 +1,9 @@
 import { createBubbles } from '../../core/effects/bubbles.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { createSoftShadow } from '../../core/ar/ar-shadow.js';
-import { createHideouts } from '../../core/puzzle-hide.js';
+import { clearRing, createHideouts, hideAt, ring } from '../../core/puzzle-hide.js';
 import { levelPlaces } from '../../core/puzzle-floor.js';
-import { createSeaFloor, seaFloorHeight } from './sea-floor.js';
+import { createSeaFloor } from './sea-floor.js';
 import { createFishSchool, createJellyfish } from './swimmers.js';
 import { createClam, createCrab, createStarfish } from './seabed-creatures.js';
 import { createMermaid, MERMAIDS } from './mermaids.js';
@@ -12,12 +12,12 @@ import { createShipwreck } from './treasures.js';
 
 // What the items hide behind, all from the sea floor of scene 1: [x, z], the turn and the size.
 export const HIDEOUTS = Object.freeze({
-  rock: { at: [3.9, .9], yaw: .4, size: 1 }, // the crab
-  corals: { at: [-4.5, 1.5], yaw: .2, size: .8 }, // the music box
-  chestCorals: { at: [-3.2, -2.7], yaw: 1, size: .55 }, // the chest
-  mirrorKelp: { at: [3.6, -3.1], size: 1 }, // the mirror
-  boulder: { at: [.8, -3.1], yaw: -.3, size: 1.5 }, // the mermaid
-  starKelp: { at: [.8, 2.2], size: .65 }, // the starfish
+  corals: hideAt(-84, 5.38, .2, 0.8), // the music box
+  chestCorals: hideAt(-55.7, 5.18, 1, 0.69), // the chest
+  boulder: hideAt(-6, 7.02, -.3, 1.5), // the mermaid
+  starKelp: hideAt(34, 5.22, 0, 0.65), // the starfish
+  mirrorKelp: hideAt(64.5, 6.18, 0, 1), // the mirror
+  rock: hideAt(95, 5.73, .4, 1), // the crab
 });
 
 // The place of the puzzle: the sea floor of scenes 1 and 2 with everything that lives
@@ -25,10 +25,9 @@ export const HIDEOUTS = Object.freeze({
 // back row stands higher, and lies level under each place.
 const smooth = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 
-/** The sand without the level spots: soft dunes, a slope up to the back, a low rise far away. */
+/** The sand: flat round the camera, a low rise far away. */
 function slope(x, z) {
-  const r = Math.hypot(x, z), dunes = seaFloorHeight(x * Math.min(1, 9 / (r || 1)), z * Math.min(1, 9 / (r || 1)));
-  return dunes * .7 + 1.2 * smooth((1.6 - z + .04 * Math.min(x * x, 40)) / 4.4) + 1.1 * smooth((r - 11) / 11);
+  return 1.1 * smooth((Math.hypot(x, z) - 14) / 11); // flat where the camera and the places are
 }
 
 /** The floor for `places` ([{ x, z, r }]): level within `r` of each, then back to the slope. */
@@ -54,9 +53,9 @@ export function createPuzzleSea({ THREE, scene, kit, sound = () => {}, reducedMo
   palace.rotation.y = .25;
   palace.scale.setScalar(.58);
   cliffs.scale.y = .5;
-  scene.getObjectByName('Pebbles').scale.set(1.4, 1, 1.4); // out of the way of the places
+  scene.getObjectByName('Pebbles').scale.set(2.4, 1, 2.4); // out of the way of the places
   // The stones that the spoon and the starfish lean on.
-  for (const [x, z, w, h] of [[-1.9, .5, .75, .5], [.55, .55, .65, .5]])
+  for (const [x, z, w, h] of [[...ring(-30, 6.7), .75, .5], [...ring(32, 6.7), .65, .5]])
     kit.mesh(kit.facet, kit.matte(0x6e7c93), x, height(x, z) + h * .25, z, w, h, .45).rotation.y = x;
   const shadows = Object.fromEntries(places.filter(place => place.id).map(({ id, x, z, r }) => [id, createSoftShadow(THREE, scene, { radius: r * 1.15, opacity: .3, x, y: height(x, z) + .025, z, name: 'Puzzle shadow' })]));
 
@@ -101,6 +100,7 @@ export function createPuzzleSea({ THREE, scene, kit, sound = () => {}, reducedMo
     around(1, 0, -6.8, ctx => createFishSchool(ctx, { id: 'puzzle-tang', kind: 'tang', count: 2, radius: 3.4, height: 4.7, speed: -.55, phase: 2, scale: 1.1 })),
     around(0, 0, -9, ctx => createFishSchool(ctx, { id: 'puzzle-yellow', kind: 'yellow', count: 1, radius: 4.5, height: 3.4, speed: .5, phase: 4, scale: 1.3 })),
   ];
+  clearRing(THREE, scene);
   let time = 0, rising = 0, wait = 0;
   const update = dt => {
     time += dt;
@@ -110,7 +110,7 @@ export function createPuzzleSea({ THREE, scene, kit, sound = () => {}, reducedMo
       rising -= dt; wait -= dt;
       if (wait <= 0) {
         wait = .09;
-        const x = (Math.random() * 2 - 1) * 4.2, z = Math.random() * 3.4 - 1;
+        const [x, z] = ring(Math.random() * 180 - 90, 4 + Math.random() * 3);
         bubbles.emit({ x, y: height(x, z) + .1, z }, { amount: reducedMotion() ? 1 : 3, speed: 2.2, spread: .6, size: .1 });
       }
     }

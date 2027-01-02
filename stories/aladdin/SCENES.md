@@ -144,3 +144,4 @@ Kategori Fairy Tales. Sepuluh scene, daftarnya ada di `metadata.js`. Kesepuluh s
   Mainkan: pasar scene 1 bersama Ibu, pembeli, dan penjual rempah; bergantian melambai, tertawa, membungkuk, bersorak.
   Tes: `tests/aladdin-coloring.test.mjs`.
 - Puzzle pada penutup (`puzzle.js`, `puzzle-hill.js`) mengikuti `docs/PUZZLE.md`, susunan petak umpet: bukit scene 7 pada pagi hari, sebelum istana berdiri (`createNightHill` dengan `court: false`, lalu semuanya diangkat ke satu lereng landai). Urutan sesuai cerita: Aladdin, Ibu, penyihir, lampu, jin, Badra, istana. Yang bersembunyi (Aladdin, Ibu, penyihir, Badra) melompat ke `out`; jin mengintip dari balik semak. Istana adalah model scene 7 yang membongkar diri lalu tersusun lagi (`built`).
+- Puzzle keliling (user, 2027-01-02; `docs/PUZZLE.md`): kamera di tengah dan menoleh 180 derajat, benda melengkung di sekelilingnya dekat kamera, lantai datar, isi box acak. Ini menggantikan susunan puzzle lama di atas.

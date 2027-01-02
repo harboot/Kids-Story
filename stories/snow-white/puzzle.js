@@ -1,6 +1,6 @@
 import { mergeColoredParts } from '../../core/merge-parts.js';
 import { createPuzzleAction } from '../../core/puzzle-action.js';
-import { jumpOut, levelSpots } from '../../core/puzzle-hide.js';
+import { arcCamera, arcPlaces, jumpOut, levelSpots } from '../../core/puzzle-hide.js';
 import { disposeObjectTree } from '../../core/scene-loader.js';
 import { createFawn } from './animals.js';
 import { createStorySound } from './audio.js';
@@ -16,15 +16,19 @@ import { createHandMirror } from './workshop.js';
 // goes back to its place in the glade (puzzle-glade.js), and she comes last. All are the scenes'
 // own live models. Whoever hides jumps to `out` once found.
 
-/** In the order of the box, which is the order of the story: [x, z], the longest side and the turn. */
-export const PUZZLE_PLACES = Object.freeze({
-  mirror: { at: [1.2, .2], out: [2.3, 1.55], size: 1.4, yaw: .1 },
-  fawn: { at: [4, -5], out: [5.3, -3.7], size: 1.8, yaw: -.75 },
-  cottage: { at: [.1, -7], size: 4.7, yaw: -.35 },
-  oak: { at: [-3.9, -4.1], out: [-2.7, -3.1], size: 1.9, yaw: .25 },
-  apple: { at: [-1.9, .6], size: 1.15, yaw: .3 },
-  prince: { at: [3.95, .35], out: [5, 1.75], size: 2.1, yaw: -.3 },
-  'snow-white': { at: [-4.6, .5], out: [-3.5, 1.75], size: 2, yaw: .3 },
+/**
+ * In the order of the places, left to right: the bearing in degrees (0 ahead, to the right), how far from
+ * the camera, the longest side and the turn; who hides behind something (HIDEOUTS) jumps to `out` once
+ * placed. Round the camera, within 180 degrees (docs/PUZZLE.md).
+ */
+export const PUZZLE_PLACES = arcPlaces({
+  'snow-white': { spot: [-90, 6.4], out: [-82, 5.6], size: 2, turn: .3 },
+  oak: { spot: [-60, 6.2], out: [-52, 5.4], size: 1.9, turn: .25 },
+  apple: { spot: [-30, 6], size: 1.15, turn: .3 },
+  cottage: { spot: [0, 11], size: 4.4, turn: -.35 },
+  mirror: { spot: [30, 5.8], out: [35, 5.2], size: 1.4, turn: .1 },
+  fawn: { spot: [60, 6.2], out: [68, 5.4], size: 1.8, turn: -.75 },
+  prince: { spot: [90, 6.6], out: [82, 5.8], size: 2.1, turn: -.3 },
 });
 const LEVEL = levelSpots(PUZZLE_PLACES, ({ out, size }) => (out ? .55 : size * .42));
 export const puzzleGround = createPuzzleRise(LEVEL);
@@ -85,8 +89,8 @@ export function createSnowWhitePuzzle({ THREE, audio, reducedMotion = () => fals
       };
     });
     return {
-      scene, pieces, covers: glade.covers, reducedMotion, snapPixels: 90,
-      camera: { direction: [0, .21, 1], target: [0, 1.8, -.4], fit: [4.15, 2.95], yawLimit: .4, spread: 7.5, fog: [40, 130] },
+      scene, pieces, shuffle: true, covers: glade.covers, reducedMotion, snapPixels: 90,
+      camera: arcCamera([40, 130]),
       update(dt) { glade.update(dt); for (const piece of pieces) piece.update(dt); },
       celebrate() { glade.celebrate(); play('reveal'); },
       reset() { glade.reset(); },

@@ -57,3 +57,4 @@
 - Puzzle pada penutup (`puzzle.js`, `puzzle-lawn.js`) mengikuti `docs/PUZZLE.md`, susunan petak umpet, di halaman taman mawar
   pagi hari: Belle, Ayah, kastil, mawar ajaib, kapal, meja teh dan Beast. Belle, Ayah dan Beast melompat keluar setelah ditemukan.
   Saat selesai, kelopak mawar berputar di atas halaman. Tes: `tests/beauty-and-the-beast-puzzle.test.mjs`.
+- Puzzle keliling (user, 2027-01-02; `docs/PUZZLE.md`): kamera di tengah dan menoleh 180 derajat, benda melengkung di sekelilingnya dekat kamera, lantai datar, isi box acak. Ini menggantikan susunan puzzle lama di atas.
