@@ -48,3 +48,4 @@
 ## Penutup dan AR
 - Cerita Lengkap hanya berisi pesan moral dan fakta monyet asli, bukan ringkasan cerita (user, 2027-01-02). Tiap fakta harus ada di sumber di reading.js.
 - AR (ar-adapter.js): Miko sendirian; melambai, sayap tumbuh, terbang berputar, mendarat, sayap hilang, melompat senang.
+- Puzzle (`puzzle.js`, tempatnya `puzzle-grove.js`; `docs/PUZZLE.md`): petak umpet di halaman hutan, kamera di tengah menoleh 180 derajat, isi box acak. Tujuh benda: Koko, peri, Lulu, pohon mangga, Miko, mangga, dan burung besar; yang bersembunyi melompat keluar lalu menyapa.
