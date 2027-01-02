@@ -1,26 +1,29 @@
 # The Little Monkey Who Wanted to Fly: catatan kode
 
 ## Aturan
-- Dongeng original Harboot (2027-01-02), kategori Fairy Tales. Sepuluh babak, dikembangkan satu scene per tahap; tidak mengikuti visual film adaptasi.
-- Perubahan sayap, tangan, kaki dan paruh nantinya adalah sihir, bukan perubahan anatomi nyata. Pesan utama: tetap aktif dan menghargai kemampuan diri.
-- Watch memakai subtitle EN/ID; narasi rekaman baru dibuat setelah visual disetujui. Tidak mengubah CORE audio.
+- Dongeng original Harboot, tidak berdasarkan cerita lain (user, 2027-01-02). Kategori Fairy Tales. Alur 10 babak dari user; rencananya ada di file proyek.
+- Perubahan tubuh (sayap, tangan dan kaki mengecil, paruh) adalah sihir, bukan anatomi nyata. Pesan: hargai kemampuan sendiri, tetap aktif, jangan kehilangan jati diri.
+- Hanya scene yang siap yang didaftarkan. Watch memakai subtitle EN/ID; narasi rekaman belum ada.
 
 ## Kamera
-- Orbit 360 derajat di sekitar clearing. Cabang yang dipakai Miko mengarah ke depan dan tidak tertutup kanopi; shot mendaki dan melompat membingkai dua pohon.
-- Fungsi ground untuk tes ada di grove.js.
+- Tiap scene mengekspor pose, rencana kamera klik (`*_CINEMATIC`) dan fungsi tanahnya untuk `tests/flying-monkey-camera.test.mjs`.
+- Scene 1 dan 10: dahan yang dipakai Miko (TREES di grove.js) ada di depan kanopi, jadi shot selalu dari arah clearing.
 
 ## Tokoh
-- characters.js membangun Miko berwarna tembaga, Lulu cokelat gelap, Koko keemasan; palet tetap. Rig spesifik monyet: jari, telapak kaki, mata berkedip, sembilan segmen ekor, pivot bahu/siku/pinggul/lutut. Miko tanpa pakaian dan tanpa sayap di awal.
-- Wing mount dan pivot limb terpisah agar nanti perubahan magis dapat dilakukan pada model yang sama. Jangan membuat model baru yang tidak konsisten.
+- characters.js `createMonkey`: satu rig untuk Miko, Lulu (pita), Koko. Bentuk halus (tidak faceted) seperti di thumbnail; tiap sendi satu mesh berwarna. Semua gerak lewat `state` (CHANNELS); monyet sendiri yang menghaluskan perubahan, scene boleh memberi 0 atau 1.
+- MAGIC: `wings`, `shrink` (lengan dan kaki tinggal SHRUNK), `beak`. Keadaan awal scene diberikan lewat `base`.
+- Kontak: kaki di y = tinggi dahan; saat `hang`, tangan di y + GRIP. Tangan kanan di -X.
+- Loncatan posisi lebih dari .6 dianggap pindah tempat (cut): pose langsung ikut, jangan dipakai dalam Play.
+- birds.js: `createBird` (jenis `great` = rangkong besar di scene 2), `createFlock` (latar yang bisa diklik). fairy.js: peri bunga malam; `show` 0 menyembunyikannya.
 
 ## Modul bersama
-- grove.js menyediakan pohon mangga dengan dahan yang benar-benar dapat diinjak, tanaman, buah, hutan berlapis dan bukit; gunakan kembali pada scene yang berlangsung di lokasi sama.
-- audio.js memakai cue CORE; music.js menyimpan MUSIC per scene; tidak memakai aset musik eksternal.
+- stage.js `createStage`: cahaya, bayangan, film Watch dan story tap untuk semua scene. Scene hanya memberi set, pemain, dan `part`.
+- director.js `part(figure)`: gerak satu tokoh menurut waktu (walk, climb, leap, fly, put, face, on). Dipakai film dan story tap. `put` hanya tepat pada cut film. Part untuk tap harus berakhir di tempat awal.
+- land.js: langit, tanah, hutan (core/greenery.js), air, pohon panjat, tanaman, kupu-kupu, buah; `createThing` untuk benda klik lain.
 
 ## Scene
 ### Scene 1: The Little Climber (`tree-play`)
-- tree-play-scene.js mengatur route memanjat, berpindah dahan, melompat, turun, dan reset. Semua shot mengarah dari clearing, tidak dari belakang pohon.
-- tree-play-watch.js membedakan aktivitas film dari reaksi Play. Cabang A dan B memakai koordinat TREES yang sama.
+- tree-play-watch.js: `climbPart` dipakai story tap; film punya jalur sendiri dengan dahan yang sama.
 
 ## Belum dikerjakan
-- Scene 2–10, Complete Story, AR, Coloring dan Puzzle belum dibuat. Hanya scene yang benar-benar siap didaftarkan ke katalog.
+- Scene 2 sampai 10, Complete Story dan AR.
