@@ -1,12 +1,15 @@
 // Deterministic, renderer-independent rules. `dry` runs from 0 (in bloom) to 1 (withered);
 // a flower needs one tap for every third it has dried. A round always lasts until the time is up;
-// it is won when GOAL flowers bloomed again. Time advances only while playing.
-export const ROUND_SECONDS = 40, FLOWERS = 9, GOAL = 10, STEPS = 3;
+// the flowers that bloomed again earn the stars. Time advances only while playing.
+export const ROUND_SECONDS = 40, FLOWERS = 9, STEPS = 3;
+/** Flowers in bloom again for one, two and three stars. */
+export const STARS = Object.freeze([8, 14, 19]);
 const FIRST_DRY = .4;  // a flower that starts to wilt needs two taps, later three
 /** How many taps bring a flower back into bloom. */
 export const tapsNeeded = dry => Math.max(0, Math.ceil(dry * STEPS - 1e-6));
 /** By the clock: seconds between wilting flowers, how many at once, seconds from wilting to withered. */
-export const pace = time => time < 12 ? { every: 2.6, most: 2, fade: 9 } : time < 26 ? { every: 2, most: 3, fade: 8 } : { every: 1.6, most: 4, fade: 7 };
+export const pace = time => time < 10 ? { every: 2.6, most: 2, fade: 9 } : time < 20 ? { every: 2, most: 3, fade: 8 }
+  : time < 30 ? { every: 1.6, most: 4, fade: 7 } : { every: 1.1, most: 5, fade: 6 };
 
 export function createGardenGame(random = Math.random) {
   const dry = Array(FLOWERS).fill(0), rest = Array(FLOWERS).fill(0);
@@ -41,7 +44,7 @@ export function createGardenGame(random = Math.random) {
         else if (dry[i]) dry[i] = Math.min(1, dry[i] + d * (1 - FIRST_DRY) / fade);
       }
       if (time >= next) next = time + (wilt() ? every * (.85 + .3 * random()) : .4);
-      if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = revived >= GOAL ? 'won' : 'lost'; }
+      if (time >= ROUND_SECONDS - 1e-7) { time = ROUND_SECONDS; state = revived >= STARS[0] ? 'won' : 'lost'; }
     }
   }
   return { dry, reset, tap, step, start() { reset(); state = 'playing'; },

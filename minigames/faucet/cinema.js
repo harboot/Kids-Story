@@ -20,7 +20,7 @@ export const FILMS = Object.freeze({
   intro: {
     length: 9.6,
     camera: [[0, 'wide'], [.5, 'wide'], [3, 'close'], [6.6, 'close'], [8.9, 'play']],
-    captions: [[.2, 'faucet.intro.running'], [2.9, 'faucet.intro.tap'], [5.8, 'faucet.intro.off'], [7.2, 'faucet.intro.keep']],
+    captions: [[.2, 'faucet.intro.running'], [2.9, 'faucet.intro.tap'], [5.8, 'faucet.intro.off'], [7.2, 'minigame.collect']],
     cues: [[1, 'open'], [TAPS[0], 'turn1'], [TAPS[1], 'turn2'], [TAPS[2], 'closed'], [TAPS[2] + .5, 'drain']],
   },
   won: {

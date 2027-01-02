@@ -2,17 +2,17 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { initLanguage, translatePage, t } from '../../core/i18n.js';
 import { createRenderLoop } from '../../core/render-loop.js';
 import { configureStoryRenderer, nativeAntialias } from '../../core/render-profile.js';
-import { createFaucetGame, GOAL, ROUND_SECONDS } from './game.js';
+import { createFaucetGame, ROUND_SECONDS, STARS } from './game.js';
 import { buildFaucetScene } from './scene.js';
 import { createFaucetAudio } from './audio.js';
 import { applyPose, createCinema, FOV } from '../shared/cinema.js';
+import { createStars } from '../shared/stars.js';
 import { DEMO, demoAt, FILMS, handAt, poses, TAPS } from './cinema.js';
 
 initLanguage();translatePage(document);
-document.getElementById('message').textContent=t('faucet.instructions',{goal:GOAL});
 document.title=t('faucet.title')+' | HARBOOT';
 const $=id=>document.getElementById(id);
-const canvas=$('picture'), game=$('game'), cover=$('cover'), start=$('start'), timer=$('timer'), fill=$('fill'), gauge=$('gauge'), tally=$('tally');
+const canvas=$('picture'), game=$('game'), cover=$('cover'), start=$('start'), timer=$('timer'), fill=$('fill'), gauge=$('gauge');
 const state=createFaucetGame();
 const sound=$('sound');
 const audio=createFaucetAudio({onChange:updateSound});
@@ -40,7 +40,7 @@ try {
   const show={water:.08,levels:[0,0,0,0]};
   let ending=null;
   const cinema=createCinema(camera,{films:FILMS,poses,calm:()=>calm.matches,
-    onCaption(key){caption.hidden=!key;if(key)caption.textContent=t(key,{goal:GOAL});},
+    onCaption(key){caption.hidden=!key;if(key)caption.textContent=t(key);},
     onCue(name){
       if(name==='shut')show.levels.fill(0);
       audio.play(name);effect(name);
@@ -50,6 +50,7 @@ try {
       if(kind==='intro')begin();
       else if(kind==='won'||kind==='lost'){ending={kind,time:cinema.time};showResult();}
     }});
+  const stars=createStars({name:'faucet',goals:STARS,onStar(){audio.play('sparkle');effect('sparkle');}});
   const buttons=faucets.map((f,i)=>{
     const el=document.createElement('button');el.type='button';el.className='target';
     el.setAttribute('aria-label',t('faucet.target',{number:i+1}));el.disabled=true;
@@ -97,8 +98,7 @@ try {
     const secs=Math.ceil(ROUND_SECONDS-state.time),percent=Math.round(state.water*100);
     if(timer.textContent!==String(secs))timer.textContent=String(secs);
     if(gauge.getAttribute('aria-valuenow')!==String(percent)){fill.style.width=percent+'%';gauge.setAttribute('aria-valuenow',percent);}
-    const done=state.stopped+'/'+GOAL;
-    if(tally.textContent!==done){tally.textContent=done;$('tally-icon').textContent=state.stopped>=GOAL?'⭐':'🚰';}
+    stars.show(state.stopped);
     if(game.dataset.danger!==String(percent>=78))game.dataset.danger=String(percent>=78);
     for(let i=0;i<4;i++){
       const disabled=state.state!=='playing'||state.levels[i]===0;
@@ -122,9 +122,7 @@ try {
   }
   function showResult(){
     cover.hidden=false;cover.dataset.result=state.state;$('how').hidden=false;
-    $('medal').textContent=state.state==='won'?'⭐ ⭐ ⭐':'💦';
-    $('heading').textContent=t(state.state==='won'?'faucet.won':'faucet.lost');
-    $('message').textContent=t(state.state==='won'?'faucet.stopped':'faucet.short',{count:state.stopped,goal:GOAL});
+    stars.result(state.stopped);
     $('action').textContent=t('minigame.replay');$('start-icon').src='../../assets/icons/navigation/replay.webp';
     start.disabled=false;start.focus({preventScroll:true});audio.quiet();
   }

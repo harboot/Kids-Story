@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
-import { CAR_WIDTH, carPlace, createTrafficGame, HEADING, LANE, MAX_CARS, ROUND_SECONDS, STOP, trafficPlan, WIN_CARS } from '../minigames/traffic/game.js';
+import { CAR_WIDTH, carPlace, createTrafficGame, HEADING, LANE, MAX_CARS, ROUND_SECONDS, STARS, STOP, trafficPlan } from '../minigames/traffic/game.js';
 import { buildTrafficScene } from '../minigames/traffic/scene.js';
 import { DEMO, DEMO_PLAN, FILMS, handAt, poses, TAP } from '../minigames/traffic/cinema.js';
 import { LOOPS, SOUNDS, TOWN_DRIVE } from '../minigames/traffic/sounds.js';
@@ -30,12 +30,12 @@ function round(player, seed, each = () => {}) {
   return game;
 }
 
-test('18 to 20 cars come closer and closer together, from every side', () => {
+test('26 cars come closer and closer together, from every side', () => {
   for (let seed = 1; seed < 60; seed++) {
     const plan = trafficPlan(seeded(seed * 991)), gaps = plan.slice(1).map((car, i) => car.at - plan[i].at);
-    assert.ok(plan.length >= 18 && plan.length <= 20 && new Set(plan.map(car => car.id)).size === plan.length);
+    assert.ok(plan.length === MAX_CARS && new Set(plan.map(car => car.id)).size === plan.length);
     assert.ok(gaps.every((gap, i) => gap > .5 && (!i || gap < gaps[i - 1] + 1e-9)) && plan.at(-1).at < ROUND_SECONDS - 5);
-    assert.deepEqual(plan.slice(0, 4).map(car => car.lane).sort(), [0, 1, 2, 3]);
+    assert.deepEqual([...new Set(plan.slice(0, 5).map(car => car.lane))].sort(), [0, 1, 2, 3]);
   }
 });
 
@@ -46,7 +46,7 @@ test('cars never touch, whatever is tapped, and a round always lasts the full ti
       assert.ok([0, 1].filter(axis => g.light(axis) !== 'red').length <= 1, 'one road at a time');
     });
     assert.equal(game.time, ROUND_SECONDS);
-    assert.equal(game.state, game.passed >= WIN_CARS ? 'won' : 'lost');
+    assert.equal(game.state, game.passed >= STARS[0] ? 'won' : 'lost');
     assert.equal(game.state, player === 'idle' ? 'lost' : 'won', `${player} ${seed}: ${game.passed} cars`);
     // In the closing film everybody gets home, still without a crash, and the score stays.
     const { passed } = game;
@@ -111,12 +111,11 @@ test('the opening: a tap on the light, the crossing empties, then the waiting ca
   }
 });
 
-test('words in both languages tell the same goal, and every cue has its sound', () => {
+test('every film has its words, and every cue has its sound', () => {
   for (const film of Object.values(FILMS)) {
     for (const [, key] of film.captions) assert.ok(en[key] && id[key], key);
     for (const [, cue] of film.cues) assert.ok(['honk', 'switch', 'helper'].includes(cue) || SOUNDS[cue], cue);
   }
-  for (const words of [en, id]) for (const key of ['traffic.instructions', 'traffic.intro.keep']) assert.match(words[key], new RegExp(`\\b${WIN_CARS}\\b`));
 });
 
 test('every sound is clean, and the engines follow the cars', () => {

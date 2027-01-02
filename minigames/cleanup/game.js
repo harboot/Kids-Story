@@ -1,7 +1,9 @@
 // Deterministic, renderer-independent rules. Time advances only while playing.
-// A round always lasts until the clock runs out; GOAL toys in the right boxes by then is a win.
+// A round always lasts until the clock runs out, and the toys in the right boxes by then earn the stars.
 // A toy's number says what it is: KINDS[floor(toy / EACH)], model toy % EACH. Only its place in the heaps is random.
-export const ROUND_SECONDS = 30, GOAL = 12, EACH = 8, KINDS = Object.freeze(['car', 'block', 'doll', 'ball']), TOYS = EACH * KINDS.length;
+export const ROUND_SECONDS = 60, EACH = 8, KINDS = Object.freeze(['car', 'block', 'doll', 'ball']), TOYS = EACH * KINDS.length;
+/** Toys for one, two and three stars. */
+export const STARS = Object.freeze([10, 17, 24]);
 export const kindOf = toy => Math.floor(toy / EACH); // also the number of its box
 /** Every toy of a kind fits in a round of radius `r` and height `h`. */
 export const SIZES = Object.freeze([{ r: .74, h: .78 }, { r: .62, h: .98 }, { r: .62, h: 1.3 }, { r: .6, h: 1.2 }]);
@@ -20,6 +22,7 @@ export function heapAt(heap, tall) {
 /** on(event, { toy, box, saved }): 'take', 'store', 'wrong' (the wrong box) and 'back' (beside the boxes). */
 export function createCleanupGame({ random = Math.random, on = () => {} } = {}) {
   let state = 'ready', time = 0, saved = 0, held = null, places = [], stored = [], heights = [];
+  const mixed = list => { for (let i = list.length - 1; i > 0; i--) { const j = Math.min(i, Math.floor(random() * (i + 1))); [list[i], list[j]] = [list[j], list[i]]; } return list; };
   const spread = amount => (random() * 2 - 1) * amount;
   // What lies under a toy carries it: take that away and the toy sinks.
   function settle() {
@@ -40,8 +43,10 @@ export function createCleanupGame({ random = Math.random, on = () => {} } = {}) 
   /** A new mess; the toys wait for start(). */
   function reset() {
     state = 'ready'; time = saved = 0; held = null; stored = Array(TOYS).fill(null); heights = Array(TOYS).fill(0);
-    const order = Array.from({ length: TOYS }, (_, i) => i);
-    for (let i = TOYS - 1; i > 0; i--) { const j = Math.min(i, Math.floor(random() * (i + 1))); [order[i], order[j]] = [order[j], order[i]]; }
+    // An easy start: only two kinds lie on top, four of each. Below them all four kinds are mixed and half hidden.
+    const [a, b] = mixed([0, 1, 2, 3]), pool = mixed(Array.from({ length: TOYS }, (_, i) => i));
+    const tops = mixed([a, b].flatMap(kind => pool.filter(toy => kindOf(toy) === kind).slice(0, HEAPS / 2))), rest = pool.filter(toy => !tops.includes(toy));
+    const order = Array.from({ length: TOYS }, (_, i) => i % HEAP === HEAP - 1 ? tops.pop() : rest.pop());
     let turn = 0, aside = 0, ahead = 0;
     places = order.map((toy, i) => {
       const [x, z] = PLACES[i % HEAP];
@@ -62,7 +67,7 @@ export function createCleanupGame({ random = Math.random, on = () => {} } = {}) 
       time += delta;
       if (time < ROUND_SECONDS - 1e-7) return;
       if (held !== null) this.drop(null); // a toy still in the hand does not count
-      time = ROUND_SECONDS; state = saved >= GOAL ? 'won' : 'lost';
+      time = ROUND_SECONDS; state = saved >= STARS[0] ? 'won' : 'lost';
     },
     take(toy) {
       if (state !== 'playing' || held !== null || stored[toy] !== null) return false;

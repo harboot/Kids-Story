@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
-import { createGardenGame, FLOWERS, GOAL, ROUND_SECONDS, tapsNeeded } from '../minigames/gardener/game.js';
+import { createGardenGame, FLOWERS, ROUND_SECONDS, STARS, tapsNeeded } from '../minigames/gardener/game.js';
 import { buildGardenScene } from '../minigames/gardener/scene.js';
 import { DEMO, demoAt, FILMS, handAt, poses, TAPS } from '../minigames/gardener/films.js';
 import { SOUNDS, SUNNY_GARDEN } from '../minigames/gardener/sounds.js';
@@ -45,7 +45,7 @@ test('a flower blooms again after the taps it asks for, and nothing else counts'
   assert.deepEqual([late.tap(dead), late.tap(dead), late.tap(dead)], ['water', 'water', 'bloom']);
 });
 
-test('every round lasts until the time is up, and the goal decides', () => {
+test('every round lasts until the time is up, and the first star decides', () => {
   const idle = createGardenGame(dice(7)); idle.start();
   for (let i = 0; i < 900; i++) idle.step(.05);
   assert.equal(idle.state, 'lost'); assert.equal(idle.time, ROUND_SECONDS);
@@ -53,7 +53,7 @@ test('every round lasts until the time is up, and the goal decides', () => {
   for (let seed = 1; seed <= 20; seed++) {
     for (const pause of [.4, .8, 1.5, 3]) {
       const round = child(pause, seed * 97);
-      assert.equal(round.time, ROUND_SECONDS); assert.equal(round.state, round.revived >= GOAL ? 'won' : 'lost');
+      assert.equal(round.time, ROUND_SECONDS); assert.equal(round.state, round.revived >= STARS[0] ? 'won' : 'lost');
       if (pause < 2) assert.equal(round.state, 'won', `a tap every ${pause} s, seed ${seed}: ${round.revived}`);
       if (pause > 2) assert.equal(round.state, 'lost');
     }

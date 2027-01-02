@@ -18,7 +18,7 @@ export const FILMS = Object.freeze({
   intro: {
     length: 10.4,
     camera: [[0, 'wide'], [.4, 'wide'], [2.7, 'close'], [7, 'close'], [9.7, 'play']],
-    captions: [[.2, 'traffic.intro.help'], [2.6, 'traffic.intro.tap'], [5, 'traffic.intro.wait'], [7.6, 'traffic.intro.keep']],
+    captions: [[.2, 'traffic.intro.help'], [2.6, 'traffic.intro.tap'], [5, 'traffic.intro.wait'], [7.6, 'minigame.collect']],
     cues: [[3.3, 'honk'], [TAP, 'switch']],
   },
   won: {

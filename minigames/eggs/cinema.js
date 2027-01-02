@@ -24,7 +24,7 @@ export const FILMS = Object.freeze({
   intro: {
     length: 9.2,
     camera: [[0, 'wide'], [.4, 'wide'], [2, 'show'], [6.6, 'show'], [8.6, 'play']],
-    captions: [[.2, 'eggs.intro.lay'], [2.6, 'eggs.intro.slide'], [CATCH, 'eggs.intro.caught'], [6.9, 'eggs.intro.keep']],
+    captions: [[.2, 'eggs.intro.lay'], [2.6, 'eggs.intro.slide'], [CATCH, 'eggs.intro.caught'], [6.9, 'minigame.collect']],
     cues: [[LAY - WARN, 'cluck'], [LAY, 'lay'], [CATCH, 'catch1']],
   },
   won: {

@@ -8,12 +8,22 @@
 
 /* Readouts: the look of a story's scene number (#scene-position). */
 .hud-top { z-index: 7; gap: 10px; } /* Home and sound stay within reach above the card. */
-.readouts { display: flex; flex: 1 1 auto; gap: 8px; min-width: 0; max-width: 380px; }
+.readouts { display: flex; flex-wrap: wrap; flex: 1 1 auto; gap: 8px; min-width: 0; max-width: 380px; }
 .readout { display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 7px 12px; border-radius: 24px; background: var(--surface);
   color: var(--ink); font-weight: 700; font-size: 18px; box-shadow: 0 3px 12px #06263d55; }
 .readout.wide { flex: 1; min-width: 0; }
 #gauge { flex: 1; height: 14px; overflow: hidden; border-radius: 20px; background: #d9eef9; }
 #fill { display: block; width: 5%; height: 100%; border-radius: 20px; background: var(--accent); }
+/* A star fills with gold from left to right (--fill, 0 to 1): small beside the count, big on the card. */
+.star { --fill: 0; display: inline-block; flex: none; width: 22px; height: 22px; background: linear-gradient(90deg, #f5ae00 calc(var(--fill) * 100%), #bccad0 0);
+  clip-path: polygon(50% 2%, 64% 33%, 98% 37%, 73% 60%, 80% 94%, 50% 77%, 20% 94%, 27% 60%, 2% 37%, 36% 33%); }
+#stars { display: flex; gap: 2px; }
+#stars .star[data-on="true"] { animation: pop .4s ease-out; }
+#medal .star { width: 64px; height: 64px; margin: 0 4px; }
+#medal .star:nth-child(2) { width: 78px; height: 78px; }
+#medal .star[data-on="true"] { animation: pop .5s ease-out backwards; }
+#tally { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 400px) { .readouts { gap: 5px; } .readout { padding: 7px 9px; gap: 5px; font-size: 15px; } #stars .star { width: 19px; height: 19px; } }
 #timer { min-width: 1.3em; text-align: center; font-variant-numeric: tabular-nums; }
 #home { display: grid; place-items: center; text-decoration: none; }
 
@@ -56,9 +66,11 @@
 @media (max-height: 430px) and (orientation: landscape) {
   .card { padding: 12px 20px; }
   #medal { font-size: 34px; }
+  #medal .star { width: 44px; height: 44px; }
+  #medal .star:nth-child(2) { width: 54px; height: 54px; }
   .card h2 { margin: 4px 0; }
   .card p { margin-bottom: 10px; }
   #start { min-height: 48px; }
   #how { margin-top: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { #count { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #count, #stars .star[data-on="true"], #medal .star[data-on="true"] { animation: none; } }

@@ -5,8 +5,7 @@
 .target:active { background: #ffffff26; }
 .target[disabled] { pointer-events: none; }
 #game[data-danger="true"] #fill { background: #c2492f; }
-#tally { white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* On a narrow screen the water level takes a line of its own under the time and the count. */
 #game .hud-top { align-items: flex-start; }
-#game .readouts { flex-wrap: wrap; }
+#game .readouts { max-width: 440px; }
 #game .readout.wide { flex: 1 1 140px; }

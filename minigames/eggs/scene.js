@@ -6,7 +6,7 @@ import { createSparkles } from '../../core/effects/sparkles.js';
 import { createMaker } from '../shared/maker.js';
 import { clamp, ease, span } from '../shared/cinema.js';
 import { GIFT, HATCH } from './cinema.js';
-import { HENS, henX, LAND, WARN } from './game.js';
+import { FALLING, HENS, henX, LAND, WARN } from './game.js';
 import { buildFarm, buildHenhouse, createChick, createHen } from './farm.js';
 
 export const RIM = 1.1; // the height where the basket catches
@@ -53,7 +53,7 @@ export function buildEggScene(THREE) {
   basket.children.at(-1).removeFromParent();
   const shells = [0xfffaf0, 0xf2c79c, 0xffe3ad, 0xdcebf2].map(color => new THREE.MeshLambertMaterial({ color, emissive: 0x2a221a }));
   const egg = (name, parent, hen) => { const m = new THREE.Mesh(eggShape, shells[hen]); m.name = name; m.visible = false; parent.add(m); return m; };
-  const falling = Array.from({ length: 2 }, () => ({ egg: egg('Egg', scene, 0), shade: shadow('Egg shadow') }));
+  const falling = Array.from({ length: FALLING }, () => ({ egg: egg('Egg', scene, 0), shade: shadow('Egg shadow') }));
   const heap = HEAP.map((spot, i) => { const m = egg('Basket egg', basket, i % HENS); m.scale.setScalar(.82); m.position.set(spot.x, spot.y, spot.z); m.rotation.z = -spot.lean; return m; });
   const gift = egg('New egg', scene, 1);
   // Broken eggs, the last three: a white, a yolk and two pieces of shell on the grass.
