@@ -10,7 +10,7 @@ Add it to another story only when asked. Do not copy the screen into a story.
 - The homepage Puzzle menu lists only stories with puzzles (from `stories/activities.js`), opens the puzzle directly behind an opaque loading cover until its canvas is ready and returns to the list on Back. The puzzle button on the closing page still returns to the story. One item at a time, in a
   fixed order, with a small counter above the box.
 - **Box** (bottom left): large and white (40% of the short side, 150 to 230 px), the item filling it, the counter on its top edge; the item shows in full color, seen from a little above, turning slowly.
-  It is empty while the item is out. Let go in a wrong place, the item glides back.
+  It is empty while the item is out. Let go in a wrong place, the item glides back. The shared renderer clears the preview background slightly under the opaque rim to prevent a visible gap at fractional pixel ratios.
 - **Silhouettes:** one flat opaque shape from the exact model coverage at full drawing-buffer resolution; no glow, expanded outline or background showing through.
   All unplaced silhouettes look identical throughout dragging: no pulse, glow, color change,
   or correct-position highlight. The carried item follows the finger at constant size without
