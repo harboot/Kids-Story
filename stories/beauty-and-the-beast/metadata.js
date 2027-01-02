@@ -49,15 +49,19 @@ export const scenes=Object.freeze([Object.freeze({
   ]
 }),Object.freeze({id:'belle-meets-the-beast',
   "title": "Belle Meets the Beast",
-  "text": "When Father told Belle about the rose, she went back with him. At the castle’s outer gate, Belle offered to stay in his place.",
+  "text": "Belle went back to the castle with her father. She was not afraid of the Beast. “Please let my father go home,” she said. “I will stay with you.”",
   "narration": [
-    "Belle and her father reached the outer gate together.",
-    "The Beast came down to meet them.",
-    "“I’m Belle. My father told me everything.”",
-    "“Will you let him go if I stay instead?”",
-    "“Only if you wish to,” the Beast replied.",
-    "“I do.” Belle waved as Father headed home.",
-    "The Beast bowed and led Belle through the gate."
+    "Father told Belle everything. “Then I am coming with you,” she said.",
+    "At the end of the road stood a tall iron gate.",
+    "Slowly it swung open, and out came the Beast!",
+    "“I have kept my promise,” said Father bravely.",
+    "Belle looked up. She was not afraid to look at him.",
+    "He was big, and he had horns. But his eyes were kind, and very sad.",
+    "“I am Belle. Please let my father go home. I will stay with you.”",
+    "“Only if you really want to,” said the Beast softly.",
+    "“I do.” Belle hugged her father goodbye.",
+    "“I will think of you every day!” called Father.",
+    "Then the Beast bowed, and they walked through the gate together."
   ]
 }),Object.freeze({id:'the-enchanted-castle',
   "title": "The Enchanted Castle",

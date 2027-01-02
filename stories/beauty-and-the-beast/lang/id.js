@@ -50,15 +50,19 @@ export default {
   ]
   },'belle-meets-the-beast':{
   "title": "Belle Bertemu Si Buruk Rupa",
-  "text": "Setelah mendengar cerita Ayah tentang mawar itu, Belle ikut kembali ke kastil. Di gerbang depan, Belle menawarkan diri untuk tinggal menggantikan Ayah.",
+  "text": "Belle kembali ke kastil bersama ayahnya. Ia tidak takut pada si Buruk Rupa. “Biarkan Ayah pulang,” katanya. “Aku yang akan tinggal di sini.”",
   "narration": [
-    "Belle dan ayahnya tiba bersama di gerbang depan.",
-    "Si Buruk Rupa datang menyambut mereka.",
-    "“Aku Belle. Ayah sudah menceritakan semuanya.”",
-    "“Bolehkah Ayah pulang jika aku tinggal di sini?”",
-    "“Hanya jika itu keinginanmu,” jawab si Buruk Rupa.",
-    "“Ya.” Belle melambaikan tangan saat Ayah pulang.",
-    "Si Buruk Rupa membungkuk lalu mengantar Belle melewati gerbang."
+    "Ayah menceritakan semuanya. “Kalau begitu, aku ikut,” kata Belle.",
+    "Di ujung jalan berdiri gerbang besi yang tinggi.",
+    "Perlahan gerbang itu terbuka, dan keluarlah si Buruk Rupa!",
+    "“Aku sudah menepati janji,” kata Ayah dengan berani.",
+    "Belle menengadah. Ia tidak takut menatapnya.",
+    "Tubuhnya besar dan bertanduk. Tetapi matanya baik, dan sangat sedih.",
+    "“Aku Belle. Biarkan Ayah pulang. Aku yang akan tinggal di sini.”",
+    "“Hanya jika kau sungguh mau,” kata si Buruk Rupa lembut.",
+    "“Aku mau.” Belle memeluk Ayah untuk berpamitan.",
+    "“Ayah akan memikirkanmu setiap hari!” seru Ayah.",
+    "Lalu si Buruk Rupa membungkuk, dan mereka berjalan melewati gerbang bersama."
   ]
   },'the-enchanted-castle':{
   "title": "Kastil Ajaib",
