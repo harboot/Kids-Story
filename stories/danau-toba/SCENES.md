@@ -10,8 +10,8 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ## Kamera
 
-- Titik tetap dan putar di tempat (`rotateInPlace`): scene 5, 6, 7, 10.
-- Orbit biasa: scene 1 sampai 4; scene 8 dan 9 dengan keyframe ringan.
+- Titik tetap dan putar di tempat (`rotateInPlace`): scene 6, 7, 10.
+- Orbit biasa: scene 1 sampai 5; scene 8 dan 9 dengan keyframe ringan.
 
 ## Tokoh
 
@@ -24,7 +24,6 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 - `flora.js`: aren, bambu, pisang, buluh, pakis. `riverside.js`: kupu-kupu, kepiting, raja udang, katak.
 - `homestead.js`: gubuk, Ruma Bolon, pagar, jagung dan singkong, kunang-kunang, lampu minyak. `props.js`: keranjang ikan dan tempayan.
 - `createFishActor` di `golden-fish.js`: ikan emas dengan model AR.
-- `dragonfly.js`: scene 5 dan 6. Halaman desa scene 4 dipakai lagi di scene 7.
 
 ## Scene
 
@@ -51,7 +50,7 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ### Scene 5: Just One Bite (`nibble`)
 
-- `meadow.js`.
+- `banyan.js`: pohon beringin, monyet (`watch`, `no`, `hide`) dan capung. Isi bungkusan dihitung dari daftar suapan (`BITES`), jadi setiap suapan terdengar dan terlihat bersamaan.
 
 ### Scene 7: Mother’s Sadness (`warning`)
 
