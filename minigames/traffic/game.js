@@ -50,7 +50,7 @@ export function createTrafficGame(random = Math.random, { plan: fixed = null, gr
   const busy = lane => cars.some(car => car.lane === lane && !car.gone && !car.committed && car.s > -12);
   const target = () => next ?? green;
   const inCrossing = () => cars.some(car => car.committed && car.s - car.length / 2 < CLEAR);
-  /** 'ready' is the tapped light until the crossing is empty: it blinks, but its cars still wait. */
+  /** 'ready' is the tapped light until the crossing is empty: it is shown yellow, and its cars still wait. */
   const light = lane => lane === next ? 'ready' : lane !== green ? 'red' : next === null ? 'green' : changing < YELLOW ? 'yellow' : 'red';
 
   function reset() {
