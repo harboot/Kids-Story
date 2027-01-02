@@ -9,7 +9,7 @@ checkScaleAndTempo(story,{main:{'the-broken-spell':'beast','the-last-petal':'bea
 checkMergeSafety(story);
 checkColorMerge(story,'belles-village');
 checkCameraClearance(story.id,[{name:'Belle reads',plan:VILLAGE_REPLAY,pose:VILLAGE_POSE,ground:villageGround,reach:15}]);
-checkFilms(story,{'the-broken-spell':{ground:finaleGround,hero:'Beast'},'the-last-petal':{ground:forestGround,hero:'Belle'},'the-royal-dance':{ground:palaceGround,hero:'Beast'},'a-day-together':{ground:winterGround,hero:'Beast'},'a-growing-friendship':{ground:palaceGround,hero:'Beast'},'the-enchanted-castle':{ground:palaceGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:gardenGround,hero:'Beast'},'lost-in-the-forest':{ground:trailGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
+checkFilms(story,{'the-broken-spell':{ground:finaleGround,hero:'Beast'},'the-last-petal':{ground:gardenGround,hero:'Belle'},'the-royal-dance':{ground:palaceGround,hero:'Beast'},'a-day-together':{ground:winterGround,hero:'Beast'},'a-growing-friendship':{ground:palaceGround,hero:'Beast'},'the-enchanted-castle':{ground:palaceGround,hero:'Beast'},'belle-meets-the-beast':{ground:gateGround,hero:'Beast'},'the-forbidden-rose':{ground:gardenGround,hero:'Beast'},'lost-in-the-forest':{ground:trailGround,hero:'Belle’s father'},'belles-village':{ground:villageGround,hero:'Belle'}},{characters:['Beast','Belle','Belle’s father','Bookseller','Baker','Florist','Village walker']});
 /** Plays a scene's film to the end; `inspect(second, find, scene)` runs on every whole second. */
 function playFilm(index,inspect){
   const {scene,loader}=buildScene(story.load().sceneFactories,index),find=name=>scene.scene.getObjectByName(name);
@@ -236,16 +236,26 @@ test('A tap on the Beast: one round of the waltz, then both are back in their pl
 });
 
 checkColorMerge(story,'the-last-petal');
-test('Belle returns before the last petal falls and the light appears',()=>watchScene(8,(t,find)=>{
-  const p=find('Last crimson petal'),light=find('First glimmer');
-  assert.ok(find('Gate of swallows')&&find('Rose urn'));
-  if(t>0&&t<30)assert.ok(!find('Beast').visible&&!find('Beast dizzy stars').visible);
-  if(t===33)assert.ok(find('Beast').visible&&find('Beast dizzy stars').visible);
-  if(t===0||t===47)assert.ok(!light.visible&&p.position.y>1.5);
-  if(t===48)assert.ok(find('Belle').position.distanceTo(find('Beast').position)<1.6);
-  if(t===59)assert.ok(p.position.y<.1&&!light.visible);
-  if(t===69)assert.ok(light.visible&&light.scale.x>.9);
-}));
+import {PETAL_POSE,PETAL_REPLAY,PETAL_FILM,PETAL_LAYOUT} from '../stories/beauty-and-the-beast/petal-scene.js';
+checkCameraClearance(story.id,[{name:'Evening garden',plan:PETAL_REPLAY,pose:PETAL_POSE,ground:gardenGround,reach:15}]);
+test('Belle comes back before the last petal falls, and then the first golden light appears',()=>{
+  const F=PETAL_FILM,L=PETAL_LAYOUT;let high;
+  playFilm(8,(t,find)=>{
+    const petal=find('Last crimson petal'),light=find('Golden glimmer'),belle=find('Belle'),beast=find('Beast');
+    if(t===1)high=petal.position.y;
+    if(t>0&&t<F.found)assert.ok(!beast.visible);
+    if(t===F.friend)assert.ok(beast.visible&&flat(belle,beast)<1.1&&beast.position.y<-.2&&petal.position.y===high);
+    if(t===F.love)assert.ok(petal.position.y<high-.4&&!light.visible,'the petal is down and there is no light yet');
+    if(t===F.light+3)assert.ok(light.visible&&light.count<40);
+    if(t===F.end-1)assert.ok(light.count>140);
+    if(t===0)assert.ok(!light.visible&&petal.position.y===high&&flat(beast,{position:L.beast})<.02);
+  });
+});
+test('A tap on the Beast: golden lights draw a rose and go out again',()=>{
+  const {scene,loader}=buildScene(story.load().sceneFactories,8),light=scene.scene.getObjectByName('Golden glimmer'),run=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
+  scene.tapTargets.find(t=>t.id==='beast').onTap({});run(4.5);assert.ok(light.visible&&light.count>100);run(5);assert.ok(!light.visible);
+  const stats=measureScene(scene.scene);assert.ok(stats.meshes<=700&&stats.triangles<=500000,JSON.stringify(stats));loader.unload();
+});
 
 checkColorMerge(story,'the-broken-spell');
 import {finaleGround} from '../stories/beauty-and-the-beast/finale-scene.js';

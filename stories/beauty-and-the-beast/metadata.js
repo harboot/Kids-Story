@@ -129,15 +129,19 @@ export const scenes=Object.freeze([Object.freeze({
   ]
 }),Object.freeze({id:'the-last-petal',
   "title": "The Last Petal",
-  "text": "After visiting Father, Belle hurried back. She found the Beast growing weak beside the rose. As the last petal fell, she told him she loved him.",
+  "text": "Belle kept her promise and hurried back. The Beast was weak beside the rose, and the last petal fell. “I love you!” cried Belle, and golden lights began to shine.",
   "narration": [
-    "Father was well. Belle hurried back to her friend.",
-    "The garden was so quiet. “Where are you?”",
-    "Belle found the Beast beside the rose. He looked dizzy.",
-    "“I’m here,” he whispered. Only one petal remained.",
-    "Belle ran to his side. “I came back!”",
-    "The last red petal slipped away.",
-    "“I love you,” Belle said. A golden light appeared."
+    "Father was well again! Now Belle hurried back to the castle.",
+    "She had promised: before the last petal falls.",
+    "“Where are you?” called Belle. The garden was so quiet.",
+    "There he was, beside the rose, weak and tired.",
+    "“You came back,” whispered the Beast.",
+    "“Of course I came back. You are my dearest friend.”",
+    "But then… the very last petal fell.",
+    "“Please don’t go!” cried Belle. “I love you!”",
+    "For a moment, everything was still.",
+    "Then a tiny golden light began to shine…",
+    "…and another, and another, until the whole garden glowed!"
   ]
 }),Object.freeze({id:'the-broken-spell',
   "title": "The Broken Spell",
