@@ -1,5 +1,6 @@
 // Story titles on Choose Story, per language. A story without one shows its own title.
 export const storyTitles = Object.freeze({
+  'flying-monkey': Object.freeze({ id: 'Monyet Kecil yang Ingin Terbang' }),
   'malin-kundang': Object.freeze({ id: 'Malin Kundang: Si Anak Durhaka' }),
   prambanan: Object.freeze({ id: 'Candi Prambanan: 1000 Candi dalam 1 Malam' }),
   'danau-toba': Object.freeze({ id: 'Legenda Danau Toba' }),
