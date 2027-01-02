@@ -68,7 +68,7 @@ export function createAppleScene({THREE,scene,audio,reducedMotion=()=>false}){
     // A gradual side-lying posture on the quilt. The heel/hem and shoulder
     // stay above the cushion throughout the eased tilt.
     hero.object.rotation.z=Math.PI*.50*sleep;
-    hero.object.position.y=.056+.57*Math.sin(Math.PI*.50*sleep);
+    hero.object.position.y=.056+.61*Math.sin(Math.PI*.50*sleep);
     const p=story<3.7?approach.progress(smooth(span(story,[.15,3.7]))):departure.progress(smooth(span(story,[10.15,13])));
     let x=p.position[0],z=p.position[2],yaw=p.yaw,walk=hold(story,[.15,3.0],.7),offer=hold(story,[3.65,5.95],.8);
     if(story<3.7){yaw=angle(yaw,ARRIVAL.yaw,smooth((story-2.95)/.75));}

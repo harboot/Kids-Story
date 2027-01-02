@@ -46,7 +46,7 @@ Scene 1–10 memakai modul `*-watch.js` sesuai `docs/WATCH.md`.
 - Saluran pose akting: `cheer`, `carry`, `scrub`, `lean`, `nod`, `talk`, `joy`, `sad`, `cross`, `wow`, dan `travel.look` (menoleh, bertanda).
   `person.broomAway` menyimpan sapu dan membebaskan tangan kanannya; ubah hanya di potongan gelap.
 - `blocking.js` — `createPart(marks)` (jalan dari titik ke titik dengan langkah yang cocok dengan kecepatannya) dan `playCues` (suara film).
-- Wajah Cinderella (`cleanFace` di `cast.js`) bersih: tanpa bintik, noda jelaga, atau pipi timbul (di HP terlihat seperti jerawat dan tompel).
+- Wajah Cinderella (`cleanFace` di `core/wardrobe.js`) bersih: tanpa bintik, noda jelaga, atau pipi timbul (di HP terlihat seperti jerawat dan tompel).
 
 ## Modul bersama
 

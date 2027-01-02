@@ -3,26 +3,39 @@
 - Adaptasi dongeng Grimm versi domain publik, bukan desain adaptasi film. Rancangan disetujui pengguna 2026-12-27: 10 scene dan satu penutup; hanya penutup memiliki AR.
 - Tambahkan scene ke metadata, terjemahan dan daftar factory hanya setelah selesai agar tidak ada placeholder yang dapat dibuka.
 ## Kamera
-- Scene 1–10 memakai film Tonton 70 detik dari tombol sinematik. Caption EN dan ID mengikuti tujuh shot per film. Stop dan akhir film mengembalikan pose Play.
+- Semua scene memakai film Tonton dari tombol sinematik. Stop dan akhir film mengembalikan pose Play.
+- Scene yang sudah diperbarui (ditandai "film baru") memakai detik filmnya sendiri: `*_FILM` awal tiap kalimat, `*_STEPS` kejadian, tanpa
+  `timeMap`; orang berpindah tempat hanya di potongan gelap. Belum ada rekaman narasi, jadi waktu dan teks masih boleh diubah.
+- Benda kecil atau jauh mendapat close-up saat diketuk (`*_CLOSE_UPS`); tidak selama film atau adegan ketukan.
 - Taman dapat diputar 360 derajat. Kastil berada di luar orbit; jangan menambah benda tinggi dalam jalur kamera.
 ## Tokoh
-- `characters.js`: Snow White memakai rig Universal Humanoid, gaun merah anggur dengan bordir emas, mahkota kecil, rambut panjang hitam; dipakai ulang di scene berikutnya.
-- `animals.js`: kelinci dan burung dengan kelompok bagian tubuh animasi tersendiri.
-- `royal-staff.js`: dua pelayan membawa keranjang, dua tukang kebun membawa penyiram dan dua pengawal berperisai; masing-masing rig Universal Humanoid.
+- `figure.js` — `createFigure(THREE, parent, kit, look, { x, z, yaw, sound })`: mesin akting untuk semua tokoh tinggi. `look` berisi ukuran,
+  rambut, pakaian (`dress`), ketukan (`reactions`) dan saluran tambahan (`channels` + `pose`). Pose `travel` 0..1 ada di `POSES`; `look` (-1..1)
+  menoleh. Langkah mengikuti kecepatan di tanah. `holds: true` untuk yang tangan kanannya memegang barang (melambai dengan tangan kiri).
+  `sleep`: scene merebahkan `object` (`rotation.z = PI / 2`), badan berbalik telentang sendiri; `look.lie` menurunkannya agar tidak melayang.
+- `characters.js` — Putri Salju: gaun merah anggur di atas krem, renda emas, mahkota daun emas dengan beri merah, rambut hitam panjang.
+  Opsi `cloak: true` memakai jubah perjalanan hijau. Jangan mendekati desain film (korset biru, rok kuning, pita merah, rambut pendek).
+- Wajah semua tokoh bersih (`cleanFace` di `core/wardrobe.js`): tanpa bintik atau pipi timbul; warna bibir mengubah bahan `mouth`.
+- Tokoh memakai kit tanpa `flatShading` (`cast` di scene); dunia boleh `flatShading`.
+- `animals.js` — kelinci (`go`, `place`, `up`, `nibble`), burung di tempat minum (`visit` 0..1 menuju `spot`, misalnya tangan Putri Salju) dan kupu-kupu instanced.
+- `royal-staff.js`: dua pelayan, dua tukang kebun dan dua pengawal; `cue` untuk akting film.
 ## Modul bersama
-- `garden.js`: taman, air mancur dan fungsi ketinggian untuk kamera.
+- `garden.js`: taman, topiari dan lengkung mawar (satu mesh), air mancur, `gardenGround`. Lanskap dari `core/greenery.js`.
+- `wonders.js` — adegan kecil bergantian pada ketukan tokoh utama, masing-masing dengan kamera sendiri.
 - `castle.js`: istana di atas bukit (scene 1 dan 10): banyak menara beratap merah muda, jalan berkelok ke gerbang dan
   kota kecil di kaki bukit. Desain asli; jangan meniru istana film.
 - `music.js` skor instrumental asli melalui engine yang sudah ada; `audio.js` efek suara.
 ## Scene
 ### Scene 1: The Princess of the Kingdom (`royal-garden`)
-- Air mancur menggerakkan instance tetesan secara kontinu; bagian bergerak perlu tetap bernama.
-- `flower-garden.js` membuat parterre bunga, jalur batu, dan pot dalam batch instance per geometri. Jaga jalur dan pusat kamera bebas. Staf berjalan atau bekerja di pinggir petak; pengawal tetap di pintu masuk taman (pengguna 2026-12-27).
-- Scene memakai `mergeColoredParts` tanpa penggabungan bagian wajah; pertahankan pengujian warna, animasi dan anggaran mesh.
+- Film baru (11 kalimat). Ketukan Putri Salju bergantian: burung biru hinggap di tangannya, atau berputar dalam kelopak mawar.
+- Ratu di balkon (`Queen on the balcony`) hanya terlihat di film. `gardenGround` lebih rendah di lereng depan istana agar kamera bisa melihat balkon.
+- `flower-garden.js`: parterre, jalur batu dan pot dalam batch instance. Jaga jalur dan pusat kamera bebas; staf di pinggir petak, pengawal di pintu masuk (pengguna 2026-12-27).
+- Bayangan dari satu peta (`createSunShadows`), dipanggil terakhir setelah penggabungan; pohon, rumput dan kelopak tidak melempar bayangan.
 ### Scene 2: The Magic Mirror (`magic-mirror`)
-- `queen.js`: desain asli ratu, gaun ungu, mahkota zamrud, rig dan ekspresi dapat dipakai ulang.
-- `mirror-room.js`: ruangan tertutup dengan langit-langit, jendela dan wireframe dinding depan. Kamera dekat dan orbit terbatas; tidak perlu peta luas.
-- Cermin memakai vision Snow White asli berskala kecil, bukan NPC yang dapat diketuk. Jaga layer glass/oracle/vision tetap terpisah dan mesh bintang/api bernama untuk animasi.
+- Film baru (11 kalimat). Ketukan cermin bergantian: memperlihatkan Putri Salju, atau roh cermin berbicara. Gagak (`createRaven`) dan perapian mendapat close-up.
+- `queen.js` — `createQueen`: gaun plum, mahkota zamrud, kerah tegak, jubah biru malam. `update(dt, { ask, shock, resent })` bentuk singkat; tanpa argumen kedua memakai `travel` biasa.
+- `mirror-room.js`: ruangan tertutup; jendela memperlihatkan kebun dan bukit saja. Cermin: `update(dt, { magic, reveal, talk, greet })`. Gambaran Putri Salju
+  di kaca adalah model aslinya yang dipipihkan (skala z kecil), bukan NPC yang dapat diketuk.
 ### Scene 3: The Huntsman (`huntsman`)
 - `forest.js` adalah hutan bersama untuk scene berikutnya: jalur berkelok, instance pohon/semak/fern/bunga, sky dome dan bukit jauh. Jaga batang pohon di luar orbit kamera; tanah datar di area cerita.
 - `huntsman.js`: kostum kulit, jubah hijau, topi berbulu dan tas; rig humanoid. Pemburu menolong Snow White, tanpa senjata atau adegan kekerasan.

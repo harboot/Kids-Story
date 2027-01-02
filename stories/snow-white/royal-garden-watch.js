@@ -1,39 +1,29 @@
-import { between, createFilm } from '../../core/story-watch.js';
-import { smooth } from '../../core/story-timeline.js';
+// The film of scene 1 (docs/WATCH.md): who Snow White is, her morning walk past the palace
+// staff, the bluebird on her hand, the two rabbits, a twirl, and the Queen on her balcony.
+import { createFilm } from '../../core/story-watch.js';
 
-export const GARDEN_FILM = { castle:0, path:10, blue:20, gold:30, cream:40, brown:50, dance:60, end:70 };
+/** When each line and its shot starts (seconds). */
+export const GARDEN_FILM = Object.freeze({ castle: 0, name: 7, meet: 14, walk: 20, staff: 27, bird: 34, song: 41, rabbits: 47.5, kneel: 54, dance: 61, queen: 68, end: 76 });
+const F = GARDEN_FILM;
+/** What happens when. */
+export const GARDEN_STEPS = Object.freeze({
+  wave: [F.meet + .8, F.meet + 4], stroll: [F.walk, F.staff - .6], greet: [F.staff + .8, F.staff + 3.6], answer: [F.staff + 2, F.staff + 6], reach: [F.bird + .6, F.rabbits - .5], fly: [F.bird + 1.6, F.bird + 4], leave: [F.song + 4.9, F.rabbits + .6],
+  come: F.rabbits - 1.5, kneel: [F.kneel + .5, F.dance - .7], up: [F.kneel + 2, F.dance], dance: [F.dance + .5, F.queen - .2], twirl: [F.dance + 1.3, F.dance + 4.9],
+});
 
-export function createRoyalGardenFilm({ hero, birds, rabbits, sound, reset }) {
-  const F = GARDEN_FILM;
+export function createRoyalGardenFilm({ start, reset, act }) {
   const shots = [
-    { at:F.castle, look:[0,10,-32], angle:.06, distance:39, height:3, drift:.12, push:.06 },
-    { at:F.path, look:[0,1,-1.8], angle:.28, distance:6, height:1.55 },
-    { at:F.blue, look:[-.85,1,.2], angle:-.18, distance:4.9, height:1 },
-    { at:F.gold, look:[1,1,-1], angle:.81, distance:5.6, height:1.25 },
-    { at:F.cream, look:[1,.85,.6], angle:-.26, distance:4.9, height:1.4 },
-    { at:F.brown, look:[1.45,.85,-.15], angle:.52, distance:5.3, height:1.65 },
-    { at:F.dance, look:[.4,.92,.25], angle:.26, distance:6.9, height:3.4 },
+    { at: F.castle, look: [0, 10, -32], angle: .06, distance: 39, height: 3, drift: .1, push: .07 },
+    { at: F.name, look: [0, 1.95, 0], angle: .32, distance: 2.9, height: .2, drift: .3, push: .05 },
+    { at: F.meet, look: [0, 1.35, 0], angle: -.12, distance: 5.2, height: .7 },
+    { at: F.walk, look: [0, 1.25, -2.6], angle: .3, distance: 6.4, height: 1.2 },
+    { at: F.staff, look: [-.3, 1.25, 2.1], angle: .72, distance: 6.6, height: 1.3 },
+    { at: F.bird, look: [-.45, 1.65, .2], angle: -.3, distance: 4.5, height: .7 },
+    { at: F.song, look: [-.3, 1.85, .35], angle: -.08, distance: 3.1, height: .3 },
+    { at: F.rabbits, look: [.75, .9, .7], angle: -.22, distance: 5.4, height: 1.3 },
+    { at: F.kneel, look: [.6, .95, .7], angle: -.5, distance: 4, height: .9 },
+    { at: F.dance, look: [0, 1.2, .1], angle: .2, distance: 6.8, height: 2.1 },
+    { at: F.queen, look: [0, 10.5, -31.4], angle: 0, distance: 6.6, height: 1.05, drift: .05, push: .1 },
   ];
-  return createFilm({ duration:F.end, shots, drift:.22, captionTimes:shots.map(s=>s.at),
-    start:reset, reset,
-    onShot(shot) {
-      for (const rabbit of rabbits) rabbit.object.visible = shot.at !== F.gold;
-    },
-    act(t, passed) {
-      const pose = (a,b) => between(t,a,b,1.25);
-      Object.assign(hero.travel, {
-        weight:1, x:0, z:-3.8*(1-smooth((t-10)/7)), walk:pose(10,17),
-        yaw:-1.14*between(t,17,30.7,2)+1.68*between(t,29,40,2.4)
-          +.98*pose(39,50)+1.38*pose(49,60),
-        wave:pose(20,24)+pose(31,35)+pose(40,44)+pose(54,58)+pose(66,70),
-        bow:pose(25,29)+pose(36,39)+pose(45,49)+pose(50,54),
-        dance:pose(60,66),
-      });
-      if (passed(20.8)) sound('hello');
-      for (const [actor,cues] of [
-        [birds[0],[22,26,61,67]], [birds[1],[31,35,38,64]],
-        [rabbits[0],[42,46,55,62,66]], [rabbits[1],[51,54,57,63,67]],
-      ]) if (cues.some(passed)) actor.onTap();
-    },
-  });
+  return createFilm({ duration: F.end, shots, captionTimes: Object.values(F).slice(0, -1), drift: .18, start, reset, act });
 }
