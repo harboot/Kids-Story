@@ -126,10 +126,33 @@ export const LOOKS = Object.freeze({
     } }),
 });
 
+/** A neighbour: `look` { id, name, height, skin, hair, style, top, cloth, band, woman, tool } with a tool of 'basket' (on the head), 'tray', 'broom' or none. */
+export const neighbour = ({ id, name, height = 1.72, skin = '#b47d58', hair = '#2f2524', style = 'short', top, cloth, band = ULOS.gold, woman = false, tool, sash, reactions = [['wave', 'greet'], ['nod', 'greet']] }) => ({
+  id, name, height, headSize: 1.22, skin, preset: woman ? 'female' : 'normal', body: { shoulderWidth: woman ? .38 : .43 }, hair: { style: woman ? 'bun' : style, color: hair }, face: { preset: woman ? 'oval' : 'round', eyeSize: 1.1, noseShape: 'button' }, clothing: plain(top, '#5b4636'), channels: CHANNELS, pose, reactions,
+  dress(tools) {
+    const { THREE, kit, joint, k, head: s, rig } = tools, { mesh, round, matte } = kit, head = headdress(THREE, joint, s), cut = tailor(tools), tone = Number.parseInt(cloth.slice(1), 16); let worn = {};
+    if (woman) worn = skirt(tools, { color: tone, hem: band, top: .17, wide: .27, length: .78, pleats: 6, depth: .03, curve: .8, layers: [[band, .55, .58, .006]] });
+    else { wrap(cut, [[-.34, .06, tone], [-.355, -.31, band, .006], [.05, .12, band, .012]]); headband(tools, head, tone); }
+    bodice(tools, { color: Number.parseInt(top.slice(1), 16), neck: .15, band, grow: .013 });
+    const cloths = sash ? shawl(tools, { ground: sash }) : null;
+    if (tool === 'basket') { const load = addGroup(THREE, head, 'Basket on the head', 0, .2 * s, 0); mesh(new THREE.TorusGeometry(.09 * s, .03 * s, 5, 12), matte(0xb9473f), 0, -.02 * s, 0, 1, 1, 1, load).rotation.x = Math.PI / 2; mesh(new THREE.CylinderGeometry(.25 * s, .16 * s, .16 * s, 12), matte(0xc4935a), 0, .07 * s, 0, 1, 1, 1, load); for (let i = 0; i < 9; i++) mesh(round, matte([0xf08a3c, 0x8fbf4f, 0xd6483c][i % 3]), Math.sin(i * 2.4) * .14 * s, (.17 + .03 * (i % 2)) * s, Math.cos(i * 2.4) * .14 * s, .07 * s, .065 * s, .07 * s, load); }
+    if (tool === 'broom') { const hand = rig.sockets.get('rightHand'), broom = addGroup(THREE, hand, 'Broom', 0, 0, .02); broom.rotation.x = 1.25; mesh(new THREE.CylinderGeometry(.018, .018, 1.25, 6), matte(0x9a7a4c), 0, -.3, 0, 1, 1, 1, broom); mesh(new THREE.ConeGeometry(.16, .42, 9), matte(0xd9b563), 0, -1.02, 0, 1, 1, .6, broom); }
+    cleanFace(tools, head, { lips: woman ? 0xc0605a : 0xa85c4c });
+    return { ...worn, update({ time, walk, phase }) { cloths?.update(time, walk, phase); } };
+  } });
+export const NEIGHBOURS = Object.freeze({
+  winnower: neighbour({ id: 'winnower', name: 'Rice winnower', woman: true, top: '#4f8f8a', cloth: '#6a4a7c' }),
+  sweeper: neighbour({ id: 'sweeper', name: 'Village elder', hair: '#c9c4ba', top: '#d8c9a2', cloth: '#7d4038', tool: 'broom', sash: 0x3d4f7a, height: 1.7 }),
+  carrier: neighbour({ id: 'carrier', name: 'Basket carrier', woman: true, top: '#d98a4e', cloth: '#3f6a5a', tool: 'basket', skin: '#a8704c', height: 1.7 }),
+  farmer: neighbour({ id: 'farmer', name: 'Rice grower', top: '#7c9c5a', cloth: '#55607c', height: 1.78, skin: '#a06a48' }),
+});
+
 /** Somebody of the story; `sit` lowers the body to the ground (`seat` units above it). */
 export function createValleyPerson({ THREE, scene, kit, sound }, who, home = {}, options = {}) {
-  const look = LOOKS[who], one = createFigure(THREE, options.parent ?? scene, kit, { ...look, ...options.look }, { ...home, sound, ...options }), act = one.update;
+  const look = LOOKS[who] ?? NEIGHBOURS[who], one = createFigure(THREE, options.parent ?? scene, kit, { ...look, ...options.look }, { ...home, sound, ...options }), act = one.update;
   one.update = dt => { act(dt); const sit = Math.min(1, one.travel.sit * one.travel.weight); if (sit > 0) one.body.position.y -= sit * (SIT_DROP * look.height / 1.82 * 1.06 - (options.seat ?? 0)); };
   return one;
 }
+/** The place between somebody's hands, for a thing they carry: writes into `out`. */
+export function betweenHands({ leftHand, rightHand }, out, other) { leftHand.getWorldPosition(out); return out.add(rightHand.getWorldPosition(other)).multiplyScalar(.5); }
 export const stage = createStage({ metadata, music: MUSIC, createSound: createStorySound, createActor: createValleyPerson });

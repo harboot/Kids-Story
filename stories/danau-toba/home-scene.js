@@ -4,18 +4,16 @@ import { hold, smooth, span, turnToward } from '../../core/story-timeline.js';
 import { wonderPlan } from '../../core/story-stage.js';
 import { createBuffalo } from './buffalo.js';
 import { stage } from './cast.js';
-import { createBanana, createFrangipani, createHen } from './farmyard.js';
-import { createHighlands, placeAt } from './highlands.js';
-import { createBolonHouse, createCrops, createFence, nearHouse } from './homestead.js';
-import { HOME_PLACE } from './promise-scene.js';
+import { createBanana, createHen } from './farmyard.js';
+import { createHomeYard, POOL, yardGround } from './home-yard.js';
 
 // Scene 3, "A Happy Home": where the hut stood there is a fine Ruma Bolon now. Little Samosir toddles
 // into his mother's arms, grows up, runs after the hen, and is always, always hungry. A tap on him:
 // he chases the hen and her chicks round the yard.
-const place = placeAt(HOME_PLACE, 11), HOUSE = Object.freeze({ x: -4.6, z: -7.6, yaw: .42 }), TREE = Object.freeze([2.7, -4]), POOL = Object.freeze({ x: -6, z: -1.1 }), YARD = Object.freeze([0, .9]);
+const YARD = Object.freeze([0, .9]);
 export const HOME_LAYOUT = Object.freeze({ samosir: Object.freeze({ x: YARD[0], z: YARD[1], yaw: .15 }), woman: Object.freeze({ x: 1.35, z: -.25, yaw: -.3 }), toba: Object.freeze({ x: -1.4, z: -.35, yaw: .35 }) });
 const L = HOME_LAYOUT, HEN = Object.freeze({ x: -1.55, z: 2, yaw: 1.4 }), TODDLER = .6;
-export const homeGround = (x, z) => (nearHouse(HOUSE, x, z, 2.9, 4.4) ? 7 : Math.hypot(x - TREE[0], z - TREE[1]) < 2.1 ? 4.2 : Math.hypot(x - POOL.x, z - POOL.z) < 1.5 ? 1.9 : place.wet(x, z));
+export const homeGround = (x, z) => Math.max(yardGround(x, z), Math.hypot(x - POOL.x, z - POOL.z) < 1.5 ? 1.9 : 0);
 export const HOME_POSE = Object.freeze({ position: [1.7, 2.65, 7], target: [0, 1, .5] });
 /** The film's chapters, in seconds. */
 export const HOME_FILM = Object.freeze({ toddle: 0, hug: 7, grow: 14, chase: 21, round: 28, buffalo: 35, hungry: 42, munch: 49, laugh: 56, dance: 63, secret: 70, end: 77 });
@@ -54,19 +52,15 @@ export function createHomeScene(tools) {
     lighting: { sky: 0xbfe2ee, fog: [40, 112], fogColor: 0xd3ebe6, hemisphere: [0xfff6e2, 0x8fa66c, 1.95], sun: { color: 0xffefcc, intensity: 2.2, position: [7, 12, 8] } },
     shadow: { center: [-.6, -.8], half: 9 },
     build(ctx) {
-      const { THREE, scene, kit, actors, sound } = ctx, path = (x, z) => Math.hypot(x, (z - .9) * 1.05) < 2.7 + .3 * Math.sin(x * 2 + z * 1.4) || (Math.abs(x + 1.9 + (z + 1.2) * -.42) < .62 && z < -1 && z > -4.6) || (x > 2 && Math.abs(z - 1.6 - .1 * x) < .6 && x < 16);
-      const mud = (x, z) => Math.hypot((x - POOL.x) / 2.3, (z - POOL.z) / 1.7) < 1, corn = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) corn.push([5.6 + c * .9, -5.4 + r * 1.1, 1.8 + .25 * Math.sin(r * 3 + c)]); const field = (x, z) => x > 5 && x < 11 && z > -6 && z < -1.5;
-      const land = createHighlands(THREE, scene, { mood: 'day', place, path, paint: (x, z, h) => (mud(x, z) ? (h > .5 ? 0x8a6a48 : 0x7b5d40) : field(x, z) ? (h > .5 ? 0x8f6b47 : 0xa17a52) : null), clear: (x, z) => mud(x, z) || field(x, z) || nearHouse(HOUSE, x, z, 3, 4.6) || Math.hypot(x - TREE[0], z - TREE[1]) < 1.1 || (Math.hypot(x - 1.4, z - 6.2) < 3.4),
-        plants: { banana: [[-8.2, -4.9, 3.2], [-8.9, -5.9, 3.6], [-.9, -9.2, 3.2], [-.1, -9.9, 3.6]], palm: [[6.4, -9.2, 7.2], [-9.8, 3.4, 6.6], [10.6, 3.8, 6.8]], bamboo: [[-9.6, -10.6, 6.4], [3.4, -11, 6.2]] }, near: [[-11.6, -3, 5.6], [12.4, -6.4, 6], [8.2, 6.8, 4.8]] });
-      createBolonHouse(THREE, scene, HOUSE); createCrops(THREE, scene, { corn }, place.height); createFence(THREE, scene, [[4.7, .2], [4.7, -1.3], [11.2, -1.3]], place.height); createFence(THREE, scene, [[-3.6, 3.1], [-5.4, 3.6], [-8.4, 3]], place.height);
+      const { THREE, scene, kit, actors, sound } = ctx, yard = createHomeYard(ctx, { pool: true, clear: (x, z) => Math.hypot(x - 1.4, z - 6.2) < 3.4 }), { tree } = yard;
       const pool = addGroup(THREE, scene, 'Buffalo pool', POOL.x, .03, POOL.z); kit.mesh(new THREE.CylinderGeometry(1, 1, .02, 20), new THREE.MeshLambertMaterial({ color: 0x9db3a2 }), 0, 0, 0, 1.75, 1, 1.25, pool);
-      const buffalo = createBuffalo(THREE, scene, kit, { x: POOL.x, z: POOL.z, yaw: .95, onMoo: () => sound('moo') }), hen = createHen(ctx, { ...HEN, chicks: 3 }), tree = createFrangipani(ctx, ...TREE, { size: 1.15, area: [.9, -.9, 2.6] }), banana = createBanana(ctx, actors.samosir.rightHand, 1.15), gift = createBanana(ctx, actors.woman.rightHand, 1.15); banana.visible = gift.visible = false; gift.name = 'Ibu’s banana';
+      const buffalo = createBuffalo(THREE, scene, kit, { x: POOL.x, z: POOL.z, yaw: .95, onMoo: () => sound('moo') }), hen = createHen(ctx, { ...HEN, chicks: 3 }), banana = createBanana(ctx, actors.samosir.rightHand, 1.15), gift = createBanana(ctx, actors.woman.rightHand, 1.15); banana.visible = gift.visible = false; gift.name = 'Ibu’s banana';
       const bunch = addGroup(THREE, scene, 'Banana bunch', .75, 0, 1.2), fruit = kit.matte(0xffd63e); for (let i = 0; i < 6; i++) { const one = kit.mesh(new THREE.TorusGeometry(.17, .032, 5, 7, 1.3), fruit, Math.sin(i) * .08, .05 + .03 * (i % 2), Math.cos(i) * .08, 1, 1, 1, bunch); one.rotation.set(1.2, i * .7, .3); } bunch.visible = false;
       const feet = { yaw: L.samosir.yaw, hen: HEN.yaw };
       return {
         buffalo, tree, targets: [hen.target, tree.target, { id: 'buffalo', object: buffalo.object, hit: buffalo.hit, onTap: buffalo.onTap }], hen,
         update(dt, { t, w, time }) {
-          const boy = actors.samosir, chasing = t >= F.chase && t < F.buffalo; land.update(dt); tree.rain = 0; let small = 1;
+          const boy = actors.samosir, chasing = t >= F.chase && t < F.buffalo; yard.update(dt); tree.rain = 0; let small = 1;
           if (t >= 0) {
             small = TODDLER + (1 - TODDLER) * smooth(span(t, [F.grow + 2, F.grow + 4.2])); tree.rain = hold(t, [F.dance, F.end + 1], 1.5); const eating = t > F.hungry + 3.8 && t < F.laugh;
             banana.visible = eating; gift.visible = t > F.hungry - .1 && t <= F.hungry + 3.8; bunch.visible = t >= F.munch && t < F.laugh;
@@ -77,9 +71,9 @@ export function createHomeScene(tools) {
             if (w >= 0 && on > 0) { const { position, yaw } = loopAt(LOOP.length * .72 + s + LEAD); feet.hen = turnToward(feet.hen, on > .6 ? yaw : HEN.yaw, dt, 5); Object.assign(hen.travel, { x: HEN.x + (position[0] - HEN.x) * on, z: HEN.z + (position[2] - HEN.z) * on, yaw: feet.hen, walk: on, flap: .4 * on }); }
             else { feet.hen = turnToward(feet.hen, HEN.yaw, dt, 4); Object.assign(hen.travel, { ...HEN, yaw: feet.hen, walk: 0, flap: 0 }); }
           }
-          boy.object.scale.setScalar(small); hen.update(dt); tree.update(dt); buffalo.update(dt);
+          boy.object.scale.setScalar(small); hen.update(dt); buffalo.update(dt);
         },
-        reset() { feet.yaw = L.samosir.yaw; feet.hen = HEN.yaw; land.reset(); hen.reset(); tree.reset(); buffalo.reset(); actors.samosir.object.scale.setScalar(1); },
+        reset() { feet.yaw = L.samosir.yaw; feet.hen = HEN.yaw; yard.reset(); hen.reset(); buffalo.reset(); actors.samosir.object.scale.setScalar(1); },
         // The boy's place in a chase, before he is drawn.
         chase(travel, w, dt) { const on = hold(w, W.run, .9), s = (Math.max(W.run[0], w) - W.run[0]) * SPEED, { position, yaw } = loopAt(LOOP.length * .72 + s); feet.yaw = turnToward(feet.yaw, on > .6 ? yaw : L.samosir.yaw, dt, 5); Object.assign(travel, { x: YARD[0] + (position[0] - YARD[0]) * on, z: YARD[1] + (position[2] - YARD[1]) * on, yaw: feet.yaw, walk: on, run: on }); },
       };

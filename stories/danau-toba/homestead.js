@@ -75,6 +75,8 @@ export function bolonGeometry(THREE) {
 const solid = (THREE, parent, geometry, name, x, y, z, yaw, size) => { const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); mesh.name = name; mesh.position.set(x, y, z); mesh.rotation.y = yaw; mesh.scale.setScalar(size); parent.add(mesh); return mesh; };
 export const createHut = (THREE, parent, { x, z, yaw = 0, y = 0, size = 1 }) => solid(THREE, parent, hutGeometry(THREE), 'Toba’s hut', x, y, z, yaw, size);
 export const createBolonHouse = (THREE, parent, { x, z, yaw = 0, y = 0, size = 1 }) => solid(THREE, parent, bolonGeometry(THREE), 'Ruma Bolon', x, y, z, yaw, size);
+/** A village: `houses` [[x, z, yaw, size], …] as copies of one Ruma Bolon. */
+export const createVillage = (THREE, parent, houses, height = () => 0) => scatter(THREE, parent, bolonGeometry(THREE), 'Village houses', houses.map(([x, z, yaw, s = .9]) => [x, height(x, z) - .05, z, s, s, s, yaw, 0xffffff]), { painted: true });
 /** Is (x, z) within `wide` by `deep` of a house at { x, z, yaw }? */
 export function nearHouse({ x: hx, z: hz, yaw = 0, size = 1 }, x, z, wide, deep) { const dx = x - hx, dz = z - hz, c = Math.cos(yaw), s = Math.sin(yaw); return Math.abs(dx * c - dz * s) < wide * size && Math.abs(dx * s + dz * c) < deep * size; }
 

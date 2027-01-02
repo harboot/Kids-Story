@@ -1,244 +1,89 @@
-import { createLunchFilm, lunchStoryAt } from './lunch-watch.js';
 import { addGroup } from '../../core/geometry.js';
-import { mergeRigidParts } from '../../core/merge-parts.js';
-import { createPathMover } from '../../core/path-mover.js';
-import { createSceneKit } from '../../core/scene-kit.js';
-import { createHitBox, createStoryScene, toTapTarget } from '../../core/story-scene.js';
-import { createActionClock, createStoryClock, createStoryTap, hold, smooth, span, turnToward } from '../../core/story-timeline.js';
-import { createWalkCycle } from '../../core/story-travel.js';
-import { createStorySound } from './audio.js';
-import { MUSIC } from './music.js';
-import { createValleyCharacter } from './characters.js';
-import { createRiceParcel, createYardHen } from './lunch-props.js';
-import { metadata } from './metadata.js';
-import { createVillageLife } from './village-life.js';
+import { createPainter } from '../../core/painter.js';
+import { createHitBox } from '../../core/story-scene.js';
+import { hold, smooth, span } from '../../core/story-timeline.js';
+import { wonderPlan } from '../../core/story-stage.js';
+import { betweenHands, stage } from './cast.js';
+import { createHen } from './farmyard.js';
+import { createHomeYard, pathZ, yardGround } from './home-yard.js';
+import { createHearth, createParcel, createSteam } from './kitchen.js';
+import { createJar } from './props.js';
 import { createYardGags } from './yard-gags.js';
-import { createValley, valley, villageGround } from './valley.js';
 
-const [homeX, homeZ] = valley.houses[0];
-const yardZ = homeZ + 4.45;
-const tableX = homeX + .92;
-const tableZ = yardZ - .47;
-const childX = homeX + 2.75;
-const childZ = yardZ - .38;
-// Scene 4: on the porch of the family's Bolon house Ibu wraps rice in a banana leaf.
-// Samosir gets up from the mat beside her, sniffs the steam with a big smile (facing
-// the camera), Ibu turns to hand him the parcel and points the way to his father's field.
-export const LUNCH_STEPS = Object.freeze({
-  wrap: [.6, 3.0], stand: [2.6, 3.4], walk: [3.3, 4.6], sniff: [4.8, 7.3], hand: [7.2, 8.5], point: [8.6, 9.9], settle: 10.6,
+// Scene 4, "A Lunch for Father": in the same yard, now a work place, Ibu cooks, wraps the rice in a
+// banana leaf and sends Samosir to his father. He promises not to nibble, and waves to the
+// neighbours on the way. A tap on him: the steam makes him float off his feet with hunger.
+export const lunchGround = yardGround;
+const TABLE = Object.freeze({ x: -.15, z: .2, top: .66 }), HEARTH = Object.freeze([2, -1]);
+export const LUNCH_LAYOUT = Object.freeze({
+  samosir: Object.freeze({ x: 1, z: .55, yaw: -.45 }), woman: Object.freeze({ x: -.25, z: -.5, yaw: -.1 }),
+  winnower: Object.freeze({ x: 6.1, z: .75, yaw: .35 }), sweeper: Object.freeze({ x: 8.1, z: 1, yaw: .1 }), carrier: Object.freeze({ x: 10.2, z: 1.15, yaw: -.35 }),
 });
-const S = LUNCH_STEPS;
-const spotX = tableX + .88, spotZ = tableZ + .05;
-const path = createPathMover([[childX, 0, childZ], [(childX + spotX) / 2, 0, childZ + .06], [spotX, 0, spotZ]]);
-const SNIFF_YAW = -.55, SEATED_YAW = -1.2;
-const MOTHER_YAW = .27, MOTHER_TURNED = .85;
+const L = LUNCH_LAYOUT;
+export const LUNCH_POSE = Object.freeze({ position: [-2.5, 2.35, 5.7], target: [.45, 1, .1] });
+/** The film's chapters, in seconds. */
+export const LUNCH_FILM = Object.freeze({ cook: 0, leaf: 7, fold: 14, call: 21, sniff: 28, give: 35, warn: 42, promise: 49, go: 56, hello: 63, rumble: 70, end: 77 });
+const F = LUNCH_FILM, GIVE = [F.give + 2.2, F.give + 3.4], W = { end: 8.4, up: [1.4, 5.6] };
+export const LUNCH_REPLAY = wonderPlan(W.end, { t: 1.4, look: [.45, 1.15, .4], angle: -.3, distance: 3.9, height: .7 }, { t: 4.4, look: [.5, 1.3, .4], angle: -.1, distance: 3.9, height: .5 }, { t: 7.3, look: [.4, 1.1, .3], angle: -.28, distance: 4, height: .6 });
 
-export const LUNCH_POSE = {
-  position: [-3.3, 1.6, 1.0], target: [-4.7, 1.0, -2.9],
-  framing: { verticalFov: 55, maxDistanceScale: 1 }, rotateInPlace: true, lookUpLimit: 70,
-};
-export const LUNCH_REPLAY = Object.freeze({
-  duration: 4.5, fromPose: true, absolute: true,
-  keys: [
-    { t: 1.35, look: [spotX, 1.0, spotZ], angle: -.25, distance: 2.5, height: .25 },
-    { t: 2.9, look: [spotX, 1.05, spotZ], angle: -.1, distance: 2.6, height: .3 },
+const FILM = {
+  end: F.end, captions: [F.cook, F.leaf, F.fold, F.call, F.sniff, F.give, F.warn, F.promise, F.go, F.hello, F.rumble],
+  shots: [
+    [F.cook, [1.45, 1.05, -.75], -.35, 4.5, 1], [F.leaf, [-.15, 1, -.05], -.15, 3, .9], [F.fold, [-.15, .8, .1], .2, 2.3, 1], [F.call, [1, 1.05, .4], -.3, 5.8, 1.2], [F.sniff, [.25, .95, .2], .25, 3, .5], [F.give, [0, 1, 1], .1, 3.7, .6],
+    [F.warn, [-.1, 1.15, 1], .55, 3.2, .4], [F.promise, [.25, 1, 1], -.5, 2.9, .4], [F.go, [2.2, 1.05, 1.5], 1, 5.6, 1], [F.hello, [7.9, 1.1, 1.8], .1, 6, 1], [F.rumble, [10.9, .9, 2.7], .2, 2.9, .5],
   ],
-});
-export { villageGround as lunchGround };
+  marks: {
+    woman: [{ at: 0, x: 1.15, z: -.55, yaw: 1.5 }, { at: F.leaf, x: -.2, z: -.5, yaw: 0 }, { at: F.call, x: -.25, z: -.5, yaw: .9 }, { at: F.sniff, x: -.45, z: -.45, yaw: .5 }, { at: F.give, x: -.5, z: 1, yaw: 1.25 }, { at: F.go + 1.2, yaw: 1 }],
+    samosir: [{ at: 0, x: 4.4, z: 2, yaw: -1 }, { at: F.call + 1.9, to: F.call + 5.4, x: .95, z: .5, yaw: -1.1, via: [[2.6, 1.5]] }, { at: F.sniff, x: .78, z: .35, yaw: -.75 }, { at: F.give, x: .48, z: 1, yaw: -1.25 }, { at: F.go + .8, to: F.hello + 2, x: 5.6, z: pathZ(5.6), yaw: 1.5, via: [[1.6, 1.55], [3, pathZ(3)]] },
+      { at: F.hello, x: 5.1, z: pathZ(5.1) + .1, yaw: 1.45 }, { at: F.hello + .1, to: F.rumble + .5, x: 9.9, z: pathZ(9.9) + .1, yaw: 1.4 }, { at: F.rumble, x: 10.9, z: 2.75, yaw: .25 }],
+    carrier: [{ at: 0, ...L.carrier }, { at: F.rumble, x: 13.6, z: 1, yaw: -.35 }],
+  },
+  poses: {
+    woman: { sweep: [[-1, F.leaf, .7, .8]], lean: [[2.5, 6, .8, .5]], joy: [[0, F.warn], [F.promise, F.end + 1]], carry: [[F.leaf + .4, F.call - .6, .7, .75], [F.give - 1, GIVE[1], .7]], talk: [[F.call + .5, F.call + 2.4, .4], [F.give + .5, F.give + 5.5, .5], [F.warn + .6, F.warn + 5.6, .5]], wave: [[F.call + .4, F.call + 3, .7], [F.go + 1.4, F.hello + 1, .8]], look: [[F.sniff, F.give, .8, .2]], clap: [[F.sniff + 3.6, F.sniff + 6, .7]], shake: [[F.warn + 2.6, F.warn + 5.6, .7, .7]], offer: [[F.warn + .5, F.warn + 5.4, .8]], nod: [[F.promise + 2.5, F.promise + 5, .7]] },
+    samosir: { run: [[F.call + 1.9, F.call + 5, .5, .8]], joy: [[0, F.warn], [F.promise, F.rumble]], cheer: [[F.call + .6, F.call + 1.9, .5, .7]], lean: [[F.sniff + .6, F.sniff + 5.6, .8, .9], [F.rumble + 3, F.end + 1, .8, .7]], sit: [], receive: [[F.give + .8, GIVE[1], .7, .6]], carry: [[GIVE[0] + .4, F.end + 1, .8, .85]], nod: [[F.promise + .6, F.promise + 5, .7]], talk: [[F.promise + .6, F.promise + 4, .5], [F.hello + 1, F.hello + 4, .5]], look: [[F.hello + .5, F.rumble, .8, .9]], sad: [[F.rumble + 1, F.rumble + 3.4, .6]] },
+    winnower: { nod: [[F.hello + 1, F.hello + 3.4, .7]] }, sweeper: { nod: [[F.hello + 3, F.hello + 6, .7]] }, carrier: { wave: [[F.hello + 3.4, F.rumble, .8]] },
+  },
+  cues: [[.8, 'wrap'], [F.leaf + 1, 'sniff'], [F.fold + .8, 'wrap'], [F.fold + 3.9, 'magic'], [F.call + .6, 'greet'], [F.call + 2, 'giggle'], [F.sniff + 1, 'sniff'], [F.sniff + 3.4, 'sniff'], [GIVE[0], 'greet'], [F.warn + 1, 'warning'], [F.promise + .8, 'promise'], [F.go + 1.4, 'songbirds'], [F.hello + 1, 'greet'], [F.hello + 4, 'greet'], [F.rumble + 1.2, 'frog'], [F.rumble + 3.4, 'sniff']],
+};
 
-function buildPorch(THREE, scene, kit) {
-  const { box, round, mesh, matte } = kit;
-  const timber = matte(0x946448), ends = matte(0x714c3e);
-  const porch = addGroup(THREE, scene, 'Bolon front landing', homeX + .76, 0, homeZ + 3.63);
-  for (let i = 0; i < 12; i++) mesh(box, i % 4 ? timber : ends, (i - 5.5) * .195, .070, 0, .19, .14, .83, porch);
-  const table = addGroup(THREE, scene, 'Low preparation table', tableX, 0, tableZ);
-  for (let i = -2; i <= 2; i++) {
-    mesh(box, matte(i % 2 ? 0xa77553 : 0x946448), 0, .64, i * .124, 1.05, .10, .121, table);
-  }
-  for (const x of [-.43, .43]) mesh(box, timber, x, .29, 0, .051, .069, .55, table);
-  mesh(box, ends, 0, .54, .268, .92, .10, .053, table);
-  for (const x of [-.43, .43]) for (const z of [-.22, .22]) mesh(box, ends, x, .32, z, .077, .64, .076, table);
-  const mat = addGroup(THREE, scene, 'Woven yard mat', childX + .21, 0, childZ + .18, .13);
-  mesh(box, matte(0xcaa268), 0, .022, 0, 1.24, .044, 1.09, mat);
-  for (let i = -4; i <= 4; i++) {
-    mesh(box, matte(i % 2 ? 0xad5743 : 0xe5c98f), i * .123, .047, 0, .045, .008, 1.06, mat);
-  }
-  for (const z of [-.47, .47]) {
-    mesh(box, matte(0x775848), 0, .051, z, 1.22, .012, .071, mat);
-    for (let i = -6; i <= 6; i++) {
-      mesh(box, matte(0xf0d4a0), i * .093, .061, z, .045, .01, .045, mat).rotation.y = Math.PI / 4;
-    }
-  }
-  for (const side of [-1, 1]) for (let i = -8; i <= 8; i++) {
-    mesh(box, matte(0xd4b17a), i * .071, .018, side * .565, .024, .027, .11, mat);
-  }
-  const basket = addGroup(THREE, scene, 'Rice basket', tableX - .54, 0, tableZ - .33);
-  mesh(new THREE.CylinderGeometry(.27, .22, .33, 12), matte(0xaf7c49), 0, .165, 0, 1, 1, 1, basket);
-  for (const y of [.1, .22, .33]) {
-    mesh(new THREE.TorusGeometry(.251 + .03 * y, .018, 4, 12), matte(0xd2a867), 0, y, 0, 1, 1, 1, basket).rotation.x = Math.PI / 2;
-  }
-  mesh(round, matte(0xe7cf9e), 0, .321, 0, .249, .042, .249, basket);
-  for (let i = 0; i < 16; i++) {
-    const angle = i * Math.PI / 8;
-    const strand = mesh(box, matte(i % 2 ? 0xc2945c : 0x9f7149), Math.cos(angle) * .247, .17,
-      Math.sin(angle) * .247, .030, .28, .013, basket);
-    strand.rotation.y = Math.PI / 2 - angle;
-    strand.rotateZ(i % 2 ? .19 : -.19);
-  }
-  const jar = addGroup(THREE, scene, 'Clay water jar', homeX - 1.57, 0, homeZ + 3.13);
-  mesh(round, matte(0x9d684b), 0, .30, 0, .30, .32, .30, jar);
-  mesh(new THREE.CylinderGeometry(.145, .157, .19, 10), ends, 0, .55, 0, 1, 1, 1, jar);
-  mesh(new THREE.CylinderGeometry(.131, .122, .014, 12), matte(0x649b97), 0, .647, 0, 1, 1, 1, jar);
-  for (const [y, radius] of [[.34, .292], [.47, .240], [.651, .146]]) {
-    mesh(new THREE.TorusGeometry(radius, .016, 5, 14), matte(0xbc8c63), 0, y, 0, 1, 1, 1, jar).rotation.x = Math.PI / 2;
-  }
-  return { basket, jar, homeX, yardZ };
-}
-
-export function createLunchScene({ THREE, scene, audio, reducedMotion = () => false }) {
-  const kit = createSceneKit(THREE, scene, { flatShading: true });
-  const { mesh, matte, round } = kit;
-  const sound = createStorySound(audio);
-  createValley(THREE, scene, kit, { lowerRiver: true });
-  const village = createVillageLife(THREE, scene, kit, sound, reducedMotion);
-  const yard = createYardGags(THREE, scene, kit, buildPorch(THREE, scene, kit), sound);
-  const mother = createValleyCharacter(THREE, scene, kit, { id: 'woman', x: tableX - .16, z: tableZ - .69, yaw: MOTHER_YAW });
-  const samosir = createValleyCharacter(THREE, scene, kit, { id: 'samosir', x: childX, z: childZ, yaw: SEATED_YAW, animateFace: true });
-  const parcel = createRiceParcel(THREE, scene, kit);
-  const parcelHit = createHitBox(THREE, parcel.object, { radius: .33, y: .11 });
-  const steam = Array.from({ length: 5 }, () => {
-    const puff = mesh(round, new THREE.MeshBasicMaterial({ color: 0xfff3da, transparent: true, opacity: .32, depthWrite: false }),
-      0, 0, 0, .05, .05, .05);
-    puff.name = 'Rice steam';
-    return puff;
+export function createLunchScene(tools) {
+  return stage(tools, {
+    id: 'lunch', hero: 'samosir', pose: LUNCH_POSE, ground: lunchGround, homes: L, view: { lookUpLimit: 60 }, profile: 'daylight',
+    lighting: { sky: 0xcfe6e6, fog: [40, 112], fogColor: 0xe0ece0, hemisphere: [0xfff3da, 0x90a56c, 1.95], sun: { color: 0xffe6b8, intensity: 2.25, position: [-9, 11, 7] } },
+    shadow: { center: [2.6, .2], half: 10 },
+    build(ctx) {
+      const { THREE, scene, kit, actors, sound } = ctx, { mesh, matte } = kit, yard = createHomeYard(ctx, { petals: [2.4, -2.6, 2], clear: (x, z) => Math.hypot(x + 2.4, z - 5.6) < 3.4 || Math.hypot(x - 7.8, z - 6) < 3.6 });
+      const table = addGroup(THREE, scene, 'Work table', TABLE.x, 0, TABLE.z); for (let i = 0; i < 5; i++) mesh(kit.box, matte(i % 2 ? 0xb98557 : 0xa87549), 0, .62, -.28 + i * .14, 1.35, .08, .135, table); for (const x of [-.58, .58]) { for (const z of [-.24, .24]) mesh(new THREE.CylinderGeometry(.05, .04, .6, 7), matte(0x7b543a), x, .3, z, 1, 1, 1, table); mesh(kit.box, matte(0x7b543a), x, .5, 0, .07, .08, .55, table); }
+      const bowl = createPainter(THREE); bowl.add(new THREE.CylinderGeometry(.17, .1, .12, 14), 0xb8633f, { at: [-.45, .72, .05] }).add(new THREE.IcosahedronGeometry(1, 1), 0xfffaf0, { at: [-.45, .78, .05], scale: [.14, .06, .14] }); for (let i = 0; i < 4; i++) bowl.add(new THREE.OctahedronGeometry(1, 0), i % 2 ? 0x4f9a3e : 0x77b84e, { at: [.47, .68 + i * .012, -.1 + i * .05], turn: [0, i * .7, 0], scale: [.16, .012, .06] }); bowl.mesh('Bowl and leaves', table, { flatShading: true });
+      const basket = addGroup(THREE, scene, 'Rice basket', -1.5, 0, .75); mesh(new THREE.CylinderGeometry(.3, .24, .34, 14), matte(0xc4935a), 0, .17, 0, 1, 1, 1, basket); for (const y of [.08, .2, .33]) mesh(new THREE.TorusGeometry(.255 + y * .14, .02, 4, 16), matte(0xe0bb7c), 0, y, 0, 1, 1, 1, basket).rotation.x = Math.PI / 2;
+      const holder = addGroup(THREE, scene, 'Water jar holder', -2.35, 0, -.5); createJar({ THREE, scene: holder, kit }, 0, 0, .74, 'Kitchen jar');
+      const gags = createYardGags(THREE, scene, kit, { basket, jar: holder, homeX: .35, yardZ: 1.35 }, sound), hearth = createHearth(ctx, ...HEARTH), hen = createHen(ctx, { id: 'yard-hen', x: 2.3, z: 2.9, yaw: -.8, chicks: 2 }), parcel = createParcel(ctx), steam = createSteam(ctx, 8);
+      const tray = createPainter(THREE); tray.add(new THREE.CylinderGeometry(.34, .3, .05, 16), 0xd8b070).add(new THREE.CylinderGeometry(.3, .3, .03, 16), 0xf5e3b0, { at: [0, .025, 0] }); const dish = tray.mesh('Winnowing tray', scene), grains = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.018, 0), new THREE.MeshLambertMaterial({ color: 0xfff0bd }), 14), dummy = new THREE.Object3D(); grains.name = 'Tossed grain'; grains.frustumCulled = false; scene.add(grains);
+      const hers = new THREE.Vector3(), his = new THREE.Vector3(), other = new THREE.Vector3(); let peep = -1;
+      return {
+        targets: [{ id: 'lunch-parcel', object: parcel.object, hit: createHitBox(THREE, parcel.object, { radius: .34, y: .1 }), onTap() { peep = 0; sound('sniff'); } }, hearth.target, hen.target, ...gags.targets],
+        update(dt, { t, w, time }) {
+          yard.update(dt); gags.update(dt); hearth.amount = t >= 0 && t < F.leaf ? 1 : .35; hearth.update(dt); hen.update(dt); if (peep >= 0 && (peep += dt) > 3) peep = -1; scene.updateMatrixWorld(true);
+          const on = parcel.object; on.position.set(TABLE.x, TABLE.top, TABLE.z); on.rotation.set(0, 0, 0); let scent = .45 + .5 * (peep >= 0 ? Math.sin(Math.PI * peep / 3) : 0), wrap = 0;
+          if (t >= 0) {
+            wrap = smooth(span(t, [F.fold + 1.2, F.fold + 4])); scent = t < F.fold ? .6 : .9 * hold(t, [F.sniff + .5, F.sniff + 5.5], 1) + .8 * hold(t, [F.rumble + 2.6, F.end + 1], 1);
+            if (t >= F.give) { const given = smooth(span(t, GIVE)); betweenHands(actors.woman, hers, other); betweenHands(actors.samosir, his, other); hers.y += .04; his.y += .03; on.position.copy(hers).lerp(his, given); on.rotation.y = actors.woman.object.rotation.y * (1 - given) + actors.samosir.object.rotation.y * given; }
+          } else if (w >= 0) scent = .45 + .55 * hold(w, [.4, 6.4], .8);
+          parcel.fold(wrap); steam.show(on.position.x, on.position.y + .16, on.position.z, scent, time, 1 + .5 * scent);
+          const toss = .5 + .5 * Math.sin(time * 3.2); betweenHands(actors.winnower, dish.position, other); dish.position.y += .05 + .05 * toss; dish.rotation.set(-.16 + .2 * toss, L.winnower.yaw, 0);
+          for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .06 + .018 * i; dummy.position.set(dish.position.x + Math.sin(a) * r, dish.position.y + .05 + .26 * Math.max(0, Math.sin(time * 3.2 - .8 - i * .06)), dish.position.z + Math.cos(a) * r); dummy.updateMatrix(); grains.setMatrixAt(i, dummy.matrix); } grains.instanceMatrix.needsUpdate = true;
+        },
+        reset() { peep = -1; yard.reset(); gags.reset(); hearth.reset(); hen.reset(); },
+      };
+    },
+    idle({ actors: { winnower, sweeper } }) { winnower.travel.carry = 1; sweeper.travel.sweep = 1; },
+    film: { ...FILM, act(t, dt, { actors: { winnower, sweeper } }) { winnower.travel.carry = 1; sweeper.travel.sweep = 1; } },
+    wonder: { end: W.end, plan: LUNCH_REPLAY, poses: { samosir: { lean: [[.4, 1.8, .6, .8]], gaze: [[1.8, 5, .8, .5]], joy: [[0, W.end]], cheer: [[2, 4.8, .9, .6]], heart: [[6.2, 7.9, .6]] }, woman: { look: [[.4, 7, .8, .5]], wow: [[2, 4.6]], clap: [[5.2, 7.6, .6]], joy: [[4.6, W.end]] } }, cues: [[.5, 'sniff'], [2, 'flutter'], [3.6, 'sniff'], [5.9, 'giggle'], [2.2, ({ sparkle }) => sparkle(1, .5, .55, { amount: 10, spread: .6, tint: 0xfff0c0 })]] },
+    // Lifted by the smell: his feet leave the ground for a moment.
+    after(actor, { w }) { if (actor.id === 'samosir' && w >= 0) actor.object.position.y += .42 * hold(w, W.up, 1.1) * (1 + .12 * Math.sin(w * 3)); },
+    closeUps: {
+      woman: [[-.25, 1.25, -.5], -.25, 3.1, .5], 'lunch-parcel': [[TABLE.x, .75, TABLE.z], -.2, 2.1, .95], 'hearth-pot': [[HEARTH[0], .7, HEARTH[1]], -.3, 2.8, .9], 'yard-hen': [[2.3, .35, 2.9], -.3, 2.5, 1], 'rice-basket': [[-1.5, .4, .75], -.3, 2.1, .9], 'water-jar': [[-2.3, .5, -.45], -.1, 2.4, .9], 'rice-mortar': [[3.03, .6, -.09], -.3, 2.6, .9],
+      winnower: [[6.1, 1.2, .8], .05, 3.3, .6], sweeper: [[8.1, 1.2, 1], .1, 3.3, .6], carrier: [[10.2, 1.35, 1.15], 0, 3.4, .5],
+    },
   });
-
-  const henX = homeX - 1.55, henZ = yardZ + .94;
-  const hen = createYardHen(THREE, scene, kit, henX, henZ);
-  const slide = createPathMover([[henX, 0, henZ], [henX + .58, 0, henZ + .08], [henX + 1.22, 0, henZ + .24]]);
-  const leaf = mesh(round, matte(0x93a74e), henX + 1.08, .021, henZ + .20, .47, .032, .20);
-  leaf.name = 'Slippery banana leaf';
-  mesh(kit.box, matte(0xc0be75), 0, .77, 0, .83, .22, .09, leaf);
-  const grain = mesh(round, matte(0xffe7b1), henX + .36, .077, henZ + .08, .075, .056, .052);
-  grain.name = 'Rolling rice grain';
-  const henHit = createHitBox(THREE, hen.object, { radius: .43, y: .28 });
-
-  const clock = createStoryClock({ settle: S.settle, reducedMotion });
-  const sniff = createActionClock(LUNCH_REPLAY.duration);
-  const quickSniff = createActionClock(2.18), cluck = createActionClock(2.2);
-  const wave = createActionClock(2.2), childWave = createActionClock(2.2);
-  const gait = createWalkCycle({ rate: 7.5 });
-  const placeOnTable = new THREE.Vector3(tableX, .70, tableZ);
-  const carryPoint = new THREE.Vector3();
-  const storyTap = createStoryTap({
-    plan: LUNCH_REPLAY,
-    ready: () => clock.settled && !sniff.active && !quickSniff.active,
-    playing: () => sniff.active,
-    start() { sniff.start(); sound('sniff'); },
-    react() { if (clock.settled && !sniff.active && !quickSniff.active) { quickSniff.start(); sound('sniff'); } },
-  });
-
-  let heading = SEATED_YAW;
-
-  // The story, played by the film (lunch-watch.js); at rest it is already over.
-  let filmAt = 0, storyAt = 0, was = 0;
-
-  function update(dt) {
-    was = storyAt;
-    if (film.playing) storyAt = lunchStoryAt(filmAt);
-    village.update(dt);
-    yard.update(dt);
-    const time = film.playing ? storyAt : clock.update(dt);
-    const passed = film.playing ? step => was < step && storyAt >= step : clock.passed;
-    const replayTime = sniff.update(dt), quickTime = quickSniff.update(dt);
-    if (!reducedMotion()) {
-      if (passed(S.wrap[0] + .6) || passed(S.hand[0])) sound('wrap');
-      if (passed(S.sniff[0])) sound('sniff');
-      if (passed(S.hand[1])) sound('greet');
-      if (passed(S.point[0] + .3)) sound('greet');
-    }
-
-    const going = smooth(span(time, S.walk));
-    const place = path.progress(going);
-    samosir.object.position.set(...place.position);
-    // Seated facing the table, a short walk, then turned toward the camera to sniff.
-    const desired = going <= 0 ? SEATED_YAW : going < .8 ? place.yaw : SNIFF_YAW;
-    heading = clock.settled ? SNIFF_YAW : turnToward(heading, desired, dt, 4.2);
-    samosir.object.rotation.y = heading;
-    const walk = hold(time, [S.walk[0], S.walk[1] - .2], .3);
-    const pickup = smooth(span(time, S.hand));
-    const aroma = Math.max(hold(time, S.sniff, .6), hold(replayTime, [.70, 1.78], .61), pulse(quickTime, 2.18) * .62);
-    const folding = smooth(span(time, [S.sniff[1] - .6, S.hand[0] + .2]));
-    // Ibu turns to Samosir for the hand-over and keeps facing him to point the way.
-    mother.object.rotation.y = MOTHER_YAW + (MOTHER_TURNED - MOTHER_YAW) * smooth(span(time, [S.hand[0] - .3, S.hand[0] + .5]));
-    const nod = hold(time, [S.point[0] + .3, S.point[1] - .2], .3) * Math.sin(Math.max(0, time - S.point[0]) * 7) ** 2;
-    mother.pose(time, { pack: .91 * hold(time, S.wrap, .65) + .91 * hold(time, [S.sniff[1] - .6, S.hand[1] - .3], .5),
-      point: .85 * hold(time, [S.point[0] + .2, S.point[1] - .3], .5),
-      wave: pulse(wave.update(dt), 2.2), promise: .37 * hold(replayTime, [1.37, 2.44], .55) });
-    samosir.pose(time, { dt, crouch: .93 * (1 - smooth(span(time, S.stand))) + .12 * nod, sniff: aroma,
-      carry: pickup, walk, stride: gait.update(dt, walk), wave: .46 * pulse(childWave.update(dt), 2.2),
-      expression: time >= S.stand[0] ? 'smile' : undefined });
-
-    samosir.object.updateMatrixWorld(true);
-    samosir.object.localToWorld(carryPoint.set(0, .78 - .12 * aroma, .33));
-    parcel.object.position.copy(placeOnTable).lerp(carryPoint, pickup);
-    parcel.object.rotation.y = samosir.object.rotation.y * pickup;
-    const peek = .72 * Math.max(hold(replayTime, [.52, 1.84], .6), pulse(quickTime, 2.18));
-    parcel.fold(Math.min(1, .83 * (1 - smooth(span(time, [S.wrap[0] + .4, S.wrap[1] - .4]))) + folding) * (1 - peek));
-    steam.forEach((puff, index) => {
-      const progress = (time * .91 + index * .23) % 1;
-      puff.visible = time >= S.wrap[0] + .6 && time < S.hand[0] || peek > .38;
-      puff.position.copy(parcel.object.position);
-      puff.position.x += Math.sin(progress * 5 + index) * .061;
-      puff.position.y += .19 + .5 * progress;
-      puff.scale.setScalar(.042 + progress * .077);
-      puff.material.opacity = .33 * Math.sin(progress * Math.PI);
-    });
-
-    const chase = cluck.update(dt);
-    const out = smooth(span(chase, [0, .95])), back = smooth(span(chase, [1.25, 2.2]));
-    const slip = hold(chase, [.62, .95], .26);
-    const henPlace = slide.progress(out - back);
-    hen.object.position.set(...henPlace.position);
-    hen.object.rotation.y = 1.45 * (smooth(span(chase, [0, .42])) - back);
-    hen.object.rotation.z = -.31 * slip;
-    hen.pose(chase * 14, pulse(chase, 2.2), .67 * hold(chase, [.91, 1.17], .21));
-    grain.visible = chase >= 0 && chase < 1.12;
-    grain.position.x = henX + .37 + .96 * out;
-    grain.position.y = .066 + .09 * Math.abs(Math.sin(out * 11)) * (1 - out);
-    leaf.rotation.z = -.17 * slip;
-  }
-
-  function rewind() {
-    filmAt = storyAt = was = 0;
-    heading = SEATED_YAW;
-    village.reset();
-    yard.reset();
-    for (const each of [clock, sniff, quickSniff, cluck, wave, childWave, gait, storyTap]) each.reset();
-    samosir.resetFace();
-    heading = SEATED_YAW;
-  }
-  const film = createLunchFilm({ at: value => { filmAt = value; }, start() { rewind(); update(0); } });
-  function reset() {
-    film.reset();
-    rewind();
-    clock.update(S.settle);
-    update(0);
-  }
-  reset();
-  mergeRigidParts(THREE, scene);
-  const template = createStoryScene({ ...metadata.scenes.find(entry => entry.id === 'lunch'), ...LUNCH_POSE, renderScene: scene });
-  return Object.assign(template.complete({
-    music: MUSIC.lunch, update, reset,
-    tapTargets: [
-      { id: 'lunch-parcel', object: parcel.object, hit: parcelHit, ...storyTap },
-      { id: 'yard-hen', object: hen.object, hit: henHit, onTap() { if (!cluck.active) { cluck.start(); sound('cluck'); } } },
-      ...yard.targets,
-      ...village.targets,
-      { ...mother, onTap() { if (!wave.active) { wave.start(); sound('greet'); } } },
-      { ...samosir, onTap() { if (!childWave.active) { childWave.start(); sound('greet'); } } },
-    ].map(toTapTarget),
-  }), { watch: film });
 }
-
-const pulse = (time, duration) => time < 0 ? 0 : Math.sin(Math.PI * time / duration) ** 2;
