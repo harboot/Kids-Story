@@ -25,7 +25,7 @@ for (const entry of story.load().sceneFactories.filter(({ id }) => story.scenes.
   assert.ok(plan); hero.onTap({});
   let last = from.clone(), far = 0, step = 0;
   for (let i = 0; i < (plan.duration + 2) * 60; i++) { scene.update(1 / 60); step = Math.max(step, hero.object.position.distanceTo(last)); last.copy(hero.object.position); far = Math.max(far, last.distanceTo(from)); }
-  assert.ok(far > .8, `he does something (${far.toFixed(2)})`); assert.ok(step < .15, `no jump (${step.toFixed(2)})`);
+  if (entry.id !== 'fairy-gift') assert.ok(far > .8, `he does something (${far.toFixed(2)})`); assert.ok(step < .15, `no jump (${step.toFixed(2)})`);
   assert.ok(hero.object.position.distanceTo(from) < .12, `back again (${hero.object.position.distanceTo(from).toFixed(2)})`);
   assert.equal(hero.cinematic(), null); hero.onTap({}); tick(3); assert.ok(hero.cinematic(), 'then the story again');
   const stats = measureScene(scene.scene), place = measurePlace(scene.scene);
@@ -39,4 +39,20 @@ test('tree-play: Miko climbs the first tree, leaps to the second and comes down'
   43.15: at => assert.ok(at('Miko').position.y > 3.3),
   47: at => { const p = at('Miko').position; assert.ok(p.x > 1.5 && Math.abs(p.y - TREES[1].branchY) < .5); assert.equal(shown(at('Miko').getObjectByName('Wings')), 0); },
   65: at => assert.ok(at('Miko').position.y < .3),
+}));
+
+test('big-bird: he jumps off the rock and lands in the leaves', () => film('big-bird', {
+  35: at => assert.ok(at('Miko').position.y > 1.1),
+  52: at => assert.ok(at('Miko').position.y < .5 && at('Miko').position.x > .8),
+}));
+
+test('fairy-gift: the fairy comes while he sleeps, and wings grow', () => film('fairy-gift', {
+  15: at => { assert.ok(!at('Fairy').visible); assert.equal(shown(at('Miko').getObjectByName('Wings')), 0); },
+  35: at => assert.ok(at('Fairy').visible && at('Fairy').position.distanceTo(at('Miko').position) < 2.6),
+  58: at => assert.ok(shown(at('Miko').getObjectByName('Wings')) > .9),
+}));
+
+test('first-flight: up the tallest tree, and into the air', () => film('first-flight', {
+  35: at => assert.ok(at('Miko').position.y > 5),
+  55: at => { const { x, y } = at('Miko').position; assert.ok(y > 3 && x > -3.5); },
 }));

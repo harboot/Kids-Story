@@ -15,10 +15,12 @@ export const PALETTES = Object.freeze({
 /** What the whole body does; the strongest ones share the body between them. */
 const BODY = ['walk', 'climb', 'leap', 'fly', 'hover', 'sit', 'hang', 'flap', 'slip'];
 /** What is laid on top: head, arms and face. */
-const MOOD = ['look', 'down', 'gaze', 'reach', 'wave', 'hold', 'joy', 'sad', 'talk', 'sleep', 'hug'];
-/** The fairy's magic and what grows out of it, each 0 (a monkey) to 1: wings, short arms and legs, a beak. */
-export const MAGIC = Object.freeze(['wings', 'shrink', 'beak']);
-export const SHRUNK = .46; // how much is left of his arms and legs at shrink 1
+const MOOD = ['look', 'down', 'gaze', 'reach', 'wave', 'hold', 'joy', 'sad', 'talk', 'sleep', 'hug', 'spread', 'cry'];
+/** The fairy's magic and what grows out of it, each 0 (a monkey) to 1: wings, short arms, short legs, a beak. */
+export const MAGIC = Object.freeze(['wings', 'shortArms', 'shortLegs', 'beak']);
+/** What he has become at his worst (scenes 7 to 9), and plain Miko again. */
+export const BIRDISH = Object.freeze({ wings: 1, shortArms: 1, shortLegs: 1, beak: 1 }), HIMSELF = Object.freeze({ wings: 0, shortArms: 0, shortLegs: 0, beak: 0 });
+export const SHRUNK = .46; // how much is left of his arms and legs at shortArms and shortLegs 1
 export const CHANNELS = Object.freeze([...BODY, ...MOOD, ...MAGIC]);
 export const PELVIS = .66; // how high the hips are when a monkey stands
 export const GRIP = 2.16; // how far above its feet a hanging monkey holds on
@@ -142,6 +144,7 @@ export function createMonkey(THREE, scene, kit, { id, name, x = 0, y = 0, z = 0,
   const jaw = addGroup(THREE, beak, 'Lower beak', 0, -.05, 0);
   part(jaw, 'Jaw', p => p.add(small, 0xee9420, { at: [0, -.01, .12], scale: [.105, .055, .2] }));
 
+  const tears = [-1, 1].map(s => { const tear = addGroup(THREE, head, 'Tear', s * .21, -.1, .55); part(tear, 'Tear drop', p => p.add(small, 0x8fd4ff, { scale: [.032, .048, .026] })); return { s, tear }; });
   const arms = [], legs = [], upperArm = limb(THREE, .12, .095, .36), lowerArm = limb(THREE, .096, .08, .31), thigh = limb(THREE, .165, .125, .29, 1.05), shin = limb(THREE, .125, .095, .25);
   for (const side of [-1, 1]) {
     const shoulder = addGroup(THREE, torso, `Shoulder ${side}`, side * .3, .6, 0);
@@ -182,16 +185,16 @@ export function createMonkey(THREE, scene, kit, { id, name, x = 0, y = 0, z = 0,
   });
   const hit = createHitBox(THREE, object, { y: 1.15, radius: 1.05 });
 
-  const home = { x, y, z, yaw, pitch: 0, roll: 0 };
+  const base_ = { ...base }, home = { x, y, z, yaw, pitch: 0, roll: 0 };
   const state = { ...home }, now = {};
-  for (const key of CHANNELS) state[key] = now[key] = base[key] ?? 0;
+  for (const key of CHANNELS) state[key] = now[key] = base_[key] ?? 0;
   let age = phase, gait = 0, beat = 0, heading = yaw, blink = phase, tapped = 0, wanted = 0, step = 0;
   const tap = createTapReaction({ duration: 2.2, apply(p) { wanted = hold(p * 2.2, [0, 1.45], .55); }, rest() { wanted = 0; } });
   const goal = new THREE.Quaternion(), euler = new THREE.Euler(), last = new THREE.Vector3(x, y, z), rest = {}, pose = {};
   const turn = (joint, a = 0, b = 0, c = 0) => { goal.setFromEuler(euler.set(a, b, c)); if (step >= 0) joint.quaternion.rotateTowards(goal, 5.6 * step); else joint.quaternion.copy(goal); };
   const grow = (group, k) => { group.visible = k > .02; group.scale.setScalar(Math.max(.02, k)); };
   /** Everything back to the home spot and the scene's normal condition. */
-  function home_() { Object.assign(state, home); for (const key of CHANNELS) state[key] = base[key] ?? 0; }
+  function home_() { Object.assign(state, home); for (const key of CHANNELS) state[key] = base_[key] ?? 0; }
 
   function update(dt) {
     age += dt; blink += dt; tap.update(dt);
@@ -209,7 +212,7 @@ export function createMonkey(THREE, scene, kit, { id, name, x = 0, y = 0, z = 0,
     let total = 0;
     for (const key of BODY) total += m[key];
     const share = total > 1 ? 1 / total : 1, still = Math.max(0, 1 - total);
-    const size_ = 1 - (1 - SHRUNK) * smooth(m.shrink); // the limbs, short or long
+    const reach = 1 - (1 - SHRUNK) * smooth(m.shortArms), stride = 1 - (1 - SHRUNK) * smooth(m.shortLegs); // how long his limbs are
     for (const arm of arms) {
       const { side } = arm, leg = legs[side < 0 ? 0 : 1], w = Math.sin(gait + (side < 0 ? 0 : Math.PI));
       for (const key of KEYS) rest[key] = REST[key] * still;
@@ -223,13 +226,13 @@ export function createMonkey(THREE, scene, kit, { id, name, x = 0, y = 0, z = 0,
       over(m.sad * still, -.02, .07, -.12);
       turn(arm.shoulder, pose.sx, 0, side * pose.sz); turn(arm.elbow, pose.el); turn(arm.hand, -.08 + .2 * m.climb, 0, 0);
       turn(leg.hip, pose.hx, 0, side * pose.hz); turn(leg.knee, pose.kn); turn(leg.foot, pose.ft);
-      arm.shoulder.scale.setScalar(size_); leg.hip.scale.setScalar(size_);
+      arm.shoulder.scale.setScalar(reach); leg.hip.scale.setScalar(stride);
     }
     const hop = joy * still * .15 * Math.sin(age * 4.4) ** 2, pitch = state.pitch + 1.12 * m.fly * share;
     object.position.set(state.x, state.y + hop * size, state.z); object.rotation.y = heading;
     turn(tilt, pitch, 0, state.roll);
-    tilt.position.y = .04 + (PELVIS - .04) * size_;
-    body.position.y = -rest.sink * size_ + .018 * Math.sin(age * 2.4) * still + .035 * m.walk * Math.sin(gait) ** 2 + .05 * Math.max(m.fly, m.hover) * Math.sin(beat);
+    tilt.position.y = .04 + (PELVIS - .04) * stride;
+    body.position.y = -rest.sink * stride + .018 * Math.sin(age * 2.4) * still + .035 * m.walk * Math.sin(gait) ** 2 + .05 * Math.max(m.fly, m.hover) * Math.sin(beat);
     turn(torso, rest.chest + .14 * m.sad, .04 * slow * m.walk, .03 * Math.sin(age * 1.7) * still);
     turn(head, rest.head - .42 * m.look + .5 * m.down - .1 * joy + .3 * m.sad + .32 * m.sleep, .75 * m.gaze + .14 * Math.sin(age * .8) * still, .05 * Math.sin(age * 1.3) + .2 * m.sleep);
     for (const s of [0, 1]) turn(ears[s], 0, (s ? -1 : 1) * (.3 + .12 * joy), (s ? -1 : 1) * (.3 * m.sad + .05 * Math.sin(age * 2 + s)));
@@ -237,19 +240,20 @@ export function createMonkey(THREE, scene, kit, { id, name, x = 0, y = 0, z = 0,
     tail.forEach((joint, i) => turn(joint, (i === 0 ? -.55 + .5 * trail - .25 * m.sad : i < 5 ? .2 : .42) * (1 - .55 * trail) * (i < 5 || !m.sad ? 1 : 1 - .5 * m.sad), .1 * Math.sin(age * 2 + i * .6) * (1 + i / long), 0));
     // Wings: folded behind the back, or beating.
     grow(wings, smooth(m.wings) * (1 + .12 * Math.sin(Math.PI * m.wings)));
-    const air = Math.max(m.fly, m.hover), glad = .25 * joy, open = Math.max(air, glad);
+    const air = Math.max(m.fly, m.hover), glad = .25 * joy, open = Math.max(air, glad, .85 * m.spread);
     for (const { s, root, tip } of wing) { const stroke = Math.sin(beat) * .62 * air + Math.sin(age * 6) * .2 * glad; turn(root, 0, s * (1.02 * (1 - open) + .12 * open + stroke), -s * .5 * (1 - open)); turn(tip, 0, s * (.45 * (1 - open) + .55 * Math.sin(beat - .8) * .6 * air), -s * .35 * (1 - open)); }
     // The face.
     const shut = Math.max(m.sleep, 1 - smooth(Math.abs((blink % 4.6) - 4.2) / .1)), laughing = Math.max(merry * .95, m.talk * (.55 + .45 * Math.sin(age * 9)), .8 * m.leap) * (1 - m.sad);
     for (const eye of lids) eye.scale.y = 1 - .9 * shut;
     brows.forEach((brow, i) => { brow.rotation.z = (i ? -1 : 1) * .42 * m.sad; brow.position.y = .285 + .035 * Math.max(merry, m.look) - .01 * m.sad; });
+    for (const { s, tear } of tears) { const fall = (age * .55 + (s > 0 ? .5 : 0)) % 1; tear.position.set(s * (.2 + .05 * fall), -.07 - .3 * fall, .575 - .05 * fall - .16 * fall * fall); tear.visible = m.cry > .3; tear.scale.setScalar(Math.max(.02, m.cry * Math.sin(Math.PI * Math.min(1, fall * 1.1 + .05)))); }
     const lips = 1 - smooth(m.beak * 1.6);
     nose.visible = lips > .5; smile.visible = lips > .5 && laughing < .25 && m.sad < .5; frown.visible = lips > .5 && m.sad >= .5; laugh.visible = lips > .5 && laughing >= .25;
     grow(beak, smooth(m.beak)); turn(jaw, .42 * Math.max(merry, m.talk * (.5 + .5 * Math.sin(age * 9))));
   }
-  const monkey = { id, name, object, hit, body, torso, head, arms, legs, wings, state, base, home, size,
+  const monkey = { id, name, set base(next) { Object.assign(base_, next); }, object, hit, body, torso, head, arms, legs, wings, state, get base() { return base_; }, home, size,
     get busy() { return tap.active || tapped > .01; },
-    get magic() { return { wings: now.wings, shrink: now.shrink, beak: now.beak }; },
+    get magic() { return Object.fromEntries(MAGIC.map(key => [key, now[key]])); },
     onTap() { tap.trigger(); sound(now.beak > .5 ? 'tweet' : cue); },
     idle: home_, update,
     reset() { age = blink = phase; gait = beat = 0; tapped = wanted = 0; tap.reset(); home_(); Object.assign(now, Object.fromEntries(CHANNELS.map(key => [key, state[key]]))); heading = yaw; last.set(1e3, 0, 0); update(0); } };
