@@ -89,7 +89,7 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 - The henhouse stands higher on upright screens (`perchHeight`, `setHeight`) for a longer fall. An egg's way down is
   `q` in the rules (1 = basket rim), never a height. Draw the still shadows again after `setHeight`; what moves has a soft disc instead.
 - Keep the eggs' way and the basket's path free: the front of the meadow has only grass and flowers.
-- `thumbnail.webp` is the game's own scene, rendered offline.
+- `thumbnail.webp` is a polished illustration based on the game's own scene, not the generic menu artwork.
 
 ## Little Gardener (user, 2027-01-02)
 
@@ -101,7 +101,7 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 - The bunny stands beside the bed on wide screens and behind it on upright ones (`bunnySpot`), so call `place(aspect)`
   on a resize. Keep the space in front of the bed free of trees: the upright camera stands far back.
 - Flowers move, so shadows are live (`core/shadow-clock.js`); the page refreshes them when the scene asks.
-- `thumbnail.webp` is the game's own scene, rendered offline.
+- `thumbnail.webp` is a polished illustration based on the game's own scene, not the generic menu artwork.
 
 ## Traffic Helper (`minigames/traffic/`; user, 2027-01-02)
 
@@ -115,7 +115,7 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
   lights take turns until every road is empty.
 - All four lights face the viewer, and the stop line shines in the color of its light. Keep near-side houses low and
   nothing in front of the lanes or lights. The town's shadows are drawn once; cars and the puppy have soft plates instead.
-- `thumbnail.webp` is the game's own scene, rendered offline.
+- `thumbnail.webp` is a polished illustration based on the game's own scene, not the generic menu artwork.
 
 ## Clean Up Time (`minigames/cleanup/`; user, 2027-01-02)
 
@@ -127,4 +127,4 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 - A toy's number is its kind and model (`game.js`); only its place is random. Taking a toy away lets those above it sink.
 - The heaps lie four by two on wide screens and two by four on upright ones (`heapAt`), so `place()` must follow every change
   between them. Keep the back row clear of the boxes: a toy let go over a box's column counts (`boxUnder`).
-- Toys move, so shadows are live (`core/shadow-clock.js`). `thumbnail.webp` is the game's own scene, rendered offline.
+- Toys move, so shadows are live (`core/shadow-clock.js`). `thumbnail.webp` is a polished illustration based on the game's own scene, not the generic menu artwork.
