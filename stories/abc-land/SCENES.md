@@ -31,6 +31,8 @@ Delapan scene mencari huruf kapital (scene 1 sampai 6, A–Z) dan angka (scene 7
 
 - Bulan: A rumah beratap A, B tangki oksigen, C bulan sabit, D teleskop radio, E menara panel surya.
 - File tambahan: `moon-base.js`, `base-buildings.js`, `base-gags.js`, `letter-objects.js`.
+- Film Tonton: `space-watch.js`, gaya tebak-tebakan (pengguna, 2027-01-02): benda dan pertanyaan, jeda berpikir, baru hurufnya menyala. Jangan menutup dengan pertanyaan "bisa temukan lagi?" (pengguna, 2027-01-02). Scene lain masih memakai pembuka dan menunggu film ini dilihat pengguna; cerita ini masuk `activities.js` `watch` setelah semua scene punya film.
+- Di film, huruf ditampilkan lewat `reveal.show` dan `reveal.trace`, tanpa nama huruf dari suara perangkat.
 
 ### Scene 2: Letters in the Magic Forest (`forest`)
 

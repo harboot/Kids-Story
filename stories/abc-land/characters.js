@@ -19,6 +19,9 @@ export const CAST_LAYOUT = Object.freeze({
   alien: around(120, 7.5),
 });
 
+// The left hand at the chin, while the kid thinks.
+const THINK = Object.freeze({ shoulder: [-.45, -.75, 0], elbow: -1.8 });
+
 /** The kid: a cheerful child of about six, in the theme's costume. A tap: a floaty hop and a wave. */
 export function createKid(THREE, scene, kit, sound, { spot = CAST_LAYOUT.kid, theme = 'space' } = {}) {
   const costume = costumeOf(theme, 'kid');
@@ -35,7 +38,7 @@ export function createKid(THREE, scene, kit, sound, { spot = CAST_LAYOUT.kid, th
   const hopHeight = costume.hop ?? 1.1; // a floaty Moon hop in space, a small jump elsewhere
 
   const turn = createRigRotator(rig);
-  const home = spot, travel = createTravel(home, ['walk', 'wave']);
+  const home = spot, travel = createTravel(home, ['walk', 'wave', 'think', 'lookUp']);
   const mover = createTravelMover(root, home), gait = createWalkCycle({ rate: 6 });
   let time = 0, hop = 0, wave = 0, cheer = 0, wavePhase = 0;
   const tap = createTapReaction({ duration: 2.6,
@@ -57,6 +60,7 @@ export function createKid(THREE, scene, kit, sound, { spot = CAST_LAYOUT.kid, th
       rig.root.position.y += walkPose(turn, gait.update(dt, travel.walk * tw), travel.walk * tw);
       if (travel.wave > 0 && dt > 0) wavePhase += dt * 6;
       wavePose(turn, travel.wave, wavePhase, { side: 'right', shoulder: -2.2 });
+      const { think, lookUp } = travel; // in a film: a hand at the chin, and the face up to the sky
       // A slow, floaty Moon hop: crouch, rise high, drift down, land softly.
       const crouch = pulse(span(hop, [0, .14])) + pulse(span(hop, [.8, .95])) * .7;
       const lift = hop > 0 ? Math.sin(Math.PI * smooth(span(hop, [.12, .86]))) : 0;
@@ -66,7 +70,9 @@ export function createKid(THREE, scene, kit, sound, { spot = CAST_LAYOUT.kid, th
       turn('leftKnee', .5 * crouch);
       turn('rightKnee', .5 * crouch);
       turn('chest', -.05 * lift + .02 * Math.sin(time * 1.8));
-      turn('head', -.12 * lift + .04 * Math.sin(time * 1.1), .1 * Math.sin(time * .7));
+      turn('head', -.12 * lift + .04 * Math.sin(time * 1.1) - .16 * think - .4 * lookUp, .1 * Math.sin(time * .7), .14 * think);
+      turn('leftShoulder', THINK.shoulder[0] * think, THINK.shoulder[1] * think, THINK.shoulder[2] * think);
+      turn('leftElbow', THINK.elbow * think);
       const up = Math.max(cheer, .6 * lift);
       turn('rightShoulder', -.92 * Math.max(wave, up), -.19 * wave, -1.1 * up);
       turn('rightElbow', -.79 * wave - .3 * up);
