@@ -33,7 +33,7 @@ export const FILMS = Object.freeze({
     length: 9.6,
     camera: [[0, 'wide'], [.5, 'wide'], [3, 'close'], [6.6, 'close'], [8.9, 'play']],
     captions: [[.2, 'faucet.intro.running'], [2.9, 'faucet.intro.tap'], [5.8, 'faucet.intro.off'], [7.2, 'faucet.intro.keep']],
-    cues: [[1, 'open'], [TAPS[0], 'turn'], [TAPS[1], 'turn'], [TAPS[2], 'closed']],
+    cues: [[1, 'open'], [TAPS[0], 'turn1'], [TAPS[1], 'turn2'], [TAPS[2], 'closed'], [TAPS[2] + .5, 'drain']],
   },
   won: {
     length: 5.6,
@@ -45,7 +45,7 @@ export const FILMS = Object.freeze({
     length: 6.6,
     camera: [[0, 'from'], [.25, 'from'], [2.3, 'lost']],
     captions: [[.1, 'faucet.lost.spill'], [3.7, 'faucet.lost.close']],
-    cues: [[.1, 'ohno'], [1.95, 'quack'], [1.95, 'plop'], [4, 'shut']],
+    cues: [[.1, 'ohno'], [1.95, 'quack'], [1.95, 'plop'], [4, 'shut'], [4.6, 'drain']],
   },
   back: { length: .9, camera: [[0, 'from'], [.9, 'play']], captions: [], cues: [] },
 });

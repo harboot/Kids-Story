@@ -6,7 +6,6 @@ export default Object.freeze({
   'startup.start': 'Mulai Membaca',
   'home.puzzle': 'Puzzle',
   'home.minigames': 'Mini Games',
-  'home.offline': 'Perlu internet',
   'home.ar': 'Temui Tokoh di AR',
   'home.coloring': 'Ayo Mewarnai',
   'home.arUnsupported': 'Tidak didukung di perangkat ini',

@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 export const root = new URL('..', import.meta.url).pathname;
-const RUNTIME_ROOTS = ['index.html', 'racing-duck.html', 'style.css', 'story.js', 'manifest.webmanifest', 'assets', 'core', 'models', 'stories', 'vendor'];
+const RUNTIME_ROOTS = ['index.html', 'racing-duck.html', 'style.css', 'story.js', 'manifest.webmanifest', 'assets', 'core', 'minigames', 'models', 'stories', 'vendor'];
 const RUNTIME_EXTENSIONS = /\.(html|css|js|webmanifest|png|jpg|jpeg|webp|svg|json)$/;
 
 function walk(path) {
@@ -13,10 +13,10 @@ function walk(path) {
   return readdirSync(path).sort().flatMap(name => walk(join(path, name)));
 }
 
-// Pages of their own that the app does not download: they load from the network when they are opened (user, 2027-01-01).
-const PAGE_ROOTS = ['music', 'minigames'];
+// A page of its own that the app does not download: it loads from the network when it is opened (user, 2027-01-01).
+const PAGE_ROOTS = ['music'];
 
-/** Files of those pages, as `runtimeAssets`. */
+/** Files of that page, as `runtimeAssets`. */
 export const pageAssets = (base = root) => runtimeAssets(base, PAGE_ROOTS);
 /** Runtime files that the app keeps offline, as site-relative paths (`./core/audio.js`), sorted. */
 export function runtimeAssets(base = root, roots = RUNTIME_ROOTS) {
@@ -251,8 +251,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   // Optional narration has its own explicit-download cache and is never a release asset.
   if (/\\/narration\\/.*\\.mp3$/.test(new URL(request.url).pathname)) return;
-  // Standalone music and mini-game pages are not part of the app download.
-  if (/\\/(?:music|minigames)(\\/|$)/.test(new URL(request.url).pathname)) return;
+  // The standalone music page is not part of the app download.
+  if (/\\/music(\\/|$)/.test(new URL(request.url).pathname)) return;
   // The status page and its figures always come from the network and are not kept offline.
   if (/\\/status\\.(html|json)$/.test(new URL(request.url).pathname)) return;
   event.respondWith((async () => {
@@ -265,6 +265,10 @@ self.addEventListener('fetch', event => {
         else delete state.pins[event.resultingClientId];
         await persistRoutes(state);
       }
+      // A mini game is a page of its own, kept under its folder's index.html.
+      const { pathname, search } = new URL(request.url), game = pathname.match(/\\/minigames\\/([\\w-]+)(\\/?)$/);
+      const page = game && await cache.match('./minigames/' + game[1] + '/index.html');
+      if (page) return game[2] ? page : Response.redirect(pathname + '/' + search);
       return (await cache.match(request, { ignoreSearch: true })) ?? (await cache.match('./index.html')) ?? fetch(request);
     }
     const pinned = state.pins[event.clientId] ?? state.fallback;

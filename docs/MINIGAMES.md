@@ -3,11 +3,10 @@
 The homepage card Mini Games opens the game directly (user, 2027-01-02: the menu was asked for; with a second
 game it should open a list). The page links the app's `style.css` and uses its classes and ids for buttons, story
 card, subtitles and logo (user, 2027-01-02: same size, color and style as the rest); `game.css` holds only what
-the app does not have. The game needs internet: the card says so when offline.
+the app does not have. The game is kept offline with the app (user, 2027-01-02): the service worker answers `minigames/<name>/` with its `index.html`.
 
-User approval 2027-01-02: test Stop the Splash! on its own route, `/minigames/faucet/`,
-(now also linked from the homepage). Like the independent music page, standalone games are
-bundled at deploy but not added to the app's offline downloads. The page uses the
+User approval 2027-01-02: test Stop the Splash! on its own route, `/minigames/faucet/`
+(now also linked from the homepage). Its page module is a bundle entry. The page uses the
 existing language selection (or `?lang=id`), renderer defaults, lighting and render loop.
 No change to story gameplay, Watch narration or CORE audio mixing.
 
@@ -36,3 +35,11 @@ after the prototype is tested by the user. Keep the mini-game's code isolated fr
   functions of the film's time; `reset()` must put every friend back.
 - The game's clock runs only after the opening. `tests/faucet-minigame.test.mjs` covers framing,
   films, the spill and the rules.
+
+## Sound (user, 2027-01-02: better quality)
+
+`sounds.js` makes every sound without a browser (stereo samples, rendered while the first card is open); `audio.js`
+plays them. Water is a soft rush plus many ringing bubbles, never plain noise; loops blend their end into their start.
+Three taps climb a small scale. Everything goes through one tiled-room echo and a limiter. Mute and volume are
+the app's own saved settings. The tune (`BATH_TIME`) is rendered by `core/score.js`, below the water and the taps.
+A film cue plays the sound of the same name. Claude cannot hear it: levels are balanced by numbers only.
