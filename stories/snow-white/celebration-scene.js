@@ -42,7 +42,7 @@ export function createCelebrationScene({THREE,scene,audio,reducedMotion=()=>fals
     const dance=Math.max(.82*joy,idle),roll=(1-rise)*Math.PI/2;
     // Roll upward around the feet and then step from the low cushioned platform.
     Object.assign(hero.travel,{weight:1,x:lerp(.79,-.57,walk),z:lerp(REST.z,.02,walk),yaw:lerp(0,.42,smooth(span(t,[6.4,7.8]))),sleep:1-wake,walk:pose.walk,wave:pose.wave,bow:pose.bow,relief:hold(t,[4.2,5.5],.7),dance});
-    hero.update(dt);hero.object.rotation.z=roll;hero.object.position.y+=(REST.deck+.59*Math.sin(roll))*(1-smooth(span(t,[5.9,6.4])))+.06*smooth(span(t,[5.9,6.4]));
+    hero.update(dt);hero.object.rotation.z=roll;hero.object.position.y+=(REST.deck+.62*Math.sin(roll))*(1-smooth(span(t,[5.9,6.4])))+.06*smooth(span(t,[5.9,6.4]));
     cushionShadow.mesh.visible=rise<.99;cushionShadow.mesh.material.opacity=.28*(1-rise);shadows[0].mesh.visible=rise>.8;
     Object.assign(prince.travel,{weight:1,x:lerp(1.35,.77,walk),z:lerp(-.97,.02,walk),yaw:lerp(-2.55,-.42,pose.turn),walk:pose.walk*.65,heart:pose.heart,bow:pose.princeBow,dance,wave:.57*joy});
     prince.update(dt);prince.object.position.y+=.06;

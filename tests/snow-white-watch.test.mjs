@@ -28,13 +28,18 @@ function film(index, check) {
   loader.unload();
 }
 
-test('the princess walks up, greets the birds and gets a hop in reply',()=>{
+test('the princess walks past the staff, the bluebird lands on her hand and the rabbits come',()=>{
   film(0,(find,to)=>{
-    to(10); assert.ok(find('Snow White').position.z < -3);
-    to(23); assert.equal(find('Snow White').position.z,0);
-    assert.ok(find('Songbird flight').position.y > 1);
-    to(43); assert.ok(find('Rabbit body').position.y > .1);
+    const hero=find('Snow White'), hand=hero.getObjectByName('rightWrist'), bird=find('blue-songbird').getObjectByName('Songbird flight');
+    const where=node=>node.getWorldPosition(hero.position.clone());
+    to(21); assert.ok(hero.position.z < -5);
+    to(30); assert.ok(hero.position.z > 1);
+    to(42); assert.ok(where(bird).distanceTo(where(hand))<.35);
+    to(58); assert.ok(find('cream-rabbit').position.distanceTo(hero.position)<2 && hero.getObjectByName('leftKnee').rotation.x>.9);
+    to(74); assert.ok(find('Queen on the balcony').visible);
   });
+  const { scene, loader } = buildScene(story.load().sceneFactories,0);
+  scene.update(1/60); assert.equal(scene.scene.getObjectByName('Queen on the balcony').visible,false); loader.unload();
 });
 
 test('the oracle gives way to the princess before the Queen turns away',()=>{

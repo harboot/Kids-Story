@@ -154,7 +154,8 @@ A scene can set `framing.maxDistanceScale` to keep portrait framing from moving 
 
 - Shared scene tools (local, 2027-01-01), first made for Rapunzel and Pinocchio, whose files re-export them:
   `close-ups.js` (camera to a small or far thing on a tap), `painter.js` (many coloured parts as one mesh),
-  `cloth.js` (folded clothes), `sky-dome.js` (gradient sky, sun, stars, sunbeams), `sun-shadows.js` (one soft
+  `cloth.js` (folded clothes), `wardrobe.js` (gowns, hair, bows and clean faces on the humanoid; from Cinderella),
+  `blocking.js` (who walks where in a film, close-ups on taps; from Cinderella), `greenery.js` (an instanced green landscape; from Cinderella), `sky-dome.js` (gradient sky, sun, stars, sunbeams), `sun-shadows.js` (one soft
   shadow map from the scene's sun).
 
 ## Copied but not used by the app

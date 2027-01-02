@@ -1,41 +1,129 @@
 import { addGroup } from '../../core/geometry.js';
 import { createHitBox } from '../../core/story-scene.js';
-import { hold } from '../../core/story-timeline.js';
+import { hold, smooth, turnToward } from '../../core/story-timeline.js';
 
-export function createRabbit(THREE,scene,kit,{id,x,z,yaw=0,color=0xd5c4ac,sound}){
-  const {mesh,round,matte}=kit,object=addGroup(THREE,scene,id,x,0,z,yaw);
-  const body=addGroup(THREE,object,'Rabbit body'),fur=matte(color),white=matte(0xffeedb),pink=matte(0xdba4a6),eye=matte(0x352a2e);
-  mesh(round,fur,0,.35,-.18,.39,.38,.53,body);mesh(round,white,0,.37,.11,.27,.29,.26,body);
-  mesh(round,fur,0,.76,.22,.30,.32,.31,body);
-  mesh(round,white,0,.66,.43,.20,.16,.15,body);mesh(round,pink,0,.72,.56,.055,.04,.035,body);
-  const ears=[];
-  for(const s of [-1,1]){
-    const ear=addGroup(THREE,body,'Rabbit ear',s*.15,.96,.16);ears.push(ear);
-    mesh(round,fur,0,.29,0,.13,.37,.10,ear);mesh(round,pink,0,.29,.077,.07,.29,.026,ear);
-    mesh(round,eye,s*.20,.81,.43,.042,.055,.034,body);mesh(round,white,s*.20,.83,.454,.015,.018,.01,body);
-    mesh(round,fur,s*.24,.17,.24,.18,.12,.24,body);
+// The animals who love Snow White: rabbits that hop after her, songbirds that land on her hand,
+// and butterflies over the flowers. Plain animals: no clothes, no talking.
+const toward = (from, to, step) => from + Math.max(-step, Math.min(step, to - from));
+const tint = (THREE, color, k) => new THREE.Color(color).multiplyScalar(k).getHex();
+
+/**
+ * A rabbit. A tap makes it hop on the spot. `go({ x, z, yaw })` sends it hopping there,
+ * `place({ x, z, yaw })` puts it there at once. Channels 0..1: `up` (on its hind legs), `nibble`.
+ */
+export function createRabbit(THREE, scene, kit, { id, x, z, yaw = 0, color = 0xd5c4ac, sound = () => {} }) {
+  const { mesh, round, matte } = kit, object = addGroup(THREE, scene, id, x, 0, z, yaw), body = addGroup(THREE, object, 'Rabbit body');
+  const fur = matte(color), dark = matte(tint(THREE, color, .84)), white = matte(0xfff3e2), pink = matte(0xe2a3a2), black = matte(0x2e2428), glint = matte(0xffffff);
+  const trunk = addGroup(THREE, body, 'Rabbit trunk', 0, .3, -.2);
+  mesh(round, fur, 0, .06, -.08, .31, .31, .36, trunk); mesh(round, dark, 0, .15, -.12, .25, .25, .31, trunk); mesh(round, fur, 0, .08, .2, .24, .27, .24, trunk); mesh(round, white, 0, .02, .29, .18, .23, .18, trunk);
+  for (const [dx, dy, dz, r] of [[0, .05, -.44, .13], [.06, .1, -.47, .08], [-.06, .09, -.47, .08]]) mesh(round, white, dx, dy, dz, r, r, r, trunk);
+  for (const s of [-1, 1]) { mesh(round, fur, s * .24, -.03, -.12, .13, .22, .25, trunk); mesh(round, white, s * .24, -.24, .06, .085, .06, .2, trunk); }
+  const paws = [-1, 1].map(s => { const paw = addGroup(THREE, trunk, 'Rabbit paw', s * .13, -.02, .33); mesh(round, fur, 0, -.1, 0, .065, .15, .07, paw); mesh(round, white, 0, -.235, .04, .068, .045, .09, paw); return paw; });
+  const head = addGroup(THREE, trunk, 'Rabbit head', 0, .34, .26);
+  mesh(round, fur, 0, .11, 0, .21, .21, .22, head); mesh(round, fur, 0, .05, .12, .16, .135, .15, head);
+  for (const s of [-1, 1]) {
+    mesh(round, white, s * .055, .005, .2, .08, .07, .08, head); mesh(round, fur, s * .13, .02, .08, .09, .09, .11, head);
+    mesh(round, black, s * .158, .135, .125, .038, .048, .036, head); mesh(round, glint, s * .168, .153, .147, .012, .014, .012, head); mesh(round, dark, s * .15, .195, .11, .05, .016, .04, head);
   }
-  mesh(round,white,0,.32,-.63,.20,.20,.20,body);
-  const hit=createHitBox(THREE,object,{radius:.75,y:.65});
-  let t=0,r=3,phase=0,a=0;
-  return{id,object,hit,onTap(){r=0;sound('rabbit');},update(dt){t+=dt;r+=dt;phase+=dt*5;const target=hold(r,[0,2.4],.65);a+=Math.max(-dt*2,Math.min(dt*2,target-a));body.position.y=.34*a*Math.abs(Math.sin(phase));body.rotation.x=.07*a*Math.sin(phase);ears.forEach((e,i)=>e.rotation.z=(i?1:-1)*(.11+.07*Math.sin(t*2+i)+.12*a*Math.sin(phase)));},reset(){t=phase=a=0;r=3;body.position.y=body.rotation.x=0;ears.forEach((e,i)=>e.rotation.z=(i?1:-1)*.11);}};
+  mesh(round, pink, 0, .05, .272, .03, .022, .02, head); mesh(round, matte(0xffffff), 0, -.058, .245, .026, .03, .014, head);
+  const ears = [-1, 1].map(s => { const ear = addGroup(THREE, head, 'Rabbit ear', s * .095, .27, -.05); mesh(round, fur, 0, .25, 0, .08, .29, .055, ear); mesh(round, pink, 0, .25, .034, .048, .23, .03, ear); return ear; });
+  const hit = createHitBox(THREE, object, { radius: .72, y: .62 });
+  let time = x * 3, reaction = 3, glad = 0, run = 0, hops = 0, stand = 0;
+  const goal = { x, z, yaw };
+  const rabbit = {
+    id, object, hit, up: 0, nibble: 0, speed: 1.7,
+    onTap() { reaction = 0; sound('rabbit'); },
+    go(spot) { Object.assign(goal, spot); },
+    place(spot) { Object.assign(goal, spot); object.position.set(goal.x, 0, goal.z); object.rotation.y = goal.yaw; run = 0; },
+    get arrived() { return Math.hypot(goal.x - object.position.x, goal.z - object.position.z) < .05; },
+    update(dt) {
+      const step = dt > 0 ? dt : 0, at = object.position, dx = goal.x - at.x, dz = goal.z - at.z, far = Math.hypot(dx, dz);
+      time += step; reaction += step;
+      glad = toward(glad, hold(reaction, [0, 1.9], .5), 2.4 * step);
+      const running = far > .04; run = toward(run, running ? Math.min(1, .35 + far) : 0, 3 * step);
+      if (running) { const move = Math.min(far, rabbit.speed * run * step); at.x += dx / far * move; at.z += dz / far * move; }
+      object.rotation.y = turnToward(object.rotation.y, running && far > .25 ? Math.atan2(dx, dz) : goal.yaw, step, 3.2);
+      hops += step * 7.5 * Math.max(run, glad); stand = toward(stand, rabbit.up * (1 - run), 1.8 * step);
+      const leap = Math.sin(hops) ** 2, air = Math.max(.22 * run, .34 * glad) * leap, tilt = Math.sin(hops * 2) * Math.max(run, .5 * glad), twitch = Math.sin(time * 9) * (.5 + .5 * Math.sin(time * .9));
+      body.position.y = air;
+      trunk.rotation.x = -.62 * stand - .16 * tilt; trunk.position.y = .3 + .07 * stand; trunk.scale.y = 1 + .012 * Math.sin(time * 3.4);
+      head.rotation.x = .5 * stand + .1 * tilt + .22 * rabbit.nibble + .03 * twitch * rabbit.nibble; head.rotation.y = .24 * Math.sin(time * .7) * (1 - run); head.rotation.z = .06 * Math.sin(time * .5);
+      for (const [i, paw] of paws.entries()) paw.rotation.x = -.5 * stand + .55 * tilt + .16 * rabbit.nibble * Math.sin(time * 8 + i);
+      ears.forEach((ear, i) => { const s = i ? 1 : -1; ear.rotation.z = -s * (.14 + .05 * Math.sin(time * 1.7 + i * 2)); ear.rotation.x = -.12 - .4 * run - .2 * tilt + .07 * Math.sin(time * 1.1 + i); });
+    },
+    reset() { time = x * 3; reaction = 3; glad = run = hops = stand = 0; rabbit.up = rabbit.nibble = 0; rabbit.speed = 1.7; rabbit.place({ x, z, yaw }); rabbit.update(0); },
+  };
+  rabbit.update(0);
+  return rabbit;
 }
 
-export function createSongbird(THREE,scene,kit,{id,x,z,yaw=.2,color=0x598faf,sound}){
-  const {mesh,round,matte}=kit,object=addGroup(THREE,scene,id,x,0,z,yaw),bird=addGroup(THREE,object,'Songbird flight',0,.45,0);
-  const plume=matte(color),cream=matte(0xf4d5a2),beak=matte(0xe5a445),eye=matte(0x303139);
-  // A low stone perch is part of the target; wings are independent animated groups.
-  mesh(new THREE.CylinderGeometry(.4,.53,.48,10),matte(0xc9c5ad),0,.24,0,1,1,1,object);
-  mesh(round,plume,0,.32,0,.26,.31,.39,bird);mesh(round,cream,0,.35,.22,.22,.25,.18,bird);mesh(round,plume,0,.61,.19,.23,.22,.23,bird);
-  mesh(new THREE.ConeGeometry(.085,.20,7),beak,0,.58,.46,1,1,1,bird).rotation.x=Math.PI/2;
-  mesh(round,plume,0,.35,-.42,.13,.09,.40,bird).rotation.x=-.25;
-  const wings=[];
-  for(const s of [-1,1]){mesh(round,eye,s*.17,.66,.34,.038,.045,.028,bird);mesh(round,cream,s*.17,.67,.36,.012,.014,.012,bird);
-    mesh(round,beak,s*.1,.025,.12,.045,.045,.13,bird);
-    const wing=addGroup(THREE,bird,'Bird wing',s*.21,.34,-.04);wings.push(wing);
-    mesh(round,plume,s*.32,0,-.06,.43,.085,.21,wing);for(let i=0;i<3;i++)mesh(round,plume,s*(.35+i*.09),-.012,-.13-i*.12,.35-i*.07,.055,.11,wing);
+/**
+ * A songbird on a little stone birdbath. A tap makes it flutter up and sing. `visit` (0..1) takes
+ * it to `spot` (a world place, for example her hand), where it sits facing `facing`.
+ */
+export function createSongbird(THREE, scene, kit, { id, x, z, yaw = .2, color = 0x598faf, bath = true, sound = () => {} }) {
+  const { mesh, round, matte } = kit, object = addGroup(THREE, scene, id, x, 0, z, yaw), HOME = bath ? .98 : .45, bird = addGroup(THREE, object, 'Songbird flight', 0, HOME, bath ? .3 : 0);
+  const plume = matte(color), dark = matte(tint(THREE, color, .74)), pale = matte(tint(THREE, color, 1.3)), cream = matte(0xfae3bc), blush = matte(0xe9a06c), beak = matte(0xe5a445), black = matte(0x26272f), stone = matte(0xd6d0bd), shade = matte(0xbcb5a0);
+  if (bath) {
+    const profile = points => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 18);
+    mesh(profile([[.34, 0], [.34, .07], [.25, .12], [.13, .2], [.1, .5], [.14, .68], [.2, .74]]), stone, 0, 0, 0, 1, 1, 1, object);
+    mesh(profile([[.0, .74], [.2, .74], [.42, .86], [.46, .95], [.42, .97], [.36, .9], [0, .87]]), stone, 0, 0, 0, 1, 1, 1, object);
+    mesh(new THREE.CylinderGeometry(.385, .385, .012, 18), matte(0x8fd0e0), 0, .925, 0, 1, 1, 1, object); mesh(round, shade, 0, .5, 0, .125, .05, .125, object);
   }
-  const hit=createHitBox(THREE,object,{radius:.78,y:.95});
-  let time=0,r=3,a=0,phase=0;
-  return{id,object,hit,onTap(){r=0;sound('bird');},update(dt){time+=dt;r+=dt;phase+=dt*7;const target=hold(r,[0,2.4],.7);a+=Math.max(-dt*2,Math.min(dt*2,target-a));bird.position.set(.18*a*Math.sin(time*1.7),.45+1.0*a,0);bird.rotation.y=.15*Math.sin(time*1.4);wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*(.45*(1-a)+.63*a*Math.sin(phase)));},reset(){time=a=phase=0;r=3;bird.position.set(0,.45,0);bird.rotation.y=0;wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*.45);}};
+  const body = addGroup(THREE, bird, 'Songbird body', 0, .19, 0), head = addGroup(THREE, body, 'Songbird head', 0, .2, .11);
+  mesh(round, plume, 0, 0, -.02, .16, .17, .23, body); mesh(round, cream, 0, -.03, .07, .13, .14, .15, body); mesh(round, blush, 0, .06, .125, .1, .09, .085, body);
+  mesh(round, plume, 0, .02, 0, .135, .13, .135, head); mesh(round, dark, 0, .075, -.03, .11, .075, .115, head); mesh(round, cream, 0, -.03, .07, .085, .06, .07, head);
+  for (const [i, r] of [[0, .05], [1, .04], [2, .028]]) mesh(round, dark, 0, .135 + .025 * i, -.05 - .035 * i, r * .5, r, r * .8, head).rotation.x = -.6;
+  const bill = addGroup(THREE, head, 'Songbird beak', 0, 0, .12); for (const [s, r] of [[1, .034], [-1, .026]]) mesh(new THREE.ConeGeometry(r, .1, 7), beak, 0, .009 * s, .035, 1, 1, .6, bill).rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) { mesh(round, black, s * .1, .035, .078, .022, .025, .018, head); mesh(round, matte(0xffffff), s * .106, .044, .092, .007, .008, .006, head); mesh(round, beak, s * .05, -.165, .05, .03, .02, .06, body); mesh(round, beak, s * .05, -.13, .03, .012, .04, .012, body); }
+  const tail = addGroup(THREE, body, 'Songbird tail', 0, .01, -.2); for (const [s, l] of [[-1, .2], [1, .2], [0, .25]]) mesh(round, s ? dark : plume, s * .045, 0, -l * .8, .045, .018, l, tail).rotation.y = -s * .18;
+  const wings = [-1, 1].map(s => { const wing = addGroup(THREE, body, 'Bird wing', s * .125, .05, 0); mesh(round, plume, s * .12, 0, -.02, .17, .035, .12, wing); for (let i = 0; i < 4; i++) mesh(round, i % 2 ? pale : dark, s * (.16 + .05 * i), -.008, -.07 - .05 * (3 - i), .13 - .012 * i, .016, .06, wing).rotation.y = s * (.5 - .12 * i); return wing; });
+  bird.scale.setScalar(1.25);
+  const hit = createHitBox(THREE, object, { radius: .72, y: 1 }), from = new THREE.Vector3(0, HOME, bath ? .3 : 0), to = new THREE.Vector3();
+  let time = z * 2, reaction = 3, glad = 0, beat = 0, fly = 0, last = 0;
+  const songbird = {
+    id, object, hit, visit: 0, spot: new THREE.Vector3(x, 1, z), facing: 0,
+    onTap() { reaction = 0; sound('bird'); },
+    update(dt) {
+      const step = dt > 0 ? dt : 0; time += step; reaction += step;
+      glad = toward(glad, hold(reaction, [0, 1.9], .6), 2 * step);
+      const v = smooth(songbird.visit), moving = step > 0 ? Math.min(1, Math.abs(songbird.visit - last) / step * 4) : 0; last = songbird.visit;
+      fly = toward(fly, Math.max(moving, glad), 2 * step); beat += step * (4 + 8 * fly);
+      to.copy(songbird.spot); object.updateWorldMatrix(true, false); object.worldToLocal(to);
+      bird.position.lerpVectors(from, to, v); bird.position.y += .9 * Math.sin(Math.PI * v) + .75 * glad * (1 - .75 * v); bird.position.x += .14 * glad * Math.sin(time * 2.4);
+      bird.rotation.y = (songbird.facing - yaw) * v + .25 * Math.sin(time * .8) * (1 - v) + .8 * Math.sin(Math.PI * v);
+      body.rotation.x = -.1 - .22 * fly + .05 * Math.sin(time * 2.2) * (1 - fly); head.rotation.set(.12 * Math.sin(time * 2.7) * (1 - fly), .5 * Math.sin(time * 1.1) * (1 - fly), .12 * Math.sin(time * 1.6)); tail.rotation.x = .12 * Math.sin(time * 3.1) - .2 * fly;
+      bill.scale.y = 1 + .9 * glad * Math.sin(time * 11) ** 2;
+      // Folded, the wings lie along the back; in the air they beat.
+      wings.forEach((wing, i) => { const s = i ? 1 : -1; wing.rotation.y = s * 1.15 * (1 - fly); wing.rotation.z = -s * .95 * (1 - fly) + s * fly * .44 * Math.sin(beat); });
+    },
+    reset() { time = z * 2; reaction = 3; glad = beat = fly = last = 0; songbird.visit = 0; songbird.update(0); },
+  };
+  songbird.update(0);
+  return songbird;
+}
+
+/** Butterflies over the flowers: two instanced wings each, always on their way. `spots` are [x, y, z]. */
+export function createButterflies(THREE, scene, spots, { name = 'Garden butterflies', colors = [0xf6b13c, 0x6fa8e0, 0xf08ab0, 0xfff0b0] } = {}) {
+  const shape = new THREE.Shape(); shape.moveTo(0, -.03); shape.bezierCurveTo(.06, .1, .24, .16, .23, .05); shape.bezierCurveTo(.22, -.02, .14, -.03, .12, -.04); shape.bezierCurveTo(.2, -.08, .14, -.19, .07, -.15); shape.bezierCurveTo(.03, -.12, .01, -.06, 0, -.03);
+  const wings = new THREE.InstancedMesh(new THREE.ShapeGeometry(shape, 5).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), spots.length * 2);
+  wings.name = name; wings.frustumCulled = false; wings.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(wings);
+  const tone = new THREE.Color(), place = new THREE.Matrix4(), part = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), flip = new THREE.Matrix4();
+  spots.forEach((_, i) => { for (const n of [0, 1]) wings.setColorAt(i * 2 + n, tone.set(colors[i % colors.length])); });
+  let time = 0;
+  const flock = {
+    update(dt) {
+      if (dt > 0) time += dt;
+      spots.forEach(([x, y, z], i) => {
+        const a = time * (.32 + .05 * (i % 3)) + i * 2.1, r = .7 + .25 * (i % 3);
+        at.set(x + Math.sin(a) * r, y + .22 * Math.sin(time * 1.3 + i) + .12 * Math.sin(time * 3.1 + i), z + Math.sin(a * 2) * r * .6);
+        place.compose(at, turn.setFromEuler(e.set(-.15, Math.atan2(Math.cos(a), 1.2 * Math.cos(a * 2)), 0, 'YXZ')), one);
+        for (const n of [0, 1]) { const s = n ? -1 : 1; part.makeRotationZ(s * (.25 + .95 * Math.sin(time * 9 + i) ** 2)); if (n) part.multiply(flip.makeScale(-1, 1, 1)); wings.setMatrixAt(i * 2 + n, part.premultiply(place)); }
+      });
+      wings.instanceMatrix.needsUpdate = true;
+    },
+    reset() { time = 0; flock.update(0); },
+  };
+  flock.update(0);
+  return flock;
 }

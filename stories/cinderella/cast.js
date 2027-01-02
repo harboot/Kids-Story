@@ -1,16 +1,12 @@
 import { addGroup } from '../../core/geometry.js';
 import { TAU, lambert } from './props.js';
 import { createSlipper } from './slipper.js';
-import { bodice, bow, makeUp, plait, skirt, strand, tailor } from './wardrobe.js';
+import { bodice, bow, cleanFace, headdress, makeUp, plait, skirt, strand, tailor } from './wardrobe.js';
 
 // Who is who in "Cinderella": looks for createPerson (people.js). Original designs, not a
 // film's look: Cinderella has a long chestnut plait and a patched russet skirt.
 
-/**
- * Where hats, hair, glasses and jewellery hang: the head joint is at the neck, and this group
- * is in the middle of the head, between the ears (`s` is the scale of the head).
- */
-export const headdress = (THREE, joint, s) => addGroup(THREE, joint('head'), 'Headdress', 0, .098 * s, 0);
+export { headdress };
 
 /** A folding fan in the right hand. */
 function handFan({ THREE, kit, joint, k }, color, edge) {
@@ -35,20 +31,6 @@ function ringlets({ THREE, kit, joint, head: s }, material, { rows = 5, out = .1
 const bounce = locks => (time, lively, swing) => { for (const { lock, side } of locks) { lock.rotation.z = side * (.08 + .04 * Math.sin(time * 1.5 + side)); lock.rotation.x = .05 * Math.sin(time * 1.9 + side) + .16 * lively * Math.sin(swing); } };
 
 export const sleeves = (top, bottom, shoe) => ({ top: { style: 'long_sleeve_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: shoe } });
-
-/**
- * Cinderella's clean face: no freckles, soot or raised cheek spots (on a phone they read as
- * pimples and moles), and one small rosy mouth in place of the core's pale one.
- */
-function cleanFace(tools, head) {
-  const { kit, joint } = tools, rose = kit.matte(0xcc6a66);
-  makeUp(tools, head, { blush: null });
-  for (const part of joint('head').children) {
-    if (part.name === 'mouth' || part.name === 'mouth corner') part.material = rose;
-    // The little pale bead under the mouth reads as a spot too.
-    else if (part.isMesh && Math.abs(part.position.x) < 1e-6 && part.position.y < part.parent.getObjectByName('mouth').position.y - .005) part.visible = false;
-  }
-}
 
 export const LOOKS = Object.freeze({
   cinderella: { name: 'Cinderella', height: 2.12, skin: '#efc3a0', hair: { style: 'side_parted', color: '#7a4526' }, broom: true,
