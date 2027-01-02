@@ -282,7 +282,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #startup-update progress[hidden], .startup-enter[hidden] { display: none; }
 /* Reading and Watch Stories are the two main cards; the activities are secondary. */
 .startup-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; width: min(92vw, 440px); margin-top: 6px; }
-.startup-enter { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 52px; padding: 6px 6px 8px; border: 2px solid #ffe4a0; border-radius: 20px;
+.startup-enter { position: relative; display: block; min-width: 0; min-height: 52px; padding: 4px; border: 2px solid #ffe4a0; border-radius: 20px;
   background: linear-gradient(145deg, #ffedb7, #e9b95d); color: #173e55; font-family: inherit; font-size: clamp(14px, 4vw, 18px); font-weight: 800; line-height: 1.2;
   box-shadow: 0 6px 0 #81572877, 0 14px 24px #0004; cursor: pointer; touch-action: manipulation; }
 .startup-art { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 13px; }
@@ -291,9 +291,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 }
 .startup-choices > :is([data-start="read"], [data-start="watch"]) .startup-art { aspect-ratio: 2.5 / 1; }
 .startup-choices > :not([data-start="read"], [data-start="watch"]) .startup-art { aspect-ratio: 2 / 1; }
-.startup-label { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; }
-.startup-label-icon { display: block; flex: 0 0 auto; }
-.startup-note { font-size: 12px; font-weight: 700; color: #7a2630; }
+/* A single title on top of the illustration, rather than a separate icon row. */
+.startup-label { position: absolute; z-index: 1; inset: auto 4px 4px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+  padding: 14px 6px 8px; border-radius: 0 0 13px 13px; background: linear-gradient(transparent, #092a48f5 78%); color: #fffaf0;
+  text-align: center; text-shadow: 0 1px 3px #071a2c; pointer-events: none; overflow-wrap: anywhere; }
+.startup-note { font-size: 11px; font-weight: 700; color: #ffe4a0; }
 .startup-note[hidden] { display: none; }
 .startup-enter[aria-disabled="true"] { filter: grayscale(.85); opacity: .75; cursor: default; }
 #startup-update[hidden] { display: none; }
@@ -314,14 +316,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
   .startup-choices > :is([data-start="read"], [data-start="watch"]) .startup-art { aspect-ratio: 3 / 1; }
   .startup-choices > :not([data-start="read"], [data-start="watch"]) { font-size: 14px; }
   #startup-update .startup-logo { width: min(40vw, 42dvh, 260px); }
-  .startup-label-icon { width: 26px; height: 26px; }
 }
 @media (orientation: portrait) and (max-height: 860px) {
   #startup-update .startup-logo { width: min(52vw, 260px); }
   .startup-choices { gap: 10px 8px; }
   .startup-choices > :is([data-start="read"], [data-start="watch"]) .startup-art { aspect-ratio: 2.8 / 1; }
   .startup-choices > :not([data-start="read"], [data-start="watch"]) { font-size: clamp(13px, 3.6vw, 16px); }
-  .startup-choices > :not([data-start="read"], [data-start="watch"]) .startup-label-icon { width: 24px; height: 24px; }
 }
 .startup-enter:hover { filter: brightness(1.06); transform: translateY(-2px); }
 .startup-enter:active { transform: translateY(3px); box-shadow: 0 3px 0 #81572877; }
@@ -678,12 +678,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e4f7a; col
 #language-list p:empty { display: none; }
 #language-list button:focus-visible, #language-list input:focus-visible { outline: 2px solid #278c9a; outline-offset: 2px; }
 
-/* Watch Stories: same cached cover art with a cinema treatment, not a second
-   set of story thumbnails. The numbered controls never cover the captions. */
-.startup-watch-art { display: block; position: relative; overflow: hidden; border-radius: 13px; background: #0b203b; }
-.startup-watch-art > .startup-art { filter: brightness(.8) saturate(1.05); }
-.startup-watch-art > span { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(#081b30d9 0 9%, transparent 9% 91%, #081b30d9 91%); }
-.startup-watch-art > span img { width: clamp(30px, 8vw, 52px); height: auto; filter: drop-shadow(0 3px 5px #0008); }
+/* Watch gallery keeps its cinema treatment on story thumbnails. */
 #story-picker[data-purpose="watch"] .dialog-header h2::before { content: "▶"; }
 #story-picker[data-purpose="watch"] .story-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: url(./assets/icons/navigation/play.webp) center / 22% auto no-repeat, linear-gradient(#071d3499 0 8%, transparent 8% 92%, #071d3499 92%); }
