@@ -8,8 +8,14 @@ Reuse established WebP navigation and sound icons. The shared how-to-play icon
 (`assets/icons/actions/how-to-play.webp`) identifies a game's tutorial without replacing its localized label.
 
 The page links the app's `style.css` and uses its classes and ids for buttons, story
-card, subtitles and logo (user, 2027-01-02: same size, color and style as the rest); `game.css` holds only what
-the app does not have. The game is kept offline with the app (user, 2027-01-02): the service worker answers `minigames/<name>/` with its `index.html`.
+card, subtitles and logo (user, 2027-01-02: same size, color and style as the rest); `shared/game.css` holds what
+every game adds, the game's own `game.css` the rest. The game is kept offline with the app (user, 2027-01-02): the service worker answers `minigames/<name>/` with its `index.html`.
+
+`minigames/shared/` is what every game is built on; do not copy it or import from another game's folder:
+`game.css` (readouts, card, Skip, hand), `cinema.js` (plays films given as data: `films` and `poses`), `audio.js`
+(`createGameAudio`: app's mute and volume, limiter, tune, optional echo and own loops), `synth.js` (sounds made by
+code) and `maker.js` (modelling helpers). Words that every game uses are `minigame.*` in `core/lang/`. Only the Skip
+button skips a film, in every game.
 
 User approval 2027-01-02: test Stop the Splash! on its own route, `/minigames/faucet/`
 (now also linked from the homepage). Its page module is a bundle entry. The page uses the

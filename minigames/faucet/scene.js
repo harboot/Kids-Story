@@ -6,7 +6,8 @@ import { createBubbles } from '../../core/effects/bubbles.js';
 import { createSparkles } from '../../core/effects/sparkles.js';
 import { RATES } from './game.js';
 import { DEMO } from './cinema.js';
-import { buildRoom, createFriends, createMaker, shell, GROUND } from './room.js';
+import { createMaker } from '../shared/maker.js';
+import { buildRoom, createFriends, shell, GROUND } from './room.js';
 
 const FLOOR = .45, LIP = 1.85, INLET = 3.08, OUTLET_Z = -.38;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = k => k * k * (3 - 2 * k);

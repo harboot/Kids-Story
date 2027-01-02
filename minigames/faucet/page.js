@@ -5,7 +5,8 @@ import { configureStoryRenderer, nativeAntialias } from '../../core/render-profi
 import { createFaucetGame, ROUND_SECONDS } from './game.js';
 import { buildFaucetScene } from './scene.js';
 import { createFaucetAudio } from './audio.js';
-import { createCinema, demoAt, handAt, poses, applyPose, DEMO, FOV, TAPS } from './cinema.js';
+import { applyPose, createCinema, FOV } from '../shared/cinema.js';
+import { DEMO, demoAt, FILMS, handAt, poses, TAPS } from './cinema.js';
 
 initLanguage();translatePage(document);
 document.title=t('faucet.title')+' | HARBOOT';
@@ -37,7 +38,7 @@ try {
   // What the scene draws: the game itself, or the water and faucets of a film.
   const show={water:.08,levels:[0,0,0,0]};
   let ending=null;
-  const cinema=createCinema(camera,{calm:()=>calm.matches,
+  const cinema=createCinema(camera,{films:FILMS,poses,calm:()=>calm.matches,
     onCaption(key){caption.hidden=!key;if(key)caption.textContent=t(key);},
     onCue(name){
       if(name==='shut')show.levels.fill(0);
@@ -117,8 +118,8 @@ try {
     cover.hidden=false;cover.dataset.result=state.state;$('how').hidden=false;
     $('medal').textContent=state.state==='won'?'⭐ ⭐ ⭐':'💦';
     $('heading').textContent=t(state.state==='won'?'faucet.won':'faucet.lost');
-    $('message').textContent=t(state.state==='won'?'faucet.stopped':'faucet.again',{count:state.stopped});
-    $('action').textContent=t('faucet.replay');$('start-icon').src='../../assets/icons/navigation/replay.webp';
+    $('message').textContent=t(state.state==='won'?'faucet.stopped':'minigame.again',{count:state.stopped});
+    $('action').textContent=t('minigame.replay');$('start-icon').src='../../assets/icons/navigation/replay.webp';
     start.disabled=false;start.focus({preventScroll:true});audio.quiet();
   }
   // The same on-screen layout works on both portrait and landscape displays.
