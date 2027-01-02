@@ -24,7 +24,8 @@ stories/<id>/
   metadata.js      id, title, canvasLabel, scenes [{ id, title, text }] (frozen)
   lang/id.js       the same text in Indonesian (see stories/malin-kundang/lang/id.js)
   index.js         default { ...metadata, translations: { id }, load() { return { sceneFactories } } }
-  audio.js         SOUNDS (core/audio-cues.js format), music, createStorySound
+  audio.js         SOUNDS (core/audio-cues.js format), createStorySound
+  music.js         MUSIC map keyed by scene ID (required bundler/status preview entry)
   characters.js    the cast (Universal Humanoid rig from core/humanoid/)
   <set>.js         sets and props, reused by later scenes with a seed or options
   <scene>-scene.js one file per scene: layout, story tap, build
@@ -206,5 +207,5 @@ and `story-helpers.test.mjs` (every `sound('…')` name exists).
       its merge test: about half the meshes, same picture.
 - [ ] Sounds named in `SOUNDS`; one music score per story, or one per scene for a band
   (`core/score.js`, instruments in `core/instruments.js`; ready accompaniment in `core/band.js`; see `stories/thor/music.js`; test it with `checkBandMusic`).
-- [ ] `node scripts/generate-sw.mjs`, then the test files of this story (the whole suite runs on GitHub at the deploy).
+- [ ] `node scripts/generate-sw.mjs`, then the test files of this story; for a new story or entry-point change, also run `tests/bundle-site.test.mjs` to verify production packaging (the whole suite runs on GitHub at the deploy).
 - [ ] SCENES.md updated (rules and pitfalls only); the user tests by hand in the browser.

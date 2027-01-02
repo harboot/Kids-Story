@@ -15,7 +15,7 @@
 
 ## Modul bersama
 - grove.js menyediakan pohon mangga dengan dahan yang benar-benar dapat diinjak, tanaman, buah, hutan berlapis dan bukit; gunakan kembali pada scene yang berlangsung di lokasi sama.
-- audio.js memakai cue dan score CORE; tidak memakai aset musik eksternal.
+- audio.js memakai cue CORE; music.js menyimpan MUSIC per scene; tidak memakai aset musik eksternal.
 
 ## Scene
 ### Scene 1: The Little Climber (`tree-play`)
