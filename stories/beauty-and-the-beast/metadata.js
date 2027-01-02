@@ -33,15 +33,19 @@ export const scenes=Object.freeze([Object.freeze({
   ]
 }),Object.freeze({id:'the-forbidden-rose',
   "title": "The Forbidden Rose",
-  "text": "After a quiet night at the castle, Father picked a rose for Belle. The Beast caught him and asked him to return after saying goodbye at home.",
+  "text": "In the morning, Father found a garden full of roses and picked one for Belle. But the garden belonged to the Beast! He let Father take the rose home, if he promised to come back.",
   "narration": [
-    "In the morning, Father stepped into a garden.",
-    "One red rose reminded him of Belle.",
-    "“A gift for my daughter,” he said, picking it.",
-    "Heavy footsteps sounded behind him.",
-    "“Why take my rose without asking?” said the Beast.",
-    "“I’m sorry. I only wanted to make Belle smile.”",
-    "“Go home and say goodbye. Then come back and stay.”"
+    "Father slept well. In the morning, he found a garden full of roses.",
+    "Little birds sang, and every leaf sparkled with dew.",
+    "“A rose for Belle! I nearly forgot!”",
+    "Very gently, he picked just one.",
+    "THUMP! THUMP! Heavy footsteps shook the ground.",
+    "“Who took my rose?” roared the Beast.",
+    "“Please forgive me! It is a gift for my daughter, Belle.”",
+    "A gift… for a daughter. The Beast grew very quiet.",
+    "“Take it home to her. But then you must come back, and stay with me.”",
+    "Father promised, and hurried home.",
+    "The Beast watched him go. He looked so lonely."
   ]
 }),Object.freeze({id:'belle-meets-the-beast',
   "title": "Belle Meets the Beast",

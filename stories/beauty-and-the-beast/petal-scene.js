@@ -2,7 +2,7 @@ import {addGroup} from '../../core/geometry.js';
 import {smooth} from '../../core/story-timeline.js';
 import {between} from '../../core/story-watch.js';
 import {court,follow} from './court.js';
-import {garden} from './garden.js';
+import {garden} from './old-garden.js';
 import {forestGround} from './forest.js';
 
 function twilight(THREE,scene,kit,sound,{beast}){

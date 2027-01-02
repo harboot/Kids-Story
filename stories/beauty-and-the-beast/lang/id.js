@@ -34,15 +34,19 @@ export default {
   ]
   },'the-forbidden-rose':{
   "title": "Mawar Terlarang",
-  "text": "Setelah bermalam di kastil, Ayah memetik mawar untuk Belle. Si Buruk Rupa memergokinya dan meminta Ayah kembali setelah berpamitan di rumah.",
+  "text": "Pagi harinya, Ayah menemukan taman penuh mawar dan memetik setangkai untuk Belle. Ternyata taman itu milik si Buruk Rupa! Ayah boleh membawa mawar itu pulang, asalkan ia berjanji untuk kembali.",
   "narration": [
-    "Pagi itu, Ayah melangkah ke taman.",
-    "Sekuntum mawar merah mengingatkannya pada Belle.",
-    "“Hadiah untuk putriku,” katanya sambil memetik mawar.",
-    "Terdengar langkah berat di belakangnya.",
-    "“Mengapa kau mengambil mawarku tanpa izin?” tanya si Buruk Rupa.",
-    "“Maafkan aku. Aku hanya ingin membuat Belle tersenyum.”",
-    "“Pulanglah untuk berpamitan. Lalu kembalilah dan tinggallah di sini.”"
+    "Ayah tidur nyenyak. Pagi harinya, ia menemukan taman penuh mawar.",
+    "Burung-burung kecil bernyanyi, dan embun berkilau di setiap daun.",
+    "“Mawar untuk Belle! Hampir saja lupa!”",
+    "Dengan hati-hati, ia memetik setangkai saja.",
+    "DUM! DUM! Langkah berat mengguncang tanah.",
+    "“Siapa yang mengambil mawarku?” raung si Buruk Rupa.",
+    "“Maafkan aku! Ini hadiah untuk putriku, Belle.”",
+    "Hadiah… untuk seorang putri. Si Buruk Rupa terdiam.",
+    "“Bawalah pulang untuknya. Tetapi kau harus kembali, dan tinggal bersamaku.”",
+    "Ayah berjanji, lalu bergegas pulang.",
+    "Si Buruk Rupa memandanginya pergi. Ia tampak sangat kesepian."
   ]
   },'belle-meets-the-beast':{
   "title": "Belle Bertemu Si Buruk Rupa",

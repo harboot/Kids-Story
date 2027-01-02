@@ -4,7 +4,7 @@ import {createVillagePerson} from './characters.js';
 import {between} from '../../core/story-watch.js';
 import {smooth} from '../../core/story-timeline.js';
 import {court,follow} from './court.js';
-import {garden} from './garden.js';
+import {garden} from './old-garden.js';
 import {forestGround} from './forest.js';
 import {spell} from './spell.js';
 
