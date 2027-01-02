@@ -9,7 +9,7 @@
 - Benda kecil atau jauh mendapat close-up saat diketuk (`*_CLOSE_UPS`); tidak selama film atau adegan ketukan.
 - Taman dapat diputar 360 derajat. Kastil berada di luar orbit; jangan menambah benda tinggi dalam jalur kamera.
 ## Tokoh
-- `figure.js` — `createFigure(THREE, parent, kit, look, { x, z, yaw, sound })`: mesin akting untuk semua tokoh tinggi. `look` berisi ukuran,
+- `figure.js` (kini di `core/figure.js`, berkas di sini hanya meneruskannya) — `createFigure(THREE, parent, kit, look, { x, z, yaw, sound })`: mesin akting untuk semua tokoh tinggi. `look` berisi ukuran,
   rambut, pakaian (`dress`), ketukan (`reactions`) dan saluran tambahan (`channels` + `pose`). Pose `travel` 0..1 ada di `POSES`; `look` (-1..1)
   menoleh. Langkah mengikuti kecepatan di tanah. `holds: true` untuk yang tangan kanannya memegang barang (melambai dengan tangan kiri).
   `sleep`: scene merebahkan `object` (`rotation.z = PI / 2`), badan berbalik telentang sendiri; `look.lie` menurunkannya agar tidak melayang.

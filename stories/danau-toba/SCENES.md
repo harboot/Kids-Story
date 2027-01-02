@@ -13,15 +13,24 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 - Titik tetap dan putar di tempat (`rotateInPlace`): scene 2, 4, 5, 6, 7, 10.
 - Orbit biasa: scene 1; scene 3 mengitari Samosir di tempat bermainnya (`PLAY`, `orbitGround`); scene 8 dan 9 dengan keyframe ringan.
 
+## Tokoh
+
+- `cast.js`: `LOOKS` (Toba, Ibu, Samosir) di atas `core/figure.js`, dan `stage` milik cerita (`core/story-stage.js`). Pose sendiri: `rod` (dengan `pull`, `fling`), `shoulder`, `munch`, `sit`, `shout`, `hug`, `run`. Scene yang belum diganti masih memakai `characters.js`.
+- Ulos adalah pola buatan sendiri (merah tua, hitam, putih). Wajah polos tanpa bintik atau pipi timbul (`cleanFace`).
+
 ## Modul bersama
 
+- `highlands.js`: seluruh lembah sebagai satu tanah bercat (sungai, bukit, pegunungan), air, kabut dan tanaman, menurut `MOODS`. `landHeight`, `riverGround` (untuk kamera), `bankX` (tepi sungai).
+- `flora.js`: aren, bambu, pisang, buluh, pakis. `riverside.js`: kupu-kupu, kepiting, raja udang, katak.
+- `createFishActor` di `golden-fish.js`: ikan emas dengan model AR.
 - `dragonfly.js`: scene 5 dan 6. Halaman desa scene 4 dipakai lagi di scene 7.
 
 ## Scene
 
 ### Scene 1: The Golden Fish (`fishing`)
 
-- `createValley({ lowerRiver: true, forest: true })`, tanpa desa (`FOREST_BANDS`); tepiannya `river-garden.js`.
+- Tanpa desa. `createTackle` menggambar joran, tali, pelampung, keranjang dan ikan dari satu keadaan; arah joran mengikuti kedua tangan.
+- Saat bermain ikan sudah di keranjang; ketukan pada Toba melepas lalu menangkapnya lagi (`CATCH_REPLAY`).
 
 ### Scene 2: The Promise (`promise`)
 

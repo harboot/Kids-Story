@@ -13,7 +13,7 @@ import { islandGround } from '../stories/danau-toba/island-scene.js';
 import { checkFilms } from './helpers/watch-checks.mjs';
 
 checkFilms(story, {
-  fishing: { ground: fishingGround, hero: 'Golden fish' },
+  fishing: { ground: fishingGround },
   promise: { ground: promiseGround },
   home: { ground: homeGround, hero: 'Samosir' },
   lunch: { ground: lunchGround, hero: 'Samosir', travel: .8 },

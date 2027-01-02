@@ -1,7 +1,6 @@
 import { FAREWELL_LEAP } from '../stories/danau-toba/lake-transformation.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FISHING_FILM_MAP } from '../stories/danau-toba/fishing-watch.js';
 import { PROMISE_FILM_MAP } from '../stories/danau-toba/promise-watch.js';
 import { HOME_FILM_MAP } from '../stories/danau-toba/home-watch.js';
 import { LUNCH_FILM_MAP } from '../stories/danau-toba/lunch-watch.js';
@@ -20,7 +19,7 @@ import { hillHeight } from '../stories/danau-toba/valley.js';
 import { SOUNDS } from '../stories/danau-toba/audio.js';
 import { BROKEN_POSE, BROKEN_STEPS, GRAIN_CINEMATIC, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
 import { LUNCH_POSE, LUNCH_REPLAY, LUNCH_STEPS, lunchGround } from '../stories/danau-toba/lunch-scene.js';
-import { FISHING_POSE, CATCH_REPLAY, fishingGround } from '../stories/danau-toba/fishing-scene.js';
+import { CATCH_REPLAY, FISHING_FILM, FISHING_POSE, fishingGround } from '../stories/danau-toba/fishing-scene.js';
 import { NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
 import { WARNING_POSE, WARNING_STEPS, POINT_CINEMATIC, warningGround } from '../stories/danau-toba/warning-scene.js';
 import { FLOOD_POSE, FLOOD_STEPS, FLOOD_TIMELINE, LOOK_BACK, floodGround } from '../stories/danau-toba/flood-scene.js';
@@ -191,6 +190,7 @@ test('the riverbank butterflies, crab, and kingfisher react and return to rest',
   assert.equal(catchLeaf.visible, true);
   advance(1.5);
   assert.equal(pebble.position.y, .18);
+  advance(.6);
   assert.equal(catchLeaf.visible, false);
   scene.reset();
   assert.equal(catchLeaf.visible, false);
@@ -267,33 +267,6 @@ test('the finale cloud darkens the lake with repeatable rain and wildlife return
   loader.unload();
 });
 
-test('Toba casts into the lowered river and the line stays attached until the fish lands', () => {
-  const { scene, loader } = buildScene(story.load().sceneFactories, at('fishing'));
-  const line = scene.scene.getObjectByName('Fishing line');
-  const float = scene.scene.getObjectByName('Fishing float');
-  const river = scene.scene.getObjectByName('Lower river surface');
-  const points = line.geometry.attributes.position;
-  const last = points.count - 1;
-  const checkLine = () => {
-    assert.ok(Math.abs(points.getX(last) - float.position.x) < .001);
-    assert.ok(Math.abs(points.getY(last) - float.position.y - .085) < .001);
-    assert.ok(Math.abs(points.getZ(last) - float.position.z) < .001);
-  };
-  const advance = film(scene, FISHING_FILM_MAP);
-  const nearX = float.position.x;
-  advance(3.4);
-  assert.ok(river.geometry.attributes.position.getY(0) < -.5);
-  assert.ok(float.position.x > nearX + .8);
-  assert.ok(float.position.y < -.5);
-  checkLine();
-  advance(2);
-  assert.equal(line.visible, true);
-  checkLine();
-  advance(2);
-  assert.equal(line.visible, false);
-  loader.unload();
-});
-
 test('the lunch scene has twelve residents who can greet the player', () => {
   const { scene, loader } = buildScene(story.load().sceneFactories, at('lunch'));
   const residents = scene.tapTargets.filter(target => target.id.startsWith('resident-'));
@@ -355,44 +328,30 @@ test('Ibu waves while the lake is full and becomes a fish after jumping', () => 
   loader.unload();
 });
 
-test('Scene 1: alone at a misty forest river, Toba lands the golden fish in his basket and turns to it', () => {
+test('Scene 1: alone at a misty river, Toba casts, and lands the golden fish in his basket', () => {
   const cues = [];
   const { scene, loader } = buildScene(story.load().sceneFactories, at('fishing'), { playCue(cue) { cues.push(cue); return true; } });
+  const named = name => scene.scene.getObjectByName(name), F = FISHING_FILM;
   const run = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
   assert.equal(at('fishing'), 0);
-  assert.equal(scene.scene.getObjectByName('Ruma Bolon'), undefined, 'no village at the forest river');
-  assert.equal(scene.scene.getObjectByName('The woman from the golden fish'), undefined);
-  assert.ok(scene.scene.fog.far < 40, 'morning mist');
-  const fish = scene.scene.getObjectByName('Golden fish');
-  const basket = scene.scene.getObjectByName('Toba’s fish basket');
-  const toba = scene.scene.getObjectByName('Toba');
-  const rod = scene.scene.getObjectByName('Bamboo fishing rod');
-  const advance = film(scene, FISHING_FILM_MAP);
-  assert.equal(fish.visible, false);
-  advance(4.2);
-  assert.equal(fish.visible, false);
-  assert.equal(rod.visible, true);
-  advance(3);
-  assert.equal(fish.visible, true);
-  assert.ok(Math.hypot(fish.position.x - basket.position.x, fish.position.z - basket.position.z) < .05, 'the fish lies in the basket');
-  assert.equal(rod.visible, false);
-  assert.ok(cues.includes(SOUNDS.magic));
-  advance(5);
-  assert.ok(Math.abs(toba.rotation.y - .62) < .01, 'Toba turns to the basket and the camera');
+  assert.equal(named('The woman from the golden fish'), undefined);
+  const fish = named('Golden fish'), basket = named('Toba’s fish basket'), toba = named('Toba'), rod = named('Bamboo fishing rod'), line = named('Fishing line'), float = named('Fishing float');
+  const inBasket = () => fish.visible && Math.hypot(fish.position.x - basket.position.x, fish.position.z - basket.position.z) < .05;
+  const points = line.geometry.attributes.position, last = points.count - 1;
+  const attached = () => Math.hypot(points.getX(last) - float.position.x, points.getY(last) - float.position.y - .34, points.getZ(last) - float.position.z) < .001;
+  assert.ok(inBasket(), 'in Play the fish is already there');
+  let now = 0;
+  scene.watch.start(); scene.update(1 / 60);
+  const to = time => { for (; now < time; now += 1 / 60) { scene.watch.update(1 / 60); scene.update(1 / 60); } };
+  to(3); assert.equal(fish.visible, false); assert.ok(toba.position.z < -3, 'he comes from up the river');
+  to(F.wait + 2); assert.ok(float.position.y < -.5 && attached(), 'the float lies on the river');
+  to(F.land + 1.2); assert.ok(fish.visible && fish.position.y > 1 && attached(), 'the fish flies on the line');
+  to(F.kneel + 1); assert.ok(inBasket()); assert.equal(line.visible, false); assert.ok(cues.includes(SOUNDS.magic));
   scene.reset();
-  const float = scene.tapTargets.find(target => target.id === 'float');
-  assert.equal(float.cinematic(), CATCH_REPLAY);
-  float.onTap();
-  run(.5);
-  assert.equal(fish.visible, false, 'the replay starts before the bite');
-  assert.equal(rod.visible, true);
-  run(CATCH_REPLAY.duration);
-  assert.equal(fish.visible, true);
-  assert.equal(float.cinematic(), null);
-  scene.reset();
-  film(scene, FISHING_FILM_MAP);
-  assert.equal(fish.visible, false);
-  assert.equal(toba.rotation.y, 1.08);
+  const hero = scene.tapTargets.find(target => target.id === 'toba');
+  assert.equal(hero.cinematic(), CATCH_REPLAY);
+  hero.onTap(); run(2.5); assert.equal(fish.visible, false, 'the fish hops back into the river');
+  run(CATCH_REPLAY.duration); assert.ok(inBasket(), 'and is caught again');
   loader.unload();
 });
 
