@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import { CAR_WIDTH, carPlace, createTrafficGame, HEADING, LANE, MAX_CARS, ROUND_SECONDS, STARS, STOP, trafficPlan } from '../minigames/traffic/game.js';
 import { buildTrafficScene } from '../minigames/traffic/scene.js';
-import { DEMO, DEMO_PLAN, FILMS, handAt, poses, TAP } from '../minigames/traffic/cinema.js';
+import { DEMO, DEMO_PLAN, FILMS, handAt, poses, TAP, TAP_PUSH } from '../minigames/traffic/cinema.js';
 import { LOOPS, SOUNDS, TOWN_DRIVE } from '../minigames/traffic/sounds.js';
 import { engineMix } from '../minigames/traffic/audio.js';
-import { applyPose, FOV } from '../minigames/shared/cinema.js';
+import { applyPose, createPush, FOV } from '../minigames/shared/cinema.js';
 import { scoreNotes, scoreSeconds } from '../core/score.js';
 import en from '../core/lang/en.js';
 import id from '../core/lang/id.js';
@@ -163,5 +163,19 @@ test('every sound is clean, and the engines follow the cars', () => {
   for (const { chords, tunes } of TOWN_DRIVE.sections) for (const tune of Object.values(tunes)) {
     assert.equal(tune.length, chords.length);
     for (const bar of tune) for (const [at, , beats] of bar) assert.ok(at + beats <= 4);
+  }
+});
+
+test('a tap brings the camera a little closer, with every light still in reach', () => {
+  for (const [screen, aspect] of Object.entries(SCREENS)) for (const tapped of world.lights.map(light => light.anchor)) {
+    const push = createPush({ amount: TAP_PUSH });
+    look(aspect, 'play');
+    const home = camera.position.clone(), before = tapped.clone().project(camera);
+    push.to(tapped, home); push.update(.4);
+    camera.position.add(push.offset); camera.updateMatrixWorld();
+    const after = tapped.clone().project(camera);
+    assert.ok(Math.hypot(after.x - before.x, after.y - before.y) < .01, `${screen}: it stays under the finger`);
+    assert.ok(camera.position.distanceTo(tapped) < home.distanceTo(tapped) * (1 - TAP_PUSH * .95));
+    for (const other of world.lights.map(light => light.anchor)) { const at = other.clone().project(camera); assert.ok(Math.abs(at.x) < .97 && Math.abs(at.y) < .97, `${screen}: ${at.x}, ${at.y}`); }
   }
 });

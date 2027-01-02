@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import { createGardenGame, FLOWERS, ROUND_SECONDS, STARS, tapsNeeded } from '../minigames/gardener/game.js';
 import { buildGardenScene } from '../minigames/gardener/scene.js';
-import { DEMO, demoAt, FILMS, handAt, poses, TAPS } from '../minigames/gardener/films.js';
+import { DEMO, demoAt, FILMS, handAt, poses, TAP_PUSH, TAPS } from '../minigames/gardener/films.js';
 import { SOUNDS, SUNNY_GARDEN } from '../minigames/gardener/sounds.js';
-import { applyPose, createCinema, FOV } from '../minigames/shared/cinema.js';
+import { applyPose, createCinema, createPush, FOV } from '../minigames/shared/cinema.js';
 import { scoreNotes, scoreSeconds } from '../core/score.js';
 import en from '../core/lang/en.js';
 import id from '../core/lang/id.js';
@@ -150,5 +150,19 @@ test('words in both languages, clean sounds and a tidy tune', () => {
   for (const { chords, tunes } of SUNNY_GARDEN.sections) for (const tune of Object.values(tunes)) {
     assert.equal(tune.length, chords.length);
     for (const bar of tune) for (const [at, , beats] of bar) assert.ok(at + beats <= 4);
+  }
+});
+
+test('a tap brings the camera a little closer, with every flower still in reach', () => {
+  for (const [screen, aspect] of Object.entries(SCREENS)) for (const tapped of world.anchors) {
+    const push = createPush({ amount: TAP_PUSH });
+    look(aspect, 'play');
+    const home = camera.position.clone(), before = tapped.clone().project(camera);
+    push.to(tapped, home); push.update(.4);
+    camera.position.add(push.offset); camera.updateMatrixWorld();
+    const after = tapped.clone().project(camera);
+    assert.ok(Math.hypot(after.x - before.x, after.y - before.y) < .01, `${screen}: it stays under the finger`);
+    assert.ok(camera.position.distanceTo(tapped) < home.distanceTo(tapped) * (1 - TAP_PUSH * .95));
+    for (const other of world.anchors) { const at = other.clone().project(camera); assert.ok(Math.abs(at.x) < .97 && Math.abs(at.y) < .97, `${screen}: ${at.x}, ${at.y}`); }
   }
 });

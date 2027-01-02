@@ -3,11 +3,11 @@ import { initLanguage, translatePage, t } from '../../core/i18n.js';
 import { createRenderLoop } from '../../core/render-loop.js';
 import { configureStoryRenderer, nativeAntialias } from '../../core/render-profile.js';
 import { createGameAudio } from '../shared/audio.js';
-import { applyPose, createCinema, FOV } from '../shared/cinema.js';
+import { applyPose, createCinema, createPush, FOV } from '../shared/cinema.js';
 import { createStars } from '../shared/stars.js';
 import { createGardenGame, ROUND_SECONDS, STARS, tapsNeeded } from './game.js';
 import { buildGardenScene } from './scene.js';
-import { DEMO, demoAt, FILMS, handAt, poses, TAPS } from './films.js';
+import { DEMO, demoAt, FILMS, handAt, poses, TAP_PUSH, TAPS } from './films.js';
 import { SOUNDS, SUNNY_GARDEN } from './sounds.js';
 
 initLanguage(); translatePage(document);
@@ -48,11 +48,12 @@ try {
     renderer.render(scene, camera);
   }
   const stars = createStars({ name: 'gardener', goals: STARS, onStar() { audio.play('sparkle'); world.effect('sparkle'); } });
+  const push = createPush({ amount: TAP_PUSH, calm: () => calm.matches }), playSpot = new THREE.Vector3();
   const buttons = anchors.map((_, i) => {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'target'; el.disabled = true;
     el.addEventListener('click', () => {
       const what = state.tap(i); if (!what) return;
-      world.react(i, what);
+      world.react(i, what); push.to(anchors[i], playSpot);
       audio.play(what === 'happy' ? 'giggle' : ['bloom', 'pour2', 'pour1'][tapsNeeded(state.dry[i])]);
       syncHud();
     });
@@ -73,17 +74,23 @@ try {
     camera.aspect = aspect; camera.updateProjectionMatrix();
     renderer.setDrawingBufferSize(w, h, Math.min(devicePixelRatio || 1, 1.5));
     world.place(aspect);
-    // Tap areas belong to the playing pose, whatever a film shows right now. Each one reaches
-    // exactly to its neighbours, so a tap between two flowers still waters one.
-    applyPose(camera, poses(aspect).play);
+    placeTargets();
+    cinema.frame(aspect); placeHand();
+    if (!document.hidden && !broken) draw();
+  }
+  // Tap areas belong to the playing pose, whatever a film shows right now, and follow the flowers while
+  // a tap holds the camera closer. Each one reaches exactly to its neighbours, so a tap between two
+  // flowers still waters one. Leaves the camera there.
+  function placeTargets() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    applyPose(camera, poses(camera.aspect).play); playSpot.copy(camera.position);
+    camera.position.add(push.offset); camera.updateMatrixWorld();
     const at = anchors.map(anchor => { p.copy(anchor).project(camera); return { x: (p.x * .5 + .5) * w, y: (.5 - p.y * .5) * h }; });
     buttons.forEach((button, i) => {
       const row = Math.floor(i / 3) * 3, column = i % 3;
       Object.assign(button.style, { left: at[i].x + 'px', top: at[i].y + 'px',
         width: (at[row + 1].x - at[row].x) + 'px', height: ((at[column + 6].y - at[column].y) / 2) + 'px' });
     });
-    cinema.frame(aspect); placeHand();
-    if (!document.hidden && !broken) draw();
   }
   function placeHand() {
     const press = cinema.kind === 'intro' ? handAt(cinema.time) : null;
@@ -129,8 +136,13 @@ try {
         if (state.state !== 'playing') {
           // The film of a round that missed its goal always has a few thirsty flowers for the rain.
           state.dry.forEach((dry, i) => { show[i] = state.state === 'lost' && i % 3 === 1 ? Math.max(dry, .7) : dry; });
-          film(state.state);
+          push.release(); film(state.state);
         }
+      }
+      if (push.update(dt)) {
+        placeTargets();
+        // A film that is running keeps its own camera, with the rest of the push on top.
+        if (cinema.kind) { cinema.frame(camera.aspect); camera.position.add(push.offset); camera.updateMatrixWorld(); }
       }
       const closing = cinema.kind === 'won' || cinema.kind === 'lost' ? { kind: cinema.kind, time: cinema.time } : ending;
       world.update(state.state === 'playing' ? state.dry : show, dt, closing);
@@ -140,7 +152,7 @@ try {
   // The opening plays before the first game and from How to play; a replay starts at once.
   let learned = false;
   function launch(intro) {
-    audio.unlock(); state.reset(); world.reset(); show.fill(0); learned = true;
+    audio.unlock(); state.reset(); world.reset(); show.fill(0); push.reset(); placeTargets(); learned = true;
     if (intro) film('intro'); else { film('back'); begin(); }
     syncHud(); loop.resetClock(); loop.sync();
   }
