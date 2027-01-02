@@ -5,10 +5,11 @@
 // (tests/ar-shadow.test.mjs).
 const RINGS = 12, SEGMENTS = 40;
 
-/** `radius`: one number for a circle, or [x, z] for an oval under a long model. */
-export function createSoftShadow(THREE, parent, { radius, opacity = .5, x = 0, y = .004, z = 0, name = 'AR floor shadow' }) {
+/** `radius`: one number for a circle, or [x, z] for an oval under a long model.
+ * `rings`: radial alpha-gradient resolution; small crowded models may use fewer. */
+export function createSoftShadow(THREE, parent, { radius, opacity = .5, x = 0, y = .004, z = 0, name = 'AR floor shadow', rings = RINGS }) {
   const [rx, rz] = Array.isArray(radius) ? radius : [radius, radius];
-  const geometry = new THREE.RingGeometry(0, 1, SEGMENTS, RINGS).rotateX(-Math.PI / 2);
+  const geometry = new THREE.RingGeometry(0, 1, SEGMENTS, rings).rotateX(-Math.PI / 2);
   const at = geometry.attributes.position, colors = new Float32Array(at.count * 4);
   for (let i = 0; i < at.count; i++) {
     const k = Math.max(0, 1 - Math.hypot(at.getX(i), at.getZ(i)));

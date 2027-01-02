@@ -113,7 +113,7 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   const played=[], narrated=[], calls=[];
   const context = {
     root:{dataset:{state:'playing'},inert:false}, document:{hidden:false}, pageSuspended:false,
-    picker:{open:false}, puzzleOpen:false, ar:{busy:false,state:'idle'}, display:{lost:false}, audioPlaying:false,
+    picker:{open:false}, puzzleOpen:false, ar:{busy:false,state:'idle'}, display:{lost:false}, audioPlaying:false, series:null,
     active:{reading:false,ambient:{update:(dt,enabled)=>calls.push(['ambient',dt,enabled])}},
     audio:{setPlaying: value=>played.push(value), setARActive: value=>calls.push(['arAudio',value])}, watchNarration:{setPlaying:value=>narrated.push(value)}, taps:{cancel:()=>calls.push('cancel')},
     cancelWatchHint:()=>calls.push('cancelWatchHint'),
@@ -139,6 +139,19 @@ test('shell playback lifecycle pauses and resumes audio without repeatedly stopp
   context.document.hidden=false; context.ar.state='ending'; sync();
   assert.deepEqual(narrated,played);
   assert.deepEqual(calls.filter(c=>Array.isArray(c)&&c[0]==='arAudio').at(-1), ['arAudio',false]);
+  // A visible whole-story player may be paused while the renderer remains
+  // available for its controls. Both audio channels must stay silent.
+  context.ar.busy=false; context.ar.state='idle'; context.active.reading=false;
+  context.series={playing:false}; sync(); sync();
+  assert.equal(played.at(-1),false);
+  const pausedCalls=played.length;
+  context.series.playing=true; sync(); sync();
+  assert.equal(played.length,pausedCalls+1);
+  assert.equal(played.at(-1),true);
+  context.series.playing=false; sync(); sync();
+  assert.equal(played.length,pausedCalls+2);
+  assert.equal(played.at(-1),false);
+  assert.deepEqual(narrated,played);
 });
 
 test('resetClock discards time spent building or uploading a scene without creating another callback', () => {
