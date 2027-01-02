@@ -134,7 +134,7 @@ export default {
   "narration": [
     "Ayah sudah sehat! Kini Belle bergegas kembali ke kastil.",
     "Ia sudah berjanji: sebelum kelopak terakhir jatuh.",
-    "“Kamu di mana?” panggil Belle. Taman itu sunyi sekali.",
+    "“Kau di mana?” panggil Belle. Taman itu sunyi sekali.",
     "Di sanalah ia, di samping mawar, lemah dan lelah.",
     "“Kau kembali,” bisik si Buruk Rupa.",
     "“Tentu saja aku kembali. Kau sahabatku yang tersayang.”",
@@ -146,15 +146,19 @@ export default {
   ]
   },'the-broken-spell':{
   "title": "Kutukan Terpatahkan",
-  "text": "Cahaya keemasan mematahkan kutukan. Si Buruk Rupa berubah menjadi pangeran dengan tatapan lembut yang sama. Belle dan pangeran mengisi kastil dengan sahabat dan cerita.",
+  "text": "Cahaya emas mengangkat si Buruk Rupa, lalu berdirilah seorang pangeran dengan mata lembut yang sama! Mawar bermekaran, Ayah berlari datang, dan seluruh desa ikut berpesta.",
   "narration": [
-    "Percikan emas berputar mengelilingi si Buruk Rupa.",
-    "Ia berdiri tegak dalam selubung cahaya.",
-    "Saat cahaya memudar, tampak seorang pangeran.",
-    "Belle mengenali tatapannya. “Ini kau!”",
-    "“Kau menerimaku sebagai sahabat dan mematahkan kutukan.”",
-    "“Mari masuk!” Belle dan pangeran membuka gerbang taman.",
-    "Para sahabat memenuhi taman mawar, dan mereka hidup bahagia selamanya."
+    "Percikan cahaya emas menari di sekeliling si Buruk Rupa.",
+    "Ia melayang naik, naik, ke dalam cahaya!",
+    "Dan ketika cahaya itu memudar, berdirilah seorang pangeran!",
+    "Belle menatap matanya. “Ini kamu!”",
+    "“Sejak dulu ini aku,” kata sang pangeran. “Kau melihat hatiku.”",
+    "Satu per satu, semua mawar bermekaran.",
+    "Kastil itu terbangun, dan jendela-jendelanya bersinar.",
+    "“Belle!” Ayah berlari masuk lewat gerbang.",
+    "Mereka mengundang seluruh desa ke pesta yang meriah.",
+    "Belle dan sang pangeran berdansa di antara mawar.",
+    "Dan mereka semua hidup bahagia selamanya."
   ]
 }},
   ar: { character: 'Si Buruk Rupa', place: 'Taruh Si Buruk Rupa' },
@@ -171,15 +175,15 @@ export default {
         'Setelah mendengar cerita Ayah, Belle ikut kembali ke kastil. “Bolehkah aku tinggal menggantikan Ayah?” tanyanya. “Hanya jika itu keinginanmu,” jawab si Buruk Rupa. Belle mengangguk dan melambai hingga Ayah tak tampak lagi.',
       ]},
       {heading:'Pulau dan topi',paragraphs:[
-        'Di dalam kastil, sebuah kapal kecil berlayar di udara. Belle melambai dan haluan kapal menunduk membalasnya. Bunga kuningan mekar di dekatnya. Namun kejutan terbesar adalah ruangan berisi buku yang tersusun hampir setinggi langit-langit.',
+        'Di dalam kastil, lilin menyala sendiri, teko menuangkan teh, dan sebuah kapal kecil berlayar di udara lalu membungkuk kepada Belle. Si Buruk Rupa mengintip dari balik tiang. “Maukah kau minum teh bersamaku?” tanya Belle. Tak lama kemudian, ia punya kejutan untuk Belle: ruangan penuh buku sampai ke langit-langit. “Semua ini untukmu,” katanya.',
         '“Kita pergi ke mana?” tanya Belle sambil memutar globe. “Ke sini!” jawab si Buruk Rupa. Ia membuka atlas dan menunjuk pulau kecil berwarna hijau. Belle membacakan kisah pelaut yang topinya tertiup angin ke laut. “Aku tahu kelanjutannya,” kata si Buruk Rupa. “Paus memakai topi itu pulang!”',
-        'Sejak itu mereka bertemu setiap sore. Pada suatu hari bersalju, mereka melihat burung berdada merah mematuk biji-bijian. Seekor burung terbang mendekati si Buruk Rupa. Ia membungkuk begitu sopan hingga Belle tertawa dan berputar. Ia pun ikut berputar.',
+        'Sejak itu mereka bertemu setiap sore. Pada suatu hari bersalju, mereka menaruh biji-bijian untuk burung robin, dan seekor robin hinggap di telapak tangan si Buruk Rupa. Mereka membuat manusia salju bertanduk. Lalu si Buruk Rupa mengangkat bola salju yang besar, dan bola itu jatuh di kepalanya sendiri!',
       ]},
       {heading:'Kelopak terakhir',paragraphs:[
-        'Malam itu mereka berdansa di bawah bintang keemasan. Ketika alunan musik mereda, Belle teringat betapa banyak cerita yang ingin ia bagikan kepada Ayah. “Aku rindu Ayah,” katanya. “Kalau begitu, pulanglah untuk menjenguknya,” jawab si Buruk Rupa. “Aku akan menunggu.”',
-        'Ayah sehat dan gembira menyambut Belle. Kali ini Belle bercerita tentang sahabatnya. Ketika ia kembali ke kastil, taman begitu sunyi. Ia menemukan si Buruk Rupa di dekat mawar. Tubuhnya terlalu lemah untuk berdiri tegak.',
-        'Kelopak merah terakhir jatuh ke tanah. “Aku sudah kembali,” bisik Belle. “Aku mencintaimu.” Percikan emas mengelilingi si Buruk Rupa. Ketika cahaya memudar, tampak seorang pangeran dengan tatapan lembut yang sama.',
-        '“Kau menerimaku sebagai sahabat,” katanya. “Kau mematahkan kutukan.” Matahari menyinari seluruh kastil. Sejak itu gerbang taman terbuka bagi siapa saja. Setiap kali Ayah datang untuk mendengarkan cerita, ia selalu meminta kisah paus dan topi.',
+        'Malam itu mereka berdansa di bawah bintang keemasan. Ketika alunan musik mereda, Belle teringat betapa banyak cerita yang ingin ia bagikan kepada Ayah. “Aku rindu Ayah,” katanya. “Pergilah menemuinya,” kata si Buruk Rupa. “Tetapi kembalilah sebelum kelopak terakhir jatuh.” Hatinya sedih, tetapi ia membiarkan Belle pergi.',
+        'Ayah sehat dan gembira menyambut Belle. Kali ini Belle bercerita tentang sahabatnya. Lalu ia menepati janjinya dan bergegas kembali. Taman begitu sunyi. Ia menemukan si Buruk Rupa di dekat mawar, terlalu lemah untuk berdiri.',
+        'Kelopak merah terakhir jatuh ke tanah. “Jangan pergi!” seru Belle. “Aku menyayangimu!” Sebuah cahaya emas mulai bersinar, lalu satu lagi, sampai semuanya berputar mengelilingi si Buruk Rupa. Ketika cahaya memudar, tampak seorang pangeran dengan tatapan lembut yang sama.',
+        '“Sejak dulu ini aku,” katanya. “Kau melihat hatiku.” Semua mawar bermekaran, Ayah berlari masuk lewat gerbang, dan seluruh desa diundang ke pesta. Sejak itu gerbang taman terbuka bagi siapa saja. Setiap kali Ayah datang untuk mendengarkan cerita, ia selalu meminta kisah paus dan topi.',
       ]},
     ],
     factsHeading:'Satu dongeng, banyak pencerita',

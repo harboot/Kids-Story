@@ -9,9 +9,8 @@
 - `characters.js` (Universal Humanoid) menggerakkan semua orang lewat kanal `POSES`; `looks.js` berisi tubuh, rambut dan baju; `wardrobe.js` alat menjahitnya (rok, jubah, pita, kepang). `BELLE_COSTUMES`: village, travel, castle, winter, ball, garden; hijau dan merah mudanya tetap agar Belle dikenali.
 - Buku Belle selalu terlihat: tertutup di pinggul, terbuka di antara kedua tangannya saat `read`. Engselnya `Book front hinge`, sumbu z.
 - `royal.js`: Beast memakai rig yang sama dengan moncong satu warna, surai, tanduk domba dan ekor. Jas, rompi dan medalinya sama dengan milik pangeran (`looks.js`), supaya anak mengenalinya sesudah kutukan hilang. Nama grupnya dipakai `coloring.js`.
-- `walking.js` masih dipakai film lama; film baru memakai `createPart` di `blocking.js`.
 ## Modul bersama
-- `stage.js` membangun satu scene dari data: pemeran, tempat, film (posisi, pose, bunyi, shot), keajaiban pada tap tokoh utama, dan close-up untuk benda kecil atau jauh. Scene yang belum diperbaiki masih memakai `court.js`.
+- `stage.js` membangun satu scene dari data: pemeran, tempat, film (posisi, pose, bunyi, shot), keajaiban pada tap tokoh utama, dan close-up untuk benda kecil atau jauh.
 - `greenery.js` rumput, bunga, pohon dan bukit instanced; `sky.js` langit dan awan; `music.js` skor original; `audio.js` efek suara.
 ## Scene
 ### Scene 1: Belle’s Village (`belles-village`)
@@ -40,13 +39,15 @@
 - `snow-play.js`: pohon rowan dengan tempat hinggap, lima robin, manusia salju (`build` 0 sampai 1), bola salju dan salju turun. Robin mengikuti tangan Beast pada pose `offer`; jangan pindahkan Beast selama `paw` lebih dari 0.
 ### Scene 8: The Royal Dance (`the-royal-dance`)
 - Film 80 detik, 11 baris, belum direkam. Beast mengajak dengan sopan dan Belle yang memutuskan; ia melepas Belle pulang karena sayang.
-- `waltz()` menempatkan keduanya pada satu sudut bersama dengan jarak `HOLD`, pose `lead` dan `follow`. Ubah jarak hanya lewat `HOLD` agar tangan tetap bertemu.
+- `waltz.js` menempatkan keduanya pada satu sudut bersama dengan jarak `HOLD`, pose `lead` dan `follow`. Ubah jarak hanya lewat `HOLD` agar tangan tetap bertemu.
 - `ballroom.js` juga dipakai halaman mewarnai Beast. Bintang turun dengan `come` 0 sampai 1 mengelilingi `at`.
 ### Scene 9: The Last Petal (`the-last-petal`)
 - Film 79 detik, 11 baris, belum direkam. Belle menepati janji; Beast lemah tetapi tidak terluka. Jangan tambahkan darah atau kematian.
 - Taman scene 3 pada musim `evening` dengan satu kelopak (`petals: 1`). `rose.fall` menjatuhkan kelopak, lalu cahaya emas (`fireflies.js`, nama `Golden glimmer`) menyala satu per satu lewat `shown`.
 ### Scene 10: The Broken Spell (`the-broken-spell`)
-- `spell.js` menyelaraskan dua rig di bawah selubung cahaya. Kembalikan visibilitas saat reset. Aktor Beast tetap mengendalikan posisi dan bayangan. Sesudah undangan, pagar luar terbuka ke kebun yang lebih luas dan para tamu masuk. Saat Play, wujud awal pangeran dan tap menampilkan Beast sementara.
+- Film 81 detik, 11 baris, belum direkam. Pangeran bermata sama dengan Beast; yang mematahkan sihir adalah kasih sayang Belle, bukan rupa.
+- `spell.js`: wujud kedua berada di dalam object tokohnya (`createSecondForm`), jadi posisi, tap dan bayangan tetap satu. Dipakai untuk pangeran dan untuk gaun pesta Belle (berganti tepat pada potongan gelap `F.feast`).
+- Saat Play: pesta sudah siap, pangeran terlihat, dan tap menampilkan Beast sementara. Tamu, kue dan umbul-umbul tersembunyi di film sampai `F.feast`.
 ## Penutup dan AR
 - Scene 11 The Complete Story (`full-story`) memakai `reading.js` dan `lang/id.js`. Sumber sejarah disimpan di versi Inggris dan dipakai kedua bahasa.
 - `ar-adapter.js` menampilkan Beast dengan busana upacara, respons sapaan dan cahaya medali. Bayangan berada di root AR. Buang hit box sebelum mengukur model.

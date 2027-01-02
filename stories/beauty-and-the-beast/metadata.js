@@ -145,15 +145,19 @@ export const scenes=Object.freeze([Object.freeze({
   ]
 }),Object.freeze({id:'the-broken-spell',
   "title": "The Broken Spell",
-  "text": "A golden glow lifted the spell. In place of the Beast stood a prince with the same kind eyes. Belle and the prince filled the castle with friends and stories.",
+  "text": "Golden light lifted the Beast up, and there stood a prince with the same kind eyes! The roses opened, Father came running, and the whole village joined the feast.",
   "narration": [
-    "Golden sparks swirled around the Beast.",
-    "He stood tall as light wrapped around him.",
-    "When the light faded, a prince stood there.",
-    "Belle knew those eyes. “It’s you!”",
-    "“You saw a friend in me and broke the spell.”",
-    "“Come, everyone!” Belle and the prince opened the garden gates.",
-    "Friends filled the rose garden, and they lived happily ever after."
+    "Golden sparks danced around the Beast.",
+    "Up, up he floated, into the light!",
+    "And when the light faded, there stood a prince!",
+    "Belle looked into his eyes. “It is you!”",
+    "“It was always me,” said the prince. “You saw my heart.”",
+    "One by one, all the roses opened.",
+    "The castle woke up, and its windows shone.",
+    "“Belle!” Father came running through the gate.",
+    "They invited the whole village to a great big feast.",
+    "Belle and the prince danced among the roses.",
+    "And they all lived happily ever after."
   ]
 }),completeStoryMetadata]);
 export const metadata=Object.freeze({id:'beauty-and-the-beast',title:'Beauty and the Beast',canvasLabel:'Beauty and the Beast interactive 3D fairy tale',scenes});
