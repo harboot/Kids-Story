@@ -13,7 +13,7 @@ const posix = path => path.split('\\').join('/');
 const anchor = 'core/site-url.js';
 const externalPrefix = 'kids-story-site:';
 export const bundleEntries = [
-  'story.js', 'core/story-picker.js', 'core/score.js', 'core/score-worker.js', 'models/racing-duck/page.js', 'music/page.js', 'minigames/faucet/page.js',
+  'story.js', 'core/story-picker.js', 'core/score.js', 'core/score-worker.js', 'models/racing-duck/page.js', 'music/page.js', 'minigames/faucet/page.js', 'minigames/traffic/page.js',
   ...Object.keys(storyMetadata).flatMap(id => [`stories/${id}/index.js`, `stories/${id}/music.js`]),
 ];
 
