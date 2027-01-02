@@ -176,3 +176,18 @@ export function createFrog(THREE, scene, { id = 'thing-frog', x, y = 0, z, yaw =
   painted(THREE, body, 'Frog skin', (p, ball) => { const g = 0x6cc04e, l = 0xe4f4b8; p.add(ball, (px, py, pz) => (py < -.1 && pz > 0 ? l : g), { at: [0, .24, 0], turn: [-.3, 0, 0], scale: [.27, .2, .31] }); for (const s of [-1, 1]) { p.add(ball, g, { at: [s * .14, .43, .17], scale: [.085, .09, .08] }); p.add(ball, 0xffffff, { at: [s * .14, .45, .225], scale: [.055, .06, .04] }); p.add(ball, 0x1a2214, { at: [s * .14, .45, .255], scale: [.03, .037, .02] }); p.add(ball, g, { at: [s * .27, .13, -.1], turn: [0, s * .5, 0], scale: [.1, .12, .2] }); p.add(ball, 0x58a83e, { at: [s * .2, .04, .22], scale: [.085, .035, .11] }); p.add(ball, 0x58a83e, { at: [s * .33, .03, .04], scale: [.08, .03, .13] }); } });
   return createThing(THREE, { id, name: 'Frog', object, radius: .55, y: .3, cue: 'frog', sound, move: (w, t) => { body.position.y = .45 * w * Math.sin(t * 5) ** 2; body.scale.y = 1 + .05 * Math.sin(t * 2.2) * (1 - w); } });
 }
+
+/** A waterfall down a cliff from `top`, `wide` across, with foam at its foot; a tap makes it rush and spray. */
+export function createWaterfall(THREE, scene, { id = 'thing-waterfall', x, z, top, wide = 2.4, sound, splash }) {
+  const object = addGroup(THREE, scene, 'Waterfall', x, 0, z);
+  const sheet = new THREE.Mesh(new THREE.CylinderGeometry(wide, wide * 1.25, top, 14, 1, true, -.95, 1.9).translate(0, top / 2, -wide * .85), new THREE.MeshLambertMaterial({ color: 0x9fdcf0, emissive: 0x2c6a80, side: THREE.DoubleSide }));
+  sheet.name = 'Falling water'; object.add(sheet);
+  const count = 70, drops = new THREE.InstancedMesh(new THREE.BoxGeometry(.09, 1, .05), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x7a9aa4 }), count), matrix = new THREE.Matrix4();
+  drops.name = 'Water streaks'; drops.frustumCulled = false; object.add(drops);
+  const foam = addGroup(THREE, object, 'Foam'); painted(THREE, foam, 'Foam water', (p, ball) => { for (let i = 0; i < 16; i++) { const a = (i / 15 - .5) * 2.3, r = wide * (1.15 + .25 * hash2(i, 2)); p.add(ball, i % 3 ? 0xffffff : 0xd8f2fa, { at: [Math.sin(a) * r, .12, Math.cos(a) * r - wide * .85], scale: [.5, .3, .42] }); } });
+  let fall = 0;
+  const place = () => { for (let i = 0; i < count; i++) { const a = (hash2(i, 1) - .5) * 1.8, v = (hash2(i, 2) + fall * (.8 + .4 * hash2(i, 3))) % 1, r = wide * (1.03 + .25 * v); matrix.makeScale(1, .5 + .7 * hash2(i, 4), 1).setPosition(Math.sin(a) * r, top * (1 - v), Math.cos(a) * r - wide * .85); drops.setMatrixAt(i, matrix); } drops.instanceMatrix.needsUpdate = true; };
+  const thing = createThing(THREE, { id, name: 'Waterfall', object, radius: wide, y: 1.8, cue: 'splash', sound, move: (w, t) => { foam.scale.setScalar(1 + .04 * Math.sin(t * 5) + .16 * w); } }), { update, onTap, reset } = thing;
+  place();
+  return Object.assign(thing, { onTap() { onTap(); splash?.emit({ x, y: .2, z: z + wide * .5 }, { amount: 40, speed: 5, spread: 1.5, size: .11 }); }, update(dt) { update(dt); fall += dt * .55; place(); }, reset() { reset(); fall = 0; place(); } });
+}
