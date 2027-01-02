@@ -1,0 +1,9 @@
+/* Only Little Gardener's own: tap areas over the flowers and the three chances. The rest is shared/game.css. */
+#targets { position: absolute; inset: 0; pointer-events: none; }
+.target { position: absolute; transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; border: 0; border-radius: 32%;
+  background: transparent; pointer-events: auto; touch-action: manipulation; cursor: pointer; }
+.target[disabled] { pointer-events: none; }
+#chances { gap: 4px; font-size: 22px; line-height: 1; }
+#chances span { transition: transform .25s; }
+#chances span[data-lost="true"] { transform: scale(.85); }
+#game[data-danger="true"] #chances { background: #ffe1d6; }

@@ -58,3 +58,14 @@ assigning ConvolverNode.buffer; an unavailable echo never disables the dry sound
 Mute and volume are
 the app's own saved settings. The tune (`BATH_TIME`) is rendered by `core/score.js`, below the water and the taps.
 A film cue plays the sound of the same name. Claude cannot hear it: levels are balanced by numbers only.
+
+## Little Gardener (user, 2027-01-02)
+
+- User: nine flowers in 3 × 3 wilt at random; tap a flower to water it until it blooms again.
+- Chosen by Claude, the user may change them (all in `gardener/game.js`): 40 seconds; 2 taps for a flower that just
+  wilted, 3 later; three withered flowers at the same time lose, but a withered flower can always be revived.
+- One number per flower, its droop, drives everything (`flowers.js`): stem, petals (a morph target), colors and face.
+  The drops above it are the taps it needs.
+- The bunny stands beside the bed on wide screens and behind it on upright ones (`bunnySpot`), so call `place(aspect)`
+  on a resize. Keep the space in front of the bed free of trees: the upright camera stands far back.
+- Flowers move, so shadows are live (`core/shadow-clock.js`); the page refreshes them when the scene asks.
