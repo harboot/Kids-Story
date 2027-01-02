@@ -88,3 +88,17 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
   on a resize. Keep the space in front of the bed free of trees: the upright camera stands far back.
 - Flowers move, so shadows are live (`core/shadow-clock.js`); the page refreshes them when the scene asks.
 - `thumbnail.webp` is the game's own scene, rendered offline.
+
+## Traffic Helper (`minigames/traffic/`; user, 2027-01-02)
+
+- Asked for: a crossing of four roads seen from above at all times, colored cars, lights, trees and buildings; a tap on
+  a light changes which road is green; 30 seconds, 18 to 20 cars, closer and closer together; at least 12 cars across
+  win (`WIN_CARS`; the number is also in the words, a test compares them).
+- Chosen by Claude, the user may change it: opposite sides share a green light, any light changes it, cars drive on the
+  left (Indonesia) and only straight on. Two changes cannot overlap: old road yellow, then all red until `inCrossing()` is
+  false, then green. So cars can never touch; `tests/traffic-minigame.test.mjs` plays many rounds to check it. Turning cars would need new rules.
+- The rules also drive the films: the opening is a small game of its own (`DEMO_PLAN`), and in the endings `coast()` lets the
+  lights take turns until every road is empty.
+- All four lights face the viewer, and the stop line shines in the color of its light. Keep near-side houses low and
+  nothing in front of the lanes or lights. The town's shadows are drawn once; cars and the puppy have soft plates instead.
+- `thumbnail.webp` is the game's own scene, rendered offline.

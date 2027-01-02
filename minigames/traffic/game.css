@@ -1,0 +1,9 @@
+/* Only Traffic Helper's own: tap areas over the lights and the counted cars. The rest is shared/game.css. */
+#targets { position: absolute; inset: 0; pointer-events: none; }
+.target { position: absolute; transform: translate(-50%, -50%); min-width: 56px; min-height: 72px; border: 0; border-radius: 24px;
+  background: transparent; pointer-events: auto; touch-action: manipulation; cursor: pointer; }
+.target:active { background: #ffffff33; }
+.target[disabled] { pointer-events: none; }
+#fill { width: 0; transition: width .25s linear; }
+#passed { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+#game[data-goal="true"] #fill { background: #2f9e57; }
