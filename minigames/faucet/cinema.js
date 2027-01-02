@@ -99,8 +99,8 @@ export function createCinema(camera, { onCue = () => {}, onCaption = () => {}, o
       fire(before); caption(); aim();
       if (time >= FILMS[kind].length) end();
     },
-    /** A tap hurries the film to its end, but not the same tap that started it. */
-    skip() { if (kind && time > (kind === 'intro' ? .6 : 1.5)) end(); },
+    /** The Skip button: straight to the end. */
+    skip() { if (kind) end(); },
     /** After a resize; `name` also stands the camera still on that pose. */
     frame(aspect, name) {
       const old = table, held = kind ? null : name ?? Object.keys(old).find(key => pose === old[key]);

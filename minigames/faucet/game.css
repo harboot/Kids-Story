@@ -1,58 +1,70 @@
-:root{font-family:system-ui,-apple-system,sans-serif;color:#235057;background:#e0f3ed;--ink:#235057;--accent:#168f86}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
-button{font:inherit;cursor:pointer;touch-action:manipulation; -webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:3px solid #ffc24e;outline-offset:4px}
-#game{position:relative;isolation:isolate;width:100%;height:100%;height:100dvh;overflow:hidden}
-#picture,#targets{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#targets{pointer-events:none}
-.target{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);border:none;border-radius:28%;background:transparent;touch-action:manipulation;min-width:44px;min-height:48px}
-.target:active{background:#ffffff26}
-.target[disabled]{pointer-events:none}
-.hud{position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
-.brand,.readouts,.stat{display:flex;align-items:center;gap:9px}
-.brand small{letter-spacing:.18em;font-size:10px;font-weight:900;color:#3c8a80}
-.brand h1{margin:0;font-size:clamp(19px,3.1vw,28px);letter-spacing:-.04em;line-height:1.05}
-.drop{font-size:31px;filter:drop-shadow(0 3px 2px #28645f22)}
-.readouts{gap:7px}
-.stat{min-height:45px;padding:7px 12px;background:#ffffffe8;border-radius:18px;box-shadow:0 3px 0 #4a8a7820;font-size:17px;font-weight:800}
-.stat b{font-size:23px;font-variant-numeric:tabular-nums}
-.stat small{font-size:11px;color:#5f928e}
-#gauge{overflow:hidden;border-radius:20px;background:#d3e9ea;width:clamp(65px,13vw,126px);height:14px;outline:1px solid #b9d6d4}
-#fill{height:100%;width:5%;display:block;background:linear-gradient(90deg,#47d3de,#168bd6);border-radius:20px}
-#game[data-danger=true] #fill{background:linear-gradient(90deg,#f8c44d,#f27863)}
-.icon{pointer-events:auto;background:#fff;border:0;border-radius:16px;width:46px;height:46px;display:grid;place-items:center;box-shadow:0 3px 0 #4a8a7820}
-.icon img{width:33px;height:33px;object-fit:contain}
-.tip{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px 15px;background:#ffffffe6;border-radius:20px;box-shadow:0 2px 7px #25585015;font-weight:750;font-size:clamp(12px,2vw,17px);text-align:center;white-space:nowrap;pointer-events:none}
-.logo{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:clamp(42px,9vw,85px);pointer-events:none;opacity:.85}
-.cover{z-index:3;position:absolute;inset:0;display:grid;place-items:center;background:#16474645;padding:12px;backdrop-filter:blur(2px)}
-.cover[hidden]{display:none}
-.card{background:#fffdf7;width:min(90vw,410px);max-height:96%;overflow:auto;border:3px solid #fff;border-radius:30px;padding:22px 22px 24px;text-align:center;box-shadow:0 14px 0 #224a4b25,0 26px 60px #165d6433}
-#medal{font-size:52px;line-height:1.1}
-.card h2{font-size:clamp(24px,5vw,32px);margin:9px 0;color:var(--ink);letter-spacing:-.045em}
-.card p{font-weight:650;line-height:1.45;color:#527578;margin:0 0 12px;font-size:15px}
-.steps{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:14px 0;background:#eaf8f5;border-radius:18px;padding:12px;font-size:15px}
-.steps[hidden]{display:none}
-.steps b{color:#53938b}
-#start{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:20px;color:white;background:linear-gradient(#23b9a6,#128a81);box-shadow:0 5px 0 #15675f;padding:12px 30px;font-size:22px;font-weight:900;min-width:180px}
-#start:active{transform:translateY(3px);box-shadow:0 2px 0 #15675f}
-#start img{width:32px;height:32px;object-fit:contain}
-#start:disabled{opacity:.55}
-/* Films: only the picture, a caption, the pointing hand and the skip label. */
-[hidden]{display:none!important}
-#game:not([data-phase=play]) :is(.stat,.tip){visibility:hidden}
-#skip{position:absolute;inset:0;z-index:1;width:100%;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-#skip:focus-visible{outline-offset:-5px}
-#skip span{background:#ffffffc9;color:var(--ink);border-radius:16px;padding:8px 14px;font-size:13px;font-weight:750}
-#caption{position:absolute;z-index:2;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 50px);transform:translateX(-50%);width:max-content;max-width:min(88vw,620px);padding:10px 20px;background:#fffdf7f2;border-radius:22px;box-shadow:0 4px 0 #224a4b20;font-weight:850;font-size:clamp(17px,2.7vw,25px);line-height:1.25;text-align:center;pointer-events:none}
-#hand{--press:0;position:absolute;z-index:1;width:0;height:0;pointer-events:none}
-#hand span{position:absolute;left:0;top:0;font-size:clamp(58px,11vmin,92px);line-height:1;transform-origin:50% 0;transform:translate(-50%,calc(26px*(1 - var(--press)) - 4px)) scale(calc(1 - .1*var(--press)));filter:drop-shadow(0 6px 4px #16474655)}
-#hand i{position:absolute;left:-38px;top:-38px;width:76px;height:76px;border-radius:50%;border:6px solid #fff;opacity:var(--press);transform:scale(calc(.55 + .6*var(--press)))}
-#count{position:absolute;left:38px;top:-84px;min-width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#ffc24e;color:var(--ink);font-size:36px;font-weight:900;box-shadow:0 4px 0 #224a4b30;animation:pop .28s ease-out}
-@keyframes pop{0%{transform:scale(.3)}65%{transform:scale(1.2)}100%{transform:scale(1)}}
-#how{display:block;margin:14px auto 0;border:0;background:transparent;color:var(--accent);font-weight:850;font-size:16px;padding:10px 16px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
-@media(max-width:620px) and (orientation:portrait){.hud{flex-direction:column;align-items:flex-start;gap:12px}.readouts{width:100%}.stat.water{flex:1}.water #gauge{width:100%}.logo{bottom:57px}.tip{font-size:13px}.drop{font-size:26px}.stat{min-height:42px}}
-@media(max-height:430px) and (orientation:landscape){.hud{top:6px}.brand small{display:none}.card{padding:12px 20px;border-radius:22px}#medal{font-size:35px}.card h2{font-size:24px;margin:4px}.card p{font-size:13px;margin-bottom:6px}.steps{padding:7px;margin:7px 0}#start{font-size:17px;padding:6px 24px}#how{margin-top:4px;padding:6px 14px}#caption{bottom:10px;max-width:60vw}.tip{bottom:5px}}
-@keyframes celebrate{0%{transform:scale(.3) rotate(-9deg);opacity:0}55%{transform:scale(1.23) rotate(4deg);opacity:1}85%{transform:scale(.94)}100%{transform:scale(1)}}
-.cover[data-result=won] #medal{animation:celebrate .65s ease-out both}
-@media(prefers-reduced-motion:reduce){.cover[data-result=won] #medal,#count{animation:none}}
+/* Only what the app's style.css does not have: the play area, the readouts, the card over the
+   picture and the pointing hand. `only light` keeps a browser's dark mode from repainting it. */
+:root { color-scheme: only light; }
+[hidden] { display: none !important; }
+#game { position: fixed; inset: 0; isolation: isolate; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#picture, #targets { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#targets { pointer-events: none; }
+.target { position: absolute; transform: translate(-50%, -50%); min-width: 44px; min-height: 48px; border: 0; border-radius: 28%;
+  background: transparent; pointer-events: auto; touch-action: manipulation; cursor: pointer; }
+.target:active { background: #ffffff26; }
+.target[disabled] { pointer-events: none; }
+#game :is(button, a):focus-visible { outline: 3px solid #ffd76a; outline-offset: 3px; }
+
+/* Readouts: the look of a story's scene number (#scene-position). */
+.hud-top { z-index: 7; gap: 10px; } /* Home and sound stay within reach above the card. */
+.readouts { display: flex; flex: 1 1 auto; gap: 8px; min-width: 0; max-width: 380px; }
+.readout { display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 7px 12px; border-radius: 24px; background: var(--surface);
+  color: var(--ink); font-weight: 700; font-size: 18px; box-shadow: 0 3px 12px #06263d55; }
+.readout.water { flex: 1; min-width: 0; }
+#timer { min-width: 1.3em; text-align: center; font-variant-numeric: tabular-nums; }
+#gauge { flex: 1; height: 14px; overflow: hidden; border-radius: 20px; background: #d9eef9; }
+#fill { display: block; width: 5%; height: 100%; border-radius: 20px; background: var(--accent); }
+#game[data-danger="true"] #fill { background: #c2492f; }
+#home { display: grid; place-items: center; text-decoration: none; }
+
+/* The readouts and the card belong to the game; a film shows the picture and its words. */
+#game:not([data-phase="play"]) :is(.readouts, #story-card) { visibility: hidden; }
+#game:not([data-phase="play"]) #story-card { pointer-events: none; }
+#story-card { padding: 12px 18px 14px; pointer-events: none; z-index: 2; }
+#watch-caption { bottom: calc(14px + env(safe-area-inset-bottom)); max-width: min(620px, calc(100% - 300px)); font-weight: 700; }
+#skip { position: absolute; z-index: 5; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: center; gap: 4px; width: auto; min-width: 88px; padding: 0 16px; border-radius: 24px;
+  font: 700 15px/1 system-ui, sans-serif; touch-action: manipulation; }
+#skip .story-control-icon { margin: 0; }
+@media (orientation: portrait) {
+  /* The logo keeps its corner beside the card, as it does beside a film's Skip button. */
+  #story-card { right: auto; max-width: calc(100% - 32px - clamp(78px, 11vw, 118px) - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+  #watch-caption { bottom: calc(74px + env(safe-area-inset-bottom)); max-width: calc(100% - 28px); }
+}
+
+/* The card before and after a game: the paper of Choose Story, the gold of the homepage. */
+.cover { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 12px; background: #06263d88; }
+.card { width: min(100%, 400px); max-height: 100%; overflow: auto; padding: 20px 22px 18px; text-align: center; color: var(--ink);
+  border: 2px solid #ffffffcf; border-radius: clamp(16px, 2.4vw, 28px); background: #fff7e9; box-shadow: 0 24px 70px #041e39aa; }
+#medal { font-size: 50px; line-height: 1.1; }
+.card h2 { margin: 8px 0; font-size: clamp(22px, 3.2vw, 35px); line-height: 1.1; color: #1b5e7a; }
+.card p { margin: 0 0 16px; font-size: clamp(15px, 1.8vw, 19px); line-height: 1.4; }
+#start { flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-width: 190px; min-height: 56px; margin: 0 auto;
+  padding: 8px 24px 8px 18px; font-size: 20px; }
+#how { display: block; margin: 14px auto 0; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 14px; background: #e5f1f1; color: #225c71;
+  font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+
+/* The hand of the opening; the pressing follows the film's clock (--press, 0 to 1). */
+#hand { --press: 0; position: absolute; z-index: 1; width: 0; height: 0; pointer-events: none; }
+#hand span { position: absolute; left: 0; top: 0; font-size: clamp(58px, 11vmin, 92px); line-height: 1; transform-origin: 50% 0;
+  transform: translate(-50%, calc(26px * (1 - var(--press)) - 4px)) scale(calc(1 - .1 * var(--press))); filter: drop-shadow(0 6px 4px #06263d55); }
+#hand i { position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border: 6px solid #fff; border-radius: 50%;
+  opacity: var(--press); transform: scale(calc(.55 + .6 * var(--press))); }
+#count { position: absolute; left: 38px; top: -84px; display: grid; place-items: center; min-width: 58px; height: 58px; border-radius: 50%;
+  background: #ffd76a; color: var(--ink); font-size: 36px; font-weight: 900; box-shadow: 0 3px 12px #06263d55; animation: pop .28s ease-out; }
+@keyframes pop { 0% { transform: scale(.3); } 65% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@media (max-height: 430px) and (orientation: landscape) {
+  .card { padding: 12px 20px; }
+  #medal { font-size: 34px; }
+  .card h2 { margin: 4px 0; }
+  .card p { margin-bottom: 10px; }
+  #start { min-height: 48px; }
+  #how { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { #count { animation: none; } }

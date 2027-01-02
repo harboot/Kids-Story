@@ -26,7 +26,10 @@ test('the precache covers every relative import and asset the page uses', () => 
     }
   }
   const html = readFileSync(join(root, 'index.html'), 'utf8');
-  for (const [, href] of html.matchAll(/(?:href|src)="\.\/([^"]+)"/g)) assert.ok(assets.has(href), `index.html uses ${href}`);
+  for (const [, href] of html.matchAll(/(?:href|src)="\.\/([^"]+)"/g)) {
+    // Mini games are pages of their own, on purpose not kept offline (docs/MINIGAMES.md).
+    if (href !== 'minigames/faucet/') assert.ok(assets.has(href), `index.html uses ${href}`);
+  }
 });
 
 test('the manifest is installable and its icons exist with the declared sizes', () => {

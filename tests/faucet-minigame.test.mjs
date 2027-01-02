@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as THREE from '../vendor/three.module.min.js';
 import { createFaucetGame } from '../minigames/faucet/game.js';
 import { buildFaucetScene } from '../minigames/faucet/scene.js';
@@ -95,13 +96,13 @@ test('the opening shows three taps that turn the faucet off and then starts the 
   }
 });
 
-test('a film can be skipped, but not by the tap that started it', () => {
+test('a film is skipped only by its button at the bottom left', () => {
   const ends = [], cinema = createCinema(camera, { onEnd: k => ends.push(k) });
-  for (const kind of ['intro', 'won', 'lost']) {
-    cinema.play(kind); cinema.update(.3); cinema.skip(); assert.equal(cinema.kind, kind);
-    cinema.update(1.5); cinema.skip(); assert.equal(cinema.kind, null);
-  }
+  for (const kind of ['intro', 'won', 'lost']) { cinema.play(kind); cinema.update(.1); cinema.skip(); assert.equal(cinema.kind, null); }
   assert.deepEqual(ends, ['intro', 'won', 'lost']);
+  const page = readFileSync(new URL('../minigames/faucet/page.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../minigames/faucet/game.css', import.meta.url), 'utf8');
+  assert.equal(page.match(/cinema\.skip\(/g).length, 1);
+  assert.doesNotMatch(css.match(/#skip \{[^}]*\}/)[0], /[ {;]inset:|width: 100%/, 'the button does not cover the picture');
 });
 
 test('both endings keep the duck in view, and a new game puts everything back', () => {
