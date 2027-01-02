@@ -91,7 +91,7 @@ export default {
     },
     'cottage-dinner': {
       title: 'Makan Malam di Pondok',
-      text: 'Tujuh kurcaci pulang dan menemukan Putri Salju tertidur. “Tinggallah bersama kami!” kata mereka. Mereka menikmati sup panas dan roti, lalu bermain musik dan menari. Oak berpesan agar ia tidak pernah membuka pintu untuk orang asing.',
+      text: 'Tujuh kurcaci pulang dan menemukan Putri Salju tertidur, lalu mengajaknya tinggal bersama. Mereka menikmati sup panas dan roti, lalu bermain musik dan menari. Oak berpesan agar ia tidak pernah membuka pintu untuk orang asing.',
       narration: [
         "Ketika hari sudah gelap, tujuh kurcaci pulang ke rumah.",
         "“Siapa yang menyapu lantai kita?” bisik Oak.",
@@ -156,7 +156,7 @@ export default {
     },
     'happily-ever-after': {
       title: 'Bahagia Selamanya',
-      text: 'Pangeran dan tujuh kurcaci membawa Putri Salju pulang ke taman kerajaan. Setiap sahabat menaruh sekuntum bunga di sampingnya, dan sihir itu akhirnya menghilang. Ia membuka mata dan berterima kasih kepada mereka semua. Mereka menari di bawah kelopak bunga dan hidup bahagia selamanya.',
+      text: 'Pangeran dan tujuh kurcaci membawa Putri Salju pulang ke taman kerajaan. Setiap sahabat menaruh sekuntum bunga di sampingnya, dan sihir itu akhirnya menghilang. Ia membuka mata, lalu mereka menari di bawah kelopak bunga dan hidup bahagia selamanya.',
       narration: [
         "Pangeran dan para kurcaci membawa Putri Salju pulang ke taman kerajaan.",
         "Setiap sahabat menaruh sekuntum bunga di sampingnya.",
