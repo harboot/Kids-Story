@@ -11,7 +11,7 @@ import {DINNER_POSE,DINNER_WONDERS,DINNER_CLOSE_UPS,DINNER_CAST} from '../storie
 import {WORKSHOP_POSE,WORKSHOP_WONDERS,WORKSHOP_CLOSE_UPS,workshopGround} from '../stories/snow-white/workshop-scene.js';
 import {BASKET,POT} from '../stories/snow-white/workshop.js';
 import {APPLE_POSE,APPLE_WONDERS,APPLE_CLOSE_UPS,cottageGardenGround} from '../stories/snow-white/apple-scene.js';
-import {SLEEPING_POSE,SLEEPING_REPLAY,clearingGround,VIGIL_CAST} from '../stories/snow-white/sleeping-scene.js';
+import {SLEEPING_POSE,SLEEPING_WONDERS,SLEEPING_CLOSE_UPS,clearingGround,VIGIL_CAST} from '../stories/snow-white/sleeping-scene.js';
 import {CELEBRATION_POSE,CELEBRATION_REPLAY,CELEBRATION_CAST} from '../stories/snow-white/celebration-scene.js';
 import {DWARFS} from '../stories/snow-white/dwarfs.js';
 import {buildScene,checkScaleAndTempo,checkMergeSafety,checkColorMerge,checkCameraClearance,measureScene,measurePlace} from './helpers/story-checks.mjs';
@@ -21,7 +21,7 @@ checkMergeSafety(story);
 checkColorMerge(story,'royal-garden');
 checkColorMerge(story,'magic-mirror');
 checkColorMerge(story,'seven-dwarfs');
-checkCameraClearance(story.id,[...Object.entries({...GARDEN_WONDERS,...GARDEN_CLOSE_UPS}).map(([name,plan])=>({name:`garden ${name}`,plan,ground:gardenGround,pose:GARDEN_POSE,reach:40})),...Object.entries({...MIRROR_WONDERS,...MIRROR_CLOSE_UPS}).map(([name,plan])=>({name:`mirror ${name}`,plan,ground:mirrorGround,pose:MIRROR_POSE,reach:12})),...Object.entries({...FOREST_WONDERS,...FOREST_CLOSE_UPS}).map(([name,plan])=>({name:`forest ${name}`,plan,ground:forestGround,pose:FOREST_POSE,reach:16})),...Object.entries({...COTTAGE_WONDERS,...COTTAGE_CLOSE_UPS}).map(([name,plan])=>({name:`cottage ${name}`,plan,ground:cottageGround,pose:COTTAGE_POSE,reach:18})),...Object.entries({...MINE_WONDERS,...MINE_CLOSE_UPS}).map(([name,plan])=>({name:`mine ${name}`,plan,ground:mineGround,pose:MINE_POSE,reach:18})),...Object.entries({...DINNER_WONDERS,...DINNER_CLOSE_UPS}).map(([name,plan])=>({name:`dinner ${name}`,plan,ground:cottageGround,pose:DINNER_POSE,reach:18})),...Object.entries({...WORKSHOP_WONDERS,...WORKSHOP_CLOSE_UPS}).map(([name,plan])=>({name:`workshop ${name}`,plan,ground:workshopGround,pose:WORKSHOP_POSE,reach:16})),...Object.entries({...APPLE_WONDERS,...APPLE_CLOSE_UPS}).map(([name,plan])=>({name:`apple ${name}`,plan,ground:cottageGardenGround,pose:APPLE_POSE,reach:20})),{name:"prince arrival",plan:SLEEPING_REPLAY,ground:clearingGround,pose:SLEEPING_POSE,reach:22},{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
+checkCameraClearance(story.id,[...Object.entries({...GARDEN_WONDERS,...GARDEN_CLOSE_UPS}).map(([name,plan])=>({name:`garden ${name}`,plan,ground:gardenGround,pose:GARDEN_POSE,reach:40})),...Object.entries({...MIRROR_WONDERS,...MIRROR_CLOSE_UPS}).map(([name,plan])=>({name:`mirror ${name}`,plan,ground:mirrorGround,pose:MIRROR_POSE,reach:12})),...Object.entries({...FOREST_WONDERS,...FOREST_CLOSE_UPS}).map(([name,plan])=>({name:`forest ${name}`,plan,ground:forestGround,pose:FOREST_POSE,reach:16})),...Object.entries({...COTTAGE_WONDERS,...COTTAGE_CLOSE_UPS}).map(([name,plan])=>({name:`cottage ${name}`,plan,ground:cottageGround,pose:COTTAGE_POSE,reach:18})),...Object.entries({...MINE_WONDERS,...MINE_CLOSE_UPS}).map(([name,plan])=>({name:`mine ${name}`,plan,ground:mineGround,pose:MINE_POSE,reach:18})),...Object.entries({...DINNER_WONDERS,...DINNER_CLOSE_UPS}).map(([name,plan])=>({name:`dinner ${name}`,plan,ground:cottageGround,pose:DINNER_POSE,reach:18})),...Object.entries({...WORKSHOP_WONDERS,...WORKSHOP_CLOSE_UPS}).map(([name,plan])=>({name:`workshop ${name}`,plan,ground:workshopGround,pose:WORKSHOP_POSE,reach:16})),...Object.entries({...APPLE_WONDERS,...APPLE_CLOSE_UPS}).map(([name,plan])=>({name:`apple ${name}`,plan,ground:cottageGardenGround,pose:APPLE_POSE,reach:20})),...Object.entries({...SLEEPING_WONDERS,...SLEEPING_CLOSE_UPS}).map(([name,plan])=>({name:`vigil ${name}`,plan,ground:clearingGround,pose:SLEEPING_POSE,reach:22})),{name:"celebration dance",plan:CELEBRATION_REPLAY,ground:gardenGround,pose:CELEBRATION_POSE,reach:22}]);
 test('the princess waits for Play, water flows, replay settles',()=>{
   const {scene,loader}=buildScene(story.load().sceneFactories,0),find=name=>scene.scene.getObjectByName(name);
   const hero=scene.scene.getObjectByName('Snow White'),drops=scene.scene.getObjectByName('Flowing fountain droplets');
@@ -208,26 +208,22 @@ test('Snow White sleeps on the quilt among her animals; the apple and the animal
  loader.unload();
 });
 
-test('seven dwarfs keep vigil at the glass resting place while the prince arrives and offers help',()=>{
- const {scene,loader}=buildScene(story.load().sceneFactories,8),find=name=>scene.scene.getObjectByName(name);
+test('seven dwarfs keep vigil at the glass bed; the prince offers help and the friends answer a tap',()=>{
+ const {scene,loader}=buildScene(story.load().sceneFactories,8),find=name=>scene.scene.getObjectByName(name),tap=id=>scene.tapTargets.find(t=>t.id===id);
  const hero=find('Snow White'),prince=find('The Prince'),glass=find('Glass top'),glints=find('Glass resting place glints');
- const frame=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);};
+ const frame=s=>{for(let i=0;i<s*60;i++)scene.update(1/60);},asleep=()=>Math.abs(hero.rotation.z-Math.PI/2)<.01;
  assert.ok(glass.material.transparent&&glass.material.opacity<.2&&glass.material.depthWrite===false);
  hero.updateWorldMatrix(true,true);const bodyBounds=new THREE.Box3();hero.traverse(n=>{if(n.isMesh&&n.material.visible!==false){n.geometry.computeBoundingBox();bodyBounds.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));}});
  assert.ok(bodyBounds.min.y>=.82&&bodyBounds.max.y<2.20&&bodyBounds.min.x> -1.78&&bodyBounds.max.x<1.78,'princess fits inside the transparent canopy above the cushion');
- assert.ok(find('Glade flower petals').count>=1000&&find('Glade butterfly 0'));
- assert.ok(find('Sleeping princess cushion shadow')&&find('Prince clearing shadow'));
- const target=scene.tapTargets.find(t=>t.id==='glass-rest');assert.equal(target.pickObject.name,'Glass resting place frame');assert.ok(!target.pickObject.getObjectByName('Glass top'));
- for(const d of DWARFS)assert.ok(find(d.name)&&find(d.id+' vigil shadow')&&scene.tapTargets.some(t=>t.id===d.id));
+ assert.ok(find('Glade flower petals').count>=1000&&find('Glade butterfly 0')&&find('Vigil lantern')&&find('Prince circlet'));
+ assert.equal(tap('glass-rest').pickObject.name,'Glass resting place frame');assert.ok(!tap('glass-rest').pickObject.getObjectByName('Glass top'));
+ assert.ok(DWARFS.every(d=>find(d.name)&&tap(d.id))&&tap('fawn')&&tap('vigil-rabbit'));
  for(let repeat=0;repeat<2;repeat++){
-   scene.reset();frame(1);
-   assert.ok(prince.visible && find('Glass canopy panes').visible);
-   assert.ok(Math.abs(prince.position.z-2.22)<.04 && Math.abs(hero.rotation.z-Math.PI/2)<.01);
-   VIGIL_CAST.forEach((v,i)=>assert.ok(Math.abs(find(DWARFS[i].name).position.x-v.x)<.01));
+   scene.reset();frame(1);assert.ok(prince.visible&&find('Glass canopy panes').visible&&!find('Vigil fireflies').visible&&asleep());
+   assert.ok(Math.abs(prince.position.z-2.22)<.04);VIGIL_CAST.forEach((v,i)=>assert.ok(Math.abs(find(DWARFS[i].name).position.x-v.x)<.01));
  }
- assert.ok(target.cinematic());target.onTap({});frame(2);assert.ok(prince.position.z>5.2);
- frame(8);assert.equal(target.cinematic(),null);assert.ok(Math.abs(prince.position.z-2.22)<.04);
- scene.tapTargets.find(t=>t.id==='snow-white').onTap({});frame(.8);assert.ok(glints.visible&&Math.abs(hero.rotation.z-Math.PI/2)<.01);
+ const chest=prince.getObjectByName('chest'),upright=chest.rotation.x;assert.equal(tap('prince').cinematic(),SLEEPING_WONDERS.help);tap('prince').onTap({});frame(1.6);assert.ok(chest.rotation.x>upright+.15,'he bows');
+ assert.equal(tap('snow-white').cinematic(),null);frame(7);assert.equal(tap('snow-white').cinematic(),SLEEPING_WONDERS.friends);tap('snow-white').onTap({});frame(2);assert.ok(glints.visible&&asleep());frame(7);assert.ok(asleep());
  const budget=measureScene(scene.scene),place=measurePlace(scene.scene);assert.ok(budget.meshes<=700&&budget.triangles<=500000,JSON.stringify(budget));assert.ok(place.ground>=8000&&place.around>=10000,JSON.stringify(place));loader.unload();
 });
 

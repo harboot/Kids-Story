@@ -8,7 +8,7 @@ export const REST={x:0,z:0,deck:.82,length:3.55,width:1.52};
 export const clearingGround=forestGround;
 export function createSleepingClearing(THREE,scene,kit,sound){
   const {mesh,matte,box,round,facet}=kit,root=addGroup(THREE,scene,'Sleeping princess woodland clearing');
-  createSnowForest(THREE,scene,kit,{dense:true,clear:(x,z)=>Math.hypot(x,z)<6.9});
+  createSnowForest(THREE,scene,kit,{dense:true,beams:true,clear:(x,z)=>Math.hypot(x,z)<6.9});
   // An open glade with a winding stepping-stone path and a ring of flowers,
   // not a square crop of forest. Tall trunks remain outside the camera orbit.
   for(let i=0;i<13;i++){
@@ -110,12 +110,25 @@ export function createGlassRest(THREE,scene,kit,sound){
       mesh(facet,matte(0xe0bd68),x,.19+h+.033,z,.037,.024,.037,arrangement);
     }
   }
+  // Carved leaves with red berries along the front, and a lantern at each end for the long nights.
+  for(let i=0;i<15;i++){const x=-1.54+i*.22,up=i%2?1:-1,leaf=mesh(new THREE.OctahedronGeometry(.05),brass,x,.60+.035*up,.795,1.5,.62,.3,frame);leaf.rotation.z=.6*up;if(i%2)mesh(round,matte(0xb8394a),x+.11,.60,.8,.026,.026,.018,frame);}
+  const halos=[];
+  for(const s of [-1,1]){
+    b(dark,s*1.98,1.92,.70,.36,.035,.035);b(dark,s*2.12,1.82,.70,.02,.18,.02);
+    const lamp=addGroup(THREE,frame,'Vigil lantern',s*2.12,1.6,.70);
+    b(dark,0,.13,0,.19,.04,.19,lamp);b(dark,0,-.13,0,.19,.04,.19,lamp);mesh(new THREE.ConeGeometry(.13,.1,4),dark,0,.19,0,1,1,1,lamp).rotation.y=Math.PI/4;
+    mesh(box,new THREE.MeshBasicMaterial({color:0xffd98e}),0,0,0,.125,.23,.125,lamp);
+    const halo=mesh(new THREE.SphereGeometry(.42,14,10),new THREE.MeshBasicMaterial({color:0xffc870,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),s*2.12,1.6,.70,1,1,1,object);halo.name='Vigil lantern halo';halos.push(halo);
+  }
+  const fireflies=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.032),new THREE.MeshBasicMaterial({color:0xfff0a0}),36);fireflies.name='Vigil fireflies';fireflies.frustumCulled=false;object.add(fireflies);
   // Small magical glints and low-opacity panes keep the princess visible.
   const glints=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.045),new THREE.MeshBasicMaterial({color:0xf5dfb1}),22);glints.name='Glass resting place glints';glints.frustumCulled=false;object.add(glints);
   const dummy=new THREE.Object3D(),hit=createHitBox(THREE,frame,{radius:.62,y:.50});let time=0,tap=4,blend=0;
-  return{id:'glass-rest',object,frame,panes,rails,hit,onTap(){tap=0;sound('gem');},reset(){time=blend=0;tap=4;},update(dt,story=0){
+  return{id:'glass-rest',object,frame,panes,rails,hit,onTap(){tap=0;sound('gem');},reset(){time=blend=0;tap=4;},update(dt,story=0,night=0){
     time+=dt;tap+=dt;const want=Math.max(story,hold(tap,[0,1.55],.65));blend+=Math.max(-dt*1.8,Math.min(dt*1.8,want-blend));
     glass.opacity=.085+.028*blend;roofGlass.opacity=.105+.035*blend;glints.visible=blend>.035;
+    for(const halo of halos){halo.visible=night>.01;halo.material.opacity=.3*night*(1+.1*Math.sin(time*5));}fireflies.visible=night>.01;
+    for(let i=0;fireflies.visible&&i<36;i++){const a=i*2.39996+.22*Math.sin(time*.5+i),r=2.1+(i%9)*.32;dummy.position.set(r*Math.sin(a),.5+(i%7)*.28+.18*Math.sin(time*.9+i*1.7),r*Math.cos(a));dummy.scale.setScalar(night*(.45+.55*Math.sin(time*2.2+i*2)**2));dummy.updateMatrix();fireflies.setMatrixAt(i,dummy.matrix);}fireflies.instanceMatrix.needsUpdate=true;
     for(let i=0;i<22;i++){const a=i*TAU/22+time*.64,v=(time*.46+i/22)%1;dummy.position.set(1.83*Math.cos(a),.87+v*1.52,.82*Math.sin(a));dummy.scale.setScalar(blend*(.55+.45*Math.sin(time*3+i)));dummy.updateMatrix();glints.setMatrixAt(i,dummy.matrix);}glints.instanceMatrix.needsUpdate=true;
   }};
 }

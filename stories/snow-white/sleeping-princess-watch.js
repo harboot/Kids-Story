@@ -1,43 +1,29 @@
-import { createFilm, between } from '../../core/story-watch.js';
-import { smooth } from '../../core/story-timeline.js';
+// The film of scene 9 (docs/WATCH.md): the dwarfs build the glass bed and keep watch, day and
+// night, until the prince comes, asks who she is and offers his help. Sad, never frightening.
+import { createFilm } from '../../core/story-watch.js';
 
-export const SLEEPING_FILM = { spell:0, glass:10, vigil:20, arrival:30, approach:40, promise:50, hope:60, end:70 };
+/** When each line and its shot starts (seconds). */
+export const SLEEPING_FILM = Object.freeze({ find: 0, glass: 7, night: 13.5, visit: 20, arrive: 26.5, ask: 33, answer: 39.5, bow: 46, garden: 52.5, hope: 60, end: 69 });
+const F = SLEEPING_FILM;
+/** What happens when. */
+export const SLEEPING_STEPS = Object.freeze({
+  gather: [.2, 3.2], call: [1.8, 4.8], sad: [3.4, F.visit + 1], shine: [F.glass + .6, F.night - .6], hearts: [F.glass + 2.6, F.night - .4], doze: [F.night + .8, F.visit - .4], hop: F.visit - .2, nuzzle: [F.visit + 2.6, F.arrive - .2],
+  come: [F.arrive - .1, F.ask - .6], stop: [F.ask - .05, F.ask + 2.6], wonder: [F.ask + 2.6, F.ask + 5.6], oak: [F.ask + .8, F.answer - .6], tell: [F.answer + .4, F.answer + 5.4], moved: [F.answer + 2.6, F.bow - .3], face: F.bow - .2, bow: [F.bow + .8, F.bow + 3.2], offer: [F.bow + 2.8, F.garden - .4],
+  talk: [F.garden + .4, F.garden + 4.4], point: [F.garden + .8, F.garden + 4.6], nod: [F.garden + 4.2, F.garden + 6.4], hope: [F.garden + 2.6, F.garden + 5.6], cheer: [F.hope + .8, F.hope + 4.4], promise: [F.hope + 3.6, F.end + 1],
+});
 
-export function createSleepingPrincessFilm({ pose, prince, shadow, rest, butterflies, sound, reset }) {
-  const F = SLEEPING_FILM;
+export function createSleepingPrincessFilm({ start, reset, act }) {
   const shots = [
-    { at:F.spell, look:[-.52,1.28,0], angle:-.17, distance:4.25, height:1.85 },
-    { at:F.glass, look:[0,1.11,0], angle:.35, distance:6.7, height:2.72 },
-    { at:F.vigil, look:[0,.91,-2.28], angle:.03, distance:2.2, height:3.7 },
-    { at:F.arrival, look:[3.51,1.1,4.38], angle:-1.45, distance:5.3, height:1.35 },
-    { at:F.approach, look:[1.21,1.24,1.04], angle:-1.09, distance:5.89, height:2.3 },
-    { at:F.promise, look:[1.32,1.37,2.02], angle:-1.55, distance:3.92, height:1.1 },
-    { at:F.hope, look:[.07,1.18,.24], angle:-.35, distance:7.31, height:3.35 },
+    { at: F.find, look: [-.3, 1.1, 0], angle: -.17, distance: 5.8, height: 1.9 },
+    { at: F.glass, look: [0, 1.2, 0], angle: .35, distance: 5.9, height: 1.8 },
+    { at: F.night, look: [-.1, 1, -.5], angle: -.28, distance: 4.9, height: 3.3 },
+    { at: F.visit, look: [-1.1, .9, 1], angle: -.35, distance: 5.2, height: 1.4 },
+    { at: F.arrive, look: [3.3, 1.15, 4.1], angle: -1.35, distance: 5.2, height: 1.2 },
+    { at: F.ask, look: [1.2, 1.4, 1.7], angle: -1.1, distance: 4.3, height: .6 },
+    { at: F.answer, look: [.95, 1.2, 2.3], angle: .08, distance: 4.1, height: .7 },
+    { at: F.bow, look: [1.1, 1.2, 1.7], angle: -.5, distance: 4.6, height: .8 },
+    { at: F.garden, look: [1.1, 1.35, 2.1], angle: .3, distance: 4.3, height: .6 },
+    { at: F.hope, look: [.05, 1.1, .3], angle: -.3, distance: 7.3, height: 2.9 },
   ];
-  return createFilm({ duration:F.end, shots, drift:.19, captionTimes:shots.map(s=>s.at),
-    start:reset, reset,
-    onShot({at}) {
-      // Introduce the finished canopy and the visitor in separate soft cuts.
-      rest.panes.visible=rest.rails.visible=at>=F.glass;
-      prince.object.visible=shadow.mesh.visible=at>=F.arrival;
-    },
-    act(t, passed) {
-      const step = (a,b) => smooth((t-a)/(b-a));
-      const hold = (a,b) => between(t,a,b,1.45);
-      Object.assign(pose, {
-        progress:.56*step(31,38)+.44*step(40,46),
-        walk:hold(31,38)+hold(40,46),
-        hope:.64*step(48,55)+.23*hold(60,68),
-        heart:.43*hold(37,41)+.78*hold(46,51)+.94*hold(52,59)+.47*hold(61,69),
-        bow:.64*hold(43,47)+.83*hold(51,55)+.44*hold(62,66),
-        glow:.67*hold(10,18)+.37*hold(23,29)+.58*hold(60,69),
-        watch: .68+.19*Math.sin(t*1.13),
-        turn:step(39,45)-step(56,62),
-      });
-      if (passed(4)||passed(26)) sound('relief');
-      if (passed(11)||passed(64)) sound('gem');
-      if (passed(16)||passed(31)) butterflies.onTap();
-      if (passed(52)) sound('hello');
-    },
-  });
+  return createFilm({ duration: F.end, shots, drift: .18, captionTimes: Object.values(F).slice(0, -1), start, reset, act });
 }
