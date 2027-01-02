@@ -18,6 +18,10 @@ export function createDinnerProps(THREE,scene,kit,table,sound){
   mesh(new THREE.TorusGeometry(.13,.025,8,16),matte(0xb3c5b3),0,.48,0,1,1,1,jug).rotation.x=Math.PI/2;
   mesh(new THREE.TorusGeometry(.14,.038,8,16),matte(0x859e99),.19,.25,0,1,1,1,jug);
   mesh(new THREE.CylinderGeometry(.105,.105,.012,14),matte(0x47685d),0,.476,0,1,1,1,jug);
+  // Two candles, a round cheese and a berry pie.
+  for(const s of [-1,1]){const x=s*.92;mesh(new THREE.CylinderGeometry(.085,.1,.03,14),matte(0xc99a54),x,.015,0,1,1,1,platter);mesh(new THREE.CylinderGeometry(.032,.036,.24,10),matte(0xfaf0d8),x,.14,0,1,1,1,platter);mesh(round,new THREE.MeshBasicMaterial({color:0xffc25e}),x,.3,0,.022,.05,.022,platter);}
+  mesh(new THREE.CylinderGeometry(.13,.13,.09,16,1,false,.5,5.2),matte(0xf0c25a),0,.06,-.02,1,1,1,platter);
+  mesh(new THREE.CylinderGeometry(.2,.16,.07,18),matte(0xd29a58),.02,.05,.3,1,1,1,platter);mesh(new THREE.CylinderGeometry(.17,.17,.02,18),matte(0x8f2f4a),.02,.085,.3,1,1,1,platter);for(const t of [-.5,.5])mesh(box,matte(0xe3b06c),.02,.1,.3,.34,.015,.03,platter).rotation.y=t*Math.PI/2;
   const steam=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.045,0),new THREE.MeshBasicMaterial({color:0xf6e4c5,transparent:true,opacity:.32,depthWrite:false}),12);
   steam.name='Dinner soup steam';steam.frustumCulled=false;table.add(steam);const dummy=new THREE.Object3D();
   const foodHit=createHitBox(THREE,platter,{radius:.61,y:.25});let t=0,tap=4,a=0;

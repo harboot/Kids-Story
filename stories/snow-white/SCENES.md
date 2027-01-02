@@ -57,9 +57,10 @@
 - `crystal-mine.js`: lembah, portal tambang, rel, halaman kerja (`Mine yard props`, satu mesh). Benda tinggi di luar orbit. Tanah naik di luar radius 13: barisan harus tetap di dalamnya.
 - Tujuh kurcaci sama-sama tokoh utama (pengecualian ukuran tokoh utama).
 ### Scene 6: Dinner at the Cottage (`cottage-dinner`)
-- Pondok asli dengan varian meja makan lebih lebar; tujuh kursi, tujuh mangkuk sup, roti dan teko. Lima kurcaci duduk dan makan menggunakan pose sendi `sit` dan `eat`; Moss dan Berry menari di sisi depan yang lapang. Setelah cinematic, klik instrumen untuk mengulang tarian.
-- Gunakan `dinner:true` hanya untuk kostum tanpa alat tambang beserta sendok dan pose makan; varian dasar Scene 4–5 tetap tidak berubah.
-- Kamera close-up pada sambutan, hidangan dan tarian; orbit cutaway tetap terbatas.
+- Film baru (11 kalimat): pulang, menemukan Putri Salju tertidur, mengajak tinggal, makan, menari, pesan Oak. `PLACES` berisi posisi ketujuh kurcaci per bagian film.
+- Ketukan Putri Salju: menghidangkan sup dan semua bersorak. Ketukan alat musik: ia ikut menari.
+- Lima kurcaci duduk (`sit`, `eat`), Moss dan Berry menari di sisi depan yang lapang. Skala kurcaci 1,13 agar tetap mudah diketuk saat duduk.
+- Dinding depan dan pintu hanya terlihat di shot pertama film; setelah itu kamera berada di depan.
 ### Scene 7: The Queen's Secret Workshop (`secret-workshop`)
 - `disguised-queen.js`: desain penyamaran nenek pengembara asli dengan rig, gaun, tudung, pose berjalan/menawarkan, serta modul apel dan keranjang yang dapat digunakan di Scene 8. Bukan desain film.
 - `workshop.js`: ruang batu cutaway dengan langit-langit, jendela, siluet kastil, rak, buku, kuali bergelembung, api, partikel instanced dan meja keranjang.
