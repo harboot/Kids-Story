@@ -17,8 +17,8 @@ every game adds, the game's own `game.css` the rest. The game is kept offline wi
 code) and `maker.js` (modelling helpers). Words that every game uses are `minigame.*` in `core/lang/`. Only the Skip
 button skips a film, in every game.
 
-Every game is played until its time is up; a win requirement alone decides the result (user, 2027-01-02, for example
-at least 12 cars in Traffic Helper). Nothing ends a round early. Show the requirement in the readouts and the card.
+Every game is played until the time is up; only then a win requirement decides the result
+(user, 2027-01-02: for example at least 12 cars). Nothing ends a round early. Show the requirement in the readouts and the card.
 
 User approval 2027-01-02: test Stop the Splash! on its own route, `/minigames/faucet/`
 (now also linked from the homepage). Its page module is a bundle entry. The page uses the
@@ -67,10 +67,22 @@ A film cue plays the sound of the same name. Claude cannot hear it: levels are b
 ## Catch the Eggs (`minigames/eggs/`; user, 2027-01-02)
 
 - Asked for: four hens lay in turns; slide the basket to catch the eggs before they fall. Chosen by Claude, the user may
-  change it: 15 eggs win, 3 broken eggs lose, no clock; the hens speed up (numbers in `game.js`). A hen sits down and
-  clucks before she lays. Never more eggs in the air than can still be caught or lost, so none hangs when a game ends.
+  change it: 40 seconds, 12 eggs to win; the hens speed up (numbers in `game.js`). A hen sits down and
+  clucks before she lays. The last egg always lands before the clock runs out.
 - The basket goes under the finger wherever it touches; a mouse moves it without pressing, the arrow keys too.
 - The henhouse stands higher on upright screens (`perchHeight`, `setHeight`) for a longer fall. An egg's way down is
   `q` in the rules (1 = basket rim), never a height. Draw the still shadows again after `setHeight`; what moves has a soft disc instead.
 - Keep the eggs' way and the basket's path free: the front of the meadow has only grass and flowers.
+- `thumbnail.webp` is the game's own scene, rendered offline.
+
+## Little Gardener (user, 2027-01-02)
+
+- User: nine flowers in 3 × 3 wilt at random; tap a flower to water it until it blooms again.
+- Chosen by Claude, the user may change them (all in `gardener/game.js`): 40 seconds; 2 taps for a flower that just
+  wilted, 3 later; three withered flowers at the same time lose, but a withered flower can always be revived.
+- One number per flower, its droop, drives everything (`flowers.js`): stem, petals (a morph target), colors and face.
+  The drops above it are the taps it needs.
+- The bunny stands beside the bed on wide screens and behind it on upright ones (`bunnySpot`), so call `place(aspect)`
+  on a resize. Keep the space in front of the bed free of trees: the upright camera stands far back.
+- Flowers move, so shadows are live (`core/shadow-clock.js`); the page refreshes them when the scene asks.
 - `thumbnail.webp` is the game's own scene, rendered offline.
