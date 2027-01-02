@@ -1,7 +1,6 @@
 import { FAREWELL_LEAP } from '../stories/danau-toba/lake-transformation.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LUNCH_FILM_MAP } from '../stories/danau-toba/lunch-watch.js';
 import { NIBBLE_FILM_MAP } from '../stories/danau-toba/nibble-watch.js';
 import { BROKEN_PROMISE_FILM_MAP } from '../stories/danau-toba/broken-promise-watch.js';
 import { WARNING_FILM_MAP } from '../stories/danau-toba/warning-watch.js';
@@ -16,7 +15,7 @@ import { lakeLevel } from '../stories/danau-toba/lake-weather.js';
 import { hillHeight } from '../stories/danau-toba/valley.js';
 import { SOUNDS } from '../stories/danau-toba/audio.js';
 import { BROKEN_POSE, BROKEN_STEPS, GRAIN_CINEMATIC, brokenGround } from '../stories/danau-toba/broken-promise-scene.js';
-import { LUNCH_POSE, LUNCH_REPLAY, LUNCH_STEPS, lunchGround } from '../stories/danau-toba/lunch-scene.js';
+import { LUNCH_FILM, LUNCH_POSE, LUNCH_REPLAY, lunchGround } from '../stories/danau-toba/lunch-scene.js';
 import { CATCH_REPLAY, FISHING_FILM, FISHING_POSE, fishingGround } from '../stories/danau-toba/fishing-scene.js';
 import { NIBBLE_POSE, NIBBLE_STEPS, BITE_CINEMATIC, nibbleGround } from '../stories/danau-toba/nibble-scene.js';
 import { WARNING_POSE, WARNING_STEPS, POINT_CINEMATIC, warningGround } from '../stories/danau-toba/warning-scene.js';
@@ -62,42 +61,6 @@ for (const scale of [1, PORTRAIT_SCALE]) {
 }
 checkScaleAndTempo(story, { main: { fishing: 'toba', promise: 'toba', 'broken-promise': 'toba' }, scenery: /^(home-hen|frangipani|water-lilies|jetty-birds|storm-sky|bamboo-bridge|rain-frog|clothesline|hearth-pot|barn-hen|nibble-parcel|banyan-bird|fish-jar|oil-lamp|fireflies|golden-fish|float|frog-stone|lunch-parcel|yard-hen|samosir|field-parcel|dragonfly|summit-puddle|wet-leaves|butterfly-flowers|juggling-crab|kingfisher|rice-basket|water-jar|rice-mortar|paddy-scarecrow|paddy-ducks|umbrella-snail|rain-cloud|lake-flowers|songbird-branch|lake-fish-ripple)$/, retap: true });
 checkMergeSafety(story);
-
-test('Samosir gets up, takes the parcel, and can replay the sniff while the yard hen chases a grain', () => {
-  const { scene, loader } = buildScene(story.load().sceneFactories, at('lunch'));
-  const run = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
-  const parcel = scene.tapTargets.find(target => target.id === 'lunch-parcel');
-  const hen = scene.tapTargets.find(target => target.id === 'yard-hen');
-  const child = scene.scene.getObjectByName('Samosir');
-  const grain = scene.scene.getObjectByName('Rolling rice grain');
-  const advance = film(scene, LUNCH_FILM_MAP);
-  const startingParcel = parcel.object.position.clone();
-  const startingHen = hen.object.position.clone();
-  const crouchedSize = visibleSize(child);
-  advance(13);
-  assert.ok(visibleSize(child) >= 1.4);
-  assert.ok(visibleSize(child) > crouchedSize);
-  assert.ok(parcel.object.position.distanceTo(startingParcel) > .6);
-  assert.ok(parcel.object.position.distanceTo(child.position) < 1);
-  scene.reset();
-  assert.equal(parcel.cinematic(), LUNCH_REPLAY);
-  parcel.onTap();
-  run(1.5);
-  assert.ok(scene.scene.getObjectByName('Rice steam').visible);
-  run(3);
-  assert.equal(parcel.cinematic(), null);
-  hen.onTap();
-  run(.85);
-  assert.ok(hen.object.position.distanceTo(startingHen) > .7);
-  assert.equal(grain.visible, true);
-  run(1.5);
-  assert.ok(hen.object.position.distanceTo(startingHen) < .001);
-  assert.equal(grain.visible, false);
-  scene.reset();
-  film(scene, LUNCH_FILM_MAP);
-  assert.ok(parcel.object.position.distanceTo(startingParcel) < .001);
-  loader.unload();
-});
 
 test('Scene 6: Toba opens the parcel, sees one grain, and shouts for ±3 s while Samosir hangs his head', () => {
   const cues = [];
@@ -271,30 +234,8 @@ test('the finale cloud darkens the lake with repeatable rain and wildlife return
   loader.unload();
 });
 
-test('the lunch scene has twelve residents who can greet the player', () => {
-  const { scene, loader } = buildScene(story.load().sceneFactories, at('lunch'));
-  const residents = scene.tapTargets.filter(target => target.id.startsWith('resident-'));
-  assert.equal(residents.length, 12);
-  const carrier = residents[0];
-  const origin = carrier.object.position.clone();
-  const wavingArm = carrier.object.children.filter(child => child.name === 'Resident arm').at(-1);
-  carrier.onTap();
-  for (let frame = 0; frame < 65; frame++) scene.update(1 / 60);
-  assert.ok(wavingArm.rotation.z > 1);
-  assert.ok(carrier.object.position.distanceTo(origin) > .15);
-  scene.reset();
-  assert.equal(wavingArm.rotation.z, .17);
-  assert.ok(carrier.object.position.distanceTo(origin) < .001);
-  loader.unload();
-});
-
-test('the lunch scene keeps the lowered river and the field scene has no houses', () => {
+test('the field scene has no houses', () => {
   const factories = story.load().sceneFactories;
-  const village = buildScene(factories, at('lunch'));
-  assert.ok(village.scene.scene.getObjectByName('West river bank slope'));
-  assert.ok(village.scene.scene.getObjectByName('Lower river surface'));
-  assert.ok(village.scene.scene.getObjectByName('Ruma Bolon'));
-  village.loader.unload();
   const field = buildScene(factories, at('broken-promise'));
   const terraces = field.scene.scene.getObjectByName('Wide rice terraces');
   assert.equal(terraces.children.length, 5);
@@ -382,15 +323,21 @@ test('Scene 2: at sunset by Toba’s hut the fish rises from the jar, becomes a 
   loader.unload();
 });
 
-test('Scene 4: Samosir sniffs the rice facing the camera with a smile, and the opening has one beat', () => {
+test('Scene 4: Ibu wraps the lunch, Samosir promises and carries it past the neighbours', () => {
   const { scene, loader } = buildScene(story.load().sceneFactories, at('lunch'));
-  assert.equal(at('lunch'), 3);
-  assert.ok(LUNCH_STEPS.sniff[1] - LUNCH_STEPS.sniff[0] >= 2.5, 'the sniff is not rushed');
-  const child = scene.scene.getObjectByName('Samosir');
-  film(scene, LUNCH_FILM_MAP)(LUNCH_STEPS.sniff[0] + 1);
-  const [cx, , cz] = LUNCH_POSE.position;
-  const toCamera = Math.atan2(cx - child.position.x, cz - child.position.z);
-  assert.ok(Math.abs(child.rotation.y - toCamera) < 1, 'Samosir’s face is toward the camera while he sniffs');
+  const named = name => scene.scene.getObjectByName(name), F = LUNCH_FILM;
+  const run = seconds => { for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60); };
+  const child = named('Samosir'), parcel = named('Banana-leaf rice parcel'), tie = named('Parcel tie'), table = parcel.position.clone();
+  const to = playFilm(scene);
+  to(F.leaf + 1); assert.equal(tie.visible, false);
+  to(F.call + 1); assert.ok(tie.visible && parcel.position.distanceTo(table) < .1, 'wrapped, on the table');
+  to(F.promise + 1); assert.ok(parcel.position.distanceTo(child.position) < 1.2, 'in his hands');
+  to(F.rumble + 1); assert.ok(child.position.x > 10 && parcel.position.distanceTo(child.position) < 1.2, 'on his way');
+  scene.reset();
+  const boy = scene.tapTargets.find(target => target.id === 'samosir');
+  assert.equal(boy.cinematic(), LUNCH_REPLAY);
+  boy.onTap(); run(3.5); assert.ok(child.position.y > .25, 'the smell lifts him off his feet');
+  run(6); assert.ok(child.position.y < .1);
   loader.unload();
 });
 
@@ -484,16 +431,7 @@ test('Scene 8: in heavy rain Ibu and Samosir cross the bamboo bridge and stay ab
   loader.unload();
 });
 
-test('Scene 4 ends with Ibu turning to point the way; Scene 5 has a sniff and a glance before the bites', () => {
-  assert.ok(LUNCH_STEPS.point[0] >= LUNCH_STEPS.hand[1], 'Ibu points after the hand-over');
-  const lunch = buildScene(story.load().sceneFactories, at('lunch'));
-  const ibu = lunch.scene.scene.getObjectByName('The woman from the golden fish');
-  const play = film(lunch.scene, LUNCH_FILM_MAP);
-  const startYaw = ibu.rotation.y;
-  play(LUNCH_STEPS.point[1]);
-  assert.ok(ibu.rotation.y - startYaw > .4, 'Ibu turns toward Samosir');
-  lunch.loader.unload();
-
+test('Scene 5 has a sniff and a glance before the bites', () => {
   assert.ok(NIBBLE_STEPS.sniff[1] <= NIBBLE_STEPS.open[0] && NIBBLE_STEPS.glance[1] <= NIBBLE_STEPS.open[0] + .2);
   const nibble = buildScene(story.load().sceneFactories, at('nibble'));
   const samosir = nibble.scene.scene.getObjectByName('Samosir');

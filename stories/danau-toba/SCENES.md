@@ -10,8 +10,8 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ## Kamera
 
-- Titik tetap dan putar di tempat (`rotateInPlace`): scene 4, 5, 6, 7, 10.
-- Orbit biasa: scene 1 sampai 3; scene 8 dan 9 dengan keyframe ringan.
+- Titik tetap dan putar di tempat (`rotateInPlace`): scene 5, 6, 7, 10.
+- Orbit biasa: scene 1 sampai 4; scene 8 dan 9 dengan keyframe ringan.
 
 ## Tokoh
 
@@ -45,7 +45,9 @@ Sepuluh scene dan halaman bacaan. Judul dan teks kartu ada di `metadata.js`; wak
 
 ### Scene 4: A Lunch for Father (`lunch`)
 
-- Satu-satunya scene desa dengan 13 rumah Bolon.
+- `home-yard.js` adalah halaman bersama untuk scene 3, 4 dan 7 (rumah, kamboja, jagung, jalan ke ladang, desa di belakang). Tetangga: `NEIGHBOURS` di `cast.js`.
+- `kitchen.js`: bungkusan nasi (`fold`, `portion`), uap dan tungku. Bungkusan selalu berada di antara kedua tangan pembawanya (`betweenHands`).
+- Samosir berjanji pada Ibu untuk tidak memakannya; janji kecil ini mengantar ke scene 5.
 
 ### Scene 5: Just One Bite (`nibble`)
 
