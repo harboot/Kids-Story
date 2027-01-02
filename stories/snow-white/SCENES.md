@@ -87,3 +87,5 @@
   besar (user, 2026-12-28). "Mainkan": istana lengkap (`castle.js`) memakai warna utama tiap bagian (`colored`), taman scene 1,
   kota, Putri Salju dan kurcaci, kembang api. Hal kecil (jendela, emas, lis, air) tetap warna asli.
 - `ar-adapter.js`: hanya penutup `full-story` memiliki AR; daftar homepage melalui `stories/activities.js`. Ketujuh kurcaci saja (user, 2026-12-28), dua baris berselang-seling, skala .23, tanpa diorama maupun pedestal. Setiap tokoh punya shadow lembut, jadwal gestur dan tarian otomatis, serta hit area untuk sapaan. Jangan masukkan hit area dalam pengukuran kontak lantai.
+- Puzzle pada penutup (`puzzle.js`, `puzzle-glade.js`) mengikuti `docs/PUZZLE.md`, susunan petak umpet, di padang rumput antara hutan kurcaci dan istana.
+  Urutan sesuai cerita: cermin, anak rusa, pondok, Oak, apel, pangeran, Putri Salju. Tes: `tests/snow-white-puzzle.test.mjs`.
