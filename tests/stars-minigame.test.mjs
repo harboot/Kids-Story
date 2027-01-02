@@ -14,7 +14,7 @@ import id from '../core/lang/id.js';
 const GAMES = { faucet, eggs, gardener, traffic, cleanup }, D = 1 / 30;
 const dice = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 /** see: seconds to notice a thing; tap: between taps; miss: share of missed taps; hand: units a second; drag: seconds to find and carry a toy. Estimates. */
-const SMALL = { see: 1.2, tap: .6, miss: .15, hand: 7, drag: 4.5, queue: 3 }, BIG = { see: .65, tap: .32, miss: .06, hand: 16, drag: 2.2, queue: 1 };
+const SMALL = { see: 1.2, tap: .6, miss: .15, hand: 7, drag: 4.5 }, BIG = { see: .65, tap: .32, miss: .06, hand: 16, drag: 2.2 };
 
 function tapper(game, list, child, random) {
   let at = -1, wait = 0;
@@ -43,9 +43,10 @@ const ROUNDS = {
   traffic(seed, child, random) {
     const game = traffic.createTrafficGame(dice(seed)); let wait = 1, going = false;
     return { game, count: () => game.passed, act: child && (() => {
-      if ((wait -= D) > 0 || game.green === null || game.waitingOn(1 - game.green) < child.queue) return;
+      if ((wait -= D) > 0 || game.changing || !game.calling) return;
+      if (game.green !== null && game.busy(game.green)) return;
       if (!going) { going = true; wait = child.see * (.7 + .6 * random()); return; }
-      going = false; wait = child.see; game.tap(1 - game.green);
+      going = false; wait = child.tap; if (random() > child.miss) game.tap(game.calling.lane);
     }) };
   },
   cleanup(seed, child, random) {

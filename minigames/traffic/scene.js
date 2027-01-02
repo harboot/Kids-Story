@@ -44,6 +44,17 @@ export function buildTrafficScene(THREE) {
   });
   mergeColoredParts(THREE, town);
 
+  // The big arrow on the road of the tapped light: this is where the cars go now.
+  const arrow = new THREE.Group(); arrow.name = 'Arrow'; scene.add(arrow);
+  const pointer = grow => new THREE.ShapeGeometry(new THREE.Shape([[-.3, -1.7], [.3, -1.7], [.3, .35], [.72, .35], [0, 1.6], [-.72, .35], [-.3, .35]].map(([x, y]) => new THREE.Vector2(x + Math.sign(x) * grow, y + Math.sign(y - .3) * grow)))).rotateX(-Math.PI / 2).rotateY(Math.PI);
+  const white = new THREE.MeshBasicMaterial({ color: 0xfffdf2 });
+  for (const [geo, material, y] of [[pointer(.09), white, .045], [pointer(0), lit.green, .07]]) { const m = new THREE.Mesh(geo, material); m.position.y = y; arrow.add(m); }
+  // The sign over the car that waits longest, turned up to the viewer.
+  const call = new THREE.Group(); call.name = 'Call'; call.rotation.x = -1; scene.add(call);
+  const sign = (geo, material, x, y, z, sx = 1, sy = 1) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.scale.set(sx, sy, 1); call.add(m); };
+  sign(halo, lit.red, 0, 0, 0, .8, .8); sign(halo, white, 0, 0, .03, .66, .66);
+  sign(new THREE.PlaneGeometry(1, 1), lit.red, 0, .13, .06, .19, .56); sign(halo, lit.red, 0, -.33, .06, .125, .125);
+
   const cars = createCars(THREE, make, scene);
   const officer = createOfficer(THREE, make, kit); officer.position.set(2.75, .12, 2.55); officer.rotation.y = -.35; officer.scale.setScalar(.92); scene.add(officer);
   const { head, arms } = officer.userData;
@@ -52,17 +63,18 @@ export function buildTrafficScene(THREE) {
   const foot = new THREE.Mesh(halo, new THREE.MeshBasicMaterial({ color: 0x1b2733, transparent: true, opacity: .24, depthWrite: false }));
   foot.name = 'Officer shadow'; foot.rotation.x = -Math.PI / 2; foot.position.set(2.75, .185, 2.55); foot.scale.setScalar(.5); foot.renderOrder = 1; scene.add(foot);
   const sparkles = createSparkles(THREE, scene, { count: 110, fog: false });
-  let clock = 0, directing = 0;
+  let clock = 0, directing = 0, aimed = null, shown = 0, called = null, calls = 0;
 
   function reset() {
     for (const { group, under } of cars) group.visible = under.visible = false;
     for (const car of cars) car.lean = 0;
     for (const light of lights) { light.pop = light.phase = 0; light.color = null; }
+    arrow.visible = call.visible = false; aimed = called = null; shown = calls = 0;
     sparkles.clear(); clock = 0; directing = 0;
   }
   function pose(dt, game, film) {
     // The puppy points along the green road; he cheers after a win and holds his head when too few cars crossed.
-    const aim = game.green === 0 ? 1 : 0;
+    const aim = game.target !== null && game.target % 2 === 0 ? 1 : 0;
     directing += (aim - directing) * Math.min(1, dt * 6);
     const t = film?.time ?? 0, glad = film?.kind === 'won' ? ease(span(t, .2, .7)) : 0, sad = film?.kind === 'lost' ? ease(span(t, .1, .6)) * (1 - ease(span(t, 3.2, 3.8))) : 0;
     const beat = Math.sin(clock * 3), wave = Math.sin(t * 9);
@@ -91,26 +103,42 @@ export function buildTrafficScene(THREE) {
     for (const light of lights) {
       const color = game.light(light.lane);
       if (color !== light.color) {
-        light.lamps.forEach((lamp, i) => { lamp.material = (ORDER[i] === color ? lit : dark)[ORDER[i]]; });
-        light.ring.material = glow[color]; light.ring.position.y = .78 - ORDER.indexOf(color) * .78; light.line.material = lit[color];
         if (light.color) light.pop = 1;
-        light.color = color;
+        light.color = color; light.blink = 0;
       }
+      // The tapped light answers at once: it blinks green until the crossing is empty.
+      light.blink += dt;
+      const ready = color === 'ready', on = ready ? 'green' : color, burns = !ready || light.blink % .32 < .19;
+      light.lamps.forEach((lamp, i) => { lamp.material = (ORDER[i] === on && burns ? lit : dark)[ORDER[i]]; });
+      light.ring.material = glow[on]; light.ring.visible = burns; light.ring.position.y = .78 - ORDER.indexOf(on) * .78; light.line.material = burns ? lit[on] : white;
       light.pop = Math.max(0, light.pop - dt * 2.4);
-      // A red light with a queue grows a little, again and again: tap me.
-      const asks = color === 'red' && !game.changing && game.waitingOn(light.lane % 2) >= 2 ? 1 : 0;
+      // The light of the car that waits longest grows a little, again and again: tap me.
+      const asks = game.calling?.lane === light.lane ? 1 : 0;
       light.phase += dt * 5; light.ask = (light.ask ?? 0) + (asks - (light.ask ?? 0)) * Math.min(1, dt * 5);
-      light.head.scale.setScalar(1 + .16 * Math.sin(light.pop * Math.PI) + .05 * light.ask * (1 + Math.sin(light.phase)));
+      light.head.scale.setScalar(1 + .16 * Math.sin(light.pop * Math.PI) + .07 * light.ask * (1 + Math.sin(light.phase)));
       light.ring.scale.setScalar(.47 + .05 * Math.sin(light.phase * .6) + .12 * light.pop);
+    }
+    const { target, calling } = game;
+    if (target !== aimed) { aimed = target; shown = 0; }
+    shown += dt; arrow.visible = target !== null;
+    if (arrow.visible) {
+      const slide = .22 * Math.sin(shown * 5), { x, z, yaw } = carPlace({ lane: target, s: slide });
+      arrow.position.set(x, 0, z); arrow.rotation.y = yaw; arrow.scale.setScalar(.4 + .6 * ease(span(shown, 0, .22)) + .12 * Math.sin(Math.PI * span(shown, .1, .45)));
+    }
+    if ((calling?.id ?? null) !== called) { called = calling?.id ?? null; calls = 0; }
+    calls += dt; call.visible = Boolean(calling) && film?.kind !== 'won';
+    if (call.visible) {
+      const { x, z } = carPlace(calling);
+      call.position.set(x, 2.35 + .14 * Math.sin(calls * 5), z); call.scale.setScalar(.3 + .7 * ease(span(calls, 0, .25)) + .1 * Math.sin(Math.PI * span(calls, .1, .5)));
     }
     pose(dt, game, film); sparkles.update(dt);
   }
   /** Moments that leave stars behind; `at` is a place on the ground. */
   function effect(name, at = null) {
-    if (name === 'green') for (const { lane, head: { position: p } } of lights) if (lane % 2 === at) sparkles.emit({ x: p.x, y: p.y, z: p.z + .5 }, { amount: 7, sphere: 1.5, size: .14, life: .8, tint: 0x7df09a });
+    if (name === 'green') for (const { lane, head: { position: p } } of lights) if (lane === at) sparkles.emit({ x: p.x, y: p.y, z: p.z + .5 }, { amount: 12, sphere: 1.7, size: .14, life: .8, tint: 0x7df09a });
     if (name === 'honk') sparkles.emit({ x: at.x, y: 1.6, z: at.z }, { amount: 5, sphere: 1.4, size: .15, life: .6, tint: 0xffd34d });
     if (name === 'sparkle') [0xffd34d, 0xff8fa0, 0x7fd8ff, 0x9be58a].forEach((tint, i) => sparkles.emit({ x: (i - 1.5) * 2.4, y: 3, z: i % 2 ? -1.4 : 1.8 }, { amount: 12, sphere: 3, size: .22, life: 1.4, tint }));
   }
   reset();
-  return { scene, lights, cars, officer, reset, update, effect };
+  return { scene, lights, cars, officer, arrow, call, reset, update, effect };
 }
